@@ -9,7 +9,7 @@ function register(term: number, list: string): void {
 register(terms.Boolean, 'true false on off yes no')
 register(
   terms.Type,
-  'bool int string ip prefix pair quad path bgppath clist eclist lclist ec lc set',
+  'bool int bytestring bgpmask string ip prefix pair quad path bgppath clist eclist lclist ec lc set',
 )
 register(terms.Control, 'if then else case for in do return accept reject print printn quit')
 register(

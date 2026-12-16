@@ -7,7 +7,7 @@ declaration {
   LogStatement | DebugStatement | Statement
 }
 
-Definition { Define Name "=" value+ ";" }
+Definition { Define Name "=" value+ ("=" value+)* ";" }
 ProtocolDeclaration { (Protocol | Template) ProtocolType Version? Name? (From Name)? (";" | Block ";"?) }
 ProtocolType { Identifier | Keyword }
 FilterDeclaration { Filter Name LocalVariable* Block ";"? }
@@ -19,11 +19,15 @@ Name { Identifier | QuotedName | Keyword }
 
 Block { "{" (Statement | DebugStatement | Definition)* "}" }
 Statement { head argument* (";" | Block ";"?) }
-head { Identifier | Keyword | QuotedName | Type | Control | Number | Address | Group }
+head { atom | Address }
+atom { Identifier | Keyword | QuotedName | Type | Control | Number | Group }
 argument { value | Filter | From | Protocol | Log | Debug | "=" }
-value { head | Boolean | String | Set | Operator | "," | "." | ":" }
+value { Address | item }
+item { atom | Boolean | String | Set | PathMask | Operator | "," | "." | ":" }
 Group { "(" (argument | ";")* ")" }
-Set { "[" argument* "]" }
+Set { "[" (item | Address PrefixRange?)* "]" }
+PrefixRange { "{" Number "," Number "}" }
+PathMask { "[" "=" (value | "?")* "=" "]" }
 
 Version { @specialize<Identifier, "v2" | "v3"> }
 Debug { @specialize<Identifier, "debug"> }
@@ -40,7 +44,7 @@ Log { @specialize<Identifier, "log"> }
 }
 
 @tokens {
-  "(" ")" "[" "]" "{" "}" "=" "->" "." "," ":" ";"
+  "(" ")" "[" "]" "{" "}" "=" "->" "?" "." "," ":" ";"
   space { @whitespace+ }
   Comment { "#" ![\r\n]* }
   BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
@@ -51,7 +55,7 @@ Log { @specialize<Identifier, "log"> }
   Number { "0x" hex+ | @digit+ ("." @digit+)? }
   ipv4 { @digit+ "." @digit+ "." @digit+ "." @digit+ }
   ipv6 { ("::" | hex+ ":" hex* ":") (hex | ":")* ipv4? }
-  Address { (ipv4 | ipv6) ("/" @digit+ ($[+\-] | "{" @digit+ "," @digit+ "}")?)? }
+  Address { (ipv4 | ipv6) ("/" @digit+ $[+\-]?)? }
   Operator { "!=" | "!~" | "<=" | ">=" | "&&" | "||" | ".." | $[+*/%<>!~&|^\-] }
   @precedence { BlockComment, "->", Operator, "." }
   @precedence { Address, Identifier, Number, ":" }

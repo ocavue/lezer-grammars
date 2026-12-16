@@ -13,7 +13,7 @@ export const bird2Highlighting: NodePropSource = styleTags({
   String: tags.string,
   Number: tags.number,
   Address: tags.literal,
-  'Operator "=" "->"': tags.operator,
+  'Operator "?" "=" "->"': tags.operator,
   '"," ";" ":"': tags.separator,
   '"."': tags.derefOperator,
   '( )': tags.paren,
