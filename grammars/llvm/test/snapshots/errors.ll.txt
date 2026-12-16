@@ -1,0 +1,114 @@
+ 1 │ @bad = constant i32 ?
+   │ └──┤ │ └──────┤ └─┤ └─ ⚠
+   │    │ │        │   └─── TypeName · typeName
+   │    │ │        └─────── Keyword · keyword
+   │    │ └──────────────── "=" · operator
+   │    └────────────────── GlobalName · variableName
+   │                        in Module › GlobalDefinition
+ 2 │ @one = constant i32 1
+   │ └──┤ │ └──────┤ └─┤ └─ Number · number
+   │    │ │        │   └─── TypeName · typeName
+   │    │ │        └─────── Keyword · keyword
+   │    │ └──────────────── "=" · operator
+   │    └────────────────── GlobalName · variableName
+   │                        in Module › GlobalDefinition
+ 3 │ @oops = constant i8 )
+   │ └───┤ │ └──────┤ └┤ └─ ")" · punctuation           in Module › GlobalDefinition › ⚠
+   │     │ │        │  └─── TypeName · typeName         in Module › GlobalDefinition
+   │     │ │        └────── Keyword · keyword           in Module › GlobalDefinition
+   │     │ └─────────────── "=" · operator              in Module › GlobalDefinition
+   │     └───────────────── GlobalName · variableName   in Module › GlobalDefinition
+ 4 │ @two = constant i8 2
+   │ └──┤ │ └──────┤ └┤ └─ Number · number
+   │    │ │        │  └─── TypeName · typeName
+   │    │ │        └────── Keyword · keyword
+   │    │ └─────────────── "=" · operator
+   │    └───────────────── GlobalName · variableName
+   │                       in Module › GlobalDefinition
+ 5 │ define i32 @recover() {
+   │ └────┤ └─┤ └──────┤││ └─ "{" · punctuation           in Module › FunctionDefinition
+   │      │   │        ││└─── ")" · punctuation           in Module › FunctionDefinition › Signature › ParameterList
+   │      │   │        │└──── "(" · punctuation           in Module › FunctionDefinition › Signature › ParameterList
+   │      │   │        └───── GlobalName · variableName   in Module › FunctionDefinition › Signature
+   │      │   └────────────── TypeName · typeName         in Module › FunctionDefinition › Signature
+   │      └────────────────── Define · keyword            in Module › FunctionDefinition
+ 6 │   %x = add i32 1,
+   │   └┤ │ └─┤ └─┤ ││└─ ⚠                          in Module › FunctionDefinition › BasicBlock › Instruction
+   │    │ │   │   │ │└── "," · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction
+   │    │ │   │   │ └─── Number · number            in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    │ │   │   └───── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    │ │   └───────── Opcode · keyword           in Module › FunctionDefinition › BasicBlock › Instruction
+   │    │ └───────────── "=" · operator             in Module › FunctionDefinition › BasicBlock › Instruction
+   │    └─────────────── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction
+ 7 │   %y = mul i32 3, 4
+   │   └┤ │ └─┤ └─┤ ││ └─ Number · number            in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    │ │   │   │ │└─── "," · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction
+   │    │ │   │   │ └──── Number · number            in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    │ │   │   └────── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    │ │   └────────── Opcode · keyword           in Module › FunctionDefinition › BasicBlock › Instruction
+   │    │ └────────────── "=" · operator             in Module › FunctionDefinition › BasicBlock › Instruction
+   │    └──────────────── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction
+ 8 │   ret i32 %y
+   │   └─┤ └─┤ └┴─ LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │     │   └──── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │     └──────── Opcode · keyword           in Module › FunctionDefinition › BasicBlock › Instruction
+ 9 │ }
+   │ └─ "}" · punctuation
+   │    in Module › FunctionDefinition
+10 │ define i32 @unnamed() {
+   │ └────┤ └─┤ └──────┤││ └─ "{" · punctuation           in Module › FunctionDefinition
+   │      │   │        ││└─── ")" · punctuation           in Module › FunctionDefinition › Signature › ParameterList
+   │      │   │        │└──── "(" · punctuation           in Module › FunctionDefinition › Signature › ParameterList
+   │      │   │        └───── GlobalName · variableName   in Module › FunctionDefinition › Signature
+   │      │   └────────────── TypeName · typeName         in Module › FunctionDefinition › Signature
+   │      └────────────────── Define · keyword            in Module › FunctionDefinition
+11 │   %x = add i32 1,
+   │   └┤ │ └─┤ └─┤ ││└─ ⚠                          in Module › FunctionDefinition › BasicBlock › Instruction
+   │    │ │   │   │ │└── "," · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction
+   │    │ │   │   │ └─── Number · number            in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    │ │   │   └───── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    │ │   └───────── Opcode · keyword           in Module › FunctionDefinition › BasicBlock › Instruction
+   │    │ └───────────── "=" · operator             in Module › FunctionDefinition › BasicBlock › Instruction
+   │    └─────────────── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction
+12 │   mul i32 3, 4
+   │   └─┤ └─┤ ││ └─ Number · number       in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │     │   │ │└─── "," · punctuation     in Module › FunctionDefinition › BasicBlock › Instruction
+   │     │   │ └──── Number · number       in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │     │   └────── TypeName · typeName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │     └────────── Opcode · keyword      in Module › FunctionDefinition › BasicBlock › Instruction
+13 │   ret i32 1
+   │   └─┤ └─┤ └─ Number · number       in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │     │   └─── TypeName · typeName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │     └─────── Opcode · keyword      in Module › FunctionDefinition › BasicBlock › Instruction
+14 │ }
+   │ └─ "}" · punctuation
+   │    in Module › FunctionDefinition
+15 │ define i32 @record() {
+   │ └────┤ └─┤ └─────┤││ └─ "{" · punctuation           in Module › FunctionDefinition
+   │      │   │       ││└─── ")" · punctuation           in Module › FunctionDefinition › Signature › ParameterList
+   │      │   │       │└──── "(" · punctuation           in Module › FunctionDefinition › Signature › ParameterList
+   │      │   │       └───── GlobalName · variableName   in Module › FunctionDefinition › Signature
+   │      │   └───────────── TypeName · typeName         in Module › FunctionDefinition › Signature
+   │      └───────────────── Define · keyword            in Module › FunctionDefinition
+16 │   %x = add i32 1,
+   │   └┤ │ └─┤ └─┤ ││└─ ⚠                          in Module › FunctionDefinition › BasicBlock › Instruction
+   │    │ │   │   │ │└── "," · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction
+   │    │ │   │   │ └─── Number · number            in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    │ │   │   └───── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    │ │   └───────── Opcode · keyword           in Module › FunctionDefinition › BasicBlock › Instruction
+   │    │ └───────────── "=" · operator             in Module › FunctionDefinition › BasicBlock › Instruction
+   │    └─────────────── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction
+17 │   #dbg_label(!1, !2)
+   │   └────────┤│└┤│ └┤└─ ")" · punctuation   in Module › FunctionDefinition › BasicBlock › DebugRecord › ArgumentList
+   │            ││ ││  └── Metadata · meta     in Module › FunctionDefinition › BasicBlock › DebugRecord › ArgumentList
+   │            ││ │└───── "," · punctuation   in Module › FunctionDefinition › BasicBlock › DebugRecord › ArgumentList
+   │            ││ └────── Metadata · meta     in Module › FunctionDefinition › BasicBlock › DebugRecord › ArgumentList
+   │            │└──────── "(" · punctuation   in Module › FunctionDefinition › BasicBlock › DebugRecord › ArgumentList
+   │            └───────── DebugName · meta    in Module › FunctionDefinition › BasicBlock › DebugRecord
+18 │   ret i32 1
+   │   └─┤ └─┤ └─ Number · number       in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │     │   └─── TypeName · typeName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │     └─────── Opcode · keyword      in Module › FunctionDefinition › BasicBlock › Instruction
+19 │ }
+   │ └─ "}" · punctuation
+   │    in Module › FunctionDefinition
