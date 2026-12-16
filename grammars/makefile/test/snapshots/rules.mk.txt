@@ -1,0 +1,130 @@
+ 1 │ all: build test
+   │ └─┤│ └───┤ └──┴─ Prerequisite         in Makefile › Rule › Prerequisites
+   │   ││     └────── Prerequisite         in Makefile › Rule › Prerequisites
+   │   │└──────────── ":" · punctuation    in Makefile › Rule
+   │   └───────────── Target · labelName   in Makefile › Rule › Targets
+ 2 │ .PHONY: all build test clean
+   │ └────┤│ └─┤ └───┤ └──┤ └───┴─ Prerequisite         in Makefile › Rule › Prerequisites
+   │      ││   │     │    └─────── Prerequisite         in Makefile › Rule › Prerequisites
+   │      ││   │     └──────────── Prerequisite         in Makefile › Rule › Prerequisites
+   │      ││   └────────────────── Prerequisite         in Makefile › Rule › Prerequisites
+   │      │└────────────────────── ":" · punctuation    in Makefile › Rule
+   │      └─────────────────────── Target · labelName   in Makefile › Rule › Targets
+ 3 │ build: main.o util.o
+   │ └───┤│ └────┤ └────┴─ Prerequisite         in Makefile › Rule › Prerequisites
+   │     ││      └──────── Prerequisite         in Makefile › Rule › Prerequisites
+   │     │└─────────────── ":" · punctuation    in Makefile › Rule
+   │     └──────────────── Target · labelName   in Makefile › Rule › Targets
+ 4 │ →$(CC) -o $@ $^
+   │  └┤└┤│    ││ │└─ VariableName · variableName
+   │   │ ││    ││ └── "$" · punctuation
+   │   │ ││    │└──── VariableName · variableName
+   │   │ ││    └───── "$" · punctuation
+   │   │ │└────────── ")" · punctuation
+   │   │ └─────────── VariableName · variableName
+   │   └───────────── "$(" · punctuation
+   │                  in Makefile › Rule › Recipe › VariableReference
+ 5 │
+ 6 │ %.o: %.c config.h
+   │ └─┤│ └─┤ └──────┴─ Prerequisite         in Makefile › Rule › Prerequisites
+   │   ││   └────────── Prerequisite         in Makefile › Rule › Prerequisites
+   │   │└────────────── ":" · punctuation    in Makefile › Rule
+   │   └─────────────── Target · labelName   in Makefile › Rule › Targets
+ 7 │ →$(CC) -c $< -o $@
+   │  └┤└┤│    ││    │└─ VariableName · variableName
+   │   │ ││    ││    └── "$" · punctuation
+   │   │ ││    │└─────── VariableName · variableName
+   │   │ ││    └──────── "$" · punctuation
+   │   │ │└───────────── ")" · punctuation
+   │   │ └────────────── VariableName · variableName
+   │   └──────────────── "$(" · punctuation
+   │                     in Makefile › Rule › Recipe › VariableReference
+ 8 │
+ 9 │ $(OBJECTS): %.o: %.c
+   │ └┤└─────┤││ └─┤│ └─┴─ Prerequisite                  in Makefile › Rule › Prerequisites
+   │  │      │││   │└───── ":" · punctuation             in Makefile › Rule
+   │  │      │││   └────── TargetPattern · labelName     in Makefile › Rule
+   │  │      ││└────────── ":" · punctuation             in Makefile › Rule
+   │  │      │└─────────── ")" · punctuation             in Makefile › Rule › Targets › Target › VariableReference
+   │  │      └──────────── VariableName · variableName   in Makefile › Rule › Targets › Target › VariableReference
+   │  └─────────────────── "$(" · punctuation            in Makefile › Rule › Targets › Target › VariableReference
+10 │ →$(CC) -c $< -o $@
+   │  └┤└┤│    ││    │└─ VariableName · variableName
+   │   │ ││    ││    └── "$" · punctuation
+   │   │ ││    │└─────── VariableName · variableName
+   │   │ ││    └──────── "$" · punctuation
+   │   │ │└───────────── ")" · punctuation
+   │   │ └────────────── VariableName · variableName
+   │   └──────────────── "$(" · punctuation
+   │                     in Makefile › Rule › Recipe › VariableReference
+11 │
+12 │ out/app: main.c | out
+   │ └─────┤│ └────┤ │ └─┴─ Prerequisite         in Makefile › Rule › Prerequisites
+   │       ││      │ └───── "|" · punctuation    in Makefile › Rule
+   │       ││      └─────── Prerequisite         in Makefile › Rule › Prerequisites
+   │       │└────────────── ":" · punctuation    in Makefile › Rule
+   │       └─────────────── Target · labelName   in Makefile › Rule › Targets
+13 │ →cc -o $@ main.c
+   │        │└─ VariableName · variableName
+   │        └── "$" · punctuation
+   │            in Makefile › Rule › Recipe › VariableReference
+14 │
+15 │ out:
+   │ └─┤└─ ":" · punctuation    in Makefile › Rule
+   │   └── Target · labelName   in Makefile › Rule › Targets
+16 │ →mkdir -p $@
+   │           │└─ VariableName · variableName
+   │           └── "$" · punctuation
+   │               in Makefile › Rule › Recipe › VariableReference
+17 │
+18 │ clean::
+   │ └───┤└┴─ "::" · punctuation   in Makefile › Rule
+   │     └─── Target · labelName   in Makefile › Rule › Targets
+19 │ →rm -f *.o
+   │  └───────┴─ Recipe
+   │             in Makefile › Rule
+20 │
+21 │ parser.c parser.h &: parser.y
+   │ └──────┤ └──────┤ └┤ └──────┴─ Prerequisite         in Makefile › Rule › Prerequisites
+   │        │        │  └────────── "&:" · punctuation   in Makefile › Rule
+   │        │        └───────────── Target · labelName   in Makefile › Rule › Targets
+   │        └────────────────────── Target · labelName   in Makefile › Rule › Targets
+22 │ →bison -d $<
+   │           │└─ VariableName · variableName
+   │           └── "$" · punctuation
+   │               in Makefile › Rule › Recipe › VariableReference
+23 │
+24 │ test: build ; ./run-tests
+   │ └──┤│ └───┤ │ └─────────┴─ Recipe               in Makefile › Rule
+   │    ││     │ └───────────── ";" · punctuation    in Makefile › Rule
+   │    ││     └─────────────── Prerequisite         in Makefile › Rule › Prerequisites
+   │    │└───────────────────── ":" · punctuation    in Makefile › Rule
+   │    └────────────────────── Target · labelName   in Makefile › Rule › Targets
+25 │ lib$(NAME).a: $(OBJS)
+   │ └─┤└┤└──┤│└┤│ └┤└──┤└─ ")" · punctuation             in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │   │ │   ││ ││  │   └── VariableName · variableName   in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │   │ │   ││ ││  └────── "$(" · punctuation            in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │   │ │   ││ │└───────── ":" · punctuation             in Makefile › Rule
+   │   │ │   ││ └────────── Target · labelName            in Makefile › Rule › Targets
+   │   │ │   │└──────────── ")" · punctuation             in Makefile › Rule › Targets › Target › VariableReference
+   │   │ │   └───────────── VariableName · variableName   in Makefile › Rule › Targets › Target › VariableReference
+   │   │ └───────────────── "$(" · punctuation            in Makefile › Rule › Targets › Target › VariableReference
+   │   └─────────────────── Target · labelName            in Makefile › Rule › Targets
+26 │ docs/%.html: docs/%.md
+   │ └─────────┤│ └───────┴─ Prerequisite         in Makefile › Rule › Prerequisites
+   │           │└─────────── ":" · punctuation    in Makefile › Rule
+   │           └──────────── Target · labelName   in Makefile › Rule › Targets
+27 │ install: ; @echo installing # passed to the shell
+   │ └─────┤│ │ └─ RecipePrefix · keyword   in Makefile › Rule › Recipe
+   │       ││ └─── ";" · punctuation        in Makefile › Rule
+   │       │└───── ":" · punctuation        in Makefile › Rule
+   │       └────── Target · labelName       in Makefile › Rule › Targets
+28 │ check: lint # a comment
+   │ └───┤│ └──┤ └─────────┴─ Comment · comment    in Makefile
+   │     ││    └───────────── Prerequisite         in Makefile › Rule › Prerequisites
+   │     │└────────────────── ":" · punctuation    in Makefile › Rule
+   │     └─────────────────── Target · labelName   in Makefile › Rule › Targets
+29 │ escaped\:colon: dep
+   │ └────────────┤│ └─┴─ Prerequisite         in Makefile › Rule › Prerequisites
+   │              │└───── ":" · punctuation    in Makefile › Rule
+   │              └────── Target · labelName   in Makefile › Rule › Targets
