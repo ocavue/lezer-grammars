@@ -1,28 +1,53 @@
 import { ContextTracker, ExternalTokenizer, type InputStream } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { SPACE, TAB, LF, CR, SLASH } from './unicode.ts'
+import {
+  SPACE,
+  TAB,
+  LF,
+  CR,
+  SLASH,
+  QUOTE,
+  APOSTROPHE,
+  OPEN_PAREN,
+  CLOSE_PAREN,
+  COLON,
+  BACKSLASH,
+} from './unicode.ts'
 
-type Levels = readonly number[]
+interface Indentation {
+  unit: number
+  depth: number
+}
 
-function width(input: InputStream) {
+function width(input: InputStream, offset = 0) {
   let size = 0
-  while (input.peek(size) === SPACE || input.peek(size) === TAB) size++
+  while (input.peek(offset + size) === SPACE || input.peek(offset + size) === TAB) size++
   return size
 }
 
-export const indentation: ContextTracker<Levels> = new ContextTracker<Levels>({
-  start: [0],
-  shift(levels, term, _stack, input) {
-    if (term === terms.indent) return [...levels, width(input)]
-    if (term === terms.dedent && levels.length > 1) return levels.slice(0, -1)
-    return levels
+export const indentation: ContextTracker<Indentation> = new ContextTracker<Indentation>({
+  start: { unit: 0, depth: 0 },
+  shift(context, term, _stack, input) {
+    const { unit, depth } = context
+    if (term === terms.indent && width(input))
+      return { unit: unit || width(input), depth: depth + 1 }
+    if (term === terms.dedent && depth) return { unit, depth: depth - 1 }
+    return context
   },
-  hash(levels) {
-    return levels.reduce((hash, level) => Math.imul(hash, 31) + level, 0)
+  hash({ unit, depth }) {
+    return Math.imul(unit, 65537) + depth
   },
-  reuse(levels) {
-    return levels
+  reuse(context, node, _stack, input) {
+    if (context.unit) return context
+    let unit = 0
+    node.iterate({
+      enter(child) {
+        if (child.type.id === terms.Block && !unit) unit = width(input, child.from)
+        return !unit
+      },
+    })
+    return unit ? { unit, depth: 0 } : context
   },
 })
 
@@ -32,18 +57,57 @@ export const layout: ExternalTokenizer = new ExternalTokenizer(
       input.acceptToken(terms.eof)
       return
     }
-    if (input.next !== -1 && input.peek(-1) !== LF) return
     const size = width(input)
     const next = input.peek(size)
-    if (next === LF || next === CR || (next === SLASH && input.peek(size + 1) === SLASH)) return
-    const levels = stack.context as Levels
-    const current = levels.at(-1) ?? 0
-    if ((next === -1 || size < current) && levels.length > 1 && stack.canShift(terms.dedent)) {
-      input.acceptToken(terms.dedent)
-    } else if (size > current && next !== -1 && stack.canShift(terms.indent)) {
+    const blank = next === LF || next === CR || (next === SLASH && input.peek(size + 1) === SLASH)
+    const lineStart =
+      input.peek(-1) === LF && input.peek(input.peek(-2) === CR ? -3 : -2) !== BACKSLASH
+    if (!blank && (input.pos === 0 || lineStart || input.next === -1)) {
+      const { unit, depth } = stack.context as Indentation
+      const current = unit * depth
+      if ((next === -1 || size < current) && depth && stack.canShift(terms.dedent)) {
+        input.acceptToken(terms.dedent)
+        return
+      }
+      if (size > current && next !== -1) {
+        if ((unit && size !== current + unit) || !stack.canShift(terms.indent)) return
+        input.advance(size)
+        input.acceptToken(terms.indent)
+        return
+      }
+    }
+    if (size) {
       input.advance(size)
-      input.acceptToken(terms.indent)
+      input.acceptToken(terms.space)
     }
   },
   { contextual: true },
 )
+
+const separators = new Set([
+  -1,
+  SPACE,
+  TAB,
+  CR,
+  LF,
+  QUOTE,
+  APOSTROPHE,
+  OPEN_PAREN,
+  CLOSE_PAREN,
+  COLON,
+])
+
+export const words: ExternalTokenizer = new ExternalTokenizer((input) => {
+  let value = ''
+  while (!separators.has(input.next)) {
+    if (input.next === SLASH && input.peek(1) === SLASH) break
+    if (input.next === BACKSLASH && (input.peek(1) === LF || input.peek(1) === CR)) break
+    value += String.fromCharCode(input.next)
+    input.advance()
+  }
+  if (!value) return
+  if (value.startsWith('$')) input.acceptToken(terms.VariableName)
+  else if (!Number.isNaN(Number(value))) input.acceptToken(terms.Number)
+  else if (/^[+*/%=<>!&|-]+$/.test(value)) input.acceptToken(terms.Operator)
+  else input.acceptToken(terms.word)
+})

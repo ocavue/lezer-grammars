@@ -31,21 +31,15 @@ Undefined { @specialize<word, "undefined"> }
 CallExpression { "(" Command ")" }
 
 @context indentation from "./tokens.ts"
-@external tokens layout from "./tokens.ts" { indent, dedent, eof }
+@external tokens layout from "./tokens.ts" { indent, dedent, eof, space }
+@external tokens words from "./tokens.ts" { word, Number, VariableName, Operator }
 @external propSource narratHighlighting from "./highlight.ts"
 
 @tokens {
-  space { $[ \t]+ }
   newline { "\r"? "\n" }
   LineContinuation { "\\" newline }
   Comment { "//" ![\r\n]* }
-  word { (escapeWord | ![ \t\r\n():"'\\$]) (escapeWord | ![ \t\r\n():"'\\])* }
-  escapeWord { "\\" ![ \t\r\n()] }
-  VariableName { "$" ![ \t\r\n():"'\\]+ }
-  Operator { $[+*/%=<>!&|\-]+ }
-  Number { $[+\-]? @digit+ ("." @digit+)? }
   String { '"' (!["\\\r\n] | escape)* '"' | "'" (!['\\\r\n] | escape)* "'" }
   escape { "\\" ("\r"? "\n" | ![\r\n]) }
-  @precedence { Comment, Number, Operator, word }
 }
 @detectDelim
