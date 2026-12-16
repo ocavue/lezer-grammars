@@ -1,0 +1,96 @@
+ 1 │ !!! 5
+   │ └───┴─ Doctype · meta
+   │        in Document › Statement
+ 2 │ %html(lang="en")
+   │ └───┤ └──┤ └──┴─ String · string                in Document › Element › Tag › Attributes › Attribute
+   │     │    └────── AttributeName · propertyName   in Document › Element › Tag › Attributes › Attribute
+   │     └─────────── TagName · typeName             in Document › Element › Tag
+ 3 │   %head
+   │   └───┴─ TagName · typeName
+   │          in Document › Element › Block › Element › Tag
+ 4 │     %meta(charset="utf-8")/
+   │     └───┤ └─────┤ └─────┤ └─ SelfClose · operator           in Document › Element › Block › Element › Block › Element › Tag
+   │         │       │       └─── String · string                in Document › Element › Block › Element › Block › Element › Tag › Attributes › Attribute
+   │         │       └─────────── AttributeName · propertyName   in Document › Element › Block › Element › Block › Element › Tag › Attributes › Attribute
+   │         └─────────────────── TagName · typeName             in Document › Element › Block › Element › Block › Element › Tag
+ 5 │     %title= @collection.title
+   │     └────┤│ └───────────────┴─ Ruby · variableName   in Document › Element › Block › Element › Block › Element › Tag › Script
+   │          │└─────────────────── Output · operator     in Document › Element › Block › Element › Block › Element › Tag › Script
+   │          └──────────────────── TagName · typeName    in Document › Element › Block › Element › Block › Element › Tag
+ 6 │   %body
+   │   └───┴─ TagName · typeName
+   │          in Document › Element › Block › Element › Tag
+ 7 │     %header.site
+   │     └─────┤└───┴─ ClassName · className
+   │           └────── TagName · typeName
+   │                   in Document › Element › Block › Element › Block › Element › Tag
+ 8 │       %h1 Reading list
+   │       └─┤ └──────────┴─ Text · string
+   │         └────────────── TagName · typeName
+   │                         in Document › Element › Block › Element › Block › Element › Block › Element › Tag
+ 9 │       %p Welcome, #{@reader.name}!
+   │       └┤ └───────┤└┤└──────────┤│└─ Text · string                      in Document › Element › Block › Element › Block › Element › Block › Element › Tag
+   │        │         │ │           │└── InterpolationEnd · punctuation     in Document › Element › Block › Element › Block › Element › Block › Element › Tag › Interpolation
+   │        │         │ │           └─── Expression · variableName          in Document › Element › Block › Element › Block › Element › Block › Element › Tag › Interpolation
+   │        │         │ └─────────────── InterpolationStart · punctuation   in Document › Element › Block › Element › Block › Element › Block › Element › Tag › Interpolation
+   │        │         └───────────────── Text · string                      in Document › Element › Block › Element › Block › Element › Block › Element › Tag
+   │        └─────────────────────────── TagName · typeName                 in Document › Element › Block › Element › Block › Element › Block › Element › Tag
+10 │     %main#books
+   │     └───┤└────┴─ Id · labelName
+   │         └─────── TagName · typeName
+   │                  in Document › Element › Block › Element › Block › Element › Tag
+11 │       - if @books.empty?
+   │       │ └──────────────┴─ Ruby · variableName
+   │       └────────────────── Dash · operator
+   │                           in Document › Element › Block › Element › Block › Element › Block › Statement › SilentScript
+12 │         %p No books yet.
+   │         └┤ └───────────┴─ Text · string
+   │          └─────────────── TagName · typeName
+   │                           in Document › Element › Block › Element › Block › Element › Block › Statement › Block › Element › Tag
+13 │       - else
+   │       │ └──┴─ Ruby · variableName
+   │       └────── Dash · operator
+   │               in Document › Element › Block › Element › Block › Element › Block › Statement › SilentScript
+14 │         %ul
+   │         └─┴─ TagName · typeName
+   │              in Document › Element › Block › Element › Block › Element › Block › Statement › Block › Element › Tag
+15 │           - @books.each do |book|
+   │           │ └───────────────────┴─ Ruby · variableName
+   │           └─────────────────────── Dash · operator
+   │                                    in Document › Element › Block › Element › Block › Element › Block › Statement › Block › Element › Block › Statement › SilentScript
+16 │             %li.entry[book]
+   │             └─┤└────┤└────┴─ ObjectReference · variableName
+   │               │     └─────── ClassName · className
+   │               └───────────── TagName · typeName
+   │                              in Document › Element › Block › Element › Block › Element › Block › Statement › Block › Element › Block › Statement › Block › Element › Tag
+17 │               %a{href: book.url}= book.title
+   │               └┤└──────────────┤│ └────────┴─ Ruby · variableName             in Document › Element › Block › Element › Block › Element › Block › Statement › Block › Element › Block › Statement › Block › Element › Block › Element › Tag › Script
+   │                │               │└──────────── Output · operator               in Document › Element › Block › Element › Block › Element › Block › Statement › Block › Element › Block › Statement › Block › Element › Block › Element › Tag › Script
+   │                │               └───────────── RubyAttributes · variableName   in Document › Element › Block › Element › Block › Element › Block › Statement › Block › Element › Block › Statement › Block › Element › Block › Element › Tag
+   │                └───────────────────────────── TagName · typeName              in Document › Element › Block › Element › Block › Element › Block › Statement › Block › Element › Block › Statement › Block › Element › Block › Element › Tag
+18 │               %small by #{book.author}
+   │               └────┤ └─┤└┤└─────────┤└─ InterpolationEnd · punctuation     in Document › Element › Block › Element › Block › Element › Block › Statement › Block › Element › Block › Statement › Block › Element › Block › Element › Tag › Interpolation
+   │                    │   │ │          └── Expression · variableName          in Document › Element › Block › Element › Block › Element › Block › Statement › Block › Element › Block › Statement › Block › Element › Block › Element › Tag › Interpolation
+   │                    │   │ └───────────── InterpolationStart · punctuation   in Document › Element › Block › Element › Block › Element › Block › Statement › Block › Element › Block › Statement › Block › Element › Block › Element › Tag › Interpolation
+   │                    │   └─────────────── Text · string                      in Document › Element › Block › Element › Block › Element › Block › Statement › Block › Element › Block › Statement › Block › Element › Block › Element › Tag
+   │                    └─────────────────── TagName · typeName                 in Document › Element › Block › Element › Block › Element › Block › Statement › Block › Element › Block › Statement › Block › Element › Block › Element › Tag
+19 │     %footer
+   │     └─────┴─ TagName · typeName
+   │              in Document › Element › Block › Element › Block › Element › Tag
+20 │       %a(href="/") Home
+   │       └┤ └──┤ └─┤  └──┴─ Text · string                  in Document › Element › Block › Element › Block › Element › Block › Element › Tag
+   │        │    │   └─────── String · string                in Document › Element › Block › Element › Block › Element › Block › Element › Tag › Attributes › Attribute
+   │        │    └─────────── AttributeName · propertyName   in Document › Element › Block › Element › Block › Element › Block › Element › Tag › Attributes › Attribute
+   │        └──────────────── TagName · typeName             in Document › Element › Block › Element › Block › Element › Block › Element › Tag
+21 │     :css
+   │     └──┴─ FilterName · meta
+   │           in Document › Element › Block › Element › Block › Statement › Filter
+22 │       .entry {
+   │       └──────┴─ Text · string
+   │                 in Document › Element › Block › Element › Block › Statement › Filter
+23 │         padding: 1rem;
+   │         └────────────┴─ Text · string
+   │                         in Document › Element › Block › Element › Block › Statement › Filter
+24 │       }
+   │       └─ Text · string
+   │          in Document › Element › Block › Element › Block › Statement › Filter
