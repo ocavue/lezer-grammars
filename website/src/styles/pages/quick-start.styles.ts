@@ -1,14 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 
-import {
-  colors,
-  fontSizes,
-  fontWeights,
-  letterSpacings,
-  radii,
-  sizes,
-  space,
-} from '../tokens.stylex.ts'
+import { colors, fontSizes, fontWeights, letterSpacings, sizes, space } from '../tokens.stylex.ts'
 
 export const quickStartStyles = stylex.create({
   page: {
@@ -42,13 +34,5 @@ export const quickStartStyles = stylex.create({
   text: {
     margin: 0,
     color: colors.textMuted,
-  },
-  link: {
-    borderRadius: radii.sm,
-    color: colors.accent,
-    textDecorationLine: {
-      default: 'none',
-      ':hover': 'underline',
-    },
   },
 })
