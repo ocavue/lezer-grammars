@@ -198,11 +198,11 @@ whileKeyword[@name=while] { @specialize<identifier, "while"> }
     (digit+ ("." digit*)? | "." digit+) ($[eE] $[+\-]? digit+)?
   }
 
-  escape { "\\" ("z" $[ \t\n\r\u{b}\u{c}]* | ![z]) }
+  escape { "\\" ("z" $[ \t\n\r\u{b}\u{c}]* | "\r\n" | ![z]) }
 
   String {
-    '"' (![\\\n"] | escape)* '"' |
-    "'" (![\\\n'] | escape)* "'"
+    '"' (![\\\n\r"] | escape)* '"' |
+    "'" (![\\\n\r'] | escape)* "'"
   }
 
   "=" "," ";" ":" "::" "." ".." "..." "(" ")" "[" "]" "{" "}"
