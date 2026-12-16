@@ -1,0 +1,55 @@
+ 1 │ z := + 1
+   │ │ └┤ │ └─ ⚠                                              in Justfile › Assignment
+   │ │  │ └─── "+" · operator                                 in Justfile › Assignment › ⚠
+   │ │  └───── ":=" · operator                                in Justfile › Assignment
+   │ └──────── VariableDefinition · variableName.definition   in Justfile › Assignment
+ 2 │ w := "ok"
+   │ │ └┤ └──┴─ String · string
+   │ │  └────── ":=" · operator
+   │ └───────── VariableDefinition · variableName.definition
+   │            in Justfile › Assignment
+ 3 │ bad recipe ::: here
+   │ └─┤ └────┤ │└─────┴─ Text                                      in Justfile › Recipe › RecipeBody › RecipeLine
+   │   │      │ │└─────── ⚠                                         in Justfile › Recipe › RecipeBody
+   │   │      │ └──────── ":" · punctuation                         in Justfile › Recipe
+   │   │      └────────── ParameterName · variableName.definition   in Justfile › Recipe › Parameter
+   │   └───────────────── RecipeName · variableName.definition      in Justfile › Recipe
+ 4 │ good:
+   │ └──┤└─ ":" · punctuation
+   │    └── RecipeName · variableName.definition
+   │        in Justfile › Recipe
+ 5 │     echo fine
+   │     └───────┴─ Text
+   │                in Justfile › Recipe › RecipeBody › RecipeLine
+ 6 │ alias := nothing
+   │ └───┤ └┤ └─────┴─ VariableName · variableName
+   │     │  └───────── ":=" · operator
+   │     └──────────── VariableDefinition · variableName.definition
+   │                   in Justfile › Assignment
+ 7 │ alias a := good
+   │ └───┤ │ └┤ └──┴─ RecipeName · variableName
+   │     │ │  └────── ":=" · operator
+   │     │ └───────── RecipeName · variableName
+   │     └─────────── Keyword · keyword
+   │                  in Justfile › Alias
+ 8 │ q := if a == b { "c"
+   │ │ └┤ └┤ │ └┤ │ │ └─┴─ String · string                                in Justfile › Assignment › IfExpression › Block
+   │ │  │  │ │  │ │ └───── "{" · punctuation                              in Justfile › Assignment › IfExpression › Block
+   │ │  │  │ │  │ └─────── VariableName · variableName                    in Justfile › Assignment › IfExpression › BinaryExpression
+   │ │  │  │ │  └───────── CompareOp · operator                           in Justfile › Assignment › IfExpression › BinaryExpression
+   │ │  │  │ └──────────── VariableName · variableName                    in Justfile › Assignment › IfExpression › BinaryExpression
+   │ │  │  └────────────── if · keyword                                   in Justfile › Assignment › IfExpression
+   │ │  └───────────────── ":=" · operator                                in Justfile › Assignment
+   │ └──────────────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+ 9 │ r := "ok"
+   │ │ └┤ └──┴─ String · string                                in Justfile › Assignment
+   │ │  └────── ":=" · operator                                in Justfile › Assignment
+   │ └───────── VariableDefinition · variableName.definition   in Justfile › Assignment
+   │ └───────── ⚠                                              in Justfile
+   │ └───────── ⚠                                              in Justfile › Assignment › IfExpression › Block
+10 │ x := "unterminated
+   │ │ └┤ │└──────────┴─ VariableName · variableName
+   │ │  │ └───────────── ⚠
+   │ │  └─────────────── ":=" · operator
+   │ └────────────────── VariableDefinition · variableName.definition
+   │                     in Justfile › Assignment

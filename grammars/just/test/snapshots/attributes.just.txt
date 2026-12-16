@@ -1,0 +1,192 @@
+ 1 │ [private]
+   │ │└─────┤└─ "]" · punctuation      in Justfile › AttributeList
+   │ │      └── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └───────── "[" · punctuation      in Justfile › AttributeList
+ 2 │ helper:
+   │ └────┤└─ ":" · punctuation
+   │      └── RecipeName · variableName.definition
+   │          in Justfile › Recipe
+ 3 │     echo helper
+   │     └─────────┴─ Text
+   │                  in Justfile › Recipe › RecipeBody › RecipeLine
+ 4 │
+ 5 │ [no-cd]
+   │ │└───┤└─ "]" · punctuation      in Justfile › AttributeList
+   │ │    └── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └─────── "[" · punctuation      in Justfile › AttributeList
+ 6 │ [linux]
+   │ │└───┤└─ "]" · punctuation      in Justfile › AttributeList
+   │ │    └── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └─────── "[" · punctuation      in Justfile › AttributeList
+ 7 │ [macos, windows]
+   │ │└───┤│ └─────┤└─ "]" · punctuation      in Justfile › AttributeList
+   │ │    ││       └── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ │    │└────────── "," · punctuation      in Justfile › AttributeList
+   │ │    └─────────── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └──────────────── "[" · punctuation      in Justfile › AttributeList
+ 8 │ platform:
+   │ └──────┤└─ ":" · punctuation
+   │        └── RecipeName · variableName.definition
+   │            in Justfile › Recipe
+ 9 │     echo {{ os() }}
+   │     └───┤└┤ └┤││ └┴─ "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │  ││└──── ")" · punctuation             in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › CallExpression › ArgList
+   │         │ │  │└───── "(" · punctuation             in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › CallExpression › ArgList
+   │         │ │  └────── FunctionName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › CallExpression
+   │         │ └───────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         └─────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+10 │
+11 │ [group('ci')]
+   │ │└───┤│└──┤│└─ "]" · punctuation      in Justfile › AttributeList
+   │ │    ││   │└── ")" · punctuation      in Justfile › AttributeList › Attribute › ArgList
+   │ │    ││   └─── String · string        in Justfile › AttributeList › Attribute › ArgList
+   │ │    │└─────── "(" · punctuation      in Justfile › AttributeList › Attribute › ArgList
+   │ │    └──────── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └───────────── "[" · punctuation      in Justfile › AttributeList
+12 │ [doc('Run the linter')]
+   │ │└─┤│└──────────────┤│└─ "]" · punctuation      in Justfile › AttributeList
+   │ │  ││               │└── ")" · punctuation      in Justfile › AttributeList › Attribute › ArgList
+   │ │  ││               └─── String · string        in Justfile › AttributeList › Attribute › ArgList
+   │ │  │└─────────────────── "(" · punctuation      in Justfile › AttributeList › Attribute › ArgList
+   │ │  └──────────────────── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └─────────────────────── "[" · punctuation      in Justfile › AttributeList
+13 │ lint:
+   │ └──┤└─ ":" · punctuation
+   │    └── RecipeName · variableName.definition
+   │        in Justfile › Recipe
+14 │     cargo clippy
+   │     └──────────┴─ Text
+   │                   in Justfile › Recipe › RecipeBody › RecipeLine
+15 │
+16 │ [group: 'ci']
+   │ │└───┤│ └──┤└─ "]" · punctuation      in Justfile › AttributeList
+   │ │    ││    └── String · string        in Justfile › AttributeList › Attribute
+   │ │    │└─────── ":" · punctuation      in Justfile › AttributeList › Attribute
+   │ │    └──────── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └───────────── "[" · punctuation      in Justfile › AttributeList
+17 │ format:
+   │ └────┤└─ ":" · punctuation
+   │      └── RecipeName · variableName.definition
+   │          in Justfile › Recipe
+18 │     cargo fmt
+   │     └───────┴─ Text
+   │                in Justfile › Recipe › RecipeBody › RecipeLine
+19 │
+20 │ [confirm]
+   │ │└─────┤└─ "]" · punctuation      in Justfile › AttributeList
+   │ │      └── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └───────── "[" · punctuation      in Justfile › AttributeList
+21 │ wipe:
+   │ └──┤└─ ":" · punctuation
+   │    └── RecipeName · variableName.definition
+   │        in Justfile › Recipe
+22 │     rm -rf tmp
+   │     └────────┴─ Text
+   │                 in Justfile › Recipe › RecipeBody › RecipeLine
+23 │
+24 │ [confirm('Really delete?')]
+   │ │└─────┤│└──────────────┤│└─ "]" · punctuation      in Justfile › AttributeList
+   │ │      ││               │└── ")" · punctuation      in Justfile › AttributeList › Attribute › ArgList
+   │ │      ││               └─── String · string        in Justfile › AttributeList › Attribute › ArgList
+   │ │      │└─────────────────── "(" · punctuation      in Justfile › AttributeList › Attribute › ArgList
+   │ │      └──────────────────── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └─────────────────────────── "[" · punctuation      in Justfile › AttributeList
+25 │ delete:
+   │ └────┤└─ ":" · punctuation
+   │      └── RecipeName · variableName.definition
+   │          in Justfile › Recipe
+26 │     rm -rf dist
+   │     └─────────┴─ Text
+   │                  in Justfile › Recipe › RecipeBody › RecipeLine
+27 │
+28 │ [script('node', '--no-warnings')]
+   │ │└────┤│└────┤│ └─────────────┤│└─ "]" · punctuation      in Justfile › AttributeList
+   │ │     ││     ││               │└── ")" · punctuation      in Justfile › AttributeList › Attribute › ArgList
+   │ │     ││     ││               └─── String · string        in Justfile › AttributeList › Attribute › ArgList
+   │ │     ││     │└─────────────────── "," · punctuation      in Justfile › AttributeList › Attribute › ArgList
+   │ │     ││     └──────────────────── String · string        in Justfile › AttributeList › Attribute › ArgList
+   │ │     │└────────────────────────── "(" · punctuation      in Justfile › AttributeList › Attribute › ArgList
+   │ │     └─────────────────────────── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └───────────────────────────────── "[" · punctuation      in Justfile › AttributeList
+29 │ script:
+   │ └────┤└─ ":" · punctuation
+   │      └── RecipeName · variableName.definition
+   │          in Justfile › Recipe
+30 │     console.log("hi")
+   │     └───────────────┴─ Text
+   │                        in Justfile › Recipe › RecipeBody › RecipeLine
+31 │
+32 │ [positional-arguments]
+   │ │└──────────────────┤└─ "]" · punctuation      in Justfile › AttributeList
+   │ │                   └── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └────────────────────── "[" · punctuation      in Justfile › AttributeList
+33 │ [no-exit-message]
+   │ │└─────────────┤└─ "]" · punctuation      in Justfile › AttributeList
+   │ │              └── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └───────────────── "[" · punctuation      in Justfile › AttributeList
+34 │ [parallel]
+   │ │└──────┤└─ "]" · punctuation      in Justfile › AttributeList
+   │ │       └── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └────────── "[" · punctuation      in Justfile › AttributeList
+35 │ args *a:
+   │ └──┤ ││└─ ":" · punctuation                         in Justfile › Recipe
+   │    │ │└── ParameterName · variableName.definition   in Justfile › Recipe › Variadic › Parameter
+   │    │ └─── "*" · keyword                             in Justfile › Recipe › Variadic
+   │    └───── RecipeName · variableName.definition      in Justfile › Recipe
+36 │     echo "$@"
+   │     └───────┴─ Text
+   │                in Justfile › Recipe › RecipeBody › RecipeLine
+37 │
+38 │ [private]
+   │ │└─────┤└─ "]" · punctuation      in Justfile › AttributeList
+   │ │      └── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └───────── "[" · punctuation      in Justfile › AttributeList
+39 │ internal := "x"
+   │ └──────┤ └┤ └─┴─ String · string
+   │        │  └───── ":=" · operator
+   │        └──────── VariableDefinition · variableName.definition
+   │                  in Justfile › Assignment
+40 │
+41 │ [arg('TARGET', pattern="(dev|release)")]
+   │ │└─┤│└──────┤│ └─────┤│└─────────────┤│└─ "]" · punctuation                         in Justfile › AttributeList
+   │ │  ││       ││       ││              │└── ")" · punctuation                         in Justfile › AttributeList › Attribute › ArgList
+   │ │  ││       ││       ││              └─── String · string                           in Justfile › AttributeList › Attribute › ArgList › KeywordArgument
+   │ │  ││       ││       │└────────────────── "=" · operator                            in Justfile › AttributeList › Attribute › ArgList › KeywordArgument
+   │ │  ││       ││       └─────────────────── ParameterName · variableName.definition   in Justfile › AttributeList › Attribute › ArgList › KeywordArgument
+   │ │  ││       │└─────────────────────────── "," · punctuation                         in Justfile › AttributeList › Attribute › ArgList
+   │ │  ││       └──────────────────────────── String · string                           in Justfile › AttributeList › Attribute › ArgList
+   │ │  │└──────────────────────────────────── "(" · punctuation                         in Justfile › AttributeList › Attribute › ArgList
+   │ │  └───────────────────────────────────── AttributeName · meta                      in Justfile › AttributeList › Attribute
+   │ └──────────────────────────────────────── "[" · punctuation                         in Justfile › AttributeList
+42 │ [arg("level", long="level", help='Log level',)]
+   │ │└─┤│└─────┤│ └──┤│└─────┤│ └──┤│└─────────┤││└─ "]" · punctuation                         in Justfile › AttributeList
+   │ │  ││      ││    ││      ││    ││          ││└── ")" · punctuation                         in Justfile › AttributeList › Attribute › ArgList
+   │ │  ││      ││    ││      ││    ││          │└─── "," · punctuation                         in Justfile › AttributeList › Attribute › ArgList
+   │ │  ││      ││    ││      ││    ││          └──── String · string                           in Justfile › AttributeList › Attribute › ArgList › KeywordArgument
+   │ │  ││      ││    ││      ││    │└─────────────── "=" · operator                            in Justfile › AttributeList › Attribute › ArgList › KeywordArgument
+   │ │  ││      ││    ││      ││    └──────────────── ParameterName · variableName.definition   in Justfile › AttributeList › Attribute › ArgList › KeywordArgument
+   │ │  ││      ││    ││      │└───────────────────── "," · punctuation                         in Justfile › AttributeList › Attribute › ArgList
+   │ │  ││      ││    ││      └────────────────────── String · string                           in Justfile › AttributeList › Attribute › ArgList › KeywordArgument
+   │ │  ││      ││    │└───────────────────────────── "=" · operator                            in Justfile › AttributeList › Attribute › ArgList › KeywordArgument
+   │ │  ││      ││    └────────────────────────────── ParameterName · variableName.definition   in Justfile › AttributeList › Attribute › ArgList › KeywordArgument
+   │ │  ││      │└─────────────────────────────────── "," · punctuation                         in Justfile › AttributeList › Attribute › ArgList
+   │ │  ││      └──────────────────────────────────── String · string                           in Justfile › AttributeList › Attribute › ArgList
+   │ │  │└─────────────────────────────────────────── "(" · punctuation                         in Justfile › AttributeList › Attribute › ArgList
+   │ │  └──────────────────────────────────────────── AttributeName · meta                      in Justfile › AttributeList › Attribute
+   │ └─────────────────────────────────────────────── "[" · punctuation                         in Justfile › AttributeList
+43 │ build TARGET level="info":
+   │ └───┤ └────┤ └───┤│└────┤└─ ":" · punctuation                         in Justfile › Recipe
+   │     │      │     ││     └── String · string                           in Justfile › Recipe › Parameter
+   │     │      │     │└──────── "=" · operator                            in Justfile › Recipe › Parameter
+   │     │      │     └───────── ParameterName · variableName.definition   in Justfile › Recipe › Parameter
+   │     │      └─────────────── ParameterName · variableName.definition   in Justfile › Recipe › Parameter
+   │     └────────────────────── RecipeName · variableName.definition      in Justfile › Recipe
+44 │     echo {{ TARGET }} {{ level }}
+   │     └───┤└┤ └────┤ └┤│└┤ └───┤ └┴─ "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │      │  ││ │     └──── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │      │  ││ └────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │      │  │└──────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+   │         │ │      │  └───────────── "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │      └──────────────── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ └─────────────────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         └───────────────────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine

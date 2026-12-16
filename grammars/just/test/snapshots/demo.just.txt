@@ -1,0 +1,206 @@
+ 1 │ #!/usr/bin/env just --justfile
+   │ └────────────────────────────┴─ Comment · comment
+   │                                 in Justfile
+ 2 │
+ 3 │ set shell := ["bash", "-uc"]
+   │ └─┤ └───┤ └┤ │└────┤│ └───┤└─ "]" · punctuation            in Justfile › Setting › List
+   │   │     │  │ │     ││     └── String · string              in Justfile › Setting › List
+   │   │     │  │ │     │└──────── "," · punctuation            in Justfile › Setting › List
+   │   │     │  │ │     └───────── String · string              in Justfile › Setting › List
+   │   │     │  │ └─────────────── "[" · punctuation            in Justfile › Setting › List
+   │   │     │  └───────────────── ":=" · operator              in Justfile › Setting
+   │   │     └──────────────────── SettingName · propertyName   in Justfile › Setting
+   │   └────────────────────────── Keyword · keyword            in Justfile › Setting
+ 4 │ set dotenv-load
+   │ └─┤ └─────────┴─ SettingName · propertyName
+   │   └───────────── Keyword · keyword
+   │                  in Justfile › Setting
+ 5 │
+ 6 │ alias b := build
+   │ └───┤ │ └┤ └───┴─ RecipeName · variableName
+   │     │ │  └─────── ":=" · operator
+   │     │ └────────── RecipeName · variableName
+   │     └──────────── Keyword · keyword
+   │                   in Justfile › Alias
+ 7 │
+ 8 │ version := `git describe --tags --always`
+   │ └─────┤ └┤ └────────────────────────────┴─ Command · string2
+   │       │  └──────────────────────────────── ":=" · operator
+   │       └─────────────────────────────────── VariableDefinition · variableName.definition
+   │                                            in Justfile › Assignment
+ 9 │ target := env_var_or_default('TARGET', 'debug')
+   │ └────┤ └┤ └────────────────┤│└──────┤│ └─────┤└─ ")" · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │      │  │                  ││       ││       └── String · string                                in Justfile › Assignment › CallExpression › ArgList
+   │      │  │                  ││       │└────────── "," · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │      │  │                  ││       └─────────── String · string                                in Justfile › Assignment › CallExpression › ArgList
+   │      │  │                  │└─────────────────── "(" · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │      │  │                  └──────────────────── FunctionName · variableName                    in Justfile › Assignment › CallExpression
+   │      │  └─────────────────────────────────────── ":=" · operator                                in Justfile › Assignment
+   │      └────────────────────────────────────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+10 │ out_dir := justfile_directory() / "target" / target
+   │ └─────┤ └┤ └────────────────┤││ │ └──────┤ │ └────┴─ VariableName · variableName                    in Justfile › Assignment › BinaryExpression › BinaryExpression
+   │       │  │                  │││ │        │ └──────── "/" · operator                                 in Justfile › Assignment › BinaryExpression › BinaryExpression
+   │       │  │                  │││ │        └────────── String · string                                in Justfile › Assignment › BinaryExpression › BinaryExpression
+   │       │  │                  │││ └─────────────────── "/" · operator                                 in Justfile › Assignment › BinaryExpression
+   │       │  │                  ││└───────────────────── ")" · punctuation                              in Justfile › Assignment › BinaryExpression › CallExpression › ArgList
+   │       │  │                  │└────────────────────── "(" · punctuation                              in Justfile › Assignment › BinaryExpression › CallExpression › ArgList
+   │       │  │                  └─────────────────────── FunctionName · variableName                    in Justfile › Assignment › BinaryExpression › CallExpression
+   │       │  └────────────────────────────────────────── ":=" · operator                                in Justfile › Assignment
+   │       └───────────────────────────────────────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+11 │ flags := if target == "release" { "--release" } else { "" }
+   │ └───┤ └┤ └┤ └────┤ └┤ └───────┤ │ └─────────┤ │ └──┤ │ └┤ └─ "}" · punctuation                              in Justfile › Assignment › IfExpression › Block
+   │     │  │  │      │  │         │ │           │ │    │ │  └─── String · string                                in Justfile › Assignment › IfExpression › Block
+   │     │  │  │      │  │         │ │           │ │    │ └────── "{" · punctuation                              in Justfile › Assignment › IfExpression › Block
+   │     │  │  │      │  │         │ │           │ │    └──────── else · keyword                                 in Justfile › Assignment › IfExpression
+   │     │  │  │      │  │         │ │           │ └───────────── "}" · punctuation                              in Justfile › Assignment › IfExpression › Block
+   │     │  │  │      │  │         │ │           └─────────────── String · string                                in Justfile › Assignment › IfExpression › Block
+   │     │  │  │      │  │         │ └─────────────────────────── "{" · punctuation                              in Justfile › Assignment › IfExpression › Block
+   │     │  │  │      │  │         └───────────────────────────── String · string                                in Justfile › Assignment › IfExpression › BinaryExpression
+   │     │  │  │      │  └─────────────────────────────────────── CompareOp · operator                           in Justfile › Assignment › IfExpression › BinaryExpression
+   │     │  │  │      └────────────────────────────────────────── VariableName · variableName                    in Justfile › Assignment › IfExpression › BinaryExpression
+   │     │  │  └───────────────────────────────────────────────── if · keyword                                   in Justfile › Assignment › IfExpression
+   │     │  └──────────────────────────────────────────────────── ":=" · operator                                in Justfile › Assignment
+   │     └─────────────────────────────────────────────────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+12 │
+13 │ export RUST_LOG := "info"
+   │ └────┤ └──────┤ └┤ └────┴─ String · string                                in Justfile › ExportDeclaration › Assignment
+   │      │        │  └──────── ":=" · operator                                in Justfile › ExportDeclaration › Assignment
+   │      │        └─────────── VariableDefinition · variableName.definition   in Justfile › ExportDeclaration › Assignment
+   │      └──────────────────── Keyword · keyword                              in Justfile › ExportDeclaration
+14 │
+15 │ # List the available recipes
+   │ └──────────────────────────┴─ Comment · comment
+   │                               in Justfile
+16 │ default:
+   │ └─────┤└─ ":" · punctuation
+   │       └── RecipeName · variableName.definition
+   │           in Justfile › Recipe
+17 │     @just --list
+   │     │└─────────┴─ Text
+   │     └──────────── LinePrefix · keyword
+   │                   in Justfile › Recipe › RecipeBody › RecipeLine
+18 │
+19 │ # Build the project
+   │ └─────────────────┴─ Comment · comment
+   │                      in Justfile
+20 │ [group('dev')]
+   │ │└───┤│└───┤│└─ "]" · punctuation      in Justfile › AttributeList
+   │ │    ││    │└── ")" · punctuation      in Justfile › AttributeList › Attribute › ArgList
+   │ │    ││    └─── String · string        in Justfile › AttributeList › Attribute › ArgList
+   │ │    │└──────── "(" · punctuation      in Justfile › AttributeList › Attribute › ArgList
+   │ │    └───────── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └────────────── "[" · punctuation      in Justfile › AttributeList
+21 │ build *args: fmt
+   │ └───┤ │└──┤│ └─┴─ RecipeName · variableName                 in Justfile › Recipe › Dependency
+   │     │ │   │└───── ":" · punctuation                         in Justfile › Recipe
+   │     │ │   └────── ParameterName · variableName.definition   in Justfile › Recipe › Variadic › Parameter
+   │     │ └────────── "*" · keyword                             in Justfile › Recipe › Variadic
+   │     └──────────── RecipeName · variableName.definition      in Justfile › Recipe
+22 │     cargo build {{ flags }} {{ args }}
+   │     └──────────┤└┤ └───┤ └┤│└┤ └──┤ └┴─ "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                │ │     │  ││ │    └──── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                │ │     │  ││ └───────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                │ │     │  │└─────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+   │                │ │     │  └──────────── "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                │ │     └─────────────── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                │ └───────────────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                └─────────────────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+23 │     @echo "built {{ version }} into {{ out_dir }}"
+   │     │└──────────┤└┤ └─────┤ └┤└────┤└┤ └─────┤ └┤└─ Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+   │     │           │ │       │  │     │ │       │  └── "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │     │           │ │       │  │     │ │       └───── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │     │           │ │       │  │     │ └───────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │     │           │ │       │  │     └─────────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+   │     │           │ │       │  └───────────────────── "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │     │           │ │       └──────────────────────── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │     │           │ └──────────────────────────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │     │           └────────────────────────────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+   │     └────────────────────────────────────────────── LinePrefix · keyword          in Justfile › Recipe › RecipeBody › RecipeLine
+24 │
+25 │ [private]
+   │ │└─────┤└─ "]" · punctuation      in Justfile › AttributeList
+   │ │      └── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └───────── "[" · punctuation      in Justfile › AttributeList
+26 │ fmt:
+   │ └─┤└─ ":" · punctuation
+   │   └── RecipeName · variableName.definition
+   │       in Justfile › Recipe
+27 │     cargo fmt --all
+   │     └─────────────┴─ Text
+   │                      in Justfile › Recipe › RecipeBody › RecipeLine
+28 │
+29 │ test filter='' $RUST_BACKTRACE='1': build
+   │ └──┤ └────┤│└┤ │└────────────┤│└─┤│ └───┴─ RecipeName · variableName                 in Justfile › Recipe › Dependency
+   │    │      ││ │ │             ││  │└─────── ":" · punctuation                         in Justfile › Recipe
+   │    │      ││ │ │             ││  └──────── String · string                           in Justfile › Recipe › Parameter
+   │    │      ││ │ │             │└─────────── "=" · operator                            in Justfile › Recipe › Parameter
+   │    │      ││ │ │             └──────────── ParameterName · variableName.definition   in Justfile › Recipe › Parameter
+   │    │      ││ │ └────────────────────────── "$" · keyword                             in Justfile › Recipe › Parameter
+   │    │      ││ └──────────────────────────── String · string                           in Justfile › Recipe › Parameter
+   │    │      │└────────────────────────────── "=" · operator                            in Justfile › Recipe › Parameter
+   │    │      └─────────────────────────────── ParameterName · variableName.definition   in Justfile › Recipe › Parameter
+   │    └────────────────────────────────────── RecipeName · variableName.definition      in Justfile › Recipe
+30 │     -cargo test {{ filter }}
+   │     │└─────────┤└┤ └────┤ └┴─ "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │     │          │ │      └──── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │     │          │ └─────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │     │          └───────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+   │     └──────────────────────── LinePrefix · keyword          in Justfile › Recipe › RecipeBody › RecipeLine
+31 │
+32 │ [confirm("Publish?")]
+   │ │└─────┤│└────────┤│└─ "]" · punctuation      in Justfile › AttributeList
+   │ │      ││         │└── ")" · punctuation      in Justfile › AttributeList › Attribute › ArgList
+   │ │      ││         └─── String · string        in Justfile › AttributeList › Attribute › ArgList
+   │ │      │└───────────── "(" · punctuation      in Justfile › AttributeList › Attribute › ArgList
+   │ │      └────────────── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └───────────────────── "[" · punctuation      in Justfile › AttributeList
+33 │ publish: (check "strict") && clean
+   │ └─────┤│ │└───┤ └──────┤│ └┤ └───┴─ RecipeName · variableName              in Justfile › Recipe › Dependency
+   │       ││ │    │        ││  └─────── "&&" · operator                        in Justfile › Recipe
+   │       ││ │    │        │└────────── ")" · punctuation                      in Justfile › Recipe › Dependency
+   │       ││ │    │        └─────────── String · string                        in Justfile › Recipe › Dependency
+   │       ││ │    └──────────────────── RecipeName · variableName              in Justfile › Recipe › Dependency
+   │       ││ └───────────────────────── "(" · punctuation                      in Justfile › Recipe › Dependency
+   │       │└─────────────────────────── ":" · punctuation                      in Justfile › Recipe
+   │       └──────────────────────────── RecipeName · variableName.definition   in Justfile › Recipe
+34 │     cargo publish
+   │     └───────────┴─ Text
+   │                    in Justfile › Recipe › RecipeBody › RecipeLine
+35 │
+36 │ check level:
+   │ └───┤ └───┤└─ ":" · punctuation                         in Justfile › Recipe
+   │     │     └── ParameterName · variableName.definition   in Justfile › Recipe › Parameter
+   │     └──────── RecipeName · variableName.definition      in Justfile › Recipe
+37 │     cargo clippy -- -D {{ level }}
+   │     └─────────────────┤└┤ └───┤ └┴─ "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                       │ │     └──── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                       │ └────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                       └──────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+38 │
+39 │ clean:
+   │ └───┤└─ ":" · punctuation
+   │     └── RecipeName · variableName.definition
+   │         in Justfile › Recipe
+40 │     rm -rf {{ out_dir }}
+   │     └─────┤└┤ └─────┤ └┴─ "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │           │ │       └──── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │           │ └──────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │           └────────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+41 │
+42 │ [script('python3')]
+   │ │└────┤│└───────┤│└─ "]" · punctuation      in Justfile › AttributeList
+   │ │     ││        │└── ")" · punctuation      in Justfile › AttributeList › Attribute › ArgList
+   │ │     ││        └─── String · string        in Justfile › AttributeList › Attribute › ArgList
+   │ │     │└──────────── "(" · punctuation      in Justfile › AttributeList › Attribute › ArgList
+   │ │     └───────────── AttributeName · meta   in Justfile › AttributeList › Attribute
+   │ └─────────────────── "[" · punctuation      in Justfile › AttributeList
+43 │ report:
+   │ └────┤└─ ":" · punctuation
+   │      └── RecipeName · variableName.definition
+   │          in Justfile › Recipe
+44 │     import sys
+   │     └────────┴─ Text
+   │                 in Justfile › Recipe › RecipeBody › RecipeLine
+45 │     print(sys.version)
+   │     └────────────────┴─ Text
+   │                         in Justfile › Recipe › RecipeBody › RecipeLine
