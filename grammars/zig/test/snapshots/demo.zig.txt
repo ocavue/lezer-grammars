@@ -1,0 +1,395 @@
+ 1 │ //! A small inventory module.
+   │ └───────────────────────────┴─ DocComment · comment
+   │                                in SourceFile
+ 2 │ const std = @import("std");
+   │ └───┤ └─┤ │ └─────┤││   ││└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │   │ │       │││   │└── ")" · punctuation                      in SourceFile › VariableDeclaration › BuiltinCall › ArgList
+   │     │   │ │       │││   └─── "\"" · string                          in SourceFile › VariableDeclaration › BuiltinCall › ArgList › String
+   │     │   │ │       ││└─────── "\"" · string                          in SourceFile › VariableDeclaration › BuiltinCall › ArgList › String
+   │     │   │ │       │└──────── "(" · punctuation                      in SourceFile › VariableDeclaration › BuiltinCall › ArgList
+   │     │   │ │       └───────── Builtin · macroName                    in SourceFile › VariableDeclaration › BuiltinCall
+   │     │   │ └───────────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │   └─────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └─────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+ 3 │
+ 4 │ /// An item kept in stock.
+   │ └────────────────────────┴─ DocComment · comment
+   │                             in SourceFile
+ 5 │ pub const Item = struct {
+   │ └─┤ └───┤ └──┤ │ └────┤ └─ "{" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody
+   │   │     │    │ │      └─── struct · keyword                       in SourceFile › VariableDeclaration › ContainerDeclaration
+   │   │     │    │ └────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │   │     │    └──────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │   │     └───────────────── const · keyword                        in SourceFile › VariableDeclaration
+   │   └─────────────────────── pub · keyword                          in SourceFile › VariableDeclaration
+ 6 │     name: []const u8,
+   │     └──┤│ ││└───┤ └┤└─ "," · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │        ││ ││    │  └── PrimitiveType · typeName               in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField › PointerType
+   │        ││ ││    └───── const · keyword                        in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField › PointerType
+   │        ││ │└────────── "]" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField › PointerType
+   │        ││ └─────────── "[" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField › PointerType
+   │        │└───────────── ":" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │        └────────────── Identifier · propertyName.definition   in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField › FieldName
+ 7 │     count: u32 = 0,
+   │     └───┤│ └─┤ │ │└─ "," · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │         ││   │ │ └── Number · number                        in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │         ││   │ └──── "=" · operator                         in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │         ││   └────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │         │└────────── ":" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │         └─────────── Identifier · propertyName.definition   in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField › FieldName
+ 8 │     kind: Kind,
+   │     └──┤│ └──┤└─ "," · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │        ││    └── Identifier · variableName              in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │        │└─────── ":" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │        └──────── Identifier · propertyName.definition   in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField › FieldName
+ 9 │
+10 │     pub const Kind = enum(u8) { tool, food, other };
+   │     └─┤ └───┤ └──┤ │ └──┤│└┤│ │ └──┤│ └──┤│ └───┤ │└─ ";" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › VariableDeclaration
+   │       │     │    │ │    ││ ││ │    ││    ││     │ └── "}" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › VariableDeclaration › ContainerDeclaration › ContainerBody
+   │       │     │    │ │    ││ ││ │    ││    ││     └──── Identifier · variableName              in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │       │     │    │ │    ││ ││ │    ││    │└────────── "," · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │       │     │    │ │    ││ ││ │    ││    └─────────── Identifier · variableName              in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │       │     │    │ │    ││ ││ │    │└──────────────── "," · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │       │     │    │ │    ││ ││ │    └───────────────── Identifier · variableName              in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │       │     │    │ │    ││ ││ └────────────────────── "{" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › VariableDeclaration › ContainerDeclaration › ContainerBody
+   │       │     │    │ │    ││ │└──────────────────────── ")" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › VariableDeclaration › ContainerDeclaration
+   │       │     │    │ │    ││ └───────────────────────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › VariableDeclaration › ContainerDeclaration
+   │       │     │    │ │    │└─────────────────────────── "(" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › VariableDeclaration › ContainerDeclaration
+   │       │     │    │ │    └──────────────────────────── enum · keyword                         in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › VariableDeclaration › ContainerDeclaration
+   │       │     │    │ └───────────────────────────────── "=" · operator                         in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › VariableDeclaration
+   │       │     │    └─────────────────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › VariableDeclaration
+   │       │     └──────────────────────────────────────── const · keyword                        in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › VariableDeclaration
+   │       └────────────────────────────────────────────── pub · keyword                          in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › VariableDeclaration
+11 │
+12 │     pub fn isEmpty(self: Item) bool {
+   │     └─┤ └┤ └─────┤│└──┤│ └──┤│ └──┤ └─ "{" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration › Block
+   │       │  │       ││   ││    ││    └─── PrimitiveType · typeName               in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration
+   │       │  │       ││   ││    │└──────── ")" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration › ParamList
+   │       │  │       ││   ││    └───────── Identifier · variableName.definition   in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration › ParamList › Param
+   │       │  │       ││   │└────────────── ":" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration › ParamList › Param
+   │       │  │       ││   └─────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration › ParamList › Param
+   │       │  │       │└─────────────────── "(" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration › ParamList
+   │       │  │       └──────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration
+   │       │  └──────────────────────────── fn · keyword                           in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration
+   │       └─────────────────────────────── pub · keyword                          in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration
+13 │         return self.count == 0;
+   │         └────┤ └──┤│└───┤ └┤ │└─ ";" · punctuation           in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration › Block › ExpressionStatement
+   │              │    ││    │  │ └── Number · number             in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration › Block › ExpressionStatement › ReturnExpression › BinaryExpression
+   │              │    ││    │  └──── "==" · operator             in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration › Block › ExpressionStatement › ReturnExpression › BinaryExpression
+   │              │    ││    └─────── Identifier · propertyName   in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration › Block › ExpressionStatement › ReturnExpression › BinaryExpression › MemberExpression
+   │              │    │└──────────── "." · operator              in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration › Block › ExpressionStatement › ReturnExpression › BinaryExpression › MemberExpression
+   │              │    └───────────── Identifier · propertyName   in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration › Block › ExpressionStatement › ReturnExpression › BinaryExpression › MemberExpression
+   │              └────────────────── return · keyword            in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration › Block › ExpressionStatement › ReturnExpression
+14 │     }
+   │     └─ "}" · punctuation
+   │        in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › FunctionDeclaration › Block
+15 │ };
+   │ │└─ ";" · punctuation   in SourceFile › VariableDeclaration
+   │ └── "}" · punctuation   in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody
+16 │
+17 │ pub const Error = error{ OutOfStock, NotFound };
+   │ └─┤ └───┤ └───┤ │ └───┤│ └────────┤│ └──────┤ │└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │   │     │     │ │     ││          ││        │ └── "}" · punctuation                      in SourceFile › VariableDeclaration › ErrorSetDeclaration
+   │   │     │     │ │     ││          ││        └──── Identifier · variableName              in SourceFile › VariableDeclaration › ErrorSetDeclaration
+   │   │     │     │ │     ││          │└───────────── "," · punctuation                      in SourceFile › VariableDeclaration › ErrorSetDeclaration
+   │   │     │     │ │     ││          └────────────── Identifier · variableName              in SourceFile › VariableDeclaration › ErrorSetDeclaration
+   │   │     │     │ │     │└───────────────────────── "{" · punctuation                      in SourceFile › VariableDeclaration › ErrorSetDeclaration
+   │   │     │     │ │     └────────────────────────── error · keyword                        in SourceFile › VariableDeclaration › ErrorSetDeclaration
+   │   │     │     │ └──────────────────────────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │   │     │     └────────────────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │   │     └──────────────────────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+   │   └────────────────────────────────────────────── pub · keyword                          in SourceFile › VariableDeclaration
+18 │
+19 │ pub fn take(items: []Item, name: []const u8) Error!*Item {
+   │ └─┤ └┤ └──┤│└───┤│ ││└──┤│ └──┤│ ││└───┤ └┤│ └───┤││└──┤ └─ "{" · punctuation                      in SourceFile › FunctionDeclaration › Block
+   │   │  │    ││    ││ ││   ││    ││ ││    │  ││     │││   └─── Identifier · variableName              in SourceFile › FunctionDeclaration › ErrorUnionType › PointerType
+   │   │  │    ││    ││ ││   ││    ││ ││    │  ││     ││└─────── "*" · operator                         in SourceFile › FunctionDeclaration › ErrorUnionType › PointerType
+   │   │  │    ││    ││ ││   ││    ││ ││    │  ││     │└──────── "!" · operator                         in SourceFile › FunctionDeclaration › ErrorUnionType
+   │   │  │    ││    ││ ││   ││    ││ ││    │  ││     └───────── Identifier · variableName              in SourceFile › FunctionDeclaration › ErrorUnionType
+   │   │  │    ││    ││ ││   ││    ││ ││    │  │└─────────────── ")" · punctuation                      in SourceFile › FunctionDeclaration › ParamList
+   │   │  │    ││    ││ ││   ││    ││ ││    │  └──────────────── PrimitiveType · typeName               in SourceFile › FunctionDeclaration › ParamList › Param › PointerType
+   │   │  │    ││    ││ ││   ││    ││ ││    └─────────────────── const · keyword                        in SourceFile › FunctionDeclaration › ParamList › Param › PointerType
+   │   │  │    ││    ││ ││   ││    ││ │└──────────────────────── "]" · punctuation                      in SourceFile › FunctionDeclaration › ParamList › Param › PointerType
+   │   │  │    ││    ││ ││   ││    ││ └───────────────────────── "[" · punctuation                      in SourceFile › FunctionDeclaration › ParamList › Param › PointerType
+   │   │  │    ││    ││ ││   ││    │└─────────────────────────── ":" · punctuation                      in SourceFile › FunctionDeclaration › ParamList › Param
+   │   │  │    ││    ││ ││   ││    └──────────────────────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration › ParamList › Param
+   │   │  │    ││    ││ ││   │└───────────────────────────────── "," · punctuation                      in SourceFile › FunctionDeclaration › ParamList
+   │   │  │    ││    ││ ││   └────────────────────────────────── Identifier · variableName              in SourceFile › FunctionDeclaration › ParamList › Param › PointerType
+   │   │  │    ││    ││ │└────────────────────────────────────── "]" · punctuation                      in SourceFile › FunctionDeclaration › ParamList › Param › PointerType
+   │   │  │    ││    ││ └─────────────────────────────────────── "[" · punctuation                      in SourceFile › FunctionDeclaration › ParamList › Param › PointerType
+   │   │  │    ││    │└───────────────────────────────────────── ":" · punctuation                      in SourceFile › FunctionDeclaration › ParamList › Param
+   │   │  │    ││    └────────────────────────────────────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration › ParamList › Param
+   │   │  │    │└─────────────────────────────────────────────── "(" · punctuation                      in SourceFile › FunctionDeclaration › ParamList
+   │   │  │    └──────────────────────────────────────────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration
+   │   │  └───────────────────────────────────────────────────── fn · keyword                           in SourceFile › FunctionDeclaration
+   │   └──────────────────────────────────────────────────────── pub · keyword                          in SourceFile › FunctionDeclaration
+20 │     for (items) |*item| {
+   │     └─┤ │└───┤│ ││└──┤│ └─ "{" · punctuation                      in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block
+   │       │ │    ││ ││   │└─── "|" · operator                         in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Payload
+   │       │ │    ││ ││   └──── Identifier · variableName.definition   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Payload
+   │       │ │    ││ │└──────── "*" · operator                         in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Payload
+   │       │ │    ││ └───────── "|" · operator                         in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Payload
+   │       │ │    │└─────────── ")" · punctuation                      in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression
+   │       │ │    └──────────── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression
+   │       │ └───────────────── "(" · punctuation                      in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression
+   │       └─────────────────── for · keyword                          in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression
+21 │         if (!std.mem.eql(u8, item.name, name)) continue;
+   │         └┤ ││└─┤│└─┤│└─┤│└┤│ └──┤│└──┤│ └──┤││ └──────┤└─ ";" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement
+   │          │ ││  ││  ││  ││ ││    ││   ││    │││        └── continue · keyword          in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › ContinueExpression
+   │          │ ││  ││  ││  ││ ││    ││   ││    ││└─────────── ")" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression
+   │          │ ││  ││  ││  ││ ││    ││   ││    │└──────────── ")" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › UnaryExpression › CallExpression › ArgList
+   │          │ ││  ││  ││  ││ ││    ││   ││    └───────────── Identifier · variableName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › UnaryExpression › CallExpression › ArgList
+   │          │ ││  ││  ││  ││ ││    ││   │└────────────────── "," · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › UnaryExpression › CallExpression › ArgList
+   │          │ ││  ││  ││  ││ ││    ││   └─────────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › UnaryExpression › CallExpression › ArgList › MemberExpression
+   │          │ ││  ││  ││  ││ ││    │└─────────────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › UnaryExpression › CallExpression › ArgList › MemberExpression
+   │          │ ││  ││  ││  ││ ││    └──────────────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › UnaryExpression › CallExpression › ArgList › MemberExpression
+   │          │ ││  ││  ││  ││ │└───────────────────────────── "," · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › UnaryExpression › CallExpression › ArgList
+   │          │ ││  ││  ││  ││ └────────────────────────────── PrimitiveType · typeName    in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › UnaryExpression › CallExpression › ArgList
+   │          │ ││  ││  ││  │└──────────────────────────────── "(" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › UnaryExpression › CallExpression › ArgList
+   │          │ ││  ││  ││  └───────────────────────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › UnaryExpression › CallExpression › MemberExpression
+   │          │ ││  ││  │└──────────────────────────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › UnaryExpression › CallExpression › MemberExpression
+   │          │ ││  ││  └───────────────────────────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › UnaryExpression › CallExpression › MemberExpression › MemberExpression
+   │          │ ││  │└──────────────────────────────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › UnaryExpression › CallExpression › MemberExpression › MemberExpression
+   │          │ ││  └───────────────────────────────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › UnaryExpression › CallExpression › MemberExpression › MemberExpression
+   │          │ │└──────────────────────────────────────────── "!" · operator              in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › UnaryExpression
+   │          │ └───────────────────────────────────────────── "(" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression
+   │          └─────────────────────────────────────────────── if · keyword                in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression
+22 │         if (item.isEmpty()) return error.OutOfStock;
+   │         └┤ │└──┤│└─────┤│││ └────┤ └───┤│└────────┤└─ ";" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement
+   │          │ │   ││      ││││      │     ││         └── Identifier · variableName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › ReturnExpression › ErrorValue
+   │          │ │   ││      ││││      │     │└──────────── "." · operator              in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › ReturnExpression › ErrorValue
+   │          │ │   ││      ││││      │     └───────────── error · keyword             in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › ReturnExpression › ErrorValue
+   │          │ │   ││      ││││      └─────────────────── return · keyword            in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › ReturnExpression
+   │          │ │   ││      │││└────────────────────────── ")" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression
+   │          │ │   ││      ││└─────────────────────────── ")" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › CallExpression › ArgList
+   │          │ │   ││      │└──────────────────────────── "(" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › CallExpression › ArgList
+   │          │ │   ││      └───────────────────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › CallExpression › MemberExpression
+   │          │ │   │└──────────────────────────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › CallExpression › MemberExpression
+   │          │ │   └───────────────────────────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression › CallExpression › MemberExpression
+   │          │ └───────────────────────────────────────── "(" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression
+   │          └─────────────────────────────────────────── if · keyword                in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › IfExpression
+23 │         item.count -= 1;
+   │         └──┤│└───┤ └┤ │└─ ";" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement
+   │            ││    │  │ └── Number · number             in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › AssignmentExpression
+   │            ││    │  └──── "-=" · operator             in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › AssignmentExpression
+   │            ││    └─────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › AssignmentExpression › MemberExpression
+   │            │└──────────── "." · operator              in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › AssignmentExpression › MemberExpression
+   │            └───────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › AssignmentExpression › MemberExpression
+24 │         return item;
+   │         └────┤ └──┤└─ ";" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement
+   │              │    └── Identifier · variableName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › ReturnExpression
+   │              └─────── return · keyword            in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › ReturnExpression
+25 │     }
+   │     └─ "}" · punctuation
+   │        in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block
+26 │     return error.NotFound;
+   │     └────┤ └───┤│└──────┤└─ ";" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement
+   │          │     ││       └── Identifier · variableName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ReturnExpression › ErrorValue
+   │          │     │└────────── "." · operator              in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ReturnExpression › ErrorValue
+   │          │     └─────────── error · keyword             in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ReturnExpression › ErrorValue
+   │          └───────────────── return · keyword            in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ReturnExpression
+27 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › FunctionDeclaration › Block
+28 │
+29 │ pub fn main() !void {
+   │ └─┤ └┤ └──┤││ │└──┤ └─ "{" · punctuation                      in SourceFile › FunctionDeclaration › Block
+   │   │  │    │││ │   └─── PrimitiveType · typeName               in SourceFile › FunctionDeclaration
+   │   │  │    │││ └─────── "!" · operator                         in SourceFile › FunctionDeclaration
+   │   │  │    ││└───────── ")" · punctuation                      in SourceFile › FunctionDeclaration › ParamList
+   │   │  │    │└────────── "(" · punctuation                      in SourceFile › FunctionDeclaration › ParamList
+   │   │  │    └─────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration
+   │   │  └──────────────── fn · keyword                           in SourceFile › FunctionDeclaration
+   │   └─────────────────── pub · keyword                          in SourceFile › FunctionDeclaration
+30 │     var items = [_]Item{
+   │     └─┤ └───┤ │ │││└──┤└─ "{" · punctuation                      in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList
+   │       │     │ │ │││   └── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › ArrayType
+   │       │     │ │ ││└────── "]" · punctuation                      in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › ArrayType
+   │       │     │ │ │└─────── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › ArrayType
+   │       │     │ │ └──────── "[" · punctuation                      in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › ArrayType
+   │       │     │ └────────── "=" · operator                         in SourceFile › FunctionDeclaration › Block › VariableDeclaration
+   │       │     └──────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration › Block › VariableDeclaration
+   │       └────────────────── var · keyword                          in SourceFile › FunctionDeclaration › Block › VariableDeclaration
+31 │         .{ .name = "hammer", .count = 2, .kind = .tool },
+   │         ││ │└──┤ │ │      ││ │└───┤ │ ││ │└──┤ │ │└──┤ │└─ "," · punctuation           in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList
+   │         ││ │   │ │ │      ││ │    │ │ ││ │   │ │ │   │ └── "}" · punctuation           in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList
+   │         ││ │   │ │ │      ││ │    │ │ ││ │   │ │ │   └──── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit › EnumLiteral
+   │         ││ │   │ │ │      ││ │    │ │ ││ │   │ │ └──────── "." · operator              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit › EnumLiteral
+   │         ││ │   │ │ │      ││ │    │ │ ││ │   │ └────────── "=" · operator              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │         ││ │   │ │ │      ││ │    │ │ ││ │   └──────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │         ││ │   │ │ │      ││ │    │ │ ││ └──────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │         ││ │   │ │ │      ││ │    │ │ │└────────────────── "," · punctuation           in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList
+   │         ││ │   │ │ │      ││ │    │ │ └─────────────────── Number · number             in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │         ││ │   │ │ │      ││ │    │ └───────────────────── "=" · operator              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │         ││ │   │ │ │      ││ │    └─────────────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │         ││ │   │ │ │      ││ └──────────────────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │         ││ │   │ │ │      │└────────────────────────────── "," · punctuation           in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList
+   │         ││ │   │ │ │      └─────────────────────────────── "\"" · string               in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit › String
+   │         ││ │   │ │ └────────────────────────────────────── "\"" · string               in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit › String
+   │         ││ │   │ └──────────────────────────────────────── "=" · operator              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │         ││ │   └────────────────────────────────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │         ││ └────────────────────────────────────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │         │└──────────────────────────────────────────────── "{" · punctuation           in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList
+   │         └───────────────────────────────────────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit
+32 │         .{ .name = "apple", .kind = .food },
+   │         ││ │└──┤ │ │     ││ │└──┤ │ │└──┤ │└─ "," · punctuation           in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList
+   │         ││ │   │ │ │     ││ │   │ │ │   │ └── "}" · punctuation           in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList
+   │         ││ │   │ │ │     ││ │   │ │ │   └──── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit › EnumLiteral
+   │         ││ │   │ │ │     ││ │   │ │ └──────── "." · operator              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit › EnumLiteral
+   │         ││ │   │ │ │     ││ │   │ └────────── "=" · operator              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │         ││ │   │ │ │     ││ │   └──────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │         ││ │   │ │ │     ││ └──────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │         ││ │   │ │ │     │└────────────────── "," · punctuation           in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList
+   │         ││ │   │ │ │     └─────────────────── "\"" · string               in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit › String
+   │         ││ │   │ │ └───────────────────────── "\"" · string               in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit › String
+   │         ││ │   │ └─────────────────────────── "=" · operator              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │         ││ │   └───────────────────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │         ││ └───────────────────────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │         │└─────────────────────────────────── "{" · punctuation           in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList
+   │         └──────────────────────────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit
+33 │     };
+   │     │└─ ";" · punctuation   in SourceFile › FunctionDeclaration › Block › VariableDeclaration
+   │     └── "}" · punctuation   in SourceFile › FunctionDeclaration › Block › VariableDeclaration › InitExpression › InitList
+34 │     const item = take(&items, "apple") catch |err| {
+   │     └───┤ └──┤ │ └──┤││└───┤│ │     ││ └───┤ │└─┤│ └─ "{" · punctuation                      in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block
+   │         │    │ │    │││    ││ │     ││     │ │  │└─── "|" · operator                         in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Payload
+   │         │    │ │    │││    ││ │     ││     │ │  └──── Identifier · variableName.definition   in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Payload
+   │         │    │ │    │││    ││ │     ││     │ └─────── "|" · operator                         in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Payload
+   │         │    │ │    │││    ││ │     ││     └───────── catch · keyword                        in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression
+   │         │    │ │    │││    ││ │     │└─────────────── ")" · punctuation                      in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › CallExpression › ArgList
+   │         │    │ │    │││    ││ │     └──────────────── "\"" · string                          in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › CallExpression › ArgList › String
+   │         │    │ │    │││    ││ └────────────────────── "\"" · string                          in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › CallExpression › ArgList › String
+   │         │    │ │    │││    │└──────────────────────── "," · punctuation                      in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › CallExpression › ArgList
+   │         │    │ │    │││    └───────────────────────── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › CallExpression › ArgList › UnaryExpression
+   │         │    │ │    ││└────────────────────────────── "&" · operator                         in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › CallExpression › ArgList › UnaryExpression
+   │         │    │ │    │└─────────────────────────────── "(" · punctuation                      in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › CallExpression › ArgList
+   │         │    │ │    └──────────────────────────────── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › CallExpression
+   │         │    │ └───────────────────────────────────── "=" · operator                         in SourceFile › FunctionDeclaration › Block › VariableDeclaration
+   │         │    └─────────────────────────────────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration › Block › VariableDeclaration
+   │         └──────────────────────────────────────────── const · keyword                        in SourceFile › FunctionDeclaration › Block › VariableDeclaration
+35 │         std.debug.print("failed: {s}\n", .{@errorName(err)});
+   │         └─┤│└───┤│└───┤││           └┤││ ││└────────┤│└─┤│││└─ ";" · punctuation           in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement
+   │           ││    ││    │││            │││ ││         ││  │││└── ")" · punctuation           in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › ArgList
+   │           ││    ││    │││            │││ ││         ││  ││└─── "}" · punctuation           in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › ArgList › AnonymousInit › InitList
+   │           ││    ││    │││            │││ ││         ││  │└──── ")" · punctuation           in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › ArgList › AnonymousInit › InitList › BuiltinCall › ArgList
+   │           ││    ││    │││            │││ ││         ││  └───── Identifier · variableName   in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › ArgList › AnonymousInit › InitList › BuiltinCall › ArgList
+   │           ││    ││    │││            │││ ││         │└──────── "(" · punctuation           in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › ArgList › AnonymousInit › InitList › BuiltinCall › ArgList
+   │           ││    ││    │││            │││ ││         └───────── Builtin · macroName         in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › ArgList › AnonymousInit › InitList › BuiltinCall
+   │           ││    ││    │││            │││ │└─────────────────── "{" · punctuation           in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › ArgList › AnonymousInit › InitList
+   │           ││    ││    │││            │││ └──────────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › ArgList › AnonymousInit
+   │           ││    ││    │││            ││└────────────────────── "," · punctuation           in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › ArgList
+   │           ││    ││    │││            │└─────────────────────── "\"" · string               in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › ArgList › String
+   │           ││    ││    │││            └──────────────────────── Escape · string2            in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › ArgList › String
+   │           ││    ││    ││└───────────────────────────────────── "\"" · string               in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › ArgList › String
+   │           ││    ││    │└────────────────────────────────────── "(" · punctuation           in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › ArgList
+   │           ││    ││    └─────────────────────────────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › MemberExpression
+   │           ││    │└──────────────────────────────────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › MemberExpression
+   │           ││    └───────────────────────────────────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › MemberExpression › MemberExpression
+   │           │└────────────────────────────────────────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › MemberExpression › MemberExpression
+   │           └─────────────────────────────────────────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › CallExpression › MemberExpression › MemberExpression
+36 │         return;
+   │         └────┤└─ ";" · punctuation   in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement
+   │              └── return · keyword    in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block › ExpressionStatement › ReturnExpression
+37 │     };
+   │     │└─ ";" · punctuation   in SourceFile › FunctionDeclaration › Block › VariableDeclaration
+   │     └── "}" · punctuation   in SourceFile › FunctionDeclaration › Block › VariableDeclaration › BinaryExpression › Block
+38 │     std.debug.print("{s} left: {d}\n", .{ item.name, item.count });
+   │     └─┤│└───┤│└───┤││             └┤││ ││ └──┤│└──┤│ └──┤│└───┤ ││└─ ";" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement
+   │       ││    ││    │││              │││ ││    ││   ││    ││    │ │└── ")" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList
+   │       ││    ││    │││              │││ ││    ││   ││    ││    │ └─── "}" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › AnonymousInit › InitList
+   │       ││    ││    │││              │││ ││    ││   ││    ││    └───── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › AnonymousInit › InitList › MemberExpression
+   │       ││    ││    │││              │││ ││    ││   ││    │└────────── "." · operator              in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › AnonymousInit › InitList › MemberExpression
+   │       ││    ││    │││              │││ ││    ││   ││    └─────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › AnonymousInit › InitList › MemberExpression
+   │       ││    ││    │││              │││ ││    ││   │└──────────────── "," · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › AnonymousInit › InitList
+   │       ││    ││    │││              │││ ││    ││   └───────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › AnonymousInit › InitList › MemberExpression
+   │       ││    ││    │││              │││ ││    │└───────────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › AnonymousInit › InitList › MemberExpression
+   │       ││    ││    │││              │││ ││    └────────────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › AnonymousInit › InitList › MemberExpression
+   │       ││    ││    │││              │││ │└─────────────────────────── "{" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › AnonymousInit › InitList
+   │       ││    ││    │││              │││ └──────────────────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › AnonymousInit
+   │       ││    ││    │││              ││└────────────────────────────── "," · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList
+   │       ││    ││    │││              │└─────────────────────────────── "\"" · string               in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › String
+   │       ││    ││    │││              └──────────────────────────────── Escape · string2            in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › String
+   │       ││    ││    ││└─────────────────────────────────────────────── "\"" · string               in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › String
+   │       ││    ││    │└──────────────────────────────────────────────── "(" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList
+   │       ││    ││    └───────────────────────────────────────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › MemberExpression
+   │       ││    │└────────────────────────────────────────────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › MemberExpression
+   │       ││    └─────────────────────────────────────────────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › MemberExpression › MemberExpression
+   │       │└──────────────────────────────────────────────────────────── "." · operator              in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › MemberExpression › MemberExpression
+   │       └───────────────────────────────────────────────────────────── Identifier · propertyName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › CallExpression › MemberExpression › MemberExpression
+39 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › FunctionDeclaration › Block
+40 │
+41 │ test "take an item" {
+   │ └──┤ │            │ └─ "{" · punctuation   in SourceFile › TestDeclaration › Block
+   │    │ │            └─── "\"" · string       in SourceFile › TestDeclaration › String
+   │    │ └──────────────── "\"" · string       in SourceFile › TestDeclaration › String
+   │    └────────────────── test · keyword      in SourceFile › TestDeclaration
+42 │     var items = [_]Item{.{ .name = "saw", .count = 1, .kind = .tool }};
+   │     └─┤ └───┤ │ │││└──┤│││ │└──┤ │ │   ││ │└───┤ │ ││ │└──┤ │ │└──┤ ││└─ ";" · punctuation                      in SourceFile › TestDeclaration › Block › VariableDeclaration
+   │       │     │ │ │││   ││││ │   │ │ │   ││ │    │ │ ││ │   │ │ │   │ │└── "}" · punctuation                      in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList
+   │       │     │ │ │││   ││││ │   │ │ │   ││ │    │ │ ││ │   │ │ │   │ └─── "}" · punctuation                      in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList
+   │       │     │ │ │││   ││││ │   │ │ │   ││ │    │ │ ││ │   │ │ │   └───── Identifier · propertyName              in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit › EnumLiteral
+   │       │     │ │ │││   ││││ │   │ │ │   ││ │    │ │ ││ │   │ │ └───────── "." · operator                         in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit › EnumLiteral
+   │       │     │ │ │││   ││││ │   │ │ │   ││ │    │ │ ││ │   │ └─────────── "=" · operator                         in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │       │     │ │ │││   ││││ │   │ │ │   ││ │    │ │ ││ │   └───────────── Identifier · propertyName              in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │       │     │ │ │││   ││││ │   │ │ │   ││ │    │ │ ││ └───────────────── "." · operator                         in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │       │     │ │ │││   ││││ │   │ │ │   ││ │    │ │ │└─────────────────── "," · punctuation                      in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList
+   │       │     │ │ │││   ││││ │   │ │ │   ││ │    │ │ └──────────────────── Number · number                        in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │       │     │ │ │││   ││││ │   │ │ │   ││ │    │ └────────────────────── "=" · operator                         in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │       │     │ │ │││   ││││ │   │ │ │   ││ │    └──────────────────────── Identifier · propertyName              in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │       │     │ │ │││   ││││ │   │ │ │   ││ └───────────────────────────── "." · operator                         in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │       │     │ │ │││   ││││ │   │ │ │   │└─────────────────────────────── "," · punctuation                      in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList
+   │       │     │ │ │││   ││││ │   │ │ │   └──────────────────────────────── "\"" · string                          in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit › String
+   │       │     │ │ │││   ││││ │   │ │ └──────────────────────────────────── "\"" · string                          in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit › String
+   │       │     │ │ │││   ││││ │   │ └────────────────────────────────────── "=" · operator                         in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │       │     │ │ │││   ││││ │   └──────────────────────────────────────── Identifier · propertyName              in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │       │     │ │ │││   ││││ └──────────────────────────────────────────── "." · operator                         in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList › FieldInit
+   │       │     │ │ │││   │││└────────────────────────────────────────────── "{" · punctuation                      in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit › InitList
+   │       │     │ │ │││   ││└─────────────────────────────────────────────── "." · operator                         in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList › AnonymousInit
+   │       │     │ │ │││   │└──────────────────────────────────────────────── "{" · punctuation                      in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › InitList
+   │       │     │ │ │││   └───────────────────────────────────────────────── Identifier · variableName              in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › ArrayType
+   │       │     │ │ ││└───────────────────────────────────────────────────── "]" · punctuation                      in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › ArrayType
+   │       │     │ │ │└────────────────────────────────────────────────────── Identifier · variableName              in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › ArrayType
+   │       │     │ │ └─────────────────────────────────────────────────────── "[" · punctuation                      in SourceFile › TestDeclaration › Block › VariableDeclaration › InitExpression › ArrayType
+   │       │     │ └───────────────────────────────────────────────────────── "=" · operator                         in SourceFile › TestDeclaration › Block › VariableDeclaration
+   │       │     └─────────────────────────────────────────────────────────── Identifier · variableName.definition   in SourceFile › TestDeclaration › Block › VariableDeclaration
+   │       └───────────────────────────────────────────────────────────────── var · keyword                          in SourceFile › TestDeclaration › Block › VariableDeclaration
+43 │     _ = try take(&items, "saw");
+   │     │ │ └─┤ └──┤││└───┤│ │   ││└─ ";" · punctuation           in SourceFile › TestDeclaration › Block › ExpressionStatement
+   │     │ │   │    │││    ││ │   │└── ")" · punctuation           in SourceFile › TestDeclaration › Block › ExpressionStatement › AssignmentExpression › UnaryExpression › CallExpression › ArgList
+   │     │ │   │    │││    ││ │   └─── "\"" · string               in SourceFile › TestDeclaration › Block › ExpressionStatement › AssignmentExpression › UnaryExpression › CallExpression › ArgList › String
+   │     │ │   │    │││    ││ └─────── "\"" · string               in SourceFile › TestDeclaration › Block › ExpressionStatement › AssignmentExpression › UnaryExpression › CallExpression › ArgList › String
+   │     │ │   │    │││    │└───────── "," · punctuation           in SourceFile › TestDeclaration › Block › ExpressionStatement › AssignmentExpression › UnaryExpression › CallExpression › ArgList
+   │     │ │   │    │││    └────────── Identifier · variableName   in SourceFile › TestDeclaration › Block › ExpressionStatement › AssignmentExpression › UnaryExpression › CallExpression › ArgList › UnaryExpression
+   │     │ │   │    ││└─────────────── "&" · operator              in SourceFile › TestDeclaration › Block › ExpressionStatement › AssignmentExpression › UnaryExpression › CallExpression › ArgList › UnaryExpression
+   │     │ │   │    │└──────────────── "(" · punctuation           in SourceFile › TestDeclaration › Block › ExpressionStatement › AssignmentExpression › UnaryExpression › CallExpression › ArgList
+   │     │ │   │    └───────────────── Identifier · variableName   in SourceFile › TestDeclaration › Block › ExpressionStatement › AssignmentExpression › UnaryExpression › CallExpression
+   │     │ │   └────────────────────── try · keyword               in SourceFile › TestDeclaration › Block › ExpressionStatement › AssignmentExpression › UnaryExpression
+   │     │ └────────────────────────── "=" · operator              in SourceFile › TestDeclaration › Block › ExpressionStatement › AssignmentExpression
+   │     └──────────────────────────── Identifier · variableName   in SourceFile › TestDeclaration › Block › ExpressionStatement › AssignmentExpression
+44 │     try std.testing.expectError(error.OutOfStock, take(&items, "saw"));
+   │     └─┤ └─┤│└─────┤│└─────────┤│└───┤│└────────┤│ └──┤││└───┤│ │   │││└─ ";" · punctuation           in SourceFile › TestDeclaration › Block › ExpressionStatement
+   │       │   ││      ││          ││    ││         ││    │││    ││ │   ││└── ")" · punctuation           in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList
+   │       │   ││      ││          ││    ││         ││    │││    ││ │   │└─── ")" · punctuation           in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList › CallExpression › ArgList
+   │       │   ││      ││          ││    ││         ││    │││    ││ │   └──── "\"" · string               in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList › CallExpression › ArgList › String
+   │       │   ││      ││          ││    ││         ││    │││    ││ └──────── "\"" · string               in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList › CallExpression › ArgList › String
+   │       │   ││      ││          ││    ││         ││    │││    │└────────── "," · punctuation           in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList › CallExpression › ArgList
+   │       │   ││      ││          ││    ││         ││    │││    └─────────── Identifier · variableName   in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList › CallExpression › ArgList › UnaryExpression
+   │       │   ││      ││          ││    ││         ││    ││└──────────────── "&" · operator              in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList › CallExpression › ArgList › UnaryExpression
+   │       │   ││      ││          ││    ││         ││    │└───────────────── "(" · punctuation           in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList › CallExpression › ArgList
+   │       │   ││      ││          ││    ││         ││    └────────────────── Identifier · variableName   in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList › CallExpression
+   │       │   ││      ││          ││    ││         │└─────────────────────── "," · punctuation           in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList
+   │       │   ││      ││          ││    ││         └──────────────────────── Identifier · variableName   in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList › ErrorValue
+   │       │   ││      ││          ││    │└────────────────────────────────── "." · operator              in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList › ErrorValue
+   │       │   ││      ││          ││    └─────────────────────────────────── error · keyword             in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList › ErrorValue
+   │       │   ││      ││          │└──────────────────────────────────────── "(" · punctuation           in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList
+   │       │   ││      ││          └───────────────────────────────────────── Identifier · propertyName   in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › MemberExpression
+   │       │   ││      │└──────────────────────────────────────────────────── "." · operator              in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › MemberExpression
+   │       │   ││      └───────────────────────────────────────────────────── Identifier · propertyName   in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › MemberExpression › MemberExpression
+   │       │   │└──────────────────────────────────────────────────────────── "." · operator              in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › MemberExpression › MemberExpression
+   │       │   └───────────────────────────────────────────────────────────── Identifier · propertyName   in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › MemberExpression › MemberExpression
+   │       └───────────────────────────────────────────────────────────────── try · keyword               in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression
+45 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › TestDeclaration › Block

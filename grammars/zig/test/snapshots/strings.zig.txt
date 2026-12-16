@@ -1,0 +1,75 @@
+ 1 │ const text =
+   │ └───┤ └──┤ └─ "=" · operator
+   │     │    └─── Identifier · variableName.definition
+   │     └──────── const · keyword
+   │               in SourceFile › VariableDeclaration
+ 2 │     \\first line
+   │     └──────────┴─ MultilineString · string
+   │                   in SourceFile › VariableDeclaration
+ 3 │     \\  "quoted" and \n stays raw
+   │ └───────────────────────────────┴─ MultilineString · string
+   │                                    in SourceFile › VariableDeclaration
+ 4 │     \\
+   │ └────┴─ MultilineString · string
+   │         in SourceFile › VariableDeclaration
+ 5 │     \\last line
+   │ └─────────────┴─ MultilineString · string
+   │                  in SourceFile › VariableDeclaration
+ 6 │ ;
+   │ └─ ";" · punctuation
+   │    in SourceFile › VariableDeclaration
+ 7 │
+ 8 │ const html = std.fmt.comptimePrint(
+   │ └───┤ └──┤ │ └─┤│└─┤│└───────────┤└─ "(" · punctuation                      in SourceFile › VariableDeclaration › CallExpression › ArgList
+   │     │    │ │   ││  ││            └── Identifier · propertyName              in SourceFile › VariableDeclaration › CallExpression › MemberExpression
+   │     │    │ │   ││  │└─────────────── "." · operator                         in SourceFile › VariableDeclaration › CallExpression › MemberExpression
+   │     │    │ │   ││  └──────────────── Identifier · propertyName              in SourceFile › VariableDeclaration › CallExpression › MemberExpression › MemberExpression
+   │     │    │ │   │└─────────────────── "." · operator                         in SourceFile › VariableDeclaration › CallExpression › MemberExpression › MemberExpression
+   │     │    │ │   └──────────────────── Identifier · propertyName              in SourceFile › VariableDeclaration › CallExpression › MemberExpression › MemberExpression
+   │     │    │ └──────────────────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │    └────────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └─────────────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+ 9 │     \\<p>{s}</p>
+   │     └──────────┴─ MultilineString · string
+   │                   in SourceFile › VariableDeclaration › CallExpression › ArgList
+10 │ , .{"hi"});
+   │ │ │││  │││└─ ";" · punctuation   in SourceFile › VariableDeclaration
+   │ │ │││  ││└── ")" · punctuation   in SourceFile › VariableDeclaration › CallExpression › ArgList
+   │ │ │││  │└─── "}" · punctuation   in SourceFile › VariableDeclaration › CallExpression › ArgList › AnonymousInit › InitList
+   │ │ │││  └──── "\"" · string       in SourceFile › VariableDeclaration › CallExpression › ArgList › AnonymousInit › InitList › String
+   │ │ ││└─────── "\"" · string       in SourceFile › VariableDeclaration › CallExpression › ArgList › AnonymousInit › InitList › String
+   │ │ │└──────── "{" · punctuation   in SourceFile › VariableDeclaration › CallExpression › ArgList › AnonymousInit › InitList
+   │ │ └───────── "." · operator      in SourceFile › VariableDeclaration › CallExpression › ArgList › AnonymousInit
+   │ └─────────── "," · punctuation   in SourceFile › VariableDeclaration › CallExpression › ArgList
+11 │
+12 │ const greeting = "Hello, " ++ "world";
+   │ └───┤ └──────┤ │ │       │ └┤ │     │└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │        │ │ │       │  │ │     └── "\"" · string                          in SourceFile › VariableDeclaration › BinaryExpression › String
+   │     │        │ │ │       │  │ └──────── "\"" · string                          in SourceFile › VariableDeclaration › BinaryExpression › String
+   │     │        │ │ │       │  └────────── "++" · operator                        in SourceFile › VariableDeclaration › BinaryExpression
+   │     │        │ │ │       └───────────── "\"" · string                          in SourceFile › VariableDeclaration › BinaryExpression › String
+   │     │        │ │ └───────────────────── "\"" · string                          in SourceFile › VariableDeclaration › BinaryExpression › String
+   │     │        │ └─────────────────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │        └───────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └────────────────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+13 │ const path = "C:\\Users\\zig";
+   │ └───┤ └──┤ │ │  └┤└───┤└┤└──│└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │    │ │ │   │    │ │   └── "\"" · string                          in SourceFile › VariableDeclaration › String
+   │     │    │ │ │   │    │ │   └── String · string                        in SourceFile › VariableDeclaration
+   │     │    │ │ │   │    │ └────── Escape · string2                       in SourceFile › VariableDeclaration › String
+   │     │    │ │ │   │    └──────── String · string                        in SourceFile › VariableDeclaration
+   │     │    │ │ │   └───────────── Escape · string2                       in SourceFile › VariableDeclaration › String
+   │     │    │ │ └───────────────── "\"" · string                          in SourceFile › VariableDeclaration › String
+   │     │    │ └─────────────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │    └───────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └────────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+14 │ const unicode = "\u{1F44B} \x7f";
+   │ └───┤ └─────┤ │ │└───────┤│└──┤│└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │       │ │ │        ││   │└── "\"" · string                          in SourceFile › VariableDeclaration › String
+   │     │       │ │ │        ││   └─── Escape · string2                       in SourceFile › VariableDeclaration › String
+   │     │       │ │ │        │└─────── String · string                        in SourceFile › VariableDeclaration
+   │     │       │ │ │        └──────── Escape · string2                       in SourceFile › VariableDeclaration › String
+   │     │       │ │ └───────────────── "\"" · string                          in SourceFile › VariableDeclaration › String
+   │     │       │ └─────────────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │       └───────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └───────────────────────────── const · keyword                        in SourceFile › VariableDeclaration

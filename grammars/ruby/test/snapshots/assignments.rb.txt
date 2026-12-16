@@ -1,0 +1,150 @@
+ 1 │ a, b = 1, 2
+   │ ││ │ │ ││ └─ Number · number
+   │ ││ │ │ │└─── "," · punctuation
+   │ ││ │ │ └──── Number · number
+   │ ││ │ └────── "=" · operator
+   │ ││ └──────── VariableName · variableName
+   │ │└────────── "," · punctuation
+   │ └─────────── VariableName · variableName
+   │              in Program › MultipleAssignment
+ 2 │ first, *rest = list
+   │ └───┤│ │└──┤ │ └──┴─ VariableName · variableName   in Program › MultipleAssignment
+   │     ││ │   │ └────── "=" · operator                in Program › MultipleAssignment
+   │     ││ │   └──────── VariableName · variableName   in Program › MultipleAssignment › Splat
+   │     ││ └──────────── "*" · operator                in Program › MultipleAssignment › Splat
+   │     │└────────────── "," · punctuation             in Program › MultipleAssignment
+   │     └─────────────── VariableName · variableName   in Program › MultipleAssignment
+ 3 │ *init, last = list
+   │ │└──┤│ └──┤ │ └──┴─ VariableName · variableName   in Program › MultipleAssignment
+   │ │   ││    │ └────── "=" · operator                in Program › MultipleAssignment
+   │ │   ││    └──────── VariableName · variableName   in Program › MultipleAssignment
+   │ │   │└───────────── "," · punctuation             in Program › MultipleAssignment
+   │ │   └────────────── VariableName · variableName   in Program › MultipleAssignment › Splat
+   │ └────────────────── "*" · operator                in Program › MultipleAssignment › Splat
+ 4 │ a, (b, c) = 1, [2, 3]
+   │ ││ │││ ││ │ ││ │││ │└─ "]" · punctuation             in Program › MultipleAssignment › Array
+   │ ││ │││ ││ │ ││ │││ └── Number · number               in Program › MultipleAssignment › Array
+   │ ││ │││ ││ │ ││ ││└──── "," · punctuation             in Program › MultipleAssignment › Array
+   │ ││ │││ ││ │ ││ │└───── Number · number               in Program › MultipleAssignment › Array
+   │ ││ │││ ││ │ ││ └────── "[" · punctuation             in Program › MultipleAssignment › Array
+   │ ││ │││ ││ │ │└──────── "," · punctuation             in Program › MultipleAssignment
+   │ ││ │││ ││ │ └───────── Number · number               in Program › MultipleAssignment
+   │ ││ │││ ││ └─────────── "=" · operator                in Program › MultipleAssignment
+   │ ││ │││ │└───────────── ")" · punctuation             in Program › MultipleAssignment › LeftGroup
+   │ ││ │││ └────────────── VariableName · variableName   in Program › MultipleAssignment › LeftGroup
+   │ ││ ││└──────────────── "," · punctuation             in Program › MultipleAssignment › LeftGroup
+   │ ││ │└───────────────── VariableName · variableName   in Program › MultipleAssignment › LeftGroup
+   │ ││ └────────────────── "(" · punctuation             in Program › MultipleAssignment › LeftGroup
+   │ │└──────────────────── "," · punctuation             in Program › MultipleAssignment
+   │ └───────────────────── VariableName · variableName   in Program › MultipleAssignment
+ 5 │ x ||= {}
+   │ │ └─┤ │└─ "}" · punctuation             in Program › OperatorAssignment › Hash
+   │ │   │ └── "{" · punctuation             in Program › OperatorAssignment › Hash
+   │ │   └──── UpdateOp · operator           in Program › OperatorAssignment
+   │ └──────── VariableName · variableName   in Program › OperatorAssignment
+ 6 │ x &&= x.strip
+   │ │ └─┤ ││└───┴─ PropertyName · propertyName   in Program › OperatorAssignment › MemberExpression
+   │ │   │ │└────── "." · operator                in Program › OperatorAssignment › MemberExpression
+   │ │   │ └─────── VariableName · variableName   in Program › OperatorAssignment › MemberExpression
+   │ │   └───────── UpdateOp · operator           in Program › OperatorAssignment
+   │ └───────────── VariableName · variableName   in Program › OperatorAssignment
+ 7 │ count += 1
+   │ └───┤ └┤ └─ Number · number
+   │     │  └─── UpdateOp · operator
+   │     └────── VariableName · variableName
+   │             in Program › OperatorAssignment
+ 8 │ total -= 1
+   │ └───┤ └┤ └─ Number · number
+   │     │  └─── UpdateOp · operator
+   │     └────── VariableName · variableName
+   │             in Program › OperatorAssignment
+ 9 │ value **= 2
+   │ └───┤ └─┤ └─ Number · number
+   │     │   └─── UpdateOp · operator
+   │     └─────── VariableName · variableName
+   │              in Program › OperatorAssignment
+10 │ mask |= 1 << 2
+   │ └──┤ └┤ │ └┤ └─ Number · number               in Program › OperatorAssignment › BinaryExpression
+   │    │  │ │  └─── BitOp · operator              in Program › OperatorAssignment › BinaryExpression
+   │    │  │ └────── Number · number               in Program › OperatorAssignment › BinaryExpression
+   │    │  └──────── UpdateOp · operator           in Program › OperatorAssignment
+   │    └─────────── VariableName · variableName   in Program › OperatorAssignment
+11 │ obj.attr = 5
+   │ └─┤│└──┤ │ └─ Number · number               in Program › Assignment
+   │   ││   │ └─── "=" · operator                in Program › Assignment
+   │   ││   └───── PropertyName · propertyName   in Program › Assignment › MemberExpression
+   │   │└───────── "." · operator                in Program › Assignment › MemberExpression
+   │   └────────── VariableName · variableName   in Program › Assignment › MemberExpression
+12 │ hash[:key] = value
+   │ └──┤│└──┤│ │ └───┴─ VariableName · variableName   in Program › Assignment
+   │    ││   ││ └─────── "=" · operator                in Program › Assignment
+   │    ││   │└───────── "]" · punctuation             in Program › Assignment › IndexExpression
+   │    ││   └────────── Symbol · atom                 in Program › Assignment › IndexExpression
+   │    │└────────────── "[" · punctuation             in Program › Assignment › IndexExpression
+   │    └─────────────── VariableName · variableName   in Program › Assignment › IndexExpression
+13 │ CONSTANT = %w[a b].freeze
+   │ └──────┤ │ └─────┤│└────┴─ PropertyName · propertyName   in Program › Assignment › MemberExpression
+   │        │ │       │└─────── "." · operator                in Program › Assignment › MemberExpression
+   │        │ │       └──────── StringArray · string          in Program › Assignment › MemberExpression
+   │        │ └──────────────── "=" · operator                in Program › Assignment
+   │        └────────────────── Constant · typeName           in Program › Assignment
+14 │ range = 1..10
+   │ └───┤ │ │└┤└┴─ Number · number               in Program › Assignment › RangeExpression
+   │     │ │ │ └─── ".." · operator               in Program › Assignment › RangeExpression
+   │     │ │ └───── Number · number               in Program › Assignment › RangeExpression
+   │     │ └─────── "=" · operator                in Program › Assignment
+   │     └───────── VariableName · variableName   in Program › Assignment
+15 │ exclusive = (1...10)
+   │ └───────┤ │ ││└─┤└┤└─ ")" · punctuation             in Program › Assignment › ParenthesizedExpression
+   │         │ │ ││  │ └── Number · number               in Program › Assignment › ParenthesizedExpression › RangeExpression
+   │         │ │ ││  └──── "..." · operator              in Program › Assignment › ParenthesizedExpression › RangeExpression
+   │         │ │ │└─────── Number · number               in Program › Assignment › ParenthesizedExpression › RangeExpression
+   │         │ │ └──────── "(" · punctuation             in Program › Assignment › ParenthesizedExpression
+   │         │ └────────── "=" · operator                in Program › Assignment
+   │         └──────────── VariableName · variableName   in Program › Assignment
+16 │ endless = (1..)
+   │ └─────┤ │ ││└┤└─ ")" · punctuation             in Program › Assignment › ParenthesizedExpression
+   │       │ │ ││ └── ".." · operator               in Program › Assignment › ParenthesizedExpression › RangeExpression
+   │       │ │ │└──── Number · number               in Program › Assignment › ParenthesizedExpression › RangeExpression
+   │       │ │ └───── "(" · punctuation             in Program › Assignment › ParenthesizedExpression
+   │       │ └─────── "=" · operator                in Program › Assignment
+   │       └───────── VariableName · variableName   in Program › Assignment
+17 │ beginless = (..5)
+   │ └───────┤ │ │└┤│└─ ")" · punctuation             in Program › Assignment › ParenthesizedExpression
+   │         │ │ │ │└── Number · number               in Program › Assignment › ParenthesizedExpression › RangeExpression
+   │         │ │ │ └─── ".." · operator               in Program › Assignment › ParenthesizedExpression › RangeExpression
+   │         │ │ └───── "(" · punctuation             in Program › Assignment › ParenthesizedExpression
+   │         │ └─────── "=" · operator                in Program › Assignment
+   │         └───────── VariableName · variableName   in Program › Assignment
+18 │ matrix = [[1, 2], [3, 4]]
+   │ └────┤ │ ││││ │││ │││ ││└─ "]" · punctuation             in Program › Assignment › Array
+   │      │ │ ││││ │││ │││ │└── "]" · punctuation             in Program › Assignment › Array › Array
+   │      │ │ ││││ │││ │││ └─── Number · number               in Program › Assignment › Array › Array
+   │      │ │ ││││ │││ ││└───── "," · punctuation             in Program › Assignment › Array › Array
+   │      │ │ ││││ │││ │└────── Number · number               in Program › Assignment › Array › Array
+   │      │ │ ││││ │││ └─────── "[" · punctuation             in Program › Assignment › Array › Array
+   │      │ │ ││││ ││└───────── "," · punctuation             in Program › Assignment › Array
+   │      │ │ ││││ │└────────── "]" · punctuation             in Program › Assignment › Array › Array
+   │      │ │ ││││ └─────────── Number · number               in Program › Assignment › Array › Array
+   │      │ │ │││└───────────── "," · punctuation             in Program › Assignment › Array › Array
+   │      │ │ ││└────────────── Number · number               in Program › Assignment › Array › Array
+   │      │ │ │└─────────────── "[" · punctuation             in Program › Assignment › Array › Array
+   │      │ │ └──────────────── "[" · punctuation             in Program › Assignment › Array
+   │      │ └────────────────── "=" · operator                in Program › Assignment
+   │      └──────────────────── VariableName · variableName   in Program › Assignment
+19 │ options = { a: 1, "b" => 2, **defaults, c: }
+   │ └─────┤ │ │ └┤ ││ └─┤ └┤ ││ └┤└──────┤│ └┤ └─ "}" · punctuation             in Program › Assignment › Hash
+   │       │ │ │  │ ││   │  │ ││  │       ││  └─── Label · atom                  in Program › Assignment › Hash › Pair
+   │       │ │ │  │ ││   │  │ ││  │       │└────── "," · punctuation             in Program › Assignment › Hash
+   │       │ │ │  │ ││   │  │ ││  │       └─────── VariableName · variableName   in Program › Assignment › Hash › DoubleSplat
+   │       │ │ │  │ ││   │  │ ││  └─────────────── "**" · operator               in Program › Assignment › Hash › DoubleSplat
+   │       │ │ │  │ ││   │  │ │└────────────────── "," · punctuation             in Program › Assignment › Hash
+   │       │ │ │  │ ││   │  │ └─────────────────── Number · number               in Program › Assignment › Hash › Pair
+   │       │ │ │  │ ││   │  └───────────────────── "=>" · operator               in Program › Assignment › Hash › Pair
+   │       │ │ │  │ ││   └──────────────────────── String · string               in Program › Assignment › Hash › Pair
+   │       │ │ │  │ │└──────────────────────────── "," · punctuation             in Program › Assignment › Hash
+   │       │ │ │  │ └───────────────────────────── Number · number               in Program › Assignment › Hash › Pair
+   │       │ │ │  └─────────────────────────────── Label · atom                  in Program › Assignment › Hash › Pair
+   │       │ │ └────────────────────────────────── "{" · punctuation             in Program › Assignment › Hash
+   │       │ └──────────────────────────────────── "=" · operator                in Program › Assignment
+   │       └────────────────────────────────────── VariableName · variableName   in Program › Assignment

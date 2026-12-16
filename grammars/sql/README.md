@@ -1,5 +1,7 @@
 # @lezer-grammars/sql
 
+[![NPM version](https://img.shields.io/npm/v/@lezer-grammars/sql)](https://www.npmjs.com/package/@lezer-grammars/sql)
+
 A [SQL](https://en.wikipedia.org/wiki/SQL) grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
@@ -25,9 +27,34 @@ import { parser } from '@lezer-grammars/sql'
 const sql = new LanguageSupport(LRLanguage.define({ parser }))
 ```
 
+With [ProseMirror](https://prosemirror.net/) + [prosemirror-highlight](https://github.com/ocavue/prosemirror-highlight):
+
+```ts
+import { classHighlighter } from '@lezer/highlight'
+import { createHighlightPlugin } from 'prosemirror-highlight'
+import { createParser } from 'prosemirror-highlight/lezer'
+
+import { parser as sql } from '@lezer-grammars/sql'
+
+const parsers = new Map([
+  ['sql', sql],
+  // ... more languages
+])
+
+const highlightPlugin = createHighlightPlugin({
+  parser: createParser({
+    highlighter: classHighlighter,
+    parse: ({ content, language }) => {
+      const parser = language ? parsers.get(language) : null
+      return parser?.parse(content)
+    },
+  }),
+})
+```
+
 ## Credits
 
-This package only re-exports the parser of the official [`@codemirror/lang-sql`](https://www.npmjs.com/package/@codemirror/lang-sql) (MIT), written by its authors. It exports the `StandardSQL` dialect only.
+A re-export of [`@codemirror/lang-sql`](https://www.npmjs.com/package/@codemirror/lang-sql). MIT, © Marijn Haverbeke and others. It exports the `StandardSQL` dialect only.
 
 ## License
 

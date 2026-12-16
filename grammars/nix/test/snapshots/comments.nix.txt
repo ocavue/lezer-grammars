@@ -1,0 +1,40 @@
+1 │ # line comment
+  │ └────────────┴─ Comment · comment
+  │                 in Document
+2 │ /* block
+  │ └──────┴─ BlockComment · comment
+  │           in Document
+3 │    comment */
+  │ └───────────┴─ BlockComment · comment
+  │                in Document
+4 │ {
+  │ └─ "{" · punctuation
+  │    in Document › AttrSet
+5 │   a = 1; # trailing
+  │   │ │ ││ └────────┴─ Comment · comment           in Document › AttrSet
+  │   │ │ │└──────────── ";" · punctuation           in Document › AttrSet › Binding
+  │   │ │ └───────────── Integer · number            in Document › AttrSet › Binding
+  │   │ └─────────────── "=" · operator              in Document › AttrSet › Binding
+  │   └───────────────── Identifier · propertyName   in Document › AttrSet › Binding › AttrPath
+6 │   /* inline */ b = /* inside */ 2;
+  │   └──────────┤ │ │ └──────────┤ │└─ ";" · punctuation           in Document › AttrSet › Binding
+  │              │ │ │            │ └── Integer · number            in Document › AttrSet › Binding
+  │              │ │ │            └──── BlockComment · comment      in Document › AttrSet › Binding
+  │              │ │ └───────────────── "=" · operator              in Document › AttrSet › Binding
+  │              │ └─────────────────── Identifier · propertyName   in Document › AttrSet › Binding › AttrPath
+  │              └───────────────────── BlockComment · comment      in Document › AttrSet
+7 │   c = "# not a comment";
+  │   │ │ │               │└─ ";" · punctuation           in Document › AttrSet › Binding
+  │   │ │ │               └── "\"" · string               in Document › AttrSet › Binding › String
+  │   │ │ └────────────────── "\"" · string               in Document › AttrSet › Binding › String
+  │   │ └──────────────────── "=" · operator              in Document › AttrSet › Binding
+  │   └────────────────────── Identifier · propertyName   in Document › AttrSet › Binding › AttrPath
+8 │   d = ''/* not a comment */'';
+  │   │ │ └┤                   └┤└─ ";" · punctuation           in Document › AttrSet › Binding
+  │   │ │  │                    └── "''" · string               in Document › AttrSet › Binding › IndentedString
+  │   │ │  └─────────────────────── "''" · string               in Document › AttrSet › Binding › IndentedString
+  │   │ └────────────────────────── "=" · operator              in Document › AttrSet › Binding
+  │   └──────────────────────────── Identifier · propertyName   in Document › AttrSet › Binding › AttrPath
+9 │ }
+  │ └─ "}" · punctuation
+  │    in Document › AttrSet
