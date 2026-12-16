@@ -1,0 +1,19 @@
+a, b = 1, 2
+first, *rest = list
+*init, last = list
+a, (b, c) = 1, [2, 3]
+x ||= {}
+x &&= x.strip
+count += 1
+total -= 1
+value **= 2
+mask |= 1 << 2
+obj.attr = 5
+hash[:key] = value
+CONSTANT = %w[a b].freeze
+range = 1..10
+exclusive = (1...10)
+endless = (1..)
+beginless = (..5)
+matrix = [[1, 2], [3, 4]]
+options = { a: 1, "b" => 2, **defaults, c: }

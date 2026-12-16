@@ -1,0 +1,21 @@
+count = 1_000 + 0x1F + 0b1010 + 0o17 + 017
+ratio = 1.5e3 * 2r + 3i - 4.0
+name = "Hello, #{user.name}!\n"
+raw = 'It\'s #{not} interpolated\\'
+tick = `ls #{dir}`
+short = "#@name and #$stdout and #@@count"
+sym = :name
+ops = [:+, :[], :[]=, :<=>, :name?, :save!, :value=, :@ivar, :$global]
+quoted = :"dynamic #{sym}"
+char = ?a
+newline = ?\n
+words = %w[one two three]
+syms = %i(alpha beta)
+single = %q{nested {braces} stay}
+double = %Q<value #{1 + 2}>
+plain = %(also a string)
+pattern = %r|https?://#{host}|i
+shell = %x(echo hi)
+unicode = "é \u{1F600} \x41 \101 \e"
+nested = "outer #{"inner #{deep}"} end"
+hash = { "key": 1, 'other': 2, plain: 3 }

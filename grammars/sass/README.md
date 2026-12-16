@@ -1,5 +1,7 @@
 # @lezer-grammars/sass
 
+[![NPM version](https://img.shields.io/npm/v/@lezer-grammars/sass)](https://www.npmjs.com/package/@lezer-grammars/sass)
+
 A [Sass](https://sass-lang.com/) grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
@@ -25,9 +27,34 @@ import { parser } from '@lezer-grammars/sass'
 const sass = new LanguageSupport(LRLanguage.define({ parser }))
 ```
 
+With [ProseMirror](https://prosemirror.net/) + [prosemirror-highlight](https://github.com/ocavue/prosemirror-highlight):
+
+```ts
+import { classHighlighter } from '@lezer/highlight'
+import { createHighlightPlugin } from 'prosemirror-highlight'
+import { createParser } from 'prosemirror-highlight/lezer'
+
+import { parser as sass } from '@lezer-grammars/sass'
+
+const parsers = new Map([
+  ['sass', sass],
+  // ... more languages
+])
+
+const highlightPlugin = createHighlightPlugin({
+  parser: createParser({
+    highlighter: classHighlighter,
+    parse: ({ content, language }) => {
+      const parser = language ? parsers.get(language) : null
+      return parser?.parse(content)
+    },
+  }),
+})
+```
+
 ## Credits
 
-This package only re-exports the parser of the official [`@lezer/sass`](https://www.npmjs.com/package/@lezer/sass) (MIT), written by its authors.
+A re-export of [`@lezer/sass`](https://www.npmjs.com/package/@lezer/sass). MIT, © Marijn Haverbeke and others.
 
 ## License
 
