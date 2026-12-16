@@ -1,0 +1,137 @@
+ 1 │ ; MASM 32-bit example
+   │ └───────────────────┴─ Comment · comment
+   │                        in Program
+ 2 │ .386
+   │ └──┴─ Directive · meta
+   │       in Program › DirectiveStatement
+ 3 │ .model flat, stdcall
+   │ └────┤ └──┤│ └─────┴─ Identifier · variableName
+   │      │    │└───────── "," · punctuation
+   │      │    └────────── Identifier · variableName
+   │      └─────────────── Directive · meta
+   │                       in Program › DirectiveStatement
+ 4 │ option casemap:none
+   │ └────┤ └─────┤│└──┴─ Identifier · variableName
+   │      │       │└───── ":" · punctuation
+   │      │       └────── Identifier · variableName
+   │      └────────────── Directive · meta
+   │                      in Program › DirectiveStatement
+ 5 │
+ 6 │ include kernel32.inc
+   │ └─────┤ └──────────┴─ Identifier · variableName
+   │       └────────────── Directive · meta
+   │                       in Program › DirectiveStatement
+ 7 │ includelib kernel32.lib
+   │ └────────┤ └──────────┴─ Identifier · variableName
+   │          └────────────── Directive · meta
+   │                          in Program › DirectiveStatement
+ 8 │
+ 9 │ ExitProcess PROTO :DWORD
+   │ └─────────┤ └───┤ │└───┴─ SizeKeyword · typeName   in Program › DirectiveStatement
+   │           │     │ └────── ":" · punctuation        in Program › DirectiveStatement
+   │           │     └──────── Directive · meta         in Program › DirectiveStatement
+   │           └────────────── Label · labelName        in Program
+10 │
+11 │ .data
+   │ └───┴─ Directive · meta
+   │        in Program › DirectiveStatement
+12 │ count   DWORD   10
+   │ └───┤   └───┤   └┴─ Number · number     in Program › DirectiveStatement
+   │     │       └────── Directive · meta    in Program › DirectiveStatement
+   │     └────────────── Label · labelName   in Program
+13 │ values  WORD    1, 2, 3
+   │ └────┤  └──┤    ││ ││ └─ Number · number     in Program › DirectiveStatement
+   │      │     │    ││ │└─── "," · punctuation   in Program › DirectiveStatement
+   │      │     │    ││ └──── Number · number     in Program › DirectiveStatement
+   │      │     │    │└────── "," · punctuation   in Program › DirectiveStatement
+   │      │     │    └─────── Number · number     in Program › DirectiveStatement
+   │      │     └──────────── Directive · meta    in Program › DirectiveStatement
+   │      └────────────────── Label · labelName   in Program
+14 │ text    BYTE    "masm", 0
+   │ └──┤    └──┤    └────┤│ └─ Number · number     in Program › DirectiveStatement
+   │    │       │         │└─── "," · punctuation   in Program › DirectiveStatement
+   │    │       │         └──── String · string     in Program › DirectiveStatement
+   │    │       └────────────── Directive · meta    in Program › DirectiveStatement
+   │    └────────────────────── Label · labelName   in Program
+15 │ space   BYTE    16 DUP(?)
+   │ └───┤   └──┤    └┤ └─┤││└─ ")" · punctuation           in Program › DirectiveStatement › ParenthesizedExpression
+   │     │      │     │   ││└── Identifier · variableName   in Program › DirectiveStatement › ParenthesizedExpression
+   │     │      │     │   │└─── "(" · punctuation           in Program › DirectiveStatement › ParenthesizedExpression
+   │     │      │     │   └──── Keyword · keyword           in Program › DirectiveStatement
+   │     │      │     └──────── Number · number             in Program › DirectiveStatement
+   │     │      └────────────── Directive · meta            in Program › DirectiveStatement
+   │     └───────────────────── Label · labelName           in Program
+16 │ result  DWORD   ?
+   │ └────┤  └───┤   └─ Identifier · variableName   in Program › DirectiveStatement
+   │      │      └───── Directive · meta            in Program › DirectiveStatement
+   │      └──────────── Label · labelName           in Program
+17 │
+18 │ .code
+   │ └───┴─ Directive · meta
+   │        in Program › DirectiveStatement
+19 │ start PROC
+   │ └───┤ └──┴─ Directive · meta    in Program › DirectiveStatement
+   │     └────── Label · labelName   in Program
+20 │         mov     eax, DWORD PTR [count]
+   │         └─┤     └─┤│ └───┤ └─┤ │└───┤└─ "]" · punctuation           in Program › Instruction › MemoryOperand
+   │           │       ││     │   │ │    └── Identifier · variableName   in Program › Instruction › MemoryOperand
+   │           │       ││     │   │ └─────── "[" · punctuation           in Program › Instruction › MemoryOperand
+   │           │       ││     │   └───────── SizeKeyword · typeName      in Program › Instruction
+   │           │       ││     └───────────── SizeKeyword · typeName      in Program › Instruction
+   │           │       │└─────────────────── "," · punctuation           in Program › Instruction
+   │           │       └──────────────────── Register · variableName2    in Program › Instruction
+   │           └──────────────────────────── Mnemonic · keyword          in Program › Instruction
+21 │         mov     ebx, OFFSET values
+   │         └─┤     └─┤│ └────┤ └────┴─ Identifier · variableName
+   │           │       ││      └──────── Keyword · keyword
+   │           │       │└─────────────── "," · punctuation
+   │           │       └──────────────── Register · variableName2
+   │           └──────────────────────── Mnemonic · keyword
+   │                                     in Program › Instruction
+22 │         movzx   ecx, WORD PTR [ebx + 2]
+   │         └───┤   └─┤│ └──┤ └─┤ │└─┤ │ │└─ "]" · punctuation          in Program › Instruction › MemoryOperand
+   │             │     ││    │   │ │  │ │ └── Number · number            in Program › Instruction › MemoryOperand
+   │             │     ││    │   │ │  │ └──── Operator · operator        in Program › Instruction › MemoryOperand
+   │             │     ││    │   │ │  └────── Register · variableName2   in Program › Instruction › MemoryOperand
+   │             │     ││    │   │ └───────── "[" · punctuation          in Program › Instruction › MemoryOperand
+   │             │     ││    │   └─────────── SizeKeyword · typeName     in Program › Instruction
+   │             │     ││    └─────────────── SizeKeyword · typeName     in Program › Instruction
+   │             │     │└──────────────────── "," · punctuation          in Program › Instruction
+   │             │     └───────────────────── Register · variableName2   in Program › Instruction
+   │             └─────────────────────────── Mnemonic · keyword         in Program › Instruction
+23 │ @@:
+   │ └─┴─ Label · labelName
+   │      in Program
+24 │         dec     eax
+   │         └─┤     └─┴─ Register · variableName2
+   │           └───────── Mnemonic · keyword
+   │                      in Program › Instruction
+25 │         jnz     @B
+   │         └─┤     └┴─ Identifier · variableName
+   │           └──────── Mnemonic · keyword
+   │                     in Program › Instruction
+26 │         mov     BYTE PTR space[0], 'x'
+   │         └─┤     └──┤ └─┤ └───┤││││ └─┴─ String · string             in Program › Instruction
+   │           │        │   │     ││││└───── "," · punctuation           in Program › Instruction
+   │           │        │   │     │││└────── "]" · punctuation           in Program › Instruction › MemoryOperand
+   │           │        │   │     ││└─────── Number · number             in Program › Instruction › MemoryOperand
+   │           │        │   │     │└──────── "[" · punctuation           in Program › Instruction › MemoryOperand
+   │           │        │   │     └───────── Identifier · variableName   in Program › Instruction
+   │           │        │   └─────────────── SizeKeyword · typeName      in Program › Instruction
+   │           │        └─────────────────── SizeKeyword · typeName      in Program › Instruction
+   │           └──────────────────────────── Mnemonic · keyword          in Program › Instruction
+27 │         push    0
+   │         └──┤    └─ Number · number
+   │            └────── Mnemonic · keyword
+   │                    in Program › Instruction
+28 │         call    ExitProcess
+   │         └──┤    └─────────┴─ Identifier · variableName
+   │            └──────────────── Mnemonic · keyword
+   │                              in Program › Instruction
+29 │ start ENDP
+   │ └───┤ └──┴─ Directive · meta    in Program › DirectiveStatement
+   │     └────── Label · labelName   in Program
+30 │ END start
+   │ └─┤ └───┴─ Identifier · variableName
+   │   └─────── Directive · meta
+   │            in Program › DirectiveStatement

@@ -1,0 +1,83 @@
+ 1 │ @ ARM32 GAS
+   │ └─────────┴─ Comment · comment
+   │              in Program
+ 2 │         .syntax unified
+   │         └─────┤ └─────┴─ Identifier · variableName
+   │               └───────── Directive · meta
+   │                          in Program › DirectiveStatement
+ 3 │         .arm
+   │         └──┴─ Directive · meta
+   │               in Program › DirectiveStatement
+ 4 │         .global add_pair
+   │         └─────┤ └──────┴─ Identifier · variableName
+   │               └────────── Directive · meta
+   │                           in Program › DirectiveStatement
+ 5 │ add_pair:                       @ r0 = a, r1 = b
+   │ └───────┤                       └──────────────┴─ Comment · comment
+   │         └──────────────────────────────────────── Label · labelName
+   │                                                   in Program
+ 6 │         push    {r4, lr}
+   │         └──┤    │└┤│ └┤└─ "}" · punctuation          in Program › Instruction › BraceList
+   │            │    │ ││  └── Register · variableName2   in Program › Instruction › BraceList
+   │            │    │ │└───── "," · punctuation          in Program › Instruction › BraceList
+   │            │    │ └────── Register · variableName2   in Program › Instruction › BraceList
+   │            │    └──────── "{" · punctuation          in Program › Instruction › BraceList
+   │            └───────────── Mnemonic · keyword         in Program › Instruction
+ 7 │         ldr     r2, =0x1000     @ literal pool
+   │         └─┤     └┤│ │└────┤     └────────────┴─ Comment · comment          in Program
+   │           │      ││ │     └──────────────────── Number · number            in Program › Instruction
+   │           │      ││ └────────────────────────── Operator · operator        in Program › Instruction
+   │           │      │└──────────────────────────── "," · punctuation          in Program › Instruction
+   │           │      └───────────────────────────── Register · variableName2   in Program › Instruction
+   │           └──────────────────────────────────── Mnemonic · keyword         in Program › Instruction
+ 8 │         ldr     r3, [r2, #4]!
+   │         └─┤     └┤│ │└┤│ │││└─ Operator · operator          in Program › Instruction
+   │           │      ││ │ ││ ││└── "]" · punctuation            in Program › Instruction › MemoryOperand
+   │           │      ││ │ ││ │└─── Number · number              in Program › Instruction › MemoryOperand
+   │           │      ││ │ ││ └──── ImmediatePrefix · operator   in Program › Instruction › MemoryOperand
+   │           │      ││ │ │└────── "," · punctuation            in Program › Instruction › MemoryOperand
+   │           │      ││ │ └─────── Register · variableName2     in Program › Instruction › MemoryOperand
+   │           │      ││ └───────── "[" · punctuation            in Program › Instruction › MemoryOperand
+   │           │      │└─────────── "," · punctuation            in Program › Instruction
+   │           │      └──────────── Register · variableName2     in Program › Instruction
+   │           └─────────────────── Mnemonic · keyword           in Program › Instruction
+ 9 │         add     r0, r0, r1, lsl #2
+   │         └─┤     └┤│ └┤│ └┤│ └─┤ │└─ Number · number
+   │           │      ││  ││  ││   │ └── ImmediatePrefix · operator
+   │           │      ││  ││  ││   └──── Identifier · variableName
+   │           │      ││  ││  │└──────── "," · punctuation
+   │           │      ││  ││  └───────── Register · variableName2
+   │           │      ││  │└──────────── "," · punctuation
+   │           │      ││  └───────────── Register · variableName2
+   │           │      │└──────────────── "," · punctuation
+   │           │      └───────────────── Register · variableName2
+   │           └──────────────────────── Mnemonic · keyword
+   │                                     in Program › Instruction
+10 │         str     r0, [r2], #-4
+   │         └─┤     └┤│ │└┤││ ││└─ Number · number              in Program › Instruction
+   │           │      ││ │ │││ │└── Operator · operator          in Program › Instruction
+   │           │      ││ │ │││ └─── ImmediatePrefix · operator   in Program › Instruction
+   │           │      ││ │ ││└───── "," · punctuation            in Program › Instruction
+   │           │      ││ │ │└────── "]" · punctuation            in Program › Instruction › MemoryOperand
+   │           │      ││ │ └─────── Register · variableName2     in Program › Instruction › MemoryOperand
+   │           │      ││ └───────── "[" · punctuation            in Program › Instruction › MemoryOperand
+   │           │      │└─────────── "," · punctuation            in Program › Instruction
+   │           │      └──────────── Register · variableName2     in Program › Instruction
+   │           └─────────────────── Mnemonic · keyword           in Program › Instruction
+11 │         ldmia   r2!, {r3-r4}
+   │         └───┤   └┤││ │└┤│└┤└─ "}" · punctuation          in Program › Instruction › BraceList
+   │             │    │││ │ ││ └── Register · variableName2   in Program › Instruction › BraceList
+   │             │    │││ │ │└──── Operator · operator        in Program › Instruction › BraceList
+   │             │    │││ │ └───── Register · variableName2   in Program › Instruction › BraceList
+   │             │    │││ └─────── "{" · punctuation          in Program › Instruction › BraceList
+   │             │    ││└───────── "," · punctuation          in Program › Instruction
+   │             │    │└────────── Operator · operator        in Program › Instruction
+   │             │    └─────────── Register · variableName2   in Program › Instruction
+   │             └──────────────── Mnemonic · keyword         in Program › Instruction
+12 │         pop     {r4, pc}
+   │         └─┤     │└┤│ └┤└─ "}" · punctuation          in Program › Instruction › BraceList
+   │           │     │ ││  └── Register · variableName2   in Program › Instruction › BraceList
+   │           │     │ │└───── "," · punctuation          in Program › Instruction › BraceList
+   │           │     │ └────── Register · variableName2   in Program › Instruction › BraceList
+   │           │     └──────── "{" · punctuation          in Program › Instruction › BraceList
+   │           └────────────── Mnemonic · keyword         in Program › Instruction
