@@ -1,0 +1,36 @@
+import type { NodePropSource } from '@lezer/common'
+import { styleTags, tags } from '@lezer/highlight'
+
+export const nixHighlighting: NodePropSource = styleTags({
+  Comment: tags.lineComment,
+  BlockComment: tags.blockComment,
+  'assert with let in if then else or': tags.controlKeyword,
+  'rec inherit': tags.definitionKeyword,
+  Null: tags.null,
+  Boolean: tags.bool,
+  Integer: tags.integer,
+  Float: tags.float,
+  '"\\"" "\'\'"': tags.string,
+  'String IndentedString': tags.string,
+  Escape: tags.escape,
+  'Path SearchPath': tags.special(tags.string),
+  URI: tags.url,
+  Identifier: tags.variableName,
+  'AttrPath/Identifier AttrPath/or AttrPath/Null AttrPath/Boolean Inherit/Identifier':
+    tags.propertyName,
+  'Formal/Identifier Function/Identifier': tags.definition(tags.variableName),
+  Ellipsis: tags.punctuation,
+  'Interpolation/"${" Interpolation/"}"': tags.special(tags.brace),
+  '"==" "!=" "<" ">" "<=" ">="': tags.compareOperator,
+  '"&&" "||" "!" "->"': tags.logicOperator,
+  '"+" "-" "*" "/"': tags.arithmeticOperator,
+  '"++" "//"': tags.operator,
+  '"="': tags.definitionOperator,
+  '"?"': tags.operator,
+  '":" "@"': tags.punctuation,
+  '"."': tags.derefOperator,
+  '"," ";"': tags.separator,
+  '"(" ")"': tags.paren,
+  '"[" "]"': tags.squareBracket,
+  '"{" "}"': tags.brace,
+})
