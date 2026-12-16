@@ -3,7 +3,9 @@ import * as stylex from '@stylexjs/stylex'
 
 import CopyButton from '../components/CopyButton.astro'
 import Icon from '../components/Icon.astro'
-import Playground from '../components/Playground.astro'
+import Editor from '../components/Editor.astro'
+import PlaygroundRoot from '../components/PlaygroundRoot.astro'
+import SyntaxTree from '../components/SyntaxTree.astro'
 import WhyLezer from '../components/WhyLezer.astro'
 import Layout from '../layouts/Layout.astro'
 import { renderHighlight } from '../lib/highlight.ts'
@@ -16,6 +18,7 @@ const PREVIEW_LINES = 9
 const HERO_SAMPLE = '[server]\nhost = "127.0.0.1"\nport = 8080\n'
 
 const heroLanguage = findLanguage('toml') ?? languages[0]!
+const heroTree = heroLanguage.parser.parse(HERO_SAMPLE)
 const firstLanguage = findLanguage('javascript') ?? languages[0]!
 
 const cards = languages.map((language) => {
@@ -56,12 +59,21 @@ const cards = languages.map((language) => {
           </div>
         </div>
 
-        <div {...stylex.props(styles.figure)}>
-          <Playground
-            language={heroLanguage}
-            samples={[{ file: 'config.toml', text: HERO_SAMPLE }]}
-          />
-        </div>
+        <PlaygroundRoot language={heroLanguage.id}>
+          <figure {...stylex.props(styles.figure)} aria-label="A TOML file and its syntax tree">
+            <div {...stylex.props(styles.figurePane, focus.within)}>
+              <p {...stylex.props(styles.figureLabel)}>config.toml</p>
+              <Editor text={HERO_SAMPLE} tree={heroTree} label="TOML code" bare />
+            </div>
+            <div {...stylex.props(styles.figureArrow)} aria-hidden="true">
+              <Icon name="arrow" />
+            </div>
+            <div {...stylex.props(styles.figurePane)}>
+              <p {...stylex.props(styles.figureLabel)}>Syntax tree</p>
+              <SyntaxTree text={HERO_SAMPLE} tree={heroTree} />
+            </div>
+          </figure>
+        </PlaygroundRoot>
       </div>
     </section>
 
