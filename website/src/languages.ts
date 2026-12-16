@@ -9,7 +9,6 @@ import wave from './wave.js.txt?raw'
 const preferred: Record<string, string> = {
   dockerfile: 'node-app.dockerfile',
   ini: 'gitconfig.ini',
-  markdown: 'typical.md',
   toml: 'Cargo.toml',
 }
 
@@ -26,7 +25,10 @@ export const languages = Object.keys(collection.exports).map((entry) => {
   const files = readdirSync(directory)
     .filter((file) => !file.startsWith('.') && !/^(?:errors|crlf)\./.test(file))
     .sort()
-  const file = preferred[id] ?? files.find((file) => file.startsWith('values.')) ?? files[0]
+  const file =
+    preferred[id] ??
+    files.find((name) => /^(?:typical|example|component|project)\./.test(name)) ??
+    files[0]
   if (!file) throw new Error(`Add a sample in ${directory}`)
   const text = readFileSync(join(directory, file), 'utf8').trimEnd()
   return { id, name, file, text }
