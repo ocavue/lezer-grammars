@@ -1,0 +1,127 @@
+@top Program { newline* (declaration newline+)* declaration? }
+
+@skip { space | Comment | BlockComment | Directive }
+
+declaration {
+  decorators (ParameterDeclaration | VariableDeclaration | OutputDeclaration |
+    ResourceDeclaration | ModuleDeclaration | TypeDeclaration | FunctionDeclaration |
+    MetadataDeclaration | TargetScope | ImportDeclaration | ExtensionDeclaration |
+    AssertDeclaration | TestDeclaration)
+}
+
+decorators { (Decorator newline+)* }
+Decorator { "@" VariableName ("." PropertyName)* Arguments }
+ParameterDeclaration { kw<"param"> Definition Type ("=" expr)? }
+VariableDeclaration { kw<"var"> Definition Type? "=" expr }
+OutputDeclaration { kw<"output"> Definition Type "=" expr }
+ResourceDeclaration { kw<"resource"> Definition string kw<"existing">? "=" newline* body }
+ModuleDeclaration { kw<"module"> Definition string "=" newline* body }
+TestDeclaration { kw<"test"> Definition string "=" Object }
+body { IfCondition | expr }
+IfCondition { kw<"if"> "(" expr ")" Object }
+TypeDeclaration { kw<"type"> Definition "=" newline* Type }
+MetadataDeclaration { kw<"metadata"> Definition "=" expr }
+TargetScope { kw<"targetScope"> "=" string }
+AssertDeclaration { kw<"assert"> Definition "=" expr }
+ExtensionDeclaration { kw<"extension"> (VariableName | string) (kw<"with"> Object)? alias? }
+ImportDeclaration { kw<"import"> ("*" alias | "{" list<ImportItem> "}") kw<"from"> string }
+ImportItem { (VariableName | string) alias? }
+alias { kw<"as"> Definition }
+FunctionDeclaration { kw<"func"> Definition "(" list<Parameter> ")" Type "=>" newline* expr }
+Parameter { Definition Type }
+
+Type { UnionOp? typePart union* ~continuation }
+union { breaks? UnionOp typePart }
+typePart {
+  (TypeName | ResourceType | string | Number | Boolean | Null | "-" Number | "!" Boolean |
+   "(" Type ")" | ObjectType | TupleType)
+  ("[" (Number | "*" | string)? "]" | "." (TypeName | "*") | "?" | "!" |
+   "<" list<Type> ">")*
+}
+ResourceType { kw<"resource"> string }
+ObjectType { "{" list<TypeProperty> "}" }
+TypeProperty { decorators (PropertyName | string | "*") ":" Type }
+TupleType { "[" list<tupleItem> "]" }
+tupleItem { decorators Type }
+
+@precedence { postfix @left, unary, mul @left, add @left, compare @left, equal @left, and @left, or @left, coalesce @left }
+
+expr { operand ~continuation | ConditionalExpression | LambdaExpression }
+
+operand {
+  string | Number | Boolean | Null | VariableName | Object | Array | ForExpression |
+  ParenthesizedExpression | CallExpression | MemberExpression | IndexExpression |
+  UnaryExpression | BinaryExpression
+}
+
+ParenthesizedExpression { "(" list<expr> ")" }
+LambdaExpression { operand "=>" newline* expr }
+CallExpression { operand !postfix Arguments }
+Arguments { "(" list<expr> ")" }
+MemberExpression { operand !postfix ("." "?"? | "::") PropertyName }
+IndexExpression { operand !postfix "[" "?"? "^"? expr "]" }
+UnaryExpression { ("!" | "-") !unary operand | operand !postfix "!" }
+BinaryExpression {
+  operand !mul ("*" | "/" | "%") operand |
+  operand !add ("+" | "-") operand |
+  operand !compare ("<" | ">" | "<=" | ">=") operand |
+  operand !equal ("==" | "!=" | "=~" | "!~") operand |
+  operand !and "&&" operand |
+  operand !or "||" operand |
+  operand !coalesce "??" operand
+}
+ConditionalExpression { operand question expr breaks? ":" expr }
+question { breaks? "?" }
+Array { "[" list<item> "]" }
+item { expr | Spread }
+Spread { "..." expr }
+Object { "{" list<entry> "}" }
+entry { Property | Spread | decorators ResourceDeclaration }
+Property { (PropertyName | string) ":" expr }
+ForExpression { "[" newline* kw<"for"> (Definition | "(" Definition "," Definition ")") kw<"in"> expr ":" newline* body newline* "]" }
+
+list<x> { newline* (x (separator x)* separator?)? }
+breaks { ~continuation newline newline* }
+separator { "," newline* | breaks }
+
+kw<x> { @extend[@name={x}]<identifier, x> }
+VariableName { identifier }
+Definition { identifier }
+PropertyName { identifier }
+TypeName { identifier }
+Boolean { @specialize<identifier, "true" | "false"> }
+Null { @specialize<identifier, "null"> }
+
+Interpolation { InterpolationStart expr "}" }
+string { String | MultilineString | InterpolatedMultilineString }
+@skip {} {
+  String { Quote (StringContent | Escape | Interpolation)* Quote }
+  InterpolatedMultilineString { MultiStart (MultiContent | Interpolation)* MultiEnd }
+}
+
+@tokens {
+  "(" ")" "[" "]" "{" "}" "." "::" "," ":" "@" "^" "=" "=>" "..." "+" "-" "*" "/" "%" "<" ">" "<=" ">=" "==" "!=" "=~" "!~" "&&" "||" "??" "!" "?"
+  space { $[ \t\u{feff}]+ }
+  newline { $[\r\n]+ }
+  Comment { "//" ![\r\n]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  Directive { "#" ![\r\n]* }
+  identifier { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  Number { @digit+ }
+  UnionOp { "|" }
+  Quote { "'" }
+  StringContent { !['\\$\r\n]+ | "$" }
+  Escape { "\\" ("u{" $[0-9a-fA-F]+ "}" | ![\r\n]) }
+  InterpolationStart { "${" }
+  MultiStart { "$'''" }
+  MultiEnd { "'''" "'"* }
+  MultiContent { !['$]+ | "'" | "$" }
+  @precedence { MultiEnd, InterpolationStart, MultiContent }
+  MultilineString { ("$$" "$"*)? "'''" (!['] | "'" !['] | "''" !['])* "'''" "'"* }
+  @precedence { InterpolationStart, StringContent }
+  @precedence { MultilineString, Quote }
+  @precedence { BlockComment, Comment, "/" }
+}
+
+@detectDelim
+@external propSource bicepHighlighting from "./highlight.ts"
