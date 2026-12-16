@@ -1,5 +1,7 @@
 # @lezer-grammars/html
 
+[![NPM version](https://img.shields.io/npm/v/@lezer-grammars/html)](https://www.npmjs.com/package/@lezer-grammars/html)
+
 An [HTML](https://developer.mozilla.org/docs/Web/HTML) grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
@@ -25,9 +27,34 @@ import { parser } from '@lezer-grammars/html'
 const html = new LanguageSupport(LRLanguage.define({ parser }))
 ```
 
+With [ProseMirror](https://prosemirror.net/) + [prosemirror-highlight](https://github.com/ocavue/prosemirror-highlight):
+
+```ts
+import { classHighlighter } from '@lezer/highlight'
+import { createHighlightPlugin } from 'prosemirror-highlight'
+import { createParser } from 'prosemirror-highlight/lezer'
+
+import { parser as html } from '@lezer-grammars/html'
+
+const parsers = new Map([
+  ['html', html],
+  // ... more languages
+])
+
+const highlightPlugin = createHighlightPlugin({
+  parser: createParser({
+    highlighter: classHighlighter,
+    parse: ({ content, language }) => {
+      const parser = language ? parsers.get(language) : null
+      return parser?.parse(content)
+    },
+  }),
+})
+```
+
 ## Credits
 
-This package only re-exports the parser of the official [`@lezer/html`](https://www.npmjs.com/package/@lezer/html) (MIT), written by its authors.
+A re-export of [`@lezer/html`](https://www.npmjs.com/package/@lezer/html). MIT, © Marijn Haverbeke and others.
 
 ## License
 

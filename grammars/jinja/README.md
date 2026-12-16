@@ -1,5 +1,7 @@
 # @lezer-grammars/jinja
 
+[![NPM version](https://img.shields.io/npm/v/@lezer-grammars/jinja)](https://www.npmjs.com/package/@lezer-grammars/jinja)
+
 A [Jinja](https://jinja.palletsprojects.com/) grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
@@ -25,9 +27,34 @@ import { parser } from '@lezer-grammars/jinja'
 const jinja = new LanguageSupport(LRLanguage.define({ parser }))
 ```
 
+With [ProseMirror](https://prosemirror.net/) + [prosemirror-highlight](https://github.com/ocavue/prosemirror-highlight):
+
+```ts
+import { classHighlighter } from '@lezer/highlight'
+import { createHighlightPlugin } from 'prosemirror-highlight'
+import { createParser } from 'prosemirror-highlight/lezer'
+
+import { parser as jinja } from '@lezer-grammars/jinja'
+
+const parsers = new Map([
+  ['jinja', jinja],
+  // ... more languages
+])
+
+const highlightPlugin = createHighlightPlugin({
+  parser: createParser({
+    highlighter: classHighlighter,
+    parse: ({ content, language }) => {
+      const parser = language ? parsers.get(language) : null
+      return parser?.parse(content)
+    },
+  }),
+})
+```
+
 ## Credits
 
-This package only re-exports the parser of the official [`@codemirror/lang-jinja`](https://www.npmjs.com/package/@codemirror/lang-jinja) (MIT), written by its authors.
+A re-export of [`@codemirror/lang-jinja`](https://www.npmjs.com/package/@codemirror/lang-jinja). MIT, © Marijn Haverbeke and others.
 
 ## License
 

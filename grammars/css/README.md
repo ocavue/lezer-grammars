@@ -1,5 +1,7 @@
 # @lezer-grammars/css
 
+[![NPM version](https://img.shields.io/npm/v/@lezer-grammars/css)](https://www.npmjs.com/package/@lezer-grammars/css)
+
 A [CSS](https://developer.mozilla.org/docs/Web/CSS) grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
@@ -25,9 +27,34 @@ import { parser } from '@lezer-grammars/css'
 const css = new LanguageSupport(LRLanguage.define({ parser }))
 ```
 
+With [ProseMirror](https://prosemirror.net/) + [prosemirror-highlight](https://github.com/ocavue/prosemirror-highlight):
+
+```ts
+import { classHighlighter } from '@lezer/highlight'
+import { createHighlightPlugin } from 'prosemirror-highlight'
+import { createParser } from 'prosemirror-highlight/lezer'
+
+import { parser as css } from '@lezer-grammars/css'
+
+const parsers = new Map([
+  ['css', css],
+  // ... more languages
+])
+
+const highlightPlugin = createHighlightPlugin({
+  parser: createParser({
+    highlighter: classHighlighter,
+    parse: ({ content, language }) => {
+      const parser = language ? parsers.get(language) : null
+      return parser?.parse(content)
+    },
+  }),
+})
+```
+
 ## Credits
 
-This package only re-exports the parser of the official [`@lezer/css`](https://www.npmjs.com/package/@lezer/css) (MIT), written by its authors.
+A re-export of [`@lezer/css`](https://www.npmjs.com/package/@lezer/css). MIT, © Marijn Haverbeke and others.
 
 ## License
 
