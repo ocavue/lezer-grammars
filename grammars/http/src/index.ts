@@ -26,7 +26,7 @@ function pickParser(message: SyntaxNode, input: Input, first: string): Parser | 
   const contentType = readHeader(message, input, 'content-type')
   if (contentType === 'text/html') return htmlParser
   if (/[/+]xml$/.test(contentType)) return xmlParser
-  if (/[/+]json$/.test(contentType)) return jsonParser
+  if (/[/+]json$/.test(contentType)) return first === '<' ? null : jsonParser
   if (contentType !== '' && !contentType.startsWith('{{')) return null
   return first === '{' || first === '[' ? jsonParser : null
 }
