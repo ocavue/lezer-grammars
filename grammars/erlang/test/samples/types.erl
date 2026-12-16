@@ -16,6 +16,7 @@
 -opaque handle() :: reference().
 -nominal meter() :: float().
 -type(old_style() :: ok).
+-type(api_result()) :: {ok | x, iolist()}.
 
 -callback init(Args :: term()) -> {ok, State :: term()} | {stop, Reason :: term()}.
 -callback handle(term()) -> ok.
@@ -32,4 +33,6 @@ g(A, B) -> {A, B}.
 h() -> ok.
 
 -spec(old() -> ok).
+-spec ?MODULE:macro_name() -> ok.
 old() -> ok.
+macro_name() -> ok.

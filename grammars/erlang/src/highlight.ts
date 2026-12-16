@@ -17,6 +17,7 @@ export const erlangHighlighting: NodePropSource = styleTags({
   'CallExpression/Atom CallExpression/RemoteExpression/Atom FunctionReference/Atom SoupCall/Atom':
     tags.function(tags.variableName),
   ModuleName: tags.namespace,
+  'CatchClause/RemoteExpression/ModuleName': tags.atom,
   'Macro MacroName': tags.macroName,
   RecordName: tags.className,
   FieldName: tags.propertyName,

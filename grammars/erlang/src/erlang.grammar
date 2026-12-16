@@ -35,7 +35,9 @@ Attribute {
 
 attributeArguments[@name=ArgList] { "(" commaSep<expression> ")" }
 
-TypeAttribute { typeAttributeName ("(" typeDefinition ")" | typeDefinition) }
+TypeAttribute {
+  typeAttributeName ("(" typeDefinition ")" | "(" TypeName TypeParameters ")" "::" topType | typeDefinition)
+}
 
 typeDefinition { TypeName TypeParameters "::" topType }
 
@@ -43,7 +45,7 @@ TypeParameters { "(" commaSep<Variable> ")" }
 
 SpecAttribute { specAttributeName ("(" specBody ")" | specBody) }
 
-specBody { (ModuleName ":")? FunctionName FunctionType (";" FunctionType)* }
+specBody { ((ModuleName | MacroCall) ":")? FunctionName FunctionType (";" FunctionType)* }
 
 FunctionType {
   "(" commaSep<topType> ")" "->" topType (whenKeyword topType ("," topType)*)?
