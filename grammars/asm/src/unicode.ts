@@ -12,6 +12,7 @@ export const PAREN_OPEN = 40
 export const PAREN_CLOSE = 41
 export const ASTERISK = 42
 export const PLUS = 43
+export const COMMA = 44
 export const DASH = 45
 export const DOT = 46
 export const SLASH = 47

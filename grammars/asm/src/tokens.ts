@@ -13,6 +13,7 @@ import {
   BYTE_ORDER_MARK,
   CARRIAGE_RETURN,
   COLON,
+  COMMA,
   DASH,
   DIGIT_NINE,
   DIGIT_ZERO,
@@ -247,13 +248,22 @@ function commentEnd(input: InputStream, start: number): number {
   return last >= start && at(input, last) === BACKSLASH ? last : end
 }
 
-function readString(input: InputStream, quote: number): void {
+function readString(input: InputStream, quote: number, lineStart: boolean): void {
   let end = 1
   while (true) {
     const c = at(input, end)
     if (isLineEnd(c)) break
     end++
-    if (c === quote) return input.acceptToken(terms.String, end)
+    if (c === quote && quote === SINGLE_QUOTE && at(input, end) === SINGLE_QUOTE) {
+      end++
+      continue
+    }
+    if (c === quote) {
+      if (lineStart && quote === DOUBLE_QUOTE && at(input, end) === COLON) {
+        return input.acceptToken(terms.Label, end + 1)
+      }
+      return input.acceptToken(terms.String, end)
+    }
     if (c === BACKSLASH && quote !== SINGLE_QUOTE && !isLineEnd(at(input, end))) end++
   }
   if (quote === SINGLE_QUOTE) end = isLineEnd(at(input, 1)) ? 1 : 2
@@ -272,6 +282,29 @@ function readBlockComment(input: InputStream): void {
     }
   }
   input.acceptToken(terms.BlockComment, end)
+}
+
+const storageDirectives = /^(?:d[bdqtwyz]|res[bdoqtwyz])$/
+
+const operandMnemonics = /^(?:call|j[a-z]{1,4}|loop[a-z]*|push|pop|mov|lea|inc|dec|cmp|test)$/
+
+function isOperandEnd(c: number): boolean {
+  return c === BRACKET_OPEN || isSpace(c) || isLineEnd(c)
+}
+
+function isCommentAfter(input: InputStream): boolean {
+  const previous = at(input, -1)
+  if (isLineEnd(previous) || previous === COLON) return true
+  if (!isSpace(previous)) return false
+  let offset = -2
+  while (isSpace(at(input, offset))) offset--
+  const before = at(input, offset)
+  if (isLineEnd(before) || before === COMMA || before === PAREN_OPEN || before === COLON)
+    return false
+  while (isWordChar(at(input, offset))) offset--
+  while (isSpace(at(input, offset))) offset--
+  const start = at(input, offset)
+  return !isLineEnd(start) && start !== COLON
 }
 
 function isDataStart(c: number): boolean {
@@ -295,8 +328,14 @@ function readHash(input: InputStream, stack: Stack, lineStart: boolean): void {
       return input.acceptToken(terms.PreprocessorDirective, end)
     }
   } else if (stack.canShift(terms.ImmediatePrefix) && !isSpace(next) && !isLineEnd(next)) {
-    if (next === HASH) return
-    return input.acceptToken(terms.ImmediatePrefix, 1)
+    if (next === HASH) {
+      const after = at(input, 2)
+      const padded = at(input, -1) === TAB || (at(input, -1) === SPACE && isSpace(at(input, -2)))
+      if ((!isSpace(after) && !isLineEnd(after)) || !padded || stack.canShift(terms.Separator))
+        return
+    } else {
+      return input.acceptToken(terms.ImmediatePrefix, 1)
+    }
   }
   input.acceptToken(terms.Comment, commentEnd(input, 1))
 }
@@ -331,7 +370,7 @@ function classifyStatementWord(
   const nextEnd = wordEnd(input, next)
   const nextName = text(input, next, nextEnd)
   if (
-    dataDirectives.has(nextName) ||
+    (dataDirectives.has(nextName) && !operandMnemonics.test(name)) ||
     (sizes.has(nextName) && isDataStart(at(input, skipSpaces(input, nextEnd))))
   ) {
     return terms.Label
@@ -339,12 +378,12 @@ function classifyStatementWord(
   return -1
 }
 
-function classifyArgument(name: string): number {
+function classifyArgument(name: string, next: number): number {
   const register = name.startsWith('%') ? name.slice(1) : name
   if (registers.test(register)) return terms.Register
-  if (sizes.has(name)) return terms.SizeKeyword
+  if (sizes.has(name) && (name !== 'ptr' || isOperandEnd(next))) return terms.SizeKeyword
   if (keywords.has(name)) return terms.Keyword
-  if (dataDirectives.has(name)) return terms.Directive
+  if (storageDirectives.test(name)) return terms.Directive
   return terms.Identifier
 }
 
@@ -381,7 +420,7 @@ function readWord(input: InputStream, stack: Stack, lineStart: boolean): void {
   if (first === PERCENT && isDigit(at(input, start))) {
     return input.acceptToken(terms.MacroParameter, end)
   }
-  input.acceptToken(classifyArgument(name), end)
+  input.acceptToken(classifyArgument(name, at(input, end)), end)
 }
 
 function isImmediateStart(c: number): boolean {
@@ -414,10 +453,14 @@ export const tokens: ExternalTokenizer = new ExternalTokenizer(
     }
     if (c === HASH) return readHash(input, stack, lineStart)
     if (c === BACKSLASH) return readBackslash(input)
-    if (c === DOUBLE_QUOTE || c === SINGLE_QUOTE || c === BACKTICK) return readString(input, c)
+    if (c === DOUBLE_QUOTE || c === SINGLE_QUOTE || c === BACKTICK)
+      return readString(input, c, lineStart)
+    if (c === AT && isWordChar(next) && !lineStart && isCommentAfter(input)) {
+      return input.acceptToken(terms.Comment, commentEnd(input, 1))
+    }
     if (c === AT && !isWordChar(next)) {
       const previous = at(input, -1)
-      if (!isSpace(previous) && !isLineEnd(previous)) return
+      if (!isSpace(previous) && !isLineEnd(previous) && previous !== COLON) return
       return input.acceptToken(terms.Comment, commentEnd(input, 1))
     }
     if (c === DOLLAR && isImmediateStart(next) && !lineStart) {

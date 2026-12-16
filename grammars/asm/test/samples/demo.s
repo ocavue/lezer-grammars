@@ -14,7 +14,7 @@ main:
         subq    $16, %rsp               # local storage
         leaq    values(%rip), %rsi
         xorl    %eax, %eax
-        movl    $4, %ecx
+        movl    $3, %ecx
 .Lloop:
         addq    (%rsi,%rcx,8), %rax     /* indexed load */
         decl    %ecx
