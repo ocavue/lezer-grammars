@@ -2,30 +2,7 @@ import type { InputStream, Stack } from '@lezer/lr'
 import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import {
-  AT,
-  BACKSLASH,
-  BACKTICK,
-  BRACE_CLOSE,
-  BRACE_OPEN,
-  BRACKET_CLOSE,
-  BRACKET_OPEN,
-  BYTE_ORDER_MARK,
-  CARRIAGE_RETURN,
-  COLON,
-  COMMA,
-  DASH,
-  DOLLAR,
-  DOUBLE_QUOTE,
-  EQUALS,
-  HASH,
-  LESS_THAN,
-  NEWLINE,
-  SINGLE_QUOTE,
-  SLASH,
-  SPACE,
-  TAB,
-} from './unicode.ts'
+import * as U from './unicode.ts'
 
 const keywords = new Map<string, number>([
   ['from', terms.From],
@@ -61,7 +38,7 @@ interface Context {
   heredocs: readonly Heredoc[]
 }
 
-const initialContext: Context = { escape: BACKSLASH, directives: true, heredocs: [] }
+const initialContext: Context = { escape: U.BACKSLASH, directives: true, heredocs: [] }
 
 function getContext(stack: Stack): Context {
   return stack.context as Context
@@ -69,29 +46,37 @@ function getContext(stack: Stack): Context {
 
 function isBlank(char: number): boolean {
   return (
-    char === SPACE ||
-    char === TAB ||
-    char === CARRIAGE_RETURN ||
-    char === 11 ||
-    char === 12 ||
-    char === BYTE_ORDER_MARK
+    char === U.SPACE ||
+    char === U.TAB ||
+    char === U.CARRIAGE_RETURN ||
+    char === U.VERTICAL_TAB ||
+    char === U.FORM_FEED ||
+    char === U.BYTE_ORDER_MARK
   )
 }
 
 function isLineEnd(char: number): boolean {
-  return char === NEWLINE || char < 0
+  return char === U.NEWLINE || char < 0
 }
 
 function isWordEnd(char: number): boolean {
   return isBlank(char) || isLineEnd(char)
 }
 
+function isDigit(char: number): boolean {
+  return char >= U.DIGIT_ZERO && char <= U.DIGIT_NINE
+}
+
 function isNameStart(char: number): boolean {
-  return (char >= 65 && char <= 90) || (char >= 97 && char <= 122) || char === 95
+  return (
+    (char >= U.UPPERCASE_A && char <= U.UPPERCASE_Z) ||
+    (char >= U.LOWERCASE_A && char <= U.LOWERCASE_Z) ||
+    char === U.UNDERSCORE
+  )
 }
 
 function isNameChar(char: number): boolean {
-  return isNameStart(char) || (char >= 48 && char <= 57)
+  return isNameStart(char) || isDigit(char)
 }
 
 function skipBlank(input: InputStream, offset: number): number {
@@ -123,29 +108,29 @@ function continuationLength(input: InputStream, offset: number, escape: number):
   if (input.peek(offset) !== escape || input.peek(offset - 1) === escape) return 0
   const end = skipBlank(input, offset + 1)
   const char = input.peek(end)
-  if (char === NEWLINE) return end + 1 - offset
+  if (char === U.NEWLINE) return end + 1 - offset
   return char < 0 ? end - offset : 0
 }
 
 function isJoined(input: InputStream, escape: number): boolean {
   let offset = -1
-  if (input.peek(offset) === NEWLINE) {
-    while (input.peek(offset) === NEWLINE || isBlank(input.peek(offset))) offset--
-    if (input.peek(offset) !== escape || firstCharOfLine(input, offset) === HASH) return false
+  if (input.peek(offset) === U.NEWLINE) {
+    while (input.peek(offset) === U.NEWLINE || isBlank(input.peek(offset))) offset--
+    if (input.peek(offset) !== escape || firstCharOfLine(input, offset) === U.HASH) return false
     offset--
   }
   return !isWordEnd(input.peek(offset))
 }
 
 function variableLength(input: InputStream, offset: number): number {
-  if (input.peek(offset) !== DOLLAR) return 0
+  if (input.peek(offset) !== U.DOLLAR) return 0
   let end = offset + 1
-  if (input.peek(end) === BRACE_OPEN) {
+  if (input.peek(end) === U.BRACE_OPEN) {
     let depth = 0
     for (; !isLineEnd(input.peek(end)); end++) {
       const char = input.peek(end)
-      if (char === BRACE_OPEN) depth++
-      else if (char === BRACE_CLOSE && --depth === 0) return end + 1 - offset
+      if (char === U.BRACE_OPEN) depth++
+      else if (char === U.BRACE_CLOSE && --depth === 0) return end + 1 - offset
     }
     return 0
   }
@@ -159,10 +144,10 @@ function readHeredocMarker(
   start: number,
 ): { end: number; heredoc: Heredoc } | null {
   let offset = start
-  while (input.peek(offset) >= 48 && input.peek(offset) <= 57) offset++
-  if (input.peek(offset) !== LESS_THAN || input.peek(offset + 1) !== LESS_THAN) return null
+  while (isDigit(input.peek(offset))) offset++
+  if (input.peek(offset) !== U.LESS_THAN || input.peek(offset + 1) !== U.LESS_THAN) return null
   offset += 2
-  const stripTabs = input.peek(offset) === DASH
+  const stripTabs = input.peek(offset) === U.DASH
   if (stripTabs) offset++
 
   let name = ''
@@ -170,16 +155,16 @@ function readHeredocMarker(
   for (; ; offset++) {
     let char = input.peek(offset)
     if (isLineEnd(char) || (quote === 0 && isBlank(char))) break
-    if (char === LESS_THAN) return null
+    if (char === U.LESS_THAN) return null
     if (char === quote) {
       quote = 0
       continue
     }
-    if (quote === 0 && (char === DOUBLE_QUOTE || char === SINGLE_QUOTE)) {
+    if (quote === 0 && (char === U.DOUBLE_QUOTE || char === U.SINGLE_QUOTE)) {
       quote = char
       continue
     }
-    if (char === BACKSLASH && quote !== SINGLE_QUOTE) {
+    if (char === U.BACKSLASH && quote !== U.SINGLE_QUOTE) {
       if (isWordEnd(input.peek(offset + 1))) break
       char = input.peek(++offset)
     }
@@ -243,7 +228,7 @@ export const heredocTokenizer: ExternalTokenizer = new ExternalTokenizer((input,
   let lineStart = 0
   while (true) {
     let start = lineStart
-    if (heredoc.stripTabs) while (input.peek(start) === TAB) start++
+    if (heredoc.stripTabs) while (input.peek(start) === U.TAB) start++
     let end = start
     while (
       end - start < heredoc.name.length &&
@@ -252,7 +237,7 @@ export const heredocTokenizer: ExternalTokenizer = new ExternalTokenizer((input,
       end++
     if (end - start === heredoc.name.length) {
       let lineEnd = end
-      while (input.peek(lineEnd) === CARRIAGE_RETURN) lineEnd++
+      while (input.peek(lineEnd) === U.CARRIAGE_RETURN) lineEnd++
       if (isLineEnd(input.peek(lineEnd))) {
         if (start === 0) input.acceptToken(terms.HeredocEnd, end)
         else input.acceptToken(terms.HeredocContent, start)
@@ -275,10 +260,10 @@ export const lineTokenizer: ExternalTokenizer = new ExternalTokenizer((input, st
   const { escape, directives, heredocs } = getContext(stack)
   const char = input.next
 
-  if (char === HASH) {
+  if (char === U.HASH) {
     const previous = firstCharOfLine(input, -1)
     if (previous >= 0) return
-    if (directives && input.peek(-1) !== SPACE && stack.canShift(terms.DirectiveStart)) {
+    if (directives && input.peek(-1) !== U.SPACE && stack.canShift(terms.DirectiveStart)) {
       const line = readText(input, 0, skipLine(input, 0))
       if (directivePattern.test(line)) return input.acceptToken(terms.DirectiveStart, 1)
     }
@@ -296,11 +281,12 @@ export const lineTokenizer: ExternalTokenizer = new ExternalTokenizer((input, st
     return
   }
 
-  const atNewline = char === NEWLINE || (char === CARRIAGE_RETURN && input.peek(1) === NEWLINE)
+  const atNewline =
+    char === U.NEWLINE || (char === U.CARRIAGE_RETURN && input.peek(1) === U.NEWLINE)
   if (!atNewline && char >= 0) return
-  const length = char < 0 ? 0 : char === NEWLINE ? 1 : 2
+  const length = char < 0 ? 0 : char === U.NEWLINE ? 1 : 2
   const first = firstCharOfLine(input, -1)
-  const skipped = length > 0 && (first < 0 || (first === HASH && !directives))
+  const skipped = length > 0 && (first < 0 || (first === U.HASH && !directives))
   if (skipped && stack.canShift(terms.continuedNewline))
     input.acceptToken(terms.continuedNewline, length)
   else if (stack.canShift(terms.quoteBreak)) input.acceptToken(terms.quoteBreak, 0)
@@ -317,13 +303,13 @@ export const directiveTokenizer: ExternalTokenizer = new ExternalTokenizer((inpu
     const isEscape = readText(input, 0, end).toLowerCase() === 'escape'
     input.acceptToken(isEscape ? terms.EscapeName : terms.DirectiveName, end)
   } else if (stack.canShift(terms.directiveAssign)) {
-    if (input.next === EQUALS) input.acceptToken(terms.directiveAssign, 1)
+    if (input.next === U.EQUALS) input.acceptToken(terms.directiveAssign, 1)
   } else if (stack.canShift(terms.DirectiveValue) || stack.canShift(terms.EscapeValue)) {
     if (isWordEnd(input.next)) return
     let end = skipLine(input, 0)
     while (isBlank(input.peek(end - 1))) end--
     if (stack.canShift(terms.DirectiveValue)) input.acceptToken(terms.DirectiveValue, end)
-    else if (end === 1 && (input.next === BACKSLASH || input.next === BACKTICK))
+    else if (end === 1 && (input.next === U.BACKSLASH || input.next === U.BACKTICK))
       input.acceptToken(terms.EscapeValue, end)
   }
 }, contextual)
@@ -353,7 +339,7 @@ function isJsonArray(input: InputStream, escape: number): boolean {
       while (true) {
         const start = skipBlank(input, offset)
         const char = input.peek(start)
-        if (char !== NEWLINE && char !== HASH) break
+        if (char !== U.NEWLINE && char !== U.HASH) break
         offset = skipLine(input, start)
         if (input.peek(offset) < 0) return
         offset++
@@ -362,15 +348,15 @@ function isJsonArray(input: InputStream, escape: number): boolean {
   }
 
   function skipString(): boolean {
-    if (input.peek(offset) !== DOUBLE_QUOTE) return false
+    if (input.peek(offset) !== U.DOUBLE_QUOTE) return false
     for (offset++; ; offset++) {
       const char = input.peek(offset)
-      if (char < SPACE) return false
-      if (char === DOUBLE_QUOTE) {
+      if (char < U.SPACE) return false
+      if (char === U.DOUBLE_QUOTE) {
         offset++
         return true
       }
-      if (char === BACKSLASH) {
+      if (char === U.BACKSLASH) {
         const escaped = input.peek(++offset)
         if (escaped < 0 || !String.raw`"\/bfnrtu`.includes(String.fromCharCode(escaped)))
           return false
@@ -380,16 +366,16 @@ function isJsonArray(input: InputStream, escape: number): boolean {
 
   offset++
   skipSpace()
-  if (input.peek(offset) !== BRACKET_CLOSE) {
+  if (input.peek(offset) !== U.BRACKET_CLOSE) {
     while (true) {
       if (!skipString()) return false
       skipSpace()
-      if (input.peek(offset) !== COMMA) break
+      if (input.peek(offset) !== U.COMMA) break
       offset++
       skipSpace()
     }
   }
-  if (input.peek(offset) !== BRACKET_CLOSE) return false
+  if (input.peek(offset) !== U.BRACKET_CLOSE) return false
   offset++
   skipSpace()
   return isLineEnd(input.peek(offset))
@@ -397,7 +383,7 @@ function isJsonArray(input: InputStream, escape: number): boolean {
 
 function isTagStart(input: InputStream, offset: number): boolean {
   for (offset++; !isWordEnd(input.peek(offset)); offset += variableLength(input, offset) || 1) {
-    if (input.peek(offset) === SLASH) return false
+    if (input.peek(offset) === U.SLASH) return false
   }
   return true
 }
@@ -422,10 +408,10 @@ function propertyNameLength(input: InputStream, escape: number): number {
   for (; !isLineEnd(input.peek(end)); end++) {
     const char = input.peek(end)
     if (continuationLength(input, end, escape) > 0) break
-    if (quote === 0 && (char === EQUALS || isBlank(char))) break
-    if (char === escape && quote !== SINGLE_QUOTE) end++
+    if (quote === 0 && (char === U.EQUALS || isBlank(char))) break
+    if (char === escape && quote !== U.SINGLE_QUOTE) end++
     else if (char === quote) quote = 0
-    else if (quote === 0 && (char === DOUBLE_QUOTE || char === SINGLE_QUOTE)) quote = char
+    else if (quote === 0 && (char === U.DOUBLE_QUOTE || char === U.SINGLE_QUOTE)) quote = char
   }
   return end
 }
@@ -438,11 +424,11 @@ export const wordTokenizer: ExternalTokenizer = new ExternalTokenizer((input, st
   if (isLineEnd(char)) return
 
   if (stack.canShift(terms.singleText)) {
-    if (char === SINGLE_QUOTE) return input.acceptToken(terms.singleQuoteEnd, 1)
+    if (char === U.SINGLE_QUOTE) return input.acceptToken(terms.singleQuoteEnd, 1)
     let end = 0
     while (
       !isLineEnd(input.peek(end)) &&
-      input.peek(end) !== SINGLE_QUOTE &&
+      input.peek(end) !== U.SINGLE_QUOTE &&
       continuationLength(input, end, escape) === 0
     )
       end++
@@ -451,19 +437,19 @@ export const wordTokenizer: ExternalTokenizer = new ExternalTokenizer((input, st
 
   const variable = variableLength(input, 0)
   if (stack.canShift(terms.doubleText)) {
-    if (char === DOUBLE_QUOTE) return input.acceptToken(terms.doubleQuoteEnd, 1)
+    if (char === U.DOUBLE_QUOTE) return input.acceptToken(terms.doubleQuoteEnd, 1)
     if (variable > 0) return input.acceptToken(terms.Variable, variable)
-    const end = readWhile(input, escape, (next) => next !== DOUBLE_QUOTE)
+    const end = readWhile(input, escape, (next) => next !== U.DOUBLE_QUOTE)
     return input.acceptToken(terms.doubleText, end)
   }
 
   if (isBlank(char)) return
   const joined = isJoined(input, escape)
   if (joined) {
-    if (char === EQUALS && stack.canShift(terms.assign)) return input.acceptToken(terms.assign, 1)
-    if (char === AT && stack.canShift(terms.digestStart))
+    if (char === U.EQUALS && stack.canShift(terms.assign)) return input.acceptToken(terms.assign, 1)
+    if (char === U.AT && stack.canShift(terms.digestStart))
       return input.acceptToken(terms.digestStart, 1)
-    if (char === COLON && stack.canShift(terms.tagStart) && isTagStart(input, 0))
+    if (char === U.COLON && stack.canShift(terms.tagStart) && isTagStart(input, 0))
       return input.acceptToken(terms.tagStart, 1)
     if (stack.canShift(terms.concat)) return input.acceptToken(terms.concat, 0)
   }
@@ -475,17 +461,17 @@ export const wordTokenizer: ExternalTokenizer = new ExternalTokenizer((input, st
     )
 
   if (
-    char === DASH &&
-    input.peek(1) === DASH &&
+    char === U.DASH &&
+    input.peek(1) === U.DASH &&
     !isWordEnd(input.peek(2)) &&
     stack.canShift(terms.FlagName)
   )
     return input.acceptToken(
       terms.FlagName,
-      readWhile(input, escape, (next) => !isBlank(next) && next !== EQUALS),
+      readWhile(input, escape, (next) => !isBlank(next) && next !== U.EQUALS),
     )
 
-  if (char === BRACKET_OPEN && stack.canShift(terms.JsonStart) && isJsonArray(input, escape))
+  if (char === U.BRACKET_OPEN && stack.canShift(terms.JsonStart) && isJsonArray(input, escape))
     return input.acceptToken(terms.JsonStart, 1)
 
   if (stack.canShift(terms.PropertyName)) {
@@ -502,13 +488,13 @@ export const wordTokenizer: ExternalTokenizer = new ExternalTokenizer((input, st
   const text = textTerms.find((term) => stack.canShift(term))
   if (text === undefined) return
   if (variable > 0) return input.acceptToken(terms.Variable, variable)
-  if (char === DOUBLE_QUOTE) return input.acceptToken(terms.doubleQuote, 1)
-  if (char === SINGLE_QUOTE) return input.acceptToken(terms.singleQuote, 1)
+  if (char === U.DOUBLE_QUOTE) return input.acceptToken(terms.doubleQuote, 1)
+  if (char === U.SINGLE_QUOTE) return input.acceptToken(terms.singleQuote, 1)
 
   const end = readWhile(input, escape, (next, offset) => {
-    if (isBlank(next) || next === DOUBLE_QUOTE || next === SINGLE_QUOTE) return false
+    if (isBlank(next) || next === U.DOUBLE_QUOTE || next === U.SINGLE_QUOTE) return false
     if (text !== terms.imageText) return true
-    return next !== AT && !(next === COLON && isTagStart(input, offset))
+    return next !== U.AT && !(next === U.COLON && isTagStart(input, offset))
   })
   input.acceptToken(text, end)
 }, contextual)
