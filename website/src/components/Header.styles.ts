@@ -61,6 +61,7 @@ export const headerStyles = stylex.create({
   link: {
     display: 'inline-flex',
     alignItems: 'center',
+    gap: space.xxs,
     height: sizes.control,
     paddingInline: {
       default: space.sm,

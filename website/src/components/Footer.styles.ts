@@ -29,6 +29,9 @@ export const footerStyles = stylex.create({
     gap: space.lg,
   },
   link: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: space.xxs,
     borderRadius: radii.sm,
     color: {
       default: colors.textMuted,

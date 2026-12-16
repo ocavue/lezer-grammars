@@ -73,6 +73,9 @@ export const languagePageStyles = stylex.create({
     fontSize: fontSizes.sm,
   },
   packageLink: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: space.xxs,
     borderRadius: radii.sm,
     color: {
       default: colors.textMuted,
