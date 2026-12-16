@@ -1,0 +1,54 @@
+1 │ --[=[ a ]] comment ]=]
+  │ └────────────────────┴─ BlockComment · comment
+  │                         in Chunk
+2 │ local msg = [==[a ]=] b]==]
+  │ └───┤ └─┤ │ └─────────────┴─ String · string
+  │     │   │ └───────────────── "=" · operator
+  │     │   └─────────────────── VariableName · variableName
+  │     └─────────────────────── local · keyword
+  │                              in Chunk › Block › LocalDeclaration
+3 │ local nested = `hello {format({key = `id {id}`})}!`
+  │ └───┤ └────┤ │ │└────┤│└────┤││└─┤ │ │└─┤│└┤││││││└─ "`" · string                          in Chunk › Block › LocalDeclaration › InterpolatedString
+  │     │      │ │ │     ││     │││  │ │ │  ││ ││││││└── StringContent · string                in Chunk › Block › LocalDeclaration › InterpolatedString
+  │     │      │ │ │     ││     │││  │ │ │  ││ │││││└─── "}" · punctuation                     in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation
+  │     │      │ │ │     ││     │││  │ │ │  ││ ││││└──── ")" · punctuation                     in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › FunctionCall › Arguments
+  │     │      │ │ │     ││     │││  │ │ │  ││ │││└───── "}" · punctuation                     in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › FunctionCall › Arguments › TableConstructor
+  │     │      │ │ │     ││     │││  │ │ │  ││ ││└────── "`" · string                          in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › FunctionCall › Arguments › TableConstructor › Field › InterpolatedString
+  │     │      │ │ │     ││     │││  │ │ │  ││ │└─────── "}" · punctuation                     in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › FunctionCall › Arguments › TableConstructor › Field › InterpolatedString › Interpolation
+  │     │      │ │ │     ││     │││  │ │ │  ││ └──────── VariableName · variableName           in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › FunctionCall › Arguments › TableConstructor › Field › InterpolatedString › Interpolation
+  │     │      │ │ │     ││     │││  │ │ │  │└────────── "{" · punctuation                     in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › FunctionCall › Arguments › TableConstructor › Field › InterpolatedString › Interpolation
+  │     │      │ │ │     ││     │││  │ │ │  └─────────── StringContent · string                in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › FunctionCall › Arguments › TableConstructor › Field › InterpolatedString
+  │     │      │ │ │     ││     │││  │ │ └────────────── "`" · string                          in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › FunctionCall › Arguments › TableConstructor › Field › InterpolatedString
+  │     │      │ │ │     ││     │││  │ └──────────────── "=" · operator                        in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › FunctionCall › Arguments › TableConstructor › Field
+  │     │      │ │ │     ││     │││  └────────────────── FieldName · propertyName.definition   in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › FunctionCall › Arguments › TableConstructor › Field
+  │     │      │ │ │     ││     ││└───────────────────── "{" · punctuation                     in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › FunctionCall › Arguments › TableConstructor
+  │     │      │ │ │     ││     │└────────────────────── "(" · punctuation                     in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › FunctionCall › Arguments
+  │     │      │ │ │     ││     └─────────────────────── VariableName · variableName           in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › FunctionCall
+  │     │      │ │ │     │└───────────────────────────── "{" · punctuation                     in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation
+  │     │      │ │ │     └────────────────────────────── StringContent · string                in Chunk › Block › LocalDeclaration › InterpolatedString
+  │     │      │ │ └──────────────────────────────────── "`" · string                          in Chunk › Block › LocalDeclaration › InterpolatedString
+  │     │      │ └────────────────────────────────────── "=" · operator                        in Chunk › Block › LocalDeclaration
+  │     │      └──────────────────────────────────────── VariableName · variableName           in Chunk › Block › LocalDeclaration
+  │     └─────────────────────────────────────────────── local · keyword                       in Chunk › Block › LocalDeclaration
+4 │ local escaped = `\{literal} \` {a + b}`
+  │ └───┤ └─────┤ │ │└────────────┤││ │ ││└─ "`" · string                  in Chunk › Block › LocalDeclaration › InterpolatedString
+  │     │       │ │ │             │││ │ │└── "}" · punctuation             in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation
+  │     │       │ │ │             │││ │ └─── VariableName · variableName   in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › BinaryExpression
+  │     │       │ │ │             │││ └───── "+" · operator                in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › BinaryExpression
+  │     │       │ │ │             ││└─────── VariableName · variableName   in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › BinaryExpression
+  │     │       │ │ │             │└──────── "{" · punctuation             in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation
+  │     │       │ │ │             └───────── StringContent · string        in Chunk › Block › LocalDeclaration › InterpolatedString
+  │     │       │ │ └─────────────────────── "`" · string                  in Chunk › Block › LocalDeclaration › InterpolatedString
+  │     │       │ └───────────────────────── "=" · operator                in Chunk › Block › LocalDeclaration
+  │     │       └─────────────────────────── VariableName · variableName   in Chunk › Block › LocalDeclaration
+  │     └─────────────────────────────────── local · keyword               in Chunk › Block › LocalDeclaration
+5 │ local rocket = `\u{1F680} {name}`
+  │ └───┤ └────┤ │ │└────────┤│└──┤│└─ "`" · string                  in Chunk › Block › LocalDeclaration › InterpolatedString
+  │     │      │ │ │         ││   │└── "}" · punctuation             in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation
+  │     │      │ │ │         ││   └─── VariableName · variableName   in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation
+  │     │      │ │ │         │└─────── "{" · punctuation             in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation
+  │     │      │ │ │         └──────── StringContent · string        in Chunk › Block › LocalDeclaration › InterpolatedString
+  │     │      │ │ └────────────────── "`" · string                  in Chunk › Block › LocalDeclaration › InterpolatedString
+  │     │      │ └──────────────────── "=" · operator                in Chunk › Block › LocalDeclaration
+  │     │      └────────────────────── VariableName · variableName   in Chunk › Block › LocalDeclaration
+  │     └───────────────────────────── local · keyword               in Chunk › Block › LocalDeclaration

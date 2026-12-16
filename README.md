@@ -140,6 +140,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/liquid`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/liquid)
 - [`@lezer-grammars/log`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/log)
 - [`@lezer-grammars/lua`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/lua)
+- [`@lezer-grammars/luau`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/luau)
 - [`@lezer-grammars/makefile`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/makefile)
 - [`@lezer-grammars/markdown`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/markdown)
 - [`@lezer-grammars/matlab`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/matlab)
