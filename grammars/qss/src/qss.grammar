@@ -7,7 +7,7 @@ SimpleSelector { (TypeSelector | UniversalSelector) modifier* | modifier+ }
 TypeSelector { identifier }
 UniversalSelector { "*" }
 modifier { IdSelector | ClassSelector | AttributeSelector | SubControl | PseudoState }
-IdSelector { "#" identifier }
+IdSelector { "#" idName }
 ClassSelector { "." identifier }
 AttributeSelector { "[" AttributeName (MatchOp (String | ValueName))? "]" }
 AttributeName { identifier }
@@ -18,7 +18,9 @@ PseudoState { ":" "!"? identifier }
 Block { "{" Declaration? (";" Declaration?)* "}" }
 Declaration { PropertyName ":" value ("," value)* Important? }
 PropertyName { identifier }
-value { term+ }
+value { term+ (Slash term+)* }
+Slash { "/" }
+Important { "!" priority }
 term { NumberLiteral | ColorLiteral | String | Url | CallExpression | ValueName }
 ValueName { identifier }
 CallExpression { Callee "(" (Argument ("," Argument)*)? ")" }
@@ -33,12 +35,13 @@ ParameterName { identifier }
   Comment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
   letter { @asciiLetter | "_" | $[\u{80}-\u{fefe}\u{ff00}-\u{ffff}] }
   identifier { "-"? letter (letter | @digit | "-")* }
+  idName { (letter | @digit | "-")+ }
   ColorLiteral { "#" $[a-fA-F0-9]+ }
   NumberLiteral { $[+\-]? (@digit+ ("." @digit*)? | "." @digit+) (@asciiLetter+ | "%")? }
   quoted { '"' (!["\\\n\r] | "\\" _)* '"' | "'" (!['\\\n\r] | "\\" _)* "'" }
   String { quoted }
-  Url { $[uU] $[rR] $[lL] "(" (quoted | ![()'"\n\r])* ")" }
-  Important { "!" $[ \n\r\t\u{C}]* "important" }
+  Url { $[uU] $[rR] $[lL] "(" (quoted | ![()'"])* ")" }
+  priority { $[iI] $[mM] $[pP] $[oO] $[rR] $[tT] $[aA] $[nN] $[tT] }
   @precedence { Url, identifier }
 }
 @detectDelim

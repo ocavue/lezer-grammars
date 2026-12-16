@@ -10,7 +10,7 @@ export const qssHighlighting: NodePropSource = styleTags({
   AttributeName: tags.attributeName,
   SubControl: tags.propertyName,
   PseudoState: tags.keyword,
-  'Combinator MatchOp': tags.operator,
+  'Combinator MatchOp Slash': tags.operator,
   'PropertyName ParameterName': tags.propertyName,
   Important: tags.modifier,
   ValueName: tags.atom,
