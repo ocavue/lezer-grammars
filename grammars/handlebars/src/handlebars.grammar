@@ -1,0 +1,119 @@
+@top Template { element* }
+
+element { Text | Comment | statement | Block | RawBlock }
+
+blockItem { element | Else }
+
+Block { BlockOpen blockItem* BlockClose }
+
+RawBlock { RawBlockOpen RawText { rawText+ }? RawBlockClose }
+
+@skip { space } {
+  statement { Mustache | Partial | Decorator }
+
+  Mustache {
+    open "&"? call mustacheClose |
+    tripleOpen call tripleClose
+  }
+
+  Partial { open ">" partialName arguments mustacheClose }
+
+  Decorator { open "*" call mustacheClose }
+
+  BlockOpen {
+    open ("#" | "^" | "#*") blockName arguments BlockParams? mustacheClose |
+    open "#>" partialName arguments mustacheClose
+  }
+
+  BlockClose { open "/" blockName mustacheClose }
+
+  Else {
+    open elseKeyword (blockName arguments BlockParams?)? mustacheClose |
+    open "^" mustacheClose
+  }
+
+  RawBlockOpen { rawOpen blockName arguments rawClose }
+
+  RawBlockClose { rawEndOpen "/" blockName rawClose }
+
+  call { expression arguments }
+
+  arguments { expression* Hash? }
+
+  blockName { BlockName { path } | SubExpression | literal }
+
+  partialName { PartialName { path } | SubExpression | literal }
+
+  Hash { HashPair+ }
+
+  HashPair { HashKey { identifier } "=" expression }
+
+  BlockParams { asKeyword "|" VariableName+ "|" }
+
+  SubExpression { "(" call ")" }
+
+  expression[@isGroup=Expression] { PathExpression { path } | SubExpression | literal }
+
+  literal {
+    String |
+    Number |
+    @specialize[@name=Boolean]<identifier, "true" | "false"> |
+    @specialize[@name=Null]<identifier, "null" | "undefined">
+  }
+
+  path { pathHead (pathSeparator (PropertyName { identifier } | ".."))* }
+
+  pathHead { VariableName | thisKeyword | DataName | ".." | "." }
+
+  VariableName { identifier }
+}
+
+thisKeyword[@name=this] { @specialize<identifier, "this"> }
+
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+
+@external tokens base from "./tokens.ts" {
+  open[@name="{{", closedBy="}}"]
+  tripleOpen[@name="{{{", closedBy="}}}"]
+  rawOpen[@name="{{{{", closedBy="}}}}"]
+  Comment
+  Text
+}
+
+@external tokens raw from "./tokens.ts" {
+  rawEndOpen[@name="{{{{", closedBy="}}}}"]
+  rawText
+}
+
+@external tokens pathTokens from "./tokens.ts" {
+  pathSeparator[@name=PathSeparator]
+  asKeyword[@name=as]
+}
+
+@external tokens close from "./tokens.ts" {
+  mustacheClose[@name="}}", openedBy="{{"]
+  tripleClose[@name="}}}", openedBy="{{{"]
+  rawClose[@name="}}}}", openedBy="{{{{"]
+}
+
+@tokens {
+  idChar { ![ \t\n\r\f!"#%&'()*+,./;<=>@[\\\]^`{|}~] }
+
+  identifier { idChar+ | "[" ("\\" ![\n] | ![\]\\])* "]" }
+
+  DataName { "@" (identifier | "." | "..") }
+
+  String { '"' ('\\' _ | !["\\])* '"' | "'" ("\\" _ | !['\\])* "'" }
+
+  Number { "-"? @digit+ ("." @digit+)? }
+
+  space { $[ \t\n\r\f]+ }
+
+  @precedence { Number, identifier }
+
+  "#" "#>" "#*" "^" "/" ">" "&" "*" "=" "|" "(" ")" "." ".."
+}
+
+@detectDelim
+
+@external propSource handlebarsHighlighting from "./highlight.ts"
