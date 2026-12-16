@@ -8,3 +8,6 @@ export const RIGHT_BRACE = 125
 export const SEMICOLON = 59
 export const LF = 10
 export const CR = 13
+export const COLON = 58
+export const LEFT_PAREN = 40
+export const RIGHT_PAREN = 41

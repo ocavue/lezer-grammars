@@ -2,6 +2,9 @@ import { ExternalTokenizer, type InputStream, type Stack } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
+  COLON,
+  LEFT_PAREN,
+  RIGHT_PAREN,
   SEMICOLON,
   LF,
   CR,
@@ -68,7 +71,7 @@ function openString(input: InputStream) {
       input.advance()
     }
     input.advance()
-    return { end: ']' + delimiter + ']', formatted: /^f(?:-|$)/.test(delimiter), depth: 0 }
+    return { end: ']' + delimiter + ']', formatted: /^f(?:-|$)/.test(delimiter) }
   }
   let prefix = ''
   while (prefix.length < 2 && 'brft'.includes(String.fromCharCode(input.peek(prefix.length)))) {
@@ -80,29 +83,40 @@ function openString(input: InputStream) {
   )
     return
   input.advance(prefix.length + 1)
-  return { end: '"', formatted: /[ft]/.test(prefix), depth: 0 }
+  return { end: '"', formatted: /[ft]/.test(prefix) }
 }
 
 export const strings: ExternalTokenizer = new ExternalTokenizer((input) => {
   const first = openString(input)
   if (!first) return
-  const frames = [first]
+  const frames: Array<typeof first | { depth: number; started: boolean }> = [first]
   const next = () => input.next
   while (next() >= 0) {
     const frame = frames[frames.length - 1]
     const c = next()
-    if (frame.depth) {
+    if ('depth' in frame) {
       if (c === SEMICOLON) {
         while (next() >= 0 && next() !== LF && next() !== CR) input.advance()
         continue
       }
+      if (!frame.started && /[ \t\n\r\v\f]/.test(String.fromCharCode(c))) {
+        input.advance()
+        continue
+      }
+      if (frame.depth === 0 && frame.started && c === COLON) {
+        frames[frames.length - 1] = { end: '}', formatted: true }
+        input.advance()
+        continue
+      }
+      frame.started = true
       const nested = openString(input)
       if (nested) {
         frames.push(nested)
         continue
       }
-      if (c === LEFT_BRACE) frame.depth++
-      if (c === RIGHT_BRACE) frame.depth--
+      if (c === LEFT_BRACE || c === LEFT_PAREN || c === OPEN) frame.depth++
+      if (c === RIGHT_BRACE && frame.depth === 0) frames.pop()
+      else if (c === RIGHT_BRACE || c === RIGHT_PAREN || c === CLOSE) frame.depth--
       input.advance()
       continue
     }
@@ -122,7 +136,7 @@ export const strings: ExternalTokenizer = new ExternalTokenizer((input) => {
       }
     } else if (frame.formatted && c === LEFT_BRACE) {
       if (next() === LEFT_BRACE) input.advance()
-      else frame.depth++
+      else frames.push({ depth: 0, started: false })
     }
   }
 })
