@@ -8,6 +8,8 @@ import {
   BRACE_CLOSE,
   BRACE_OPEN,
   DASH,
+  DIGIT_0,
+  DIGIT_9,
   DOT,
   LOWERCASE_A,
   LOWERCASE_S,
@@ -26,6 +28,10 @@ function peek(input: InputStream, offset: number): number {
 
 function isSpace(code: number): boolean {
   return code === SPACE || code === TAB || code === NEWLINE || code === CARRIAGE_RETURN
+}
+
+function isDigit(code: number): boolean {
+  return code >= DIGIT_0 && code <= DIGIT_9
 }
 
 function isMustacheClose(input: InputStream, offset: number): boolean {
@@ -86,7 +92,6 @@ export const base: ExternalTokenizer = new ExternalTokenizer((input) => {
       input.advance()
     }
     input.advance()
-    if (next === NEWLINE) break
   }
   if (input.pos > start) input.acceptToken(terms.Text)
 })
@@ -143,6 +148,16 @@ export const pathTokens: ExternalTokenizer = new ExternalTokenizer(
     if (next === DOT || next === SLASH) {
       if (!isSpace(peek(input, -1)) && stack.canShift(terms.pathSeparator)) {
         input.acceptToken(terms.pathSeparator, 1)
+      }
+      return
+    }
+    if (isDigit(next) && stack.canShift(terms.numericSegment)) {
+      let pos = 1
+      while (isDigit(peek(input, pos))) pos++
+      const after = peek(input, pos)
+      const afterSeparator = peek(input, -1) === DOT || peek(input, -1) === SLASH
+      if (afterSeparator || after === SLASH || (after === DOT && !isDigit(peek(input, pos + 1)))) {
+        input.acceptToken(terms.numericSegment, pos)
       }
       return
     }

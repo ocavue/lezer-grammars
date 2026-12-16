@@ -2,7 +2,7 @@
    │ └───────────────────────┴─ Comment · comment
    │                            in Template
  2 │ <!DOCTYPE html>
-   │ └─────────────┴─ Text · meta
+   │ └─────────────┴─ Text
    │                  in Template
  3 │ <html lang="{{@site.locale}}">
    │ └──────────┤└┤└───┤│└────┤└┤└┴─ Text · string                 in Template
@@ -11,25 +11,25 @@
    │            │ │    │└─────────── PathSeparator                 in Template › Mustache › PathExpression
    │            │ │    └──────────── DataName · variableName2      in Template › Mustache › PathExpression
    │            │ └───────────────── "{{" · punctuation            in Template › Mustache
-   │            └─────────────────── Text · punctuation            in Template
+   │            └─────────────────── Text                          in Template
  4 │ <head>
-   │ └────┴─ Text · punctuation
+   │ └────┴─ Text · string
    │         in Template
  5 │   <title>{{meta_title}}</title>
    │ └───────┤└┤└────────┤└┤└──────┴─ Text · punctuation            in Template
    │         │ │         │ └───────── "}}" · punctuation            in Template › Mustache
    │         │ │         └─────────── VariableName · variableName   in Template › Mustache › PathExpression
    │         │ └───────────────────── "{{" · punctuation            in Template › Mustache
-   │         └─────────────────────── Text                          in Template
+   │         └─────────────────────── Text · string                 in Template
  6 │   <link rel="stylesheet" href="{{asset "built/screen.css"}}">
    │ └─────────────────────────────┤└┤└───┤ └────────────────┤└┤└┴─ Text · string                 in Template
    │                               │ │    │                  │ └─── "}}" · punctuation            in Template › Mustache
    │                               │ │    │                  └───── String · string               in Template › Mustache
    │                               │ │    └──────────────────────── VariableName · variableName   in Template › Mustache › PathExpression
    │                               │ └───────────────────────────── "{{" · punctuation            in Template › Mustache
-   │                               └─────────────────────────────── Text                          in Template
+   │                               └─────────────────────────────── Text · punctuation            in Template
  7 │   <style>
-   │ └───────┴─ Text
+   │ └───────┴─ Text · string
    │            in Template
  8 │     :root { --accent: {{@site.accent_color}}; }
    │ └────────────────────┤└┤└───┤│└──────────┤└┤└─┴─ Text · punctuation            in Template
@@ -38,9 +38,9 @@
    │                      │ │    │└────────────────── PathSeparator                 in Template › Mustache › PathExpression
    │                      │ │    └─────────────────── DataName · variableName2      in Template › Mustache › PathExpression
    │                      │ └──────────────────────── "{{" · punctuation            in Template › Mustache
-   │                      └────────────────────────── Text                          in Template
+   │                      └────────────────────────── Text · string                 in Template
  9 │   </style>
-   │ └────────┴─ Text
+   │ └────────┴─ Text · punctuation
    │             in Template
 10 │ </head>
    │ └─────┴─ Text · punctuation
@@ -74,7 +74,7 @@
    │  │ ││             └───────────────────── String · string               in Template › Partial
    │  │ │└─────────────────────────────────── ">" · keyword                 in Template › Partial
    │  │ └──────────────────────────────────── "{{" · punctuation            in Template › Partial
-   │  └────────────────────────────────────── Text                          in Template
+   │  └────────────────────────────────────── Text · string                 in Template
 13 │
 14 │   {{#each posts as |post index|}}
    │ └┤└┤│└──┤ └───┤ └┤ │└──┤ └───┤│└┴─ "}}" · punctuation                       in Template › Block › BlockOpen
@@ -116,7 +116,7 @@
    │                   │ │   │└─────────────────────────────── PathSeparator                 in Template › Block › Mustache › PathExpression
    │                   │ │   └──────────────────────────────── VariableName · variableName   in Template › Block › Mustache › PathExpression
    │                   │ └──────────────────────────────────── "{{" · punctuation            in Template › Block › Mustache
-   │                   └────────────────────────────────────── Text                          in Template › Block
+   │                   └────────────────────────────────────── Text · string                 in Template › Block
 17 │       {{#if post.excerpt}}
    │ └────┤└┤│└┤ └──┤│└─────┤└┴─ "}}" · punctuation            in Template › Block › Block › BlockOpen
    │      │ ││ │    ││      └─── PropertyName · propertyName   in Template › Block › Block › BlockOpen › PathExpression
@@ -125,7 +125,7 @@
    │      │ ││ └──────────────── VariableName · keyword        in Template › Block › Block › BlockOpen › BlockName
    │      │ │└────────────────── "#" · keyword                 in Template › Block › Block › BlockOpen
    │      │ └─────────────────── "{{" · punctuation            in Template › Block › Block › BlockOpen
-   │      └───────────────────── Text                          in Template › Block
+   │      └───────────────────── Text · punctuation            in Template › Block
 18 │         <p>{{excerpt words="30"}}</p>
    │ └─────────┤└┤└─────┤ └───┤│└──┤└┤└──┴─ Text · punctuation            in Template › Block › Block
    │           │ │      │     ││   │ └───── "}}" · punctuation            in Template › Block › Block › Mustache
@@ -143,7 +143,7 @@
    │      │ │   │  └─────────────────────── VariableName · keyword        in Template › Block › Block › Else › BlockName
    │      │ │   └────────────────────────── else · keyword                in Template › Block › Block › Else
    │      │ └────────────────────────────── "{{" · punctuation            in Template › Block › Block › Else
-   │      └──────────────────────────────── Text                          in Template › Block › Block
+   │      └──────────────────────────────── Text · punctuation            in Template › Block › Block
 20 │         <p>{{{post.custom_excerpt}}}</p>
    │ └─────────┤└─┤└──┤│└────────────┤└─┤└──┴─ Text · punctuation            in Template › Block › Block
    │           │  │   ││             │  └───── "}}}" · punctuation           in Template › Block › Block › Mustache
@@ -156,7 +156,7 @@
    │ └────┤└┤└──┤└┴─ "}}" · punctuation   in Template › Block › Block › Else
    │      │ │   └─── else · keyword       in Template › Block › Block › Else
    │      │ └─────── "{{" · punctuation   in Template › Block › Block › Else
-   │      └───────── Text                 in Template › Block › Block
+   │      └───────── Text · punctuation   in Template › Block › Block
 22 │         <p>No excerpt.</p>
    │ └────────────────────────┴─ Text
    │                             in Template › Block › Block
@@ -192,7 +192,7 @@
    │      │ ││   └─────────────── VariableName · keyword        in Template › Block › Block › BlockOpen › BlockName
    │      │ │└─────────────────── "#" · keyword                 in Template › Block › Block › BlockOpen
    │      │ └──────────────────── "{{" · punctuation            in Template › Block › Block › BlockOpen
-   │      └────────────────────── Text                          in Template › Block
+   │      └────────────────────── Text · punctuation            in Template › Block
 26 │         <img src="{{img_url profile_image size="s"}}" alt="{{name}}">
    │ └────────────────┤└┤└─────┤ └───────────┤ └──┤│└─┤└┤└─────┤└┤└──┤└┤└┴─ Text · string                 in Template › Block › Block
    │                  │ │      │             │    ││  │ │      │ │   │ └─── "}}" · punctuation            in Template › Block › Block › Mustache
@@ -212,7 +212,7 @@
    │      │ ││   └─── VariableName · keyword   in Template › Block › Block › BlockClose › BlockName
    │      │ │└─────── "/" · keyword            in Template › Block › Block › BlockClose
    │      │ └──────── "{{" · punctuation       in Template › Block › Block › BlockClose
-   │      └────────── Text                     in Template › Block › Block
+   │      └────────── Text · string            in Template › Block › Block
 28 │     </article>
    │ └────────────┴─ Text
    │                 in Template › Block
@@ -265,7 +265,7 @@
    │  │ ││     └────────── VariableName · keyword   in Template › Block › BlockClose › BlockName
    │  │ │└──────────────── "/" · keyword            in Template › Block › BlockClose
    │  │ └───────────────── "{{" · punctuation       in Template › Block › BlockClose
-   │  └─────────────────── Text                     in Template › Block
+   │  └─────────────────── Text · punctuation       in Template › Block
 37 │
 38 │   <script>
    │ └────────┴─ Text
@@ -282,8 +282,8 @@
    │ └─────────┴─ Text
    │              in Template
 41 │ </body>
-   │ └─────┴─ Text · punctuation
+   │ └─────┴─ Text
    │          in Template
 42 │ </html>
-   │ └─────┴─ Text · punctuation
+   │ └─────┴─ Text
    │          in Template

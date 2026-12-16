@@ -61,11 +61,13 @@ RawBlock { RawBlockOpen RawText { rawText+ }? RawBlockClose }
     @specialize[@name=Null]<identifier, "null" | "undefined">
   }
 
-  path { pathHead (pathSeparator (PropertyName { identifier } | ".."))* }
+  path { pathHead (pathSeparator (PropertyName { identifier | numericSegment } | ".."))* }
 
-  pathHead { VariableName | thisKeyword | DataName | ".." | "." }
+  pathHead { VariableName | numericHead | thisKeyword | DataName | ".." | "." }
 
   VariableName { identifier }
+
+  numericHead[@name=VariableName] { numericSegment }
 }
 
 thisKeyword[@name=this] { @specialize<identifier, "this"> }
@@ -88,6 +90,7 @@ elseKeyword[@name=else] { @specialize<identifier, "else"> }
 @external tokens pathTokens from "./tokens.ts" {
   pathSeparator[@name=PathSeparator]
   asKeyword[@name=as]
+  numericSegment
 }
 
 @external tokens close from "./tokens.ts" {

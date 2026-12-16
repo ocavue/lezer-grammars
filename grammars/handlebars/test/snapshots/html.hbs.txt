@@ -26,19 +26,19 @@
    │                         │ ││ └────────────────────────── VariableName · keyword        in Template › Block › BlockOpen › BlockName
    │                         │ │└──────────────────────────── "#" · keyword                 in Template › Block › BlockOpen
    │                         │ └───────────────────────────── "{{" · punctuation            in Template › Block › BlockOpen
-   │                         └─────────────────────────────── Text                          in Template
+   │                         └─────────────────────────────── Text · punctuation            in Template
  3 │   <button onclick="track('{{name}}')">Go</button>
    │ └────────────────────────┤└┤└──┤└┤└─────────────┴─ Text · string                 in Template
    │                          │ │   │ └──────────────── "}}" · punctuation            in Template › Mustache
    │                          │ │   └────────────────── VariableName · variableName   in Template › Mustache › PathExpression
    │                          │ └────────────────────── "{{" · punctuation            in Template › Mustache
-   │                          └──────────────────────── Text                          in Template
+   │                          └──────────────────────── Text · punctuation            in Template
  4 │   <span style="color: {{color}}">styled</span>
    │ └────────────────────┤└┤└───┤└┤└─────────────┴─ Text · string                 in Template
    │                      │ │    │ └──────────────── "}}" · punctuation            in Template › Mustache
    │                      │ │    └────────────────── VariableName · variableName   in Template › Mustache › PathExpression
    │                      │ └─────────────────────── "{{" · punctuation            in Template › Mustache
-   │                      └───────────────────────── Text                          in Template
+   │                      └───────────────────────── Text · string                 in Template
  5 │   <MyComponent @title={{this.title}} {{on "click" this.save}} />
    │ └────────────────────┤└┤└──┤│└───┤└┤│└┤└┤ └─────┤ └──┤│└──┤└┤└─┴─ Text                          in Template
    │                      │ │   ││    │ ││ │ │       │    ││   │ └──── "}}" · punctuation            in Template › Mustache
@@ -54,12 +54,12 @@
    │                      │ │   │└──────────────────────────────────── PathSeparator                 in Template › Mustache › PathExpression
    │                      │ │   └───────────────────────────────────── this · keyword                in Template › Mustache › PathExpression
    │                      │ └───────────────────────────────────────── "{{" · punctuation            in Template › Mustache
-   │                      └─────────────────────────────────────────── Text                          in Template
+   │                      └─────────────────────────────────────────── Text · string                 in Template
  6 │ </div>
-   │ └────┴─ Text · punctuation
+   │ └────┴─ Text
    │         in Template
  7 │ <script type="text/javascript">
-   │ └─────────────────────────────┴─ Text · punctuation
+   │ └─────────────────────────────┴─ Text
    │                                  in Template
  8 │   const user = "{{user.name}}";
    │ └──────────────┤└┤└──┤│└──┤└┤└┴─ Text · string                 in Template
@@ -80,12 +80,12 @@
    │  │ ││ └────────────────────────────────── VariableName · keyword        in Template › Block › BlockOpen › BlockName
    │  │ │└──────────────────────────────────── "#" · keyword                 in Template › Block › BlockOpen
    │  │ └───────────────────────────────────── "{{" · punctuation            in Template › Block › BlockOpen
-   │  └─────────────────────────────────────── Text                          in Template
+   │  └─────────────────────────────────────── Text · string                 in Template
 10 │ </script>
-   │ └───────┴─ Text · punctuation
+   │ └───────┴─ Text
    │            in Template
 11 │ <style>
-   │ └─────┴─ Text · punctuation
+   │ └─────┴─ Text
    │          in Template
 12 │   .card { width: {{width}}px; }
    │ └───────────────┤└┤└───┤└┤└───┴─ Text · atom                   in Template
@@ -94,17 +94,45 @@
    │                 │ └───────────── "{{" · punctuation            in Template › Mustache
    │                 └─────────────── Text                          in Template
 13 │ </style>
-   │ └──────┴─ Text · punctuation
+   │ └──────┴─ Text · atom
    │           in Template
 14 │ <script type="text/x-handlebars-template" id="tpl">
-   │ └─────────────────────────────────────────────────┴─ Text · punctuation
+   │ └─────────────────────────────────────────────────┴─ Text · atom
    │                                                      in Template
 15 │   <li>{{item}}</li>
    │ └────┤└┤└──┤└┤└───┴─ Text                          in Template
    │      │ │   │ └────── "}}" · punctuation            in Template › Mustache
    │      │ │   └──────── VariableName · variableName   in Template › Mustache › PathExpression
    │      │ └──────────── "{{" · punctuation            in Template › Mustache
-   │      └────────────── Text                          in Template
+   │      └────────────── Text · atom                   in Template
 16 │ </script>
-   │ └───────┴─ Text · punctuation
+   │ └───────┴─ Text
    │            in Template
+17 │ <p class={{style}}>unquoted</p>
+   │ └───────┤└┤└───┤└┤└───────────┴─ Text · punctuation            in Template
+   │         │ │    │ └────────────── "}}" · punctuation            in Template › Mustache
+   │         │ │    └──────────────── VariableName · variableName   in Template › Mustache › PathExpression
+   │         │ └───────────────────── "{{" · punctuation            in Template › Mustache
+   │         └─────────────────────── Text                          in Template
+18 │ <Foo @a={{b}} @c={{d}} />
+   │ └──────┤└┤│└┤└──┤└┤│└┤└─┴─ Text                          in Template
+   │        │ ││ │   │ ││ └──── "}}" · punctuation            in Template › Mustache
+   │        │ ││ │   │ │└────── VariableName · variableName   in Template › Mustache › PathExpression
+   │        │ ││ │   │ └─────── "{{" · punctuation            in Template › Mustache
+   │        │ ││ │   └───────── Text                          in Template
+   │        │ ││ └───────────── "}}" · punctuation            in Template › Mustache
+   │        │ │└─────────────── VariableName · variableName   in Template › Mustache › PathExpression
+   │        │ └──────────────── "{{" · punctuation            in Template › Mustache
+   │        └────────────────── Text · punctuation            in Template
+19 │ <div>
+   │ └───┴─ Text
+   │        in Template
+20 │   <ChatChannelTitle @channel={{channel}} />
+   │ └───────────────────────────┤└┤└─────┤└┤└─┴─ Text                          in Template
+   │                             │ │      │ └──── "}}" · punctuation            in Template › Mustache
+   │                             │ │      └────── VariableName · variableName   in Template › Mustache › PathExpression
+   │                             │ └───────────── "{{" · punctuation            in Template › Mustache
+   │                             └─────────────── Text                          in Template
+21 │ </div>
+   │ └────┴─ Text
+   │         in Template
