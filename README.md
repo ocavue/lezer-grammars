@@ -131,6 +131,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/toml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/toml)
 - [`@lezer-grammars/twig`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/twig)
 - [`@lezer-grammars/vb`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vb)
+- [`@lezer-grammars/vim`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vim)
 - [`@lezer-grammars/vue`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vue)
 - [`@lezer-grammars/wast`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/wast)
 - [`@lezer-grammars/wgsl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/wgsl)
