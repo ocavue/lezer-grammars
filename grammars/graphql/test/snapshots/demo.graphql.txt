@@ -1,0 +1,220 @@
+ 1 │ # Schema
+   │ └──────┴─ Comment · comment
+   │           in Document
+ 2 │ """
+   │ └─┴─ StringValue · string
+   │      in Document › ObjectTypeDefinition › Description
+ 3 │ A book in the catalog.
+   │ └────────────────────┴─ StringValue · string
+   │                         in Document › ObjectTypeDefinition › Description
+ 4 │ """
+   │ └─┴─ StringValue · string
+   │      in Document › ObjectTypeDefinition › Description
+ 5 │ type Book implements Node @key(fields: "id") {
+   │ └──┤ └──┤ └────────┤ └──┤ │└─┤│└────┤│ └──┤│ └─ "{" · punctuation      in Document › ObjectTypeDefinition › FieldsDefinition
+   │    │    │          │    │ │  ││     ││    │└─── ")" · punctuation      in Document › ObjectTypeDefinition › Directives › Directive › Arguments
+   │    │    │          │    │ │  ││     ││    └──── StringValue · string   in Document › ObjectTypeDefinition › Directives › Directive › Arguments › Argument
+   │    │    │          │    │ │  ││     │└───────── ":" · operator         in Document › ObjectTypeDefinition › Directives › Directive › Arguments › Argument
+   │    │    │          │    │ │  ││     └────────── Name · propertyName    in Document › ObjectTypeDefinition › Directives › Directive › Arguments › Argument
+   │    │    │          │    │ │  │└──────────────── "(" · punctuation      in Document › ObjectTypeDefinition › Directives › Directive › Arguments
+   │    │    │          │    │ │  └───────────────── Name · macroName       in Document › ObjectTypeDefinition › Directives › Directive
+   │    │    │          │    │ └──────────────────── "@" · macroName        in Document › ObjectTypeDefinition › Directives › Directive
+   │    │    │          │    └────────────────────── Name · typeName        in Document › ObjectTypeDefinition › ImplementsInterfaces › NamedType
+   │    │    │          └─────────────────────────── implements · keyword   in Document › ObjectTypeDefinition › ImplementsInterfaces
+   │    │    └────────────────────────────────────── Name · typeName        in Document › ObjectTypeDefinition
+   │    └─────────────────────────────────────────── type · keyword         in Document › ObjectTypeDefinition
+ 6 │   id: ID!
+   │   └┤│ └┤└─ "!" · operator                   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › NonNullType
+   │    ││  └── Name · typeName                  in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › NonNullType › NamedType
+   │    │└───── ":" · operator                   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition
+   │    └────── Name · propertyName.definition   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition
+ 7 │   title: String!
+   │   └───┤│ └────┤└─ "!" · operator                   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › NonNullType
+   │       ││      └── Name · typeName                  in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › NonNullType › NamedType
+   │       │└───────── ":" · operator                   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition
+   │       └────────── Name · propertyName.definition   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition
+ 8 │   author: Author
+   │   └────┤│ └────┴─ Name · typeName                  in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › NamedType
+   │        │└──────── ":" · operator                   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition
+   │        └───────── Name · propertyName.definition   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition
+ 9 │   tags: [String!]! @deprecated(reason: "Use `labels`.")
+   │   └──┤│ │└────┤│││ │└────────┤│└────┤│ └─────────────┤└─ ")" · punctuation                in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › Directives › Directive › Arguments
+   │      ││ │     ││││ │         ││     ││               └── StringValue · string             in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › Directives › Directive › Arguments › Argument
+   │      ││ │     ││││ │         ││     │└────────────────── ":" · operator                   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › Directives › Directive › Arguments › Argument
+   │      ││ │     ││││ │         ││     └─────────────────── Name · propertyName              in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › Directives › Directive › Arguments › Argument
+   │      ││ │     ││││ │         │└───────────────────────── "(" · punctuation                in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › Directives › Directive › Arguments
+   │      ││ │     ││││ │         └────────────────────────── Name · macroName                 in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › Directives › Directive
+   │      ││ │     ││││ └──────────────────────────────────── "@" · macroName                  in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › Directives › Directive
+   │      ││ │     │││└────────────────────────────────────── "!" · operator                   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › NonNullType
+   │      ││ │     ││└─────────────────────────────────────── "]" · punctuation                in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › NonNullType › ListType
+   │      ││ │     │└──────────────────────────────────────── "!" · operator                   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › NonNullType › ListType › NonNullType
+   │      ││ │     └───────────────────────────────────────── Name · typeName                  in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › NonNullType › ListType › NonNullType › NamedType
+   │      ││ └─────────────────────────────────────────────── "[" · punctuation                in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › NonNullType › ListType
+   │      │└───────────────────────────────────────────────── ":" · operator                   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition
+   │      └────────────────────────────────────────────────── Name · propertyName.definition   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition
+10 │   price(currency: Currency = USD): Float
+   │   └───┤│└──────┤│ └──────┤ │ └─┤││ └───┴─ Name · typeName                  in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › NamedType
+   │       ││       ││        │ │   ││└─────── ":" · operator                   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition
+   │       ││       ││        │ │   │└──────── ")" · punctuation                in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › ArgumentsDefinition
+   │       ││       ││        │ │   └───────── Name · atom                      in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › ArgumentsDefinition › InputValueDefinition › DefaultValue › EnumValue
+   │       ││       ││        │ └───────────── "=" · operator                   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › ArgumentsDefinition › InputValueDefinition › DefaultValue
+   │       ││       ││        └─────────────── Name · typeName                  in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › ArgumentsDefinition › InputValueDefinition › NamedType
+   │       ││       │└──────────────────────── ":" · operator                   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › ArgumentsDefinition › InputValueDefinition
+   │       ││       └───────────────────────── Name · propertyName.definition   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › ArgumentsDefinition › InputValueDefinition
+   │       │└───────────────────────────────── "(" · punctuation                in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition › ArgumentsDefinition
+   │       └────────────────────────────────── Name · propertyName.definition   in Document › ObjectTypeDefinition › FieldsDefinition › FieldDefinition
+11 │ }
+   │ └─ "}" · punctuation
+   │    in Document › ObjectTypeDefinition › FieldsDefinition
+12 │
+13 │ enum Currency {
+   │ └──┤ └──────┤ └─ "{" · punctuation   in Document › EnumTypeDefinition › EnumValuesDefinition
+   │    │        └─── Name · typeName     in Document › EnumTypeDefinition
+   │    └──────────── enum · keyword      in Document › EnumTypeDefinition
+14 │   USD
+   │   └─┴─ Name · atom
+   │        in Document › EnumTypeDefinition › EnumValuesDefinition › EnumValueDefinition › EnumValue
+15 │   EUR
+   │   └─┴─ Name · atom
+   │        in Document › EnumTypeDefinition › EnumValuesDefinition › EnumValueDefinition › EnumValue
+16 │ }
+   │ └─ "}" · punctuation
+   │    in Document › EnumTypeDefinition › EnumValuesDefinition
+17 │
+18 │ input BookFilter {
+   │ └───┤ └────────┤ └─ "{" · punctuation   in Document › InputObjectTypeDefinition › InputFieldsDefinition
+   │     │          └─── Name · typeName     in Document › InputObjectTypeDefinition
+   │     └────────────── input · keyword     in Document › InputObjectTypeDefinition
+19 │   query: String
+   │   └───┤│ └────┴─ Name · typeName                  in Document › InputObjectTypeDefinition › InputFieldsDefinition › InputValueDefinition › NamedType
+   │       │└──────── ":" · operator                   in Document › InputObjectTypeDefinition › InputFieldsDefinition › InputValueDefinition
+   │       └───────── Name · propertyName.definition   in Document › InputObjectTypeDefinition › InputFieldsDefinition › InputValueDefinition
+20 │   minPrice: Float = 0
+   │   └──────┤│ └───┤ │ └─ IntValue · number                in Document › InputObjectTypeDefinition › InputFieldsDefinition › InputValueDefinition › DefaultValue
+   │          ││     │ └─── "=" · operator                   in Document › InputObjectTypeDefinition › InputFieldsDefinition › InputValueDefinition › DefaultValue
+   │          ││     └───── Name · typeName                  in Document › InputObjectTypeDefinition › InputFieldsDefinition › InputValueDefinition › NamedType
+   │          │└─────────── ":" · operator                   in Document › InputObjectTypeDefinition › InputFieldsDefinition › InputValueDefinition
+   │          └──────────── Name · propertyName.definition   in Document › InputObjectTypeDefinition › InputFieldsDefinition › InputValueDefinition
+21 │ }
+   │ └─ "}" · punctuation
+   │    in Document › InputObjectTypeDefinition › InputFieldsDefinition
+22 │
+23 │ # Operations
+   │ └──────────┴─ Comment · comment
+   │               in Document
+24 │ query Books($filter: BookFilter, $first: Int = 10) {
+   │ └───┤ └───┤││└────┤│ └────────┤│ │└───┤│ └─┤ │ └┤│ └─ "{" · punctuation                in Document › OperationDefinition › SelectionSet
+   │     │     │││     ││          ││ │    ││   │ │  │└─── ")" · punctuation                in Document › OperationDefinition › VariableDefinitions
+   │     │     │││     ││          ││ │    ││   │ │  └──── IntValue · number                in Document › OperationDefinition › VariableDefinitions › VariableDefinition › DefaultValue
+   │     │     │││     ││          ││ │    ││   │ └─────── "=" · operator                   in Document › OperationDefinition › VariableDefinitions › VariableDefinition › DefaultValue
+   │     │     │││     ││          ││ │    ││   └───────── Name · typeName                  in Document › OperationDefinition › VariableDefinitions › VariableDefinition › NamedType
+   │     │     │││     ││          ││ │    │└───────────── ":" · operator                   in Document › OperationDefinition › VariableDefinitions › VariableDefinition
+   │     │     │││     ││          ││ │    └────────────── Name · variableName              in Document › OperationDefinition › VariableDefinitions › VariableDefinition › Variable
+   │     │     │││     ││          ││ └─────────────────── "$" · variableName               in Document › OperationDefinition › VariableDefinitions › VariableDefinition › Variable
+   │     │     │││     ││          │└───────────────────── "," · punctuation                in Document › OperationDefinition › VariableDefinitions
+   │     │     │││     ││          └────────────────────── Name · typeName                  in Document › OperationDefinition › VariableDefinitions › VariableDefinition › NamedType
+   │     │     │││     │└───────────────────────────────── ":" · operator                   in Document › OperationDefinition › VariableDefinitions › VariableDefinition
+   │     │     │││     └────────────────────────────────── Name · variableName              in Document › OperationDefinition › VariableDefinitions › VariableDefinition › Variable
+   │     │     ││└──────────────────────────────────────── "$" · variableName               in Document › OperationDefinition › VariableDefinitions › VariableDefinition › Variable
+   │     │     │└───────────────────────────────────────── "(" · punctuation                in Document › OperationDefinition › VariableDefinitions
+   │     │     └────────────────────────────────────────── Name · variableName.definition   in Document › OperationDefinition
+   │     └──────────────────────────────────────────────── query · keyword                  in Document › OperationDefinition › OperationType
+25 │   books(filter: $filter, first: $first) {
+   │   └───┤│└────┤│ │└────┤│ └───┤│ │└───┤│ └─ "{" · punctuation     in Document › OperationDefinition › SelectionSet › Field › SelectionSet
+   │       ││     ││ │     ││     ││ │    │└─── ")" · punctuation     in Document › OperationDefinition › SelectionSet › Field › Arguments
+   │       ││     ││ │     ││     ││ │    └──── Name · variableName   in Document › OperationDefinition › SelectionSet › Field › Arguments › Argument › Variable
+   │       ││     ││ │     ││     ││ └───────── "$" · variableName    in Document › OperationDefinition › SelectionSet › Field › Arguments › Argument › Variable
+   │       ││     ││ │     ││     │└─────────── ":" · operator        in Document › OperationDefinition › SelectionSet › Field › Arguments › Argument
+   │       ││     ││ │     ││     └──────────── Name · propertyName   in Document › OperationDefinition › SelectionSet › Field › Arguments › Argument
+   │       ││     ││ │     │└────────────────── "," · punctuation     in Document › OperationDefinition › SelectionSet › Field › Arguments
+   │       ││     ││ │     └─────────────────── Name · variableName   in Document › OperationDefinition › SelectionSet › Field › Arguments › Argument › Variable
+   │       ││     ││ └───────────────────────── "$" · variableName    in Document › OperationDefinition › SelectionSet › Field › Arguments › Argument › Variable
+   │       ││     │└─────────────────────────── ":" · operator        in Document › OperationDefinition › SelectionSet › Field › Arguments › Argument
+   │       ││     └──────────────────────────── Name · propertyName   in Document › OperationDefinition › SelectionSet › Field › Arguments › Argument
+   │       │└────────────────────────────────── "(" · punctuation     in Document › OperationDefinition › SelectionSet › Field › Arguments
+   │       └─────────────────────────────────── Name · propertyName   in Document › OperationDefinition › SelectionSet › Field
+26 │     ...BookFields
+   │     └─┤└────────┴─ Name · labelName      in Document › OperationDefinition › SelectionSet › Field › SelectionSet › FragmentSpread › FragmentName
+   │       └─────────── "..." · punctuation   in Document › OperationDefinition › SelectionSet › Field › SelectionSet › FragmentSpread
+27 │     author {
+   │     └────┤ └─ "{" · punctuation     in Document › OperationDefinition › SelectionSet › Field › SelectionSet › Field › SelectionSet
+   │          └─── Name · propertyName   in Document › OperationDefinition › SelectionSet › Field › SelectionSet › Field
+28 │       name
+   │       └──┴─ Name · propertyName
+   │             in Document › OperationDefinition › SelectionSet › Field › SelectionSet › Field › SelectionSet › Field
+29 │     }
+   │     └─ "}" · punctuation
+   │        in Document › OperationDefinition › SelectionSet › Field › SelectionSet › Field › SelectionSet
+30 │   }
+   │   └─ "}" · punctuation
+   │      in Document › OperationDefinition › SelectionSet › Field › SelectionSet
+31 │ }
+   │ └─ "}" · punctuation
+   │    in Document › OperationDefinition › SelectionSet
+32 │
+33 │ mutation Rename($id: ID!, $title: String!) {
+   │ └──────┤ └────┤││└┤│ └┤││ │└───┤│ └────┤││ └─ "{" · punctuation                in Document › OperationDefinition › SelectionSet
+   │        │      │││ ││  │││ │    ││      ││└─── ")" · punctuation                in Document › OperationDefinition › VariableDefinitions
+   │        │      │││ ││  │││ │    ││      │└──── "!" · operator                   in Document › OperationDefinition › VariableDefinitions › VariableDefinition › NonNullType
+   │        │      │││ ││  │││ │    ││      └───── Name · typeName                  in Document › OperationDefinition › VariableDefinitions › VariableDefinition › NonNullType › NamedType
+   │        │      │││ ││  │││ │    │└──────────── ":" · operator                   in Document › OperationDefinition › VariableDefinitions › VariableDefinition
+   │        │      │││ ││  │││ │    └───────────── Name · variableName              in Document › OperationDefinition › VariableDefinitions › VariableDefinition › Variable
+   │        │      │││ ││  │││ └────────────────── "$" · variableName               in Document › OperationDefinition › VariableDefinitions › VariableDefinition › Variable
+   │        │      │││ ││  ││└──────────────────── "," · punctuation                in Document › OperationDefinition › VariableDefinitions
+   │        │      │││ ││  │└───────────────────── "!" · operator                   in Document › OperationDefinition › VariableDefinitions › VariableDefinition › NonNullType
+   │        │      │││ ││  └────────────────────── Name · typeName                  in Document › OperationDefinition › VariableDefinitions › VariableDefinition › NonNullType › NamedType
+   │        │      │││ │└───────────────────────── ":" · operator                   in Document › OperationDefinition › VariableDefinitions › VariableDefinition
+   │        │      │││ └────────────────────────── Name · variableName              in Document › OperationDefinition › VariableDefinitions › VariableDefinition › Variable
+   │        │      ││└──────────────────────────── "$" · variableName               in Document › OperationDefinition › VariableDefinitions › VariableDefinition › Variable
+   │        │      │└───────────────────────────── "(" · punctuation                in Document › OperationDefinition › VariableDefinitions
+   │        │      └────────────────────────────── Name · variableName.definition   in Document › OperationDefinition
+   │        └───────────────────────────────────── mutation · keyword               in Document › OperationDefinition › OperationType
+34 │   renameBook(id: $id, title: $title) {
+   │   └────────┤│└┤│ │└┤│ └───┤│ │└───┤│ └─ "{" · punctuation     in Document › OperationDefinition › SelectionSet › Field › SelectionSet
+   │            ││ ││ │ ││     ││ │    │└─── ")" · punctuation     in Document › OperationDefinition › SelectionSet › Field › Arguments
+   │            ││ ││ │ ││     ││ │    └──── Name · variableName   in Document › OperationDefinition › SelectionSet › Field › Arguments › Argument › Variable
+   │            ││ ││ │ ││     ││ └───────── "$" · variableName    in Document › OperationDefinition › SelectionSet › Field › Arguments › Argument › Variable
+   │            ││ ││ │ ││     │└─────────── ":" · operator        in Document › OperationDefinition › SelectionSet › Field › Arguments › Argument
+   │            ││ ││ │ ││     └──────────── Name · propertyName   in Document › OperationDefinition › SelectionSet › Field › Arguments › Argument
+   │            ││ ││ │ │└────────────────── "," · punctuation     in Document › OperationDefinition › SelectionSet › Field › Arguments
+   │            ││ ││ │ └─────────────────── Name · variableName   in Document › OperationDefinition › SelectionSet › Field › Arguments › Argument › Variable
+   │            ││ ││ └───────────────────── "$" · variableName    in Document › OperationDefinition › SelectionSet › Field › Arguments › Argument › Variable
+   │            ││ │└─────────────────────── ":" · operator        in Document › OperationDefinition › SelectionSet › Field › Arguments › Argument
+   │            ││ └──────────────────────── Name · propertyName   in Document › OperationDefinition › SelectionSet › Field › Arguments › Argument
+   │            │└────────────────────────── "(" · punctuation     in Document › OperationDefinition › SelectionSet › Field › Arguments
+   │            └─────────────────────────── Name · propertyName   in Document › OperationDefinition › SelectionSet › Field
+35 │     id
+   │     └┴─ Name · propertyName
+   │         in Document › OperationDefinition › SelectionSet › Field › SelectionSet › Field
+36 │     title
+   │     └───┴─ Name · propertyName
+   │            in Document › OperationDefinition › SelectionSet › Field › SelectionSet › Field
+37 │   }
+   │   └─ "}" · punctuation
+   │      in Document › OperationDefinition › SelectionSet › Field › SelectionSet
+38 │ }
+   │ └─ "}" · punctuation
+   │    in Document › OperationDefinition › SelectionSet
+39 │
+40 │ fragment BookFields on Book {
+   │ └──────┤ └────────┤ └┤ └──┤ └─ "{" · punctuation    in Document › FragmentDefinition › SelectionSet
+   │        │          │  │    └─── Name · typeName      in Document › FragmentDefinition › TypeCondition › NamedType
+   │        │          │  └──────── on · keyword         in Document › FragmentDefinition › TypeCondition
+   │        │          └─────────── Name · labelName     in Document › FragmentDefinition › FragmentName
+   │        └────────────────────── fragment · keyword   in Document › FragmentDefinition
+41 │   id
+   │   └┴─ Name · propertyName
+   │       in Document › FragmentDefinition › SelectionSet › Field
+42 │   title
+   │   └───┴─ Name · propertyName
+   │          in Document › FragmentDefinition › SelectionSet › Field
+43 │   price(currency: EUR)
+   │   └───┤│└──────┤│ └─┤└─ ")" · punctuation     in Document › FragmentDefinition › SelectionSet › Field › Arguments
+   │       ││       ││   └── Name · atom           in Document › FragmentDefinition › SelectionSet › Field › Arguments › Argument › EnumValue
+   │       ││       │└────── ":" · operator        in Document › FragmentDefinition › SelectionSet › Field › Arguments › Argument
+   │       ││       └─────── Name · propertyName   in Document › FragmentDefinition › SelectionSet › Field › Arguments › Argument
+   │       │└─────────────── "(" · punctuation     in Document › FragmentDefinition › SelectionSet › Field › Arguments
+   │       └──────────────── Name · propertyName   in Document › FragmentDefinition › SelectionSet › Field
+44 │ }
+   │ └─ "}" · punctuation
+   │    in Document › FragmentDefinition › SelectionSet

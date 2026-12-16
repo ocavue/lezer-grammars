@@ -1,0 +1,88 @@
+ 1 │ fi
+   │ └┴─ fi · keyword
+   │     in Script › ⚠
+ 2 │ echo after stray fi
+   │ └──┤ └───┤ └───┤ └┴─ Word                  in Script › Command
+   │    │     │     └──── Word                  in Script › Command
+   │    │     └────────── Word                  in Script › Command
+   │    └──────────────── Word · variableName   in Script › Command › CommandName
+ 3 │ echo a ) b
+   │ └──┤ │ │ └─ Word · variableName   in Script › Command › CommandName
+   │    │ │ └─── ")" · punctuation     in Script › ⚠
+   │    │ │ └─── ⚠                     in Script
+   │    │ └───── Word                  in Script › Command
+   │    └─────── Word · variableName   in Script › Command › CommandName
+ 4 │ echo after stray paren
+   │ └──┤ └───┤ └───┤ └───┴─ Word                  in Script › Command
+   │    │     │     └─────── Word                  in Script › Command
+   │    │     └───────────── Word                  in Script › Command
+   │    └─────────────────── Word · variableName   in Script › Command › CommandName
+ 5 │ ;; echo x
+   │ └┤ └──┤ └─ Word                  in Script › Command
+   │ ││    └─── Word · variableName   in Script › Command › CommandName
+   │ │└──────── ";;" · punctuation    in Script › ⚠
+   │ └───────── ⚠                     in Script
+ 6 │ echo after stray case end
+   │ └──┤ └───┤ └───┤ └──┤ └─┴─ Word                  in Script › Command
+   │    │     │     │    └───── Word                  in Script › Command
+   │    │     │     └────────── Word                  in Script › Command
+   │    │     └──────────────── Word                  in Script › Command
+   │    └────────────────────── Word · variableName   in Script › Command › CommandName
+ 7 │ done
+   │ └──┴─ VariableName · variableName   in Script › ⚠
+   │ └──── ⚠                             in Script
+ 8 │ echo after stray done
+   │ └──┤ └───┤ └───┤ └──┴─ Word                  in Script › Command
+   │    │     │     └────── Word                  in Script › Command
+   │    │     └──────────── Word                  in Script › Command
+   │    └────────────────── Word · variableName   in Script › Command › CommandName
+ 9 │ echo && && echo
+   │ └──┤ └┤ └┤ └──┴─ Word · variableName   in Script › List › Command › CommandName
+   │    │  │ │└────── "&&" · operator       in Script › List
+   │    │  │ └─────── ⚠                     in Script › List
+   │    │  └───────── "&&" · operator       in Script › List
+   │    └──────────── Word · variableName   in Script › List › Command › CommandName
+10 │ echo after double and
+   │ └──┤ └───┤ └────┤ └─┴─ Word                  in Script › Command
+   │    │     │      └───── Word                  in Script › Command
+   │    │     └──────────── Word                  in Script › Command
+   │    └────────────────── Word · variableName   in Script › Command › CommandName
+11 │ then echo x
+   │ └──┤ └──┤ └─ Word                          in Script › Command
+   │ │  │    └─── Word · variableName           in Script › Command › CommandName
+   │ │  └──────── VariableName · variableName   in Script › ⚠
+   │ └─────────── ⚠                             in Script
+12 │ echo after stray then
+   │ └──┤ └───┤ └───┤ └──┴─ Word                  in Script › Command
+   │    │     │     └────── Word                  in Script › Command
+   │    │     └──────────── Word                  in Script › Command
+   │    └────────────────── Word · variableName   in Script › Command › CommandName
+13 │ echo $(( 1 + ))
+   │ └──┤ └─┤ │ │ └┴─ "))" · punctuation              in Script › Command › ArithmeticExpansion
+   │    │   │ │ └──── ArithmeticOperator · operator   in Script › Command › ArithmeticExpansion
+   │    │   │ └────── Number · number                 in Script › Command › ArithmeticExpansion
+   │    │   └──────── "$((" · punctuation             in Script › Command › ArithmeticExpansion
+   │    └──────────── Word · variableName             in Script › Command › CommandName
+14 │ echo after bad arithmetic
+   │ └──┤ └───┤ └─┤ └────────┴─ Word                  in Script › Command
+   │    │     │   └──────────── Word                  in Script › Command
+   │    │     └──────────────── Word                  in Script › Command
+   │    └────────────────────── Word · variableName   in Script › Command › CommandName
+15 │ [[ -f ]] ]]
+   │ └┤ └┤ └┤ └┴─ Word                      in Script › Redirect
+   │  │  │  │ └── ⚠                         in Script › Redirect
+   │  │  │  └──── "]]" · punctuation        in Script › TestCommand
+   │  │  └─────── TestOperator · operator   in Script › TestCommand
+   │  └────────── "[[" · punctuation        in Script › TestCommand
+16 │ echo after bad test
+   │ └──┤ └───┤ └─┤ └──┴─ Word                  in Script › Command
+   │    │     │   └────── Word                  in Script › Command
+   │    │     └────────── Word                  in Script › Command
+   │    └──────────────── Word · variableName   in Script › Command › CommandName
+17 │ echo "unclosed at the end $(echo
+   │ └──┤ │                    └┤└──┤└─ ⚠                     in Script › Command › String
+   │    │ │                     │   │└─ ⚠                     in Script › Command › String › CommandSubstitution
+   │    │ │                     │   └── Word · variableName   in Script › Command › String › CommandSubstitution › Command › CommandName
+   │    │ │                     └────── "$(" · punctuation    in Script › Command › String › CommandSubstitution
+   │    │ └──────────────────────────── "\"" · string         in Script › Command › String
+   │    └────────────────────────────── Word · variableName   in Script › Command › CommandName

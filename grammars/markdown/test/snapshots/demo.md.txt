@@ -1,0 +1,90 @@
+ 1 │ # Lezer grammars
+   │ │└─────────────┴─ ATXHeading1 · heading       in Document
+   │ └──────────────── HeaderMark · heading.meta   in Document › ATXHeading1
+ 2 │
+ 3 │ A collection of **incremental** parsers for *many* languages,
+   │                 └┤└─────────┤└┤             │└──┤└─ EmphasisMark · emphasis.meta   in Document › Paragraph › Emphasis
+   │                  │          │ │             │   └── Emphasis · emphasis            in Document › Paragraph
+   │                  │          │ │             └────── EmphasisMark · emphasis.meta   in Document › Paragraph › Emphasis
+   │                  │          │ └──────────────────── EmphasisMark · strong.meta     in Document › Paragraph › StrongEmphasis
+   │                  │          └────────────────────── StrongEmphasis · strong        in Document › Paragraph
+   │                  └───────────────────────────────── EmphasisMark · strong.meta     in Document › Paragraph › StrongEmphasis
+ 4 │ with `syntax highlighting` built in. Read the [Lezer guide](https://lezer.codemirror.net/docs/guide/).
+   │      │                   │                    │└─────────┤││└──────────────────────────────────────┤└─ LinkMark · link.meta   in Document › Paragraph › Link
+   │      │                   │                    │          │││                                       └── URL · link.url         in Document › Paragraph › Link
+   │      │                   │                    │          ││└────────────────────────────────────────── LinkMark · link.meta   in Document › Paragraph › Link
+   │      │                   │                    │          │└─────────────────────────────────────────── LinkMark · link.meta   in Document › Paragraph › Link
+   │      │                   │                    │          └──────────────────────────────────────────── Link · link            in Document › Paragraph
+   │      │                   │                    └─────────────────────────────────────────────────────── LinkMark · link.meta   in Document › Paragraph › Link
+   │      │                   └──────────────────────────────────────────────────────────────────────────── CodeMark · meta        in Document › Paragraph › InlineCode
+   │      └──────────────────────────────────────────────────────────────────────────────────────────────── CodeMark · meta        in Document › Paragraph › InlineCode
+ 5 │
+ 6 │ ## Install
+   │ └┤└──────┴─ ATXHeading2 · heading       in Document
+   │  └───────── HeaderMark · heading.meta   in Document › ATXHeading2
+ 7 │
+ 8 │ ```sh
+   │ └─┤└┴─ CodeInfo · labelName
+   │   └─── CodeMark · meta
+   │        in Document › FencedCode
+ 9 │ npm install @lezer-grammars/toml
+   │ └──────────────────────────────┴─ CodeText
+   │                                   in Document › FencedCode
+10 │ ```
+   │ └─┴─ CodeMark · meta
+   │      in Document › FencedCode
+11 │
+12 │ ## Features
+   │ └┤└───────┴─ ATXHeading2 · heading       in Document
+   │  └────────── HeaderMark · heading.meta   in Document › ATXHeading2
+13 │
+14 │ 1. One package per language
+   │ └┤ └──────────────────────┴─ Paragraph
+   │  └────────────────────────── ListMark · meta
+   │                              in Document › OrderedList › ListItem
+15 │ 2. Fast, incremental parsing
+   │ └┤ └───────────────────────┴─ Paragraph
+   │  └─────────────────────────── ListMark · meta
+   │                               in Document › OrderedList › ListItem
+16 │    - Re-parses only what changed
+   │    │ └─────────────────────────┴─ Paragraph
+   │    └───────────────────────────── ListMark · meta
+   │                                   in Document › OrderedList › ListItem › BulletList › ListItem
+17 │    - Recovers from errors
+   │    │ └──────────────────┴─ Paragraph
+   │    └────────────────────── ListMark · meta
+   │                            in Document › OrderedList › ListItem › BulletList › ListItem
+18 │ 3. Works with CodeMirror and ProseMirror
+   │ └┤ └───────────────────────────────────┴─ Paragraph
+   │  └─────────────────────────────────────── ListMark · meta
+   │                                           in Document › OrderedList › ListItem
+19 │
+20 │ > **Tip:** Every grammar ships with tests
+   │ │ └┤└──┤└┴─ EmphasisMark · strong.meta   in Document › Blockquote › Paragraph › StrongEmphasis
+   │ │  │   └─── StrongEmphasis · strong      in Document › Blockquote › Paragraph
+   │ │  └─────── EmphasisMark · strong.meta   in Document › Blockquote › Paragraph › StrongEmphasis
+   │ └────────── QuoteMark · meta             in Document › Blockquote
+21 │ > and snapshots.
+   │ └─ QuoteMark · meta
+   │    in Document › Blockquote › Paragraph
+22 │
+23 │ ---
+   │ └─┴─ HorizontalRule
+   │      in Document
+24 │
+25 │ ![Syntax tree](tree.png "A syntax tree")
+   │ └┤└─────────┤││└──────┤│└─────────────┤└─ LinkMark · link.meta      in Document › Paragraph › Image
+   │  │          │││       ││              └── LinkTitle · link.string   in Document › Paragraph › Image
+   │  │          │││       │└───────────────── Image · link              in Document › Paragraph
+   │  │          │││       └────────────────── URL · link.url            in Document › Paragraph › Image
+   │  │          ││└────────────────────────── LinkMark · link.meta      in Document › Paragraph › Image
+   │  │          │└─────────────────────────── LinkMark · link.meta      in Document › Paragraph › Image
+   │  │          └──────────────────────────── Image · link              in Document › Paragraph
+   │  └─────────────────────────────────────── LinkMark · link.meta      in Document › Paragraph › Image
+26 │
+27 │ Made with care. <kbd>Ctrl</kbd> + <kbd>C</kbd> to copy.
+   │                 └───┤    └────┤   └───┤ └────┴─ HTMLTag
+   │                     │         │       └──────── HTMLTag
+   │                     │         └──────────────── HTMLTag
+   │                     └────────────────────────── HTMLTag
+   │                                                 in Document › Paragraph

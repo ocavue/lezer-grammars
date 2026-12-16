@@ -1,0 +1,194 @@
+ 1 │ if [ -f file ]; then
+   │ └┤ │ └┤ └──┤ ││ └──┴─ then · keyword          in Script › IfStatement
+   │  │ │  │    │ │└────── ";" · punctuation       in Script › IfStatement
+   │  │ │  │    │ └─────── Word                    in Script › IfStatement › Command
+   │  │ │  │    └───────── Word                    in Script › IfStatement › Command
+   │  │ │  └────────────── Option · propertyName   in Script › IfStatement › Command
+   │  │ └───────────────── Word · variableName     in Script › IfStatement › Command › CommandName
+   │  └─────────────────── if · keyword            in Script › IfStatement
+ 2 │   echo file
+   │   └──┤ └──┴─ Word                  in Script › IfStatement › Command
+   │      └────── Word · variableName   in Script › IfStatement › Command › CommandName
+ 3 │ elif [[ -d dir ]]; then
+   │ └──┤ └┤ └┤ └─┤ └┤│ └──┴─ then · keyword            in Script › IfStatement
+   │    │  │  │   │  │└────── ";" · punctuation         in Script › IfStatement
+   │    │  │  │   │  └─────── "]]" · punctuation        in Script › IfStatement › TestCommand
+   │    │  │  │   └────────── Word                      in Script › IfStatement › TestCommand
+   │    │  │  └────────────── TestOperator · operator   in Script › IfStatement › TestCommand
+   │    │  └───────────────── "[[" · punctuation        in Script › IfStatement › TestCommand
+   │    └──────────────────── elif · keyword            in Script › IfStatement
+ 4 │   echo dir
+   │   └──┤ └─┴─ Word                  in Script › IfStatement › Command
+   │      └───── Word · variableName   in Script › IfStatement › Command › CommandName
+ 5 │ else
+   │ └──┴─ else · keyword
+   │       in Script › IfStatement
+ 6 │   echo none
+   │   └──┤ └──┴─ Word                  in Script › IfStatement › Command
+   │      └────── Word · variableName   in Script › IfStatement › Command › CommandName
+ 7 │ fi
+   │ └┴─ fi · keyword
+   │     in Script › IfStatement
+ 8 │ if true; then :; fi
+   │ └┤ └──┤│ └──┤ ││ └┴─ fi · keyword          in Script › IfStatement
+   │  │    ││    │ │└──── ";" · punctuation     in Script › IfStatement
+   │  │    ││    │ └───── Word · variableName   in Script › IfStatement › Command › CommandName
+   │  │    ││    └─────── then · keyword        in Script › IfStatement
+   │  │    │└──────────── ";" · punctuation     in Script › IfStatement
+   │  │    └───────────── Word · variableName   in Script › IfStatement › Command › CommandName
+   │  └────────────────── if · keyword          in Script › IfStatement
+ 9 │ while true; do
+   │ └───┤ └──┤│ └┴─ do · keyword          in Script › WhileStatement › DoGroup
+   │     │    │└──── ";" · punctuation     in Script › WhileStatement
+   │     │    └───── Word · variableName   in Script › WhileStatement › Command › CommandName
+   │     └────────── while · keyword       in Script › WhileStatement
+10 │   break
+   │   └───┴─ Word · variableName
+   │          in Script › WhileStatement › DoGroup › Command › CommandName
+11 │ done
+   │ └──┴─ done · keyword
+   │       in Script › WhileStatement › DoGroup
+12 │ until false; do continue; done
+   │ └───┤ └───┤│ └┤ └──────┤│ └──┴─ done · keyword        in Script › WhileStatement › DoGroup
+   │     │     ││  │        │└────── ";" · punctuation     in Script › WhileStatement › DoGroup
+   │     │     ││  │        └─────── Word · variableName   in Script › WhileStatement › DoGroup › Command › CommandName
+   │     │     ││  └──────────────── do · keyword          in Script › WhileStatement › DoGroup
+   │     │     │└─────────────────── ";" · punctuation     in Script › WhileStatement
+   │     │     └──────────────────── Word · variableName   in Script › WhileStatement › Command › CommandName
+   │     └────────────────────────── until · keyword       in Script › WhileStatement
+13 │ for i in 1 2 3; do echo $i; done
+   │ └─┤ │ └┤ │ │ ││ └┤ └──┤ └┤│ └──┴─ done · keyword                           in Script › ForStatement › DoGroup
+   │   │ │  │ │ │ ││  │    │  │└────── ";" · punctuation                        in Script › ForStatement › DoGroup
+   │   │ │  │ │ │ ││  │    │  └─────── Variable · variableName                  in Script › ForStatement › DoGroup › Command
+   │   │ │  │ │ │ ││  │    └────────── Word · variableName                      in Script › ForStatement › DoGroup › Command › CommandName
+   │   │ │  │ │ │ ││  └─────────────── do · keyword                             in Script › ForStatement › DoGroup
+   │   │ │  │ │ │ │└────────────────── ";" · punctuation                        in Script › ForStatement
+   │   │ │  │ │ │ └─────────────────── Word                                     in Script › ForStatement
+   │   │ │  │ │ └───────────────────── Word                                     in Script › ForStatement
+   │   │ │  │ └─────────────────────── Word                                     in Script › ForStatement
+   │   │ │  └───────────────────────── in · keyword                             in Script › ForStatement
+   │   │ └──────────────────────────── VariableName · variableName.definition   in Script › ForStatement
+   │   └────────────────────────────── for · keyword                            in Script › ForStatement
+14 │ for f in *.sh
+   │ └─┤ │ └┤ └──┴─ Word
+   │   │ │  └────── in · keyword
+   │   │ └───────── VariableName · variableName.definition
+   │   └─────────── for · keyword
+   │                in Script › ForStatement
+15 │ do
+   │ └┴─ do · keyword
+   │     in Script › ForStatement › DoGroup
+16 │   echo "$f"
+   │   └──┤ │└┤└─ "\"" · string             in Script › ForStatement › DoGroup › Command › String
+   │      │ │ └── Variable · variableName   in Script › ForStatement › DoGroup › Command › String
+   │      │ └──── "\"" · string             in Script › ForStatement › DoGroup › Command › String
+   │      └────── Word · variableName       in Script › ForStatement › DoGroup › Command › CommandName
+17 │ done
+   │ └──┴─ done · keyword
+   │       in Script › ForStatement › DoGroup
+18 │ for arg; do echo "$arg"; done
+   │ └─┤ └─┤│ └┤ └──┤ │└──┤││ └──┴─ done · keyword                           in Script › ForStatement › DoGroup
+   │   │   ││  │    │ │   ││└────── ";" · punctuation                        in Script › ForStatement › DoGroup
+   │   │   ││  │    │ │   │└─────── "\"" · string                            in Script › ForStatement › DoGroup › Command › String
+   │   │   ││  │    │ │   └──────── Variable · variableName                  in Script › ForStatement › DoGroup › Command › String
+   │   │   ││  │    │ └──────────── "\"" · string                            in Script › ForStatement › DoGroup › Command › String
+   │   │   ││  │    └────────────── Word · variableName                      in Script › ForStatement › DoGroup › Command › CommandName
+   │   │   ││  └─────────────────── do · keyword                             in Script › ForStatement › DoGroup
+   │   │   │└────────────────────── ";" · punctuation                        in Script › ForStatement
+   │   │   └─────────────────────── VariableName · variableName.definition   in Script › ForStatement
+   │   └─────────────────────────── for · keyword                            in Script › ForStatement
+19 │ for ((i = 0; i < 10; i++)); do echo $i; done
+   │ └─┤ └┤│ │ ││ │ │ └┤│ │└┤└┤│ └┤ └──┤ └┤│ └──┴─ done · keyword                           in Script › ForStatement › DoGroup
+   │   │  ││ │ ││ │ │  ││ │ │ ││  │    │  │└────── ";" · punctuation                        in Script › ForStatement › DoGroup
+   │   │  ││ │ ││ │ │  ││ │ │ ││  │    │  └─────── Variable · variableName                  in Script › ForStatement › DoGroup › Command
+   │   │  ││ │ ││ │ │  ││ │ │ ││  │    └────────── Word · variableName                      in Script › ForStatement › DoGroup › Command › CommandName
+   │   │  ││ │ ││ │ │  ││ │ │ ││  └─────────────── do · keyword                             in Script › ForStatement › DoGroup
+   │   │  ││ │ ││ │ │  ││ │ │ │└────────────────── ";" · punctuation                        in Script › ForStatement
+   │   │  ││ │ ││ │ │  ││ │ │ └─────────────────── "))" · punctuation                       in Script › ForStatement
+   │   │  ││ │ ││ │ │  ││ │ └───────────────────── ArithmeticOperator · operator            in Script › ForStatement
+   │   │  ││ │ ││ │ │  ││ └─────────────────────── VariableName · variableName.definition   in Script › ForStatement
+   │   │  ││ │ ││ │ │  │└───────────────────────── ";" · punctuation                        in Script › ForStatement
+   │   │  ││ │ ││ │ │  └────────────────────────── Number · number                          in Script › ForStatement
+   │   │  ││ │ ││ │ └───────────────────────────── ArithmeticOperator · operator            in Script › ForStatement
+   │   │  ││ │ ││ └─────────────────────────────── VariableName · variableName.definition   in Script › ForStatement
+   │   │  ││ │ │└───────────────────────────────── ";" · punctuation                        in Script › ForStatement
+   │   │  ││ │ └────────────────────────────────── Number · number                          in Script › ForStatement
+   │   │  ││ └──────────────────────────────────── ArithmeticOperator · operator            in Script › ForStatement
+   │   │  │└────────────────────────────────────── VariableName · variableName.definition   in Script › ForStatement
+   │   │  └─────────────────────────────────────── "((" · punctuation                       in Script › ForStatement
+   │   └────────────────────────────────────────── for · keyword                            in Script › ForStatement
+20 │ select opt in a b c; do echo $opt; break; done
+   │ └────┤ └─┤ └┤ │ │ ││ └┤ └──┤ └──┤│ └───┤│ └──┴─ done · keyword                           in Script › ForStatement › DoGroup
+   │      │   │  │ │ │ ││  │    │    ││     │└────── ";" · punctuation                        in Script › ForStatement › DoGroup
+   │      │   │  │ │ │ ││  │    │    ││     └─────── Word · variableName                      in Script › ForStatement › DoGroup › Command › CommandName
+   │      │   │  │ │ │ ││  │    │    │└───────────── ";" · punctuation                        in Script › ForStatement › DoGroup
+   │      │   │  │ │ │ ││  │    │    └────────────── Variable · variableName                  in Script › ForStatement › DoGroup › Command
+   │      │   │  │ │ │ ││  │    └─────────────────── Word · variableName                      in Script › ForStatement › DoGroup › Command › CommandName
+   │      │   │  │ │ │ ││  └──────────────────────── do · keyword                             in Script › ForStatement › DoGroup
+   │      │   │  │ │ │ │└─────────────────────────── ";" · punctuation                        in Script › ForStatement
+   │      │   │  │ │ │ └──────────────────────────── Word                                     in Script › ForStatement
+   │      │   │  │ │ └────────────────────────────── Word                                     in Script › ForStatement
+   │      │   │  │ └──────────────────────────────── Word                                     in Script › ForStatement
+   │      │   │  └────────────────────────────────── in · keyword                             in Script › ForStatement
+   │      │   └───────────────────────────────────── VariableName · variableName.definition   in Script › ForStatement
+   │      └───────────────────────────────────────── select · keyword                         in Script › ForStatement
+21 │ ( cd /tmp && ls )
+   │ │ └┤ └──┤ └┤ └┤ └─ ")" · punctuation     in Script › Subshell
+   │ │  │    │  │  └─── Word · variableName   in Script › Subshell › List › Command › CommandName
+   │ │  │    │  └────── "&&" · operator       in Script › Subshell › List
+   │ │  │    └───────── Word                  in Script › Subshell › List › Command
+   │ │  └────────────── Word · variableName   in Script › Subshell › List › Command › CommandName
+   │ └───────────────── "(" · punctuation     in Script › Subshell
+22 │ { echo group; }
+   │ │ └──┤ └───┤│ └─ "}" · punctuation     in Script › Group
+   │ │    │     │└─── ";" · punctuation     in Script › Group
+   │ │    │     └──── Word                  in Script › Group › Command
+   │ │    └────────── Word · variableName   in Script › Group › Command › CommandName
+   │ └─────────────── "{" · punctuation     in Script › Group
+23 │ true && { echo yes; } || { echo no; }
+   │ └──┤ └┤ │ └──┤ └─┤│ │ └┤ │ └──┤ └┤│ └─ "}" · punctuation     in Script › List › Group
+   │    │  │ │    │   ││ │  │ │    │  │└─── ";" · punctuation     in Script › List › Group
+   │    │  │ │    │   ││ │  │ │    │  └──── Word                  in Script › List › Group › Command
+   │    │  │ │    │   ││ │  │ │    └─────── Word · variableName   in Script › List › Group › Command › CommandName
+   │    │  │ │    │   ││ │  │ └──────────── "{" · punctuation     in Script › List › Group
+   │    │  │ │    │   ││ │  └────────────── "||" · operator       in Script › List
+   │    │  │ │    │   ││ └───────────────── "}" · punctuation     in Script › List › Group
+   │    │  │ │    │   │└─────────────────── ";" · punctuation     in Script › List › Group
+   │    │  │ │    │   └──────────────────── Word                  in Script › List › Group › Command
+   │    │  │ │    └──────────────────────── Word · variableName   in Script › List › Group › Command › CommandName
+   │    │  │ └───────────────────────────── "{" · punctuation     in Script › List › Group
+   │    │  └─────────────────────────────── "&&" · operator       in Script › List
+   │    └────────────────────────────────── Word · variableName   in Script › List › Command › CommandName
+24 │ if ! grep -q x file; then echo missing; fi
+   │ └┤ │ └──┤ └┤ │ └──┤│ └──┤ └──┤ └─────┤│ └┴─ fi · keyword            in Script › IfStatement
+   │  │ │    │  │ │    ││    │    │       │└──── ";" · punctuation       in Script › IfStatement
+   │  │ │    │  │ │    ││    │    │       └───── Word                    in Script › IfStatement › Command
+   │  │ │    │  │ │    ││    │    └───────────── Word · variableName     in Script › IfStatement › Command › CommandName
+   │  │ │    │  │ │    ││    └────────────────── then · keyword          in Script › IfStatement
+   │  │ │    │  │ │    │└─────────────────────── ";" · punctuation       in Script › IfStatement
+   │  │ │    │  │ │    └──────────────────────── Word                    in Script › IfStatement › Pipeline › Command
+   │  │ │    │  │ └───────────────────────────── Word                    in Script › IfStatement › Pipeline › Command
+   │  │ │    │  └─────────────────────────────── Option · propertyName   in Script › IfStatement › Pipeline › Command
+   │  │ │    └────────────────────────────────── Word · variableName     in Script › IfStatement › Pipeline › Command › CommandName
+   │  │ └─────────────────────────────────────── "!" · operator          in Script › IfStatement › Pipeline
+   │  └───────────────────────────────────────── if · keyword            in Script › IfStatement
+25 │ while IFS= read -r line; do
+   │ └───┤ └─┤│ └──┤ └┤ └──┤│ └┴─ do · keyword                             in Script › WhileStatement › DoGroup
+   │     │   ││    │  │    │└──── ";" · punctuation                        in Script › WhileStatement
+   │     │   ││    │  │    └───── Word                                     in Script › WhileStatement › Command
+   │     │   ││    │  └────────── Option · propertyName                    in Script › WhileStatement › Command
+   │     │   ││    └───────────── Word · variableName                      in Script › WhileStatement › Command › CommandName
+   │     │   │└────────────────── "=" · operator                           in Script › WhileStatement › Command › Assignment
+   │     │   └─────────────────── VariableName · variableName.definition   in Script › WhileStatement › Command › Assignment
+   │     └─────────────────────── while · keyword                          in Script › WhileStatement
+26 │   echo "$line"
+   │   └──┤ │└───┤└─ "\"" · string             in Script › WhileStatement › DoGroup › Command › String
+   │      │ │    └── Variable · variableName   in Script › WhileStatement › DoGroup › Command › String
+   │      │ └─────── "\"" · string             in Script › WhileStatement › DoGroup › Command › String
+   │      └───────── Word · variableName       in Script › WhileStatement › DoGroup › Command › CommandName
+27 │ done < <(ls)
+   │ └──┤ │ └┤└┤└─ ")" · punctuation     in Script › Redirect › ProcessSubstitution
+   │    │ │  │ └── Word · variableName   in Script › Redirect › ProcessSubstitution › Command › CommandName
+   │    │ │  └──── "<(" · punctuation    in Script › Redirect › ProcessSubstitution
+   │    │ └─────── "<" · operator        in Script › Redirect
+   │    └───────── done · keyword        in Script › WhileStatement › DoGroup

@@ -1,0 +1,52 @@
+ 1 │ coproc NAME { cat; }
+   │ └────┤ └──┤ │ └─┤│ └─ "}" · punctuation             in Script › CoprocCommand › Group
+   │      │    │ │   │└─── ";" · punctuation             in Script › CoprocCommand › Group
+   │      │    │ │   └──── Word · variableName           in Script › CoprocCommand › Group › Command › CommandName
+   │      │    │ └──────── "{" · punctuation             in Script › CoprocCommand › Group
+   │      │    └────────── VariableName · variableName   in Script › CoprocCommand
+   │      └─────────────── coproc · keyword              in Script › CoprocCommand
+ 2 │ coproc { cat; }
+   │ └────┤ │ └─┤│ └─ "}" · punctuation     in Script › CoprocCommand › Group
+   │      │ │   │└─── ";" · punctuation     in Script › CoprocCommand › Group
+   │      │ │   └──── Word · variableName   in Script › CoprocCommand › Group › Command › CommandName
+   │      │ └──────── "{" · punctuation     in Script › CoprocCommand › Group
+   │      └────────── coproc · keyword      in Script › CoprocCommand
+ 3 │ coproc cat file
+   │ └────┤ └─┤ └──┴─ Word                  in Script › CoprocCommand › Command
+   │      │   └────── Word · variableName   in Script › CoprocCommand › Command › CommandName
+   │      └────────── coproc · keyword      in Script › CoprocCommand
+ 4 │ time -p sleep 1
+   │ └──┤ └┤ └───┤ └─ Word                    in Script › Pipeline › Command
+   │    │  │     └─── Word · variableName     in Script › Pipeline › Command › CommandName
+   │    │  └───────── Option · propertyName   in Script › Pipeline
+   │    └──────────── time · keyword          in Script › Pipeline
+ 5 │ exec {fd}>file
+   │ └──┤ └──┤│└──┴─ Word                      in Script › Command › Redirect
+   │    │    │└───── ">" · operator            in Script › Command › Redirect
+   │    │    └────── FileDescriptor · number   in Script › Command › Redirect
+   │    └─────────── Word · variableName       in Script › Command › CommandName
+ 6 │ exec {fd}>&-
+   │ └──┤ └──┤└┤└─ Word                      in Script › Command › Redirect
+   │    │    │ └── ">&" · operator           in Script › Command › Redirect
+   │    │    └──── FileDescriptor · number   in Script › Command › Redirect
+   │    └───────── Word · variableName       in Script › Command › CommandName
+ 7 │ if\
+   │ └┴─ if · keyword
+   │     in Script › IfStatement
+ 8 │   true; then :; fi
+   │   └──┤│ └──┤ ││ └┴─ fi · keyword          in Script › IfStatement
+   │      ││    │ │└──── ";" · punctuation     in Script › IfStatement
+   │      ││    │ └───── Word · variableName   in Script › IfStatement › Command › CommandName
+   │      ││    └─────── then · keyword        in Script › IfStatement
+   │      │└──────────── ";" · punctuation     in Script › IfStatement
+   │      └───────────── Word · variableName   in Script › IfStatement › Command › CommandName
+ 9 │ while\
+   │ └───┴─ while · keyword
+   │        in Script › WhileStatement
+10 │   true; do :; done
+   │   └──┤│ └┤ ││ └──┴─ done · keyword        in Script › WhileStatement › DoGroup
+   │      ││  │ │└────── ";" · punctuation     in Script › WhileStatement › DoGroup
+   │      ││  │ └─────── Word · variableName   in Script › WhileStatement › DoGroup › Command › CommandName
+   │      ││  └───────── do · keyword          in Script › WhileStatement › DoGroup
+   │      │└──────────── ";" · punctuation     in Script › WhileStatement
+   │      └───────────── Word · variableName   in Script › WhileStatement › Command › CommandName
