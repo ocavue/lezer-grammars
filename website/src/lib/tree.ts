@@ -2,10 +2,10 @@ import type { SyntaxNode, Tree } from '@lezer/common'
 import * as stylex from '@stylexjs/stylex'
 
 import { focus, getClassName } from '../styles/shared.ts'
+import type { TokenName } from '../styles/syntax.styles.ts'
+import { treeStyles as styles } from '../styles/tree.styles.ts'
 
 import { escapeHTML, getTokenNames, TOKEN_CLASSES } from './highlight.ts'
-import type { TokenName } from './syntax.styles.ts'
-import { treeStyles as styles } from './tree.styles.ts'
 
 export interface TreeRow {
   name: string
@@ -21,9 +21,12 @@ const VISIBLE_NAME = /^[\p{L}⚠]/u
 const MAX_ROWS = 3000
 const MAX_TEXT = 28
 
-export const ROW_CLASS: string = getClassName(styles.row, focus.inset)
+const ROW_CLASS = getClassName(styles.row, focus.inset)
 const BADGE_CLASS = getClassName(styles.badge)
-export const ACTIVE_ROW_CLASS: string = getClassName(styles.row, styles.active, focus.inset)
+const MAIN_CLASS = getClassName(styles.main)
+const PATH_ITEM_CLASS = getClassName(styles.pathItem)
+const PATH_SEPARATOR = `<span aria-hidden="true" class="${getClassName(styles.pathSeparator)}">›</span>`
+const PATH_BUTTON_CLASS = getClassName(styles.pathButton, focus.inset)
 
 function isVisible(name: string): boolean {
   return VISIBLE_NAME.test(name)
@@ -63,7 +66,7 @@ export function flattenTree(tree: Tree): TreeRow[] {
   return rows
 }
 
-export function findPath(tree: Tree, pos: number): SyntaxNode[] {
+export function renderPath(tree: Tree, pos: number): string {
   const path: SyntaxNode[] = []
   for (let node: SyntaxNode | null = tree.resolve(pos, 1); node; node = node.parent) {
     if (isVisible(node.type.name)) {
@@ -71,6 +74,10 @@ export function findPath(tree: Tree, pos: number): SyntaxNode[] {
     }
   }
   return path
+    .map((node, index) => {
+      return `<li class="${PATH_ITEM_CLASS}">${index > 0 ? PATH_SEPARATOR : ''}<button type="button" class="${PATH_BUTTON_CLASS}" data-from="${node.from}" data-to="${node.to}">${escapeHTML(node.type.name)}</button></li>`
+    })
+    .join('')
 }
 
 function snippet(text: string, row: TreeRow): string {
@@ -93,11 +100,16 @@ function renderIndent(depth: number): string {
   return `<span class="${className}" style="${escapeHTML(css)}"></span>`
 }
 
-export function renderTreeRows(rows: TreeRow[], text: string, interactive: boolean): string {
-  const tag = interactive ? 'button' : 'span'
+export function findCurrentRow(rows: TreeRow[], pos: number): number {
+  return rows.findLastIndex((row) => row.from <= pos && row.to >= pos)
+}
+
+export function renderTreeRows(rows: TreeRow[], text: string, current: number): string {
+  const stop = Math.max(current, 0)
   let html = ''
   for (const [index, row] of rows.slice(0, MAX_ROWS).entries()) {
-    const attrs = interactive ? ` type="button" tabindex="-1" data-index="${index}"` : ''
+    const tabIndex = index === stop ? '0' : '-1'
+    const state = index === current ? ' aria-current="true"' : ''
     const name = `<span class="${getClassName(styles.name, row.isError && styles.errorName)}">${escapeHTML(row.name)}</span>`
     const value = snippet(text, row)
     const quoted = value
@@ -107,12 +119,10 @@ export function renderTreeRows(rows: TreeRow[], text: string, interactive: boole
       .map((token) => `<span class="${BADGE_CLASS} ${TOKEN_CLASSES[token]}">${token}</span>`)
       .join('')
     const range = `<span class="${getClassName(styles.range)}">${row.from}–${row.to}</span>`
-    html += `<li><${tag} class="${ROW_CLASS}"${attrs}>${renderIndent(row.depth)}${name}${badges}${quoted}${range}</${tag}></li>`
+    html += `<li><button type="button" class="${ROW_CLASS}" tabindex="${tabIndex}" data-index="${index}"${state}><span class="${MAIN_CLASS}">${renderIndent(row.depth)}${name}${badges}${quoted}</span>${range}</button></li>`
   }
   if (rows.length > MAX_ROWS) {
     html += `<li class="${getClassName(styles.truncated)}">First ${MAX_ROWS.toLocaleString('en-US')} nodes</li>`
   }
   return html
 }
-
-export const TREE_LIST_CLASS: string = getClassName(styles.list)

@@ -1,0 +1,18 @@
+datasource db {
+  provider     = "mysql"
+  url          = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_URL")
+  relationMode = "prisma"
+  schemas      = ["base", "auth"]
+  extensions   = [pgcrypto, postgis(version: "2.1")]
+}
+
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../generated/client"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+generator docs {
+  provider = "node node_modules/prisma-docs-generator"
+}

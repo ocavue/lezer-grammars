@@ -1,0 +1,8 @@
+message(plain arguments here)
+message(a;b;c semi;colon)
+message(nested (parens (deep)) args)
+message(\; \( \) \"escaped\ space)
+message(path/to/file.txt -DFOO=bar --flag)
+message(a[[b]] x]]y)
+message(cost$ price$x ^foo$)
+set(X a"quoted in"middle)

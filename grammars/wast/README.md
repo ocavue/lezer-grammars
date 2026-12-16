@@ -54,7 +54,7 @@ const highlightPlugin = createHighlightPlugin({
 
 ## Credits
 
-A re-export of [`@codemirror/lang-wast`](https://www.npmjs.com/package/@codemirror/lang-wast). MIT, © Marijn Haverbeke and others.
+- [@codemirror/lang-wast](https://github.com/codemirror/lang-wast) by Marijn Haverbeke (MIT): the grammar and the highlight tags are copied from it.
 
 ## License
 
