@@ -23,11 +23,14 @@ annotation { Tag | Link }
 Posting { Flag? Account (expression Currency? | Currency)? Cost? Price? }
 Cost { "{" components? "}" | "{{" components? "}}" }
 components { component ("," component)* }
-component { Date | String | "*" | Currency | expression ("#" expression?)? Currency? | "#" expression Currency? }
+component { Date | String | "*" | Currency | expression ("#" expression?)? Currency? | "#" expression? Currency? }
 Price { ("@" | "@@") expression? Currency? }
 Amount { expression Currency }
 expression { factor (!amount (Sign | Product) factor)* }
 factor { Sign* (Number | "(" expression ")") }
+
+Boolean { @specialize<Currency, "TRUE" | "FALSE"> }
+Null { @specialize<Currency, "NULL"> }
 
 Metadata { Key value? }
 value { String | Date | Account | Tag | Link | Boolean | Null | Currency | expression (!amount Currency)? }
@@ -58,13 +61,11 @@ Setting {
   Key { $[a-z] $[a-zA-Z0-9\-_]* ":" }
   Tag { "#" $[a-zA-Z0-9_./:\-]+ }
   Link { "^" $[a-zA-Z0-9_./:\-]+ }
-  Boolean { "TRUE" | "FALSE" }
-  Null { "NULL" }
   Product { $[*/] }
   Sign { $[+\-] }
   @precedence { Account, Flag }
   @precedence { Tag, Flag }
-  @precedence { Account, Boolean, Null, Currency, Product }
+  @precedence { Account, Currency, Product }
   @precedence { Date, Number }
   @precedence { "{{", "{" }
   @precedence { "}}", "}" }
