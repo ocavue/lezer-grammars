@@ -1,0 +1,263 @@
+ 1 │ -- A small inventory module
+   │ └─────────────────────────┴─ LineComment · comment
+   │                              in Chunk
+ 2 │ local Inventory = {}
+   │ └───┤ └───────┤ │ │└─ "}" · punctuation             in Chunk › Block › LocalDeclaration › TableConstructor
+   │     │         │ │ └── "{" · punctuation             in Chunk › Block › LocalDeclaration › TableConstructor
+   │     │         │ └──── "=" · operator                in Chunk › Block › LocalDeclaration
+   │     │         └────── VariableName · variableName   in Chunk › Block › LocalDeclaration
+   │     └──────────────── local · keyword               in Chunk › Block › LocalDeclaration
+ 3 │ Inventory.__index = Inventory
+   │ └───────┤│└─────┤ │ └───────┴─ VariableName · variableName   in Chunk › Block › AssignmentStatement
+   │         ││      │ └─────────── "=" · operator                in Chunk › Block › AssignmentStatement
+   │         ││      └───────────── PropertyName · propertyName   in Chunk › Block › AssignmentStatement › MemberExpression
+   │         │└──────────────────── "." · operator                in Chunk › Block › AssignmentStatement › MemberExpression
+   │         └───────────────────── VariableName · variableName   in Chunk › Block › AssignmentStatement › MemberExpression
+ 4 │
+ 5 │ local MAX_ITEMS <const> = 64
+   │ └───┤ └───────┤ │└───┤│ │ └┴─ Number · number               in Chunk › Block › LocalDeclaration
+   │     │         │ │    ││ └──── "=" · operator                in Chunk › Block › LocalDeclaration
+   │     │         │ │    │└────── ">" · punctuation             in Chunk › Block › LocalDeclaration › Attribute
+   │     │         │ │    └─────── AttributeName · keyword       in Chunk › Block › LocalDeclaration › Attribute
+   │     │         │ └──────────── "<" · punctuation             in Chunk › Block › LocalDeclaration › Attribute
+   │     │         └────────────── VariableName · variableName   in Chunk › Block › LocalDeclaration
+   │     └──────────────────────── local · keyword               in Chunk › Block › LocalDeclaration
+ 6 │
+ 7 │ function Inventory.new(owner)
+   │ └──────┤ └───────┤│└─┤│└───┤└─ ")" · punctuation                        in Chunk › Block › FunctionDeclaration › FunctionBody › ParameterList
+   │        │         ││  ││    └── VariableName · variableName              in Chunk › Block › FunctionDeclaration › FunctionBody › ParameterList
+   │        │         ││  │└─────── "(" · punctuation                        in Chunk › Block › FunctionDeclaration › FunctionBody › ParameterList
+   │        │         ││  └──────── PropertyName · propertyName.definition   in Chunk › Block › FunctionDeclaration › FunctionName
+   │        │         │└─────────── "." · operator                           in Chunk › Block › FunctionDeclaration › FunctionName
+   │        │         └──────────── VariableName · variableName.definition   in Chunk › Block › FunctionDeclaration › FunctionName
+   │        └────────────────────── function · keyword                       in Chunk › Block › FunctionDeclaration
+ 8 │   local self = setmetatable({}, Inventory)
+   │   └───┤ └──┤ │ └──────────┤││││ └───────┤└─ ")" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › LocalDeclaration › FunctionCall › Arguments
+   │       │    │ │            │││││         └── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › LocalDeclaration › FunctionCall › Arguments
+   │       │    │ │            ││││└──────────── "," · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › LocalDeclaration › FunctionCall › Arguments
+   │       │    │ │            │││└───────────── "}" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › LocalDeclaration › FunctionCall › Arguments › TableConstructor
+   │       │    │ │            ││└────────────── "{" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › LocalDeclaration › FunctionCall › Arguments › TableConstructor
+   │       │    │ │            │└─────────────── "(" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › LocalDeclaration › FunctionCall › Arguments
+   │       │    │ │            └──────────────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › LocalDeclaration › FunctionCall
+   │       │    │ └───────────────────────────── "=" · operator                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › LocalDeclaration
+   │       │    └─────────────────────────────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › LocalDeclaration
+   │       └──────────────────────────────────── local · keyword               in Chunk › Block › FunctionDeclaration › FunctionBody › Block › LocalDeclaration
+ 9 │   self.owner = owner or "nobody"
+   │   └──┤│└───┤ │ └───┤ └┤ └──────┴─ String · string               in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression
+   │      ││    │ │     │  └────────── or · keyword                  in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression
+   │      ││    │ │     └───────────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression
+   │      ││    │ └─────────────────── "=" · operator                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement
+   │      ││    └───────────────────── PropertyName · propertyName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › MemberExpression
+   │      │└────────────────────────── "." · operator                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › MemberExpression
+   │      └─────────────────────────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › MemberExpression
+10 │   self.items = {}
+   │   └──┤│└───┤ │ │└─ "}" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › TableConstructor
+   │      ││    │ │ └── "{" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › TableConstructor
+   │      ││    │ └──── "=" · operator                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement
+   │      ││    └────── PropertyName · propertyName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › MemberExpression
+   │      │└─────────── "." · operator                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › MemberExpression
+   │      └──────────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › MemberExpression
+11 │   return self
+   │   └────┤ └──┴─ VariableName · variableName
+   │        └────── return · keyword
+   │                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ReturnStatement
+12 │ end
+   │ └─┴─ end · keyword
+   │      in Chunk › Block › FunctionDeclaration › FunctionBody
+13 │
+14 │ function Inventory:add(name, count)
+   │ └──────┤ └───────┤│└─┤│└──┤│ └───┤└─ ")" · punctuation                        in Chunk › Block › FunctionDeclaration › FunctionBody › ParameterList
+   │        │         ││  ││   ││     └── VariableName · variableName              in Chunk › Block › FunctionDeclaration › FunctionBody › ParameterList
+   │        │         ││  ││   │└──────── "," · punctuation                        in Chunk › Block › FunctionDeclaration › FunctionBody › ParameterList
+   │        │         ││  ││   └───────── VariableName · variableName              in Chunk › Block › FunctionDeclaration › FunctionBody › ParameterList
+   │        │         ││  │└───────────── "(" · punctuation                        in Chunk › Block › FunctionDeclaration › FunctionBody › ParameterList
+   │        │         ││  └────────────── MethodName · propertyName                in Chunk › Block › FunctionDeclaration › FunctionName
+   │        │         │└───────────────── ":" · operator                           in Chunk › Block › FunctionDeclaration › FunctionName
+   │        │         └────────────────── VariableName · variableName.definition   in Chunk › Block › FunctionDeclaration › FunctionName
+   │        └──────────────────────────── function · keyword                       in Chunk › Block › FunctionDeclaration
+15 │   count = count or 1
+   │   └───┤ │ └───┤ └┤ └─ Number · number               in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression
+   │       │ │     │  └─── or · keyword                  in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression
+   │       │ │     └────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression
+   │       │ └──────────── "=" · operator                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement
+   │       └────────────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement
+16 │   if #self.items >= MAX_ITEMS then
+   │   └┤ │└──┤│└───┤ └┤ └───────┤ └──┴─ then · keyword                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement
+   │    │ │   ││    │  │         └────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › BinaryExpression
+   │    │ │   ││    │  └──────────────── ">=" · operator               in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › BinaryExpression
+   │    │ │   ││    └─────────────────── PropertyName · propertyName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › BinaryExpression › UnaryExpression › MemberExpression
+   │    │ │   │└──────────────────────── "." · operator                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › BinaryExpression › UnaryExpression › MemberExpression
+   │    │ │   └───────────────────────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › BinaryExpression › UnaryExpression › MemberExpression
+   │    │ └───────────────────────────── "#" · operator                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › BinaryExpression › UnaryExpression
+   │    └─────────────────────────────── if · keyword                  in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement
+17 │     error(("inventory of %s is full"):format(self.owner))
+   │     └───┤││└───────────────────────┤││└────┤│└──┤│└───┤│└─ ")" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › Block › CallStatement › FunctionCall › Arguments
+   │         │││                        │││     ││   ││    │└── ")" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › Block › CallStatement › FunctionCall › Arguments › MethodCall › Arguments
+   │         │││                        │││     ││   ││    └─── PropertyName · propertyName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › Block › CallStatement › FunctionCall › Arguments › MethodCall › Arguments › MemberExpression
+   │         │││                        │││     ││   │└──────── "." · operator                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › Block › CallStatement › FunctionCall › Arguments › MethodCall › Arguments › MemberExpression
+   │         │││                        │││     ││   └───────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › Block › CallStatement › FunctionCall › Arguments › MethodCall › Arguments › MemberExpression
+   │         │││                        │││     │└───────────── "(" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › Block › CallStatement › FunctionCall › Arguments › MethodCall › Arguments
+   │         │││                        │││     └────────────── MethodName · propertyName     in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › Block › CallStatement › FunctionCall › Arguments › MethodCall
+   │         │││                        ││└──────────────────── ":" · operator                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › Block › CallStatement › FunctionCall › Arguments › MethodCall
+   │         │││                        │└───────────────────── ")" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › Block › CallStatement › FunctionCall › Arguments › MethodCall › ParenthesizedExpression
+   │         │││                        └────────────────────── String · string               in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › Block › CallStatement › FunctionCall › Arguments › MethodCall › ParenthesizedExpression
+   │         ││└─────────────────────────────────────────────── "(" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › Block › CallStatement › FunctionCall › Arguments › MethodCall › ParenthesizedExpression
+   │         │└──────────────────────────────────────────────── "(" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › Block › CallStatement › FunctionCall › Arguments
+   │         └───────────────────────────────────────────────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement › Block › CallStatement › FunctionCall
+18 │   end
+   │   └─┴─ end · keyword
+   │        in Chunk › Block › FunctionDeclaration › FunctionBody › Block › IfStatement
+19 │   self.items[name] = (self.items[name] or 0) + count
+   │   └──┤│└───┤│└──┤│ │ │└──┤│└───┤│└──┤│ └┤ ││ │ └───┴─ VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression
+   │      ││    ││   ││ │ │   ││    ││   ││  │ ││ └─────── "+" · operator                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression
+   │      ││    ││   ││ │ │   ││    ││   ││  │ │└───────── ")" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression › ParenthesizedExpression
+   │      ││    ││   ││ │ │   ││    ││   ││  │ └────────── Number · number               in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression › ParenthesizedExpression › BinaryExpression
+   │      ││    ││   ││ │ │   ││    ││   ││  └──────────── or · keyword                  in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression › ParenthesizedExpression › BinaryExpression
+   │      ││    ││   ││ │ │   ││    ││   │└─────────────── "]" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression › ParenthesizedExpression › BinaryExpression › IndexExpression
+   │      ││    ││   ││ │ │   ││    ││   └──────────────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression › ParenthesizedExpression › BinaryExpression › IndexExpression
+   │      ││    ││   ││ │ │   ││    │└──────────────────── "[" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression › ParenthesizedExpression › BinaryExpression › IndexExpression
+   │      ││    ││   ││ │ │   ││    └───────────────────── PropertyName · propertyName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression › ParenthesizedExpression › BinaryExpression › IndexExpression › MemberExpression
+   │      ││    ││   ││ │ │   │└────────────────────────── "." · operator                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression › ParenthesizedExpression › BinaryExpression › IndexExpression › MemberExpression
+   │      ││    ││   ││ │ │   └─────────────────────────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression › ParenthesizedExpression › BinaryExpression › IndexExpression › MemberExpression
+   │      ││    ││   ││ │ └─────────────────────────────── "(" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › BinaryExpression › ParenthesizedExpression
+   │      ││    ││   ││ └───────────────────────────────── "=" · operator                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement
+   │      ││    ││   │└─────────────────────────────────── "]" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › IndexExpression
+   │      ││    ││   └──────────────────────────────────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › IndexExpression
+   │      ││    │└──────────────────────────────────────── "[" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › IndexExpression
+   │      ││    └───────────────────────────────────────── PropertyName · propertyName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › IndexExpression › MemberExpression
+   │      │└────────────────────────────────────────────── "." · operator                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › IndexExpression › MemberExpression
+   │      └─────────────────────────────────────────────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › AssignmentStatement › IndexExpression › MemberExpression
+20 │ end
+   │ └─┴─ end · keyword
+   │      in Chunk › Block › FunctionDeclaration › FunctionBody
+21 │
+22 │ function Inventory:total()
+   │ └──────┤ └───────┤│└───┤│└─ ")" · punctuation                        in Chunk › Block › FunctionDeclaration › FunctionBody › ParameterList
+   │        │         ││    │└── "(" · punctuation                        in Chunk › Block › FunctionDeclaration › FunctionBody › ParameterList
+   │        │         ││    └─── MethodName · propertyName                in Chunk › Block › FunctionDeclaration › FunctionName
+   │        │         │└──────── ":" · operator                           in Chunk › Block › FunctionDeclaration › FunctionName
+   │        │         └───────── VariableName · variableName.definition   in Chunk › Block › FunctionDeclaration › FunctionName
+   │        └─────────────────── function · keyword                       in Chunk › Block › FunctionDeclaration
+23 │   local sum = 0
+   │   └───┤ └─┤ │ └─ Number · number
+   │       │   │ └─── "=" · operator
+   │       │   └───── VariableName · variableName
+   │       └───────── local · keyword
+   │                  in Chunk › Block › FunctionDeclaration › FunctionBody › Block › LocalDeclaration
+24 │   for _, count in pairs(self.items) do
+   │   └─┤ ││ └───┤ └┤ └───┤│└──┤│└───┤│ └┴─ do · keyword                  in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement
+   │     │ ││     │  │     ││   ││    │└──── ")" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement › GenericForClause › FunctionCall › Arguments
+   │     │ ││     │  │     ││   ││    └───── PropertyName · propertyName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement › GenericForClause › FunctionCall › Arguments › MemberExpression
+   │     │ ││     │  │     ││   │└────────── "." · operator                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement › GenericForClause › FunctionCall › Arguments › MemberExpression
+   │     │ ││     │  │     ││   └─────────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement › GenericForClause › FunctionCall › Arguments › MemberExpression
+   │     │ ││     │  │     │└─────────────── "(" · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement › GenericForClause › FunctionCall › Arguments
+   │     │ ││     │  │     └──────────────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement › GenericForClause › FunctionCall
+   │     │ ││     │  └────────────────────── in · keyword                  in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement › GenericForClause
+   │     │ ││     └───────────────────────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement › GenericForClause
+   │     │ │└─────────────────────────────── "," · punctuation             in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement › GenericForClause
+   │     │ └──────────────────────────────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement › GenericForClause
+   │     └────────────────────────────────── for · keyword                 in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement
+25 │     sum = sum + count
+   │     └─┤ │ └─┤ │ └───┴─ VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement › Block › AssignmentStatement › BinaryExpression
+   │       │ │   │ └─────── "+" · operator                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement › Block › AssignmentStatement › BinaryExpression
+   │       │ │   └───────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement › Block › AssignmentStatement › BinaryExpression
+   │       │ └───────────── "=" · operator                in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement › Block › AssignmentStatement
+   │       └─────────────── VariableName · variableName   in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement › Block › AssignmentStatement
+26 │   end
+   │   └─┴─ end · keyword
+   │        in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ForStatement
+27 │   return sum
+   │   └────┤ └─┴─ VariableName · variableName
+   │        └───── return · keyword
+   │               in Chunk › Block › FunctionDeclaration › FunctionBody › Block › ReturnStatement
+28 │ end
+   │ └─┴─ end · keyword
+   │      in Chunk › Block › FunctionDeclaration › FunctionBody
+29 │
+30 │ local bag = Inventory.new("alice")
+   │ └───┤ └─┤ │ └───────┤│└─┤│└─────┤└─ ")" · punctuation             in Chunk › Block › LocalDeclaration › FunctionCall › Arguments
+   │     │   │ │         ││  ││      └── String · string               in Chunk › Block › LocalDeclaration › FunctionCall › Arguments
+   │     │   │ │         ││  │└───────── "(" · punctuation             in Chunk › Block › LocalDeclaration › FunctionCall › Arguments
+   │     │   │ │         ││  └────────── PropertyName · propertyName   in Chunk › Block › LocalDeclaration › FunctionCall › MemberExpression
+   │     │   │ │         │└───────────── "." · operator                in Chunk › Block › LocalDeclaration › FunctionCall › MemberExpression
+   │     │   │ │         └────────────── VariableName · variableName   in Chunk › Block › LocalDeclaration › FunctionCall › MemberExpression
+   │     │   │ └──────────────────────── "=" · operator                in Chunk › Block › LocalDeclaration
+   │     │   └────────────────────────── VariableName · variableName   in Chunk › Block › LocalDeclaration
+   │     └────────────────────────────── local · keyword               in Chunk › Block › LocalDeclaration
+31 │ bag:add("apple", 3)
+   │ └─┤│└─┤│└─────┤│ │└─ ")" · punctuation             in Chunk › Block › CallStatement › MethodCall › Arguments
+   │   ││  ││      ││ └── Number · number               in Chunk › Block › CallStatement › MethodCall › Arguments
+   │   ││  ││      │└──── "," · punctuation             in Chunk › Block › CallStatement › MethodCall › Arguments
+   │   ││  ││      └───── String · string               in Chunk › Block › CallStatement › MethodCall › Arguments
+   │   ││  │└──────────── "(" · punctuation             in Chunk › Block › CallStatement › MethodCall › Arguments
+   │   ││  └───────────── MethodName · propertyName     in Chunk › Block › CallStatement › MethodCall
+   │   │└──────────────── ":" · operator                in Chunk › Block › CallStatement › MethodCall
+   │   └───────────────── VariableName · variableName   in Chunk › Block › CallStatement › MethodCall
+32 │ bag:add "pear"
+   │ └─┤│└─┤ └────┴─ String · string               in Chunk › Block › CallStatement › MethodCall › Arguments
+   │   ││  └──────── MethodName · propertyName     in Chunk › Block › CallStatement › MethodCall
+   │   │└─────────── ":" · operator                in Chunk › Block › CallStatement › MethodCall
+   │   └──────────── VariableName · variableName   in Chunk › Block › CallStatement › MethodCall
+33 │
+34 │ --[[ Print a report.
+   │ └──────────────────┴─ BlockComment · comment
+   │                       in Chunk › Block
+35 │      Long comments can span lines. ]]
+   │ └───────────────────────────────────┴─ BlockComment · comment
+   │                                        in Chunk › Block
+36 │ for name, count in pairs(bag.items) do
+   │ └─┤ └──┤│ └───┤ └┤ └───┤│└─┤│└───┤│ └┴─ do · keyword                  in Chunk › Block › ForStatement
+   │   │    ││     │  │     ││  ││    │└──── ")" · punctuation             in Chunk › Block › ForStatement › GenericForClause › FunctionCall › Arguments
+   │   │    ││     │  │     ││  ││    └───── PropertyName · propertyName   in Chunk › Block › ForStatement › GenericForClause › FunctionCall › Arguments › MemberExpression
+   │   │    ││     │  │     ││  │└────────── "." · operator                in Chunk › Block › ForStatement › GenericForClause › FunctionCall › Arguments › MemberExpression
+   │   │    ││     │  │     ││  └─────────── VariableName · variableName   in Chunk › Block › ForStatement › GenericForClause › FunctionCall › Arguments › MemberExpression
+   │   │    ││     │  │     │└────────────── "(" · punctuation             in Chunk › Block › ForStatement › GenericForClause › FunctionCall › Arguments
+   │   │    ││     │  │     └─────────────── VariableName · variableName   in Chunk › Block › ForStatement › GenericForClause › FunctionCall
+   │   │    ││     │  └───────────────────── in · keyword                  in Chunk › Block › ForStatement › GenericForClause
+   │   │    ││     └──────────────────────── VariableName · variableName   in Chunk › Block › ForStatement › GenericForClause
+   │   │    │└────────────────────────────── "," · punctuation             in Chunk › Block › ForStatement › GenericForClause
+   │   │    └─────────────────────────────── VariableName · variableName   in Chunk › Block › ForStatement › GenericForClause
+   │   └──────────────────────────────────── for · keyword                 in Chunk › Block › ForStatement
+37 │   print(string.format("%-10s %3d", name, count))
+   │   └───┤│└────┤│└────┤│└─────────┤│ └──┤│ └───┤│└─ ")" · punctuation             in Chunk › Block › ForStatement › Block › CallStatement › FunctionCall › Arguments
+   │       ││     ││     ││          ││    ││     │└── ")" · punctuation             in Chunk › Block › ForStatement › Block › CallStatement › FunctionCall › Arguments › FunctionCall › Arguments
+   │       ││     ││     ││          ││    ││     └─── VariableName · variableName   in Chunk › Block › ForStatement › Block › CallStatement › FunctionCall › Arguments › FunctionCall › Arguments
+   │       ││     ││     ││          ││    │└───────── "," · punctuation             in Chunk › Block › ForStatement › Block › CallStatement › FunctionCall › Arguments › FunctionCall › Arguments
+   │       ││     ││     ││          ││    └────────── VariableName · variableName   in Chunk › Block › ForStatement › Block › CallStatement › FunctionCall › Arguments › FunctionCall › Arguments
+   │       ││     ││     ││          │└─────────────── "," · punctuation             in Chunk › Block › ForStatement › Block › CallStatement › FunctionCall › Arguments › FunctionCall › Arguments
+   │       ││     ││     ││          └──────────────── String · string               in Chunk › Block › ForStatement › Block › CallStatement › FunctionCall › Arguments › FunctionCall › Arguments
+   │       ││     ││     │└─────────────────────────── "(" · punctuation             in Chunk › Block › ForStatement › Block › CallStatement › FunctionCall › Arguments › FunctionCall › Arguments
+   │       ││     ││     └──────────────────────────── PropertyName · propertyName   in Chunk › Block › ForStatement › Block › CallStatement › FunctionCall › Arguments › FunctionCall › MemberExpression
+   │       ││     │└────────────────────────────────── "." · operator                in Chunk › Block › ForStatement › Block › CallStatement › FunctionCall › Arguments › FunctionCall › MemberExpression
+   │       ││     └─────────────────────────────────── VariableName · variableName   in Chunk › Block › ForStatement › Block › CallStatement › FunctionCall › Arguments › FunctionCall › MemberExpression
+   │       │└───────────────────────────────────────── "(" · punctuation             in Chunk › Block › ForStatement › Block › CallStatement › FunctionCall › Arguments
+   │       └────────────────────────────────────────── VariableName · variableName   in Chunk › Block › ForStatement › Block › CallStatement › FunctionCall
+38 │ end
+   │ └─┴─ end · keyword
+   │      in Chunk › Block › ForStatement
+39 │
+40 │ local help = [==[
+   │ └───┤ └──┤ │ └──┴─ String · string
+   │     │    │ └────── "=" · operator
+   │     │    └──────── VariableName · variableName
+   │     └───────────── local · keyword
+   │                    in Chunk › Block › LocalDeclaration
+41 │ Usage: inventory [options]
+   │ └────────────────────────┴─ String · string
+   │                             in Chunk › Block › LocalDeclaration
+42 │ ]==]
+   │ └──┴─ String · string
+   │       in Chunk › Block › LocalDeclaration
+43 │ print(help .. "total: " .. bag:total())
+   │ └───┤│└──┤ └┤ └───────┤ └┤ └─┤│└───┤││└─ ")" · punctuation             in Chunk › Block › CallStatement › FunctionCall › Arguments
+   │     ││   │  │         │  │   ││    ││└── ")" · punctuation             in Chunk › Block › CallStatement › FunctionCall › Arguments › BinaryExpression › BinaryExpression › MethodCall › Arguments
+   │     ││   │  │         │  │   ││    │└─── "(" · punctuation             in Chunk › Block › CallStatement › FunctionCall › Arguments › BinaryExpression › BinaryExpression › MethodCall › Arguments
+   │     ││   │  │         │  │   ││    └──── MethodName · propertyName     in Chunk › Block › CallStatement › FunctionCall › Arguments › BinaryExpression › BinaryExpression › MethodCall
+   │     ││   │  │         │  │   │└───────── ":" · operator                in Chunk › Block › CallStatement › FunctionCall › Arguments › BinaryExpression › BinaryExpression › MethodCall
+   │     ││   │  │         │  │   └────────── VariableName · variableName   in Chunk › Block › CallStatement › FunctionCall › Arguments › BinaryExpression › BinaryExpression › MethodCall
+   │     ││   │  │         │  └────────────── ".." · operator               in Chunk › Block › CallStatement › FunctionCall › Arguments › BinaryExpression › BinaryExpression
+   │     ││   │  │         └───────────────── String · string               in Chunk › Block › CallStatement › FunctionCall › Arguments › BinaryExpression › BinaryExpression
+   │     ││   │  └─────────────────────────── ".." · operator               in Chunk › Block › CallStatement › FunctionCall › Arguments › BinaryExpression
+   │     ││   └────────────────────────────── VariableName · variableName   in Chunk › Block › CallStatement › FunctionCall › Arguments › BinaryExpression
+   │     │└────────────────────────────────── "(" · punctuation             in Chunk › Block › CallStatement › FunctionCall › Arguments
+   │     └─────────────────────────────────── VariableName · variableName   in Chunk › Block › CallStatement › FunctionCall

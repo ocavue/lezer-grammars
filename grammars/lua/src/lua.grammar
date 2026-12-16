@@ -1,0 +1,218 @@
+@precedence {
+  call,
+  power @right,
+  prefix,
+  times @left,
+  plus @left,
+  concat @right,
+  shift @left,
+  bitand @left,
+  bitxor @left,
+  bitor @left,
+  compare @left,
+  and @left,
+  or @left
+}
+
+@top Chunk { Block }
+
+@skip { space | LineComment | BlockComment }
+
+Block { statement* ReturnStatement? }
+
+statement[@isGroup=Statement] {
+  ";" |
+  Label |
+  BreakStatement { breakKeyword } |
+  GotoStatement { gotoKeyword LabelName } |
+  DoStatement { doKeyword Block endKeyword } |
+  WhileStatement { whileKeyword expression doKeyword Block endKeyword } |
+  RepeatStatement { repeatKeyword Block untilKeyword expression } |
+  IfStatement |
+  ForStatement |
+  FunctionDeclaration |
+  LocalFunctionDeclaration |
+  LocalDeclaration |
+  AssignmentStatement |
+  CallStatement { call }
+}
+
+Label { "::" LabelName "::" }
+
+ReturnStatement { returnKeyword expressionList? ";"? }
+
+IfStatement {
+  ifKeyword expression thenKeyword Block
+  (elseifKeyword expression thenKeyword Block)*
+  (elseKeyword Block)?
+  endKeyword
+}
+
+ForStatement {
+  forKeyword (NumericForClause | GenericForClause) doKeyword Block endKeyword
+}
+
+NumericForClause { VariableName "=" expression "," expression ("," expression)? }
+
+GenericForClause { VariableName ("," VariableName)* inKeyword expressionList }
+
+FunctionDeclaration { functionKeyword FunctionName FunctionBody }
+
+FunctionName {
+  definedName ("." PropertyName)* (":" MethodName)?
+}
+
+definedName { VariableName }
+
+LocalFunctionDeclaration { localKeyword functionKeyword VariableName FunctionBody }
+
+LocalDeclaration {
+  localKeyword attributedName ("," attributedName)* ("=" expressionList)?
+}
+
+attributedName { VariableName Attribute? }
+
+Attribute { "<" AttributeName ">" }
+
+AssignmentStatement { variable ("," variable)* "=" expressionList }
+
+variable { VariableName | MemberExpression | IndexExpression }
+
+expressionList { expression ("," expression)* }
+
+expression[@isGroup=Expression] {
+  nilKeyword |
+  Boolean |
+  Number |
+  string |
+  VarArgs { "..." } |
+  FunctionDefinition { functionKeyword FunctionBody } |
+  TableConstructor |
+  prefixExpression |
+  BinaryExpression |
+  UnaryExpression
+}
+
+string { String | longString }
+
+Boolean { trueKeyword | falseKeyword }
+
+prefixExpression {
+  variable | call !call | ParenthesizedExpression { "(" expression ")" }
+}
+
+MemberExpression { prefixExpression !call "." PropertyName }
+
+IndexExpression { prefixExpression !call "[" expression "]" }
+
+call { FunctionCall | MethodCall }
+
+FunctionCall { prefixExpression !call Arguments }
+
+MethodCall { prefixExpression !call ":" MethodName Arguments }
+
+Arguments {
+  "(" (expression ("," expression)*)? ")" |
+  TableConstructor |
+  string
+}
+
+FunctionBody { ParameterList Block endKeyword }
+
+ParameterList {
+  "(" ((VariableName ("," VariableName)* ("," VarArgs { "..." })?) | VarArgs { "..." })? ")"
+}
+
+TableConstructor { "{" (Field (fieldSeparator Field)* fieldSeparator?)? "}" }
+
+fieldSeparator { "," | ";" }
+
+Field {
+  "[" expression "]" "=" expression |
+  FieldName "=" expression |
+  expression
+}
+
+UnaryExpression {
+  !prefix (notKeyword | "#" | "-" | "~") expression
+}
+
+BinaryExpression {
+  expression !power "^" expression |
+  expression !times ("*" | "/" | "//" | "%") expression |
+  expression !plus ("+" | "-") expression |
+  expression !concat ".." expression |
+  expression !shift ("<<" | ">>") expression |
+  expression !bitand "&" expression |
+  expression !bitxor "~" expression |
+  expression !bitor "|" expression |
+  expression !compare ("<" | ">" | "<=" | ">=" | "~=" | "==") expression |
+  expression !and andKeyword expression |
+  expression !or orKeyword expression
+}
+
+VariableName { identifier }
+PropertyName { identifier }
+MethodName { identifier }
+FieldName { identifier }
+LabelName { identifier }
+AttributeName { identifier }
+
+andKeyword[@name=and] { @specialize<identifier, "and"> }
+breakKeyword[@name=break] { @specialize<identifier, "break"> }
+doKeyword[@name=do] { @specialize<identifier, "do"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+elseifKeyword[@name=elseif] { @specialize<identifier, "elseif"> }
+endKeyword[@name=end] { @specialize<identifier, "end"> }
+falseKeyword[@name=false] { @specialize<identifier, "false"> }
+forKeyword[@name=for] { @specialize<identifier, "for"> }
+functionKeyword[@name=function] { @specialize<identifier, "function"> }
+gotoKeyword[@name=goto] { @specialize<identifier, "goto"> }
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+inKeyword[@name=in] { @specialize<identifier, "in"> }
+localKeyword[@name=local] { @specialize<identifier, "local"> }
+nilKeyword[@name=nil] { @specialize<identifier, "nil"> }
+notKeyword[@name=not] { @specialize<identifier, "not"> }
+orKeyword[@name=or] { @specialize<identifier, "or"> }
+repeatKeyword[@name=repeat] { @specialize<identifier, "repeat"> }
+returnKeyword[@name=return] { @specialize<identifier, "return"> }
+thenKeyword[@name=then] { @specialize<identifier, "then"> }
+trueKeyword[@name=true] { @specialize<identifier, "true"> }
+untilKeyword[@name=until] { @specialize<identifier, "until"> }
+whileKeyword[@name=while] { @specialize<identifier, "while"> }
+
+@external tokens comments from "./tokens.ts" { LineComment, BlockComment }
+
+@external tokens longStrings from "./tokens.ts" { longString[@name=String] }
+
+@tokens {
+  space { $[ \t\n\r\u{b}\u{c}]+ }
+
+  identifier { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+
+  digit { $[0-9] }
+  hex { $[0-9a-fA-F] }
+
+  Number {
+    ("0x" | "0X") (hex+ ("." hex*)? | "." hex+) ($[pP] $[+\-]? digit+)? |
+    (digit+ ("." digit*)? | "." digit+) ($[eE] $[+\-]? digit+)?
+  }
+
+  escape { "\\" ("z" $[ \t\n\r\u{b}\u{c}]* | ![z]) }
+
+  String {
+    '"' (![\\\n"] | escape)* '"' |
+    "'" (![\\\n'] | escape)* "'"
+  }
+
+  "=" "," ";" ":" "::" "." ".." "..." "(" ")" "[" "]" "{" "}"
+  "+" "-" "*" "/" "//" "%" "^" "#"
+  "&" "~" "|" "<<" ">>"
+  "<" ">" "<=" ">=" "~=" "=="
+
+  @precedence { Number, "..." , "..", "." }
+}
+
+@external propSource luaHighlighting from "./highlight.ts"
+
+@detectDelim
