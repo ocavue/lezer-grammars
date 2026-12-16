@@ -1,0 +1,25 @@
+package studio:audio@1.0.0;
+
+interface player {
+  record track {
+    title: string,
+    duration-ms: u64,
+  }
+
+  enum playback-error {
+    offline,
+    missing,
+  }
+
+  /// A queue belongs to one listener.
+  resource queue {
+    constructor();
+    enqueue: func(song: track);
+    next: func() -> result<option<track>, playback-error>;
+  }
+}
+
+world jukebox {
+  import log: func(message: string);
+  export player;
+}
