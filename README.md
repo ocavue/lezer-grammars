@@ -64,6 +64,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/bash`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/bash)
 - [`@lezer-grammars/batch`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/batch)
 - [`@lezer-grammars/bibtex`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/bibtex)
+- [`@lezer-grammars/clarity`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/clarity)
 - [`@lezer-grammars/clojure`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/clojure)
 - [`@lezer-grammars/cmake`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/cmake)
 - [`@lezer-grammars/cpp`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/cpp)
