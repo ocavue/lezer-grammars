@@ -1,0 +1,75 @@
+ 1 │ # List the books on display
+   │ └─────────────────────────┴─ Comment · comment
+   │                              in Document
+ 2 │ GET https://example.invalid/books
+   │ └─┤ └───────────────────────────┴─ Text · string      in Document › Entry › Request › RequestLine › Target
+   │   └─────────────────────────────── Method · keyword   in Document › Entry › Request › RequestLine
+ 3 │ Accept: application/json
+   │ └────┤  └──────────────┴─ Text · string             in Document › Entry › Request › Header › Value
+   │      └─────────────────── Property · propertyName   in Document › Entry › Request › Header
+ 4 │ [Query]
+   │ └─────┴─ SectionName · heading
+   │          in Document › Entry › Request › Section
+ 5 │ collection: summer
+   │ └────────┤  └────┴─ Text · string             in Document › Entry › Request › Section › Parameter › Value
+   │          └───────── Property · propertyName   in Document › Entry › Request › Section › Parameter
+ 6 │ limit: 5
+   │ └───┤  └─ Text · string             in Document › Entry › Request › Section › Parameter › Value
+   │     └──── Property · propertyName   in Document › Entry › Request › Section › Parameter
+ 7 │
+ 8 │ HTTP 200
+   │ └──┤ └─┴─ StatusCode · number
+   │    └───── HttpVersion · keyword
+   │           in Document › Entry › Response › StatusLine
+ 9 │ [Captures]
+   │ └────────┴─ CaptureSection · heading
+   │             in Document › Entry › Response › Captures
+10 │ first: jsonpath "$[0].id"
+   │ └───┤  └──────┤ └───────┴─ String · string
+   │     │         └─────────── Query · keyword
+   │     └───────────────────── Property · propertyName
+   │                            in Document › Entry › Response › Captures › Capture
+11 │ [Asserts]
+   │ └───────┴─ AssertSection · heading
+   │            in Document › Entry › Response › Asserts
+12 │ header "Content-Type" contains "json"
+   │ └────┤ └────────────┤ └──────┤ └────┴─ String · string           in Document › Entry › Response › Asserts › Assert › Predicate
+   │      │              │        └──────── PredicateName · keyword   in Document › Entry › Response › Asserts › Assert › Predicate
+   │      │              └───────────────── String · string           in Document › Entry › Response › Asserts › Assert
+   │      └──────────────────────────────── Query · keyword           in Document › Entry › Response › Asserts › Assert
+13 │ jsonpath "$" count > 0
+   │ └──────┤ └─┤ └───┤ │ └─ Number · number       in Document › Entry › Response › Asserts › Assert › Predicate
+   │        │   │     │ └─── Operator · operator   in Document › Entry › Response › Asserts › Assert › Predicate
+   │        │   │     └───── Filter · keyword      in Document › Entry › Response › Asserts › Assert
+   │        │   └─────────── String · string       in Document › Entry › Response › Asserts › Assert
+   │        └─────────────── Query · keyword       in Document › Entry › Response › Asserts › Assert
+14 │
+15 │ # Read the first book
+   │ └───────────────────┴─ Comment · comment
+   │                        in Document › Entry › Response › Asserts
+16 │ GET https://example.invalid/books/{{first}}
+   │ └─┤ └────────────────────────────┤└┤└───┤└┴─ CloseTemplate · variableName2   in Document › Entry › Request › RequestLine › Target › Template
+   │   │                              │ │    └─── VariableName · variableName     in Document › Entry › Request › RequestLine › Target › Template
+   │   │                              │ └──────── OpenTemplate · variableName2    in Document › Entry › Request › RequestLine › Target › Template
+   │   │                              └────────── Text · string                   in Document › Entry › Request › RequestLine › Target
+   │   └───────────────────────────────────────── Method · keyword                in Document › Entry › Request › RequestLine
+17 │ HTTP/2 200
+   │ └────┤ └─┴─ StatusCode · number
+   │      └───── HttpVersion · keyword
+   │             in Document › Entry › Response › StatusLine
+18 │ [Asserts]
+   │ └───────┴─ AssertSection · heading
+   │            in Document › Entry › Response › Asserts
+19 │ jsonpath "$.title" isString
+   │ └──────┤ └───────┤ └──────┴─ PredicateName · keyword   in Document › Entry › Response › Asserts › Assert › Predicate
+   │        │         └────────── String · string           in Document › Entry › Response › Asserts › Assert
+   │        └──────────────────── Query · keyword           in Document › Entry › Response › Asserts › Assert
+20 │ jsonpath "$.available" == true
+   │ └──────┤ └───────────┤ └┤ └──┴─ Boolean · bool        in Document › Entry › Response › Asserts › Assert › Predicate
+   │        │             │  └────── Operator · operator   in Document › Entry › Response › Asserts › Assert › Predicate
+   │        │             └───────── String · string       in Document › Entry › Response › Asserts › Assert
+   │        └─────────────────────── Query · keyword       in Document › Entry › Response › Asserts › Assert
+21 │ duration < 500
+   │ └──────┤ │ └─┴─ Number · number       in Document › Entry › Response › Asserts › Assert › Predicate
+   │        │ └───── Operator · operator   in Document › Entry › Response › Asserts › Assert › Predicate
+   │        └─────── Query · keyword       in Document › Entry › Response › Asserts › Assert

@@ -1,0 +1,72 @@
+@top Document { newline* Entry* }
+
+Entry { Request Response? }
+Request { RequestLine end header* Section* payload? }
+Response { StatusLine end header* (Captures | Asserts)* payload? }
+RequestLine { Method Target }
+Target { part+ }
+StatusLine { HttpVersion StatusCode }
+header { Header end }
+Header { Property ":" Value? }
+Value { part+ }
+part { Text | Escape | Template }
+Template { OpenTemplate VariableName argument* CloseTemplate }
+Section { SectionName end (Parameter end)* }
+Parameter { Property ":" Value? }
+Captures { CaptureSection end (Capture end)* }
+Capture { Property ":" Query argument* }
+Asserts { AssertSection end (Assert end)* }
+Assert { Query argument* Predicate }
+Predicate { Operator argument | PredicateName argument? }
+Query { word }
+argument { MultilineString | String | Number | Boolean | Null | RegExp | Filter | Template | Bytes | Literal }
+Filter { word }
+PredicateName {
+  @specialize<word,
+    "contains" | "startsWith" | "endsWith" | "matches"
+    | "exists" | "includes" | "isBoolean" | "isCollection" | "isDate"
+    | "isFloat" | "isEmpty" | "isInteger" | "isIpv4" | "isIpv6" | "isIsoDate"
+    | "isList" | "isObject" | "isString" | "isUuid" | "isNumber" | "isNull"
+  >
+}
+payload { Body end }
+Body { json | XML | MultilineString | Literal | Bytes }
+Object { "{" newline* (Pair newline* ("," newline* Pair newline*)*)? "}" }
+Pair { String newline* ":" newline* json }
+Array { "[" newline* (json newline* ("," newline* json newline*)*)? "]" }
+json { Object | Array | String | Number | Boolean | Null | Template }
+end { newline+ | eof }
+
+@skip { space | Comment }
+
+@context recovery from "./tokens.ts"
+@external tokens start from "./tokens.ts" {
+  Method, HttpVersion, Property, SectionName, CaptureSection, AssertSection, XML
+}
+@external propSource hurlHighlighting from "./highlight.ts"
+@tokens {
+  space { $[ \t\u{feff}]+ }
+  eof { @eof }
+  newline { "\r"? "\n" }
+  OpenTemplate { "{{" }
+  CloseTemplate { "}}" }
+  Comment { "#" ![\r\n]* }
+  StatusCode { @digit+ | "*" }
+  Text { ![\u{feff} \t\r\n#\\{]+ | "{" }
+  Escape { "\\" ![\r\n] }
+  VariableName { word }
+  word { $[a-zA-Z_] $[a-zA-Z_0-9.\-]* }
+  String { '"' (![\\\r\n"] | "\\" ![\r\n])* '"' }
+  Number { "-"? @digit+ ("." @digit+)? ($[Ee] $[+\-]? @digit+)? }
+  Boolean { "true" | "false" }
+  Null { "null" }
+  Operator { "==" | "!=" | "<" | ">" | "<=" | ">=" }
+  RegExp { "/" (![/\\\r\n] | "\\" ![\r\n])* "/" }
+  Bytes { ("base64," | "hex," | "file,") ![;]* ";" }
+  Literal { "`" (![`\\\r\n] | "\\" ![\r\n])* "`" }
+  MultilineString { "```" (![`] | "`" ![`] | "``" ![`])* "```" }
+  @precedence { OpenTemplate, Text }
+  @precedence { Boolean, Null, Bytes, word }
+  @precedence { MultilineString, Literal }
+}
+@detectDelim
