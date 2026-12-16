@@ -110,6 +110,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/json`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/json)
 - [`@lezer-grammars/julia`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/julia)
 - [`@lezer-grammars/just`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/just)
+- [`@lezer-grammars/kdl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/kdl)
 - [`@lezer-grammars/kotlin`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/kotlin)
 - [`@lezer-grammars/latex`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/latex)
 - [`@lezer-grammars/less`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/less)
