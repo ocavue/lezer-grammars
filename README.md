@@ -4,7 +4,58 @@ A collection of [Lezer](https://lezer.codemirror.net/) grammars, with syntax hig
 
 ## Usage
 
-FIXME:  1. use @lezer-grammars/javascript as example, 2. like what we do in javascripot/README.md. we use plain/ codemirror/ prosemirror examples.
+Install the package of the language you need, such as `@lezer-grammars/javascript`:
+
+```sh
+npm install @lezer-grammars/javascript
+```
+
+Parse a string:
+
+```ts
+import { parser } from '@lezer-grammars/javascript'
+
+const tree = parser.parse('const port = 3306')
+```
+
+With [CodeMirror 6](https://codemirror.net/):
+
+```ts
+import { LanguageSupport, LRLanguage } from '@codemirror/language'
+import { parser } from '@lezer-grammars/javascript'
+
+const javascript = new LanguageSupport(LRLanguage.define({ parser }))
+```
+
+With [ProseMirror](https://prosemirror.net/) + [prosemirror-highlight](https://github.com/ocavue/prosemirror-highlight):
+
+```ts
+import type { LRParser } from '@lezer/lr'
+import { classHighlighter } from '@lezer/highlight'
+import { createHighlightPlugin } from 'prosemirror-highlight'
+import { createParser } from 'prosemirror-highlight/lezer'
+
+import { parser as js } from '@lezer-grammars/javascript'
+import { parser as ini } from '@lezer-grammars/ini'
+
+const parsers: Record<string, LRParser> = {
+  'ini': ini,
+  'javascript': js,
+  // ... more languages
+}
+
+const highlightPlugin = createHighlightPlugin({
+  parser: createParser({
+    highlighter: classHighlighter,
+    parse: ({ content, language }) => {
+      const parser = language ? parsers[language] : undefined
+      return parser?.parse(content)
+    },
+  }),
+})
+```
+
+To get every language from one package, install `lezer-grammars` and import from a subpath, such as `lezer-grammars/javascript`.
 
 ## Packages
 
