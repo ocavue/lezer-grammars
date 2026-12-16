@@ -1,0 +1,127 @@
+ 1 │ # Summarize successful requests by endpoint.
+   │ └──────────────────────────────────────────┴─ Comment · comment
+   │                                               in Program
+ 2 │ BEGIN {
+   │ └───┤ └─ "{" · punctuation   in Program › Rule › Block
+   │     └─── BEGIN · keyword     in Program › Rule › SpecialPattern
+ 3 │     FS = "\t"
+   │     └┤ │ └──┴─ String · string
+   │      │ └────── "=" · operator
+   │      └──────── VariableName · variableName
+   │                in Program › Rule › Block › ExpressionStatement › AssignmentExpression
+ 4 │     OFS = ","
+   │     └─┤ │ └─┴─ String · string
+   │       │ └───── "=" · operator
+   │       └─────── VariableName · variableName
+   │                in Program › Rule › Block › ExpressionStatement › AssignmentExpression
+ 5 │     print "endpoint", "requests", "mean_ms"
+   │     └───┤ └────────┤│ └────────┤│ └───────┴─ String · string
+   │         │          ││          │└─────────── "," · punctuation
+   │         │          ││          └──────────── String · string
+   │         │          │└─────────────────────── "," · punctuation
+   │         │          └──────────────────────── String · string
+   │         └─────────────────────────────────── print · keyword
+   │                                              in Program › Rule › Block › PrintStatement
+ 6 │ }
+   │ └─ "}" · punctuation
+   │    in Program › Rule › Block
+ 7 │
+ 8 │ NR == 1 || /^#/ { next }
+   │ └┤ └┤ │ └┤ └──┤ │ └──┤ └─ "}" · punctuation             in Program › Rule › Block
+   │  │  │ │  │    │ │    └─── next · keyword                in Program › Rule › Block › JumpStatement
+   │  │  │ │  │    │ └──────── "{" · punctuation             in Program › Rule › Block
+   │  │  │ │  │    └────────── RegExp · string2              in Program › Rule › Pattern › BinaryExpression
+   │  │  │ │  └─────────────── "||" · operator               in Program › Rule › Pattern › BinaryExpression
+   │  │  │ └────────────────── Number · number               in Program › Rule › Pattern › BinaryExpression › BinaryExpression
+   │  │  └──────────────────── "==" · operator               in Program › Rule › Pattern › BinaryExpression › BinaryExpression
+   │  └─────────────────────── VariableName · variableName   in Program › Rule › Pattern › BinaryExpression › BinaryExpression
+ 9 │
+10 │ $3 ~ /^2[0-9][0-9]$/ {
+   │ ││ │ └─────────────┤ └─ "{" · punctuation   in Program › Rule › Block
+   │ ││ │               └─── RegExp · string2    in Program › Rule › Pattern › BinaryExpression
+   │ ││ └─────────────────── "~" · operator      in Program › Rule › Pattern › BinaryExpression
+   │ │└───────────────────── Number · number     in Program › Rule › Pattern › BinaryExpression › Field
+   │ └────────────────────── "$" · operator      in Program › Rule › Pattern › BinaryExpression › Field
+11 │     endpoint = $1 " " $2
+   │     └──────┤ │ ││ └─┤ │└─ Number · number               in Program › Rule › Block › ExpressionStatement › AssignmentExpression › Concatenation › Field
+   │            │ │ ││   │ └── "$" · operator                in Program › Rule › Block › ExpressionStatement › AssignmentExpression › Concatenation › Field
+   │            │ │ ││   └──── String · string               in Program › Rule › Block › ExpressionStatement › AssignmentExpression › Concatenation › Concatenation
+   │            │ │ │└──────── Number · number               in Program › Rule › Block › ExpressionStatement › AssignmentExpression › Concatenation › Concatenation › Field
+   │            │ │ └───────── "$" · operator                in Program › Rule › Block › ExpressionStatement › AssignmentExpression › Concatenation › Concatenation › Field
+   │            │ └─────────── "=" · operator                in Program › Rule › Block › ExpressionStatement › AssignmentExpression
+   │            └───────────── VariableName · variableName   in Program › Rule › Block › ExpressionStatement › AssignmentExpression
+12 │     count[endpoint]++
+   │     └───┤│└──────┤│└┴─ "++" · operator               in Program › Rule › Block › ExpressionStatement › UpdateExpression
+   │         ││       │└─── "]" · punctuation             in Program › Rule › Block › ExpressionStatement › UpdateExpression › SubscriptExpression
+   │         ││       └──── VariableName · variableName   in Program › Rule › Block › ExpressionStatement › UpdateExpression › SubscriptExpression
+   │         │└──────────── "[" · punctuation             in Program › Rule › Block › ExpressionStatement › UpdateExpression › SubscriptExpression
+   │         └───────────── VariableName · variableName   in Program › Rule › Block › ExpressionStatement › UpdateExpression › SubscriptExpression
+13 │     total[endpoint] += $4
+   │     └───┤│└──────┤│ └┤ │└─ Number · number               in Program › Rule › Block › ExpressionStatement › AssignmentExpression › Field
+   │         ││       ││  │ └── "$" · operator                in Program › Rule › Block › ExpressionStatement › AssignmentExpression › Field
+   │         ││       ││  └──── "+=" · operator               in Program › Rule › Block › ExpressionStatement › AssignmentExpression
+   │         ││       │└─────── "]" · punctuation             in Program › Rule › Block › ExpressionStatement › AssignmentExpression › SubscriptExpression
+   │         ││       └──────── VariableName · variableName   in Program › Rule › Block › ExpressionStatement › AssignmentExpression › SubscriptExpression
+   │         │└──────────────── "[" · punctuation             in Program › Rule › Block › ExpressionStatement › AssignmentExpression › SubscriptExpression
+   │         └───────────────── VariableName · variableName   in Program › Rule › Block › ExpressionStatement › AssignmentExpression › SubscriptExpression
+14 │ }
+   │ └─ "}" · punctuation
+   │    in Program › Rule › Block
+15 │
+16 │ function mean(key) {
+   │ └──────┤ └──┤│└─┤│ └─ "{" · punctuation                        in Program › FunctionDeclaration › Block
+   │        │    ││  │└─── ")" · punctuation                        in Program › FunctionDeclaration › ParameterList
+   │        │    ││  └──── VariableName · variableName.definition   in Program › FunctionDeclaration › ParameterList
+   │        │    │└─────── "(" · punctuation                        in Program › FunctionDeclaration › ParameterList
+   │        │    └──────── FunctionName · variableName.definition   in Program › FunctionDeclaration
+   │        └───────────── function · keyword                       in Program › FunctionDeclaration
+17 │     return sprintf("%.2f", total[key] / count[key])
+   │     └────┤ └─────┤│└────┤│ └───┤│└─┤│ │ └───┤│└─┤│└─ ")" · punctuation             in Program › FunctionDeclaration › Block › ReturnStatement › CallExpression
+   │          │       ││     ││     ││  ││ │     ││  │└── "]" · punctuation             in Program › FunctionDeclaration › Block › ReturnStatement › CallExpression › BinaryExpression › SubscriptExpression
+   │          │       ││     ││     ││  ││ │     ││  └─── VariableName · variableName   in Program › FunctionDeclaration › Block › ReturnStatement › CallExpression › BinaryExpression › SubscriptExpression
+   │          │       ││     ││     ││  ││ │     │└────── "[" · punctuation             in Program › FunctionDeclaration › Block › ReturnStatement › CallExpression › BinaryExpression › SubscriptExpression
+   │          │       ││     ││     ││  ││ │     └─────── VariableName · variableName   in Program › FunctionDeclaration › Block › ReturnStatement › CallExpression › BinaryExpression › SubscriptExpression
+   │          │       ││     ││     ││  ││ └───────────── "/" · operator                in Program › FunctionDeclaration › Block › ReturnStatement › CallExpression › BinaryExpression
+   │          │       ││     ││     ││  │└─────────────── "]" · punctuation             in Program › FunctionDeclaration › Block › ReturnStatement › CallExpression › BinaryExpression › SubscriptExpression
+   │          │       ││     ││     ││  └──────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › ReturnStatement › CallExpression › BinaryExpression › SubscriptExpression
+   │          │       ││     ││     │└─────────────────── "[" · punctuation             in Program › FunctionDeclaration › Block › ReturnStatement › CallExpression › BinaryExpression › SubscriptExpression
+   │          │       ││     ││     └──────────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › ReturnStatement › CallExpression › BinaryExpression › SubscriptExpression
+   │          │       ││     │└────────────────────────── "," · punctuation             in Program › FunctionDeclaration › Block › ReturnStatement › CallExpression
+   │          │       ││     └─────────────────────────── String · string               in Program › FunctionDeclaration › Block › ReturnStatement › CallExpression
+   │          │       │└───────────────────────────────── "(" · punctuation             in Program › FunctionDeclaration › Block › ReturnStatement › CallExpression
+   │          │       └────────────────────────────────── BuiltinName · variableName    in Program › FunctionDeclaration › Block › ReturnStatement › CallExpression
+   │          └────────────────────────────────────────── return · keyword              in Program › FunctionDeclaration › Block › ReturnStatement
+18 │ }
+   │ └─ "}" · punctuation
+   │    in Program › FunctionDeclaration › Block
+19 │
+20 │ END {
+   │ └─┤ └─ "{" · punctuation   in Program › Rule › Block
+   │   └─── END · keyword       in Program › Rule › SpecialPattern
+21 │     for (key in count) {
+   │     └─┤ │└─┤ └┤ └───┤│ └─ "{" · punctuation             in Program › Rule › Block › ForStatement › Block
+   │       │ │  │  │     │└─── ")" · punctuation             in Program › Rule › Block › ForStatement
+   │       │ │  │  │     └──── VariableName · variableName   in Program › Rule › Block › ForStatement › BinaryExpression
+   │       │ │  │  └────────── in · keyword                  in Program › Rule › Block › ForStatement › BinaryExpression
+   │       │ │  └───────────── VariableName · variableName   in Program › Rule › Block › ForStatement › BinaryExpression
+   │       │ └──────────────── "(" · punctuation             in Program › Rule › Block › ForStatement
+   │       └────────────────── for · keyword                 in Program › Rule › Block › ForStatement
+22 │         print key, count[key], mean(key)
+   │         └───┤ └─┤│ └───┤│└─┤││ └──┤│└─┤└─ ")" · punctuation             in Program › Rule › Block › ForStatement › Block › PrintStatement › CallExpression
+   │             │   ││     ││  │││    ││  └── VariableName · variableName   in Program › Rule › Block › ForStatement › Block › PrintStatement › CallExpression
+   │             │   ││     ││  │││    │└───── "(" · punctuation             in Program › Rule › Block › ForStatement › Block › PrintStatement › CallExpression
+   │             │   ││     ││  │││    └────── VariableName · variableName   in Program › Rule › Block › ForStatement › Block › PrintStatement › CallExpression
+   │             │   ││     ││  ││└─────────── "," · punctuation             in Program › Rule › Block › ForStatement › Block › PrintStatement
+   │             │   ││     ││  │└──────────── "]" · punctuation             in Program › Rule › Block › ForStatement › Block › PrintStatement › SubscriptExpression
+   │             │   ││     ││  └───────────── VariableName · variableName   in Program › Rule › Block › ForStatement › Block › PrintStatement › SubscriptExpression
+   │             │   ││     │└──────────────── "[" · punctuation             in Program › Rule › Block › ForStatement › Block › PrintStatement › SubscriptExpression
+   │             │   ││     └───────────────── VariableName · variableName   in Program › Rule › Block › ForStatement › Block › PrintStatement › SubscriptExpression
+   │             │   │└─────────────────────── "," · punctuation             in Program › Rule › Block › ForStatement › Block › PrintStatement
+   │             │   └──────────────────────── VariableName · variableName   in Program › Rule › Block › ForStatement › Block › PrintStatement
+   │             └──────────────────────────── print · keyword               in Program › Rule › Block › ForStatement › Block › PrintStatement
+23 │     }
+   │     └─ "}" · punctuation
+   │        in Program › Rule › Block › ForStatement › Block
+24 │ }
+   │ └─ "}" · punctuation
+   │    in Program › Rule › Block

@@ -1,0 +1,110 @@
+@top Program { (sep | Directive | Rule | FunctionDeclaration)* }
+@skip { space | Comment | continuation }
+@precedence {
+  call, field, update @left, power @right, unary, product @left, sum @left,
+  concat @left, compare @left, match @left, member @left, and @left, or @left,
+  assign @right, otherwise, branch
+}
+sep { newline | ";" }
+end { sep | implicitEnd }
+Rule { SpecialPattern newline* Block | Pattern (Block | end) | Block }
+Directive { DirectiveName String }
+SpecialPattern { kw<"BEGIN"> | kw<"END"> | kw<"BEGINFILE"> | kw<"ENDFILE"> }
+Pattern { expr ("," newline* expr)? }
+FunctionDeclaration { (functionKeyword | kw<"func">) FunctionName ParameterList newline* Block }
+FunctionName { identifier }
+ParameterList { "(" (VariableName ("," newline* VariableName)*)? ")" }
+Block { "{" (sep | statement)* "}" }
+statement {
+  Block | SwitchStatement | IfStatement | ForStatement | WhileStatement | DoStatement |
+  (PrintStatement | DeleteStatement | JumpStatement | ReturnStatement | ExpressionStatement) end
+}
+body { newline* (statement | ";") }
+SwitchStatement { switchKeyword condition newline* "{" sep* CaseClause* "}" }
+CaseClause { (caseKeyword expr | defaultKeyword) ":" (sep | statement)* }
+IfStatement { ifKeyword condition body (!otherwise newline)* (!otherwise elseKeyword body)? !branch }
+condition { "(" expr ")" }
+ForStatement { forKeyword "(" (expr? ";" expr? ";" expr? | expr) ")" body }
+WhileStatement { whileKeyword condition body }
+DoStatement { doKeyword body newline* whileKeyword condition end }
+PrintStatement { (kw<"print"> | kw<"printf">) (expression<printOp> ("," newline* expression<printOp>)*)? Redirect? }
+Redirect { (">" | ">>" | "|" | "|&") expr }
+DeleteStatement { deleteKeyword expr }
+JumpStatement { kw<"next"> | kw<"nextfile"> | breakKeyword | continueKeyword }
+ReturnStatement { (returnKeyword | kw<"exit">) expr? }
+ExpressionStatement { expr }
+expr { expression<normalOp> }
+normalOp { printOp | ">" | "|" | "|&" }
+printOp { "==" | "!=" | "<" | "<=" | ">=" }
+expression<op> {
+  BuiltinName | VariableName | Number | String | RegExp | ParenthesizedExpression | CallExpression |
+  GetlineExpression<op> | Field<op> | SubscriptExpression<expression<op>> | UpdateExpression<op> |
+  UnaryExpression<op> | BinaryExpression<op> | Concatenation<op> |
+  ConditionalExpression<op> | AssignmentExpression<op>
+}
+VariableName { identifier }
+ParenthesizedExpression { "(" list ")" }
+list { expr ("," newline* expr)* }
+CallExpression { ("@"? VariableName !call callOpen | BuiltinName !call builtinOpen) list? ")" }
+GetlineExpression<op> { kw<"getline"> (target (VariableName (!call "[" list "]")* | Field<op>))? (!compare "<" expression<op>)? }
+Field<op> { "$" !field expression<op> }
+arrayOperand { VariableName | SubscriptExpression<arrayOperand> }
+SubscriptExpression<base> { base !call "[" list "]" }
+UpdateExpression<op> { update !update expression<op> | expression<op> !update update }
+update { "++" | "--" }
+UnaryExpression<op> { ("+" | "-" | "!") !unary expression<op> }
+BinaryExpression<op> {
+  expression<op> !power ("^" | "**") expression<op> |
+  expression<op> !product ("*" | "/" | "%") expression<op> |
+  expression<op> !sum ("+" | "-") expression<op> |
+  expression<op> !compare op expression<op> |
+  expression<op> !match ("~" | "!~") expression<op> |
+  expression<op> !member inKeyword arrayOperand |
+  expression<op> !and "&&" newline* expression<op> |
+  expression<op> !or "||" newline* expression<op>
+}
+Concatenation<op> { expression<op> !concat join expression<op> }
+ConditionalExpression<op> { expression<op> !assign "?" newline* expr ":" newline* expression<op> }
+AssignmentExpression<op> { expression<op> !assign ("=" | "+=" | "-=" | "*=" | "/=" | "%=" | "^=" | "**=") expression<op> }
+kw<term> { @specialize[@name={term}]<identifier,term> }
+@external specialize {identifier} specialize from "./tokens.ts" { BuiltinName }
+@external tokens delimiters from "./tokens.ts" { implicitEnd, target, join, builtinOpen[@name="("], callOpen[@name="("] }
+@tokens {
+  "!" "!=" "!~" "$" "%" "%=" "&&" "(" ")" "*" "**" "**=" "*=" "+" "++" "+=" "," "-" "--" "-=" "/" "/=" ":" ";" "<" "<=" "=" "==" ">" ">=" ">>" "?" "[" "]" "^" "^=" "{" "|" "|&" "||" "}" "~"
+
+  space { $[ \t\u{C}\u{B}\u{FEFF}]+ }
+  newline { "\r" "\n"? | "\n" }
+  continuation { "\\" newline }
+  Comment { "#" ![\r\n]* }
+  DirectiveName { "@include" | "@load" | "@namespace" }
+  "@"
+  identifier { (word "::")? word }
+  word { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  Number { (@digit+ ("." @digit*)? | "." @digit+) ($[eE] $[+\-]? @digit+)? | "0" $[xX] $[a-fA-F0-9]+ }
+  escape { "\\" (![\r\n] | newline) }
+  String { '"' (![\r\n"\\] | escape)* '"' }
+  characterClass { "[:" $[a-z]+ ":]" }
+  initial { "]" | ![\r\n\]\\^] | escape | characterClass }
+  bracket {
+    "[" (initial | "^" (initial | "^"))
+    (![\r\n\]\\] | escape | characterClass)* "]"
+  }
+  RegExp { "@"? "/" (![\r\n/\\\[] | escape | bracket)* "/" }
+}
+@external propSource awkHighlighting from "./highlight.ts"
+
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+inKeyword[@name=in] { @specialize<identifier, "in"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+forKeyword[@name=for] { @specialize<identifier, "for"> }
+whileKeyword[@name=while] { @specialize<identifier, "while"> }
+doKeyword[@name=do] { @specialize<identifier, "do"> }
+deleteKeyword[@name=delete] { @specialize<identifier, "delete"> }
+breakKeyword[@name=break] { @specialize<identifier, "break"> }
+continueKeyword[@name=continue] { @specialize<identifier, "continue"> }
+returnKeyword[@name=return] { @specialize<identifier, "return"> }
+functionKeyword[@name=function] { @specialize<identifier, "function"> }
+
+switchKeyword[@name=switch] { @specialize<identifier, "switch"> }
+caseKeyword[@name=case] { @specialize<identifier, "case"> }
+defaultKeyword[@name=default] { @specialize<identifier, "default"> }
