@@ -1,7 +1,7 @@
 import { ContextTracker, ExternalTokenizer, type Stack } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { BAR, HASH } from './unicode.ts'
+import { BAR, CLOSE_PAREN, HASH } from './unicode.ts'
 
 export const comments: ExternalTokenizer = new ExternalTokenizer((input) => {
   if (input.next !== HASH || input.peek(1) !== BAR) return
@@ -76,3 +76,11 @@ export const depth: ContextTracker<number> = new ContextTracker<number>({
   },
   hash: (level) => level,
 })
+
+export const tails: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
+    if (input.next === CLOSE_PAREN && stack.canShift(terms.missingTail))
+      input.acceptToken(terms.missingTail)
+  },
+  { contextual: true },
+)

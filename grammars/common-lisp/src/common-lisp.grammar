@@ -11,7 +11,7 @@ form {
   FunctionQuote | Conditional | ReadEval | Label | LabelReference | malformed
 }
 
-List { open (head form* (Dot form)?)? ")" }
+List { open (head form* (Dot (form | missingTail missingTerminator))?)? ")" }
 
 head { form | Operator | SpecialKeyword | DefKeyword DefName? }
 
@@ -39,6 +39,8 @@ Label { LabelStart form }
   Escape { "\\" _ }
   content { !["\\\n]+ | "\n" }
 }
+
+@external tokens tails from "./tokens.ts" { missingTail }
 
 @external tokens comments from "./tokens.ts" { BlockComment, UnclosedComment, missingTerminator }
 

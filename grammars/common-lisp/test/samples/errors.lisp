@@ -26,5 +26,14 @@
 (ok 1)
 ,..
 (ok 1)
+(a .)
+(ok 1)
+(a . #| tail |#)
+(ok 1)
+((a . ; missing
+  ) b)
+(ok 1)
+(a . ')
+(ok 1)
 #| unfinished
 (defun f () 3)
