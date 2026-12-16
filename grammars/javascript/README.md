@@ -28,25 +28,22 @@ const javascript = new LanguageSupport(LRLanguage.define({ parser }))
 With [ProseMirror](https://prosemirror.net/) + [prosemirror-highlight](https://github.com/ocavue/prosemirror-highlight):
 
 ```ts
-import type { LRParser } from '@lezer/lr'
 import { classHighlighter } from '@lezer/highlight'
 import { createHighlightPlugin } from 'prosemirror-highlight'
 import { createParser } from 'prosemirror-highlight/lezer'
 
-import { parser as js } from '@lezer-grammars/javascript'
-import { parser as ini } from '@lezer-grammars/ini'
+import { parser as javascript } from '@lezer-grammars/javascript'
 
-const parsers: Record<string, LRParser> = {
-  'ini': ini,
-  'javascript': js,
+const parsers = new Map([
+  ['javascript', javascript],
   // ... more languages
-}
+])
 
 const highlightPlugin = createHighlightPlugin({
   parser: createParser({
     highlighter: classHighlighter,
     parse: ({ content, language }) => {
-      const parser = language ? parsers[language] : undefined
+      const parser = language ? parsers.get(language) : null
       return parser?.parse(content)
     },
   }),

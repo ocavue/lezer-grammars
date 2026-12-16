@@ -36,7 +36,7 @@ import { createParser } from 'prosemirror-highlight/lezer'
 
 import { parser as ini } from '@lezer-grammars/ini'
 
-const parsers: Record<string, LRParser> = new Map([
+const parsers = new Map([
   ['ini', ini],
   // ... more languages
 ])
