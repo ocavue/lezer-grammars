@@ -1,0 +1,96 @@
+@top Program { statement* }
+
+@precedence {
+  postfix @left, unary, power @left, multiply @left, add @left,
+  compare @left, equal @left, and @left, or @left, conditional @right,
+  body @right, otherwise @right
+}
+
+@skip { space | Comment | BlockComment }
+
+statement {
+  Directive | ModuleDeclaration | FunctionDeclaration | Assignment ";" | child
+}
+
+Directive { (kw<"include"> | kw<"use">) Path }
+ModuleDeclaration { kw<"module"> Definition Parameters statement }
+FunctionDeclaration { kw<"function"> Definition Parameters "=" expression ";" }
+Parameters { "(" list<Parameter>? ")" }
+Parameter { Definition ("=" expression)? }
+Assignment { Definition "=" expression }
+Block { "{" statement* "}" }
+child { ";" | Block | Modifier* (IfStatement | ModuleCall) }
+Modifier { "#" | "!" | "%" | "*" }
+IfStatement { kw<"if"> "(" expression ")" child (!otherwise kw<"else"> child)? }
+ModuleCall { (ModuleName | kw<"for"> | kw<"intersection_for"> | prefix) ModuleArguments child }
+prefix { kw<"let"> | diagnostic }
+diagnostic { kw<"echo"> | kw<"assert"> }
+Bindings { "(" list<Assignment>? ")" }
+ModuleArguments { "(" list<argument>? ")" }
+Arguments { "(" list<argument>? ")" }
+argument { NamedArgument | expression }
+NamedArgument { Property "=" expression }
+
+expression { operand | DiagnosticExpression }
+DiagnosticExpression { diagnostic Arguments }
+operand {
+  VariableName | Number | String | Boolean | Undefined | Vector | Range |
+  ParenthesizedExpression | FunctionExpression | PrefixExpression |
+  CallExpression | IndexExpression | MemberExpression |
+  UnaryExpression | BinaryExpression | ConditionalExpression
+}
+
+ParenthesizedExpression { "(" expression ")" }
+FunctionExpression { kw<"function"> Parameters !body expression }
+PrefixExpression { kw<"let"> Bindings !body expression | diagnostic Arguments !body expression }
+CallExpression { operand !postfix Arguments }
+IndexExpression { operand !postfix "[" expression "]" }
+MemberExpression { operand !postfix "." Property }
+UnaryExpression { ("+" | "-" | "!") !unary operand }
+BinaryExpression {
+  operand !power "^" operand |
+  operand !multiply ("*" | "/" | "%") operand |
+  operand !add ("+" | "-") operand |
+  operand !compare ("<" | "<=" | ">" | ">=") operand |
+  operand !equal ("==" | "!=") operand |
+  operand !and "&&" operand |
+  operand !or "||" operand
+}
+ConditionalExpression { operand !conditional "?" expression ":" (operand | DiagnosticExpression) }
+
+Range { "[" expression ":" expression (":" expression)? "]" }
+Vector { "[" list<element>? "]" }
+element { expression | comprehension }
+comprehension {
+  ForClause | IfClause | EachClause | LetClause | "(" comprehension ")"
+}
+ForClause { kw<"for"> "(" (list<Assignment> | list<Assignment>? ";" expression ";" list<Assignment>?) ")" element }
+IfClause { kw<"if"> "(" expression ")" element (!otherwise kw<"else"> element)? }
+EachClause { kw<"each"> element }
+LetClause { kw<"let"> Bindings comprehension }
+
+list<item> { item ("," item)* ","? }
+kw<term> { @specialize[@name={term}]<identifier, term> }
+Boolean { @specialize<identifier, "true" | "false"> }
+Undefined { @specialize<identifier, "undef"> }
+Definition { identifier }
+VariableName { identifier }
+ModuleName { identifier }
+Property { identifier }
+
+@tokens {
+  space { (@whitespace | "\u{feff}")+ }
+  Comment { "//" ![\r\n]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  Path { "<" ![>\r\n]+ ">" }
+  String { '"' (!["\\] | "\\" _)* '"' }
+  identifier { "$"? $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  Number { (@digit+ ("." @digit*)? | "." @digit+) ($[eE] $[+\-]? @digit+)? }
+  "(" ")" "[" "]" "{" "}" "," ";" "." ":" "?" "#" "!" "="
+  "+" "-" "*" "/" "%" "^" "<" ">" "<=" ">=" "==" "!=" "&&" "||"
+  @precedence { Number, "." }
+  @precedence { Comment, BlockComment, "/" }
+}
+
+@detectDelim
+@external propSource openscadHighlighting from "./highlight.ts"
