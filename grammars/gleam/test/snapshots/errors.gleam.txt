@@ -1,0 +1,79 @@
+ 1 │ pub fn broken( {
+   │ └─┤ └┤ └────┤│ └─ "{" · punctuation                        in SourceFile › FunctionDefinition › Block
+   │   │  │      ││ └─ ⚠                                        in SourceFile › FunctionDefinition › ParamList
+   │   │  │      │└─── "(" · punctuation                        in SourceFile › FunctionDefinition › ParamList
+   │   │  │      └──── FunctionName · variableName.definition   in SourceFile › FunctionDefinition
+   │   │  └─────────── fn · keyword                             in SourceFile › FunctionDefinition
+   │   └────────────── pub · keyword                            in SourceFile › FunctionDefinition
+ 2 │ pub fn fixed() { 1 }
+   │ └─┤ └┤ └───┤││ │ │ └─ "}" · punctuation                        in SourceFile › FunctionDefinition › Block
+   │ │ │  │     │││ │ └─── Number · number                          in SourceFile › FunctionDefinition › Block
+   │ │ │  │     │││ └───── "{" · punctuation                        in SourceFile › FunctionDefinition › Block
+   │ │ │  │     ││└─────── ")" · punctuation                        in SourceFile › FunctionDefinition › ParamList
+   │ │ │  │     │└──────── "(" · punctuation                        in SourceFile › FunctionDefinition › ParamList
+   │ │ │  │     └───────── FunctionName · variableName.definition   in SourceFile › FunctionDefinition
+   │ │ │  └─────────────── fn · keyword                             in SourceFile › FunctionDefinition
+   │ │ └────────────────── pub · keyword                            in SourceFile › FunctionDefinition
+   │ └──────────────────── ⚠                                        in SourceFile › FunctionDefinition › Block
+ 3 │
+ 4 │ let top = 1
+   │ └─┤ └─┤ │ └─ Number · number   in SourceFile › ⚠
+   │   │   │ └─── "=" · operator    in SourceFile › ⚠
+   │   │   └───── ⚠                 in SourceFile
+   │   └───────── ⚠                 in SourceFile
+ 5 │ pub fn after() { top }
+   │ └─┤ └┤ └───┤││ │ └─┤ └─ "}" · punctuation                        in SourceFile › FunctionDefinition › Block
+   │   │  │     │││ │   └─── VariableName · variableName              in SourceFile › FunctionDefinition › Block
+   │   │  │     │││ └─────── "{" · punctuation                        in SourceFile › FunctionDefinition › Block
+   │   │  │     ││└───────── ")" · punctuation                        in SourceFile › FunctionDefinition › ParamList
+   │   │  │     │└────────── "(" · punctuation                        in SourceFile › FunctionDefinition › ParamList
+   │   │  │     └─────────── FunctionName · variableName.definition   in SourceFile › FunctionDefinition
+   │   │  └───────────────── fn · keyword                             in SourceFile › FunctionDefinition
+   │   └──────────────────── pub · keyword                            in SourceFile › FunctionDefinition
+ 6 │
+ 7 │ pub fn bad_case(x) {
+   │ └─┤ └┤ └──────┤│││ └─ "{" · punctuation                              in SourceFile › FunctionDefinition › Block
+   │   │  │        │││└─── ")" · punctuation                              in SourceFile › FunctionDefinition › ParamList
+   │   │  │        ││└──── VariableDefinition · variableName.definition   in SourceFile › FunctionDefinition › ParamList › Param
+   │   │  │        │└───── "(" · punctuation                              in SourceFile › FunctionDefinition › ParamList
+   │   │  │        └────── FunctionName · variableName.definition         in SourceFile › FunctionDefinition
+   │   │  └─────────────── fn · keyword                                   in SourceFile › FunctionDefinition
+   │   └────────────────── pub · keyword                                  in SourceFile › FunctionDefinition
+ 8 │   case x {
+   │   └──┤ │ └─ "{" · punctuation             in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses
+   │      │ └─── VariableName · variableName   in SourceFile › FunctionDefinition › Block › CaseExpression
+   │      └───── case · keyword                in SourceFile › FunctionDefinition › Block › CaseExpression
+ 9 │     1 ->␠
+   │     │ └┴─ "->" · operator
+   │     └──── Number · number
+   │           in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause
+10 │     2 -> "two"
+   │     │ └┤ │   └─ "\"" · string     in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › String
+   │     │  │ └───── "\"" · string     in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › String
+   │     │  └─────── "->" · operator   in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ⚠
+   │     └────────── Number · number   in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause
+11 │   }
+   │   └─ "}" · punctuation   in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses
+   │   └─ ⚠                   in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause
+12 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › FunctionDefinition › Block
+13 │
+14 │ pub type Broken {
+   │ └─┤ └──┤ └────┤ └─ "{" · punctuation     in SourceFile › TypeDefinition › ConstructorList
+   │   │    │      └─── TypeName · typeName   in SourceFile › TypeDefinition
+   │   │    └────────── type · keyword        in SourceFile › TypeDefinition
+   │   └─────────────── pub · keyword         in SourceFile › TypeDefinition
+15 │   A(
+   │   │└─ "(" · punctuation             in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields
+   │   └── ConstructorName · className   in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition
+16 │ }
+   │ └─ "}" · punctuation   in SourceFile › TypeDefinition › ConstructorList
+   │ └─ ⚠                   in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields
+17 │ pub type Ok { B }
+   │ └─┤ └──┤ └┤ │ │ └─ "}" · punctuation             in SourceFile › TypeDefinition › ConstructorList
+   │   │    │  │ │ └─── ConstructorName · className   in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition
+   │   │    │  │ └───── "{" · punctuation             in SourceFile › TypeDefinition › ConstructorList
+   │   │    │  └─────── TypeName · typeName           in SourceFile › TypeDefinition
+   │   │    └────────── type · keyword                in SourceFile › TypeDefinition
+   │   └─────────────── pub · keyword                 in SourceFile › TypeDefinition
