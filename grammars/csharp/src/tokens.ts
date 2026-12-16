@@ -357,18 +357,22 @@ function followsTypeSuffix(input: InputStream): boolean {
   return peek(input, offset) === LEFT_BRACKET
 }
 
-function followsWhenCall(input: InputStream): boolean {
-  let offset = -1
-  while (isSpace(peek(input, offset))) offset--
-  while (isIdentifierChar(peek(input, offset)) || peek(input, offset) === DOT) offset--
-  if (!isSpace(peek(input, offset))) return false
+function precededByWhen(input: InputStream, offset: number): boolean {
   while (isSpace(peek(input, offset))) offset--
   let word = ''
   while (isIdentifierChar(peek(input, offset)) && word.length < 5) {
     word = String.fromCharCode(peek(input, offset)) + word
     offset--
   }
-  return word === 'when'
+  return word === 'when' && !isIdentifierChar(peek(input, offset))
+}
+
+function followsWhen(input: InputStream): boolean {
+  if (precededByWhen(input, -1)) return true
+  let offset = -1
+  while (isSpace(peek(input, offset))) offset--
+  while (isIdentifierChar(peek(input, offset)) || peek(input, offset) === DOT) offset--
+  return isSpace(peek(input, offset)) && precededByWhen(input, offset)
 }
 
 export const punctuationTokenizer: ExternalTokenizer = new ExternalTokenizer(
@@ -384,7 +388,7 @@ export const punctuationTokenizer: ExternalTokenizer = new ExternalTokenizer(
     } else if (next === LEFT_PAREN) {
       if (
         stack.canShift(terms.lambdaOpen) &&
-        (stack.canShift(terms.Number) || !followsWhenCall(input)) &&
+        !followsWhen(input) &&
         isLambdaParams(input, 0)
       ) {
         input.acceptToken(terms.lambdaOpen, 1)

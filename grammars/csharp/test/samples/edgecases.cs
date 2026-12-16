@@ -56,5 +56,10 @@ class LambdaTrivia
         var d = void (int x) => { };
         var f = System.Int32 (int x) => x;
         var g = a switch { _ when F(a) => 1, _ => 0 };
+        var r1 = o switch { int i when (i > 0) => 1, _ => 0 };
+        var r2 = o switch { int i when (flag) => 1, _ => 0 };
+        var r3 = o switch { int i when (a && b) => 1, _ => 0 };
+        var r4 = o switch { int i when (F(a)) => 1, _ => 0 };
+        var r5 = o switch { T t when t.M(a) => 1, _ => 0 };
     }
 }
