@@ -31,7 +31,13 @@ declaration[@isGroup=Declaration] {
 
 AttributeList { bracketOpen Attribute ("," Attribute)* ","? bracketClose }
 
-Attribute { AttributeName (":" String | ArgList)? }
+Attribute { AttributeName (":" String | AttributeArgList)? }
+
+AttributeArgList[@name=ArgList] { parenOpen (attributeArgument ("," attributeArgument)* ","?)? parenClose }
+
+attributeArgument { KeywordArgument | expression }
+
+KeywordArgument { ParameterName "=" expression }
 
 AttributeName { name }
 
@@ -78,9 +84,9 @@ FunctionDefinition {
 
 FunctionName { name }
 
-Alias { alias VariableDefinition ":=" target }
+Alias { alias RecipeName ":=" target }
 
-Setting { set SettingName (":=" expression)? }
+Setting { set SettingName (":=" (Boolean | expression))? }
 
 SettingName { name }
 
@@ -119,7 +125,6 @@ Block { braceOpen expression braceClose }
 value {
   CallExpression |
   VariableName |
-  Boolean |
   String |
   Command |
   List |
@@ -138,7 +143,7 @@ ParenthesizedExpression { parenOpen expression parenClose }
 
 VariableName { identifier ~callee }
 
-Boolean { trueKeyword | falseKeyword }
+Boolean[@dynamicPrecedence=1] { trueKeyword | falseKeyword }
 
 String { string }
 
@@ -152,10 +157,10 @@ alias[@name=Keyword] { @extend<identifier, "alias"> }
 set[@name=Keyword] { @extend<identifier, "set"> }
 import[@name=Keyword] { @extend<identifier, "import"> }
 mod[@name=Keyword] { @extend<identifier, "mod"> }
-ifKeyword[@name=if] { @specialize<identifier, "if"> }
-elseKeyword[@name=else] { @specialize<identifier, "else"> }
-trueKeyword[@name=true] { @specialize<identifier, "true"> }
-falseKeyword[@name=false] { @specialize<identifier, "false"> }
+ifKeyword[@name=if] { @extend<identifier, "if"> }
+elseKeyword[@name=else] { @extend<identifier, "else"> }
+trueKeyword[@name=true] { @extend<identifier, "true"> }
+falseKeyword[@name=false] { @extend<identifier, "false"> }
 
 @context trackDepth from "./tokens.ts"
 

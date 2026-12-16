@@ -37,3 +37,8 @@ args *a:
 
 [private]
 internal := "x"
+
+[arg('TARGET', pattern="(dev|release)")]
+[arg("level", long="level", help='Log level',)]
+build TARGET level="info":
+    echo {{ TARGET }} {{ level }}
