@@ -1,0 +1,54 @@
+@top Document { Section* }
+
+Section { Header Property* }
+Header { "[" SectionName Attribute* "]" }
+Attribute { PropertyName "=" value }
+Property { (PropertyName | String) "=" value }
+
+value {
+  String | StringName | Number | Boolean | Null | Color |
+  Array | Dictionary | Constructor
+}
+
+Array { "[" list<value> "]" }
+Dictionary { "{" list<Pair> "}" }
+Pair { value ":" value }
+Constructor { TypeName TypeArguments? "(" list<argument> ")" }
+TypeArguments { "[" type ("," type)? "]" }
+type { TypeName | Constructor }
+argument { value | Pair | TypeName }
+list<item> { (item ("," item)* ","?)? }
+
+@skip { space | Comment }
+
+@tokens {
+  quote { '"' }
+  nameQuote { $[&@] '"' }
+  space { $[ \t\r\n\u{feff}]+ }
+  Comment { ";" ![\r\n]* }
+  SectionName { $[a-zA-Z0-9_.]+ }
+  PropertyName { ![ \t\r\n\u{feff}\[\]=";{},()]+ }
+  TypeName { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  Boolean { "true" | "false" }
+  Null { "null" | "nil" }
+  Number {
+    "nan" | "inf" | "-inf" | "inf_neg" |
+    "-"? @digit+ ("." @digit*)? ($[eE] $[+\-]? @digit+)?
+  }
+  Color { "#" $[a-fA-F0-9]+ }
+  @precedence { Boolean, Null, Number, TypeName }
+  "[" "]" "(" ")" "{" "}" "=" "," ":"
+}
+
+@skip {} {
+  String { quote (content | Escape)* endQuote }
+  StringName { nameQuote (content | Escape)* endQuote }
+}
+
+@local tokens {
+  endQuote { '"' }
+  Escape { "\\" _ }
+  @else content
+}
+
+@external propSource gdresourceHighlighting from "./highlight.ts"
