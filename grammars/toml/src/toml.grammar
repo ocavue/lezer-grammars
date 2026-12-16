@@ -1,0 +1,142 @@
+@top Document { body (Table | ArrayTable)* }
+
+body { Pair? (newline Pair?)* }
+
+Table { TableHeader (newline Pair?)* }
+
+ArrayTable { ArrayTableHeader (newline Pair?)* }
+
+TableHeader { "[" Key "]" }
+
+ArrayTableHeader[@name=TableHeader] { "[" "[" Key "]" "]" }
+
+Pair { Key "=" value }
+
+Key { keyPart ("." keyPart)* }
+
+keyPart { BareKey | QuotedKey }
+
+QuotedKey { basicString | literalString }
+
+value {
+  String |
+  Integer |
+  Float |
+  Boolean |
+  OffsetDateTime |
+  LocalDateTime |
+  LocalDate |
+  LocalTime |
+  Array |
+  InlineTable
+}
+
+String { basicString | literalString | multilineBasicString | multilineLiteralString }
+
+@skip { space | Comment | newline } {
+  Array { "[" (value ("," value)* ","?)? "]" }
+
+  InlineTable { "{" (Pair ("," Pair)* ","?)? "}" }
+}
+
+@skip {} {
+  basicString { basicStart (basicContent | Escape)* basicEnd }
+
+  literalString { literalStart literalContent? literalEnd }
+
+  multilineBasicString {
+    multilineBasicStart
+    (multilineBasicContent | MultilineEscape | multilineBasicQuote)*
+    multilineBasicEnd
+  }
+
+  multilineLiteralString {
+    multilineLiteralStart
+    (multilineLiteralContent | multilineLiteralQuote)*
+    multilineLiteralEnd
+  }
+}
+
+@skip { space | Comment }
+
+@local tokens {
+  basicEnd { '"' }
+  Escape { escape }
+  basicContent { !["\\\n\r]+ }
+}
+
+@local tokens {
+  literalEnd { "'" }
+  literalContent { !['\n\r]+ }
+}
+
+@local tokens {
+  multilineBasicEnd { '"""' '"'? '"'? }
+  multilineBasicQuote { '"' '"'? }
+  MultilineEscape[@name=Escape] { escape | "\\" $[ \t]* "\r"? "\n" $[ \t\r\n]* }
+  multilineBasicContent { !["\\]+ }
+  @precedence { multilineBasicEnd, multilineBasicQuote }
+}
+
+@local tokens {
+  multilineLiteralEnd { "'''" "'"? "'"? }
+  multilineLiteralQuote { "'" "'"? }
+  multilineLiteralContent { ![']+ }
+  @precedence { multilineLiteralEnd, multilineLiteralQuote }
+}
+
+@tokens {
+  space { $[ \t]+ }
+
+  newline { "\r"? "\n" }
+
+  Comment { "#" ![\n\r]* }
+
+  BareKey { $[A-Za-z0-9_\-]+ }
+
+  hex { $[0-9a-fA-F] }
+
+  escape {
+    "\\" (
+      $["\\bfnrte] |
+      "x" hex hex |
+      "u" hex hex hex hex |
+      "U" hex hex hex hex hex hex hex hex
+    )
+  }
+
+  basicStart { '"' }
+  literalStart { "'" }
+  multilineBasicStart { '"""' }
+  multilineLiteralStart { "'''" }
+
+  Boolean { "true" | "false" }
+
+  sign { $[+\-] }
+  digits { @digit ("_"? @digit)* }
+
+  Integer {
+    sign? digits |
+    "0x" hex ("_"? hex)* |
+    "0o" $[0-7] ("_"? $[0-7])* |
+    "0b" $[01] ("_"? $[01])*
+  }
+
+  Float { sign? (digits ("." digits)? $[eE] sign? digits | digits "." digits | "inf" | "nan") }
+
+  date { @digit @digit @digit @digit "-" @digit @digit "-" @digit @digit }
+  time { @digit @digit ":" @digit @digit (":" @digit @digit ("." @digit+)?)? }
+
+  LocalDate { date }
+  LocalTime { time }
+  LocalDateTime { date $[Tt ] time }
+  OffsetDateTime { date $[Tt ] time ($[Zz] | sign @digit @digit ":" @digit @digit) }
+
+  "[" "]" "{" "}" "=" "." ","
+
+  @precedence { OffsetDateTime, LocalDateTime, LocalDate, LocalTime, Float, Integer }
+  @precedence { multilineBasicStart, basicStart }
+  @precedence { multilineLiteralStart, literalStart }
+}
+
+@external propSource tomlHighlighting from "./highlight.ts"
