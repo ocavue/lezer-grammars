@@ -1,0 +1,24 @@
+main:
+  set data.fuel 3
+  talk pilot idle "The fog is lifting."
+  jump harbor
+
+harbor:
+  choice:
+    "Where should we sail?"
+    "Cross the bay" if (> $data.fuel 0):
+      set data.fuel (- $data.fuel 1)
+      run crossing
+      jump harbor
+    "Tie up at the pier":
+      talk pilot idle "Home at last."
+      jump dock
+
+crossing:
+  if (== $data.fuel 0):
+    "We drift back on the tide."
+  else:
+    "Fuel remaining: %{$data.fuel}"
+
+dock:
+  "The bell sounds twice."

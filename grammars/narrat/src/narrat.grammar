@@ -1,0 +1,51 @@
+@top Script { (Label | newline)* }
+
+@precedence { blank }
+
+@skip { space | Comment | LineContinuation }
+
+Label { LabelName Parameter* ":" newline newline* Block }
+LabelName { word | keyword }
+Parameter { word | keyword }
+
+Block { indent (Statement | newline)+ dedent }
+Statement { (Dialogue | LineCommand) ":"? (newline (!blank newline)* Block? | eof) }
+LineCommand[@name=Command] { commandHead value* OpenCall? }
+OpenCall[@name=CallExpression] { "(" Command }
+Dialogue { String Condition? }
+Condition { ifKeyword value }
+ifKeyword { @specialize[@name=Keyword]<word, "if"> }
+Command { commandHead value* }
+commandHead { CommandName | keyword | Operator }
+CommandName { word }
+keyword {
+  @specialize[@name=Keyword]<word,
+    "choice" | "talk" | "narrate" | "jump" | "run" | "return" | "var" | "set"
+    | "else" | "elseif" | "success" | "failure" | "KEY" | "UNIMPORTANT" | "roll"
+  > | ifKeyword
+}
+value { String | Number | VariableName | Boolean | Undefined | Name | CallExpression | keyword }
+Name { word }
+Boolean { @specialize<word, "true" | "false"> }
+Undefined { @specialize<word, "undefined"> }
+CallExpression { "(" Command ")" }
+
+@context indentation from "./tokens.ts"
+@external tokens layout from "./tokens.ts" { indent, dedent, eof }
+@external propSource narratHighlighting from "./highlight.ts"
+
+@tokens {
+  space { $[ \t]+ }
+  newline { "\r"? "\n" }
+  LineContinuation { "\\" newline }
+  Comment { "//" ![\r\n]* }
+  word { (escapeWord | ![ \t\r\n():"'\\$]) (escapeWord | ![ \t\r\n():"'\\])* }
+  escapeWord { "\\" ![ \t\r\n()] }
+  VariableName { "$" ![ \t\r\n():"'\\]+ }
+  Operator { $[+*/%=<>!&|\-]+ }
+  Number { $[+\-]? @digit+ ("." @digit+)? }
+  String { '"' (!["\\\r\n] | escape)* '"' | "'" (!['\\\r\n] | escape)* "'" }
+  escape { "\\" ("\r"? "\n" | ![\r\n]) }
+  @precedence { Comment, Number, Operator, word }
+}
+@detectDelim
