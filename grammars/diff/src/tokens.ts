@@ -5,7 +5,7 @@ import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
 import * as terms from './parser.gen.terms.ts'
 import { BACKSLASH, MINUS, NEWLINE, PLUS, SPACE } from './unicode.ts'
 
-type Header = 'none' | 'git' | 'old'
+type Header = 'none' | 'git' | 'old' | 'binary'
 
 class HunkContext {
   readonly header: Header
@@ -19,8 +19,8 @@ class HunkContext {
   }
 
   get hash(): number {
-    const header = this.header === 'none' ? 0 : this.header === 'git' ? 1 : 2
-    return Math.trunc(((this.oldLines * 65599 + this.newLines) * 3 + header) % 2 ** 31)
+    const header = ['none', 'git', 'old', 'binary'].indexOf(this.header)
+    return Math.trunc(((this.oldLines * 65599 + this.newLines) * 4 + header) % 2 ** 31)
   }
 }
 
@@ -28,8 +28,9 @@ const initial = new HunkContext('none', 0, 0)
 
 const HUNK_HEADER = /^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/
 
+const INDEX = /^index [\da-f]+(?:,[\da-f]+)*\.\.[\da-f]+/
+
 const GIT_META = [
-  'index ',
   'old mode ',
   'new mode ',
   'deleted file mode ',
@@ -41,9 +42,40 @@ const GIT_META = [
   'similarity index ',
   'dissimilarity index ',
   'GIT binary patch',
-  'literal ',
-  'delta ',
 ]
+
+const BINARY_META = ['literal ', 'delta ']
+
+function stripPrefix(name: string): string {
+  return name.slice(name.indexOf('/') + 1)
+}
+
+function hasGitNames(names: string): boolean {
+  if (names.startsWith('"')) return true
+  for (let i = names.indexOf(' '); i >= 0; i = names.indexOf(' ', i + 1)) {
+    if (stripPrefix(names.slice(0, i)) === stripPrefix(names.slice(i + 1))) return true
+  }
+  return false
+}
+
+function isMetaLine(text: string): boolean {
+  if (text.startsWith('index ')) return INDEX.test(text)
+  return GIT_META.some((prefix) => text.startsWith(prefix))
+}
+
+function isCommand(text: string, next: string): boolean {
+  if (text.startsWith('diff --git ')) {
+    const renamed = /^(?:rename|copy|similarity|dissimilarity) /.test(next)
+    if (!renamed && !hasGitNames(text.slice(11))) return false
+  } else if (!/^diff -[^-]/.test(text) && !text.startsWith('diff --unified')) {
+    return false
+  }
+  return (
+    isMetaLine(next) ||
+    next.startsWith('--- ') ||
+    next.startsWith('Binary files ')
+  )
+}
 
 function char(input: InputStream, offset: number): number {
   return input.peek(offset)
@@ -83,9 +115,12 @@ function parseHunkHeader(text: string): HunkContext {
 }
 
 function classify(context: HunkContext, text: string, next: () => string[]): number {
-  if (text.startsWith('diff ')) return terms.Command
+  if (text.startsWith('diff ') && isCommand(text, next()[0])) return terms.Command
   if (text.startsWith('Binary files ')) return terms.Meta
-  if (context.header === 'git' && GIT_META.some((prefix) => text.startsWith(prefix))) {
+  if (context.header === 'binary' && BINARY_META.some((prefix) => text.startsWith(prefix))) {
+    return terms.Meta
+  }
+  if (context.header === 'git' && isMetaLine(text)) {
     return terms.Meta
   }
   if (text.startsWith('--- ')) {
@@ -154,11 +189,12 @@ function apply(context: HunkContext, term: number, line: () => string): HunkCont
     case terms.Command:
       return new HunkContext('git', 0, 0)
     case terms.Meta:
-      return context.header === 'git' ? context : initial
+      return line().startsWith('GIT binary patch') ? new HunkContext('binary', 0, 0) : context
     case terms.OldFile:
       return new HunkContext('old', 0, 0)
-    case terms.NewFile:
     case terms.Text:
+      return context.header === 'binary' ? context : initial
+    case terms.NewFile:
       return initial
     case terms.HunkHeader:
       return parseHunkHeader(line())
