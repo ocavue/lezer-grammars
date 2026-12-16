@@ -3,14 +3,14 @@ import { styleTags, tags } from '@lezer/highlight'
 
 export const ronHighlighting: NodePropSource = styleTags({
   Comment: tags.comment,
-  'ExtensionName Enable "#" "!"': tags.meta,
+  'AttributeName ExtensionName Enable "#" "!"': tags.meta,
   TypeName: tags.typeName,
   PropertyName: tags.propertyName,
   Boolean: tags.bool,
   Number: tags.number,
   'String RawString': tags.string,
   'Byte Char': tags.character,
-  '".." "..="': tags.operator,
+  '".." "..=" "="': tags.operator,
   '"," ":"': tags.separator,
   '"(" ")"': tags.paren,
   '"[" "]"': tags.squareBracket,

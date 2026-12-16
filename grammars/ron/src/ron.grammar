@@ -1,8 +1,10 @@
-@top Document { Extension* value }
+@top Document { (Extension | Attribute)* value }
 
 @skip { space | Comment | blockComment }
 
 Extension { "#" "!" "[" Enable "(" items<ExtensionName> ")" "]" }
+Attribute { "#" "!" "[" AttributeName "=" (String | RawString) "]" }
+AttributeName { @extend<identifier, "type" | "schema"> }
 Enable { @extend<identifier, "enable"> }
 ExtensionName { identifier }
 items<t> { t ("," t)* ","? }
@@ -20,17 +22,22 @@ PropertyName { name }
 Tuple { TypeName? "(" items<value>? ")" }
 Unit { TypeName }
 TypeName { identifier }
-name { identifier | Boolean | special }
-Boolean { @specialize<identifier, "true" | "false"> }
-special[@name=Number] { @specialize<identifier, "inf" | "NaN" | "inff32" | "inff64" | "NaNf32" | "NaNf64"> }
+name { identifier | booleanToken | specialToken }
+Boolean { booleanToken }
+booleanToken { @specialize<identifier, "true" | "false"> }
+special[@name=Number] { specialToken }
+specialToken { @specialize<identifier, "inf" | "NaN" | "inff32" | "inff64" | "NaNf32" | "NaNf64"> }
 numeric { rangeStart | Number | special | Byte }
-Range { numeric? (".." numeric? | "..=" numeric) }
+Range { (numeric adjacent)? (".." (adjacent numeric)? | "..=" adjacent numeric) }
+
+@external tokens adjacency from "./tokens.ts" { adjacent }
 
 @external tokens scan from "./tokens.ts" {
   RawString, blockComment[@name=Comment], identifier, rangeStart[@name=Number]
 }
 
 @tokens {
+  "(" ")" "[" "]" "{" "}" "," ":" "#" "!" "=" ".." "..="
   space { $[ \t\n\r\u{b}\u{c}\u{85}\u{200e}\u{200f}\u{2028}\u{2029}]+ }
   Comment { "//" ![\n]* }
   digits { @digit $[0-9_]* }

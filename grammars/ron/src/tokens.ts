@@ -73,3 +73,19 @@ export const scan: ExternalTokenizer = new ExternalTokenizer((input) => {
     if (input.next === DOT && input.peek(1) === DOT) input.acceptToken(terms.rangeStart)
   }
 })
+
+export const adjacency: ExternalTokenizer = new ExternalTokenizer(
+  (input) => {
+    const previous = String.fromCharCode(input.peek(-1))
+    const next = character(input)
+    if (/[\s/\u{85}\u{200E}\u{200F}]/u.test(previous)) return
+    if (
+      /[.=]/u.test(previous)
+        ? /[.\d+biN-]/u.test(next)
+        : input.next === DOT && input.peek(1) === DOT
+    ) {
+      input.acceptToken(terms.adjacent)
+    }
+  },
+  { contextual: true },
+)
