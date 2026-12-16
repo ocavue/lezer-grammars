@@ -1,0 +1,320 @@
+@precedence {
+  access,
+  call,
+  prefix @right,
+  power @left,
+  times @left,
+  plus @left,
+  concat @right,
+  inOp @left,
+  pipe @left,
+  compare @left,
+  equal @left,
+  and @left,
+  or @left,
+  match @right,
+  capture @right,
+  mapArrow @right,
+  bar @right,
+  type @right,
+  when @right,
+  left @left,
+  command @right
+}
+
+@top Program { body }
+
+@skip { space | ignoredNewline | Comment }
+
+body { sep* (expression sep+)* expression? }
+
+sep { newline | ";" }
+
+blockBody { sep* (blockItem sep+)* blockItem? }
+
+blockItem { expression | StabClause expression? }
+
+StabClause { (argItem ("," argItem)*)? "->" }
+
+expression {
+  arg |
+  Command |
+  BlockCommand |
+  Definition |
+  CommandChain
+}
+
+OperatorCommand[@name=BinaryExpression] { arg !command ("**" | "*" | "/" | plus | minus | "++" | "--" | "+++" | "---" | ".." | "<>" | "//" | inKeyword | notIn | "|>" | "<<<" | ">>>" | "<<~" | "~>>" | "<~" | "~>" | "<~>" | "^^^" | "<" | ">" | "<=" | ">=" | "==" | "!=" | "=~" | "===" | "!==" | "&&" | "&&&" | andKeyword | "||" | "|||" | orKeyword | "=" | "=>" | "|" | "::" | whenKeyword | "<-" | "\\\\") opOperand }
+
+opOperand { Command | InnerBlockCommand | InnerChain }
+
+InnerBlockCommand[@name=Call] { callTarget !command CommandArgs? InnerBlock }
+
+InnerChain[@name=BinaryExpression] { InnerBlockCommand !command ("**" | "*" | "/" | plus | minus | "++" | "--" | "+++" | "---" | ".." | "<>" | "//" | inKeyword | notIn | "|>" | "<<<" | ">>>" | "<<~" | "~>>" | "<~" | "~>" | "<~>" | "^^^" | "<" | ">" | "<=" | ">=" | "==" | "!=" | "=~" | "===" | "!==" | "&&" | "&&&" | andKeyword | "||" | "|||" | orKeyword | "=" | "=>" | "|" | "::" | whenKeyword | "<-" | "\\\\") innerChainOperand }
+
+innerChainOperand { arg | Command | InnerBlockCommand | InnerChain }
+
+
+
+CommandChain[@name=BinaryExpression] { BlockCommand !command ("**" | "*" | "/" | plus | minus | "++" | "--" | "+++" | "---" | ".." | "<>" | "//" | inKeyword | notIn | "|>" | "<<<" | ">>>" | "<<~" | "~>>" | "<~" | "~>" | "<~>" | "^^^" | "<" | ">" | "<=" | ">=" | "==" | "!=" | "=~" | "===" | "!==" | "&&" | "&&&" | andKeyword | "||" | "|||" | orKeyword | "=" | "=>" | "|" | "::" | whenKeyword | "<-" | "\\\\") chainOperand }
+
+chainOperand { arg | Command | BlockCommand | CommandChain }
+
+Command[@name=Call] { callTarget !command CommandArgs }
+
+CommandArgs[@name=ArgList] { callArgs }
+
+BlockCommand[@name=Call] { callTarget !command CommandArgs? CommandBlock }
+
+
+NestedCommand[@name=Call] { callTarget !command NestedArgs[@name=ArgList] { callArgs } }
+
+Definition[@name=Call] {
+  defKeyword !command definitionHead ("," argItem)* CommandBlock?
+}
+
+definitionHead {
+  FunctionName (!call ArgList)* (whenKeyword arg)? |
+  arg
+}
+
+CommandBlock[@name=DoBlock] { doCommand blockBody (blockKeyword blockBody)* endKeyword }
+
+DoBlock { doKeyword blockBody (blockKeyword blockBody)* endKeyword }
+
+InnerBlock[@name=DoBlock] { doInner blockBody (blockKeyword blockBody)* endKeyword }
+
+blockKeyword { elseKeyword | afterKeyword | rescueKeyword | catchKeyword }
+
+callTarget { VariableName ~inner | specialName ~inner | Attribute ~inner | MemberExpression ~inner }
+
+callArgs { argItem (!command "," argItem)* | NestedCommand }
+
+argItem { arg | Pair }
+
+argItems { containerItem ("," containerItem)* ","? }
+
+containerItem { argItem | BlockCommand }
+
+Pair { (Keyword | QuotedKeyword) (arg | NestedCommand) }
+
+arg {
+  primary |
+  OperatorCommand |
+  UnaryExpression |
+  BinaryExpression
+}
+
+UnaryExpression {
+  (unaryPlus | unaryMinus | "!" | "^" | notKeyword | "~~~") !prefix arg |
+  "&" !capture arg
+}
+
+BinaryExpression {
+  arg !power "**" arg |
+  arg !times ("*" | "/") arg |
+  arg !plus (plus | minus) arg |
+  arg !concat ("++" | "--" | "+++" | "---" | ".." | "<>" | "//") arg |
+  arg !inOp (inKeyword | notIn) arg |
+  arg !pipe ("|>" | "<<<" | ">>>" | "<<~" | "~>>" | "<~" | "~>" | "<~>" | "^^^") arg |
+  arg !compare ("<" | ">" | "<=" | ">=") arg |
+  arg !equal ("==" | "!=" | "=~" | "===" | "!==") arg |
+  arg !and ("&&" | "&&&" | andKeyword) arg |
+  arg !or ("||" | "|||" | orKeyword) arg |
+  arg !match "=" arg |
+  arg !mapArrow "=>" arg |
+  arg !bar "|" (arg | Pair) |
+  arg !type "::" arg |
+  arg !when whenKeyword (arg | Pair) |
+  arg !left ("<-" | "\\\\") arg
+}
+
+specialName { DefinitionKeyword | ControlKeyword | ModuleKeyword }
+
+primary {
+  VariableName ~inner |
+  specialName ~inner |
+  Alias |
+  Attribute ~inner |
+  CaptureArgument |
+  CaptureOperator |
+  Number |
+  Character |
+  Atom |
+  QuotedAtom |
+  Boolean |
+  Nil |
+  String |
+  Charlist |
+  Sigil |
+  Regex |
+  List |
+  Tuple |
+  Map |
+  Bitstring |
+  AnonymousFunction |
+  ParenthesizedExpression |
+  MemberExpression ~inner |
+  Call |
+  IndexExpression
+}
+
+Boolean { trueKeyword | falseKeyword }
+
+Nil { nilKeyword }
+
+MemberExpression {
+  primary !access "." (PropertyName | Alias | Tuple | String)
+}
+
+Call {
+  callee !call ArgList DoBlock? |
+  primary !access "." ArgList DoBlock? |
+  Call !call ArgList
+}
+
+callee { VariableName | specialName | MemberExpression }
+
+ArgList { callParen (argItems | Command)? ")" }
+
+IndexExpression { primary !call indexOpen arg "]" }
+
+ParenthesizedExpression { parenOpen blockBody ")" }
+
+List { listOpen argItems? "]" }
+
+Tuple { "{" argItems? "}" }
+
+Map { "%" (Alias | VariableName | Attribute | "^" VariableName)? "{" argItems? "}" }
+
+Bitstring { "<<" argItems? ">>" }
+
+AnonymousFunction { fnKeyword blockBody endKeyword }
+
+@skip {} {
+  String { stringStart stringItem* stringEnd }
+
+  QuotedKeyword[@name=Keyword] { stringStart stringItem* labelEnd }
+
+  Charlist { charlistStart stringItem* stringEnd }
+
+  QuotedAtom[@name=Atom] { atomStart stringItem* stringEnd }
+
+  Sigil { sigilStart stringItem* sigilEnd }
+
+  Regex { regexStart stringItem* sigilEnd }
+}
+
+stringItem { stringContent | Escape | Interpolation }
+
+Interpolation { interpolationStart blockBody "}" }
+
+@context trackContext from "./tokens.ts"
+
+@external tokens stringTokenizer from "./tokens.ts" {
+  stringContent
+  Escape
+  interpolationStart[@name="#{"]
+  stringEnd
+  labelEnd
+  sigilEnd
+}
+
+@external tokens lineTokenizer from "./tokens.ts" {
+  newline
+  ignoredNewline
+}
+
+@external tokens wordTokenizer from "./tokens.ts" {
+  VariableName
+  FunctionName
+  PropertyName
+  Alias
+  Keyword
+  DefinitionKeyword
+  ControlKeyword
+  ModuleKeyword
+  defKeyword[@name=DefinitionKeyword]
+  doKeyword[@name=do]
+  doCommand[@name=do]
+  doInner[@name=do]
+  endKeyword[@name=end]
+  fnKeyword[@name=fn]
+  elseKeyword[@name=else]
+  afterKeyword[@name=after]
+  rescueKeyword[@name=rescue]
+  catchKeyword[@name=catch]
+  whenKeyword[@name=when]
+  inKeyword[@name=in]
+  notIn[@name=NotIn]
+  notKeyword[@name=not]
+  andKeyword[@name=and]
+  orKeyword[@name=or]
+  trueKeyword[@name=true]
+  falseKeyword[@name=false]
+  nilKeyword[@name=nil]
+}
+
+@external tokens operatorTokenizer from "./tokens.ts" {
+  stringStart
+  charlistStart
+  atomStart
+  sigilStart
+  regexStart
+  unaryMinus[@name=ArithOp]
+  minus[@name=ArithOp]
+  unaryPlus[@name=ArithOp]
+  plus[@name=ArithOp]
+  indexOpen[@name="["]
+  listOpen[@name="["]
+  callParen[@name="("]
+  parenOpen[@name="("]
+}
+
+@tokens {
+  space { $[ \t\r\u000b\u000c]+ }
+
+  Comment { "#" ![\n]* }
+
+  identStart { $[a-zA-Z_\u{80}-\u{feff}\u{ff00}-\u{10ffff}] }
+
+  identChar { $[a-zA-Z0-9_\u{80}-\u{feff}\u{ff00}-\u{10ffff}] }
+
+  Attribute { "@" identStart identChar* $[?!]? }
+
+  CaptureArgument { "&" @digit+ }
+
+  CaptureOperator { "&" operatorAtom "/" @digit+ }
+
+  digits { @digit ("_"? @digit)* }
+
+  Number {
+    "0x" $[0-9a-fA-F_]+ |
+    "0b" $[01_]+ |
+    "0o" $[0-7_]+ |
+    digits ("." digits ($[eE] $[+\-]? digits)?)?
+  }
+
+  Character { "?" ("\\" ![] | ![\\ \t\n]) }
+
+  operatorAtom {
+    "+" | "-" | "*" | "/" | "**" | "++" | "--" | "+++" | "---" | "<>" | ".." | "..//" |
+    "==" | "!=" | "===" | "!==" | "=~" | "<" | ">" | "<=" | ">=" | "&&" | "&&&" | "||" | "|||" |
+    "!" | "&" | "|" | "^" | "^^^" | "~~~" | "|>" | "<<<" | ">>>" | "<<~" | "~>>" | "<~" | "~>" |
+    "<~>" | "<-" | "\\\\" | "=" | "=>" | "->" | "@" | "." | "%" | "%{}" | "{}" | "<<>>" | "[]" | "..."
+  }
+
+  Atom { ":" (identStart (identChar | "@")* $[?!]? | operatorAtom) }
+
+  "**" "*" "/" "++" "--" "+++" "---" ".." "<>" "//"
+  "|>" "<<<" ">>>" "<<~" "~>>" "<~" "~>" "<~>" "^^^"
+  "<" ">" "<=" ">=" "==" "!=" "=~" "===" "!=="
+  "&&" "&&&" "||" "|||" "=" "=>" "|" "::" "<-" "\\\\"
+  "!" "^" "~~~" "&" "->" "." "," ";" ")" "]" "{" "}" "%" "<<" ">>"
+
+  @precedence { Atom, "::" }
+
+  @precedence { CaptureArgument, CaptureOperator, "&&&", "&&", "&" }
+}
+
+@external propSource elixirHighlighting from "./highlight.ts"
