@@ -1,0 +1,199 @@
+ 1 │ cmake_minimum_required(VERSION 3.20)
+   │ └────────────────────┤│            └─ ")" · punctuation            in File › CommandInvocation › Arguments
+   │                      │└────────────── "(" · punctuation            in File › CommandInvocation › Arguments
+   │                      └─────────────── CommandName · variableName   in File › CommandInvocation
+ 2 │ project(demo VERSION 1.2.0 LANGUAGES C CXX)
+   │ └─────┤│                                  └─ ")" · punctuation            in File › CommandInvocation › Arguments
+   │       │└──────────────────────────────────── "(" · punctuation            in File › CommandInvocation › Arguments
+   │       └───────────────────────────────────── CommandName · variableName   in File › CommandInvocation
+ 3 │
+ 4 │ #[[
+   │ └─┴─ BlockComment · comment
+   │      in File
+ 5 │   Build options for the demo library.
+   │ └───────────────────────────────────┴─ BlockComment · comment
+   │                                        in File
+ 6 │ ]]
+   │ └┴─ BlockComment · comment
+   │     in File
+ 7 │ option(DEMO_BUILD_TESTS "Build the unit tests" ON)
+   │ └────┤│                 │└──────────────────┤│ └┤└─ ")" · punctuation            in File › CommandInvocation › Arguments
+   │      ││                 │                   ││  └── Boolean · bool               in File › CommandInvocation › Arguments
+   │      ││                 │                   │└───── "\"" · string                in File › CommandInvocation › Arguments › String
+   │      ││                 │                   └────── StringContent · string       in File › CommandInvocation › Arguments › String
+   │      ││                 └────────────────────────── "\"" · string                in File › CommandInvocation › Arguments › String
+   │      │└──────────────────────────────────────────── "(" · punctuation            in File › CommandInvocation › Arguments
+   │      └───────────────────────────────────────────── CommandName · variableName   in File › CommandInvocation
+ 8 │ set(DEMO_SOURCES
+   │ └─┤└─ "(" · punctuation            in File › CommandInvocation › Arguments
+   │   └── CommandName · variableName   in File › CommandInvocation
+ 9 │   src/main.cpp
+10 │   src/util.cpp # helpers
+   │                └───────┴─ LineComment · comment
+   │                           in File › CommandInvocation › Arguments
+11 │ )
+   │ └─ ")" · punctuation
+   │    in File › CommandInvocation › Arguments
+12 │
+13 │ find_package(Threads REQUIRED)
+   │ └──────────┤│        └──────┤└─ ")" · punctuation            in File › CommandInvocation › Arguments
+   │            ││               └── ArgumentKeyword · keyword    in File › CommandInvocation › Arguments
+   │            │└────────────────── "(" · punctuation            in File › CommandInvocation › Arguments
+   │            └─────────────────── CommandName · variableName   in File › CommandInvocation
+14 │ find_package(fmt 10 CONFIG QUIET)
+   │ └──────────┤│       └────┤ └───┤└─ ")" · punctuation            in File › CommandInvocation › Arguments
+   │            ││            │     └── ArgumentKeyword · keyword    in File › CommandInvocation › Arguments
+   │            ││            └──────── ArgumentKeyword · keyword    in File › CommandInvocation › Arguments
+   │            │└───────────────────── "(" · punctuation            in File › CommandInvocation › Arguments
+   │            └────────────────────── CommandName · variableName   in File › CommandInvocation
+15 │
+16 │ add_library(demo STATIC ${DEMO_SOURCES})
+   │ └─────────┤│     └────┤ └┤└──────────┤│└─ ")" · punctuation             in File › CommandInvocation › Arguments
+   │           ││          │  │           │└── "}" · variableName2           in File › CommandInvocation › Arguments › VariableRef
+   │           ││          │  │           └─── VariableName · variableName   in File › CommandInvocation › Arguments › VariableRef
+   │           ││          │  └─────────────── "${" · variableName2          in File › CommandInvocation › Arguments › VariableRef
+   │           ││          └────────────────── ArgumentKeyword · keyword     in File › CommandInvocation › Arguments
+   │           │└───────────────────────────── "(" · punctuation             in File › CommandInvocation › Arguments
+   │           └────────────────────────────── CommandName · variableName    in File › CommandInvocation
+17 │ target_include_directories(demo PUBLIC
+   │ └────────────────────────┤│     └────┴─ ArgumentKeyword · keyword    in File › CommandInvocation › Arguments
+   │                          │└──────────── "(" · punctuation            in File › CommandInvocation › Arguments
+   │                          └───────────── CommandName · variableName   in File › CommandInvocation
+18 │   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+   │   └┤└─────────────┤ └┤└──────────────────────┤│        └─ ">" · meta                    in File › CommandInvocation › Arguments › GeneratorExpression
+   │    │              │  │                       │└────────── "}" · variableName2           in File › CommandInvocation › Arguments › GeneratorExpression › VariableRef
+   │    │              │  │                       └─────────── VariableName · variableName   in File › CommandInvocation › Arguments › GeneratorExpression › VariableRef
+   │    │              │  └─────────────────────────────────── "${" · variableName2          in File › CommandInvocation › Arguments › GeneratorExpression › VariableRef
+   │    │              └────────────────────────────────────── GeneratorName · keyword       in File › CommandInvocation › Arguments › GeneratorExpression
+   │    └───────────────────────────────────────────────────── "$<" · meta                   in File › CommandInvocation › Arguments › GeneratorExpression
+19 │   $<INSTALL_INTERFACE:include>
+   │   └┤└───────────────┤        └─ ">" · meta
+   │    │                └────────── GeneratorName · keyword
+   │    └─────────────────────────── "$<" · meta
+   │                                 in File › CommandInvocation › Arguments › GeneratorExpression
+20 │ )
+   │ └─ ")" · punctuation
+   │    in File › CommandInvocation › Arguments
+21 │ target_compile_options(demo PRIVATE
+   │ └────────────────────┤│     └─────┴─ ArgumentKeyword · keyword    in File › CommandInvocation › Arguments
+   │                      │└───────────── "(" · punctuation            in File › CommandInvocation › Arguments
+   │                      └────────────── CommandName · variableName   in File › CommandInvocation
+22 │   $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra>
+   │   └┤└┤└─────────────┤          │              └─ ">" · meta                in File › CommandInvocation › Arguments › GeneratorExpression
+   │    │ │              │          └──────────────── ">" · meta                in File › CommandInvocation › Arguments › GeneratorExpression › GeneratorExpression
+   │    │ │              └─────────────────────────── GeneratorName · keyword   in File › CommandInvocation › Arguments › GeneratorExpression › GeneratorExpression
+   │    │ └────────────────────────────────────────── "$<" · meta               in File › CommandInvocation › Arguments › GeneratorExpression › GeneratorExpression
+   │    └──────────────────────────────────────────── "$<" · meta               in File › CommandInvocation › Arguments › GeneratorExpression
+23 │ )
+   │ └─ ")" · punctuation
+   │    in File › CommandInvocation › Arguments
+24 │
+25 │ if(fmt_FOUND AND NOT DEMO_NO_FMT)
+   │ └┤│          └─┤ └─┤            └─ ")" · punctuation           in File › CommandInvocation › Arguments
+   │  ││            │   └────────────── ArgumentKeyword · keyword   in File › CommandInvocation › Arguments
+   │  ││            └────────────────── ArgumentKeyword · keyword   in File › CommandInvocation › Arguments
+   │  │└─────────────────────────────── "(" · punctuation           in File › CommandInvocation › Arguments
+   │  └──────────────────────────────── if · keyword                in File › CommandInvocation
+26 │   target_link_libraries(demo PRIVATE fmt::fmt Threads::Threads)
+   │   └───────────────────┤│     └─────┤                          └─ ")" · punctuation            in File › CommandInvocation › Arguments
+   │                       ││           └──────────────────────────── ArgumentKeyword · keyword    in File › CommandInvocation › Arguments
+   │                       │└──────────────────────────────────────── "(" · punctuation            in File › CommandInvocation › Arguments
+   │                       └───────────────────────────────────────── CommandName · variableName   in File › CommandInvocation
+27 │ elseif(DEFINED ENV{FMT_ROOT})
+   │ └────┤│└─────┤              └─ ")" · punctuation           in File › CommandInvocation › Arguments
+   │      ││      └──────────────── ArgumentKeyword · keyword   in File › CommandInvocation › Arguments
+   │      │└─────────────────────── "(" · punctuation           in File › CommandInvocation › Arguments
+   │      └──────────────────────── elseif · keyword            in File › CommandInvocation
+28 │   message(STATUS "Using fmt from $ENV{FMT_ROOT}")
+   │   └─────┤│       │└─────────────┤└───┤└──────┤││└─ ")" · punctuation             in File › CommandInvocation › Arguments
+   │         ││       │              │    │       ││└── "\"" · string                 in File › CommandInvocation › Arguments › String
+   │         ││       │              │    │       │└─── "}" · variableName2           in File › CommandInvocation › Arguments › String › VariableRef
+   │         ││       │              │    │       └──── VariableName · variableName   in File › CommandInvocation › Arguments › String › VariableRef
+   │         ││       │              │    └──────────── "$ENV{" · variableName2       in File › CommandInvocation › Arguments › String › VariableRef
+   │         ││       │              └───────────────── StringContent · string        in File › CommandInvocation › Arguments › String
+   │         ││       └──────────────────────────────── "\"" · string                 in File › CommandInvocation › Arguments › String
+   │         │└──────────────────────────────────────── "(" · punctuation             in File › CommandInvocation › Arguments
+   │         └───────────────────────────────────────── CommandName · variableName    in File › CommandInvocation
+29 │ else()
+   │ └──┤│└─ ")" · punctuation   in File › CommandInvocation › Arguments
+   │    │└── "(" · punctuation   in File › CommandInvocation › Arguments
+   │    └─── else · keyword      in File › CommandInvocation
+30 │   message(WARNING "fmt not found, building without it")
+   │   └─────┤│        │└────────────────────────────────┤│└─ ")" · punctuation            in File › CommandInvocation › Arguments
+   │         ││        │                                 │└── "\"" · string                in File › CommandInvocation › Arguments › String
+   │         ││        │                                 └─── StringContent · string       in File › CommandInvocation › Arguments › String
+   │         ││        └───────────────────────────────────── "\"" · string                in File › CommandInvocation › Arguments › String
+   │         │└────────────────────────────────────────────── "(" · punctuation            in File › CommandInvocation › Arguments
+   │         └─────────────────────────────────────────────── CommandName · variableName   in File › CommandInvocation
+31 │ endif()
+   │ └───┤│└─ ")" · punctuation   in File › CommandInvocation › Arguments
+   │     │└── "(" · punctuation   in File › CommandInvocation › Arguments
+   │     └─── endif · keyword     in File › CommandInvocation
+32 │
+33 │ function(demo_add_test name)
+   │ └──────┤│                  └─ ")" · punctuation    in File › CommandInvocation › Arguments
+   │        │└──────────────────── "(" · punctuation    in File › CommandInvocation › Arguments
+   │        └───────────────────── function · keyword   in File › CommandInvocation
+34 │   add_executable(${name} tests/${name}.cpp)
+   │   └────────────┤│└┤└──┤│       └┤└──┤│    └─ ")" · punctuation             in File › CommandInvocation › Arguments
+   │                ││ │   ││        │   │└────── "}" · variableName2           in File › CommandInvocation › Arguments › VariableRef
+   │                ││ │   ││        │   └─────── VariableName · variableName   in File › CommandInvocation › Arguments › VariableRef
+   │                ││ │   ││        └─────────── "${" · variableName2          in File › CommandInvocation › Arguments › VariableRef
+   │                ││ │   │└──────────────────── "}" · variableName2           in File › CommandInvocation › Arguments › VariableRef
+   │                ││ │   └───────────────────── VariableName · variableName   in File › CommandInvocation › Arguments › VariableRef
+   │                ││ └───────────────────────── "${" · variableName2          in File › CommandInvocation › Arguments › VariableRef
+   │                │└─────────────────────────── "(" · punctuation             in File › CommandInvocation › Arguments
+   │                └──────────────────────────── CommandName · variableName    in File › CommandInvocation
+35 │   target_link_libraries(${name} PRIVATE demo)
+   │   └───────────────────┤│└┤└──┤│ └─────┤     └─ ")" · punctuation             in File › CommandInvocation › Arguments
+   │                       ││ │   ││       └─────── ArgumentKeyword · keyword     in File › CommandInvocation › Arguments
+   │                       ││ │   │└─────────────── "}" · variableName2           in File › CommandInvocation › Arguments › VariableRef
+   │                       ││ │   └──────────────── VariableName · variableName   in File › CommandInvocation › Arguments › VariableRef
+   │                       ││ └──────────────────── "${" · variableName2          in File › CommandInvocation › Arguments › VariableRef
+   │                       │└────────────────────── "(" · punctuation             in File › CommandInvocation › Arguments
+   │                       └─────────────────────── CommandName · variableName    in File › CommandInvocation
+36 │   add_test(NAME ${name} COMMAND ${name})
+   │   └──────┤│     └┤└──┤│ └─────┤ └┤└──┤│└─ ")" · punctuation             in File › CommandInvocation › Arguments
+   │          ││      │   ││       │  │   │└── "}" · variableName2           in File › CommandInvocation › Arguments › VariableRef
+   │          ││      │   ││       │  │   └─── VariableName · variableName   in File › CommandInvocation › Arguments › VariableRef
+   │          ││      │   ││       │  └─────── "${" · variableName2          in File › CommandInvocation › Arguments › VariableRef
+   │          ││      │   ││       └────────── ArgumentKeyword · keyword     in File › CommandInvocation › Arguments
+   │          ││      │   │└────────────────── "}" · variableName2           in File › CommandInvocation › Arguments › VariableRef
+   │          ││      │   └─────────────────── VariableName · variableName   in File › CommandInvocation › Arguments › VariableRef
+   │          ││      └─────────────────────── "${" · variableName2          in File › CommandInvocation › Arguments › VariableRef
+   │          │└────────────────────────────── "(" · punctuation             in File › CommandInvocation › Arguments
+   │          └─────────────────────────────── CommandName · variableName    in File › CommandInvocation
+37 │ endfunction()
+   │ └─────────┤│└─ ")" · punctuation       in File › CommandInvocation › Arguments
+   │           │└── "(" · punctuation       in File › CommandInvocation › Arguments
+   │           └─── endfunction · keyword   in File › CommandInvocation
+38 │
+39 │ if(DEMO_BUILD_TESTS)
+   │ └┤│                └─ ")" · punctuation   in File › CommandInvocation › Arguments
+   │  │└────────────────── "(" · punctuation   in File › CommandInvocation › Arguments
+   │  └─────────────────── if · keyword        in File › CommandInvocation
+40 │   enable_testing()
+   │   └────────────┤│└─ ")" · punctuation            in File › CommandInvocation › Arguments
+   │                │└── "(" · punctuation            in File › CommandInvocation › Arguments
+   │                └─── CommandName · variableName   in File › CommandInvocation
+41 │   foreach(test IN ITEMS parse format)
+   │   └─────┤│     └┤ └───┤             └─ ")" · punctuation           in File › CommandInvocation › Arguments
+   │         ││      │     └─────────────── ArgumentKeyword · keyword   in File › CommandInvocation › Arguments
+   │         ││      └───────────────────── ArgumentKeyword · keyword   in File › CommandInvocation › Arguments
+   │         │└──────────────────────────── "(" · punctuation           in File › CommandInvocation › Arguments
+   │         └───────────────────────────── foreach · keyword           in File › CommandInvocation
+42 │     demo_add_test(test_${test})
+   │     └───────────┤│     └┤└──┤│└─ ")" · punctuation             in File › CommandInvocation › Arguments
+   │                 ││      │   │└── "}" · variableName2           in File › CommandInvocation › Arguments › VariableRef
+   │                 ││      │   └─── VariableName · variableName   in File › CommandInvocation › Arguments › VariableRef
+   │                 ││      └─────── "${" · variableName2          in File › CommandInvocation › Arguments › VariableRef
+   │                 │└────────────── "(" · punctuation             in File › CommandInvocation › Arguments
+   │                 └─────────────── CommandName · variableName    in File › CommandInvocation
+43 │   endforeach()
+   │   └────────┤│└─ ")" · punctuation      in File › CommandInvocation › Arguments
+   │            │└── "(" · punctuation      in File › CommandInvocation › Arguments
+   │            └─── endforeach · keyword   in File › CommandInvocation
+44 │ endif()
+   │ └───┤│└─ ")" · punctuation   in File › CommandInvocation › Arguments
+   │     │└── "(" · punctuation   in File › CommandInvocation › Arguments
+   │     └─── endif · keyword     in File › CommandInvocation

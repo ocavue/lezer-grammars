@@ -1,0 +1,8 @@
+target_compile_definitions(t PRIVATE $<$<CONFIG:Debug>:DEBUG=1>)
+target_link_libraries(t PRIVATE $<TARGET_NAME_IF_EXISTS:foo>)
+set(X $<IF:$<BOOL:${flag}>,yes,no>)
+set(Y "$<JOIN:${list}, >")
+set(Z $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<NOT:$<BOOL:${off}>>>:/W4>)
+set(E $<ANGLE-R>$<COMMA>$<SEMICOLON>)
+string(PREPEND flags "$<HOST_LINK:SHELL:")
+set(W "$<1:" "$<a$<b" "$<A:(x|y)>")
