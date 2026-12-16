@@ -1,0 +1,36 @@
+import type { NodePropSource } from '@lezer/common'
+import { styleTags, tags } from '@lezer/highlight'
+
+export const erlangHighlighting: NodePropSource = styleTags({
+  'case of if receive after try catch end begin maybe else when': tags.controlKeyword,
+  'fun cond let': tags.keyword,
+  'andalso orelse and or xor not band bor bxor bnot bsl bsr div rem': tags.operatorKeyword,
+  AttributeName: tags.keyword,
+  Comment: tags.lineComment,
+  'String TripleString SigilString SigilPrefix "\\""': tags.string,
+  Escape: tags.escape,
+  Number: tags.number,
+  Character: tags.character,
+  Atom: tags.atom,
+  Variable: tags.variableName,
+  FunctionName: tags.function(tags.definition(tags.variableName)),
+  'CallExpression/Atom CallExpression/RemoteExpression/Atom FunctionReference/Atom SoupCall/Atom':
+    tags.function(tags.variableName),
+  ModuleName: tags.namespace,
+  'CatchClause/RemoteExpression/ModuleName': tags.atom,
+  'Macro MacroName': tags.macroName,
+  RecordName: tags.className,
+  FieldName: tags.propertyName,
+  'TypeName BitType': tags.typeName,
+  '"+" "-" "*" "/" "++" "--"': tags.arithmeticOperator,
+  '"==" "/=" "=<" "<" ">=" ">" "=:=" "=/="': tags.compareOperator,
+  '"=" "?="': tags.definitionOperator,
+  '"!" "->" "=>" ":=" "<-" "<=" "<:-" "<:=" "|" "||" "&&" "::" ".." "..."': tags.operator,
+  'RecordAccess/"." RecordIndex/"." "#"': tags.derefOperator,
+  '"," ";" ":"': tags.separator,
+  '"."': tags.punctuation,
+  '"(" ")"': tags.paren,
+  '"[" "]"': tags.squareBracket,
+  '"{" "}"': tags.brace,
+  '"<<" ">>"': tags.angleBracket,
+})
