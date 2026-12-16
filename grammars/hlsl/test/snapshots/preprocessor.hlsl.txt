@@ -1,0 +1,113 @@
+ 1 │ #include "Common.hlsli"
+   │ └──────┤ └────────────┴─ String · string
+   │        └──────────────── PreprocDirectiveName · meta
+   │                          in Program › PreprocDirective
+ 2 │ #include <Shared.hlsli>
+   │ └──────┤ └────────────┴─ HeaderName · string
+   │        └──────────────── PreprocDirectiveName · meta
+   │                          in Program › PreprocDirective
+ 3 │ #define PI 3.14159
+   │ └─────┤ └┤ └─────┴─ PreprocArg · meta
+   │       │  └───────── MacroName · macroName
+   │       └──────────── PreprocDirectiveName · meta
+   │                     in Program › PreprocDirective
+ 4 │ #define SQUARE(x) ((x) * (x))
+   │ └─────┤ └────┤└─────────────┴─ PreprocArg · meta
+   │       │      └──────────────── MacroName · macroName
+   │       └─────────────────────── PreprocDirectiveName · meta
+   │                                in Program › PreprocDirective
+ 5 │ #define LONG_MACRO(a, b) \
+   │ └─────┤ └────────┤└──────┴─ PreprocArg · meta
+   │       │          └───────── MacroName · macroName
+   │       └──────────────────── PreprocDirectiveName · meta
+   │                             in Program › PreprocDirective
+ 6 │     a + \
+   │ └───────┴─ PreprocArg · meta
+   │            in Program › PreprocDirective
+ 7 │     b
+   │ └───┴─ PreprocArg · meta
+   │        in Program › PreprocDirective
+ 8 │ #undef PI
+   │ └────┤ └┴─ MacroName · macroName
+   │      └──── PreprocDirectiveName · meta
+   │            in Program › PreprocDirective
+ 9 │ #ifdef USE_SHADOWS
+   │ └────┤ └─────────┴─ MacroName · macroName
+   │      └───────────── PreprocDirectiveName · meta
+   │                     in Program › PreprocDirective
+10 │ float shadow;
+   │ └───┤ └────┤└─ ";" · punctuation                        in Program › Declaration
+   │     │      └── VariableName · variableName.definition   in Program › Declaration › Declarator
+   │     └───────── PrimitiveType · typeName                 in Program › Declaration › TypeSpecifier
+11 │ #elif defined(USE_AO)
+   │ └───┤ └─────────────┴─ PreprocArg · meta
+   │     └───────────────── PreprocDirectiveName · meta
+   │                        in Program › PreprocDirective
+12 │ float ao;
+   │ └───┤ └┤└─ ";" · punctuation                        in Program › Declaration
+   │     │  └── VariableName · variableName.definition   in Program › Declaration › Declarator
+   │     └───── PrimitiveType · typeName                 in Program › Declaration › TypeSpecifier
+13 │ #else
+   │ └───┴─ PreprocDirectiveName · meta
+   │        in Program › PreprocDirective
+14 │ float none;
+   │ └───┤ └──┤└─ ";" · punctuation                        in Program › Declaration
+   │     │    └── VariableName · variableName.definition   in Program › Declaration › Declarator
+   │     └─────── PrimitiveType · typeName                 in Program › Declaration › TypeSpecifier
+15 │ #endif
+   │ └────┴─ PreprocDirectiveName · meta
+   │         in Program › PreprocDirective
+16 │ #ifndef FEATURE
+   │ └─────┤ └─────┴─ MacroName · macroName
+   │       └───────── PreprocDirectiveName · meta
+   │                  in Program › PreprocDirective
+17 │ #define FEATURE 1
+   │ └─────┤ └─────┤ └─ PreprocArg · meta
+   │       │       └─── MacroName · macroName
+   │       └─────────── PreprocDirectiveName · meta
+   │                    in Program › PreprocDirective
+18 │ #endif
+   │ └────┴─ PreprocDirectiveName · meta
+   │         in Program › PreprocDirective
+19 │ #if FEATURE > 0 // enabled
+   │ └─┤ └──────────┤└────────┴─ LineComment · comment
+   │   │            └─────────── PreprocArg · meta
+   │   └──────────────────────── PreprocDirectiveName · meta
+   │                             in Program › PreprocDirective
+20 │ #pragma pack_matrix(row_major)
+   │ └─────┤ └────────────────────┴─ PreprocArg · meta
+   │       └──────────────────────── PreprocDirectiveName · meta
+   │                                 in Program › PreprocDirective
+21 │ #endif
+   │ └────┴─ PreprocDirectiveName · meta
+   │         in Program › PreprocDirective
+22 │ #pragma warning(disable : 3571)
+   │ └─────┤ └─────────────────────┴─ PreprocArg · meta
+   │       └───────────────────────── PreprocDirectiveName · meta
+   │                                  in Program › PreprocDirective
+23 │ #line 10 "file.hlsl"
+   │ └───┤ └────────────┴─ PreprocArg · meta
+   │     └──────────────── PreprocDirectiveName · meta
+   │                       in Program › PreprocDirective
+24 │ #error "Unsupported" /* block */
+   │ └────┤ └────────────┤└─────────┴─ BlockComment · comment
+   │      │              └──────────── PreprocArg · meta
+   │      └─────────────────────────── PreprocDirectiveName · meta
+   │                                   in Program › PreprocDirective
+25 │   #  define INDENTED 1
+   │   └───────┤ └──────┤ └─ PreprocArg · meta
+   │           │        └─── MacroName · macroName
+   │           └──────────── PreprocDirectiveName · meta
+   │                         in Program › PreprocDirective
+26 │ #
+   │ └─ PreprocDirectiveName · meta
+   │    in Program › PreprocDirective
+27 │ float value = SQUARE(2);
+   │ └───┤ └───┤ │ └────┤│││└─ ";" · punctuation                        in Program › Declaration
+   │     │     │ │      │││└── ")" · punctuation                        in Program › Declaration › Declarator › CallExpression › ArgumentList
+   │     │     │ │      ││└─── Number · number                          in Program › Declaration › Declarator › CallExpression › ArgumentList
+   │     │     │ │      │└──── "(" · punctuation                        in Program › Declaration › Declarator › CallExpression › ArgumentList
+   │     │     │ │      └───── Identifier · variableName                in Program › Declaration › Declarator › CallExpression
+   │     │     │ └──────────── "=" · operator                           in Program › Declaration › Declarator
+   │     │     └────────────── VariableName · variableName.definition   in Program › Declaration › Declarator
+   │     └──────────────────── PrimitiveType · typeName                 in Program › Declaration › TypeSpecifier
