@@ -259,7 +259,7 @@ type {
   namedType |
   ArrayType { type ~arr "[" ","* "]" } |
   NullableType { type nullableMark } |
-  PointerType[@dynamicPrecedence=1] { type ~ptr "*" } |
+  PointerType { type ~ptr "*" } |
   TupleType |
   FunctionPointerType
 }
@@ -320,7 +320,7 @@ statement[@isGroup=Statement] {
   EmptyStatement { ";" }
 }
 
-LocalDeclarationStatement {
+LocalDeclarationStatement[@dynamicPrecedence=1] {
   (awaitKeyword? usingKeyword | modifier*) localDeclaration ";"
 }
 
@@ -505,7 +505,7 @@ SwitchExpressionArm { pattern WhenClause? "=>" throwOrExpression }
 WithExpression { expression !switchExpr withKeyword InitializerExpression }
 
 LambdaExpression {
-  lambdaAttribute* lambdaModifier* (PredefinedType? LambdaParamList | VariableDefinition ~lambda) "=>" !lambda
+  lambdaAttribute* lambdaModifier* (namedType? LambdaParamList | VariableDefinition ~lambda) "=>" !lambda
   (Block | refKeyword? throwOrExpression)
 }
 

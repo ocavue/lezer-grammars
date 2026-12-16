@@ -26,3 +26,15 @@ unsafe class Edge
         var q = a < (b > c);
     }
 }
+
+class Products
+{
+    void N(int a, int b, int c, int w, int h)
+    {
+        M(a * b);
+        M(a * b, c);
+        var x = F(w * h);
+        var t = (a * b, c);
+        var handler = ValueTask<object?> (string text, int id) => default;
+    }
+}

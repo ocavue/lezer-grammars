@@ -357,6 +357,37 @@ function followsTypeSuffix(input: InputStream): boolean {
   return peek(input, offset) === LEFT_BRACKET
 }
 
+const expressionKeywords = new Set([
+  'async',
+  'static',
+  'return',
+  'await',
+  'in',
+  'yield',
+  'throw',
+  'select',
+  'where',
+  'case',
+  'let',
+  'on',
+  'equals',
+  'by',
+  'into',
+  'orderby',
+])
+
+function followsName(input: InputStream): boolean {
+  let offset = -1
+  while (isSpace(peek(input, offset))) offset--
+  if (!isIdentifierChar(peek(input, offset))) return false
+  let word = ''
+  while (isIdentifierChar(peek(input, offset)) && word.length < 12) {
+    word = String.fromCharCode(peek(input, offset)) + word
+    offset--
+  }
+  return !predefinedTypes.has(word) && !expressionKeywords.has(word)
+}
+
 export const punctuationTokenizer: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     const next = input.next
@@ -368,7 +399,7 @@ export const punctuationTokenizer: ExternalTokenizer = new ExternalTokenizer(
       if (generic && (!less || isTypeArguments(input))) input.acceptToken(terms.typeArgsOpen, 1)
       else if (less) input.acceptToken(terms.lessThan, 1)
     } else if (next === LEFT_PAREN) {
-      if (stack.canShift(terms.lambdaOpen) && isLambdaParams(input, 0)) {
+      if (stack.canShift(terms.lambdaOpen) && !followsName(input) && isLambdaParams(input, 0)) {
         input.acceptToken(terms.lambdaOpen, 1)
       } else if (stack.canShift(terms.castOpen) && isCast(input)) {
         input.acceptToken(terms.castOpen, 1)
