@@ -1,0 +1,94 @@
+ 1 │ module Outer
+   │ └────┤ └───┴─ ModuleName · namespace
+   │      └─────── module · keyword
+   │               in Program › ModuleDefinition
+ 2 │
+ 3 │ import Base
+   │ └────┤ └──┴─ VariableName · namespace   in Program › ModuleDefinition › ImportStatement › ImportPath
+   │      └────── import · keyword           in Program › ModuleDefinition › ImportStatement
+ 4 │ import Base: show, +
+   │ └────┤ └──┤│ └──┤│ └─ PlusOp · operator          in Program › ModuleDefinition › ImportStatement
+   │      │    ││    │└─── "," · punctuation          in Program › ModuleDefinition › ImportStatement
+   │      │    ││    └──── VariableName · namespace   in Program › ModuleDefinition › ImportStatement › ImportPath
+   │      │    │└───────── ":" · operator             in Program › ModuleDefinition › ImportStatement
+   │      │    └────────── VariableName · namespace   in Program › ModuleDefinition › ImportStatement › ImportPath
+   │      └─────────────── import · keyword           in Program › ModuleDefinition › ImportStatement
+ 5 │ import LinearAlgebra as LA
+   │ └────┤ └───────────┤ └┤ └┴─ VariableName · variableName   in Program › ModuleDefinition › ImportStatement
+   │      │             │  └──── as · keyword                  in Program › ModuleDefinition › ImportStatement
+   │      │             └─────── VariableName · namespace      in Program › ModuleDefinition › ImportStatement › ImportPath
+   │      └───────────────────── import · keyword              in Program › ModuleDefinition › ImportStatement
+ 6 │ using Statistics
+   │ └───┤ └────────┴─ VariableName · namespace   in Program › ModuleDefinition › ImportStatement › ImportPath
+   │     └──────────── using · keyword            in Program › ModuleDefinition › ImportStatement
+ 7 │ using DataFrames, CSV
+   │ └───┤ └────────┤│ └─┴─ VariableName · namespace   in Program › ModuleDefinition › ImportStatement › ImportPath
+   │     │          │└───── "," · punctuation          in Program › ModuleDefinition › ImportStatement
+   │     │          └────── VariableName · namespace   in Program › ModuleDefinition › ImportStatement › ImportPath
+   │     └───────────────── using · keyword            in Program › ModuleDefinition › ImportStatement
+ 8 │ using .Inner: helper
+   │ └───┤ │└───┤│ └────┴─ VariableName · namespace   in Program › ModuleDefinition › ImportStatement › ImportPath
+   │     │ │    │└──────── ":" · operator             in Program › ModuleDefinition › ImportStatement
+   │     │ │    └───────── VariableName · namespace   in Program › ModuleDefinition › ImportStatement › ImportPath
+   │     │ └────────────── "." · operator             in Program › ModuleDefinition › ImportStatement › ImportPath
+   │     └──────────────── using · keyword            in Program › ModuleDefinition › ImportStatement
+ 9 │ using ..Parent
+   │ └───┤ └┤└────┴─ VariableName · namespace   in Program › ModuleDefinition › ImportStatement › ImportPath
+   │     │  └─────── ".." · operator            in Program › ModuleDefinition › ImportStatement › ImportPath
+   │     └────────── using · keyword            in Program › ModuleDefinition › ImportStatement
+10 │ import Base.Iterators: take as first_n
+   │ └────┤ └──┤│└───────┤│ └──┤ └┤ └─────┴─ VariableName · variableName   in Program › ModuleDefinition › ImportStatement
+   │      │    ││        ││    │  └───────── as · keyword                  in Program › ModuleDefinition › ImportStatement
+   │      │    ││        ││    └──────────── VariableName · namespace      in Program › ModuleDefinition › ImportStatement › ImportPath
+   │      │    ││        │└───────────────── ":" · operator                in Program › ModuleDefinition › ImportStatement
+   │      │    ││        └────────────────── VariableName · namespace      in Program › ModuleDefinition › ImportStatement › ImportPath
+   │      │    │└─────────────────────────── "." · operator                in Program › ModuleDefinition › ImportStatement › ImportPath
+   │      │    └──────────────────────────── VariableName · namespace      in Program › ModuleDefinition › ImportStatement › ImportPath
+   │      └───────────────────────────────── import · keyword              in Program › ModuleDefinition › ImportStatement
+11 │ export foo, bar
+   │ └────┤ └─┤│ └─┴─ VariableName · variableName
+   │      │   │└───── "," · punctuation
+   │      │   └────── VariableName · variableName
+   │      └────────── export · keyword
+   │                  in Program › ModuleDefinition › ExportStatement
+12 │ public baz
+   │ └────┤ └─┴─ VariableName · variableName
+   │      └───── public · keyword
+   │             in Program › ModuleDefinition › PublicStatement
+13 │
+14 │ baremodule Bare
+   │ └────────┤ └──┴─ ModuleName · namespace
+   │          └────── baremodule · keyword
+   │                  in Program › ModuleDefinition › ModuleDefinition
+15 │ end
+   │ └─┴─ end · keyword
+   │      in Program › ModuleDefinition › ModuleDefinition
+16 │
+17 │ module Inner
+   │ └────┤ └───┴─ ModuleName · namespace
+   │      └─────── module · keyword
+   │               in Program › ModuleDefinition › ModuleDefinition
+18 │ helper() = 1
+   │ └────┤││ │ └─ Number · number                          in Program › ModuleDefinition › ModuleDefinition › Assignment
+   │      │││ └─── "=" · operator                           in Program › ModuleDefinition › ModuleDefinition › Assignment
+   │      ││└───── ")" · punctuation                        in Program › ModuleDefinition › ModuleDefinition › Assignment › AssignTarget › CallExpression › ArgList
+   │      │└────── "(" · punctuation                        in Program › ModuleDefinition › ModuleDefinition › Assignment › AssignTarget › CallExpression › ArgList
+   │      └─────── VariableName · variableName.definition   in Program › ModuleDefinition › ModuleDefinition › Assignment › AssignTarget › CallExpression
+19 │ end
+   │ └─┴─ end · keyword
+   │      in Program › ModuleDefinition › ModuleDefinition
+20 │
+21 │ const VERSION = 1
+   │ └───┤ └─────┤ │ └─ Number · number               in Program › ModuleDefinition › ConstStatement › Assignment
+   │     │       │ └─── "=" · operator                in Program › ModuleDefinition › ConstStatement › Assignment
+   │     │       └───── VariableName · variableName   in Program › ModuleDefinition › ConstStatement › Assignment › AssignTarget
+   │     └───────────── const · keyword               in Program › ModuleDefinition › ConstStatement
+22 │ global g = 2
+   │ └────┤ │ │ └─ Number · number               in Program › ModuleDefinition › GlobalStatement › Assignment
+   │      │ │ └─── "=" · operator                in Program › ModuleDefinition › GlobalStatement › Assignment
+   │      │ └───── VariableName · variableName   in Program › ModuleDefinition › GlobalStatement › Assignment › AssignTarget
+   │      └─────── global · keyword              in Program › ModuleDefinition › GlobalStatement
+23 │
+24 │ end
+   │ └─┴─ end · keyword
+   │      in Program › ModuleDefinition
