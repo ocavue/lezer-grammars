@@ -1,9 +1,13 @@
 import type { BlockContext, Element, Line } from '@lezer/markdown'
 
-import { BACKTICK, TILDE } from './unicode.ts'
+import { BACKTICK, BACKTICK_TEXT, TILDE } from './unicode.ts'
 
 interface LineDepth {
   depth: number
+}
+
+export function lineDepth(line: Line): number {
+  return (line as unknown as LineDepth).depth
 }
 
 type Mark = Element | [type: string, from: number, to: number]
@@ -13,7 +17,7 @@ function isFence(line: Line): number {
   let pos = line.pos + 1
   while (pos < line.text.length && line.text.charCodeAt(pos) === line.next) pos++
   if (pos < line.pos + 3) return -1
-  if (line.next === BACKTICK && line.text.includes('`', pos)) return -1
+  if (line.next === BACKTICK && line.text.includes(BACKTICK_TEXT, pos)) return -1
   return pos
 }
 
@@ -41,7 +45,7 @@ export function parseFencedCode(cx: BlockContext, line: Line): boolean {
   }
   for (
     let first = true, empty = true, hasLine = false;
-    cx.nextLine() && (line as unknown as LineDepth).depth >= cx.depth;
+    cx.nextLine() && lineDepth(line) >= cx.depth;
     first = false
   ) {
     let i = line.pos

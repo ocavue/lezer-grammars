@@ -1,23 +1,34 @@
+import type { Element } from '@lezer/markdown'
+
 import {
   APOSTROPHE,
   ASTERISK,
   BACKSLASH,
   BACKTICK,
+  BLANK,
   BRACE_CLOSE,
   BRACE_OPEN,
   BRACKET_CLOSE,
   BRACKET_OPEN,
   COLON,
+  COMMENT_END_TEXT,
+  COMMENTS,
   DOLLAR,
   DOT,
   EQUALS,
   GREATER_THAN,
   LESS_THAN,
+  NAME_PART,
+  NAME_START,
   NEWLINE,
+  NEWLINE_TEXT,
   PAREN_CLOSE,
   PAREN_OPEN,
   QUOTE,
   SLASH,
+  SPACE,
+  SPREAD_TEXT,
+  TAG_PART,
 } from './unicode.ts'
 
 export interface Piece {
@@ -25,22 +36,18 @@ export interface Piece {
   from: number
   to: number
   children: Piece[]
+  element?: Element
 }
 
 export const INVALID = -1
 export const INCOMPLETE = -2
-
-const NAME_START = /[$_\p{ID_Start}]/u
-const NAME_PART = /[$\p{ID_Continue}-]/u
-const SPACE = /\s/
-const BLANK = /^\s*$/
-const COMMENTS = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g
+export const DONE = 0
 
 export function isOnlyComments(text: string): boolean {
   return text.replaceAll(COMMENTS, '').trim() === ''
 }
 
-function piece(type: string, from: number, to: number, children: Piece[] = []): Piece {
+export function piece(type: string, from: number, to: number, children: Piece[] = []): Piece {
   return { type, from, to, children }
 }
 
@@ -60,54 +67,108 @@ function skipString(text: string, pos: number, quote: number): number {
 }
 
 /**
- * Returns the position of the first unmatched closing bracket, or the
- * text length. `stack` holds the brackets, templates, and comments that
- * are still open.
+ * Steps over one token of JavaScript. Returns the next position, or -1 at
+ * a closing bracket that `stack` does not hold. `stack` holds the open
+ * brackets, template literals, and block comments.
+ */
+function stepCode(text: string, pos: number, stack: number[]): number {
+  const ch = text.charCodeAt(pos)
+  const next = text.charCodeAt(pos + 1)
+  const top = stack.at(-1)
+  if (top === ASTERISK) {
+    const end = text.indexOf(COMMENT_END_TEXT, pos)
+    if (end < 0) return text.length
+    stack.pop()
+    return end + 2
+  }
+  if (top === BACKTICK) {
+    if (ch === BACKSLASH) return pos + 2
+    if (ch === BACKTICK) stack.pop()
+    else if (ch === DOLLAR && next === BRACE_OPEN) {
+      stack.push(BRACE_OPEN)
+      return pos + 2
+    }
+    return pos + 1
+  }
+  if ((ch === QUOTE || ch === APOSTROPHE) && !NAME_PART.test(text[pos - 1] ?? '')) {
+    return skipString(text, pos, ch)
+  }
+  if (ch === SLASH && next === SLASH) {
+    const end = text.indexOf(NEWLINE_TEXT, pos)
+    return end < 0 ? text.length : end
+  }
+  if (ch === SLASH && next === ASTERISK) {
+    stack.push(ASTERISK)
+    return pos + 2
+  }
+  if (ch === BACKTICK || ch === BRACE_OPEN || ch === PAREN_OPEN || ch === BRACKET_OPEN) {
+    stack.push(ch)
+  } else if (ch === BRACE_CLOSE || ch === PAREN_CLOSE || ch === BRACKET_CLOSE) {
+    if (stack.length === 0) return -1
+    stack.pop()
+  }
+  return pos + 1
+}
+
+/**
+ * Returns the position of the first unmatched closing bracket, or the text length.
  */
 function skipCode(text: string, pos: number, stack: number[]): number {
   while (pos < text.length) {
-    const ch = text.charCodeAt(pos)
-    const next = text.charCodeAt(pos + 1)
-    if (stack.at(-1) === BACKTICK) {
-      if (ch === BACKSLASH) pos += 2
-      else if (ch === BACKTICK) {
-        stack.pop()
-        pos++
-      } else if (ch === DOLLAR && next === BRACE_OPEN) {
-        stack.push(BRACE_OPEN)
-        pos += 2
-      } else pos++
-    } else if ((ch === QUOTE || ch === APOSTROPHE) && !NAME_PART.test(text[pos - 1] ?? '')) {
-      pos = skipString(text, pos, ch)
-    } else if (ch === BACKTICK) {
-      stack.push(BACKTICK)
-      pos++
-    } else if (ch === SLASH && next === SLASH) {
-      const end = text.indexOf('\n', pos)
-      pos = end < 0 ? text.length : end
-    } else if (ch === SLASH && next === ASTERISK) {
-      const end = text.indexOf('*/', pos + 2)
-      if (end < 0) {
-        stack.push(ASTERISK)
-        return text.length
-      }
-      pos = end + 2
-    } else if (ch === BRACE_OPEN || ch === PAREN_OPEN || ch === BRACKET_OPEN) {
-      stack.push(ch)
-      pos++
-    } else if (ch === BRACE_CLOSE || ch === PAREN_CLOSE || ch === BRACKET_CLOSE) {
-      if (stack.length === 0) return pos
-      stack.pop()
-      pos++
-    } else pos++
+    const next = stepCode(text, pos, stack)
+    if (next < 0) return pos
+    pos = next
   }
   return text.length
 }
 
-export function isBalanced(text: string): boolean {
-  const stack: number[] = []
-  for (let pos = 0; pos < text.length; pos++) pos = skipCode(text, pos, stack)
-  return stack.length === 0
+/**
+ * Updates `stack` with one more line of code.
+ */
+export function trackCode(text: string, stack: number[]): void {
+  for (let pos = 0; pos < text.length;) {
+    const next = stepCode(text, pos, stack)
+    pos = next < 0 ? pos + 1 : next
+  }
+}
+
+export interface FlowState {
+  stack: number[]
+  tag: boolean
+  quote: number
+}
+
+/**
+ * Follows one more line of tags and expressions. Returns `DONE` when they
+ * end, `INCOMPLETE`, or `INVALID`.
+ */
+export function trackFlow(text: string, state: FlowState): number {
+  for (let pos = 0; pos < text.length;) {
+    const ch = text.charCodeAt(pos)
+    if (state.stack.length > 0) {
+      const next = stepCode(text, pos, state.stack)
+      pos = next < 0 ? pos + 1 : next
+    } else if (state.quote) {
+      const end = text.indexOf(String.fromCharCode(state.quote), pos)
+      if (end < 0) return INCOMPLETE
+      state.quote = 0
+      pos = end + 1
+    } else if (state.tag) {
+      if (ch === QUOTE || ch === APOSTROPHE) state.quote = ch
+      else if (ch === BRACE_OPEN) state.stack.push(ch)
+      else if (ch === GREATER_THAN) state.tag = false
+      else if (!TAG_PART.test(text[pos])) return INVALID
+      pos++
+    } else if (ch === LESS_THAN) {
+      state.tag = true
+      pos++
+    } else if (ch === BRACE_OPEN) {
+      state.stack.push(ch)
+      pos++
+    } else if (SPACE.test(text[pos])) pos++
+    else return DONE
+  }
+  return state.stack.length > 0 || state.tag || state.quote ? INCOMPLETE : DONE
 }
 
 /**
@@ -129,9 +190,9 @@ export function scanExpression(
   const children = [piece('ExpressionMark', pos, pos + 1)]
   let from = pos + 1
   const spread = skipSpace(text, from)
-  if (allowSpread && text.startsWith('...', spread)) {
-    children.push(piece('Spread', spread, spread + 3))
-    from = spread + 3
+  if (allowSpread && text.startsWith(SPREAD_TEXT, spread)) {
+    children.push(piece('Spread', spread, spread + SPREAD_TEXT.length))
+    from = spread + SPREAD_TEXT.length
   }
   if (!BLANK.test(text.slice(from, end))) children.push(piece('ExpressionContent', from, end))
   children.push(piece('ExpressionMark', end, end + 1))
@@ -226,7 +287,7 @@ export function scanFlow(text: string, pieces: Piece[]): number {
   let end = 0
   while (true) {
     const pos = skipSpace(text, end)
-    const lineEnd = text.indexOf('\n', end)
+    const lineEnd = text.indexOf(NEWLINE_TEXT, end)
     if (pos >= text.length || (lineEnd >= 0 && lineEnd < pos)) return end
     const ch = text.charCodeAt(pos)
     if (ch === LESS_THAN) end = scanTag(text, pos, pieces)
@@ -246,6 +307,7 @@ export function scanText(text: string, pieces: Piece[]): void {
     let end = INVALID
     if (ch === LESS_THAN) end = scanTag(text, pos, pieces)
     else if (ch === BRACE_OPEN) end = scanExpression(text, pos, pieces, false)
+    if (end === INCOMPLETE) return
     pos = end < 0 ? pos + 1 : end
   }
 }
