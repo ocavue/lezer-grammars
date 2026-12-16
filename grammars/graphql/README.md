@@ -27,7 +27,7 @@ const graphql = new LanguageSupport(LRLanguage.define({ parser }))
 
 ## Credits
 
-- [GraphQL specification](https://spec.graphql.org/) by the GraphQL Foundation (OWFa 1.0): reference for the parsing rules.
+- [GraphQL specification](https://spec.graphql.org/) by the GraphQL contributors (OWFa 1.0): reference for the parsing rules.
 - [graphql-js](https://github.com/graphql/graphql-js) by the GraphQL contributors (MIT): reference for the parsing rules, and used to check the parser.
 - [tree-sitter-graphql](https://github.com/bkegley/tree-sitter-graphql) by bkegley (MIT): reference for the syntax tree.
 
