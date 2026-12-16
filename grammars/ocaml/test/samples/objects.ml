@@ -10,3 +10,7 @@ let read () =
   c#value
 # 42 "example.ml"
 let x = o#user + 1
+let x = o
+#use + 1
+let y = o
+#require "abc"

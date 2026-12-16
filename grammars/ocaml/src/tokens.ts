@@ -66,13 +66,8 @@ function startsDeclaration(input: InputStream): boolean {
   for (let i = 0; i < 256 && input.peek(i) >= 0; i++) {
     if (input.peek(i) === NEWLINE) {
       if (!letAt(input, i + 1)) return false
-      const binding = line.trimEnd()
-      return (
-        binding.includes('=') &&
-        /[\w')\]}]$/.test(binding) &&
-        !/[";{]|\(\*|\b(?:in|let|then|else|do|begin|try|match|with|function|lazy|assert|when|struct|sig|object|of|and|or|mod|land|lor|lxor|lsl|lsr|asr)\b/.test(
-          binding.slice(3),
-        )
+      return /^let[ \t]+[a-z_][\w']*[ \t]*=[ \t]*(?:[+-]?\d[0-9_]*|true|false|\(\)|\[\]|"[^"\\]*")$/.test(
+        line.trimEnd(),
       )
     }
     line += char(input, i)
@@ -87,11 +82,11 @@ export const literals: ExternalTokenizer = new ExternalTokenizer((input) => {
     return
   }
   if (input.next === HASH && (input.peek(-1) === NEWLINE || input.peek(-1) < 0)) {
-    let line = ''
-    while (input.peek(line.length) >= 0 && input.peek(line.length) !== NEWLINE)
-      line += char(input, line.length)
-    if (!/^#(?:!|[ \t]*\d|(?:use|require|install_printer)\b)/.test(line)) return
-    input.advance(line.length)
+    let end = 1
+    while (/[ \t]/.test(char(input, end))) end++
+    if (char(input, 1) !== '!' && !/\d/.test(char(input, end))) return
+    while (input.peek(end) >= 0 && input.peek(end) !== NEWLINE) end++
+    input.advance(end)
     input.acceptToken(terms.Directive)
     return
   }

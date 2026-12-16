@@ -8,7 +8,8 @@
   tuple @left, assign @right, otherwise, branch @left, seq @right, cases @left, low
 }
 
-body { sequence? definition* (";;" sequence? definition*)* }
+body { phrase (";;" phrase)* }
+phrase { scriptDirective* sequence? definition* }
 
 definition {
   ClassDeclaration | LetDeclaration | ExtensionItem | TypeDeclaration | ModuleDeclaration |
@@ -156,6 +157,9 @@ Extension { ExtensionOpen attributeName body "]" }
 
 @tokens {
   "(" ")" "[" "]" "[|" "|]" "{" "}" "," ";" ";;" "." ".." "`" "#"
+  scriptDirective[@name=Directive] {
+    "#" ("use" | "require" | "install_printer") $[ \t"] ![\n]*
+  }
   LetOperator { "let" bindOp }
   AndOperator { "and" bindOp }
   bindOp { $[!$%&*+/<=>?@^|~-] $[!$%&*+./:<=>?@^|~-]* }
