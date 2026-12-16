@@ -1,0 +1,105 @@
+ 1 │ let s:list = [
+   │ └─┤ └┤└──┤ │ └─ "[" · punctuation             in Script › LetCommand › List
+   │   │  │   │ └─── AssignOp · operator           in Script › LetCommand
+   │   │  │   └───── VariableName · variableName   in Script › LetCommand
+   │   │  └───────── Scope · namespace             in Script › LetCommand › VariableName
+   │   └──────────── Keyword · keyword             in Script › LetCommand
+ 2 │       \ 'one',
+   │ └─────┤ └───┤└─ "," · punctuation
+   │       │     └── String · string
+   │       └──────── Continuation · string2
+   │                 in Script › LetCommand › List
+ 3 │       \ 'two',
+   │ └─────┤ └───┤└─ "," · punctuation
+   │       │     └── String · string
+   │       └──────── Continuation · string2
+   │                 in Script › LetCommand › List
+ 4 │       "\ a comment inside the continued lines
+   │       └─────────────────────────────────────┴─ ContinuationComment · comment
+   │                                                in Script › LetCommand › List
+ 5 │       \ 'three',
+   │ └─────┤ └─────┤└─ "," · punctuation
+   │       │       └── String · string
+   │       └────────── Continuation · string2
+   │                   in Script › LetCommand › List
+ 6 │       \ ]
+   │ └─────┤ └─ "]" · punctuation
+   │       └─── Continuation · string2
+   │            in Script › LetCommand › List
+ 7 │ call extend(s:list,
+   │ └──┤ └────┤│└┤└──┤└─ "," · punctuation             in Script › CallCommand › CallExpression › ArgList
+   │    │      ││ │   └── VariableName · variableName   in Script › CallCommand › CallExpression › ArgList
+   │    │      ││ └────── Scope · namespace             in Script › CallCommand › CallExpression › ArgList › VariableName
+   │    │      │└──────── "(" · punctuation             in Script › CallCommand › CallExpression › ArgList
+   │    │      └───────── VariableName · variableName   in Script › CallCommand › CallExpression
+   │    └──────────────── Keyword · keyword             in Script › CallCommand
+ 8 │       \ ['four'])
+   │ └─────┤ │└────┤│└─ ")" · punctuation        in Script › CallCommand › CallExpression › ArgList
+   │       │ │     │└── "]" · punctuation        in Script › CallCommand › CallExpression › ArgList › List
+   │       │ │     └─── String · string          in Script › CallCommand › CallExpression › ArgList › List
+   │       │ └───────── "[" · punctuation        in Script › CallCommand › CallExpression › ArgList › List
+   │       └─────────── Continuation · string2   in Script › CallCommand › CallExpression › ArgList
+ 9 │ let s:message = 'long '
+   │ └─┤ └┤└─────┤ │ └─────┴─ String · string               in Script › LetCommand › BinaryExpression › BinaryExpression
+   │   │  │      │ └───────── AssignOp · operator           in Script › LetCommand
+   │   │  │      └─────────── VariableName · variableName   in Script › LetCommand
+   │   │  └────────────────── Scope · namespace             in Script › LetCommand › VariableName
+   │   └───────────────────── Keyword · keyword             in Script › LetCommand
+10 │       \ . 'text '
+   │ └─────┤ │ └─────┴─ String · string
+   │       │ └───────── ConcatOp · operator
+   │       └─────────── Continuation · string2
+   │                    in Script › LetCommand › BinaryExpression › BinaryExpression
+11 │       \ .. 'here'
+   │ └─────┤ └┤ └────┴─ String · string
+   │       │  └──────── ConcatOp · operator
+   │       └─────────── Continuation · string2
+   │                    in Script › LetCommand › BinaryExpression
+12 │ let lines =<< trim END
+   │ └─┤ └───┤ └──────────┴─ HeredocStart · string2        in Script › LetCommand › Heredoc
+   │   │     └────────────── VariableName · variableName   in Script › LetCommand
+   │   └──────────────────── Keyword · keyword             in Script › LetCommand
+13 │   first line
+   │ └──────────┴─ HeredocBody · string
+   │               in Script › LetCommand › Heredoc
+14 │     second line
+   │ └─────────────┴─ HeredocBody · string
+   │                  in Script › LetCommand › Heredoc
+15 │ END
+   │ └─┴─ HeredocBody · string
+   │      in Script › LetCommand › Heredoc
+16 │ let text =<< EOS
+   │ └─┤ └──┤ └─────┴─ HeredocStart · string2        in Script › LetCommand › Heredoc
+   │   │    └───────── VariableName · variableName   in Script › LetCommand
+   │   └────────────── Keyword · keyword             in Script › LetCommand
+17 │ raw $text {here}
+   │ └──────────────┴─ HeredocBody · string
+   │                   in Script › LetCommand › Heredoc
+18 │ EOS
+   │ └─┴─ HeredocBody · string
+   │      in Script › LetCommand › Heredoc
+19 │ python3 << EOF
+   │ └─────┤ └────┴─ HeredocStart · string2   in Script › ScriptCommand › Heredoc
+   │       └──────── Keyword · keyword        in Script › ScriptCommand
+20 │ import vim
+   │ └────────┴─ HeredocBody · string
+   │             in Script › ScriptCommand › Heredoc
+21 │ print(vim.eval('1'))
+   │ └──────────────────┴─ HeredocBody · string
+   │                       in Script › ScriptCommand › Heredoc
+22 │ EOF
+   │ └─┴─ HeredocBody · string
+   │      in Script › ScriptCommand › Heredoc
+23 │ lua << trim LUA
+   │ └─┤ └─────────┴─ HeredocStart · string2   in Script › ScriptCommand › Heredoc
+   │   └───────────── Keyword · keyword        in Script › ScriptCommand
+24 │   print('hello')
+   │ └──────────────┴─ HeredocBody · string
+   │                   in Script › ScriptCommand › Heredoc
+25 │ LUA
+   │ └─┴─ HeredocBody · string
+   │      in Script › ScriptCommand › Heredoc
+26 │ echo 'after'
+   │ └──┤ └─────┴─ String · string
+   │    └───────── Keyword · keyword
+   │               in Script › EchoCommand

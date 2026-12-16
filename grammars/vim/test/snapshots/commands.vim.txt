@@ -1,0 +1,130 @@
+ 1 │ " Abbreviated and full command names
+   │ └──────────────────────────────────┴─ Comment · comment
+   │                                       in Script
+ 2 │ fu! s:Short() abort
+   │ └─┤ └┤└───┤││ └───┴─ FunctionModifier · keyword               in Script › FunctionCommand
+   │   │  │    ││└─────── ")" · punctuation                        in Script › FunctionCommand › ParamList
+   │   │  │    │└──────── "(" · punctuation                        in Script › FunctionCommand › ParamList
+   │   │  │    └───────── FunctionName · variableName.definition   in Script › FunctionCommand
+   │   │  └────────────── Scope · namespace                        in Script › FunctionCommand › FunctionName
+   │   └───────────────── Keyword · keyword                        in Script › FunctionCommand
+ 3 │ endf
+   │ └──┴─ Keyword · keyword
+   │       in Script › GenericCommand
+ 4 │ function! s:Long() abort
+   │ └───────┤ └┤└──┤││ └───┴─ FunctionModifier · keyword               in Script › FunctionCommand
+   │         │  │   ││└─────── ")" · punctuation                        in Script › FunctionCommand › ParamList
+   │         │  │   │└──────── "(" · punctuation                        in Script › FunctionCommand › ParamList
+   │         │  │   └───────── FunctionName · variableName.definition   in Script › FunctionCommand
+   │         │  └───────────── Scope · namespace                        in Script › FunctionCommand › FunctionName
+   │         └──────────────── Keyword · keyword                        in Script › FunctionCommand
+ 5 │ endfunction
+   │ └─────────┴─ Keyword · keyword
+   │              in Script › GenericCommand
+ 6 │ exe 'echo 1'
+   │ └─┤ └──────┴─ String · string
+   │   └────────── Keyword · keyword
+   │               in Script › EchoCommand
+ 7 │ execute "normal! gg"
+   │ └─────┤ └──────────┴─ String · string
+   │       └────────────── Keyword · keyword
+   │                       in Script › EchoCommand
+ 8 │ echom 'message'
+   │ └───┤ └───────┴─ String · string
+   │     └─────────── Keyword · keyword
+   │                  in Script › EchoCommand
+ 9 │ echoerr 'failure'
+   │ └─────┤ └───────┴─ String · string
+   │       └─────────── Keyword · keyword
+   │                    in Script › EchoCommand
+10 │ echon 'no newline'
+   │ └───┤ └──────────┴─ String · string
+   │     └────────────── Keyword · keyword
+   │                     in Script › EchoCommand
+11 │ norm! dd
+   │ └───┴─ Keyword · keyword
+   │        in Script › GenericCommand
+12 │ normal! 3jzz
+   │ └─────┴─ Keyword · keyword
+   │          in Script › GenericCommand
+13 │ cal s:Short()
+   │ └─┤ └┤└───┤│└─ ")" · punctuation             in Script › CallCommand › CallExpression › ArgList
+   │   │  │    │└── "(" · punctuation             in Script › CallCommand › CallExpression › ArgList
+   │   │  │    └─── VariableName · variableName   in Script › CallCommand › CallExpression
+   │   │  └──────── Scope · namespace             in Script › CallCommand › CallExpression › VariableName
+   │   └─────────── Keyword · keyword             in Script › CallCommand
+14 │ :call s:Long()
+   │  └──┤ └┤└──┤│└─ ")" · punctuation             in Script › CallCommand › CallExpression › ArgList
+   │     │  │   │└── "(" · punctuation             in Script › CallCommand › CallExpression › ArgList
+   │     │  │   └─── VariableName · variableName   in Script › CallCommand › CallExpression
+   │     │  └─────── Scope · namespace             in Script › CallCommand › CallExpression › VariableName
+   │     └────────── Keyword · keyword             in Script › CallCommand
+15 │ :%s/foo/bar/ge
+   │ └┤└─ Keyword · keyword   in Script › GenericCommand
+   │  └── Range · meta        in Script
+16 │ 1,$d
+   │ └─┤└─ Keyword · keyword   in Script › GenericCommand
+   │   └── Range · meta        in Script
+17 │ '<,'>normal! >>
+   │ └───┤└─────┴─ Keyword · keyword   in Script › GenericCommand
+   │     └──────── Range · meta        in Script
+18 │ .,+3yank a
+   │ └──┤└──┴─ Keyword · keyword   in Script › GenericCommand
+   │    └───── Range · meta        in Script
+19 │ silent! unlet g:x
+   │ └─────┤ └───┤ └┤└─ VariableName · variableName   in Script › UnletCommand
+   │       │     │  └── Scope · namespace             in Script › UnletCommand › VariableName
+   │       │     └───── Keyword · keyword             in Script › UnletCommand
+   │       └─────────── Modifier · keyword            in Script
+20 │ keepjumps normal! G
+   │ └───────┤ └─────┴─ Keyword · keyword    in Script › GenericCommand
+   │         └───────── Modifier · keyword   in Script
+21 │ source ~/.vim/local.vim
+   │ └────┴─ Keyword · keyword
+   │         in Script › GenericCommand
+22 │ runtime! plugin/*.vim
+   │ └──────┴─ Keyword · keyword
+   │           in Script › GenericCommand
+23 │ filetype plugin indent on
+   │ └──────┴─ Keyword · keyword
+   │           in Script › GenericCommand
+24 │ syntax enable
+   │ └────┴─ Keyword · keyword
+   │         in Script › GenericCommand
+25 │ colorscheme desert
+   │ └─────────┴─ Keyword · keyword
+   │              in Script › GenericCommand
+26 │ packadd! matchit
+   │ └──────┴─ Keyword · keyword
+   │           in Script › GenericCommand
+27 │ try | call s:Long() | catch /^Vim\%((\a\+)\)\=:E/ | finally | endtry
+   │ └─┤ │ └──┤ └┤└──┤││ │ └───┤                       │ └─────┤ │ └────┴─ Keyword · keyword             in Script › GenericCommand
+   │   │ │    │  │   │││ │     │                       │       │ └──────── "|" · punctuation             in Script
+   │   │ │    │  │   │││ │     │                       │       └────────── Keyword · keyword             in Script › GenericCommand
+   │   │ │    │  │   │││ │     │                       └────────────────── "|" · punctuation             in Script
+   │   │ │    │  │   │││ │     └────────────────────────────────────────── Keyword · keyword             in Script › GenericCommand
+   │   │ │    │  │   │││ └──────────────────────────────────────────────── "|" · punctuation             in Script
+   │   │ │    │  │   ││└────────────────────────────────────────────────── ")" · punctuation             in Script › CallCommand › CallExpression › ArgList
+   │   │ │    │  │   │└─────────────────────────────────────────────────── "(" · punctuation             in Script › CallCommand › CallExpression › ArgList
+   │   │ │    │  │   └──────────────────────────────────────────────────── VariableName · variableName   in Script › CallCommand › CallExpression
+   │   │ │    │  └──────────────────────────────────────────────────────── Scope · namespace             in Script › CallCommand › CallExpression › VariableName
+   │   │ │    └─────────────────────────────────────────────────────────── Keyword · keyword             in Script › CallCommand
+   │   │ └──────────────────────────────────────────────────────────────── "|" · punctuation             in Script
+   │   └────────────────────────────────────────────────────────────────── Keyword · keyword             in Script › GenericCommand
+28 │ if 1 | echo 'one' | endif
+   │ └┤ │ │ └──┤ └───┤ │ └───┴─ Keyword · keyword   in Script › GenericCommand
+   │  │ │ │    │     │ └─────── "|" · punctuation   in Script
+   │  │ │ │    │     └───────── String · string     in Script › EchoCommand
+   │  │ │ │    └─────────────── Keyword · keyword   in Script › EchoCommand
+   │  │ │ └──────────────────── "|" · punctuation   in Script
+   │  │ └────────────────────── Number · number     in Script › ConditionCommand
+   │  └──────────────────────── Keyword · keyword   in Script › ConditionCommand
+29 │ !ls -la
+   │ └─ Keyword · keyword
+   │    in Script › GenericCommand
+30 │ Plug 'tpope/vim-fugitive', { 'on': 'Git' }
+   │ └──┤ └──────────────────┤    └──┤  └───┴─ String · string
+   │    │                    │       └──────── String · string
+   │    │                    └──────────────── String · string
+   │    └───────────────────────────────────── Keyword · keyword
+   │                                           in Script › GenericCommand
