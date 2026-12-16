@@ -14,14 +14,20 @@ export const themeStyles = stylex.create({
     display: {
       default: 'block',
       [stylex.when.ancestor(':is([data-theme="dark"])')]: 'none',
-      [media.dark]: { default: 'none', [stylex.when.ancestor(':is([data-theme="light"])')]: 'block' },
+      [media.dark]: {
+        default: 'none',
+        [stylex.when.ancestor(':is([data-theme="light"])')]: 'block',
+      },
     },
   },
   darkIcon: {
     display: {
       default: 'none',
       [stylex.when.ancestor(':is([data-theme="dark"])')]: 'block',
-      [media.dark]: { default: 'block', [stylex.when.ancestor(':is([data-theme="light"])')]: 'none' },
+      [media.dark]: {
+        default: 'block',
+        [stylex.when.ancestor(':is([data-theme="light"])')]: 'none',
+      },
     },
   },
 })
