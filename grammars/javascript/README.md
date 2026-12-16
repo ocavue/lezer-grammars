@@ -1,5 +1,7 @@
 # @lezer-grammars/javascript
 
+[![NPM version](https://img.shields.io/npm/v/@lezer-grammars/javascript)](https://www.npmjs.com/package/@lezer-grammars/javascript)
+
 A [JavaScript](https://developer.mozilla.org/docs/Web/JavaScript) grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
