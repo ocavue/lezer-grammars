@@ -1,0 +1,139 @@
+@top Program { form* }
+
+@skip { space | Comment }
+
+form {
+  Identifier |
+  Keyword |
+  Integer |
+  UInt |
+  String |
+  Buffer |
+  Principal |
+  trueKeyword |
+  falseKeyword |
+  None |
+  TraitRef |
+  List |
+  Tuple
+}
+
+Identifier { identifier }
+
+List { "(" listBody ")" }
+
+listBody {
+  form* |
+  functionDefine Signature form* |
+  nameDefine VariableDefinition form* |
+  typedDefine VariableDefinition type form* |
+  mapDefine VariableDefinition type type |
+  traitDefine VariableDefinition TraitBody |
+  plainDefine form* |
+  letKeyword LetBindings form* |
+  tupleKeyword LegacyProperty* |
+  (ControlKeyword | Constructor | Builtin | Callee) form*
+}
+
+Signature { "(" FunctionName Parameter* ")" }
+
+Parameter { "(" VariableDefinition type ")" }
+
+LetBindings { "(" Binding* ")" }
+
+Binding { "(" VariableDefinition form ")" }
+
+TraitBody { "(" TraitFunction* ")" }
+
+TraitFunction { "(" FunctionName "(" type* ")" type ")" }
+
+type { TypeName | TraitRef | TupleType | TypeApplication | LegacyTupleType }
+
+TypeApplication { "(" TypeName (type | Integer)* ")" }
+
+Tuple { "{" (Property ("," Property)* ","?)? "}" }
+
+Property { PropertyName ":" form }
+
+TupleType { "{" (PropertyType ("," PropertyType)* ","?)? "}" }
+
+PropertyType[@name=Property] { PropertyName ":" type }
+
+LegacyTupleType[@name=TupleType] {
+  "(" (tupleTypeKeyword LegacyPropertyType* | LegacyPropertyType+) ")"
+}
+
+LegacyPropertyType[@name=Property] { "(" PropertyName type ")" }
+
+LegacyProperty[@name=Property] { "(" PropertyName form ")" }
+
+@skip {} {
+  String {
+    (stringStart | utf8StringStart) (stringContent | Escape)* stringEnd
+  }
+}
+
+@local tokens {
+  stringEnd[@name='"'] { '"' }
+  Escape { "\\u{" $[0-9a-fA-F]* "}" | "\\" _ }
+  stringContent { !["\\\n]+ }
+  @precedence { Escape, stringContent }
+}
+
+@external specialize { identifier } specializeIdentifier from "./tokens.ts" {
+  FunctionName,
+  VariableDefinition,
+  PropertyName,
+  TypeName,
+  tupleTypeKeyword[@name=TypeName],
+  functionDefine[@name=DefineKeyword],
+  nameDefine[@name=DefineKeyword],
+  typedDefine[@name=DefineKeyword],
+  mapDefine[@name=DefineKeyword],
+  traitDefine[@name=DefineKeyword],
+  plainDefine[@name=DefineKeyword],
+  letKeyword[@name=ControlKeyword],
+  tupleKeyword[@name=Builtin],
+  ControlKeyword,
+  Constructor,
+  Builtin,
+  Callee,
+  Keyword,
+  trueKeyword[@name=Boolean],
+  falseKeyword[@name=Boolean],
+  None
+}
+
+@tokens {
+  space { $[ \t\r\n\u{feff}]+ }
+
+  Comment { ";" ![\n]* }
+
+  identifier {
+    @asciiLetter $[a-zA-Z0-9_!?+<>=/*\-]* |
+    $[\-+=/*] |
+    $[<>] "="?
+  }
+
+  Integer { "-"? @digit+ }
+
+  UInt { "u" @digit+ }
+
+  Buffer { "0x" $[0-9a-fA-F]* }
+
+  contractName { @asciiLetter $[a-zA-Z0-9_\-]* }
+
+  Principal { "'" $[0-9A-Z]+ ("." contractName)* | ("." contractName)+ }
+
+  TraitRef { "<" @asciiLetter $[a-zA-Z0-9_\-]* ">" }
+
+  stringStart[@name='"'] { '"' }
+
+  utf8StringStart[@name='u"'] { 'u"' }
+
+  "(" ")" "{" "}" ":" ","
+
+  @precedence { Buffer, Integer, UInt, utf8StringStart, TraitRef, identifier }
+}
+
+@external propSource clarityHighlighting from "./highlight.ts"
