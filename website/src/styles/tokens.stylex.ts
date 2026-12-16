@@ -2,14 +2,12 @@ import * as stylex from '@stylexjs/stylex'
 
 import { media } from './media.stylex.ts'
 
-const REDUCED_MOTION = '@media (prefers-reduced-motion: reduce)'
-const COARSE_POINTER = '@media (pointer: coarse)'
-
 export const colors = stylex.defineVars({
   canvas: 'light-dark(#f7f6f2, #0d0f11)',
   surface: 'light-dark(#ffffff, #15181b)',
   surfaceSunken: 'light-dark(#efede6, #0a0c0d)',
   surfaceHover: 'light-dark(#f1efe8, #1d2125)',
+  surfaceSunkenHover: 'light-dark(#e3dfd4, #1d2125)',
   border: 'light-dark(#e3dfd4, #252a2f)',
   text: 'light-dark(#1c1a15, #e9ebee)',
   textMuted: 'light-dark(#5c574b, #a4acb5)',
@@ -51,6 +49,7 @@ export const fonts = stylex.defineVars({
 })
 
 export const fontSizes = stylex.defineVars({
+  xxs: '0.6875rem',
   xs: '0.75rem',
   sm: '0.875rem',
   md: '1rem',
@@ -58,11 +57,12 @@ export const fontSizes = stylex.defineVars({
   xl: '1.375rem',
   xxl: '1.75rem',
   display: 'clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem)',
-  code: { default: '0.875rem', [COARSE_POINTER]: '1rem' },
+  code: { default: '0.875rem', [media.coarse]: '1rem' },
 })
 
 export const lineHeights = stylex.defineVars({
   tight: '1.1',
+  badge: '1.4',
   snug: '1.3',
   normal: '1.55',
   code: '1.65',
@@ -102,12 +102,12 @@ export const sizes = stylex.defineVars({
   controlLarge: '2.75rem',
   header: '3.5rem',
   sidebar: '15rem',
-  inspector: '22rem',
+  inspectorMin: '16rem',
+  editorPaneMin: '26rem',
+  splitHandle: '0.25rem',
   content: '76rem',
   prose: '38rem',
-  editorMin: '18rem',
-  inspectorTreeMax: 'calc(100dvh - 12rem)',
-  treeMax: '24rem',
+  article: '48rem',
   sheetMax: '80dvh',
   card: '17rem',
   tab: '4',
@@ -128,8 +128,8 @@ export const shadows = stylex.defineVars({
 })
 
 export const motion = stylex.defineVars({
-  fast: { default: '120ms', [REDUCED_MOTION]: '0ms' },
-  normal: { default: '200ms', [REDUCED_MOTION]: '0ms' },
+  fast: { default: '120ms', [media.reducedMotion]: '0ms' },
+  normal: { default: '200ms', [media.reducedMotion]: '0ms' },
   ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
 })
 
@@ -142,5 +142,10 @@ export const effects = stylex.defineVars({
 
 export const layers = stylex.defineVars({
   raised: '1',
+  sticky: '2',
   header: '10',
+})
+
+export const split = stylex.defineVars({
+  inspectorWidth: '22rem',
 })

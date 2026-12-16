@@ -1,0 +1,26 @@
+---
+import type { Tree } from '@lezer/common'
+import * as stylex from '@stylexjs/stylex'
+
+import { renderPath } from '../lib/tree.ts'
+import { treePathStyles as styles } from './TreePath.styles.ts'
+
+interface Props {
+  tree: Tree
+}
+
+const { tree } = Astro.props
+---
+
+<lg-tree-path {...stylex.props(styles.root)}>
+  <ol
+    aria-label="Node at cursor"
+    data-path
+    {...stylex.props(styles.path)}
+    set:html={renderPath(tree, 0)}
+  />
+</lg-tree-path>
+
+<script>
+  import '../client/tree-path.ts'
+</script>

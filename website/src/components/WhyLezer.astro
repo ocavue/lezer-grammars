@@ -1,0 +1,241 @@
+---
+import { join } from 'node:path'
+
+import * as stylex from '@stylexjs/stylex'
+
+import { parser as javascriptParser } from '../../../grammars/javascript/src/index.ts'
+import { findLanguage, GRAMMARS_DIR, languages } from '../lib/languages.ts'
+import { measurePackageSize, measureReuse, renderRecovery } from '../lib/why.ts'
+import { focus, section } from '../styles/shared.ts'
+import Icon from './Icon.astro'
+import { whyLezerStyles as styles } from './WhyLezer.styles.ts'
+
+const BROKEN = 'const port = 8080\nconst host = "localhost\nexport { port }\n'
+const INTEGRATIONS = [
+  { id: 'codemirror', label: 'CodeMirror 6' },
+  { id: 'prosemirror', label: 'ProseMirror' },
+  { id: 'highlight', label: '@lezer/highlight' },
+]
+
+/*
+ * How the "Incremental by design" numbers are measured
+ * ====================================================
+ *
+ * Everything below runs once, at build time, in Node. The browser receives
+ * only the resulting numbers. Nothing is hard-coded: a rebuild measures again.
+ *
+ * Input
+ * -----
+ * The document is this website's own `src/client/*.ts` files, imported with
+ * `?raw`, sorted by path and joined into one file (about 20 kB). It is real
+ * code, and it is large enough to show what Lezer does on files of a
+ * realistic size. It is parsed with the JavaScript grammar in its `ts`
+ * dialect.
+ *
+ * Steps (see `measureReuse` in `src/lib/why.ts`)
+ * ----------------------------------------------
+ * 1. Parse the file once. This gives the "previous" tree.
+ * 2. Simulate one keystroke: insert a single space at the start of the line
+ *    nearest to the middle of the file.
+ * 3. Do what an editor does after that keystroke:
+ *      fragments = TreeFragment.applyChanges(TreeFragment.addTree(previous), [change])
+ *      next      = parser.parse(after, fragments)
+ *    `TreeFragment.applyChanges` cuts the previous tree around the change and
+ *    keeps the rest as fragments that the parser may reuse.
+ * 4. Count what was really reused. When the LR parser reuses part of the
+ *    previous tree, it puts the same `Tree` / `TreeBuffer` object into the
+ *    new tree; it does not copy it. So we collect every subtree object of
+ *    the previous tree into a Set, then walk the new tree from the top:
+ *      - a subtree object that is also in the Set was reused: add its
+ *        `length` (in characters) and do not descend into it;
+ *      - any other `Tree` was built again: descend into its children;
+ *      - any other `TreeBuffer` was parsed again: it adds nothing.
+ * 5. percent = floor(reused characters / document length * 100).
+ *
+ * What the numbers mean, and what they do not mean
+ * -------------------------------------------------
+ * - "Reused" is the number of characters of the new document that are
+ *   covered by subtrees taken over from the previous tree. "Parsed again"
+ *   is the rest: the region around the edit, plus the nodes on the path from
+ *   the edit up to the root, which are always rebuilt.
+ * - It is not the coverage of the fragments. The fragments only say what the
+ *   parser is allowed to try to reuse; they cover nearly 100% of the file
+ *   for any small edit. An earlier version of this card showed that number,
+ *   and it was misleading.
+ * - It depends on file size. Lezer stores small subtrees in flat
+ *   `TreeBuffer`s, and it only reuses whole nodes. On a file of a few hundred
+ *   characters (for example the 800-character JavaScript demo sample), the
+ *   real reuse is 0%: parsing such a file again is cheaper than reusing it.
+ *   Measured with the same method on that sample repeated N times:
+ *   x1 to x4 (0.8 to 3 kB) 0%, x8 (6 kB) about 74%, x30 (24 kB) about 93%.
+ * - It is a single sample: one edit at one position in one file. A different
+ *   edit position gives a somewhat different number.
+ */
+const clientSources = import.meta.glob<string>('../client/*.ts', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+const clientSource = Object.keys(clientSources)
+  .sort()
+  .map((path) => clientSources[path])
+  .join('\n')
+const reuse = measureReuse(javascriptParser.configure({ dialect: 'ts' }), clientSource)
+const javascript = findLanguage('javascript')!
+const recovery = renderRecovery(javascript, BROKEN)
+const format = (count: number) => count.toLocaleString('en-US')
+/*
+ * How the package sizes in "One small package per language" are measured
+ * =======================================================================
+ *
+ * Measured at build time for each example package; nothing is hard-coded.
+ *
+ * 1. Bundle `grammars/<id>/src/index.ts` with rolldown (the bundler inside
+ *    Vite 8), as an ES module, minified. Its own dependencies are bundled in:
+ *    for a package that re-exports an official parser, such as `json`, that
+ *    is `@lezer/json`.
+ * 2. Keep `@lezer/common`, `@lezer/lr` and `@lezer/highlight` external. Every
+ *    language shares this runtime, so an app pays for it once, not once per
+ *    language. The number is what one more language adds to a bundle.
+ * 3. Compress the result with Brotli at its highest quality (11), which is
+ *    what CDNs such as Cloudflare serve to current browsers.
+ * 4. Show the compressed byte count, in kB (1 kB = 1000 bytes).
+ */
+const packageExamples = await Promise.all(
+  ['json', 'python', 'rust'].map(async (id) => {
+    const language = findLanguage(id)!
+    return {
+      language,
+      bytes: await measurePackageSize(join(GRAMMARS_DIR, id, 'src', 'index.ts')),
+    }
+  }),
+)
+const formatKB = (bytes: number) => `${(bytes / 1000).toFixed(1)} kB`
+---
+
+<section id="why-lezer" aria-labelledby="why-lezer-heading" {...stylex.props(section.container)}>
+  <div {...stylex.props(section.head)}>
+    <p {...stylex.props(section.eyebrow)}>Why Lezer</p>
+    <h2 id="why-lezer-heading" {...stylex.props(section.title)}>
+      Built for live editors, not batch compilers.
+    </h2>
+    <p {...stylex.props(section.lead)}>
+      Every grammar here produces compact syntax trees that stay fast on every keystroke and stay
+      useful while the code is still broken.
+    </p>
+  </div>
+
+  <div {...stylex.props(styles.grid)}>
+    <article {...stylex.props(styles.card, styles.wide)}>
+      <div {...stylex.props(styles.cardText)}>
+        <span {...stylex.props(styles.icon)} aria-hidden="true">
+          <Icon name="bolt" />
+        </span>
+        <h3 {...stylex.props(styles.cardTitle)}>Incremental by design</h3>
+        <p {...stylex.props(styles.cardBody)}>
+          After an edit, Lezer reuses the unchanged parts of the previous tree and parses only the
+          region around the change.
+        </p>
+      </div>
+      <figure {...stylex.props(styles.artifact)}>
+        <figcaption {...stylex.props(styles.artifactHead)}>
+          One space typed in the middle of this site's joined <code>src/client/*.ts</code>(
+          {format(reuse.length)} characters)
+        </figcaption>
+        <p {...stylex.props(styles.reuseValue)}>{reuse.percent}% of the old tree reused</p>
+        <div
+          role="img"
+          aria-label={`${reuse.percent}% of the old tree reused`}
+          {...stylex.props(styles.bar, styles.reparsed)}
+        >
+          <span {...stylex.props(styles.fill(reuse.reused / reuse.length), styles.reused)}></span>
+        </div>
+        <div {...stylex.props(styles.legend)}>
+          <span {...stylex.props(styles.legendItem)}>
+            <span {...stylex.props(styles.dot, styles.reused)}></span>
+            Reused: {format(reuse.reused)} characters
+          </span>
+          <span {...stylex.props(styles.legendItem)}>
+            <span {...stylex.props(styles.dot, styles.reparsed)}></span>
+            Parsed again: {format(reuse.length - reuse.reused)} characters
+          </span>
+        </div>
+      </figure>
+    </article>
+
+    <article {...stylex.props(styles.card, styles.narrow)}>
+      <div {...stylex.props(styles.cardText)}>
+        <span {...stylex.props(styles.icon)} aria-hidden="true">
+          <Icon name="shield" />
+        </span>
+        <h3 {...stylex.props(styles.cardTitle)}>Error recovery</h3>
+        <p {...stylex.props(styles.cardBody)}>
+          Unfinished code never breaks the highlighting. The parser marks the broken region and
+          continues with the code after it.
+        </p>
+      </div>
+      <figure {...stylex.props(styles.artifact)}>
+        <ol {...stylex.props(styles.recovery)}>
+          {recovery.map((row) => (
+            <li {...stylex.props(styles.recoveryRow, row.isError && styles.recoveryRowError)}>
+              <code {...stylex.props(styles.recoveryCode)} set:html={row.html} />
+              <span {...stylex.props(styles.nodeBadge, row.isError && styles.nodeBadgeError)}>
+                {row.isError ? `⚠ ${row.node}` : row.node}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </figure>
+    </article>
+
+    <article {...stylex.props(styles.card, styles.narrow)}>
+      <div {...stylex.props(styles.cardText)}>
+        <span {...stylex.props(styles.icon)} aria-hidden="true">
+          <Icon name="package" />
+        </span>
+        <h3 {...stylex.props(styles.cardTitle)}>One small package per language</h3>
+        <p {...stylex.props(styles.cardBody)}>
+          Install only the languages you need, or all {languages.length} from one package. Plain ES
+          modules, no WebAssembly, and no fetches at runtime.
+        </p>
+      </div>
+      <figure {...stylex.props(styles.artifact)}>
+        <ul {...stylex.props(styles.packages)}>
+          {packageExamples.map(({ language, bytes }) => (
+            <li {...stylex.props(styles.packageRow)}>
+              <code>{language.packageName}</code>
+              <span {...stylex.props(styles.packageSize)}>{formatKB(bytes)}</span>
+            </li>
+          ))}
+        </ul>
+        <figcaption {...stylex.props(styles.artifactHead)}>
+          Minified and Brotli-compressed, without the shared @lezer runtime.
+        </figcaption>
+      </figure>
+    </article>
+
+    <article {...stylex.props(styles.card, styles.wide)}>
+      <div {...stylex.props(styles.cardText)}>
+        <span {...stylex.props(styles.icon)} aria-hidden="true">
+          <Icon name="plug" />
+        </span>
+        <h3 {...stylex.props(styles.cardTitle)}>The standard Lezer interface</h3>
+        <p {...stylex.props(styles.cardBody)}>
+          Every package exports a Lezer <code {...stylex.props(section.inlineCode)}>parser</code>.
+          It works with CodeMirror 6, ProseMirror, and @lezer/highlight without glue code.
+        </p>
+      </div>
+      <figure {...stylex.props(styles.artifact)}>
+        <figcaption {...stylex.props(styles.artifactHead)}>Jump to an example</figcaption>
+        <div {...stylex.props(styles.chips)}>
+          {INTEGRATIONS.map((item) => (
+            <a href={`/quick-start/#${item.id}`} {...stylex.props(styles.chip, focus.outer)}>
+              {item.label}
+              <Icon name="arrow" size="sm" />
+            </a>
+          ))}
+        </div>
+      </figure>
+    </article>
+  </div>
+</section>

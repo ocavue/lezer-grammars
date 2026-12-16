@@ -1,14 +1,22 @@
 ---
 import * as stylex from '@stylexjs/stylex'
 
-import { controls, focus } from '../styles/shared.ts'
+import { LEZER_URL, REPO_URL } from '../lib/links.ts'
+import { controls, focus, layout } from '../styles/shared.ts'
+import { themeStyles } from '../styles/theme.ts'
 import { headerStyles as styles } from './Header.styles.ts'
 import Icon from './Icon.astro'
 import Logo from './Logo.astro'
+
+interface Props {
+  wide?: boolean
+}
+
+const { wide = false } = Astro.props
 ---
 
 <header {...stylex.props(styles.header)}>
-  <div {...stylex.props(styles.inner)}>
+  <div {...stylex.props(styles.inner, wide && styles.wide)}>
     <a href="/" {...stylex.props(styles.brand, focus.outer)}>
       <Logo />
       <span {...stylex.props(styles.brandText)}>
@@ -16,30 +24,39 @@ import Logo from './Logo.astro'
       </span>
     </a>
     <nav aria-label="Site" {...stylex.props(styles.nav)}>
-      <a href="/#languages" {...stylex.props(styles.link, focus.inset)}>
+      <a href="/quick-start/" {...stylex.props(styles.link, focus.inset)}>
+        Quick start
+      </a>
+      <a href="/langs/javascript/" {...stylex.props(styles.link, styles.hideSmall, focus.inset)}>
         Languages
       </a>
       <a
-        href="https://lezer.codemirror.net/"
+        href={LEZER_URL}
+        target="_blank"
+        rel="noopener"
         {...stylex.props(styles.link, styles.hideSmall, focus.inset)}
       >
         Lezer
+        <Icon name="external" size="sm" />
       </a>
-      <button
-        type="button"
-        data-theme-toggle
-        {...stylex.props(controls.iconButton, focus.inset)}
-        aria-label="Switch to dark theme"
-      >
-        <span data-theme-icon="light">
-          <Icon name="moon" />
-        </span>
-        <span data-theme-icon="dark" hidden>
-          <Icon name="sun" />
-        </span>
-      </button>
+      <lg-theme-toggle {...stylex.props(layout.contents)}>
+        <button
+          type="button"
+          {...stylex.props(controls.iconButton, focus.inset)}
+          aria-label="Toggle dark theme"
+        >
+          <span {...stylex.props(themeStyles.lightIcon)}>
+            <Icon name="moon" />
+          </span>
+          <span {...stylex.props(themeStyles.darkIcon)}>
+            <Icon name="sun" />
+          </span>
+        </button>
+      </lg-theme-toggle>
       <a
-        href="https://github.com/prosekit/lezer-grammars"
+        href={REPO_URL}
+        target="_blank"
+        rel="noopener"
         {...stylex.props(controls.iconButton, focus.inset)}
         aria-label="GitHub repository"
       >
@@ -50,7 +67,5 @@ import Logo from './Logo.astro'
 </header>
 
 <script>
-  import { setupThemeToggle } from '../client/theme.ts'
-
-  setupThemeToggle()
+  import '../client/theme-toggle.ts'
 </script>
