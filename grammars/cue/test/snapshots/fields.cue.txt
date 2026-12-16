@@ -1,0 +1,93 @@
+ 1 │ package schema
+   │ └─────┤ └────┴─ Identifier · variableName
+   │       └──────── Keyword · keyword
+   │                 in SourceFile › PackageClause
+ 2 │ import (
+   │ └────┤ └─ "(" · punctuation
+   │      └─── Keyword · keyword
+   │           in SourceFile › ImportDeclaration
+ 3 │ →str "strings"
+   │  └─┤ │└─────┤└─ CloseQuote · string         in SourceFile › ImportDeclaration › ImportSpec › String › QuotedString
+   │    │ │      └── Text · string               in SourceFile › ImportDeclaration › ImportSpec › String › QuotedString
+   │    │ └───────── "\"" · string               in SourceFile › ImportDeclaration › ImportSpec › String › QuotedString
+   │    └─────────── Identifier · variableName   in SourceFile › ImportDeclaration › ImportSpec
+ 4 │ →"math"
+   │  │└──┤└─ CloseQuote · string
+   │  │   └── Text · string
+   │  └────── "\"" · string
+   │          in SourceFile › ImportDeclaration › ImportSpec › String › QuotedString
+ 5 │ )
+   │ └─ ")" · punctuation
+   │    in SourceFile › ImportDeclaration
+ 6 │ #Config~C: {
+   │ └─────┤│││ └─ "{" · punctuation           in SourceFile › Field › Struct
+   │       │││└─── ":" · punctuation           in SourceFile › Field
+   │       ││└──── Identifier · variableName   in SourceFile › Field › Label › Alias
+   │       │└───── "~" · operator              in SourceFile › Field › Label › Alias
+   │       └────── Identifier · variableName   in SourceFile › Field › Label › Alias
+ 7 │ →id!: string @json(id)
+   │  └┤││ └────┤ └───────┴─ Attribute · meta            in SourceFile › Field › Struct › Field
+   │   │││      └─────────── Identifier · variableName   in SourceFile › Field › Struct › Field
+   │   ││└────────────────── ":" · punctuation           in SourceFile › Field › Struct › Field
+   │   │└─────────────────── "!" · operator              in SourceFile › Field › Struct › Field › Label › PostfixExpression
+   │   └──────────────────── Identifier · propertyName   in SourceFile › Field › Struct › Field › Label › PostfixExpression
+ 8 │ →label?: str.ToUpper(C.id)
+   │  └───┤││ └─┤│└─────┤│││└┤└─ ")" · punctuation             in SourceFile › Field › Struct › Field › CallExpression
+   │      │││   ││      ││││ └── PropertyName · propertyName   in SourceFile › Field › Struct › Field › CallExpression › Selector
+   │      │││   ││      │││└──── "." · punctuation             in SourceFile › Field › Struct › Field › CallExpression › Selector
+   │      │││   ││      ││└───── Identifier · variableName     in SourceFile › Field › Struct › Field › CallExpression › Selector
+   │      │││   ││      │└────── "(" · punctuation             in SourceFile › Field › Struct › Field › CallExpression
+   │      │││   ││      └─────── PropertyName · propertyName   in SourceFile › Field › Struct › Field › CallExpression › Selector
+   │      │││   │└────────────── "." · punctuation             in SourceFile › Field › Struct › Field › CallExpression › Selector
+   │      │││   └─────────────── Identifier · variableName     in SourceFile › Field › Struct › Field › CallExpression › Selector
+   │      ││└─────────────────── ":" · punctuation             in SourceFile › Field › Struct › Field
+   │      │└──────────────────── "?" · operator                in SourceFile › Field › Struct › Field › Label › PostfixExpression
+   │      └───────────────────── Identifier · propertyName     in SourceFile › Field › Struct › Field › Label › PostfixExpression
+ 9 │ →_hidden: math.Pi
+   │  └─────┤│ └──┤│└┴─ PropertyName · propertyName   in SourceFile › Field › Struct › Field › Selector
+   │        ││    │└─── "." · punctuation             in SourceFile › Field › Struct › Field › Selector
+   │        ││    └──── Identifier · variableName     in SourceFile › Field › Struct › Field › Selector
+   │        │└───────── ":" · punctuation             in SourceFile › Field › Struct › Field
+   │        └────────── Identifier · propertyName     in SourceFile › Field › Struct › Field › Label
+10 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › Field › Struct
+11 │ items: [string]~(Name, _): {key: Name}
+   │ └───┤│ │└────┤│││└──┤│ │││ │└─┤│ └──┤└─ "}" · punctuation           in SourceFile › Field › Field › Struct
+   │     ││ │     ││││   ││ │││ │  ││    └── Identifier · variableName   in SourceFile › Field › Field › Struct › Field
+   │     ││ │     ││││   ││ │││ │  │└─────── ":" · punctuation           in SourceFile › Field › Field › Struct › Field
+   │     ││ │     ││││   ││ │││ │  └──────── Identifier · propertyName   in SourceFile › Field › Field › Struct › Field › Label
+   │     ││ │     ││││   ││ │││ └─────────── "{" · punctuation           in SourceFile › Field › Field › Struct
+   │     ││ │     ││││   ││ ││└───────────── ":" · punctuation           in SourceFile › Field › Field
+   │     ││ │     ││││   ││ │└────────────── ")" · punctuation           in SourceFile › Field › Field › Label › Alias
+   │     ││ │     ││││   ││ └─────────────── Identifier · variableName   in SourceFile › Field › Field › Label › Alias
+   │     ││ │     ││││   │└───────────────── "," · punctuation           in SourceFile › Field › Field › Label › Alias
+   │     ││ │     ││││   └────────────────── Identifier · variableName   in SourceFile › Field › Field › Label › Alias
+   │     ││ │     │││└────────────────────── "(" · punctuation           in SourceFile › Field › Field › Label › Alias
+   │     ││ │     ││└─────────────────────── "~" · operator              in SourceFile › Field › Field › Label › Alias
+   │     ││ │     │└──────────────────────── "]" · punctuation           in SourceFile › Field › Field › Label › Alias › List
+   │     ││ │     └───────────────────────── Identifier · variableName   in SourceFile › Field › Field › Label › Alias › List
+   │     ││ └─────────────────────────────── "[" · punctuation           in SourceFile › Field › Field › Label › Alias › List
+   │     │└───────────────────────────────── ":" · punctuation           in SourceFile › Field
+   │     └────────────────────────────────── Identifier · propertyName   in SourceFile › Field › Label
+12 │ "two words": true
+   │ │└───────┤││ └──┴─ Boolean · bool        in SourceFile › Field
+   │ │        ││└────── ":" · punctuation     in SourceFile › Field
+   │ │        │└─────── CloseQuote · string   in SourceFile › Field › Label › String › QuotedString
+   │ │        └──────── Text · string         in SourceFile › Field › Label › String › QuotedString
+   │ └───────────────── "\"" · string         in SourceFile › Field › Label › String › QuotedString
+13 │ ("key" + "2"): null
+   │ ││└─┤│ │ │││││ └──┴─ Null · keyword        in SourceFile › Field
+   │ ││  ││ │ ││││└────── ":" · punctuation     in SourceFile › Field
+   │ ││  ││ │ │││└─────── ")" · punctuation     in SourceFile › Field › Label › ParenthesizedExpression
+   │ ││  ││ │ ││└──────── CloseQuote · string   in SourceFile › Field › Label › ParenthesizedExpression › BinaryExpression › String › QuotedString
+   │ ││  ││ │ │└───────── Text · string         in SourceFile › Field › Label › ParenthesizedExpression › BinaryExpression › String › QuotedString
+   │ ││  ││ │ └────────── "\"" · string         in SourceFile › Field › Label › ParenthesizedExpression › BinaryExpression › String › QuotedString
+   │ ││  ││ └──────────── "+" · operator        in SourceFile › Field › Label › ParenthesizedExpression › BinaryExpression
+   │ ││  │└────────────── CloseQuote · string   in SourceFile › Field › Label › ParenthesizedExpression › BinaryExpression › String › QuotedString
+   │ ││  └─────────────── Text · string         in SourceFile › Field › Label › ParenthesizedExpression › BinaryExpression › String › QuotedString
+   │ │└────────────────── "\"" · string         in SourceFile › Field › Label › ParenthesizedExpression › BinaryExpression › String › QuotedString
+   │ └─────────────────── "(" · punctuation     in SourceFile › Field › Label › ParenthesizedExpression
+14 │ ...
+   │ └─┴─ "..." · operator
+   │      in SourceFile › Ellipsis

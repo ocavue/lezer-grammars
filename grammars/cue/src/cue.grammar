@@ -1,0 +1,84 @@
+@top SourceFile { sequence<topItem> }
+topItem { declaration }
+@skip { space | Comment }
+
+sequence<item> { (item (sep item)* sep?)? }
+sep { "," | newline }
+declaration { PackageClause | ImportDeclaration | Attribute | LetClause | embedding }
+PackageClause { kw<"package"> Identifier }
+ImportDeclaration { kw<"import"> (ImportSpec | "(" sequence<ImportSpec> ")") }
+ImportSpec { Identifier? String }
+LetClause { kw<"let"> Identifier "=" expr }
+embedding { Field | Comprehension | Ellipsis | expr Attribute* }
+Label { expr }
+Field { Label ":" (Field | expr Attribute*) }
+Ellipsis { "..." expr? }
+Struct { struct }
+struct { "#"? "{" sequence<declaration> "}" }
+ComprehensionBody { struct }
+List { "#"? "[" sequence<embedding> "]" }
+
+Comprehension { (ForClause | IfClause | TryClause) (sep? clause)* sep? ComprehensionBody ((kw<"else"> | kw<"otherwise"> | kw<"fallback">) ComprehensionBody)? }
+clause { ForClause | IfClause | LetClause | TryClause }
+ForClause { kw<"for"> Identifier ("," Identifier)? kw<"in"> expr }
+IfClause { kw<"if"> expr }
+TryClause { kw<"try"> (Identifier "=" expr)? }
+
+@precedence { suffix @left, unary, mul @left, add @left, compare @left, and @left, or @left, unify @left, union @left, assign @right }
+
+expr { Identifier | Number | String | Boolean | Null | Bottom | Struct | List | ParenthesizedExpression |
+  UnaryExpression | BinaryExpression | Selector | Index | CallExpression | FunctionSignature | Alias | PostfixExpression }
+ParenthesizedExpression { "(" expr sep? ")" }
+PropertyName { identifier }
+Selector { expr !suffix "." (PropertyName | String | Null | Boolean) }
+Index { expr !suffix "[" expr sep? "]" }
+FunctionSignature[@dynamicPrecedence=1] { kw<"func"> "(" sequence<embedding> ")" }
+CallExpression { expr !suffix "(" sequence<embedding> ")" }
+Alias { expr !suffix "~" (Identifier | "(" Identifier ("," Identifier)? ")") }
+PostfixExpression { expr !suffix ("?" | "!" | "...") }
+UnaryExpression { ("+" | "-" | "*" | "!" | "==" | comparison) !unary expr }
+comparison { "<" | ">" | "<=" | ">=" | "!=" | "=~" | "!~" }
+BinaryExpression {
+  expr !mul ("*" | "/") expr |
+  expr !add ("+" | "-") expr |
+  expr !compare (comparison | "==") expr |
+  expr !and "&&" expr |
+  expr !or "||" expr |
+  expr !unify "&" expr |
+  expr !union "|" expr |
+  expr !assign ("=" | "->") expr
+}
+kw<word> { @extend[@name=Keyword]<identifier,word> }
+Identifier { identifier }
+Boolean { @specialize<identifier,"true" | "false"> }
+Null { @specialize<identifier,"null"> }
+Number { numeric | beforeEllipsis }
+String { QuotedString | RawString | Bytes }
+body { expr sep? ")" }
+
+@skip {} {
+  QuotedString { '"' (Text | Escape | Interpolation)* CloseQuote }
+  Interpolation { InterpolationStart body }
+}
+
+@local tokens {
+  InterpolationStart { "\\(" $[ \t\r\n]* }
+  Escape { "\\" ![(\n] }
+  Text { !["\\\n]+ }
+  CloseQuote { '"' }
+}
+
+@external tokens scan from "./tokens.ts" { beforeEllipsis, newline, RawString, Bytes, Attribute }
+@tokens {
+  "#" "(" ")" "[" "]" "{" "}" ":" "," "." "!" "?" "~" "..." "=" "->" "+" "-" "*" "/" "==" "!=" "=~" "!~" "<" ">" "<=" ">=" "||" "&&" "|" "&" '"'
+  space { $[ \t\r\uFEFF]+ | "\n" }
+  Comment { "//" ![\n]* }
+  Bottom { "_|_" }
+  letter { $[a-zA-Z_$\u00a0-\ufefe\uff00-\uffff] }
+  identifier { ("#" | "_#")? letter (letter | @digit)* }
+  digits { @digit ("_"? @digit)* }
+  numeric { "0" $[xX] $[0-9a-fA-F_]+ | "0b" $[01_]+ | "0o" $[0-7_]+ |
+    (digits ("." digits?)? | "." digits) ($[eE] $[+\-]? digits | $[KMGTP] "i"?)? }
+  @precedence { Comment, "/", Bottom, identifier, "#", "...", numeric, "." }
+}
+@external propSource cueHighlighting from "./highlight.ts"
