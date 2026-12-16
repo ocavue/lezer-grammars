@@ -36,7 +36,7 @@ TypeName { Identifier | QuotedName }
 StateDiagram { states (sep lines<stateItem>)? }
 stateItem { StateDeclaration | Transition | Directive | StateNote | Divider }
 StateDeclaration { state (String alias)? Identifier (Annotation | "{" lines<stateItem> "}")? }
-StateNote { note Position Identifier (":" Text | newline (Content? newline)* End note) }
+StateNote { note Position Identifier (":" Text | newline (Content? newline)* NoteEnd) }
 Transition { State (Arrow State)* (":" Text)? }
 State { (Identifier | Boundary) StyleClass? }
 
@@ -46,7 +46,7 @@ EntityStatement { Entity (Cardinality Entity ":" Text | EntityBody)? }
 Entity { (Identifier | String) Square? StyleClass? }
 Cardinality { Quantity Join Quantity | Symbols }
 EntityBody { "{" sep* (Attribute sep*)* "}" }
-Attribute { AttributeType Identifier (Key ("," Key)*)? String? }
+Attribute { AttributeType PrimaryKey? Identifier (Key ("," Key)*)? String? }
 
 Gantt { gantt (sep lines<ganttItem>)? }
 ganttItem { Directive | Section | Task }
@@ -78,10 +78,12 @@ OtherDiagram { other Text? (sep lines<Content>)? }
   @precedence { Arrow, LinkStart }
   @precedence { Comment, EdgeText }
   @precedence { Comment, Value }
-  @precedence { Comment, Content }
+  NoteEnd[@name=Keyword] { "end" $[ \t]+ "note" }
+  @precedence { Comment, NoteEnd, Content }
   Direction { "TD" | "TB" | "BT" | "RL" | "LR" }
   word { $[a-zA-Z0-9_\u0080-\uFFFF] }
-  Identifier { word+ ("-" word+)* ("~" ![~\n]+ "~")? }
+  name { word+ ("-" word+)* }
+  Identifier { name ("~" ![~\n]+ "~")? }
   QuotedName { "\x60" ![\x60\n]+ "\x60" }
   String { '"' !["\n]* '"' }
   quoted { '"' !["]* '"' }
@@ -90,17 +92,17 @@ OtherDiagram { other Text? (sep lines<Content>)? }
   Diamond { "{" (quoted | ![}"\n])* "}"+ }
   Asymmetric { ">" ![\]\n]* "]" }
   PropertyName { word+ }
-  Value { ![ \t\r\n,}";]+ }
+  Value { ![ \t\r\n,}";] ($[ \t]* ![ \t\r\n,}";])* }
   EdgeId { word+ "@" }
   Arrow { $[<ox]? ("--" "-"+ | "--" "-"* $[>ox] | "-"? "." "."* "-" ">"? | "==" "="+ | "==" "="* ">" | "~~~") }
   LinkStart { "--" | "==" | "-." }
-  EdgeText { ![ \t\r\n;] ![\r\n;=\-.]* }
+  EdgeText { ![ \t\r\n;] ($[ \t]* ("-"? ![ \t\r\n;=\-.]))* }
   EdgeLabel { "|" ![|\n]* "|" }
-  Sender[@name=Identifier] { word+ }
-  MessageArrow { "()"? "<<"? "-" "-"? (">" ">"? | "x" | ")") "()"? }
+  Sender[@name=Identifier] { word+ ("-" $[a-wy-zA-Z0-9_\u0080-\uFFFF] word*)* }
+  MessageArrow { "()"? "<<"? "-" "-"? (">" ">"? | "//" | "x" | ")") "()"? }
   Activation { "+" | "-" }
   Visibility { $[+#~\-] }
-  MemberText { ![ \t\r\n;}] ![\r\n;}]* }
+  MemberText { ![ \t\r\n;}] ($[ \t]* ![ \t\r\n;}])* }
   @precedence { Comment, Visibility, MemberText }
   Annotation { "<<" ![>\n]+ ">>" }
   Relation { ("<|" | "<" | "*" | "o" | "()")? ("--" | "..") ("|>" | ">" | "*" | "o" | "()")? }
@@ -110,12 +112,13 @@ OtherDiagram { other Text? (sep lines<Content>)? }
   Join { "optionally "? "to" }
   Symbols { $[|o{}] $[|o{}] ("--" | "..") $[|o{}] $[|o{}] }
   Quantity { "only one" | "one or more" | "zero or more" | "zero or one" | "many(0)" | "many(1)" | "many" | "one" | "1" | "0+" | "1+" }
-  AttributeType { word+ ("[]" | "?" | "(" @digit+ ")")? }
+  PrimaryKey { "*" }
+  AttributeType { name ("[]" | "?" | "(" @digit+ ")")? }
   Key { "PK" | "FK" | "UK" }
   @precedence { Key, AttributeType }
   Status { "done" | "crit" | "active" | "milestone" | "vert" }
-  Date { @digit+ "-" @digit+ "-" @digit+ }
-  Duration { @digit+ $[smhdwy] }
+  Date { @digit+ "-" @digit+ "-" @digit+ (" " @digit+ ":" @digit+ (":" @digit+)?)? }
+  Duration { @digit+ ("." @digit+)? $[smhdwy] }
   Dependency { ("after" | "until") " " ![,\n;]+ }
   @precedence { Status, Date, Duration, Dependency, Value }
   "." "@{" ":" "," ";" "{" "}" "&" ":::"

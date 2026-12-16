@@ -2,7 +2,7 @@ import type { NodePropSource } from '@lezer/common'
 import { styleTags, tags } from '@lezer/highlight'
 
 export const mermaidHighlighting: NodePropSource = styleTags({
-  'Keyword Position Direction Status Key': tags.keyword,
+  'Keyword Position Direction Status Key PrimaryKey': tags.keyword,
   Comment: tags.lineComment,
   'Identifier EdgeId': tags.variableName,
   'TypeName/Identifier QuotedName AttributeType Entity/Identifier': tags.typeName,
