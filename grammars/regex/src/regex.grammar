@@ -1,0 +1,143 @@
+@top Regex { Pattern (newline Pattern)* }
+
+Pattern { disjunction }
+
+disjunction { term* ("|" term*)* }
+
+term { atom Quantifier? | Comment }
+
+atom {
+  Character |
+  AnyCharacter |
+  Anchor |
+  Escape |
+  CharacterClassEscape |
+  UnicodeProperty |
+  Backreference |
+  Recursion |
+  CharacterClass |
+  Group |
+  NonCapturingGroup |
+  NamedGroup |
+  AtomicGroup |
+  Lookahead |
+  Lookbehind |
+  ModifierGroup |
+  Conditional
+}
+
+Group { "(" disjunction ")" }
+
+NonCapturingGroup { ("(?:" | "(?|") disjunction ")" }
+
+NamedGroup {
+  ("(?<" | "(?P<") GroupName ">" disjunction ")" |
+  "(?'" GroupName "'" disjunction ")"
+}
+
+AtomicGroup { "(?>" disjunction ")" }
+
+Lookahead { ("(?=" | "(?!") disjunction ")" }
+
+Lookbehind { ("(?<=" | "(?<!") disjunction ")" }
+
+ModifierGroup { InlineFlags (")" | ":" disjunction ")") }
+
+Conditional { "(?(" Condition ")" disjunction ")" }
+
+CharacterClass { ("[" | "[^") classItem* "]" }
+
+classItem {
+  classAtom |
+  ClassRange |
+  NestedClass |
+  bracketCharacter |
+  PosixClass |
+  ClassStringDisjunction |
+  ClassSetOperator |
+  classDash
+}
+
+NestedClass[@name=CharacterClass] { (nestedOpen | nestedOpenNegated) classItem* "]" }
+
+ClassRange { classAtom rangeDash classAtom }
+
+classAtom { classCharacter | Escape | CharacterClassEscape | UnicodeProperty }
+
+@external tokens rangeDashTokenizer from "./tokens.ts" { rangeDash[@name="-"] }
+
+@external tokens nestedClassTokenizer from "./tokens.ts" {
+  nestedOpen[@name="["],
+  nestedOpenNegated[@name="[^"],
+  bracketCharacter[@name=Character]
+}
+
+@tokens {
+  Character { ![\\^$.|?*+()[\]\n\r] | "]" }
+
+  newline { "\r"? "\n" | "\r" }
+
+  classCharacter[@name=Character] { ![\\[\]\n\r-] }
+
+  classDash[@name="-"] { "-" }
+
+  AnyCharacter { "." }
+
+  Anchor { "^" | "$" | "\\" $[bBAzZG] }
+
+  hex { @digit | $[a-fA-F] }
+
+  name { $[a-zA-Z_] $[a-zA-Z0-9_]* }
+
+  Escape {
+    "\\" ![\n\r] |
+    "\\x" hex hex |
+    "\\x{" hex+ "}" |
+    "\\u" hex hex hex hex |
+    "\\u{" hex+ "}" |
+    "\\c" @asciiLetter |
+    "\\0" $[0-7]* |
+    "\\o{" $[0-7]+ "}"
+  }
+
+  CharacterClassEscape { "\\" $[dDwWsShHvVRNX] }
+
+  UnicodeProperty { "\\" $[pP] ("{" "^"? ![}\n\r]+ "}" | @asciiLetter) }
+
+  Backreference {
+    "\\" $[1-9] @digit* |
+    "\\k<" name ">" |
+    "\\k'" name "'" |
+    "\\k{" name "}" |
+    "\\g" ("{" "-"? (@digit+ | name) "}" | "-"? @digit+ | "<" name ">" | "'" name "'") |
+    "(?P=" name ")"
+  }
+
+  Recursion { "(?" ("R" | $[+-]? @digit+ | "&" name | "P>" name) ")" }
+
+  Quantifier { ($[*+?] | "{" (@digit+ ("," @digit*)? | "," @digit+) "}") $[?+]? }
+
+  InlineFlags { "(?" ($[a-zA-Z]+ ("-" $[a-zA-Z]*)? | "-" $[a-zA-Z]+ | "^" $[a-zA-Z]*) }
+
+  Comment { "(?#" ![)\n\r]* ")" }
+
+  Condition { ![)\n\r]+ }
+
+  GroupName { name }
+
+  PosixClass { "[:" "^"? @asciiLetter+ ":]" }
+
+  ClassStringDisjunction { "\\q{" ![}\n\r]* "}" }
+
+  ClassSetOperator { "--" | "&&" }
+
+  @precedence { Backreference, Recursion, "(?P<", InlineFlags, "(" }
+
+  @precedence { Anchor, CharacterClassEscape, UnicodeProperty, Backreference, ClassStringDisjunction, Escape }
+
+  "(" ")" "(?:" "(?|" "(?<" "(?P<" "(?'" "(?>" "(?=" "(?!" "(?<=" "(?<!" "(?(" "[" "[^" "]" "|" ":" ">" "'"
+}
+
+@external propSource regexHighlighting from "./highlight.ts"
+
+@detectDelim
