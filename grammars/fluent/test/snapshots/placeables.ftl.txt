@@ -1,0 +1,127 @@
+ 1 │ var = { $name }
+   │ └─┤ │ │ └───┤ └─ "}" · punctuation                      in Resource › Message › Pattern › Placeable
+   │   │ │ │     └─── VariableReference · variableName2      in Resource › Message › Pattern › Placeable
+   │   │ │ └───────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │   │ └─────────── "=" · operator                         in Resource › Message
+   │   └───────────── Identifier · variableName.definition   in Resource › Message
+ 2 │ msg-ref = { hello }
+   │ └─────┤ │ │ └───┤ └─ "}" · punctuation                      in Resource › Message › Pattern › Placeable
+   │       │ │ │     └─── Identifier · variableName              in Resource › Message › Pattern › Placeable › MessageReference
+   │       │ │ └───────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │       │ └─────────── "=" · operator                         in Resource › Message
+   │       └───────────── Identifier · variableName.definition   in Resource › Message
+ 3 │ attr-ref = { hello.title }
+   │ └──────┤ │ │ └───┤│└───┤ └─ "}" · punctuation                      in Resource › Message › Pattern › Placeable
+   │        │ │ │     ││    └─── Identifier · propertyName              in Resource › Message › Pattern › Placeable › MessageReference › AttributeAccessor
+   │        │ │ │     │└──────── "." · operator                         in Resource › Message › Pattern › Placeable › MessageReference › AttributeAccessor
+   │        │ │ │     └───────── Identifier · variableName              in Resource › Message › Pattern › Placeable › MessageReference
+   │        │ │ └─────────────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │        │ └───────────────── "=" · operator                         in Resource › Message
+   │        └─────────────────── Identifier · variableName.definition   in Resource › Message
+ 4 │ string = { "string with \" quote and \\ slash" }
+   │ └────┤ │ │ │            └┤└─────────┤└┤└─────│ └─ "}" · punctuation                      in Resource › Message › Pattern › Placeable
+   │      │ │ │ │             │          │ │      └─── Quote · string                         in Resource › Message › Pattern › Placeable › StringLiteral
+   │      │ │ │ │             │          │ │      └─── StringLiteral · string                 in Resource › Message › Pattern › Placeable
+   │      │ │ │ │             │          │ └────────── Escape · string2                       in Resource › Message › Pattern › Placeable › StringLiteral
+   │      │ │ │ │             │          └──────────── StringLiteral · string                 in Resource › Message › Pattern › Placeable
+   │      │ │ │ │             └─────────────────────── Escape · string2                       in Resource › Message › Pattern › Placeable › StringLiteral
+   │      │ │ │ └───────────────────────────────────── Quote · string                         in Resource › Message › Pattern › Placeable › StringLiteral
+   │      │ │ └─────────────────────────────────────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │      │ └───────────────────────────────────────── "=" · operator                         in Resource › Message
+   │      └─────────────────────────────────────────── Identifier · variableName.definition   in Resource › Message
+ 5 │ escapes = { "\u0041 \U01F600" }
+   │ └─────┤ │ │ │└────┤│└──────┤│ └─ "}" · punctuation                      in Resource › Message › Pattern › Placeable
+   │       │ │ │ │     ││       │└─── Quote · string                         in Resource › Message › Pattern › Placeable › StringLiteral
+   │       │ │ │ │     ││       └──── Escape · string2                       in Resource › Message › Pattern › Placeable › StringLiteral
+   │       │ │ │ │     │└──────────── StringLiteral · string                 in Resource › Message › Pattern › Placeable
+   │       │ │ │ │     └───────────── Escape · string2                       in Resource › Message › Pattern › Placeable › StringLiteral
+   │       │ │ │ └─────────────────── Quote · string                         in Resource › Message › Pattern › Placeable › StringLiteral
+   │       │ │ └───────────────────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │       │ └─────────────────────── "=" · operator                         in Resource › Message
+   │       └───────────────────────── Identifier · variableName.definition   in Resource › Message
+ 6 │ numbers = { 42 } { -3.14 } { 0.5 }
+   │ └─────┤ │ │ └┤ │ │ └───┤ │ │ └─┤ └─ "}" · punctuation                      in Resource › Message › Pattern › Placeable
+   │       │ │ │  │ │ │     │ │ │   └─── NumberLiteral · number                 in Resource › Message › Pattern › Placeable
+   │       │ │ │  │ │ │     │ │ └─────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │       │ │ │  │ │ │     │ └───────── "}" · punctuation                      in Resource › Message › Pattern › Placeable
+   │       │ │ │  │ │ │     └─────────── NumberLiteral · number                 in Resource › Message › Pattern › Placeable
+   │       │ │ │  │ │ └───────────────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │       │ │ │  │ └─────────────────── "}" · punctuation                      in Resource › Message › Pattern › Placeable
+   │       │ │ │  └───────────────────── NumberLiteral · number                 in Resource › Message › Pattern › Placeable
+   │       │ │ └──────────────────────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │       │ └────────────────────────── "=" · operator                         in Resource › Message
+   │       └──────────────────────────── Identifier · variableName.definition   in Resource › Message
+ 7 │ nested = { { "x" } }
+   │ └────┤ │ │ │ │ │ │ └─ "}" · punctuation                      in Resource › Message › Pattern › Placeable
+   │      │ │ │ │ │ │ └─── "}" · punctuation                      in Resource › Message › Pattern › Placeable › Placeable
+   │      │ │ │ │ │ └───── Quote · string                         in Resource › Message › Pattern › Placeable › Placeable › StringLiteral
+   │      │ │ │ │ └─────── Quote · string                         in Resource › Message › Pattern › Placeable › Placeable › StringLiteral
+   │      │ │ │ └───────── "{" · punctuation                      in Resource › Message › Pattern › Placeable › Placeable
+   │      │ │ └─────────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │      │ └───────────── "=" · operator                         in Resource › Message
+   │      └─────────────── Identifier · variableName.definition   in Resource › Message
+ 8 │ fn = { NUMBER($n, minimumFractionDigits: 2, style: "percent") }
+   │ └┤ │ │ └────┤│└┤│ └───────────────────┤│ ││ └───┤│ │       ││ └─ "}" · punctuation                      in Resource › Message › Pattern › Placeable
+   │  │ │ │      ││ ││                     ││ ││     ││ │       │└─── ")" · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │  │ │ │      ││ ││                     ││ ││     ││ │       └──── Quote · string                         in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument › StringLiteral
+   │  │ │ │      ││ ││                     ││ ││     ││ └──────────── Quote · string                         in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument › StringLiteral
+   │  │ │ │      ││ ││                     ││ ││     │└────────────── ":" · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument
+   │  │ │ │      ││ ││                     ││ ││     └─────────────── Identifier · propertyName              in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument
+   │  │ │ │      ││ ││                     ││ │└───────────────────── "," · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │  │ │ │      ││ ││                     ││ └────────────────────── NumberLiteral · number                 in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument
+   │  │ │ │      ││ ││                     │└──────────────────────── ":" · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument
+   │  │ │ │      ││ ││                     └───────────────────────── Identifier · propertyName              in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument
+   │  │ │ │      ││ │└─────────────────────────────────────────────── "," · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │  │ │ │      ││ └──────────────────────────────────────────────── VariableReference · variableName2      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │  │ │ │      │└────────────────────────────────────────────────── "(" · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │  │ │ │      └─────────────────────────────────────────────────── FunctionName · variableName            in Resource › Message › Pattern › Placeable › FunctionReference
+   │  │ │ └────────────────────────────────────────────────────────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │  │ └──────────────────────────────────────────────────────────── "=" · operator                         in Resource › Message
+   │  └────────────────────────────────────────────────────────────── Identifier · variableName.definition   in Resource › Message
+ 9 │ fn-empty = { PLATFORM() }
+   │ └──────┤ │ │ └──────┤││ └─ "}" · punctuation                      in Resource › Message › Pattern › Placeable
+   │        │ │ │        ││└─── ")" · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │        │ │ │        │└──── "(" · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │        │ │ │        └───── FunctionName · variableName            in Resource › Message › Pattern › Placeable › FunctionReference
+   │        │ │ └────────────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │        │ └──────────────── "=" · operator                         in Resource › Message
+   │        └────────────────── Identifier · variableName.definition   in Resource › Message
+10 │ fn-trailing = { DATETIME($date, month: "long",) }
+   │ └─────────┤ │ │ └──────┤│└───┤│ └───┤│ │    │││ └─ "}" · punctuation                      in Resource › Message › Pattern › Placeable
+   │           │ │ │        ││    ││     ││ │    ││└─── ")" · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │           │ │ │        ││    ││     ││ │    │└──── "," · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │           │ │ │        ││    ││     ││ │    └───── Quote · string                         in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument › StringLiteral
+   │           │ │ │        ││    ││     ││ └────────── Quote · string                         in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument › StringLiteral
+   │           │ │ │        ││    ││     │└──────────── ":" · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument
+   │           │ │ │        ││    ││     └───────────── Identifier · propertyName              in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument
+   │           │ │ │        ││    │└─────────────────── "," · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │           │ │ │        ││    └──────────────────── VariableReference · variableName2      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │           │ │ │        │└───────────────────────── "(" · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │           │ │ │        └────────────────────────── FunctionName · variableName            in Resource › Message › Pattern › Placeable › FunctionReference
+   │           │ │ └─────────────────────────────────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │           │ └───────────────────────────────────── "=" · operator                         in Resource › Message
+   │           └─────────────────────────────────────── Identifier · variableName.definition   in Resource › Message
+11 │ multiline-placeable = {
+   │ └─────────────────┤ │ └─ "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │                   │ └─── "=" · operator                         in Resource › Message
+   │                   └───── Identifier · variableName.definition   in Resource › Message
+12 │     $name
+   │     └───┴─ VariableReference · variableName2
+   │            in Resource › Message › Pattern › Placeable
+13 │ }
+   │ └─ "}" · punctuation
+   │    in Resource › Message › Pattern › Placeable
+14 │ block-placeable =
+   │ └─────────────┤ └─ "=" · operator
+   │               └─── Identifier · variableName.definition
+   │                    in Resource › Message
+15 │     { $first }
+   │     │ └────┤ └─ "}" · punctuation
+   │     │      └─── VariableReference · variableName2
+   │     └────────── "{" · punctuation
+   │                 in Resource › Message › Pattern › Placeable
+16 │ { $second } at column zero
+   │ │ └─────┤ │└─────────────┴─ Text                                in Resource › Message › Pattern
+   │ │       │ └──────────────── "}" · punctuation                   in Resource › Message › Pattern › Placeable
+   │ │       └────────────────── VariableReference · variableName2   in Resource › Message › Pattern › Placeable
+   │ └────────────────────────── "{" · punctuation                   in Resource › Message › Pattern › Placeable
