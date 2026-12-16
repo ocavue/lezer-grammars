@@ -1,29 +1,15 @@
-import { readdirSync, readFileSync } from 'node:fs'
-import { describe, it } from 'node:test'
-import { fileURLToPath } from 'node:url'
-
 import type { Parser } from '@lezer/common'
+import { describe, expect, it } from 'vitest'
 
 import { renderSnapshot } from './snapshot.ts'
 
-const keepString = (value: unknown) => String(value)
-
-export function testGrammar(parser: Parser, testDir: URL): void {
-  const samplesDir = new URL('samples/', testDir)
-  const snapshotsDir = new URL('snapshots/', testDir)
-  const files = readdirSync(samplesDir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
-    .map((entry) => entry.name)
-    .sort()
-
+export function testGrammar(parser: Parser, samples: Record<string, string>): void {
   describe('samples', () => {
-    for (const file of files) {
-      it(file, (t) => {
-        const input = readFileSync(new URL(file, samplesDir), 'utf8')
-        const snapshot = fileURLToPath(new URL(`${file}.txt`, snapshotsDir))
-        t.assert.fileSnapshot(renderSnapshot(parser.parse(input), input), snapshot, {
-          serializers: [keepString],
-        })
+    for (const [path, input] of Object.entries(samples)) {
+      const file = path.slice(path.lastIndexOf('/') + 1)
+      it(file, async () => {
+        const snapshot = renderSnapshot(parser.parse(input), input)
+        await expect(snapshot).toMatchFileSnapshot(`./snapshots/${file}.txt`)
       })
     }
   })

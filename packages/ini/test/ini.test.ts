@@ -2,4 +2,7 @@ import { testGrammar } from '@lezer-grammars/test-utils'
 
 import { parser } from '../src/index.ts'
 
-testGrammar(parser, new URL('.', import.meta.url))
+testGrammar(
+  parser,
+  import.meta.glob('./samples/*', { query: '?raw', import: 'default', eager: true }),
+)
