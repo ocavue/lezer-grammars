@@ -1,0 +1,38 @@
+@top Program { (ProcedureDefinition | item | newline)* }
+
+ProcedureDefinition { To ProcedureName ParameterList (newline (item | newline)*)? endBreak End }
+ProcedureName { word | Control }
+ParameterList { VariableName* OptionalParameter* RestParameter? Number? }
+OptionalParameter { "[" VariableName data+ "]" }
+RestParameter { "[" VariableName "]" }
+
+item { atom | List<close<"]">> | Array<close<"}">> | ParenthesizedExpression<close<")">> }
+close<t> { boundary? t }
+atom { Command | Control | VariableName | String | Number | Operator }
+Command { word }
+String { quoted | joined more* tail }
+
+data { atom | To | DataWord | newline | group }
+group { List<("]" | missing)> | Array<("}" | missing)> }
+List<close> { "[" data* close }
+Array<close> { "{" data* close Origin? }
+ParenthesizedExpression<close> { "(" (atom | group | ParenthesizedExpression<(")" | missing)> | To | newline)* close }
+
+@skip { space | Comment | Continuation }
+
+@external tokens words from "./tokens.ts" {
+  word, To, End, Control, VariableName, Number, DataWord, Origin,
+  quoted, joined, more, tail, Comment, missing, boundary, endBreak
+}
+
+@tokens {
+  "[" "]" "{" "}" "(" ")"
+  space { $[ \t\u{FEFF}]+ }
+  newline { "\r\n" | $[\r\n] }
+  Continuation { "~" newline }
+  Operator { $[+*/=<>\-] | "<>" | "<=" | ">=" }
+}
+
+@external propSource logoHighlighting from "./highlight.ts"
+
+@detectDelim

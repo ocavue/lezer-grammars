@@ -1,0 +1,14 @@
+export const LF = 10
+export const CR = 13
+export const TAB = 9
+export const SPACE = 32
+export const HASH = 35
+export const BANG = 33
+export const QUOTE = 34
+export const SEMICOLON = 59
+export const TILDE = 126
+export const BACKSLASH = 92
+export const BAR = 124
+export const COLON = 58
+export const BOM = 0xfeff
+export const AT = 64
