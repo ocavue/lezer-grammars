@@ -55,11 +55,16 @@ export const frame: ExternalTokenizer = new ExternalTokenizer((input) => {
     if (ch < 0 || ch === LF || ch === CR) break
     body += String.fromCharCode(ch)
   }
-  const value = body.trimEnd()
+  const end = body.trimEnd()
+  const value = end.trimStart()
+  if (timestamp.test(value)) return
+  const open = value.lastIndexOf('(')
+  const location =
+    open >= 0 && value.endsWith(')') ? value.slice(open + 1, -1) : value.replace(/^async +/, '')
   if (
-    /(?:^|[ (])(?:[^\s()./\\]*[./\\]|node:|<anonymous>)[^\s()]*:\d+\)?$/.test(value) ||
+    /^(?:[^\s()=./\\]*[./\\]|node:|<anonymous>)[^\s()]*:\d+$/.test(location) ||
     /\((?:Native Method|Unknown Source|native)\)$/.test(value)
   ) {
-    input.acceptToken(terms.StackFrame, 3 + value.length)
+    input.acceptToken(terms.StackFrame, 3 + end.length)
   }
 })
