@@ -31,7 +31,7 @@ export const gdshaderHighlighting: NodePropSource = styleTags({
   '"==" "!=" "<" ">" "<=" ">="': tags.compareOperator,
   '"+" "-" "*" "/" "%"': tags.arithmeticOperator,
   '"&" "|" "^" "~" "<<" ">>"': tags.bitwiseOperator,
-  '"!" "&&" "||" "^^"': tags.logicOperator,
+  '"!" "&&" "||"': tags.logicOperator,
   '"?"': tags.operator,
   '"."': tags.derefOperator,
   '"," ";" ":"': tags.separator,

@@ -10,7 +10,6 @@
   bitXor @left
   bitOr @left
   and @left
-  xor @left
   or @left
   ternary @right
   assign @right
@@ -202,7 +201,8 @@ False { falseKeyword }
 ParenthesizedExpression { "(" expression ")" }
 
 CallExpression {
-  (assignmentExpression | PrimitiveType ArraySpecifier*) !postfix ArgumentList
+  (Identifier | FieldExpression | PrimitiveType ArraySpecifier? |
+   TypeIdentifier ~type ArraySpecifier | Precision PrimitiveType ArraySpecifier) !postfix ArgumentList
 }
 
 ArgumentList { "(" commaSep<assignmentExpression> ")" }
@@ -230,7 +230,6 @@ BinaryExpression {
   assignmentExpression !bitXor "^" assignmentExpression |
   assignmentExpression !bitOr "|" assignmentExpression |
   assignmentExpression !and "&&" assignmentExpression |
-  assignmentExpression !xor "^^" assignmentExpression |
   assignmentExpression !or "||" assignmentExpression
 }
 
@@ -319,7 +318,7 @@ whileKeyword[@name=while] { @specialize<identifier, "while"> }
   "(" ")" "[" "]" "{" "}"
   "+" "-" "*" "/" "%"
   "&" "|" "^" "~" "<<" ">>"
-  "!" "&&" "||" "^^"
+  "!" "&&" "||"
   "==" "!=" "<" ">" "<=" ">="
 
   @precedence { Number, "." }
