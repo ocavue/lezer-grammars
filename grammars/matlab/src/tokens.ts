@@ -264,7 +264,10 @@ export const separatorTokenizer: ExternalTokenizer = new ExternalTokenizer(
       i = skipSpaces(input, next)
     }
     const c = peek(input, i)
-    if (term === terms.conditionEnd && (c === PAREN_OPEN || c === BRACE_OPEN || c === PLUS || c === DASH)) {
+    if (
+      term === terms.conditionEnd &&
+      (c === PAREN_OPEN || c === BRACE_OPEN || c === PLUS || c === DASH)
+    ) {
       return
     }
     if (startsElement(c, peek(input, i + 1))) input.acceptToken(term, length)
