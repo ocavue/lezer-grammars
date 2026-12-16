@@ -1,0 +1,12 @@
+export const HASH = 35
+export const BANG = 33
+export const SPACE = 32
+export const TAB = 9
+export const NEWLINE = 10
+export const CARRIAGE_RETURN = 13
+export const VERTICAL_TAB = 11
+export const FORM_FEED = 12
+export const PAREN_CLOSE = 41
+export const BRACKET_CLOSE = 93
+export const BRACE_CLOSE = 125
+export const SEMICOLON = 59

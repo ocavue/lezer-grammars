@@ -1,0 +1,89 @@
+ 1 │ 'foo
+   │ │└─┴─ Symbol · variableName
+   │ └──── "'" · operator
+   │       in Program › Quote
+ 2 │ '(a b c)
+   │ │││ │ │└─ ")" · punctuation       in Program › Quote › List
+   │ │││ │ └── Symbol · variableName   in Program › Quote › List
+   │ │││ └──── Symbol · variableName   in Program › Quote › List
+   │ ││└────── Symbol · variableName   in Program › Quote › List
+   │ │└─────── "(" · punctuation       in Program › Quote › List
+   │ └──────── "'" · operator          in Program › Quote
+ 3 │ `(a ,b ,@c)
+   │ │││ ││ └┤│└─ ")" · punctuation       in Program › Backquote › List
+   │ │││ ││  │└── Symbol · variableName   in Program › Backquote › List › UnquoteSplicing
+   │ │││ ││  └─── ",@" · operator         in Program › Backquote › List › UnquoteSplicing
+   │ │││ │└────── Symbol · variableName   in Program › Backquote › List › Unquote
+   │ │││ └─────── "," · operator          in Program › Backquote › List › Unquote
+   │ ││└───────── Symbol · variableName   in Program › Backquote › List
+   │ │└────────── "(" · punctuation       in Program › Backquote › List
+   │ └─────────── "`" · operator          in Program › Backquote
+ 4 │ `(1 ,(+ 1 1) ,@(list 3 4))
+   │ │││ │││ │ ││ └┤│└──┤ │ ││└─ ")" · punctuation         in Program › Backquote › List
+   │ │││ │││ │ ││  ││   │ │ │└── ")" · punctuation         in Program › Backquote › List › UnquoteSplicing › List
+   │ │││ │││ │ ││  ││   │ │ └─── Number · number           in Program › Backquote › List › UnquoteSplicing › List
+   │ │││ │││ │ ││  ││   │ └───── Number · number           in Program › Backquote › List › UnquoteSplicing › List
+   │ │││ │││ │ ││  ││   └─────── Operator · variableName   in Program › Backquote › List › UnquoteSplicing › List
+   │ │││ │││ │ ││  │└─────────── "(" · punctuation         in Program › Backquote › List › UnquoteSplicing › List
+   │ │││ │││ │ ││  └──────────── ",@" · operator           in Program › Backquote › List › UnquoteSplicing
+   │ │││ │││ │ │└─────────────── ")" · punctuation         in Program › Backquote › List › Unquote › List
+   │ │││ │││ │ └──────────────── Number · number           in Program › Backquote › List › Unquote › List
+   │ │││ │││ └────────────────── Number · number           in Program › Backquote › List › Unquote › List
+   │ │││ ││└──────────────────── Operator · variableName   in Program › Backquote › List › Unquote › List
+   │ │││ │└───────────────────── "(" · punctuation         in Program › Backquote › List › Unquote › List
+   │ │││ └────────────────────── "," · operator            in Program › Backquote › List › Unquote
+   │ ││└──────────────────────── Number · number           in Program › Backquote › List
+   │ │└───────────────────────── "(" · punctuation         in Program › Backquote › List
+   │ └────────────────────────── "`" · operator            in Program › Backquote
+ 5 │ #'car
+   │ └┤└─┴─ Symbol · variableName
+   │  └──── "#'" · operator
+   │        in Program › FunctionQuote
+ 6 │ (mapcar #'1+ '(1 2 3))
+   │ │└────┤ └┤└┤ │││ │ ││└─ ")" · punctuation         in Program › List
+   │ │     │  │ │ │││ │ │└── ")" · punctuation         in Program › List › Quote › List
+   │ │     │  │ │ │││ │ └─── Number · number           in Program › List › Quote › List
+   │ │     │  │ │ │││ └───── Number · number           in Program › List › Quote › List
+   │ │     │  │ │ ││└─────── Number · number           in Program › List › Quote › List
+   │ │     │  │ │ │└──────── "(" · punctuation         in Program › List › Quote › List
+   │ │     │  │ │ └───────── "'" · operator            in Program › List › Quote
+   │ │     │  │ └─────────── Symbol · variableName     in Program › List › FunctionQuote
+   │ │     │  └───────────── "#'" · operator           in Program › List › FunctionQuote
+   │ │     └──────────────── Operator · variableName   in Program › List
+   │ └────────────────────── "(" · punctuation         in Program › List
+ 7 │ (funcall #'(lambda (x) x) 1)
+   │ │└─────┤ └┤│└────┤ │││ ││ │└─ ")" · punctuation          in Program › List
+   │ │      │  ││     │ │││ ││ └── Number · number            in Program › List
+   │ │      │  ││     │ │││ │└──── ")" · punctuation          in Program › List › FunctionQuote › List
+   │ │      │  ││     │ │││ └───── Symbol · variableName      in Program › List › FunctionQuote › List
+   │ │      │  ││     │ ││└─────── ")" · punctuation          in Program › List › FunctionQuote › List › List
+   │ │      │  ││     │ │└──────── Symbol · variableName      in Program › List › FunctionQuote › List › List
+   │ │      │  ││     │ └───────── "(" · punctuation          in Program › List › FunctionQuote › List › List
+   │ │      │  ││     └─────────── SpecialKeyword · keyword   in Program › List › FunctionQuote › List
+   │ │      │  │└───────────────── "(" · punctuation          in Program › List › FunctionQuote › List
+   │ │      │  └────────────────── "#'" · operator            in Program › List › FunctionQuote
+   │ │      └───────────────────── Operator · variableName    in Program › List
+   │ └──────────────────────────── "(" · punctuation          in Program › List
+ 8 │ `[a ,b]
+   │ │││ ││└─ "]" · punctuation       in Program › Backquote › Vector
+   │ │││ │└── Symbol · variableName   in Program › Backquote › Vector › Unquote
+   │ │││ └─── "," · operator          in Program › Backquote › Vector › Unquote
+   │ ││└───── Symbol · variableName   in Program › Backquote › Vector
+   │ │└────── "[" · punctuation       in Program › Backquote › Vector
+   │ └─────── "`" · operator          in Program › Backquote
+ 9 │ ''nested
+   │ ││└────┴─ Symbol · variableName   in Program › Quote › Quote
+   │ │└─────── "'" · operator          in Program › Quote › Quote
+   │ └──────── "'" · operator          in Program › Quote
+10 │ (quote x)
+   │ │└───┤ │└─ ")" · punctuation
+   │ │    │ └── Symbol · variableName
+   │ │    └──── SpecialKeyword · keyword
+   │ └───────── "(" · punctuation
+   │            in Program › List
+11 │ (function y)
+   │ │└──────┤ │└─ ")" · punctuation
+   │ │       │ └── Symbol · variableName
+   │ │       └──── SpecialKeyword · keyword
+   │ └──────────── "(" · punctuation
+   │               in Program › List

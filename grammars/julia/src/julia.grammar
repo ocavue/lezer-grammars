@@ -1,0 +1,513 @@
+@precedence {
+  interp,
+  member,
+  call,
+  postfix,
+  decl,
+  power @right,
+  juxt @left,
+  prefix @right,
+  shift @left,
+  times @left,
+  plus @left,
+  range @left,
+  splat,
+  pipeR @right,
+  pipeL @left,
+  compare @left,
+  arrow @right,
+  and @right,
+  or @right,
+  ternary @right,
+  pair @right,
+  where @left,
+  arrowFn @right,
+  tilde @right,
+  forComma,
+  low,
+  macroArgs,
+  doc,
+  ret
+}
+
+@top Program { topBody }
+
+@skip { space | ignoredNewline | Comment | BlockComment }
+
+topBody { sep* (topStatement sep+)* topStatement? }
+
+topStatement { statement }
+
+body { sep* (statement sep+)* statement? }
+
+sep { newline | ";" }
+
+statement {
+  exprOrTuple |
+  DocumentedStatement |
+  Assignment |
+  ConstStatement |
+  GlobalStatement |
+  LocalStatement |
+  ImportStatement |
+  ExportStatement |
+  PublicStatement |
+  ModuleDefinition |
+  StructDefinition |
+  AbstractDefinition |
+  PrimitiveDefinition
+}
+
+exprOrTuple { expr | TupleExpression | MacroCall | ReturnExpression }
+
+DocumentedStatement { String docMark statement }
+
+TupleExpression { expr ("," expr)+ ","? | expr "," }
+
+Assignment { AssignTarget (equals | UpdateOp) (exprOrTuple | Assignment) }
+
+AssignTarget { expr | TupleExpression }
+
+innerAssign[@name=Assignment] { innerTarget[@name=AssignTarget] { expr ~macroAssign } (equals | UpdateOp) (expr | shortMacro | bareOperator) }
+
+exprOrAssign { expr | innerAssign }
+
+ConstStatement { constKeyword (exprOrTuple | Assignment | GlobalStatement | LocalStatement | operatorAssignment) }
+
+operatorAssignment[@name=Assignment] { operatorTarget[@name=AssignTarget] { bareOperator } equals expr }
+
+GlobalStatement { globalKeyword (exprOrTuple | Assignment | ConstStatement) }
+
+LocalStatement { localKeyword (exprOrTuple | Assignment) }
+
+ImportStatement {
+  (importKeyword | usingKeyword) importPath (
+    importAlias? ("," importItem)* |
+    importColon importItem ("," importItem)*
+  )
+}
+
+importItem { importPath importAlias? }
+
+importAlias { asKeyword (VariableName | MacroName) }
+
+importPath { importInterpolation[@name=UnaryExpression] { dollar (ParenthesizedExpression | VariableName) } | ImportPath { (dot | dotDot | ellipsis)* VariableName (dot VariableName)* (dot (MacroName | bareOperator))? | (dot | dotDot | ellipsis)+ MacroName } | MacroName | bareOperator }
+
+ExportStatement { exportKeyword exportItem ("," exportItem)* }
+
+PublicStatement { publicKeyword exportItem ("," exportItem)* }
+
+exportItem { VariableName | MacroName | bareOperator | PrefixedString | interpolatedName }
+
+ModuleDefinition { (moduleKeyword | baremoduleKeyword) (ModuleName | interpolatedName) body endKeyword }
+
+ModuleName { identifier }
+
+StructDefinition { mutableKeyword? structKeyword TypeHead body endKeyword }
+
+AbstractDefinition { abstractKeyword typeKeyword TypeHead sep* endKeyword }
+
+PrimitiveDefinition { primitiveKeyword typeKeyword primitiveHead[@name=TypeHead] { expr } spaceSep expr sep* endKeyword }
+
+TypeHead { expr }
+
+expr {
+  primary |
+  UnaryExpression |
+  BinaryExpression |
+  SubtypeExpression |
+  RangeExpression |
+  TernaryExpression |
+  PairExpression |
+  ArrowFunction |
+  WhereExpression |
+  TypedExpression |
+  prefixTyped |
+  SplatExpression |
+  PostfixExpression |
+  Juxtaposition |
+  macroParenCall
+}
+
+UnaryExpression { !prefix (PlusOp | bang | tilde | UnaryOp | amp) !prefix expr | !interp dollar !interp expr }
+
+BinaryExpression {
+  expr !power PowerOp expr |
+  expr !times (TimesOp | amp) (expr | shortMacro) |
+  expr !plus PlusOp (expr | shortMacro) |
+  expr !shift ShiftOp expr |
+  expr !compare (CompareOp | inKeyword | isaKeyword) (expr | shortMacro) |
+  expr !pipeL PipeOp (expr | shortMacro) |
+  expr !pipeR pipeLeft expr |
+  expr !arrow ArrowOp expr |
+  expr !and andAnd (expr | shortReturn | logicMacro) |
+  expr !or orOr (expr | shortReturn | logicMacro) |
+  expr !tilde tilde expr
+}
+
+Juxtaposition[@name=BinaryExpression] { expr !juxt juxt expr }
+
+SubtypeExpression { expr !compare SubtypeOp typeExpr | !prefix SubtypeOp !prefix typeExpr }
+
+RangeExpression { expr !range (rangeColon | dotDot) expr }
+
+TernaryExpression { expr !ternary question (expr | shortMacro) ternaryColon (expr | shortReturn | shortMacro) }
+
+PairExpression { expr !pair pairArrow (expr | shortMacro | shortReturn) }
+
+ArrowFunction { expr !arrowFn arrowFunctionOp (expr | shortReturn | shortMacro) }
+
+WhereExpression { expr !where whereKeyword whereRight }
+
+whereRight { whereParam | TypeParameters { braceOpen (whereParam ("," whereParam)* ","?)? "}" } }
+
+whereParam { typeExpr | WhereBound[@name=SubtypeExpression] { typeExpr !compare SubtypeOp typeExpr | SubtypeOp typeExpr } }
+
+TypedExpression { expr !decl declOp typeExpr }
+
+prefixTyped[@name=TypedExpression] { !prefix declOp typeExpr }
+
+SplatExpression { expr !splat ellipsis }
+
+PostfixExpression { expr !postfix transpose }
+
+macroParenCall[@name=MacroCall] { macroHead !call (ArgList DoClause? | TypeArguments) }
+
+MacroCall { macroHead !macroArgs (macroArg (spaceSep macroArg)*)? }
+
+macroHead { MacroName | expr !member dot MacroName }
+
+macroArg { exprOrTuple | Assignment | StructDefinition | AbstractDefinition | PrimitiveDefinition | ConstStatement | GlobalStatement | LocalStatement | ModuleDefinition | ImportStatement | ExportStatement | PublicStatement }
+
+innerMacro[@name=MacroCall] { macroHead !macroArgs (innerMacroArg (spaceSep innerMacroArg)*)? }
+
+innerMacroArg { exprOrAssign | innerMacro | StructDefinition | shortReturn }
+
+shortMacro[@name=MacroCall] { macroHead !macroArgs shortMacroArg (spaceSep shortMacroArg)* }
+
+shortMacroArg { expr | shortMacro | shortReturn | ModuleDefinition }
+
+logicMacro[@name=MacroCall] { macroHead !macroArgs logicMacroArg (spaceSep logicMacroArg)* }
+
+logicMacroArg { expr ~macroAssign | shortMacro | shortReturn | innerAssign | ModuleDefinition }
+
+ReturnExpression { returnKeyword !ret (exprOrTuple | Assignment) | bareReturnKeyword }
+
+shortReturn[@name=ReturnExpression] { returnKeyword !ret (expr | shortMacro) | bareReturnKeyword }
+
+typeExpr {
+  TypeName |
+  ParametrizedType[@name=ParametrizedExpression] { typeExpr !call TypeArguments } |
+  ScopedType[@name=FieldExpression] { typeExpr !member dot (TypeName | interpolatedName) } |
+  TypeCall[@name=CallExpression] { typeExpr !call ArgList } |
+  PrefixedString |
+  macroType[@name=MacroCall] { MacroName TypeArguments } |
+  TypeInterpolation[@name=UnaryExpression] { dollar typeExpr } |
+  ParenthesizedExpression
+}
+
+TypeName { identifier }
+
+primary {
+  VariableName |
+  bareMacro[@name=MacroCall] { bareMacroName | expr !member dot bareMacroName } |
+  OperatorCall[@name=CallExpression] { !low (bareOperator | dotDot) !call ArgList } |
+  Number |
+  numberWord |
+  Boolean |
+  Nothing |
+  String |
+  Command |
+  PrefixedString |
+  PrefixedCommand |
+  Character |
+  Symbol |
+  QuoteExpression |
+  Colon |
+  endValue |
+  beginValue |
+  FieldExpression |
+  CallExpression |
+  IndexExpression |
+  ParametrizedExpression |
+  ParenthesizedExpression |
+  ArrayExpression |
+  BraceExpression |
+  FunctionDefinition |
+  MacroDefinition |
+  IfStatement |
+  ForStatement |
+  WhileStatement |
+  LetStatement |
+  BeginStatement |
+  QuoteStatement |
+  TryStatement |
+  breakKeyword |
+  continueKeyword
+}
+
+VariableName { identifier }
+
+Boolean { trueKeyword | falseKeyword }
+
+Colon { colonValue }
+
+QuoteExpression { quoteColon ParenthesizedExpression }
+
+FieldExpression { expr !member dot (PropertyName | Symbol | QuoteExpression | interpolatedName | PrefixedString) }
+
+interpolatedName[@name=UnaryExpression] { dollar (VariableName | ParenthesizedExpression) }
+
+PropertyName { identifier }
+
+CallExpression { expr !call dot? ArgList DoClause? }
+
+IndexExpression { expr !call indexOpen arrayContent "]" }
+
+ParametrizedExpression { expr !call TypeArguments }
+
+TypeArguments { typeArgsOpen arrayContent "}" }
+
+ParenthesizedExpression { parenOpen parenContent ")" }
+
+ArgList { callParen parenContent ")" }
+
+parenContent { parenSep* (parenItem (parenSep+ parenItem)* parenSep*)? }
+
+parenSep { "," | ";" }
+
+parenItem { exprOrAssign compClause? | bareOperator | dotDot | PrimitiveDefinition | AbstractDefinition | innerMacro compClause? | shortReturn | parenConst | parenGlobal | parenLocal | parenImport | StructDefinition | ModuleDefinition }
+
+parenConst[@name=ConstStatement] { constKeyword (globalKeyword | localKeyword)? exprOrAssign }
+
+parenGlobal[@name=GlobalStatement] { globalKeyword exprOrAssign }
+
+parenLocal[@name=LocalStatement] { localKeyword exprOrAssign }
+
+parenImport[@name=ImportStatement] { (importKeyword | usingKeyword) importPath (importColon importItem)? }
+
+bareOperator { PlusOp | TimesOp | PowerOp | ShiftOp | CompareOp | PipeOp | ArrowOp | SubtypeOp | UnaryOp | bang | tilde | amp | andAnd | orOr | pairArrow }
+
+ArrayExpression { arrayOpen arrayContent "]" }
+
+BraceExpression { braceOpen arrayContent "}" }
+
+arrayContent { arraySep* (arrayRow (arraySep+ arrayRow)* arraySep*)? }
+
+arraySep { "," | ";" | doubleSemicolon | newline }
+
+arrayRow { bareOperator | exprOrAssign (spaceSep exprOrAssign)* | exprOrAssign compClause | innerMacro compClause? }
+
+compClause { ForClause (ForClause | IfClause)* }
+
+ForClause { forKeyword forBinding (!forComma "," forBinding)* }
+
+IfClause { ifKeyword expr }
+
+forBinding { outerKeyword? exprOrAssign }
+
+condition { expr | shortMacro }
+
+FunctionDefinition { functionKeyword Signature body endKeyword }
+
+Signature { expr }
+
+MacroDefinition { macroKeyword Signature body endKeyword }
+
+IfStatement { !low ifKeyword condition body ElseifClause* ElseClause? endKeyword }
+
+ElseifClause { elseifKeyword condition body }
+
+ElseClause { elseKeyword body }
+
+ForStatement { !low forKeyword forBinding ("," forBinding)* body endKeyword }
+
+WhileStatement { whileKeyword condition body endKeyword }
+
+LetStatement { letKeyword (forBinding ("," forBinding)*)? (sep body)? endKeyword }
+
+BeginStatement { beginKeyword body endKeyword }
+
+QuoteStatement { quoteKeyword body endKeyword }
+
+TryStatement { tryKeyword body CatchClause? ElseClause? FinallyClause? endKeyword }
+
+CatchClause { catchKeyword (VariableName body | sep body)? }
+
+FinallyClause { finallyKeyword body }
+
+DoClause { doKeyword (expr ("," expr)*)? (sep body)? endKeyword }
+
+@skip {} {
+  String {
+    stringStart (stringContent | Escape | Interpolation | InterpolationVariable)* stringEnd |
+    string3Start (string3Content | Escape | Interpolation | InterpolationVariable)* string3End
+  }
+
+  Command {
+    commandStart (commandContent | Escape | Interpolation | InterpolationVariable)* commandEnd |
+    command3Start (command3Content | Escape | Interpolation | InterpolationVariable)* command3End
+  }
+
+  PrefixedString {
+    stringPrefix (
+      rawStart rawContent* stringEnd |
+      raw3Start raw3Content* string3End
+    )
+  }
+
+  PrefixedCommand { stringPrefix rawCommandStart rawCommandContent* commandEnd }
+}
+
+Interpolation { interpolationStart parenContent ")" }
+
+@external tokens stringTokenizer from "./tokens.ts" {
+  stringContent
+  string3Content
+  rawContent
+  raw3Content
+  commandContent
+  command3Content
+  rawCommandContent
+  Escape
+  InterpolationVariable
+  interpolationStart[@name="$("]
+  stringEnd
+  string3End
+  commandEnd
+  command3End
+}
+
+@external tokens layoutTokenizer from "./tokens.ts" {
+  newline
+  ignoredNewline
+  spaceSep
+  docMark
+  BlockComment
+}
+
+@external tokens operatorTokenizer from "./tokens.ts" {
+  juxt
+  transpose[@name="'"]
+  Character
+  Symbol
+  quoteColon[@name=":"]
+  colonValue[@name=":"]
+  rangeColon[@name=":"]
+  ternaryColon[@name=":"]
+  importColon[@name=":"]
+  declOp[@name="::"]
+  callParen[@name="("]
+  parenOpen[@name="("]
+  indexOpen[@name="["]
+  arrayOpen[@name="["]
+  typeArgsOpen[@name="{"]
+  braceOpen[@name="{"]
+  doubleSemicolon[@name=";;"]
+  bareMacroName[@name=MacroName]
+  stringStart
+  string3Start
+  rawStart
+  raw3Start
+  commandStart
+  command3Start
+  rawCommandStart
+}
+
+@external tokens numberTokenizer from "./tokens.ts" {
+  Number
+}
+
+@external tokens opTokenizer from "./tokens.ts" {
+  PlusOp
+  TimesOp
+  PowerOp
+  ShiftOp
+  CompareOp
+  SubtypeOp
+  ArrowOp
+  PipeOp
+  UnaryOp
+  UpdateOp
+  equals[@name="="]
+  pairArrow[@name="=>"]
+  arrowFunctionOp[@name="->"]
+  question[@name="?"]
+  bang[@name="!"]
+  tilde[@name="~"]
+  amp[@name="&"]
+  dollar[@name="$"]
+  andAnd[@name="&&"]
+  orOr[@name="||"]
+  pipeLeft[@name="<|"]
+  dot[@name="."]
+  dotDot[@name=".."]
+  ellipsis[@name="..."]
+}
+
+@external tokens wordTokenizer from "./tokens.ts" {
+  identifier
+  stringPrefix[@name=MacroName]
+  numberWord[@name=Number]
+  Nothing
+  abstractKeyword[@name=abstract]
+  baremoduleKeyword[@name=baremodule]
+  beginKeyword[@name=begin]
+  beginValue[@name=begin]
+  breakKeyword[@name=break]
+  catchKeyword[@name=catch]
+  constKeyword[@name=const]
+  continueKeyword[@name=continue]
+  doKeyword[@name=do]
+  elseKeyword[@name=else]
+  elseifKeyword[@name=elseif]
+  endKeyword[@name=end]
+  endValue[@name=end]
+  exportKeyword[@name=export]
+  falseKeyword[@name=false]
+  finallyKeyword[@name=finally]
+  forKeyword[@name=for]
+  functionKeyword[@name=function]
+  globalKeyword[@name=global]
+  ifKeyword[@name=if]
+  importKeyword[@name=import]
+  inKeyword[@name=in]
+  isaKeyword[@name=isa]
+  letKeyword[@name=let]
+  localKeyword[@name=local]
+  macroKeyword[@name=macro]
+  moduleKeyword[@name=module]
+  mutableKeyword[@name=mutable]
+  primitiveKeyword[@name=primitive]
+  publicKeyword[@name=public]
+  quoteKeyword[@name=quote]
+  returnKeyword[@name=return]
+  bareReturnKeyword[@name=return]
+  structKeyword[@name=struct]
+  trueKeyword[@name=true]
+  tryKeyword[@name=try]
+  typeKeyword[@name=type]
+  usingKeyword[@name=using]
+  whereKeyword[@name=where]
+  whileKeyword[@name=while]
+  asKeyword[@name=as]
+  outerKeyword[@name=outer]
+}
+
+@tokens {
+  space { $[ \t\r\u{FEFF}]+ }
+
+  Comment { "#" ![\n]* }
+
+  identifierChar { $[a-zA-Z0-9_!\u{A1}-\u{AB}\u{AD}-\u{D6}\u{D8}-\u{F6}\u{F8}-\u{218F}\u{2300}-\u{FEFE}\u{FF00}-\u{10FFFF}] }
+
+  identifierStart { $[a-zA-Z_\u{A1}-\u{AB}\u{AD}-\u{D6}\u{D8}-\u{F6}\u{F8}-\u{218F}\u{2300}-\u{FEFE}\u{FF00}-\u{10FFFF}] }
+
+  MacroName { "@" (identifierStart identifierChar* ("." identifierStart identifierChar*)* | ".." | "." | $[<>!]+) }
+
+
+  "," ";" ")" "]" "}"
+
+}
+
+@external propSource juliaHighlighting from "./highlight.ts"

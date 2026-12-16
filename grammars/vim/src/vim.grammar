@@ -1,0 +1,292 @@
+@precedence {
+  call @left,
+  member @left,
+  index @left,
+  method @left,
+  prefix,
+  times @left,
+  plus @left,
+  compare @left,
+  and @left,
+  or @left,
+  ternary @right
+}
+
+@top Script { topLine? (newline topLine?)* }
+
+topLine { line }
+
+blockLine { line }
+
+line { Comment | statement (bar statement?)* Comment? }
+
+statement { Range command? | colons command? | command }
+
+command { Modifier (Range | colons)? command? | commandBody }
+
+commandBody {
+  LetCommand |
+  VarCommand |
+  ConditionCommand |
+  ForCommand |
+  ReturnCommand |
+  CallCommand |
+  EchoCommand |
+  UnletCommand |
+  AugroupCommand |
+  FunctionCommand |
+  DefCommand |
+  SetCommand |
+  MapCommand |
+  CommandDefinition |
+  AutocmdCommand |
+  ScriptCommand |
+  GenericCommand |
+  ExpressionStatement
+}
+
+LetCommand { letKeyword (expr (AssignOp expr | Heredoc)?)? }
+
+VarCommand { varKeyword expr TypeAnnotation? (AssignOp expr | Heredoc)? }
+
+ConditionCommand { (ifKeyword | elseifKeyword | whileKeyword) expr }
+
+ForCommand { forKeyword expr TypeAnnotation? inKeyword expr }
+
+ReturnCommand { returnKeyword expr? }
+
+CallCommand { callKeyword expr }
+
+EchoCommand { echoKeyword (expr (juxt expr)*)? }
+
+UnletCommand { unletKeyword (expr (juxt expr)*)? }
+
+AugroupCommand { augroupKeyword AutocmdGroup? }
+
+ExpressionStatement { expr (AssignOp expr | Heredoc)? }
+
+FunctionCommand { functionKeyword (FunctionName ParamList? FunctionModifier* | Pattern)? }
+
+DefCommand { defKeyword (FunctionName ParamList? TypeAnnotation?)? }
+
+FunctionName { Scope? functionName }
+
+ParamList { parenOpen (Param (comma Param)* comma?)? parenClose }
+
+Param { (VariableDefinition | ellipsis VariableDefinition?) TypeAnnotation? (AssignOp expr)? }
+
+VariableDefinition { identifier (memberDot Property)? }
+
+TypeAnnotation { colon Type }
+
+Type {
+  TypeName (typeOpen paramType (comma paramType)* typeClose)? |
+  TypeName parenOpen (paramType (comma paramType)*)? parenClose (colon Type)? |
+  TypeName colon Type
+}
+
+paramType { ellipsis? Type }
+
+SetCommand { setKeyword (OptionName (SetOperator OptionValue?)?)* }
+
+MapCommand { mapKeyword (KeyNotation | keyText)* }
+
+CommandDefinition {
+  commandKeyword CommandAttribute* (CommandName (KeyNotation | rhsText)* CommandBlock?)?
+}
+
+CommandBlock { blockOpen blockLine? (newline blockLine?)* blockClose }
+
+AutocmdCommand {
+  autocmdKeyword AutocmdGroup? (EventList (AutocmdPattern AutocmdFlag* statement?)?)?
+}
+
+ScriptCommand { scriptKeyword (Heredoc | HeredocBody | (eolText | String)+)? }
+
+GenericCommand {
+  barKeyword (barText | String)* |
+  commentKeyword (commentText | String)* |
+  eolKeyword (eolText | String)*
+}
+
+Heredoc { HeredocStart HeredocBody? }
+
+expr {
+  Number |
+  String |
+  Boolean |
+  Null |
+  VariableName |
+  Option |
+  EnvironmentVariable |
+  Register |
+  KeyNotation |
+  List |
+  Dictionary |
+  Lambda |
+  ArrowFunction |
+  ParenthesizedExpression |
+  CallExpression |
+  IndexExpression |
+  MemberExpression |
+  MethodCall |
+  UnaryExpression |
+  BinaryExpression |
+  ConditionalExpression
+}
+
+VariableName { Scope identifier? | identifier }
+
+CallExpression { expr !call ArgList }
+
+ArgList { callParen (expr (comma expr)* comma?)? parenClose }
+
+IndexExpression { expr !index indexOpen (expr (colon expr?)? | colon expr?) bracketClose }
+
+MemberExpression { expr !member memberDot Property }
+
+MethodCall { expr !method arrow expr }
+
+UnaryExpression { !prefix (notOp | minusOp | plusOp | incrementOp) expr }
+
+BinaryExpression {
+  expr !times MultOp expr |
+  expr !plus (plusOp | minusOp | ConcatOp) expr |
+  expr !compare CompareOp expr |
+  expr !and andOp expr |
+  expr !or orOp expr
+}
+
+ConditionalExpression {
+  expr !ternary question expr colon expr |
+  expr !ternary nullishOp expr
+}
+
+ParenthesizedExpression { parenOpen expr (comma expr)* comma? parenClose }
+
+List { listOpen (listItem (comma listItem)* comma? (semicolon expr)?)? bracketClose }
+
+listItem { expr TypeAnnotation? }
+
+Dictionary { (dictOpen | literalDictOpen) (DictEntry (comma DictEntry)* comma?)? braceClose }
+
+DictEntry { expr colon expr }
+
+Lambda { lambdaOpen (lambdaParam (comma lambdaParam)*)? arrow expr braceClose }
+
+lambdaParam { VariableDefinition | ellipsis }
+
+ArrowFunction {
+  arrowParen (Param (comma Param)* comma?)? parenClose TypeAnnotation? fatArrow (expr | LambdaBlock)
+}
+
+LambdaBlock { blockOpen blockLine? (newline blockLine?)* blockClose }
+
+@context trackDepth from "./tokens.ts"
+
+@external tokens tokenizer from "./tokens.ts" {
+  newline
+  Continuation
+  ContinuationComment
+  juxt
+  colons
+  Range
+  Comment
+  bar[@name="|"]
+  Modifier
+  letKeyword[@name=Keyword]
+  varKeyword[@name=Keyword]
+  ifKeyword[@name=Keyword]
+  elseifKeyword[@name=Keyword]
+  whileKeyword[@name=Keyword]
+  forKeyword[@name=Keyword]
+  inKeyword[@name=Keyword]
+  returnKeyword[@name=Keyword]
+  callKeyword[@name=Keyword]
+  echoKeyword[@name=Keyword]
+  functionKeyword[@name=Keyword]
+  defKeyword[@name=Keyword]
+  setKeyword[@name=Keyword]
+  mapKeyword[@name=Keyword]
+  commandKeyword[@name=Keyword]
+  autocmdKeyword[@name=Keyword]
+  scriptKeyword[@name=Keyword]
+  barKeyword[@name=Keyword]
+  commentKeyword[@name=Keyword]
+  eolKeyword[@name=Keyword]
+  FunctionModifier
+  functionName
+  barText
+  commentText
+  eolText
+  keyText
+  rhsText
+  Pattern
+  unletKeyword[@name=Keyword]
+  augroupKeyword[@name=Keyword]
+  KeyNotation
+  OptionName
+  SetOperator
+  OptionValue
+  CommandAttribute
+  CommandName
+  AutocmdGroup
+  EventList
+  AutocmdPattern
+  AutocmdFlag
+  HeredocStart
+  HeredocBody
+  Scope
+  identifier
+  Property
+  TypeName
+  Number
+  String
+  Boolean
+  Null
+  Option
+  EnvironmentVariable
+  Register
+  AssignOp
+  CompareOp
+  MultOp
+  ConcatOp
+  plusOp[@name="+"]
+  minusOp[@name="-"]
+  notOp[@name="!"]
+  incrementOp[@name=IncrementOp]
+  andOp[@name="&&"]
+  orOp[@name="||"]
+  question[@name="?"]
+  nullishOp[@name="??"]
+  colon[@name=":"]
+  comma[@name=","]
+  semicolon[@name=";"]
+  memberDot[@name="."]
+  arrow[@name="->"]
+  fatArrow[@name="=>"]
+  ellipsis[@name="..."]
+  parenOpen[@name="("]
+  callParen[@name="("]
+  arrowParen[@name="("]
+  parenClose[@name=")"]
+  listOpen[@name="["]
+  indexOpen[@name="["]
+  bracketClose[@name="]"]
+  dictOpen[@name="{"]
+  literalDictOpen[@name="#{"]
+  lambdaOpen[@name="{"]
+  blockOpen[@name="{"]
+  braceClose[@name="}"]
+  blockClose[@name="}"]
+  typeOpen[@name="<"]
+  typeClose[@name=">"]
+}
+
+@skip { space | Continuation | ContinuationComment }
+
+@tokens {
+  space { $[ \t\u{B}\u{C}]+ }
+}
+
+@external propSource vimHighlighting from "./highlight.ts"

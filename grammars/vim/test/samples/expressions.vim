@@ -1,0 +1,36 @@
+let a = 1 + 2 * 3 - 4 / 2 % 3
+let b = 'a' . 'b' .. "c\t\"d\""
+let c = 'it''s'
+let d = a ==# b || a ==? b && a !=# b
+let e = c =~ '^x' && c !~# 'y$' || c is d || c isnot d
+let f = a > 0 ? 'pos' : a < 0 ? 'neg' : 'zero'
+let g = get(g:, 'x', 0) ?? 'fallback'
+let h = [1, 2, 3][1:2] + [4][:0] + [5, 6][1:]
+let i = {'one': 1, 'two': [2, 2]}
+let j = #{one: 1, two: 2}
+let k = {x -> x * 2}
+let l = {-> 0}
+let m = map(range(5), {i, v -> v + i})
+let n = [3, 1, 2]->sort()->reverse()
+let o = function('tr', ['a'])
+let p = funcref('s:Helper')
+let q = !empty(h) && -a < +b
+let r = 0x1F + 0b101 + 0o17 + 017 + 1.5e-3 + 0z00FF
+let s = $HOME . '/' . @a . &tabstop . &l:shiftwidth . &g:hidden
+let t = v:true || v:false || v:null || v:none
+let u = s:dict.key.nested + a:0 + a:000[0] + l:local
+let w = i['one'] + i.two[0]
+let x = foo#bar#baz(1) + <SID>Helper() + s:Helper()
+let [y, z; rest] = [1, 2, 3, 4]
+let g:{name}_suffix = 1
+let i.three = 3
+let b .= 'tail'
+let a += 1
+let a -= 1
+let a *= 2
+let a /= 2
+let a %= 2
+let b ..= 'end'
+let @/ = 'pattern'
+let &tabstop = 4
+let $EDITOR = 'vim'

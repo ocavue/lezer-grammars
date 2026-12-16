@@ -1,0 +1,77 @@
+@top Document { line? (newline line?)* }
+
+line { space | space? item }
+
+item { Comment | Rule | Section }
+
+Rule { Pattern owners }
+
+Pattern { patternStart patternPart* }
+
+patternStart { Text | Escape | Wildcard | Globstar | CharacterClass | Slash | openBracket }
+
+patternPart { patternStart | hashText }
+
+owners { (space owner)* (space Comment?)? }
+
+owner { User | Team | Role | Email }
+
+Section { SectionHeader owners }
+
+SectionHeader { Optional? sectionOpen SectionName "]" (approvalOpen ApprovalCount "]")? }
+
+@external tokens sectionTokenizer from "./tokens.ts" { Optional, sectionOpen[@name="["] }
+
+@tokens {
+  space { $[ \t]+ }
+
+  newline { "\r"? "\n" }
+
+  Comment { "#" ![\n\r]* }
+
+  Escape { "\\" ![\n\r] }
+
+  Globstar { "**" }
+
+  Wildcard { "*" | "?" }
+
+  Slash { "/" }
+
+  CharacterClass { "[" (("!" | "^") ("]" | classChar) | "]" | ![\]\n\r\\!^] | "\\" ![\n\r]) classChar* "]" }
+
+  classChar { ![\]\n\r\\] | "\\" ![\n\r] }
+
+  openBracket { "[" }
+
+  Text { ![\n\r\\*?[/ \t#] textChar* }
+
+  hashText[@name=Text] { "#" textChar* }
+
+  textChar { ![\n\r\\*?[/ \t] }
+
+  User { "@" userChar+ }
+
+  Team { "@" userChar+ "/" ownerChar+ }
+
+  Role { "@@" userChar+ }
+
+  Email { emailChar+ "@" ownerChar+ }
+
+  userChar { ![\n\r \t#/@] }
+
+  ownerChar { ![\n\r \t#] }
+
+  emailChar { ![\n\r \t#@] }
+
+  SectionName { ![\]\n\r]+ }
+
+  approvalOpen[@name="["] { "[" }
+
+  ApprovalCount { @digit+ }
+
+  "]"
+
+  @precedence { Team, User }
+}
+
+@external propSource codeownersHighlighting from "./highlight.ts"
