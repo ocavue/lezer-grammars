@@ -1,0 +1,11 @@
+export const NEWLINE = 10
+export const MINUS = 45
+export const DOT = 46
+export const SLASH = 47
+export const ZERO = 48
+export const NINE = 57
+export const UPPER_A = 65
+export const UPPER_Z = 90
+export const UNDERSCORE = 95
+export const LOWER_A = 97
+export const LOWER_Z = 122

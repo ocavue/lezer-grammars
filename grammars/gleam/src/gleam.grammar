@@ -1,0 +1,303 @@
+@precedence {
+  suffix @left
+  prefix
+  mult @left
+  add @left
+  pipe @left
+  concat @left
+  compare @left
+  equal @left
+  and @left
+  or @left
+  patternAs @left
+  message @right
+  echo @right
+  statement
+}
+
+@top SourceFile { topItem* }
+
+topItem {
+  Attribute |
+  Import |
+  FunctionDefinition |
+  TypeDefinition |
+  TypeAlias |
+  ConstantDefinition
+}
+
+Attribute { "@" AttributeName { identifier } AttributeArguments? }
+
+AttributeArguments { "(" commaSep<expression> ")" }
+
+Import {
+  importKeyword ModulePath ("." UnqualifiedImports)? (asKeyword (ModuleAlias { identifier } | Discard))?
+}
+
+ModulePath { identifier ("/" identifier)* }
+
+UnqualifiedImports { "{" commaSep<UnqualifiedImport> "}" }
+
+UnqualifiedImport {
+  typeKeyword TypeName (asKeyword TypeName)? |
+  VariableDefinition (asKeyword VariableDefinition)? |
+  ConstructorName (asKeyword ConstructorName)?
+}
+
+FunctionDefinition {
+  pubKeyword? fnKeyword FunctionName { identifier } ParamList returnType? Block?
+}
+
+ParamList { "(" commaSep<Param> ")" }
+
+Param { Label? (VariableDefinition | Discard) typeAnnotation? }
+
+returnType { "->" type }
+
+typeAnnotation { ":" type }
+
+TypeDefinition {
+  pubKeyword? opaqueKeyword? typeKeyword TypeName TypeParams? ConstructorList?
+}
+
+TypeAlias {
+  pubKeyword? opaqueKeyword? typeKeyword TypeName TypeParams? "=" type
+}
+
+TypeParams { "(" commaSep<TypeVariable> ")" }
+
+ConstructorList { "{" (Attribute | ConstructorDefinition)* "}" }
+
+ConstructorDefinition { ConstructorName ConstructorFields? }
+
+ConstructorFields { "(" commaSep<ConstructorField> ")" }
+
+ConstructorField { (Label ":")? type }
+
+ConstantDefinition {
+  pubKeyword? constKeyword VariableDefinition typeAnnotation? "=" expression
+}
+
+type { NamedType | TypeVariable | FunctionType | TupleType | Discard }
+
+NamedType { (ModuleName ".")? TypeName TypeArguments? }
+
+TypeArguments { "(" commaSep<type> ")" }
+
+FunctionType { fnKeyword "(" commaSep<type> ")" returnType }
+
+TupleType { "#" "(" commaSep<type> ")" }
+
+Block { "{" statement* "}" }
+
+statement {
+  expression |
+  LetStatement |
+  UseStatement |
+  AssertStatement
+}
+
+LetStatement {
+  letKeyword assertKeyword? pattern typeAnnotation? "=" expression message?
+}
+
+UseStatement {
+  useKeyword commaSep1<UsePattern>? "<-" expression
+}
+
+UsePattern { pattern typeAnnotation? }
+
+AssertStatement { assertKeyword expression message? }
+
+message { !message asKeyword expression }
+
+expression {
+  VariableName |
+  Discard |
+  constructor |
+  Number |
+  NegativeNumber |
+  String |
+  List |
+  Tuple |
+  BitArray |
+  Block |
+  FunctionExpression |
+  CaseExpression |
+  Todo |
+  Panic |
+  Echo |
+  CallExpression |
+  FieldExpression |
+  UnaryExpression |
+  BinaryExpression
+}
+
+constructor { (ModuleName ".")? Constructor }
+
+CallExpression { expression !suffix Arguments }
+
+Arguments { "(" commaSep<Argument | Spread> ")" }
+
+Argument { Label ":" expression? | expression }
+
+Spread { ".." expression }
+
+FieldExpression { expression !suffix "." (PropertyName { identifier } | Number) }
+
+UnaryExpression { !prefix ("-" | "!") expression }
+
+BinaryExpression {
+  expression !mult ("*" | "/" | "%" | "*." | "/.") expression |
+  expression !add ("+" | "-" | "+." | "-.") expression |
+  expression !pipe "|>" expression |
+  expression !concat "<>" expression |
+  expression !compare ("<" | "<=" | ">" | ">=" | "<." | "<=." | ">." | ">=.") expression |
+  expression !equal ("==" | "!=") expression |
+  expression !and "&&" expression |
+  expression !or "||" expression
+}
+
+List { "[" commaSep<expression | Spread> "]" }
+
+Tuple { "#" "(" commaSep<expression> ")" }
+
+BitArray { "<<" commaSep<BitArraySegment> ">>" }
+
+BitArraySegment { expression segmentOptions? }
+
+segmentOptions { ":" SegmentOption ("-" SegmentOption)* }
+
+SegmentOption { OptionName { identifier } ("(" expression ")")? | Number | NegativeNumber }
+
+FunctionExpression { fnKeyword AnonymousParamList returnType? Block }
+
+AnonymousParamList[@name=ParamList] { "(" commaSep<AnonymousParam> ")" }
+
+AnonymousParam[@name=Param] { (VariableDefinition | Discard) typeAnnotation? }
+
+CaseExpression { caseKeyword commaSep1<expression> CaseClauses }
+
+CaseClauses { "{" CaseClause* "}" }
+
+CaseClause { commaSep1<pattern> ("|" commaSep1<pattern>)* Guard? "->" expression }
+
+Guard { ifKeyword expression }
+
+Todo { todoKeyword message? }
+
+Panic { panicKeyword message? }
+
+Echo { echoKeyword (!echo expression)? message? }
+
+pattern[@isGroup=Pattern] {
+  VariableDefinition |
+  Discard |
+  Number |
+  NegativeNumber |
+  String |
+  ConstructorPattern |
+  ListPattern |
+  TuplePattern |
+  BitArrayPattern |
+  AsPattern |
+  StringPrefixPattern
+}
+
+ConstructorPattern { constructor PatternArguments? }
+
+PatternArguments { "(" commaSep<PatternArgument | ".."> ")" }
+
+PatternArgument { Label ":" pattern? | pattern }
+
+ListPattern { "[" commaSep<pattern | RestPattern> "]" }
+
+RestPattern { ".." pattern? }
+
+TuplePattern { "#" "(" commaSep<pattern> ")" }
+
+BitArrayPattern { "<<" commaSep<BitArrayPatternSegment> ">>" }
+
+BitArrayPatternSegment { pattern segmentOptions? }
+
+AsPattern { pattern !patternAs asKeyword VariableDefinition }
+
+StringPrefixPattern { pattern !patternAs "<>" (VariableDefinition | Discard) }
+
+NegativeNumber { NegativeSign Number }
+
+Label { identifier }
+
+VariableName { identifier }
+
+VariableDefinition { identifier }
+
+TypeVariable { identifier }
+
+Discard { discardName }
+
+TypeName { upperName }
+
+Constructor { upperName }
+
+ConstructorName { upperName }
+
+commaSep<item> { (item ("," item)* ","?)? }
+
+commaSep1<item> { item ("," item)* }
+
+importKeyword[@name=import] { @specialize<identifier, "import"> }
+asKeyword[@name=as] { @specialize<identifier, "as"> }
+assertKeyword[@name=assert] { @specialize<identifier, "assert"> }
+caseKeyword[@name=case] { @specialize<identifier, "case"> }
+constKeyword[@name=const] { @specialize<identifier, "const"> }
+echoKeyword[@name=echo] { @specialize<identifier, "echo"> }
+fnKeyword[@name=fn] { @specialize<identifier, "fn"> }
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+letKeyword[@name=let] { @specialize<identifier, "let"> }
+opaqueKeyword[@name=opaque] { @specialize<identifier, "opaque"> }
+panicKeyword[@name=panic] { @specialize<identifier, "panic"> }
+pubKeyword[@name=pub] { @specialize<identifier, "pub"> }
+todoKeyword[@name=todo] { @specialize<identifier, "todo"> }
+typeKeyword[@name=type] { @specialize<identifier, "type"> }
+useKeyword[@name=use] { @specialize<identifier, "use"> }
+
+@skip { space | Comment | DocComment | ModuleComment }
+
+@skip {} {
+  String { '"' (stringContent | Escape)* '"' }
+}
+
+@external tokens commentTokenizer from "./tokens.ts" { Comment, DocComment, ModuleComment }
+
+@external tokens moduleTokenizer from "./tokens.ts" { ModuleName }
+
+@external tokens negativeTokenizer from "./tokens.ts" { NegativeSign }
+
+@tokens {
+  space { @whitespace+ }
+  identifier { $[a-z] $[a-z0-9_]* }
+  discardName { "_" $[a-zA-Z0-9_]* }
+  upperName { $[A-Z] $[a-zA-Z0-9_]* }
+  stringContent { ![\\"\n]+ | "\n" }
+  hex { $[0-9a-fA-F] }
+  Escape { "\\" ($["\\nrtf] | "u{" hex+ "}") }
+  decimals { $[0-9] ("_"? $[0-9])* }
+  Number {
+    "0x" "_"? hex ("_"? hex)* |
+    "0o" "_"? $[0-7] ("_"? $[0-7])* |
+    "0b" "_"? $[01] ("_"? $[01])* |
+    decimals ("." decimals? ($[eE] "-"? decimals)?)?
+  }
+  '"'
+  "." ".." "," ":" "#" "@" "=" "->" "<-" "/"
+  "(" ")" "[" "]" "{" "}" "<<" ">>"
+  "+" "-" "*" "%" "+." "-." "*." "/."
+  "==" "!=" "<" "<=" ">" ">=" "<." "<=." ">." ">=."
+  "&&" "||" "|" "|>" "<>" "!"
+  @precedence { Number, "..", "." }
+}
+
+@external propSource gleamHighlighting from "./highlight.ts"
+
+@detectDelim

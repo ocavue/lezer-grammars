@@ -1,0 +1,36 @@
+import type { NodePropSource } from '@lezer/common'
+import { styleTags, tags } from '@lezer/highlight'
+
+export const gleamHighlighting: NodePropSource = styleTags({
+  'import pub opaque type const fn let use': tags.definitionKeyword,
+  'case if': tags.controlKeyword,
+  'as assert todo panic echo': tags.keyword,
+  Comment: tags.lineComment,
+  'DocComment ModuleComment': tags.docComment,
+  'String "\\""': tags.string,
+  Escape: tags.escape,
+  'Number NegativeSign': tags.number,
+  'VariableName Discard': tags.variableName,
+  'VariableDefinition Param/Discard CaseClause/Discard ListPattern/Discard TuplePattern/Discard PatternArgument/Discard BitArrayPatternSegment/Discard StringPrefixPattern/Discard RestPattern/Discard LetStatement/Discard UsePattern/Discard Import/Discard':
+    tags.definition(tags.variableName),
+  FunctionName: tags.function(tags.definition(tags.variableName)),
+  'CallExpression/VariableName': tags.function(tags.variableName),
+  'CallExpression/FieldExpression/PropertyName': tags.function(tags.propertyName),
+  'ModulePath/"/"': tags.namespace,
+  'Label PropertyName OptionName': tags.propertyName,
+  'TypeName TypeVariable': tags.typeName,
+  Constructor: tags.className,
+  ConstructorName: tags.definition(tags.className),
+  'ModuleName ModulePath ModuleAlias': tags.namespace,
+  'AttributeName "@"': tags.meta,
+  '"+" "-" "*" "/" "%" "+." "-." "*." "/."': tags.arithmeticOperator,
+  '"==" "!=" "<" "<=" ">" ">=" "<." "<=." ">." ">=."': tags.compareOperator,
+  '"&&" "||" "!"': tags.logicOperator,
+  '"<>" "|>" "|" "->" "<-" ".." "="': tags.operator,
+  '"."': tags.derefOperator,
+  '"," ":"': tags.separator,
+  '"(" ")"': tags.paren,
+  '"[" "]"': tags.squareBracket,
+  '"{" "}"': tags.brace,
+  '"#" "<<" ">>"': tags.punctuation,
+})
