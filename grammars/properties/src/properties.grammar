@@ -1,0 +1,28 @@
+@top Document { (line? newline)* line? }
+
+line { indent | indent? (Comment | Property) }
+
+Property { Key (separator Value?)? | operator gap? Value? }
+
+separator { gap | gap? operator gap? }
+
+operator { equals | colon }
+
+Key { (keyText | Escape | LineContinuation)+ }
+
+Value { (valueText | Escape | LineContinuation)+ }
+
+@external tokens propertiesTokenizer from "./tokens.ts" {
+  indent,
+  gap,
+  newline,
+  Comment,
+  equals[@name="="],
+  colon[@name=":"],
+  keyText,
+  valueText,
+  Escape,
+  LineContinuation
+}
+
+@external propSource propertiesHighlighting from "./highlight.ts"
