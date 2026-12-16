@@ -102,7 +102,9 @@ export const sizes = stylex.defineVars({
   controlLarge: '2.75rem',
   header: '3.5rem',
   sidebar: '15rem',
-  inspector: '22rem',
+  inspectorMin: '16rem',
+  editorPaneMin: '26rem',
+  splitHandle: '0.25rem',
   content: '76rem',
   prose: '38rem',
   article: '48rem',
@@ -143,4 +145,8 @@ export const effects = stylex.defineVars({
 export const layers = stylex.defineVars({
   raised: '1',
   header: '10',
+})
+
+export const split = stylex.defineVars({
+  inspectorWidth: '22rem',
 })

@@ -13,6 +13,7 @@ import {
   shadows,
   sizes,
   space,
+  split,
   syntax,
 } from '../styles/tokens.stylex.ts'
 
@@ -21,15 +22,56 @@ export const playgroundStyles = stylex.create({
     display: 'grid',
     gridTemplateColumns: {
       default: 'minmax(0, 1fr)',
-      [media.wide]: `minmax(0, 1fr) ${sizes.inspector}`,
+      [media.wide]: `minmax(0, 1fr) ${space.lg} clamp(${sizes.inspectorMin}, ${split.inspectorWidth}, calc(100% - ${sizes.editorPaneMin} - ${space.lg}))`,
     },
     alignItems: 'start',
-    gap: space.lg,
+    gap: {
+      default: space.lg,
+      [media.wide]: 0,
+    },
+  },
+  handle: {
+    display: {
+      default: 'none',
+      [media.wide]: 'block',
+    },
+    alignSelf: 'stretch',
+    position: 'relative',
+    cursor: 'col-resize',
+    touchAction: 'none',
+    outline: 'none',
+    '::before': {
+      content: '""',
+      position: 'absolute',
+      insetBlock: 0,
+      insetInlineStart: `calc(50% - ${sizes.hairline} / 2)`,
+      width: sizes.hairline,
+      backgroundColor: {
+        default: 'transparent',
+        ':is(:hover, :focus-visible, [data-dragging])': colors.accent,
+      },
+      transitionProperty: 'background-color',
+      transitionDuration: motion.fast,
+    },
+  },
+  grip: {
+    position: 'sticky',
+    top: `calc(50dvh - ${sizes.controlLarge} / 2)`,
+    display: 'block',
+    width: sizes.splitHandle,
+    height: sizes.controlLarge,
+    marginInline: 'auto',
+    marginBlockStart: space.xl,
+    borderRadius: radii.full,
+    backgroundColor: colors.border,
   },
   editorCard: {
     display: 'flex',
     flexDirection: 'column',
-    minWidth: 0,
+    minWidth: {
+      default: 0,
+      [media.wide]: sizes.editorPaneMin,
+    },
     overflow: 'hidden',
     borderWidth: sizes.hairline,
     borderStyle: 'solid',
@@ -244,7 +286,10 @@ export const playgroundStyles = stylex.create({
   inspector: {
     display: 'flex',
     flexDirection: 'column',
-    minWidth: 0,
+    minWidth: {
+      default: 0,
+      [media.wide]: sizes.inspectorMin,
+    },
     overflow: 'hidden',
     borderWidth: sizes.hairline,
     borderStyle: 'solid',
