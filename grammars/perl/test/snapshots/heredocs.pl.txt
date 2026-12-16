@@ -1,0 +1,58 @@
+ 1 │ my @lines = (<<'RAW', <<~"TEXT");
+   │ └┤ └────┤ │ │└─────┤│ └───────┤│└─ ";" · punctuation                        in Program
+   │  │      │ │ │      ││         │└── ")" · punctuation                        in Program › ParenthesizedExpression
+   │  │      │ │ │      ││         └─── HeredocMarker · string                   in Program › ParenthesizedExpression
+   │  │      │ │ │      │└───────────── "," · punctuation                        in Program › ParenthesizedExpression
+   │  │      │ │ │      └────────────── HeredocMarker · string                   in Program › ParenthesizedExpression
+   │  │      │ │ └───────────────────── "(" · punctuation                        in Program › ParenthesizedExpression
+   │  │      │ └─────────────────────── Operator · operator                      in Program
+   │  │      └───────────────────────── VariableName · variableName.definition   in Program › VariableDeclaration
+   │  └──────────────────────────────── Declaration · keyword                    in Program › VariableDeclaration
+ 2 │ $name
+   │ └───┴─ HeredocBody · string
+   │        in Program
+ 3 │ RAW
+   │ └─┴─ HeredocBody · string
+   │      in Program
+ 4 │     Hello!
+   │ └────────┴─ HeredocBody · string
+   │             in Program
+ 5 │     TEXT
+   │ └──────┴─ HeredocBody · string
+   │           in Program
+ 6 │ print @lines;
+   │ └───┤ └────┤└─ ";" · punctuation
+   │     │      └── VariableName · variableName
+   │     └───────── Builtin · variableName
+   │                in Program
+ 7 │ my ($a, $b) = (<<'A<<B', <<~'C');
+   │ └┤ │└┤│ └┤│ │ │└──────┤│ └────┤│└─ ";" · punctuation                        in Program
+   │  │ │ ││  ││ │ │       ││      │└── ")" · punctuation                        in Program › ParenthesizedExpression
+   │  │ │ ││  ││ │ │       ││      └─── HeredocMarker · string                   in Program › ParenthesizedExpression
+   │  │ │ ││  ││ │ │       │└────────── "," · punctuation                        in Program › ParenthesizedExpression
+   │  │ │ ││  ││ │ │       └─────────── HeredocMarker · string                   in Program › ParenthesizedExpression
+   │  │ │ ││  ││ │ └─────────────────── "(" · punctuation                        in Program › ParenthesizedExpression
+   │  │ │ ││  ││ └───────────────────── Operator · operator                      in Program
+   │  │ │ ││  │└─────────────────────── ")" · punctuation                        in Program › VariableDeclaration › ParenthesizedExpression
+   │  │ │ ││  └──────────────────────── VariableName · variableName.definition   in Program › VariableDeclaration › ParenthesizedExpression
+   │  │ │ │└─────────────────────────── "," · punctuation                        in Program › VariableDeclaration › ParenthesizedExpression
+   │  │ │ └──────────────────────────── VariableName · variableName.definition   in Program › VariableDeclaration › ParenthesizedExpression
+   │  │ └────────────────────────────── "(" · punctuation                        in Program › VariableDeclaration › ParenthesizedExpression
+   │  └──────────────────────────────── Declaration · keyword                    in Program › VariableDeclaration
+ 8 │ text
+   │ └──┴─ HeredocBody · string
+   │       in Program
+ 9 │ A<<B
+   │ └──┴─ HeredocBody · string
+   │       in Program
+10 │   second
+   │ └──────┴─ HeredocBody · string
+   │           in Program
+11 │   C
+   │ └─┴─ HeredocBody · string
+   │      in Program
+12 │ print 1;
+   │ └───┤ │└─ ";" · punctuation
+   │     │ └── Number · number
+   │     └──── Builtin · variableName
+   │           in Program

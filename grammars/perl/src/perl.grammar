@@ -1,0 +1,47 @@
+@top Program { topItem* }
+topItem { item }
+
+@skip { space | Comment | Pod | HeredocBody }
+
+item { expressionPart | ";" }
+expressionPart {
+  SubDeclaration | PackageDeclaration | ImportDeclaration | VariableDeclaration |
+  Conditional | DoBlock | EvalBlock | AnonymousSub | Loop | Block | ParenthesizedExpression | ArrayExpression |
+  Label | VariableName | Identifier | PropertyName | Builtin | Keyword | Number |
+  String | RegExp | Command | HeredocMarker | Readline | Data |
+  Operator | Arrow | UpdateOp | ","
+}
+
+SubDeclaration { Sub Identifier ParenthesizedExpression? (Block | ";") }
+PackageDeclaration { Package Identifier Number? (";" | Block) }
+ImportDeclaration { Import (Identifier | Number) }
+VariableDeclaration { Declaration (VariableName | ParenthesizedExpression) }
+DoBlock { Do Block Modifier? }
+EvalBlock { Eval Block Modifier? }
+AnonymousSub { Sub ParenthesizedExpression? Block Modifier? }
+Conditional { If ParenthesizedExpression Block }
+Loop { (While ParenthesizedExpression | For (VariableDeclaration | VariableName)? ForHeader) Block }
+ForHeader[@name=ParenthesizedExpression] { "(" item* ")" }
+Block { "{" item* "}" }
+ParenthesizedExpression { "(" expressionPart* ")" }
+ArrayExpression { "[" expressionPart* "]" }
+
+@context context from "./tokens.ts"
+@external tokens perlTokens from "./tokens.ts" {
+  Label, Sub, Package, Import, Declaration, Do, Eval, Modifier, If, While, For, Keyword, Builtin, Identifier, PropertyName,
+  VariableName, String, RegExp, Command, Readline, HeredocMarker, HeredocBody, Pod, Data,
+  Operator, UpdateOp, Arrow
+}
+
+@tokens {
+  space { $[ \t\r\u{c}]+ | "\n" }
+  Comment { "#" ![\n\r]* }
+  digits { @digit $[0-9_]* }
+  Number {
+    "0" ($[xX] $[0-9a-fA-F_]+ | $[bB] $[01_]+ | $[oO] $[0-7_]+) |
+    (digits ("." digits)? | "." digits) ($[Ee] $[+\-]? digits)?
+  }
+  "(" ")" "[" "]" "{" "}" "," ";"
+}
+@detectDelim
+@external propSource perlHighlighting from "./highlight.ts"
