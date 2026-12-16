@@ -1,22 +1,57 @@
 1 │ let a = ;
-  │ └─┤ │ │ └─ ⚠
-  │   │ │ └─── AssignOp · operator
-  │   │ └───── Definition · variableName.definition
-  │   └─────── Keyword · keyword
-  │            in Script › LetStatement
+  │ └─┤ │ │ └─ ";" · punctuation                      in Script
+  │   │ │ │ └─ ⚠                                      in Script › LetStatement
+  │   │ │ └─── AssignOp · operator                    in Script › LetStatement
+  │   │ └───── Definition · variableName.definition   in Script › LetStatement
+  │   └─────── Keyword · keyword                      in Script › LetStatement
 2 │ print x = 1;
-  │ └───┤ │ │ └─ Number · number                        in Script › Query › Print › Assignment
-  │     │ │ └─── AssignOp · operator                    in Script › Query › Print › Assignment
-  │     │ └───── Definition · variableName.definition   in Script › Query › Print › Assignment
-  │     └─────── Keyword · keyword                      in Script › Query › Print
+  │ └───┤ │ │ │└─ ";" · punctuation                      in Script
+  │     │ │ │ └── Number · number                        in Script › Query › Print › Assignment
+  │     │ │ └──── AssignOp · operator                    in Script › Query › Print › Assignment
+  │     │ └────── Definition · variableName.definition   in Script › Query › Print › Assignment
+  │     └──────── Keyword · keyword                      in Script › Query › Print
 3 │ print 2 | where ;
-  │ └───┤ │ │ └───┤ └─ ⚠                   in Script › Query › Filter
+  │ └───┤ │ │ └───┤ └─ ";" · punctuation   in Script
+  │     │ │ │     │ └─ ⚠                   in Script › Query › Filter
   │     │ │ │     └─── Keyword · keyword   in Script › Query › Filter
   │     │ │ └───────── Pipe · operator     in Script › Query
   │     │ └─────────── Number · number     in Script › Query › Print
   │     └───────────── Keyword · keyword   in Script › Query › Print
-4 │ print y = 3
-  │ └───┤ │ │ └─ Number · number                        in Script › Query › Print › Assignment
-  │     │ │ └─── AssignOp · operator                    in Script › Query › Print › Assignment
-  │     │ └───── Definition · variableName.definition   in Script › Query › Print › Assignment
-  │     └─────── Keyword · keyword                      in Script › Query › Print
+4 │ print y = 3;
+  │ └───┤ │ │ │└─ ";" · punctuation                      in Script
+  │     │ │ │ └── Number · number                        in Script › Query › Print › Assignment
+  │     │ │ └──── AssignOp · operator                    in Script › Query › Print › Assignment
+  │     │ └────── Definition · variableName.definition   in Script › Query › Print › Assignment
+  │     └──────── Keyword · keyword                      in Script › Query › Print
+5 │ print dynamic(1+2);
+  │ └───┤ └─────┤│││││└─ ";" · punctuation   in Script
+  │     │       │││││└── ")" · punctuation   in Script › ⚠
+  │     │       ││││└─── Number · number     in Script › Query › Print › BinaryExpression
+  │     │       │││└──── AddOp · operator    in Script › Query › Print › BinaryExpression
+  │     │       │││└──── ⚠                   in Script › Query › Print › BinaryExpression › Dynamic
+  │     │       ││└───── Number · number     in Script › Query › Print › BinaryExpression › Dynamic
+  │     │       │└────── "(" · punctuation   in Script › Query › Print › BinaryExpression › Dynamic
+  │     │       └─────── Keyword · keyword   in Script › Query › Print › BinaryExpression › Dynamic
+  │     └─────────────── Keyword · keyword   in Script › Query › Print
+6 │ print 4;
+  │ └───┤ │└─ ";" · punctuation   in Script
+  │     │ └── Number · number     in Script › Query › Print
+  │     └──── Keyword · keyword   in Script › Query › Print
+7 │ datatable(x:int)[1+2];
+  │ └───────┤│││└─┤││││││└─ ";" · punctuation                      in Script
+  │         ││││  ││││││└── "]" · punctuation                      in Script › Query › DataTable
+  │         ││││  │││││└─── Number · number                        in Script › Query › DataTable › SignedLiteral
+  │         ││││  ││││└──── AddOp · operator                       in Script › Query › DataTable › SignedLiteral
+  │         ││││  ││││└──── ⚠                                      in Script › Query › DataTable
+  │         ││││  │││└───── Number · number                        in Script › Query › DataTable
+  │         ││││  ││└────── "[" · punctuation                      in Script › Query › DataTable
+  │         ││││  │└─────── ")" · punctuation                      in Script › Query › DataTable
+  │         ││││  └──────── TypeName · typeName                    in Script › Query › DataTable › Column
+  │         │││└─────────── ":" · punctuation                      in Script › Query › DataTable › Column
+  │         ││└──────────── Definition · variableName.definition   in Script › Query › DataTable › Column
+  │         │└───────────── "(" · punctuation                      in Script › Query › DataTable
+  │         └────────────── Keyword · keyword                      in Script › Query › DataTable
+8 │ print 5
+  │ └───┤ └─ Number · number
+  │     └─── Keyword · keyword
+  │          in Script › Query › Print
