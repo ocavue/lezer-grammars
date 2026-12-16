@@ -1,0 +1,30 @@
+import type { NodePropSource } from '@lezer/common'
+import { styleTags, tags } from '@lezer/highlight'
+
+export const fluentHighlighting: NodePropSource = styleTags({
+  Comment: tags.lineComment,
+  'GroupComment ResourceComment': tags.docComment,
+  'Message/Identifier': tags.definition(tags.variableName),
+  'Term/Identifier': tags.special(tags.definition(tags.variableName)),
+  'Attribute/Identifier': tags.definition(tags.propertyName),
+  'MessageReference/Identifier': tags.variableName,
+  'TermReference/Identifier': tags.special(tags.variableName),
+  'AttributeAccessor/Identifier': tags.propertyName,
+  VariableReference: tags.special(tags.variableName),
+  FunctionName: tags.function(tags.variableName),
+  'VariantKey/Identifier': tags.atom,
+  'NamedArgument/Identifier': tags.attributeName,
+  NumberLiteral: tags.number,
+  'StringLiteral Quote': tags.string,
+  Escape: tags.escape,
+  '"*"': tags.operator,
+  '"->"': tags.operator,
+  '"="': tags.definitionOperator,
+  '"-"': tags.special(tags.variableName),
+  '"."': tags.derefOperator,
+  '":"': tags.punctuation,
+  '","': tags.separator,
+  '"{" "}"': tags.brace,
+  '"[" "]"': tags.squareBracket,
+  '"(" ")"': tags.paren,
+})

@@ -1,0 +1,63 @@
+ 1 │ broken value without equals
+   │ └────┤ └──────────────────┴─ Text                                   in Resource › Message › Pattern
+   │      │ └──────────────────── ⚠                                      in Resource › Message
+   │      └────────────────────── Identifier · variableName.definition   in Resource › Message
+ 2 │ ok-1 = One
+   │ └──┤ │└──┴─ Text                                   in Resource › Message › Pattern
+   │    │ └───── "=" · operator                         in Resource › Message
+   │    └─────── Identifier · variableName.definition   in Resource › Message
+ 3 │ -term-without-value =
+   │ │└────────────────┤ │└─ ⚠
+   │ │                 │ └── "=" · operator
+   │ │                 └──── Identifier · variableName.definition
+   │ └────────────────────── "-" · variableName2
+   │                         in Resource › Term
+ 4 │ ok-2 = Two
+   │ └──┤ │└──┴─ Text                                   in Resource › Message › Pattern
+   │    │ └───── "=" · operator                         in Resource › Message
+   │    └─────── Identifier · variableName.definition   in Resource › Message
+ 5 │ bad-select = { $n ->
+   │ └────────┤ │ │ └┤ └┴─ "->" · operator                        in Resource › Message › Pattern › Placeable › SelectExpression
+   │          │ │ │  └──── VariableReference · variableName2      in Resource › Message › Pattern › Placeable › SelectExpression
+   │          │ │ └─────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │          │ └───────── "=" · operator                         in Resource › Message
+   │          └─────────── Identifier · variableName.definition   in Resource › Message
+ 6 │     [one] One
+   │     │└─┤│└──┴─ Text                in Resource › Message › Pattern › Placeable › SelectExpression › Variant › Pattern
+   │     │  │└───── "]" · punctuation   in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+   │     │  └────── Identifier · atom   in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+   │     └───────── "[" · punctuation   in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+ 7 │ }
+   │ └─ "}" · punctuation   in Resource › Message › Pattern › Placeable
+   │ └─ ⚠                   in Resource › Message › Pattern › Placeable › SelectExpression
+ 8 │ ok-3 = Three
+   │ └──┤ │└────┴─ Text                                   in Resource › Message › Pattern
+   │    │ └─────── "=" · operator                         in Resource › Message
+   │    └───────── Identifier · variableName.definition   in Resource › Message
+ 9 │ #nospace comment
+   │ │└─────┤ └─────┴─ Text                                   in Resource › Message › Pattern
+   │ │      │ └─────── ⚠                                      in Resource › Message
+   │ │      └───────── Identifier · variableName.definition   in Resource › Message
+   │ └──────────────── ⚠                                      in Resource
+10 │ ok-4 = Four
+   │ └──┤ │└───┴─ Text                                   in Resource › Message › Pattern
+   │    │ └────── "=" · operator                         in Resource › Message
+   │    └──────── Identifier · variableName.definition   in Resource › Message
+11 │ *junk = x
+   │ │└──┤ │└┴─ Text                                   in Resource › Message › Pattern
+   │ │   │ └─── "=" · operator                         in Resource › Message
+   │ │   └───── Identifier · variableName.definition   in Resource › Message
+   │ └───────── "*" · operator                         in Resource › ⚠
+12 │ ok-5 = Five
+   │ └──┤ │└───┴─ Text                                   in Resource › Message › Pattern
+   │    │ └────── "=" · operator                         in Resource › Message
+   │    └──────── Identifier · variableName.definition   in Resource › Message
+13 │ unclosed = { "string
+   │ └──────┤ │ │ └─ Quote · string                         in Resource › Message › Pattern › Placeable › StringLiteral
+   │        │ │ └─── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │        │ └───── "=" · operator                         in Resource › Message
+   │        └─────── Identifier · variableName.definition   in Resource › Message
+14 │ ok-6 = Six
+   │ └────────┤└─ ⚠                        in Resource › Message › Pattern › Placeable
+   │          │└─ ⚠                        in Resource › Message › Pattern › Placeable › StringLiteral
+   │          └── StringLiteral · string   in Resource › Message › Pattern › Placeable

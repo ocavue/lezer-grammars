@@ -80,6 +80,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/erb`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/erb)
 - [`@lezer-grammars/erlang`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/erlang)
 - [`@lezer-grammars/fish`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/fish)
+- [`@lezer-grammars/fluent`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/fluent)
 - [`@lezer-grammars/git-commit`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/git-commit)
 - [`@lezer-grammars/gitignore`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/gitignore)
 - [`@lezer-grammars/gleam`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/gleam)

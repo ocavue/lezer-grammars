@@ -1,0 +1,100 @@
+@top Resource { (entry | newline)* }
+
+@skip { space }
+
+entry { Message | Term | Comment | GroupComment | ResourceComment }
+
+Message { Identifier "=" (Pattern Attribute* | Attribute+) }
+
+Term { "-" Identifier "=" Pattern Attribute* }
+
+Attribute { attributeBreak "." Identifier "=" Pattern }
+
+Pattern { patternElement+ }
+
+patternElement { Text | blockBreak? Placeable }
+
+@skip { space | newline } {
+  Placeable { "{" (SelectExpression | inlineExpression) "}" }
+
+  inlineExpression {
+    StringLiteral |
+    NumberLiteral |
+    FunctionReference |
+    MessageReference |
+    TermReference |
+    VariableReference |
+    Placeable
+  }
+
+  SelectExpression { inlineExpression "->" Variant* DefaultVariant Variant* }
+
+  Variant { VariantKey variantPattern }
+
+  DefaultVariant { "*" VariantKey variantPattern }
+
+  VariantKey { "[" (NumberLiteral | Identifier) "]" }
+
+  variantPattern[@name=Pattern] { variantElement+ }
+
+  variantElement { Text | blockBreak? Placeable }
+
+  FunctionReference { FunctionName CallArguments }
+
+  FunctionName { identifier }
+
+  MessageReference { Identifier AttributeAccessor? }
+
+  TermReference { "-" Identifier AttributeAccessor? CallArguments? }
+
+  AttributeAccessor { "." Identifier }
+
+  CallArguments { "(" (argument ("," argument)* ","?)? ")" }
+
+  argument { NamedArgument | inlineExpression }
+
+  NamedArgument { Identifier ":" (StringLiteral | NumberLiteral) }
+}
+
+@skip {} {
+  StringLiteral { stringQuote (stringContent | Escape)* stringQuote }
+}
+
+Identifier { identifier }
+
+@external tokens lineTokens from "./tokens.ts" {
+  Text,
+  blockBreak,
+  attributeBreak,
+  Comment,
+  GroupComment,
+  ResourceComment
+}
+
+@tokens {
+  space { $[ \t\u{FEFF}]+ }
+
+  newline { "\n" | "\r\n" }
+
+  identifier { @asciiLetter (@asciiLetter | @digit | $[_\-])* }
+
+  NumberLiteral { "-"? @digit+ ("." @digit+)? }
+
+  VariableReference { "$" identifier }
+
+  stringQuote[@name=Quote] { '"' }
+
+  stringContent { ![\\"\n\r]+ }
+
+  Escape { "\\" ($["\\] | "u" hex hex hex hex | "U" hex hex hex hex hex hex) }
+
+  hex { $[0-9a-fA-F] }
+
+  "{" "}" "[" "]" "(" ")" "=" "." "," ":" "*" "->" "-"
+
+  @precedence { NumberLiteral, "->", "-" }
+}
+
+@external propSource fluentHighlighting from "./highlight.ts"
+
+@detectDelim

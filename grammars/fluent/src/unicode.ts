@@ -1,0 +1,9 @@
+export const NEWLINE = 10
+export const CARRIAGE_RETURN = 13
+export const SPACE = 32
+export const HASH = 35
+export const ASTERISK = 42
+export const DOT = 46
+export const BRACKET_OPEN = 91
+export const BRACE_OPEN = 123
+export const BRACE_CLOSE = 125
