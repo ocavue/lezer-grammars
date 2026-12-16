@@ -1,0 +1,36 @@
+# Server configuration
+Port 22
+AddressFamily any
+ListenAddress 0.0.0.0
+ListenAddress ::
+
+HostKey /etc/ssh/ssh_host_ed25519_key
+LoginGraceTime 2m
+PermitRootLogin prohibit-password
+MaxAuthTries 6
+PubkeyAuthentication yes
+AuthorizedKeysFile .ssh/authorized_keys .ssh/authorized_keys2
+AuthorizedKeysCommand /usr/local/bin/keys %u %f # passed to the command
+AuthorizedKeysCommandUser nobody
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM yes
+X11Forwarding no
+PrintMotd no
+AcceptEnv LANG LC_*
+Subsystem sftp /usr/libexec/sftp-server
+ClientAliveInterval 300
+
+Match Group sftponly
+  ChrootDirectory /srv/sftp/%u
+  ForceCommand internal-sftp -l INFO
+  AllowTcpForwarding no
+
+Match User deploy Address 10.0.0.0/8,!10.0.9.0/24
+  PasswordAuthentication yes
+
+Match LocalPort 2222 RDomain rdomain0
+  Banner none
+
+Match Invalid-User
+  MaxAuthTries 1

@@ -1,0 +1,112 @@
+ 1 │ # Server configuration
+   │ └────────────────────┴─ Comment · comment
+   │                         in Document
+ 2 │ Port 22
+   │ └──┤ └┴─ Number · number          in Document › Option › Argument
+   │    └──── Keyword · propertyName   in Document › Option
+ 3 │ AddressFamily any
+   │ └───────────┤ └─┴─ Text · string            in Document › Option › Argument
+   │             └───── Keyword · propertyName   in Document › Option
+ 4 │ ListenAddress 0.0.0.0
+   │ └───────────┤ └─────┴─ Text · string            in Document › Option › Argument
+   │             └───────── Keyword · propertyName   in Document › Option
+ 5 │ ListenAddress ::
+   │ └───────────┤ └┴─ Text · string            in Document › Option › Argument
+   │             └──── Keyword · propertyName   in Document › Option
+ 6 │
+ 7 │ HostKey /etc/ssh/ssh_host_ed25519_key
+   │ └─────┤ └───────────────────────────┴─ Text · string            in Document › Option › Argument
+   │       └─────────────────────────────── Keyword · propertyName   in Document › Option
+ 8 │ LoginGraceTime 2m
+   │ └────────────┤ └┴─ Number · number          in Document › Option › Argument
+   │              └──── Keyword · propertyName   in Document › Option
+ 9 │ PermitRootLogin prohibit-password
+   │ └─────────────┤ └───────────────┴─ Text · string            in Document › Option › Argument
+   │               └─────────────────── Keyword · propertyName   in Document › Option
+10 │ MaxAuthTries 6
+   │ └──────────┤ └─ Number · number          in Document › Option › Argument
+   │            └─── Keyword · propertyName   in Document › Option
+11 │ PubkeyAuthentication yes
+   │ └──────────────────┤ └─┴─ Boolean · bool           in Document › Option › Argument
+   │                    └───── Keyword · propertyName   in Document › Option
+12 │ AuthorizedKeysFile .ssh/authorized_keys .ssh/authorized_keys2
+   │ └────────────────┤ └──────────────────┤ └───────────────────┴─ Text · string            in Document › Option › Argument
+   │                  │                    └─────────────────────── Text · string            in Document › Option › Argument
+   │                  └──────────────────────────────────────────── Keyword · propertyName   in Document › Option
+13 │ AuthorizedKeysCommand /usr/local/bin/keys %u %f # passed to the command
+   │ └───────────────────┤ └───────────────────────────────────────────────┴─ CommandText · string
+   │                     └─────────────────────────────────────────────────── Keyword · propertyName
+   │                                                                          in Document › Option
+14 │ AuthorizedKeysCommandUser nobody
+   │ └───────────────────────┤ └────┴─ Text · string            in Document › Option › Argument
+   │                         └──────── Keyword · propertyName   in Document › Option
+15 │ PasswordAuthentication no
+   │ └────────────────────┤ └┴─ Boolean · bool           in Document › Option › Argument
+   │                      └──── Keyword · propertyName   in Document › Option
+16 │ KbdInteractiveAuthentication no
+   │ └──────────────────────────┤ └┴─ Boolean · bool           in Document › Option › Argument
+   │                            └──── Keyword · propertyName   in Document › Option
+17 │ UsePAM yes
+   │ └────┤ └─┴─ Boolean · bool           in Document › Option › Argument
+   │      └───── Keyword · propertyName   in Document › Option
+18 │ X11Forwarding no
+   │ └───────────┤ └┴─ Boolean · bool           in Document › Option › Argument
+   │             └──── Keyword · propertyName   in Document › Option
+19 │ PrintMotd no
+   │ └───────┤ └┴─ Boolean · bool           in Document › Option › Argument
+   │         └──── Keyword · propertyName   in Document › Option
+20 │ AcceptEnv LANG LC_*
+   │ └───────┤ └──┤ └──┴─ Text · string            in Document › Option › Argument
+   │         │    └────── Text · string            in Document › Option › Argument
+   │         └─────────── Keyword · propertyName   in Document › Option
+21 │ Subsystem sftp /usr/libexec/sftp-server
+   │ └───────┤ └──┤ └──────────────────────┴─ Text · string            in Document › Option › Argument
+   │         │    └────────────────────────── Text · string            in Document › Option › Argument
+   │         └─────────────────────────────── Keyword · propertyName   in Document › Option
+22 │ ClientAliveInterval 300
+   │ └─────────────────┤ └─┴─ Number · number          in Document › Option › Argument
+   │                   └───── Keyword · propertyName   in Document › Option
+23 │
+24 │ Match Group sftponly
+   │ └───┤ └───┤ └──────┴─ Text · string         in Document › Match › Argument
+   │     │     └────────── Criterion · keyword   in Document › Match
+   │     └──────────────── Keyword · keyword     in Document › Match
+25 │   ChrootDirectory /srv/sftp/%u
+   │   └─────────────┤ └────────┤└┴─ Token · string2          in Document › Option › Argument
+   │                 │          └─── Text · string            in Document › Option › Argument
+   │                 └────────────── Keyword · propertyName   in Document › Option
+26 │   ForceCommand internal-sftp -l INFO
+   │   └──────────┤ └───────────────────┴─ CommandText · string
+   │              └─────────────────────── Keyword · propertyName
+   │                                       in Document › Option
+27 │   AllowTcpForwarding no
+   │   └────────────────┤ └┴─ Boolean · bool           in Document › Option › Argument
+   │                    └──── Keyword · propertyName   in Document › Option
+28 │
+29 │ Match User deploy Address 10.0.0.0/8,!10.0.9.0/24
+   │ └───┤ └──┤ └────┤ └─────┤ └─────────────────────┴─ Text · string         in Document › Match › Argument
+   │     │    │      │       └───────────────────────── Criterion · keyword   in Document › Match
+   │     │    │      └───────────────────────────────── Text · string         in Document › Match › Argument
+   │     │    └──────────────────────────────────────── Criterion · keyword   in Document › Match
+   │     └───────────────────────────────────────────── Keyword · keyword     in Document › Match
+30 │   PasswordAuthentication yes
+   │   └────────────────────┤ └─┴─ Boolean · bool           in Document › Option › Argument
+   │                        └───── Keyword · propertyName   in Document › Option
+31 │
+32 │ Match LocalPort 2222 RDomain rdomain0
+   │ └───┤ └───────┤ └──┤ └─────┤ └──────┴─ Text · string         in Document › Match › Argument
+   │     │         │    │       └────────── Criterion · keyword   in Document › Match
+   │     │         │    └────────────────── Number · number       in Document › Match › Argument
+   │     │         └─────────────────────── Criterion · keyword   in Document › Match
+   │     └───────────────────────────────── Keyword · keyword     in Document › Match
+33 │   Banner none
+   │   └────┤ └──┴─ Text · string            in Document › Option › Argument
+   │        └────── Keyword · propertyName   in Document › Option
+34 │
+35 │ Match Invalid-User
+   │ └───┤ └──────────┴─ Criterion · keyword
+   │     └────────────── Keyword · keyword
+   │                     in Document › Match
+36 │   MaxAuthTries 1
+   │   └──────────┤ └─ Number · number          in Document › Option › Argument
+   │              └─── Keyword · propertyName   in Document › Option
