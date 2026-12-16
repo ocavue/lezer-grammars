@@ -1,0 +1,113 @@
+ 1 │ ; Clamp a score to the inclusive range [0, 100].
+   │ └──────────────────────────────────────────────┴─ Comment · comment
+   │                                                   in Module
+ 2 │ source_filename = "scores"
+   │ └─────────────┤ │ └──────┴─ String · string
+   │               │ └────────── "=" · operator
+   │               └──────────── Keyword · keyword
+   │                             in Module › Directive
+ 3 │
+ 4 │ define i32 @clamp(i32 %score) #0 {
+   │ └────┤ └─┤ └────┤│└─┤ └────┤│ └┤ └─ "{" · punctuation           in Module › FunctionDefinition
+   │      │   │      ││  │      ││  └─── AttributeGroup · meta       in Module › FunctionDefinition › Signature
+   │      │   │      ││  │      │└────── ")" · punctuation           in Module › FunctionDefinition › Signature › ParameterList
+   │      │   │      ││  │      └─────── LocalName · variableName    in Module › FunctionDefinition › Signature › ParameterList
+   │      │   │      ││  └────────────── TypeName · typeName         in Module › FunctionDefinition › Signature › ParameterList
+   │      │   │      │└───────────────── "(" · punctuation           in Module › FunctionDefinition › Signature › ParameterList
+   │      │   │      └────────────────── GlobalName · variableName   in Module › FunctionDefinition › Signature
+   │      │   └───────────────────────── TypeName · typeName         in Module › FunctionDefinition › Signature
+   │      └───────────────────────────── Define · keyword            in Module › FunctionDefinition
+ 5 │ entry:
+   │ └────┴─ Label · labelName
+   │         in Module › FunctionDefinition › BasicBlock
+ 6 │   %negative = icmp slt i32 %score, 0
+   │   └───────┤ │ └──┤ └─┤ └─┤ └────┤│ └─ Number · number            in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │           │ │    │   │   │      │└─── "," · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction
+   │           │ │    │   │   │      └──── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │           │ │    │   │   └─────────── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │           │ │    │   └─────────────── Keyword · keyword          in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │           │ │    └─────────────────── Opcode · keyword           in Module › FunctionDefinition › BasicBlock › Instruction
+   │           │ └──────────────────────── "=" · operator             in Module › FunctionDefinition › BasicBlock › Instruction
+   │           └────────────────────────── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction
+ 7 │   br i1 %negative, label %low, label %check
+   │   └┤ └┤ └───────┤│ └───┤ └──┤│ └───┤ └────┴─ LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    │  │         ││     │    ││     └──────── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    │  │         ││     │    │└────────────── "," · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction
+   │    │  │         ││     │    └─────────────── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    │  │         ││     └──────────────────── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    │  │         │└────────────────────────── "," · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction
+   │    │  │         └─────────────────────────── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    │  └───────────────────────────────────── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    └──────────────────────────────────────── Opcode · keyword           in Module › FunctionDefinition › BasicBlock › Instruction
+ 8 │
+ 9 │ low:
+   │ └──┴─ Label · labelName
+   │       in Module › FunctionDefinition › BasicBlock
+10 │   br label %done
+   │   └┤ └───┤ └───┴─ LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    │     └─────── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    └───────────── Opcode · keyword           in Module › FunctionDefinition › BasicBlock › Instruction
+11 │
+12 │ check:
+   │ └────┴─ Label · labelName
+   │         in Module › FunctionDefinition › BasicBlock
+13 │   %high = icmp sgt i32 %score, 100
+   │   └───┤ │ └──┤ └─┤ └─┤ └────┤│ └─┴─ Number · number            in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │       │ │    │   │   │      │└───── "," · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction
+   │       │ │    │   │   │      └────── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │       │ │    │   │   └───────────── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │       │ │    │   └───────────────── Keyword · keyword          in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │       │ │    └───────────────────── Opcode · keyword           in Module › FunctionDefinition › BasicBlock › Instruction
+   │       │ └────────────────────────── "=" · operator             in Module › FunctionDefinition › BasicBlock › Instruction
+   │       └──────────────────────────── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction
+14 │   %upper = select i1 %high, i32 100, i32 %score
+   │   └────┤ │ └────┤ └┤ └───┤│ └─┤ └─┤│ └─┤ └────┴─ LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │        │ │      │  │     ││   │   ││   └──────── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │        │ │      │  │     ││   │   │└──────────── "," · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction
+   │        │ │      │  │     ││   │   └───────────── Number · number            in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │        │ │      │  │     ││   └───────────────── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │        │ │      │  │     │└───────────────────── "," · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction
+   │        │ │      │  │     └────────────────────── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │        │ │      │  └──────────────────────────── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │        │ │      └─────────────────────────────── Opcode · keyword           in Module › FunctionDefinition › BasicBlock › Instruction
+   │        │ └────────────────────────────────────── "=" · operator             in Module › FunctionDefinition › BasicBlock › Instruction
+   │        └──────────────────────────────────────── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction
+15 │   br label %done
+   │   └┤ └───┤ └───┴─ LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    │     └─────── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │    └───────────── Opcode · keyword           in Module › FunctionDefinition › BasicBlock › Instruction
+16 │
+17 │ done:
+   │ └───┴─ Label · labelName
+   │        in Module › FunctionDefinition › BasicBlock
+18 │   %result = phi i32 [ 0, %low ], [ %upper, %check ]
+   │   └─────┤ │ └─┤ └─┤ │ ││ └──┤ ││ │ └────┤│ └────┤ └─ "]" · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction › Operand › Array
+   │         │ │   │   │ │ ││    │ ││ │      ││      └─── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand › Array
+   │         │ │   │   │ │ ││    │ ││ │      │└────────── "," · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction › Operand › Array
+   │         │ │   │   │ │ ││    │ ││ │      └─────────── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand › Array
+   │         │ │   │   │ │ ││    │ ││ └────────────────── "[" · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction › Operand › Array
+   │         │ │   │   │ │ ││    │ │└──────────────────── "," · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction
+   │         │ │   │   │ │ ││    │ └───────────────────── "]" · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction › Operand › Array
+   │         │ │   │   │ │ ││    └─────────────────────── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand › Array
+   │         │ │   │   │ │ │└──────────────────────────── "," · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction › Operand › Array
+   │         │ │   │   │ │ └───────────────────────────── Number · number            in Module › FunctionDefinition › BasicBlock › Instruction › Operand › Array
+   │         │ │   │   │ └─────────────────────────────── "[" · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction › Operand › Array
+   │         │ │   │   └───────────────────────────────── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │         │ │   └───────────────────────────────────── Opcode · keyword           in Module › FunctionDefinition › BasicBlock › Instruction
+   │         │ └───────────────────────────────────────── "=" · operator             in Module › FunctionDefinition › BasicBlock › Instruction
+   │         └─────────────────────────────────────────── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction
+19 │   ret i32 %result
+   │   └─┤ └─┤ └─────┴─ LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │     │   └───────── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+   │     └───────────── Opcode · keyword           in Module › FunctionDefinition › BasicBlock › Instruction
+20 │ }
+   │ └─ "}" · punctuation
+   │    in Module › FunctionDefinition
+21 │
+22 │ attributes #0 = { nounwind }
+   │ └────────┤ └┤ │ │ └──────┤ └─ "}" · punctuation       in Module › AttributeDefinition › Struct
+   │          │  │ │ │        └─── Keyword · keyword       in Module › AttributeDefinition › Struct
+   │          │  │ │ └──────────── "{" · punctuation       in Module › AttributeDefinition › Struct
+   │          │  │ └────────────── "=" · operator          in Module › AttributeDefinition
+   │          │  └──────────────── AttributeGroup · meta   in Module › AttributeDefinition
+   │          └─────────────────── Attributes · keyword    in Module › AttributeDefinition
