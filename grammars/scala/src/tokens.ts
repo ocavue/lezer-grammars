@@ -190,12 +190,28 @@ function atLineEnd(input: InputStream, offset: number): boolean {
   )
 }
 
-function lineIndent(input: InputStream, offset: number): number {
-  let start = offset
-  while (peek(input, start - 1) >= 0 && !isLineBreak(peek(input, start - 1))) start--
-  let end = start
-  while (isSpace(peek(input, end))) end++
-  return end - start
+function codeAfterComments(input: InputStream, offset: number): number {
+  while (true) {
+    offset = skipSpaces(input, offset)
+    const c = peek(input, offset)
+    if (isLineBreak(c)) offset++
+    else if (c === SLASH && peek(input, offset + 1) === ASTERISK)
+      offset = skipBlockComment(input, offset)
+    else if (c === SLASH && peek(input, offset + 1) === SLASH) {
+      while (peek(input, offset) >= 0 && !isLineBreak(peek(input, offset))) offset++
+    } else return c
+  }
+}
+
+function bracketIndent(input: InputStream, context: Frame): number {
+  let offset = skipSpaces(input, 1)
+  if (!isLineBreak(peek(input, offset))) return regionIndent(context)
+  while (true) {
+    offset += lineBreakLength(input, offset)
+    const start = offset
+    offset = skipSpaces(input, offset)
+    if (!isLineBreak(peek(input, offset))) return offset - start
+  }
 }
 
 function readOperator(input: InputStream, offset: number): string {
@@ -284,7 +300,12 @@ const continuationWords = new Set([
   'forSome',
 ])
 
-function continuesLine(input: InputStream, offset: number, indent: number): boolean {
+function continuesLine(
+  input: InputStream,
+  offset: number,
+  indent: number,
+  region: number,
+): boolean {
   const c = peek(input, offset)
   switch (c) {
     case DOT: {
@@ -299,7 +320,7 @@ function continuesLine(input: InputStream, offset: number, indent: number): bool
       return true
     case PAREN_OPEN:
     case BRACKET_OPEN:
-      return indent > lineIndent(input, -1)
+      return indent > region
   }
   if (isOpChar(c)) {
     if (c === AT) return false
@@ -347,12 +368,15 @@ export const newlines: ExternalTokenizer = new ExternalTokenizer(
     if (!isLineBreak(c)) return
     let offset = 0
     let start = 0
+    let lines = 0
     while (true) {
       offset += lineBreakLength(input, offset)
+      lines++
       start = offset
       offset = skipSpaces(input, offset)
       if (!isLineBreak(peek(input, offset))) break
     }
+    const separated = lines > 1
     const next = peek(input, offset)
     if (next < 0) {
       if (context.kind === INDENT && stack.canShift(terms.dedent)) input.acceptToken(terms.dedent)
@@ -365,13 +389,24 @@ export const newlines: ExternalTokenizer = new ExternalTokenizer(
     }
     const code = peek(input, offset)
     if (code < 0 || isLineBreak(code) || (code === SLASH && peek(input, offset + 1) === SLASH)) {
+      if (code >= 0 && codeAfterComments(input, offset) === BRACE_OPEN) {
+        if (context.kind === INDENT && indent < context.indent && stack.canShift(terms.dedent)) {
+          input.acceptToken(terms.dedent)
+        } else if (stack.canShift(terms.semi)) {
+          input.acceptToken(terms.semi, lineBreakLength(input, 0))
+        }
+      }
       return
     }
     if (context.kind === INDENT && indent < context.indent && stack.canShift(terms.dedent)) {
       input.acceptToken(terms.dedent)
       return
     }
-    if (continuesLine(input, offset, indent)) return
+    if (
+      !(separated && code === BRACE_OPEN) &&
+      continuesLine(input, offset, indent, regionIndent(context))
+    )
+      return
     if (indent > regionIndent(context) && stack.canShift(terms.indent)) {
       input.acceptToken(terms.indent, end)
       return
@@ -434,7 +469,7 @@ export const indentation: ContextTracker<Frame> = new ContextTracker<Frame>({
     }
     if (isOpenBracket(term)) {
       if (!isBracketChar(peek(input, 0))) return context
-      return new Frame(context, lineIndent(input, 0), BRACKET, false)
+      return new Frame(context, bracketIndent(input, context), BRACKET, false)
     }
     if (isCloseBracket(term)) {
       if (!isBracketChar(peek(input, 0))) return context
@@ -502,6 +537,10 @@ function singleLineString(input: InputStream, end: number, interpolated: boolean
   const c = peek(input, 0)
   if (c === QUOTE) {
     input.acceptToken(end, 1)
+    return
+  }
+  if (c < 0 || isLineBreak(c)) {
+    input.acceptToken(end)
     return
   }
   if (c === BACKSLASH) {
@@ -916,6 +955,40 @@ function followsArrow(input: InputStream, offset: number): boolean {
   return isArrow(text)
 }
 
+function followsTypedArrow(input: InputStream, offset: number): boolean {
+  offset = skipSpaces(input, offset)
+  if (readOperator(input, offset) !== ':') return false
+  let depth = 0
+  for (offset += 1; ; offset++) {
+    const c = peek(input, offset)
+    if (c < 0 || isLineBreak(c)) return false
+    if (c === PAREN_OPEN || c === BRACKET_OPEN) depth++
+    else if (c === PAREN_CLOSE || c === BRACKET_CLOSE) depth--
+    else if (c === BRACE_OPEN || c === BRACE_CLOSE || c === EQUALS) {
+      return depth === 0 && c === EQUALS && peek(input, offset + 1) === GREATER_THAN
+    }
+  }
+}
+
+function afterImplicit(input: InputStream): boolean {
+  let offset = -1
+  while (isSpace(peek(input, offset))) offset--
+  return offset < -1 && readWordBack(input, offset) === 'implicit'
+}
+
+function afterBrace(input: InputStream): boolean {
+  let offset = -1
+  while (isSpace(peek(input, offset))) offset--
+  return peek(input, offset) === BRACE_OPEN
+}
+
+function readWordBack(input: InputStream, offset: number): string {
+  let word = ''
+  while (isIdentifierChar(peek(input, offset)))
+    word = String.fromCharCode(peek(input, offset--)) + word
+  return word
+}
+
 function endsSelfType(input: InputStream, offset: number): boolean {
   return atLineEnd(input, offset) || nextNonSpace(input, offset) === BRACE_CLOSE
 }
@@ -1061,7 +1134,8 @@ export const words: ExternalTokenizer = new ExternalTokenizer(
     if (
       !(stack.context as Frame).guard &&
       stack.canShift(terms.lambdaParam) &&
-      followsArrow(input, length)
+      (followsArrow(input, length) ||
+        ((afterImplicit(input) || afterBrace(input)) && followsTypedArrow(input, length)))
     ) {
       input.acceptToken(terms.lambdaParam, length)
       return

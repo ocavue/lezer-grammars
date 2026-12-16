@@ -56,8 +56,9 @@
    │          │   └───────────────────────── VariableName · variableName   in CompilationUnit › PackageClause › PackageBody › ObjectDefinition › TemplateBody › FunctionDefinition › IndentedBlock › ElseExpression › ElseExpression › IndentedBlock › ElseExpression › IfExpression
    │          └───────────────────────────── if · keyword                  in CompilationUnit › PackageClause › PackageBody › ObjectDefinition › TemplateBody › FunctionDefinition › IndentedBlock › ElseExpression › ElseExpression › IndentedBlock › ElseExpression › IfExpression
 10 │     end classify
-   │     └─┴─ end · keyword
-   │          in CompilationUnit › PackageClause › PackageBody › ObjectDefinition › TemplateBody › EndMarker
+   │     └─┤ └──────┴─ EndLabel · labelName
+   │       └────────── end · keyword
+   │                   in CompilationUnit › PackageClause › PackageBody › ObjectDefinition › TemplateBody › EndMarker
 11 │
 12 │     def loop(n: Int): Unit =
    │     └─┤ └──┤│││ └─┤││ └──┤ └─ "=" · operator                            in CompilationUnit › PackageClause › PackageBody › ObjectDefinition › TemplateBody › FunctionDefinition
@@ -594,5 +595,77 @@
    │        │    └─────── PackageName · namespace   in CompilationUnit › PackageClause › PackageBody › ImportDeclaration
    │        └──────────── import · keyword          in CompilationUnit › PackageClause › PackageBody › ImportDeclaration
 79 │ end app
-   │ └─┴─ end · keyword
-   │      in CompilationUnit › EndMarker
+   │ └─┤ └─┴─ EndLabel · labelName
+   │   └───── end · keyword
+   │          in CompilationUnit › EndMarker
+80 │
+81 │ object Extras:
+   │ └────┤ └────┤└─ ":" · punctuation     in CompilationUnit › ObjectDefinition › TemplateBody
+   │      │      └── DefName · className   in CompilationUnit › ObjectDefinition
+   │      └───────── object · keyword      in CompilationUnit › ObjectDefinition
+82 │   val evens = List(1, 2, 3).collect:
+   │   └─┤ └───┤ │ └──┤│││ ││ │││└─────┤└─ ":" · punctuation                     in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › ColonArgument
+   │     │     │ │    ││││ ││ │││      └── PropertyName · propertyName           in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › FieldExpression
+   │     │     │ │    ││││ ││ ││└───────── "." · punctuation                     in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › FieldExpression
+   │     │     │ │    ││││ ││ │└────────── ")" · punctuation                     in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › FieldExpression › CallExpression › ArgumentList
+   │     │     │ │    ││││ ││ └─────────── Number · number                       in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › FieldExpression › CallExpression › ArgumentList
+   │     │     │ │    ││││ │└───────────── "," · punctuation                     in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › FieldExpression › CallExpression › ArgumentList
+   │     │     │ │    ││││ └────────────── Number · number                       in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › FieldExpression › CallExpression › ArgumentList
+   │     │     │ │    │││└──────────────── "," · punctuation                     in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › FieldExpression › CallExpression › ArgumentList
+   │     │     │ │    ││└───────────────── Number · number                       in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › FieldExpression › CallExpression › ArgumentList
+   │     │     │ │    │└────────────────── "(" · punctuation                     in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › FieldExpression › CallExpression › ArgumentList
+   │     │     │ │    └─────────────────── VariableName · variableName           in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › FieldExpression › CallExpression
+   │     │     │ └──────────────────────── "=" · operator                        in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition
+   │     │     └────────────────────────── BoundName · variableName.definition   in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition
+   │     └──────────────────────────────── val · keyword                         in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition
+83 │     case n if n % 2 == 0 => n
+   │     └──┤ │ └┤ │ │ │ └┤ │ └┤ └─ VariableName · variableName                 in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › ColonArgument › IndentedCases › CaseClause
+   │        │ │  │ │ │ │  │ │  └─── "=>" · punctuation                          in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › ColonArgument › IndentedCases › CaseClause
+   │        │ │  │ │ │ │  │ └────── Number · number                             in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › ColonArgument › IndentedCases › CaseClause › Guard › InfixExpression
+   │        │ │  │ │ │ │  └──────── Operator · operator                         in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › ColonArgument › IndentedCases › CaseClause › Guard › InfixExpression
+   │        │ │  │ │ │ └─────────── Number · number                             in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › ColonArgument › IndentedCases › CaseClause › Guard › InfixExpression › InfixExpression
+   │        │ │  │ │ └───────────── Operator · operator                         in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › ColonArgument › IndentedCases › CaseClause › Guard › InfixExpression › InfixExpression
+   │        │ │  │ └─────────────── VariableName · variableName                 in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › ColonArgument › IndentedCases › CaseClause › Guard › InfixExpression › InfixExpression
+   │        │ │  └───────────────── if · keyword                                in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › ColonArgument › IndentedCases › CaseClause › Guard
+   │        │ └──────────────────── PatternVariable · variableName.definition   in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › ColonArgument › IndentedCases › CaseClause
+   │        └────────────────────── case · keyword                              in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › ColonArgument › IndentedCases › CaseClause
+84 │   val label = evens.size.match
+   │   └─┤ └───┤ │ └───┤│└──┤│└───┴─ match · keyword                       in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › MatchExpression
+   │     │     │ │     ││   │└────── "." · punctuation                     in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › MatchExpression
+   │     │     │ │     ││   └─────── PropertyName · propertyName           in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › MatchExpression › FieldExpression
+   │     │     │ │     │└─────────── "." · punctuation                     in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › MatchExpression › FieldExpression
+   │     │     │ │     └──────────── VariableName · variableName           in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › MatchExpression › FieldExpression
+   │     │     │ └────────────────── "=" · operator                        in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition
+   │     │     └──────────────────── BoundName · variableName.definition   in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition
+   │     └────────────────────────── val · keyword                         in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition
+85 │     case 0 => "none"
+   │     └──┤ │ └┤ │    └─ "\"" · string        in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › MatchExpression › IndentedCases › CaseClause › String
+   │        │ │  │ └────── "\"" · string        in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › MatchExpression › IndentedCases › CaseClause › String
+   │        │ │  └──────── "=>" · punctuation   in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › MatchExpression › IndentedCases › CaseClause
+   │        │ └─────────── Number · number      in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › MatchExpression › IndentedCases › CaseClause
+   │        └───────────── case · keyword       in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › MatchExpression › IndentedCases › CaseClause
+86 │     case _ => "some"
+   │     └──┤ │ └┤ │    └─ "\"" · string        in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › MatchExpression › IndentedCases › CaseClause › String
+   │        │ │  │ └────── "\"" · string        in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › MatchExpression › IndentedCases › CaseClause › String
+   │        │ │  └──────── "=>" · punctuation   in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › MatchExpression › IndentedCases › CaseClause
+   │        │ └─────────── _ · variableName2    in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › MatchExpression › IndentedCases › CaseClause › Wildcard
+   │        └───────────── case · keyword       in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › MatchExpression › IndentedCases › CaseClause
+87 │   val Point(x = px) = Point(1, 2)
+   │   └─┤ └───┤││ │ └┤│ │ └───┤│││ │└─ ")" · punctuation                           in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › ArgumentList
+   │     │     │││ │  ││ │     ││││ └── Number · number                             in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › ArgumentList
+   │     │     │││ │  ││ │     │││└──── "," · punctuation                           in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › ArgumentList
+   │     │     │││ │  ││ │     ││└───── Number · number                             in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › ArgumentList
+   │     │     │││ │  ││ │     │└────── "(" · punctuation                           in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression › ArgumentList
+   │     │     │││ │  ││ │     └─────── VariableName · variableName                 in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › CallExpression
+   │     │     │││ │  ││ └───────────── "=" · operator                              in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition
+   │     │     │││ │  │└─────────────── ")" · punctuation                           in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › ExtractorPattern
+   │     │     │││ │  └──────────────── PatternVariable · variableName.definition   in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › ExtractorPattern › NamedPattern
+   │     │     │││ └─────────────────── "=" · operator                              in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › ExtractorPattern › NamedPattern
+   │     │     ││└───────────────────── PatternVariable · variableName.definition   in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › ExtractorPattern › NamedPattern
+   │     │     │└────────────────────── "(" · punctuation                           in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › ExtractorPattern
+   │     │     └─────────────────────── StableIdentifier                            in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition › ExtractorPattern
+   │     └───────────────────────────── val · keyword                               in CompilationUnit › ObjectDefinition › TemplateBody › ValDefinition
+88 │ end Extras
+   │ └─┤ └────┴─ EndLabel · labelName
+   │   └──────── end · keyword
+   │             in CompilationUnit › EndMarker

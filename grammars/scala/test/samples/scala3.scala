@@ -77,3 +77,12 @@ package app:
   import scala.collection.immutable.*
   import Main.given
 end app
+
+object Extras:
+  val evens = List(1, 2, 3).collect:
+    case n if n % 2 == 0 => n
+  val label = evens.size.match
+    case 0 => "none"
+    case _ => "some"
+  val Point(x = px) = Point(1, 2)
+end Extras

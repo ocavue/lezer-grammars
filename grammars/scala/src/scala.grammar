@@ -62,7 +62,7 @@ templateStatement { statement | EnumCase | PackageClause }
 
 EndMarker {
   endKeyword (
-    identifier | ifKeyword | whileKeyword | forKeyword | matchKeyword | tryKeyword |
+    EndLabel { identifier } | ifKeyword | whileKeyword | forKeyword | matchKeyword | tryKeyword |
     newKeyword | thisKeyword | valKeyword | givenKeyword
   )
 }
@@ -75,7 +75,7 @@ importExpr {
   importName ("." importName)* ("." (Wildcard | star | ImportSelectors | GivenSelector) | asKeyword importName)?
 }
 
-importName[@name=PackageName] { identifier | operator | thisKeyword }
+importName[@name=PackageName] { identifier | operator | thisKeyword | enumKeyword | exportKeyword }
 
 ImportSelectors { braceOpen (importSelector (comma importSelector)* comma?)? braceClose }
 
@@ -161,7 +161,9 @@ FunctionDefinition {
   (colon type (eq functionBody)? | eq functionBody | Block)?
 }
 
-functionBody { body | MacroBody { macroKeyword expression } }
+functionBody { body | MacroBody | indent MacroBody sep* dedent }
+
+MacroBody { macroKeyword expression }
 
 DefName { identifier | thisKeyword | operator | star | pipe | amp | prefixOp | question }
 
@@ -262,7 +264,7 @@ expression[@isGroup=Expression] {
   ReturnExpression { returnKeyword (!control expression)? } |
   Assignment { expression !assign eq (expression | IndentedBlock) } |
   Ascription { expression !ascribe colon (type star? | Annotation+) } |
-  MatchExpression { expression !match matchKeyword (Block | IndentedCases) } |
+  MatchExpression { expression !match (matchKeyword | "." matchKeyword) (Block | IndentedCases) } |
   InfixExpression |
   PrefixExpression { !prefix prefixOp expression } |
   simpleExpression
@@ -300,7 +302,7 @@ InfixExpression {
   expression !opAnd opAnd expression |
   expression !opXor opXor expression |
   expression !opOr opOr expression |
-  expression !opWord infixName expression |
+  expression !opWord infixName (expression | ColonArgument) |
   expression !assign opAssign expression
 }
 
@@ -371,7 +373,7 @@ InlineCase[@name=CaseClause] { caseKeyword pattern Guard? arrow expression }
 
 caseBody { sep* (statement sep+)* statement? }
 
-ColonArgument { blockColon (IndentedBlock | Lambda) }
+ColonArgument { blockColon (IndentedBlock | IndentedCases | Lambda) }
 
 NewExpression {
   newKeyword (
@@ -409,7 +411,7 @@ pattern3 {
   InfixPattern { pattern3 !opOther patternOp pattern3 }
 }
 
-patternOp[@name=Operator] {
+patternOp {
   opOther | opMul | opAdd | opColon | opCmp | opEq | opAnd | opXor | opOr
 }
 
@@ -434,7 +436,9 @@ simplePattern {
 
 StableIdentifier { (identifier | thisKeyword) (!member "." (identifier | thisKeyword))* }
 
-patternArguments { parenOpen (pattern (comma pattern)* comma?)? parenClose }
+patternArguments { parenOpen (patternArgument (comma patternArgument)* comma?)? parenClose }
+
+patternArgument { pattern | NamedPattern { (PatternVariable | identifier) eq pattern } }
 
 type {
   simpleType |

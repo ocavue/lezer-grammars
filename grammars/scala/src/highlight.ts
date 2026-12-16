@@ -18,6 +18,7 @@ export const scalaHighlighting: NodePropSource = styleTags({
   Character: tags.character,
   Symbol: tags.atom,
   Escape: tags.escape,
+  EndLabel: tags.labelName,
   '"$" "${"': tags.special(tags.brace),
   'Interpolation/"}"': tags.special(tags.brace),
   LineComment: tags.lineComment,

@@ -8,3 +8,9 @@ object Broken {
   case class (x: Int)
   case class Fine(x: Int)
 }
+
+object Unclosed {
+  val s = "abc
+  val t = s"abc $
+  def ok = 1
+}

@@ -61,3 +61,12 @@ object Repository extends App {
   type Id = String
   val anon = new Runnable { def run(): Unit = () }
 }
+
+object Blocks {
+  val a = 1
+
+  {
+    println(a)
+  }
+  def act = Action { implicit request: Request[AnyContent] => Ok }
+}
