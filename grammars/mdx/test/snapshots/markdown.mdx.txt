@@ -1,0 +1,100 @@
+ 1 │ # Title
+   │ │└────┴─ ATXHeading1 · heading       in Document
+   │ └─────── HeaderMark · heading.meta   in Document › ATXHeading1
+ 2 │
+ 3 │ Some *emphasis*, **strong**, and `code`.
+   │      │└──────┤│  └┤└────┤└┤      │    └─ CodeMark · meta                in Document › Paragraph › InlineCode
+   │      │       ││   │     │ │      └────── CodeMark · meta                in Document › Paragraph › InlineCode
+   │      │       ││   │     │ └───────────── EmphasisMark · strong.meta     in Document › Paragraph › StrongEmphasis
+   │      │       ││   │     └─────────────── StrongEmphasis · strong        in Document › Paragraph
+   │      │       ││   └───────────────────── EmphasisMark · strong.meta     in Document › Paragraph › StrongEmphasis
+   │      │       │└───────────────────────── EmphasisMark · emphasis.meta   in Document › Paragraph › Emphasis
+   │      │       └────────────────────────── Emphasis · emphasis            in Document › Paragraph
+   │      └────────────────────────────────── EmphasisMark · emphasis.meta   in Document › Paragraph › Emphasis
+ 4 │
+ 5 │     Four spaces make a paragraph, not code.
+   │     └─────────────────────────────────────┴─ Paragraph
+   │                                              in Document
+ 6 │
+ 7 │ <Steps>
+   │ │└───┤└─ JSXEndTag · punctuation
+   │ │    └── JSXTagName · typeName
+   │ └─────── JSXStartTag · punctuation
+   │          in Document › JSXBlock › JSXOpenTag
+ 8 │     ```js
+   │     └─┤└┴─ CodeInfo · labelName
+   │       └─── CodeMark · meta
+   │            in Document › FencedCode
+ 9 │     const indented = true
+   │ └───────────────────────┴─ CodeText
+   │                            in Document › FencedCode
+10 │     ```
+   │     └─┴─ CodeMark · meta
+   │          in Document › FencedCode
+11 │ </Steps>
+   │ └┤└───┤└─ JSXEndTag · punctuation
+   │  │    └── JSXTagName · typeName
+   │  └─────── JSXStartCloseTag · punctuation
+   │           in Document › JSXBlock › JSXCloseTag
+12 │
+13 │ > Quote with <Kbd>Ctrl</Kbd>
+   │ │            │└─┤│    └┤└─┤└─ JSXEndTag · punctuation          in Document › Blockquote › Paragraph › JSXCloseTag
+   │ │            │  ││     │  └── JSXTagName · typeName            in Document › Blockquote › Paragraph › JSXCloseTag
+   │ │            │  ││     └───── JSXStartCloseTag · punctuation   in Document › Blockquote › Paragraph › JSXCloseTag
+   │ │            │  │└─────────── JSXEndTag · punctuation          in Document › Blockquote › Paragraph › JSXOpenTag
+   │ │            │  └──────────── JSXTagName · typeName            in Document › Blockquote › Paragraph › JSXOpenTag
+   │ │            └─────────────── JSXStartTag · punctuation        in Document › Blockquote › Paragraph › JSXOpenTag
+   │ └──────────────────────────── QuoteMark · meta                 in Document › Blockquote
+14 │ > and {value}
+   │ │     │└───┤└─ ExpressionMark · punctuation   in Document › Blockquote › Paragraph › Expression
+   │ │     │    └── VariableName · variableName    in Document › Blockquote › Paragraph › Expression › SingleExpression
+   │ │     └─────── ExpressionMark · punctuation   in Document › Blockquote › Paragraph › Expression
+   │ └───────────── QuoteMark · meta               in Document › Blockquote › Paragraph
+15 │
+16 │ 1. First
+   │ └┤ └───┴─ Paragraph
+   │  └─────── ListMark · meta
+   │           in Document › OrderedList › ListItem
+17 │ 2. Second <Tag />
+   │ └┤        │└─┤ └┴─ JSXSelfCloseEndTag · punctuation   in Document › OrderedList › ListItem › Paragraph › JSXSelfClosingTag
+   │  │        │  └──── JSXTagName · typeName              in Document › OrderedList › ListItem › Paragraph › JSXSelfClosingTag
+   │  │        └─────── JSXStartTag · punctuation          in Document › OrderedList › ListItem › Paragraph › JSXSelfClosingTag
+   │  └──────────────── ListMark · meta                    in Document › OrderedList › ListItem
+18 │
+19 │ | Name | Type |
+   │ │└└──┤┤│└└──┤┤└─ TableDelimiter · heading.meta   in Document › Table › TableHeader
+   │ │    │││    └─── TableCell · heading             in Document › Table › TableHeader
+   │ │    │││     └── TableHeader · heading           in Document › Table
+   │ │    ││└──────── TableDelimiter · heading.meta   in Document › Table › TableHeader
+   │ │    └────────── TableCell · heading             in Document › Table › TableHeader
+   │ │     └───────── TableHeader · heading           in Document › Table
+   │ └─────────────── TableDelimiter · heading.meta   in Document › Table › TableHeader
+20 │ | --- | --- |
+   │ └───────────┴─ TableDelimiter · meta
+   │                in Document › Table
+21 │ | <Code>a</Code> | {type} |
+   │ │ │└──┤│ └┤└──┤│ │ │└──┤│ └─ TableDelimiter · meta            in Document › Table › TableRow
+   │ │ │   ││  │   ││ │ │   │└─── ExpressionMark · punctuation     in Document › Table › TableRow › TableCell › Expression
+   │ │ │   ││  │   ││ │ │   └──── VariableName · variableName      in Document › Table › TableRow › TableCell › Expression › SingleExpression
+   │ │ │   ││  │   ││ │ └──────── ExpressionMark · punctuation     in Document › Table › TableRow › TableCell › Expression
+   │ │ │   ││  │   ││ └────────── TableDelimiter · meta            in Document › Table › TableRow
+   │ │ │   ││  │   │└──────────── JSXEndTag · punctuation          in Document › Table › TableRow › TableCell › JSXCloseTag
+   │ │ │   ││  │   └───────────── JSXTagName · typeName            in Document › Table › TableRow › TableCell › JSXCloseTag
+   │ │ │   ││  └───────────────── JSXStartCloseTag · punctuation   in Document › Table › TableRow › TableCell › JSXCloseTag
+   │ │ │   │└──────────────────── JSXEndTag · punctuation          in Document › Table › TableRow › TableCell › JSXOpenTag
+   │ │ │   └───────────────────── JSXTagName · typeName            in Document › Table › TableRow › TableCell › JSXOpenTag
+   │ │ └───────────────────────── JSXStartTag · punctuation        in Document › Table › TableRow › TableCell › JSXOpenTag
+   │ └─────────────────────────── TableDelimiter · meta            in Document › Table › TableRow
+22 │
+23 │ - [x] ~~Done~~ at https://mdxjs.com
+   │ │ └─┤ └┤    └┤    └───────────────┴─ URL · url                  in Document › BulletList › ListItem › Task
+   │ │   │  │     └────────────────────── StrikethroughMark · meta   in Document › BulletList › ListItem › Task › Strikethrough
+   │ │   │  └──────────────────────────── StrikethroughMark · meta   in Document › BulletList › ListItem › Task › Strikethrough
+   │ │   └─────────────────────────────── TaskMarker · atom          in Document › BulletList › ListItem › Task
+   │ └─────────────────────────────────── ListMark · meta            in Document › BulletList › ListItem
+24 │
+25 │ [ref]: https://mdxjs.com
+   │ └───┤│ └───────────────┴─ URL · url
+   │     │└─────────────────── LinkMark · meta
+   │     └──────────────────── LinkLabel · labelName
+   │                           in Document › LinkReference
