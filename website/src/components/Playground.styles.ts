@@ -65,7 +65,13 @@ export const playgroundStyles = stylex.create({
     marginInlineStart: `calc(${space.xs} * -1)`,
     borderWidth: 0,
     borderRadius: radii.sm,
-    backgroundColor: 'transparent',
+    backgroundColor: {
+      default: 'transparent',
+      ':hover:not(:disabled)': {
+        default: null,
+        [media.hover]: colors.surfaceSunkenHover,
+      },
+    },
     cursor: { default: 'pointer', ':disabled': 'default' },
     opacity: 1,
     fontFamily: fonts.mono,
@@ -120,8 +126,10 @@ export const playgroundStyles = stylex.create({
     borderRadius: radii.md,
     backgroundColor: {
       default: 'transparent',
-      ':hover': colors.surfaceHover,
-      ':disabled': 'transparent',
+      ':hover:not(:disabled)': {
+        default: null,
+        [media.hover]: colors.surfaceSunkenHover,
+      },
     },
     color: {
       default: colors.text,

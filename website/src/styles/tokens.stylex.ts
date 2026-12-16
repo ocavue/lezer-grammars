@@ -7,6 +7,7 @@ export const colors = stylex.defineVars({
   surface: 'light-dark(#ffffff, #15181b)',
   surfaceSunken: 'light-dark(#efede6, #0a0c0d)',
   surfaceHover: 'light-dark(#f1efe8, #1d2125)',
+  surfaceSunkenHover: 'light-dark(#e3dfd4, #1d2125)',
   border: 'light-dark(#e3dfd4, #252a2f)',
   text: 'light-dark(#1c1a15, #e9ebee)',
   textMuted: 'light-dark(#5c574b, #a4acb5)',
