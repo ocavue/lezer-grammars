@@ -1,0 +1,163 @@
+ 1 │ <%# Lists the posts of one author %>
+   │ └──────────────────────────────────┴─ Comment · comment
+   │                                       in Template › Content › Body
+ 2 │ <% content_for :title, "Posts by #{@author.name}" %>
+   │ └┤└──────────────────────────────────────────────┤└┴─ TagClose · meta
+   │  │                                               └─── Code
+   │  └─────────────────────────────────────────────────── TagOpen · meta
+   │                                                       in Template › Content › Body › Tag
+ 3 │ <!DOCTYPE html>
+   │ └─────────────┴─ Text
+   │                  in Template › Content › Body
+ 4 │ <html lang="en">
+   │ └──────────────┴─ Text
+   │                   in Template › Content › Body
+ 5 │   <head>
+   │ └──────┴─ Text
+   │           in Template › Content › Body
+ 6 │     <title><%= content_for(:title) %></title>
+   │ └─────────┤└─┤└───────────────────┤└┤└──────┴─ Text · punctuation   in Template › Content › Body
+   │           │  │                    │ └───────── TagClose · meta      in Template › Content › Body › Tag
+   │           │  │                    └─────────── Code                 in Template › Content › Body › Tag
+   │           │  └──────────────────────────────── TagOpen · meta       in Template › Content › Body › Tag
+   │           └─────────────────────────────────── Text                 in Template › Content › Body
+ 7 │     <%= stylesheet_link_tag "application", media: "all" %>
+   │ └──┤└─┤└───────────────────────────────────────────────┤└┴─ TagClose · meta      in Template › Content › Body › Tag
+   │    │  │                                                └─── Code                 in Template › Content › Body › Tag
+   │    │  └──────────────────────────────────────────────────── TagOpen · meta       in Template › Content › Body › Tag
+   │    └─────────────────────────────────────────────────────── Text · punctuation   in Template › Content › Body
+ 8 │   </head>
+   │ └───────┴─ Text
+   │            in Template › Content › Body
+ 9 │   <body class="<%= dark_mode? ? "dark" : "light" %>">
+   │ └─────────────┤└─┤└─────────────────────────────┤└┤└┴─ Text · string     in Template › Content › Body
+   │               │  │                              │ └─── TagClose · meta   in Template › Content › Body › Tag
+   │               │  │                              └───── Code              in Template › Content › Body › Tag
+   │               │  └──────────────────────────────────── TagOpen · meta    in Template › Content › Body › Tag
+   │               └─────────────────────────────────────── Text              in Template › Content › Body
+10 │     <h1>Posts by <%= @author.name %></h1>
+   │ └───────────────┤└─┤└────────────┤└┤└───┴─ Text · punctuation   in Template › Content › Body
+   │                 │  │             │ └────── TagClose · meta      in Template › Content › Body › Tag
+   │                 │  │             └──────── Code                 in Template › Content › Body › Tag
+   │                 │  └────────────────────── TagOpen · meta       in Template › Content › Body › Tag
+   │                 └───────────────────────── Text · string        in Template › Content › Body
+11 │     <% if @posts.any? %>
+   │ └──┤└┤└──────────────┤└┴─ TagClose · meta      in Template › Content › Body › Tag
+   │    │ │               └─── Code                 in Template › Content › Body › Tag
+   │    │ └─────────────────── TagOpen · meta       in Template › Content › Body › Tag
+   │    └───────────────────── Text · punctuation   in Template › Content › Body
+12 │       <ul id="posts">
+   │ └───────────────────┴─ Text
+   │                        in Template › Content › Body
+13 │         <% @posts.each_with_index do |post, index| -%>
+   │ └──────┤└┤└───────────────────────────────────────┤└─┴─ TagClose · meta   in Template › Content › Body › Tag
+   │        │ │                                        └──── Code              in Template › Content › Body › Tag
+   │        │ └───────────────────────────────────────────── TagOpen · meta    in Template › Content › Body › Tag
+   │        └─────────────────────────────────────────────── Text              in Template › Content › Body
+14 │           <li class="post" data-index="<%= index %>">
+   │ └─────────────────────────────────────┤└─┤└─────┤└┤└┴─ Text · string     in Template › Content › Body
+   │                                       │  │      │ └─── TagClose · meta   in Template › Content › Body › Tag
+   │                                       │  │      └───── Code              in Template › Content › Body › Tag
+   │                                       │  └──────────── TagOpen · meta    in Template › Content › Body › Tag
+   │                                       └─────────────── Text              in Template › Content › Body
+15 │             <%= link_to post.title, post_path(post) %>
+   │ └──────────┤└─┤└───────────────────────────────────┤└┴─ TagClose · meta   in Template › Content › Body › Tag
+   │            │  │                                    └─── Code              in Template › Content › Body › Tag
+   │            │  └──────────────────────────────────────── TagOpen · meta    in Template › Content › Body › Tag
+   │            └─────────────────────────────────────────── Text · string     in Template › Content › Body
+16 │             <span class="date"><%= post.published_at.strftime("%b %e, %Y") %></span>
+   │ └─────────────────────────────┤└─┤└───────────────────────────────────────┤└┤└─────┴─ Text · punctuation   in Template › Content › Body
+   │                               │  │                                        │ └──────── TagClose · meta      in Template › Content › Body › Tag
+   │                               │  │                                        └────────── Code                 in Template › Content › Body › Tag
+   │                               │  └─────────────────────────────────────────────────── TagOpen · meta       in Template › Content › Body › Tag
+   │                               └────────────────────────────────────────────────────── Text                 in Template › Content › Body
+17 │             <% if post.tags.present? %>
+   │ └──────────┤└┤└─────────────────────┤└┴─ TagClose · meta      in Template › Content › Body › Tag
+   │            │ │                      └─── Code                 in Template › Content › Body › Tag
+   │            │ └────────────────────────── TagOpen · meta       in Template › Content › Body › Tag
+   │            └──────────────────────────── Text · punctuation   in Template › Content › Body
+18 │               <em><%= post.tags.map(&:name).join(", ") %></em>
+   │ └────────────────┤└─┤└────────────────────────────────┤└┤└───┴─ Text · punctuation   in Template › Content › Body
+   │                  │  │                                 │ └────── TagClose · meta      in Template › Content › Body › Tag
+   │                  │  │                                 └──────── Code                 in Template › Content › Body › Tag
+   │                  │  └────────────────────────────────────────── TagOpen · meta       in Template › Content › Body › Tag
+   │                  └───────────────────────────────────────────── Text                 in Template › Content › Body
+19 │             <% end %>
+   │ └──────────┤└┤└───┤└┴─ TagClose · meta      in Template › Content › Body › Tag
+   │            │ │    └─── Code                 in Template › Content › Body › Tag
+   │            │ └──────── TagOpen · meta       in Template › Content › Body › Tag
+   │            └────────── Text · punctuation   in Template › Content › Body
+20 │           </li>
+   │ └─────────────┴─ Text
+   │                  in Template › Content › Body
+21 │         <% end -%>
+   │ └──────┤└┤└───┤└─┴─ TagClose · meta   in Template › Content › Body › Tag
+   │        │ │    └──── Code              in Template › Content › Body › Tag
+   │        │ └───────── TagOpen · meta    in Template › Content › Body › Tag
+   │        └─────────── Text              in Template › Content › Body
+22 │       </ul>
+   │ └─────────┴─ Text
+   │              in Template › Content › Body
+23 │     <% else %>
+   │ └──┤└┤└────┤└┴─ TagClose · meta   in Template › Content › Body › Tag
+   │    │ │     └─── Code              in Template › Content › Body › Tag
+   │    │ └───────── TagOpen · meta    in Template › Content › Body › Tag
+   │    └─────────── Text              in Template › Content › Body
+24 │       <p>No posts yet.</p>
+   │ └────────────────────────┴─ Text
+   │                             in Template › Content › Body
+25 │     <% end %>
+   │ └──┤└┤└───┤└┴─ TagClose · meta   in Template › Content › Body › Tag
+   │    │ │    └─── Code              in Template › Content › Body › Tag
+   │    │ └──────── TagOpen · meta    in Template › Content › Body › Tag
+   │    └────────── Text              in Template › Content › Body
+26 │     <%= form_with model: Comment.new, url: comments_path do |form| %>
+   │ └──┤└─┤└──────────────────────────────────────────────────────────┤└┴─ TagClose · meta   in Template › Content › Body › Tag
+   │    │  │                                                           └─── Code              in Template › Content › Body › Tag
+   │    │  └─────────────────────────────────────────────────────────────── TagOpen · meta    in Template › Content › Body › Tag
+   │    └────────────────────────────────────────────────────────────────── Text              in Template › Content › Body
+27 │       <%= form.label :body %>
+   │ └────┤└─┤└────────────────┤└┴─ TagClose · meta   in Template › Content › Body › Tag
+   │      │  │                 └─── Code              in Template › Content › Body › Tag
+   │      │  └───────────────────── TagOpen · meta    in Template › Content › Body › Tag
+   │      └──────────────────────── Text              in Template › Content › Body
+28 │       <%= form.text_area :body, rows: 4 %>
+   │ └────┤└─┤└─────────────────────────────┤└┴─ TagClose · meta   in Template › Content › Body › Tag
+   │      │  │                              └─── Code              in Template › Content › Body › Tag
+   │      │  └────────────────────────────────── TagOpen · meta    in Template › Content › Body › Tag
+   │      └───────────────────────────────────── Text              in Template › Content › Body
+29 │       <%= form.submit "Send" %>
+   │ └────┤└─┤└──────────────────┤└┴─ TagClose · meta   in Template › Content › Body › Tag
+   │      │  │                   └─── Code              in Template › Content › Body › Tag
+   │      │  └─────────────────────── TagOpen · meta    in Template › Content › Body › Tag
+   │      └────────────────────────── Text              in Template › Content › Body
+30 │     <% end %>
+   │ └──┤└┤└───┤└┴─ TagClose · meta   in Template › Content › Body › Tag
+   │    │ │    └─── Code              in Template › Content › Body › Tag
+   │    │ └──────── TagOpen · meta    in Template › Content › Body › Tag
+   │    └────────── Text              in Template › Content › Body
+31 │     <%== render_markdown(@author.bio) %>
+   │ └──┤└──┤└────────────────────────────┤└┴─ TagClose · meta   in Template › Content › Body › Tag
+   │    │   │                             └─── Code              in Template › Content › Body › Tag
+   │    │   └───────────────────────────────── TagOpen · meta    in Template › Content › Body › Tag
+   │    └───────────────────────────────────── Text              in Template › Content › Body
+32 │     <p>Write <%% to show a tag in the output.</p>
+   │ └───────────┤└─┤└───────────────────────────────┴─ Text
+   │             │  └────────────────────────────────── LiteralTag · string2
+   │             └───────────────────────────────────── Text
+   │                                                    in Template › Content › Body
+33 │     <!-- Footer -->
+   │ └─────────────────┴─ Text
+   │                      in Template › Content › Body
+34 │     <footer>&copy; <%= Time.current.year %> Example</footer>
+   │ └─────────────────┤└─┤└─────────────────┤└┤└───────────────┴─ Text              in Template › Content › Body
+   │                   │  │                  │ └────────────────── TagClose · meta   in Template › Content › Body › Tag
+   │                   │  │                  └──────────────────── Code              in Template › Content › Body › Tag
+   │                   │  └─────────────────────────────────────── TagOpen · meta    in Template › Content › Body › Tag
+   │                   └────────────────────────────────────────── Text              in Template › Content › Body
+35 │   </body>
+   │ └───────┴─ Text
+   │            in Template › Content › Body
+36 │ </html>
+   │ └─────┴─ Text
+   │          in Template › Content › Body
