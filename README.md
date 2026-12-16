@@ -1,29 +1,31 @@
 # lezer-grammars
 
-A collection of [Lezer](https://lezer.codemirror.net/) grammars.
+A collection of [Lezer](https://lezer.codemirror.net/) grammars, with syntax highlighting.
+
+## Usage
+
+Install `lezer-grammars` to get every language, and import the ones you need:
+
+```ts
+import { parser } from 'lezer-grammars/ini'
+
+const tree = parser.parse('port = 3306')
+```
+
+You can also install the package of a single language, such as `@lezer-grammars/ini`.
 
 ## Packages
 
-| Package                                                                                      | Description |
-| -------------------------------------------------------------------------------------------- | ----------- |
-| [`@lezer-grammars/ini`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ini) | INI files.  |
+- [`lezer-grammars`](https://github.com/prosekit/lezer-grammars/tree/master/packages/lezer-grammars)
+- [`@lezer-grammars/ini`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ini)
 
 ## Development
 
-```bash
-pnpm install
-pnpm run gen
-pnpm run test
-```
+- `pnpm run gen` generates the parsers from the `.grammar` files.
+- `pnpm run build` builds the packages.
+- `pnpm run test` runs the tests. `pnpm run test:update` also updates the snapshots.
 
-`pnpm run gen` runs `lezer-grammars-generator` (from `packages/generator`) in each grammar package. It reads the one `src/*.grammar` file and writes `src/parser.gen.ts`.
+Each language is a package in `grammars/`:
 
-Dependency versions live in the `catalog` of `pnpm-workspace.yaml`. Each `package.json` writes `"catalog:"` instead of a version, and `pnpm add` updates the catalog for you.
-
-To add a new grammar, copy `grammars/ini`, rename the files and the package, and replace the grammar, highlighting, samples, and snapshots.
-
-Each file in `packages/*/test/samples/` is a test. Its parse result (syntax tree, highlighting, and error nodes) is written to `packages/*/test/snapshots/<sample>.txt`. Expected results are never written by hand: review the snapshot diff instead. Create or update the snapshots with:
-
-```bash
-pnpm run test:update
-```
+- `src/*.grammar` is the grammar.
+- `test/samples/` holds the tests. Each file is one test. To add a test, add a file and run `pnpm run test:update`. Then check the new file in `test/snapshots/`.
