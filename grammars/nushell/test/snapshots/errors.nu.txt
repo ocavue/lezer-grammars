@@ -1,0 +1,95 @@
+ 1 │ let = 5
+   │ └─┤ │ └─ Number · number              in Program › Command
+   │   │ └─── CommandName · variableName   in Program › Command
+   │   │ └─── ⚠                            in Program
+   │   │ └─── ⚠                            in Program › LetStatement
+   │   └───── let · keyword                in Program › LetStatement
+ 2 │ let x = 5
+   │ └─┤ │ │ └─ Number · number
+   │   │ │ └─── "=" · operator
+   │   │ └───── VariableName · variableName.definition
+   │   └─────── let · keyword
+   │            in Program › LetStatement
+ 3 │ def [] {}
+   │ └─┤ ││ │└─ "}" · punctuation   in Program › DefStatement › Block
+   │   │ ││ └── "{" · punctuation   in Program › DefStatement › Block
+   │   │ │└──── "]" · punctuation   in Program › DefStatement › Signature
+   │   │ └───── "[" · punctuation   in Program › DefStatement › Signature
+   │   │ └───── ⚠                   in Program › DefStatement
+   │   └─────── def · keyword       in Program › DefStatement
+ 4 │ def ok [] {}
+   │ └─┤ └┤ ││ │└─ "}" · punctuation                        in Program › DefStatement › Block
+   │   │  │ ││ └── "{" · punctuation                        in Program › DefStatement › Block
+   │   │  │ │└──── "]" · punctuation                        in Program › DefStatement › Signature
+   │   │  │ └───── "[" · punctuation                        in Program › DefStatement › Signature
+   │   │  └─────── FunctionName · variableName.definition   in Program › DefStatement
+   │   └────────── def · keyword                            in Program › DefStatement
+ 5 │ if { }
+   │ └┤ │ └─ "}" · punctuation   in Program › IfExpression › Record
+   │  │ └─── "{" · punctuation   in Program › IfExpression › Record
+   │  └───── if · keyword        in Program › IfExpression
+ 6 │ if true { }
+   │ └┤ └──┤ │ └─ "}" · punctuation   in Program › IfExpression › Block
+   │ ││    │ └─── "{" · punctuation   in Program › IfExpression › Block
+   │ ││    └───── Boolean · bool      in Program › IfExpression
+   │ │└────────── if · keyword        in Program › IfExpression
+   │ └─────────── ⚠                   in Program
+   │ └─────────── ⚠                   in Program › IfExpression
+ 7 │ let y = (1 +
+   │ └─┤ │ │ ││ └─ ArithOp · operator                       in Program › LetStatement › Range › Subexpression › BinaryExpression
+   │   │ │ │ │└─── Number · number                          in Program › LetStatement › Range › Subexpression › BinaryExpression
+   │   │ │ │ └──── "(" · punctuation                        in Program › LetStatement › Range › Subexpression
+   │   │ │ └────── "=" · operator                           in Program › LetStatement
+   │   │ └──────── VariableName · variableName.definition   in Program › LetStatement
+   │   └────────── let · keyword                            in Program › LetStatement
+ 8 │ let y = 1 + 2
+   │ └─┤ │ │ │ │ └─ Number · number              in Program › Command
+   │   │ │ │ │ └─── BareWord · string            in Program › Command
+   │   │ │ │ └───── Number · number              in Program › Command
+   │   │ │ └─────── BareWord · string            in Program › Command
+   │   │ └───────── CommandName · variableName   in Program › Command
+   │   │ └───────── ⚠                            in Program
+   │   │ └───────── ⚠                            in Program › LetStatement › Range
+   │   │ └───────── ⚠                            in Program › LetStatement › Range › Subexpression
+   │   └─────────── BareWord · string            in Program › LetStatement › Range › Subexpression › BinaryExpression
+ 9 │ {a: }
+   │ │││ └─ "}" · punctuation             in Program › Record
+   │ │││ └─ ⚠                             in Program › Record › RecordEntry
+   │ ││└─── ":" · punctuation             in Program › Record › RecordEntry
+   │ │└──── PropertyName · propertyName   in Program › Record › RecordEntry
+   │ └───── "{" · punctuation             in Program › Record
+10 │ {a: 1}
+   │ │││ │└─ "}" · punctuation             in Program › Record
+   │ │││ └── Number · number               in Program › Record › RecordEntry
+   │ ││└──── ":" · punctuation             in Program › Record › RecordEntry
+   │ │└───── PropertyName · propertyName   in Program › Record › RecordEntry
+   │ └────── "{" · punctuation             in Program › Record
+11 │ match $x { => 1 }
+   │ └───┤ └┤ │ └┤ │ └─ "}" · punctuation         in Program › MatchExpression › MatchBlock
+   │     │  │ │  │ │ └─ ⚠                         in Program › MatchExpression › MatchBlock › MatchArm
+   │     │  │ │  │ └─── Number · number           in Program › MatchExpression › MatchBlock › MatchArm
+   │     │  │ │  │ └─── ⚠                         in Program › MatchExpression › MatchBlock › MatchArm
+   │     │  │ │  └───── BareWord · string         in Program › MatchExpression › MatchBlock › MatchArm
+   │     │  │ └──────── "{" · punctuation         in Program › MatchExpression › MatchBlock
+   │     │  └────────── Variable · variableName   in Program › MatchExpression
+   │     └───────────── match · keyword           in Program › MatchExpression
+12 │ match $x { 1 => 1 }
+   │ └───┤ └┤ │ │ └┤ │ └─ "}" · punctuation         in Program › MatchExpression › MatchBlock
+   │     │  │ │ │  │ └─── Number · number           in Program › MatchExpression › MatchBlock › MatchArm
+   │     │  │ │ │  └───── "=>" · operator           in Program › MatchExpression › MatchBlock › MatchArm
+   │     │  │ │ └──────── Number · number           in Program › MatchExpression › MatchBlock › MatchArm
+   │     │  │ └────────── "{" · punctuation         in Program › MatchExpression › MatchBlock
+   │     │  └──────────── Variable · variableName   in Program › MatchExpression
+   │     └─────────────── match · keyword           in Program › MatchExpression
+13 │ [1 2
+   │ ││ └─ Number · number
+   │ │└─── Number · number
+   │ └──── "[" · punctuation
+   │       in Program › List
+14 │ [1 2]
+   │ ││ ││└─ ⚠                   in Program
+   │ ││ ││└─ ⚠                   in Program › List
+   │ ││ │└── "]" · punctuation   in Program › List › List
+   │ ││ └─── Number · number     in Program › List › List
+   │ │└───── Number · number     in Program › List › List
+   │ └────── "[" · punctuation   in Program › List › List
