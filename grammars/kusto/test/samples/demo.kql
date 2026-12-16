@@ -1,0 +1,21 @@
+// Compare points with the target for each team.
+let bonus = 3;
+let rounds = datatable(team:string, points:long)
+[
+    "Blue", 7,
+    "Gold", 5,
+    "Blue", 8,
+    "Gold", 9
+];
+let goals = datatable(team:string, target:long)
+[
+    "Blue", 16,
+    "Gold", 15
+];
+rounds
+| summarize total = sum(points) by team
+| join kind=inner (goals) on team
+| extend margin = total + bonus - target
+| where margin >= 0
+| project team, total, margin
+| order by margin desc, team asc
