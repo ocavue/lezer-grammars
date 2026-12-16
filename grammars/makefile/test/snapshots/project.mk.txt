@@ -1,0 +1,202 @@
+ 1 │ # Build a small C program.
+   │ └────────────────────────┴─ Comment · comment
+   │                             in Makefile
+ 2 │
+ 3 │ CC ?= cc
+   │ └┤ └┤ └┴─ Value
+   │  │  └──── AssignOp · operator
+   │  └─────── VariableName · variableName.definition
+   │           in Makefile › VariableAssignment
+ 4 │ CFLAGS ?= -O2 -Wall -Wextra
+   │ └────┤ └┤ └───────────────┴─ Value
+   │      │  └─────────────────── AssignOp · operator
+   │      └────────────────────── VariableName · variableName.definition
+   │                              in Makefile › VariableAssignment
+ 5 │ PREFIX ?= /usr/local
+   │ └────┤ └┤ └────────┴─ Value
+   │      │  └──────────── AssignOp · operator
+   │      └─────────────── VariableName · variableName.definition
+   │                       in Makefile › VariableAssignment
+ 6 │ BUILD := build
+   │ └───┤ └┤ └───┴─ Value
+   │     │  └─────── AssignOp · operator
+   │     └────────── VariableName · variableName.definition
+   │                 in Makefile › VariableAssignment
+ 7 │
+ 8 │ SRCS := $(wildcard src/*.c)
+   │ └──┤ └┤ └┤└──────┤        └─ ")" · punctuation                        in Makefile › VariableAssignment › Value › FunctionCall
+   │    │  │  │       └────────── FunctionName · variableName              in Makefile › VariableAssignment › Value › FunctionCall
+   │    │  │  └────────────────── "$(" · punctuation                       in Makefile › VariableAssignment › Value › FunctionCall
+   │    │  └───────────────────── AssignOp · operator                      in Makefile › VariableAssignment
+   │    └──────────────────────── VariableName · variableName.definition   in Makefile › VariableAssignment
+ 9 │ OBJS := $(patsubst src/%.c,$(BUILD)/%.o,$(SRCS))
+   │ └──┤ └┤ └┤└──────┤        │└┤└───┤│    │└┤└──┤│└─ ")" · punctuation                        in Makefile › VariableAssignment › Value › FunctionCall
+   │    │  │  │       │        │ │    ││    │ │   │└── ")" · punctuation                        in Makefile › VariableAssignment › Value › FunctionCall › VariableReference
+   │    │  │  │       │        │ │    ││    │ │   └─── VariableName · variableName              in Makefile › VariableAssignment › Value › FunctionCall › VariableReference
+   │    │  │  │       │        │ │    ││    │ └─────── "$(" · punctuation                       in Makefile › VariableAssignment › Value › FunctionCall › VariableReference
+   │    │  │  │       │        │ │    ││    └───────── "," · punctuation                        in Makefile › VariableAssignment › Value › FunctionCall
+   │    │  │  │       │        │ │    │└────────────── ")" · punctuation                        in Makefile › VariableAssignment › Value › FunctionCall › VariableReference
+   │    │  │  │       │        │ │    └─────────────── VariableName · variableName              in Makefile › VariableAssignment › Value › FunctionCall › VariableReference
+   │    │  │  │       │        │ └──────────────────── "$(" · punctuation                       in Makefile › VariableAssignment › Value › FunctionCall › VariableReference
+   │    │  │  │       │        └────────────────────── "," · punctuation                        in Makefile › VariableAssignment › Value › FunctionCall
+   │    │  │  │       └─────────────────────────────── FunctionName · variableName              in Makefile › VariableAssignment › Value › FunctionCall
+   │    │  │  └─────────────────────────────────────── "$(" · punctuation                       in Makefile › VariableAssignment › Value › FunctionCall
+   │    │  └────────────────────────────────────────── AssignOp · operator                      in Makefile › VariableAssignment
+   │    └───────────────────────────────────────────── VariableName · variableName.definition   in Makefile › VariableAssignment
+10 │ DEPS := $(OBJS:.o=.d)
+   │ └──┤ └┤ └┤└──┤│     └─ ")" · punctuation                        in Makefile › VariableAssignment › Value › VariableReference
+   │    │  │  │   │└─────── ":" · punctuation                        in Makefile › VariableAssignment › Value › VariableReference
+   │    │  │  │   └──────── VariableName · variableName              in Makefile › VariableAssignment › Value › VariableReference
+   │    │  │  └──────────── "$(" · punctuation                       in Makefile › VariableAssignment › Value › VariableReference
+   │    │  └─────────────── AssignOp · operator                      in Makefile › VariableAssignment
+   │    └────────────────── VariableName · variableName.definition   in Makefile › VariableAssignment
+11 │
+12 │ ifeq ($(V),1)
+   │ └──┤ │└┤│││ └─ ")" · punctuation             in Makefile › Conditional › IfDirective
+   │    │ │ │││└─── "," · punctuation             in Makefile › Conditional › IfDirective
+   │    │ │ ││└──── ")" · punctuation             in Makefile › Conditional › IfDirective › VariableReference
+   │    │ │ │└───── VariableName · variableName   in Makefile › Conditional › IfDirective › VariableReference
+   │    │ │ └────── "$(" · punctuation            in Makefile › Conditional › IfDirective › VariableReference
+   │    │ └──────── "(" · punctuation             in Makefile › Conditional › IfDirective
+   │    └────────── Keyword · keyword             in Makefile › Conditional › IfDirective
+13 │   Q :=
+   │   │ └┴─ AssignOp · operator
+   │   └──── VariableName · variableName.definition
+   │         in Makefile › Conditional › VariableAssignment
+14 │ else
+   │ └──┴─ Keyword · keyword
+   │       in Makefile › Conditional › ElseDirective
+15 │   Q := @
+   │   │ └┤ └─ Value
+   │   │  └─── AssignOp · operator
+   │   └────── VariableName · variableName.definition
+   │           in Makefile › Conditional › VariableAssignment
+16 │ endif
+   │ └───┴─ Keyword · keyword
+   │        in Makefile › Conditional › EndifDirective
+17 │
+18 │ .PHONY: all clean install
+   │ └────┤│ └─┤ └───┤ └─────┴─ Prerequisite         in Makefile › Rule › Prerequisites
+   │      ││   │     └───────── Prerequisite         in Makefile › Rule › Prerequisites
+   │      ││   └─────────────── Prerequisite         in Makefile › Rule › Prerequisites
+   │      │└─────────────────── ":" · punctuation    in Makefile › Rule
+   │      └──────────────────── Target · labelName   in Makefile › Rule › Targets
+19 │
+20 │ all: $(BUILD)/app
+   │ └─┤│ └┤└───┤└─ ")" · punctuation             in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │   ││  │    └── VariableName · variableName   in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │   ││  └─────── "$(" · punctuation            in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │   │└────────── ":" · punctuation             in Makefile › Rule
+   │   └─────────── Target · labelName            in Makefile › Rule › Targets
+21 │
+22 │ $(BUILD)/app: $(OBJS)
+   │ └┤└───┤│└──┤│ └┤└──┤└─ ")" · punctuation             in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │  │    ││   ││  │   └── VariableName · variableName   in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │  │    ││   ││  └────── "$(" · punctuation            in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │  │    ││   │└───────── ":" · punctuation             in Makefile › Rule
+   │  │    ││   └────────── Target · labelName            in Makefile › Rule › Targets
+   │  │    │└────────────── ")" · punctuation             in Makefile › Rule › Targets › Target › VariableReference
+   │  │    └─────────────── VariableName · variableName   in Makefile › Rule › Targets › Target › VariableReference
+   │  └──────────────────── "$(" · punctuation            in Makefile › Rule › Targets › Target › VariableReference
+23 │ →@echo "  LINK  $@"
+   │  │              │└─ VariableName · variableName   in Makefile › Rule › Recipe › VariableReference
+   │  │              └── "$" · punctuation             in Makefile › Rule › Recipe › VariableReference
+   │  └───────────────── RecipePrefix · keyword        in Makefile › Rule › Recipe
+24 │ →$(Q)$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+   │  └┤││└┤└┤│ └┤└─────┤│    ││ ││ └┤└────┤└─ ")" · punctuation
+   │   │││ │ ││  │      ││    ││ ││  │     └── VariableName · variableName
+   │   │││ │ ││  │      ││    ││ ││  └──────── "$(" · punctuation
+   │   │││ │ ││  │      ││    ││ │└─────────── VariableName · variableName
+   │   │││ │ ││  │      ││    ││ └──────────── "$" · punctuation
+   │   │││ │ ││  │      ││    │└────────────── VariableName · variableName
+   │   │││ │ ││  │      ││    └─────────────── "$" · punctuation
+   │   │││ │ ││  │      │└──────────────────── ")" · punctuation
+   │   │││ │ ││  │      └───────────────────── VariableName · variableName
+   │   │││ │ ││  └──────────────────────────── "$(" · punctuation
+   │   │││ │ │└─────────────────────────────── ")" · punctuation
+   │   │││ │ └──────────────────────────────── VariableName · variableName
+   │   │││ └────────────────────────────────── "$(" · punctuation
+   │   ││└──────────────────────────────────── ")" · punctuation
+   │   │└───────────────────────────────────── VariableName · variableName
+   │   └────────────────────────────────────── "$(" · punctuation
+   │                                           in Makefile › Rule › Recipe › VariableReference
+25 │
+26 │ $(BUILD)/%.o: src/%.c | $(BUILD)
+   │ └┤└───┤│└──┤│ └─────┤ │ └┤└───┤└─ ")" · punctuation             in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │  │    ││   ││       │ │  │    └── VariableName · variableName   in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │  │    ││   ││       │ │  └─────── "$(" · punctuation            in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │  │    ││   ││       │ └────────── "|" · punctuation             in Makefile › Rule
+   │  │    ││   ││       └──────────── Prerequisite                  in Makefile › Rule › Prerequisites
+   │  │    ││   │└──────────────────── ":" · punctuation             in Makefile › Rule
+   │  │    ││   └───────────────────── Target · labelName            in Makefile › Rule › Targets
+   │  │    │└───────────────────────── ")" · punctuation             in Makefile › Rule › Targets › Target › VariableReference
+   │  │    └────────────────────────── VariableName · variableName   in Makefile › Rule › Targets › Target › VariableReference
+   │  └─────────────────────────────── "$(" · punctuation            in Makefile › Rule › Targets › Target › VariableReference
+27 │ →@echo "  CC    $<"
+   │  │              │└─ VariableName · variableName   in Makefile › Rule › Recipe › VariableReference
+   │  │              └── "$" · punctuation             in Makefile › Rule › Recipe › VariableReference
+   │  └───────────────── RecipePrefix · keyword        in Makefile › Rule › Recipe
+28 │ →$(Q)$(CC) $(CFLAGS) -MMD -c $< -o $@
+   │  └┤││└┤└┤│ └┤└────┤│         ││    │└─ VariableName · variableName
+   │   │││ │ ││  │     ││         ││    └── "$" · punctuation
+   │   │││ │ ││  │     ││         │└─────── VariableName · variableName
+   │   │││ │ ││  │     ││         └──────── "$" · punctuation
+   │   │││ │ ││  │     │└────────────────── ")" · punctuation
+   │   │││ │ ││  │     └─────────────────── VariableName · variableName
+   │   │││ │ ││  └───────────────────────── "$(" · punctuation
+   │   │││ │ │└──────────────────────────── ")" · punctuation
+   │   │││ │ └───────────────────────────── VariableName · variableName
+   │   │││ └─────────────────────────────── "$(" · punctuation
+   │   ││└───────────────────────────────── ")" · punctuation
+   │   │└────────────────────────────────── VariableName · variableName
+   │   └─────────────────────────────────── "$(" · punctuation
+   │                                        in Makefile › Rule › Recipe › VariableReference
+29 │
+30 │ $(BUILD):
+   │ └┤└───┤│└─ ":" · punctuation             in Makefile › Rule
+   │  │    │└── ")" · punctuation             in Makefile › Rule › Targets › Target › VariableReference
+   │  │    └─── VariableName · variableName   in Makefile › Rule › Targets › Target › VariableReference
+   │  └──────── "$(" · punctuation            in Makefile › Rule › Targets › Target › VariableReference
+31 │ →mkdir -p $@
+   │           │└─ VariableName · variableName
+   │           └── "$" · punctuation
+   │               in Makefile › Rule › Recipe › VariableReference
+32 │
+33 │ install: all
+   │ └─────┤│ └─┴─ Prerequisite         in Makefile › Rule › Prerequisites
+   │       │└───── ":" · punctuation    in Makefile › Rule
+   │       └────── Target · labelName   in Makefile › Rule › Targets
+34 │ →install -d $(DESTDIR)$(PREFIX)/bin
+   │             └┤└─────┤│└┤└────┤└─ ")" · punctuation
+   │              │      ││ │     └── VariableName · variableName
+   │              │      ││ └──────── "$(" · punctuation
+   │              │      │└────────── ")" · punctuation
+   │              │      └─────────── VariableName · variableName
+   │              └────────────────── "$(" · punctuation
+   │                                  in Makefile › Rule › Recipe › VariableReference
+35 │ →install -m 755 $(BUILD)/app $(DESTDIR)$(PREFIX)/bin/
+   │                 └┤└───┤│     └┤└─────┤│└┤└────┤└─ ")" · punctuation
+   │                  │    ││      │      ││ │     └── VariableName · variableName
+   │                  │    ││      │      ││ └──────── "$(" · punctuation
+   │                  │    ││      │      │└────────── ")" · punctuation
+   │                  │    ││      │      └─────────── VariableName · variableName
+   │                  │    ││      └────────────────── "$(" · punctuation
+   │                  │    │└───────────────────────── ")" · punctuation
+   │                  │    └────────────────────────── VariableName · variableName
+   │                  └─────────────────────────────── "$(" · punctuation
+   │                                                   in Makefile › Rule › Recipe › VariableReference
+36 │
+37 │ clean:
+   │ └───┤└─ ":" · punctuation    in Makefile › Rule
+   │     └── Target · labelName   in Makefile › Rule › Targets
+38 │ →rm -rf $(BUILD)
+   │         └┤└───┤└─ ")" · punctuation
+   │          │    └── VariableName · variableName
+   │          └─────── "$(" · punctuation
+   │                   in Makefile › Rule › Recipe › VariableReference
+39 │
+40 │ -include $(DEPS)
+   │ └──────┤ └┤└──┤└─ ")" · punctuation             in Makefile › IncludeDirective › Word › VariableReference
+   │        │  │   └── VariableName · variableName   in Makefile › IncludeDirective › Word › VariableReference
+   │        │  └────── "$(" · punctuation            in Makefile › IncludeDirective › Word › VariableReference
+   │        └───────── Keyword · keyword             in Makefile › IncludeDirective

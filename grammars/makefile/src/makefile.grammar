@@ -1,0 +1,213 @@
+@top Makefile { (statement? newline)* statement? }
+
+@skip { space | LineContinuation | Comment }
+
+statement[@isGroup=Statement] {
+  Rule |
+  VariableAssignment |
+  DefineDirective |
+  Conditional |
+  IncludeDirective |
+  ExportDirective |
+  UnexportDirective |
+  VpathDirective |
+  UndefineDirective |
+  LoadDirective |
+  recipeLine |
+  Expansion
+}
+
+Expansion { reference+ }
+
+Rule {
+  ruleMark Targets ruleSeparator
+  (VariableAssignment | ruleTail (recipeNewline recipeLine?)*)
+}
+
+ruleSeparator { ruleColon | doubleColon | groupedColon | groupedDoubleColon }
+
+ruleTail {
+  (TargetPattern staticColon)?
+  Prerequisites?
+  (pipe Prerequisites?)?
+  (semicolon Recipe?)?
+}
+
+Targets { Target+ }
+Target { word }
+TargetPattern { word }
+Prerequisites { Prerequisite+ }
+Prerequisite { word }
+Word { pathPiece (concat pathPiece)* }
+
+word { wordPiece (concat wordPiece)* }
+wordPiece { wordText | reference | Escape }
+pathPiece { pathText | reference | Escape }
+
+recipeLine { recipeTab Recipe? }
+
+Recipe { RecipePrefix recipeBody? | recipeBody }
+
+recipeBody {
+  (recipeStartText | reference | Escape)
+  (recipeText | reference | Escape)*
+}
+
+modifier { Export | Override | Private }
+
+VariableAssignment { modifier* assignMark variableName AssignOp Value? }
+
+variableName { (VariableName | reference)+ }
+
+Value { (valueText | reference | Escape)+ }
+
+DefineDirective {
+  modifier* Define variableName AssignOp? newline (DefineBody? newline)? Endef
+}
+
+DefineBody { (bodyText | reference | Escape)+ }
+
+Conditional {
+  IfDirective newline conditionalBody
+  (ElseDirective newline conditionalBody)*
+  EndifDirective
+}
+
+conditionalBody { (statement? newline)* }
+
+IfDirective { condition }
+ElseDirective { Else condition? }
+EndifDirective { Endif }
+
+condition { (Ifeq | Ifneq) conditionArguments | (Ifdef | Ifndef) variableName }
+
+conditionArguments {
+  parenOpen conditionArgument comma conditionArgument parenClose |
+  String String
+}
+
+conditionArgument { (conditionText | reference | Escape)* }
+
+String {
+  doubleQuote (doubleText | reference | Escape)* doubleQuoteEnd |
+  singleQuote (singleText | reference | Escape)* singleQuoteEnd
+}
+
+IncludeDirective { Include Word* }
+ExportDirective { Export variableName? }
+UnexportDirective { Unexport variableName? }
+VpathDirective { Vpath Word* }
+UndefineDirective { modifier* Undefine variableName }
+LoadDirective { Load Word* }
+
+reference { VariableReference | FunctionCall }
+
+VariableReference {
+  dollar shortName |
+  parenOpenRef referenceContent parenClose |
+  braceOpenRef referenceContent braceClose
+}
+
+referenceContent {
+  (referenceName | reference)*
+  (substitutionColon (substitutionText | reference | Escape)*)?
+}
+
+FunctionCall {
+  parenOpenRef functionBody parenClose |
+  braceOpenRef functionBody braceClose
+}
+
+functionBody {
+  function1 lastArgument |
+  function2 argument (comma lastArgument)? |
+  function3 argument (comma argument (comma lastArgument)?)? |
+  function5 argument (comma argument (comma argument (comma argument (comma lastArgument)?)?)?)? |
+  functionN argument (comma argument)*
+}
+
+argument { (argumentText | reference | Escape)* }
+lastArgument { (lastArgumentText | reference | Escape)* }
+
+@context trackContext from "./tokens.ts"
+
+@external tokens statementTokenizer from "./tokens.ts" {
+  recipeTab
+  ruleMark
+  assignMark
+  Ifeq[@name=Keyword]
+  Ifneq[@name=Keyword]
+  Ifdef[@name=Keyword]
+  Ifndef[@name=Keyword]
+  Else[@name=Keyword]
+  Endif[@name=Keyword]
+  Define[@name=Keyword]
+  Endef[@name=Keyword]
+  Include[@name=Keyword]
+  Export[@name=Keyword]
+  Unexport[@name=Keyword]
+  Override[@name=Keyword]
+  Private[@name=Keyword]
+  Vpath[@name=Keyword]
+  Undefine[@name=Keyword]
+  Load[@name=Keyword]
+}
+
+@external tokens textTokenizer from "./tokens.ts" {
+  concat
+  dollar[@name="$"]
+  parenOpenRef[@name="$("]
+  braceOpenRef[@name="${"]
+  parenOpen[@name="("]
+  parenClose[@name=")"]
+  braceClose[@name="}"]
+  comma[@name=","]
+  Escape
+  shortName[@name=VariableName]
+  referenceName[@name=VariableName]
+  function1[@name=FunctionName]
+  function2[@name=FunctionName]
+  function3[@name=FunctionName]
+  function5[@name=FunctionName]
+  functionN[@name=FunctionName]
+  substitutionColon[@name=":"]
+  substitutionText
+  argumentText
+  lastArgumentText
+  ruleColon[@name=":"]
+  doubleColon[@name="::"]
+  groupedColon[@name="&:"]
+  groupedDoubleColon[@name="&::"]
+  staticColon[@name=":"]
+  pipe[@name="|"]
+  semicolon[@name=";"]
+  AssignOp
+  VariableName
+  valueText
+  wordText
+  pathText
+  RecipePrefix
+  recipeStartText
+  recipeText
+  bodyText
+  conditionText
+  doubleQuote
+  doubleQuoteEnd
+  doubleText
+  singleQuote
+  singleQuoteEnd
+  singleText
+}
+
+@external tokens lineTokenizer from "./tokens.ts" {
+  newline
+  recipeNewline
+  LineContinuation
+  Comment
+}
+
+@tokens {
+  space { $[ \t\r\u000b\u000c]+ }
+}
+
+@external propSource makefileHighlighting from "./highlight.ts"

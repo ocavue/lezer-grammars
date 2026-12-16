@@ -1,0 +1,86 @@
+ 1 │ define HELP
+   │ └────┤ └──┴─ VariableName · variableName.definition
+   │      └────── Keyword · keyword
+   │              in Makefile › DefineDirective
+ 2 │ Usage: make [target]
+ 3 │   # not a comment inside define
+ 4 │   $(NAME) uses $$HOME
+   │   └┤└──┤│      └┴─ Escape · string2              in Makefile › DefineDirective › DefineBody
+   │    │   │└───────── ")" · punctuation             in Makefile › DefineDirective › DefineBody › VariableReference
+   │    │   └────────── VariableName · variableName   in Makefile › DefineDirective › DefineBody › VariableReference
+   │    └────────────── "$(" · punctuation            in Makefile › DefineDirective › DefineBody › VariableReference
+ 5 │ endef
+   │ └───┴─ Keyword · keyword
+   │        in Makefile › DefineDirective
+ 6 │
+ 7 │ define compile =
+   │ └────┤ └─────┤ └─ AssignOp · operator
+   │      │       └─── VariableName · variableName.definition
+   │      └─────────── Keyword · keyword
+   │                   in Makefile › DefineDirective
+ 8 │ $(1): $(1).c
+   │ └┤││  └┤│└─ ")" · punctuation
+   │  │││   │└── VariableName · variableName
+   │  │││   └─── "$(" · punctuation
+   │  ││└─────── ")" · punctuation
+   │  │└──────── VariableName · variableName
+   │  └───────── "$(" · punctuation
+   │             in Makefile › DefineDirective › DefineBody › VariableReference
+ 9 │ →$$(CC) -c $$< -o $$@
+   │  └┤        └┤     └┴─ Escape · string2
+   │   │         └──────── Escape · string2
+   │   └────────────────── Escape · string2
+   │                       in Makefile › DefineDirective › DefineBody
+10 │ endef
+   │ └───┴─ Keyword · keyword
+   │        in Makefile › DefineDirective
+11 │
+12 │ override define OUTER
+   │ └──────┤ └────┤ └───┴─ VariableName · variableName.definition
+   │        │      └─────── Keyword · keyword
+   │        └────────────── Keyword · keyword
+   │                        in Makefile › DefineDirective
+13 │ define INNER
+   │ └──────────┴─ DefineBody
+   │               in Makefile › DefineDirective
+14 │ nested body
+   │ └─────────┴─ DefineBody
+   │              in Makefile › DefineDirective
+15 │ endef
+   │ └───┴─ DefineBody
+   │        in Makefile › DefineDirective
+16 │ →endef is not the end here
+   │ └────────────────────────┴─ DefineBody
+   │                             in Makefile › DefineDirective
+17 │ endef # done
+   │ └───┤ └────┴─ Comment · comment   in Makefile
+   │     └──────── Keyword · keyword   in Makefile › DefineDirective
+18 │
+19 │ export define SCRIPT :=
+   │ └────┤ └────┤ └────┤ └┴─ AssignOp · operator
+   │      │      │      └──── VariableName · variableName.definition
+   │      │      └─────────── Keyword · keyword
+   │      └────────────────── Keyword · keyword
+   │                          in Makefile › DefineDirective
+20 │ endef
+   │ └───┴─ Keyword · keyword
+   │        in Makefile › DefineDirective
+21 │
+22 │ define BLANK
+   │ └────┤ └───┴─ VariableName · variableName.definition
+   │      └─────── Keyword · keyword
+   │               in Makefile › DefineDirective
+23 │
+24 │   endef
+   │   └───┴─ Keyword · keyword
+   │          in Makefile › DefineDirective
+25 │
+26 │ undefine HELP
+   │ └──────┤ └──┴─ VariableName · variableName
+   │        └────── Keyword · keyword
+   │                in Makefile › UndefineDirective
+27 │ override undefine OUTER
+   │ └──────┤ └──────┤ └───┴─ VariableName · variableName
+   │        │        └─────── Keyword · keyword
+   │        └──────────────── Keyword · keyword
+   │                          in Makefile › UndefineDirective
