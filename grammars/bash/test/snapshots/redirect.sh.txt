@@ -1,0 +1,110 @@
+ 1 │ echo out > file
+   │ └──┤ └─┤ │ └──┴─ Word                  in Script › Command › Redirect
+   │    │   │ └────── ">" · operator        in Script › Command › Redirect
+   │    │   └──────── Word                  in Script › Command
+   │    └──────────── Word · variableName   in Script › Command › CommandName
+ 2 │ echo append >> file
+   │ └──┤ └────┤ └┤ └──┴─ Word                  in Script › Command › Redirect
+   │    │      │  └────── ">>" · operator       in Script › Command › Redirect
+   │    │      └───────── Word                  in Script › Command
+   │    └──────────────── Word · variableName   in Script › Command › CommandName
+ 3 │ cat < input
+   │ └─┤ │ └───┴─ Word                  in Script › Command › Redirect
+   │   │ └─────── "<" · operator        in Script › Command › Redirect
+   │   └───────── Word · variableName   in Script › Command › CommandName
+ 4 │ cmd 2> errors
+   │ └─┤ ││ └────┴─ Word                      in Script › Command › Redirect
+   │   │ │└──────── ">" · operator            in Script › Command › Redirect
+   │   │ └───────── FileDescriptor · number   in Script › Command › Redirect
+   │   └─────────── Word · variableName       in Script › Command › CommandName
+ 5 │ cmd 2>&1
+   │ └─┤ │└┤└─ Word                      in Script › Command › Redirect
+   │   │ │ └── ">&" · operator           in Script › Command › Redirect
+   │   │ └──── FileDescriptor · number   in Script › Command › Redirect
+   │   └────── Word · variableName       in Script › Command › CommandName
+ 6 │ cmd &> all
+   │ └─┤ └┤ └─┴─ Word                  in Script › Command › Redirect
+   │   │  └───── "&>" · operator       in Script › Command › Redirect
+   │   └──────── Word · variableName   in Script › Command › CommandName
+ 7 │ cmd &>> all
+   │ └─┤ └─┤ └─┴─ Word                  in Script › Command › Redirect
+   │   │   └───── "&>>" · operator      in Script › Command › Redirect
+   │   └───────── Word · variableName   in Script › Command › CommandName
+ 8 │ cmd >&2
+   │ └─┤ └┤└─ Word                  in Script › Command › Redirect
+   │   │  └── ">&" · operator       in Script › Command › Redirect
+   │   └───── Word · variableName   in Script › Command › CommandName
+ 9 │ exec 3<> socket
+   │ └──┤ │└┤ └────┴─ Word                      in Script › Command › Redirect
+   │    │ │ └──────── "<>" · operator           in Script › Command › Redirect
+   │    │ └────────── FileDescriptor · number   in Script › Command › Redirect
+   │    └──────────── Word · variableName       in Script › Command › CommandName
+10 │ exec 3>&-
+   │ └──┤ │└┤└─ Word                      in Script › Command › Redirect
+   │    │ │ └── ">&" · operator           in Script › Command › Redirect
+   │    │ └──── FileDescriptor · number   in Script › Command › Redirect
+   │    └────── Word · variableName       in Script › Command › CommandName
+11 │ cmd >| clobber
+   │ └─┤ └┤ └─────┴─ Word                  in Script › Command › Redirect
+   │   │  └───────── ">|" · operator       in Script › Command › Redirect
+   │   └──────────── Word · variableName   in Script › Command › CommandName
+12 │ cat <<< "here string $x"
+   │ └─┤ └─┤ │            └┤└─ "\"" · string             in Script › Command › Redirect › String
+   │   │   │ │             └── Variable · variableName   in Script › Command › Redirect › String
+   │   │   │ └──────────────── "\"" · string             in Script › Command › Redirect › String
+   │   │   └────────────────── "<<<" · operator          in Script › Command › Redirect
+   │   └────────────────────── Word · variableName       in Script › Command › CommandName
+13 │ cmd <input >output 2>/dev/null
+   │ └─┤ │└───┤ │└────┤ ││└───────┴─ Word                      in Script › Command › Redirect
+   │   │ │    │ │     │ │└────────── ">" · operator            in Script › Command › Redirect
+   │   │ │    │ │     │ └─────────── FileDescriptor · number   in Script › Command › Redirect
+   │   │ │    │ │     └───────────── Word                      in Script › Command › Redirect
+   │   │ │    │ └─────────────────── ">" · operator            in Script › Command › Redirect
+   │   │ │    └───────────────────── Word                      in Script › Command › Redirect
+   │   │ └────────────────────────── "<" · operator            in Script › Command › Redirect
+   │   └──────────────────────────── Word · variableName       in Script › Command › CommandName
+14 │ { echo a; echo b; } > both
+   │ │ └──┤ ││ └──┤ ││ │ │ └──┴─ Word                  in Script › Redirect
+   │ │    │ ││    │ ││ │ └────── ">" · operator        in Script › Redirect
+   │ │    │ ││    │ ││ └──────── "}" · punctuation     in Script › Group
+   │ │    │ ││    │ │└────────── ";" · punctuation     in Script › Group
+   │ │    │ ││    │ └─────────── Word                  in Script › Group › Command
+   │ │    │ ││    └───────────── Word · variableName   in Script › Group › Command › CommandName
+   │ │    │ │└────────────────── ";" · punctuation     in Script › Group
+   │ │    │ └─────────────────── Word                  in Script › Group › Command
+   │ │    └───────────────────── Word · variableName   in Script › Group › Command › CommandName
+   │ └────────────────────────── "{" · punctuation     in Script › Group
+15 │ while read -r line; do echo "$line"; done < file
+   │ └───┤ └──┤ └┤ └──┤│ └┤ └──┤ │└───┤││ └──┤ │ └──┴─ Word                      in Script › Redirect
+   │     │    │  │    ││  │    │ │    │││    │ └────── "<" · operator            in Script › Redirect
+   │     │    │  │    ││  │    │ │    │││    └──────── done · keyword            in Script › WhileStatement › DoGroup
+   │     │    │  │    ││  │    │ │    ││└───────────── ";" · punctuation         in Script › WhileStatement › DoGroup
+   │     │    │  │    ││  │    │ │    │└────────────── "\"" · string             in Script › WhileStatement › DoGroup › Command › String
+   │     │    │  │    ││  │    │ │    └─────────────── Variable · variableName   in Script › WhileStatement › DoGroup › Command › String
+   │     │    │  │    ││  │    │ └──────────────────── "\"" · string             in Script › WhileStatement › DoGroup › Command › String
+   │     │    │  │    ││  │    └────────────────────── Word · variableName       in Script › WhileStatement › DoGroup › Command › CommandName
+   │     │    │  │    ││  └─────────────────────────── do · keyword              in Script › WhileStatement › DoGroup
+   │     │    │  │    │└────────────────────────────── ";" · punctuation         in Script › WhileStatement
+   │     │    │  │    └─────────────────────────────── Word                      in Script › WhileStatement › Command
+   │     │    │  └──────────────────────────────────── Option · propertyName     in Script › WhileStatement › Command
+   │     │    └─────────────────────────────────────── Word · variableName       in Script › WhileStatement › Command › CommandName
+   │     └──────────────────────────────────────────── while · keyword           in Script › WhileStatement
+16 │ diff <(sort a) <(sort b)
+   │ └──┤ └┤└──┤ ││ └┤└──┤ │└─ ")" · punctuation     in Script › Command › ProcessSubstitution
+   │    │  │   │ ││  │   │ └── Word                  in Script › Command › ProcessSubstitution › Command
+   │    │  │   │ ││  │   └──── Word · variableName   in Script › Command › ProcessSubstitution › Command › CommandName
+   │    │  │   │ ││  └──────── "<(" · punctuation    in Script › Command › ProcessSubstitution
+   │    │  │   │ │└─────────── ")" · punctuation     in Script › Command › ProcessSubstitution
+   │    │  │   │ └──────────── Word                  in Script › Command › ProcessSubstitution › Command
+   │    │  │   └────────────── Word · variableName   in Script › Command › ProcessSubstitution › Command › CommandName
+   │    │  └────────────────── "<(" · punctuation    in Script › Command › ProcessSubstitution
+   │    └───────────────────── Word · variableName   in Script › Command › CommandName
+17 │ tee >(gzip > out.gz) < input
+   │ └─┤ └┤└──┤ │ └────┤│ │ └───┴─ Word                  in Script › Command › Redirect
+   │   │  │   │ │      ││ └─────── "<" · operator        in Script › Command › Redirect
+   │   │  │   │ │      │└───────── ")" · punctuation     in Script › Command › ProcessSubstitution
+   │   │  │   │ │      └────────── Word                  in Script › Command › ProcessSubstitution › Command › Redirect
+   │   │  │   │ └───────────────── ">" · operator        in Script › Command › ProcessSubstitution › Command › Redirect
+   │   │  │   └─────────────────── Word · variableName   in Script › Command › ProcessSubstitution › Command › CommandName
+   │   │  └─────────────────────── ">(" · punctuation    in Script › Command › ProcessSubstitution
+   │   └────────────────────────── Word · variableName   in Script › Command › CommandName

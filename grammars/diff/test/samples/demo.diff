@@ -1,0 +1,31 @@
+diff --git a/src/greet.ts b/src/greet.ts
+index 4e1c2a7..b93d0f1 100644
+--- a/src/greet.ts
++++ b/src/greet.ts
+@@ -1,9 +1,12 @@
+ export interface Options {
+   name: string
++  excited?: boolean
+ }
+ 
+-export function greet(options: Options): string {
+-  return 'Hello, ' + options.name
++export function greet({ name, excited = false }: Options): string {
++  const message = `Hello, ${name}`
++  return excited ? `${message}!` : message
+ }
+ 
+ console.log(greet({ name: 'world' }))
+@@ -20,4 +23,4 @@ export function farewell(name: string): string {
+-  return 'Bye ' + name
++  return `Goodbye, ${name}`
+ }
+\ No newline at end of file
+diff --git a/README.md b/README.md
+index 7c4a013..9f2e1b4 100644
+--- a/README.md
++++ b/README.md
+@@ -3,2 +3,3 @@
+ ## Usage
+ 
++Pass `excited: true` to add an exclamation mark.

@@ -1,0 +1,125 @@
+ 1 │ cat <<EOF
+   │ └─┤ └┤└─┴─ HeredocMarker · labelName    in Script › Command › HeredocRedirect
+   │   │  └──── HeredocOperator · operator   in Script › Command › HeredocRedirect
+   │   └─────── Word · variableName          in Script › Command › CommandName
+ 2 │ Hello $USER, today is $(date).
+   │ └────┤└───┤└─────────┤└┤└──┤│└─ HeredocContent · string   in Script › HeredocBody
+   │      │    │          │ │   │└── ")" · punctuation         in Script › HeredocBody › CommandSubstitution
+   │      │    │          │ │   └─── Word · variableName       in Script › HeredocBody › CommandSubstitution › Command › CommandName
+   │      │    │          │ └─────── "$(" · punctuation        in Script › HeredocBody › CommandSubstitution
+   │      │    │          └───────── HeredocContent · string   in Script › HeredocBody
+   │      │    └──────────────────── Variable · variableName   in Script › HeredocBody
+   │      └───────────────────────── HeredocContent · string   in Script › HeredocBody
+ 3 │ Home: ${HOME}
+   │ └────┤└┤└──┤└─ "}" · punctuation             in Script › HeredocBody › ParameterExpansion
+   │      │ │   └── VariableName · variableName   in Script › HeredocBody › ParameterExpansion
+   │      │ └────── "${" · punctuation            in Script › HeredocBody › ParameterExpansion
+   │      └──────── HeredocContent · string       in Script › HeredocBody
+ 4 │ Escaped: \$notvar
+   │ └───────────────┴─ HeredocContent · string
+   │                    in Script › HeredocBody
+ 5 │ EOF
+   │ └─┴─ HeredocEnd · labelName
+   │      in Script › HeredocBody
+ 6 │ cat <<'EOF'
+   │ └─┤ └┤└───┴─ HeredocMarker · labelName    in Script › Command › HeredocRedirect
+   │   │  └────── HeredocOperator · operator   in Script › Command › HeredocRedirect
+   │   └───────── Word · variableName          in Script › Command › CommandName
+ 7 │ Literal $USER $(date)
+   │ └───────────────────┴─ HeredocContent · string
+   │                        in Script › HeredocBody
+ 8 │ EOF
+   │ └─┴─ HeredocEnd · labelName
+   │      in Script › HeredocBody
+ 9 │ cat <<"EOF"
+   │ └─┤ └┤└───┴─ HeredocMarker · labelName    in Script › Command › HeredocRedirect
+   │   │  └────── HeredocOperator · operator   in Script › Command › HeredocRedirect
+   │   └───────── Word · variableName          in Script › Command › CommandName
+10 │ Also literal $x
+   │ └─────────────┴─ HeredocContent · string
+   │                  in Script › HeredocBody
+11 │ EOF
+   │ └─┴─ HeredocEnd · labelName
+   │      in Script › HeredocBody
+12 │ cat <<\EOF
+   │ └─┤ └┤└──┴─ HeredocMarker · labelName    in Script › Command › HeredocRedirect
+   │   │  └───── HeredocOperator · operator   in Script › Command › HeredocRedirect
+   │   └──────── Word · variableName          in Script › Command › CommandName
+13 │ Still literal $x
+   │ └──────────────┴─ HeredocContent · string
+   │                   in Script › HeredocBody
+14 │ EOF
+   │ └─┴─ HeredocEnd · labelName
+   │      in Script › HeredocBody
+15 │ →cat <<-EOF
+   │  └─┤ └─┤└─┴─ HeredocMarker · labelName    in Script › Command › HeredocRedirect
+   │    │   └──── HeredocOperator · operator   in Script › Command › HeredocRedirect
+   │    └──────── Word · variableName          in Script › Command › CommandName
+16 │ →indented $x
+   │ └────────┤└┴─ Variable · variableName
+   │          └─── HeredocContent · string
+   │               in Script › HeredocBody
+17 │ →EOF
+   │ └──┴─ HeredocEnd · labelName
+   │       in Script › HeredocBody
+18 │ cat <<A <<B
+   │ └─┤ └┤│ └┤└─ HeredocMarker · labelName    in Script › Command › HeredocRedirect
+   │   │  ││  └── HeredocOperator · operator   in Script › Command › HeredocRedirect
+   │   │  │└───── HeredocMarker · labelName    in Script › Command › HeredocRedirect
+   │   │  └────── HeredocOperator · operator   in Script › Command › HeredocRedirect
+   │   └───────── Word · variableName          in Script › Command › CommandName
+19 │ first
+   │ └───┴─ HeredocContent · string
+   │        in Script › HeredocBody
+20 │ A
+   │ └─ HeredocEnd · labelName
+   │    in Script › HeredocBody
+21 │ second
+   │ └────┴─ HeredocContent · string
+   │         in Script › HeredocBody
+22 │ B
+   │ └─ HeredocEnd · labelName
+   │    in Script › HeredocBody
+23 │ cat <<EOF | grep x > out
+   │ └─┤ └┤└─┤ │ └──┤ │ │ └─┴─ Word                         in Script › Pipeline › Command › Redirect
+   │   │  │  │ │    │ │ └───── ">" · operator               in Script › Pipeline › Command › Redirect
+   │   │  │  │ │    │ └─────── Word                         in Script › Pipeline › Command
+   │   │  │  │ │    └───────── Word · variableName          in Script › Pipeline › Command › CommandName
+   │   │  │  │ └────────────── "|" · operator               in Script › Pipeline
+   │   │  │  └──────────────── HeredocMarker · labelName    in Script › Pipeline › Command › HeredocRedirect
+   │   │  └─────────────────── HeredocOperator · operator   in Script › Pipeline › Command › HeredocRedirect
+   │   └────────────────────── Word · variableName          in Script › Pipeline › Command › CommandName
+24 │ x marks
+   │ └─────┴─ HeredocContent · string
+   │          in Script › HeredocBody
+25 │ EOF
+   │ └─┴─ HeredocEnd · labelName
+   │      in Script › HeredocBody
+26 │ f() {
+   │ │││ └─ "{" · punctuation                        in Script › FunctionDefinition › Group
+   │ ││└─── ")" · punctuation                        in Script › FunctionDefinition
+   │ │└──── "(" · punctuation                        in Script › FunctionDefinition
+   │ └───── FunctionName · variableName.definition   in Script › FunctionDefinition
+27 │   cat <<END
+   │   └─┤ └┤└─┴─ HeredocMarker · labelName    in Script › FunctionDefinition › Group › Command › HeredocRedirect
+   │     │  └──── HeredocOperator · operator   in Script › FunctionDefinition › Group › Command › HeredocRedirect
+   │     └─────── Word · variableName          in Script › FunctionDefinition › Group › Command › CommandName
+28 │ inside function
+   │ └─────────────┴─ HeredocContent · string
+   │                  in Script › FunctionDefinition › Group › HeredocBody
+29 │ END
+   │ └─┴─ HeredocEnd · labelName
+   │      in Script › FunctionDefinition › Group › HeredocBody
+30 │ }
+   │ └─ "}" · punctuation
+   │    in Script › FunctionDefinition › Group
+31 │ cat <<EOF
+   │ └─┤ └┤└─┴─ HeredocMarker · labelName    in Script › Command › HeredocRedirect
+   │   │  └──── HeredocOperator · operator   in Script › Command › HeredocRedirect
+   │   └─────── Word · variableName          in Script › Command › CommandName
+32 │ EOF
+   │ └─┴─ HeredocEnd · labelName
+   │      in Script › HeredocBody
+33 │ echo done
+   │ └──┤ └──┴─ Word                  in Script › Command
+   │    └────── Word · variableName   in Script › Command › CommandName

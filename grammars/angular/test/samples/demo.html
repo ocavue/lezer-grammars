@@ -1,0 +1,21 @@
+<header class="toolbar">
+  <h1>{{ title | uppercase }}</h1>
+  <input [(ngModel)]="query" placeholder="Search" (keyup)="search()" #box />
+  <button type="button" [disabled]="!query" (click)="search()">Go</button>
+</header>
+
+<ul [hidden]="items.length === 0">
+  <li
+    [class.active]="item.id === selectedId"
+    [attr.aria-selected]="item.id === selectedId"
+    (click)="select(item)"
+  >
+    {{ item.name }} · {{ item.price | currency }}
+  </li>
+</ul>
+
+<ng-template #empty>
+  <p>No items match “{{ box.value }}”.</p>
+</ng-template>
+
+<app-pager [page]="page" (pageChange)="load($event)"></app-pager>

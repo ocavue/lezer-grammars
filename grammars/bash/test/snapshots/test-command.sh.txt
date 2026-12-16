@@ -1,0 +1,93 @@
+ 1 │ [[ -f file ]]
+   │ └┤ └┤ └──┤ └┴─ "]]" · punctuation
+   │  │  │    └──── Word
+   │  │  └───────── TestOperator · operator
+   │  └──────────── "[[" · punctuation
+   │                in Script › TestCommand
+ 2 │ [[ -z $x || -n "$y" ]]
+   │ └┤ └┤ └┤ └┤ └┤ │└┤│ └┴─ "]]" · punctuation        in Script › TestCommand
+   │  │  │  │  │  │ │ │└──── "\"" · string             in Script › TestCommand › String
+   │  │  │  │  │  │ │ └───── Variable · variableName   in Script › TestCommand › String
+   │  │  │  │  │  │ └─────── "\"" · string             in Script › TestCommand › String
+   │  │  │  │  │  └───────── TestOperator · operator   in Script › TestCommand
+   │  │  │  │  └──────────── "||" · operator           in Script › TestCommand
+   │  │  │  └─────────────── Variable · variableName   in Script › TestCommand
+   │  │  └────────────────── TestOperator · operator   in Script › TestCommand
+   │  └───────────────────── "[[" · punctuation        in Script › TestCommand
+ 3 │ [[ $a == "$b" && $c != d* ]]
+   │ └┤ └┤ └┤ │└┤│ └┤ └┤ └┤ └┤ └┴─ "]]" · punctuation        in Script › TestCommand
+   │  │  │  │ │ ││  │  │  │  └──── Word                      in Script › TestCommand
+   │  │  │  │ │ ││  │  │  └─────── TestOperator · operator   in Script › TestCommand
+   │  │  │  │ │ ││  │  └────────── Variable · variableName   in Script › TestCommand
+   │  │  │  │ │ ││  └───────────── "&&" · operator           in Script › TestCommand
+   │  │  │  │ │ │└──────────────── "\"" · string             in Script › TestCommand › String
+   │  │  │  │ │ └───────────────── Variable · variableName   in Script › TestCommand › String
+   │  │  │  │ └─────────────────── "\"" · string             in Script › TestCommand › String
+   │  │  │  └───────────────────── TestOperator · operator   in Script › TestCommand
+   │  │  └──────────────────────── Variable · variableName   in Script › TestCommand
+   │  └─────────────────────────── "[[" · punctuation        in Script › TestCommand
+ 4 │ [[ $x =~ ^[0-9]+$ ]]
+   │ └┤ └┤ └┤ └──────┤ └┴─ "]]" · punctuation
+   │  │  │  │        └──── Regex · string2
+   │  │  │  └───────────── TestOperator · operator
+   │  │  └──────────────── Variable · variableName
+   │  └─────────────────── "[[" · punctuation
+   │                       in Script › TestCommand
+ 5 │ [[ $x =~ ^(foo|bar)-[a-z]+$ ]] && echo match
+   │ └┤ └┤ └┤ └────────────────┤ └┤ └┤ └──┤ └───┴─ Word                      in Script › List › Command
+   │  │  │  │                  │  │  │    └─────── Word · variableName       in Script › List › Command › CommandName
+   │  │  │  │                  │  │  └──────────── "&&" · operator           in Script › List
+   │  │  │  │                  │  └─────────────── "]]" · punctuation        in Script › List › TestCommand
+   │  │  │  │                  └────────────────── Regex · string2           in Script › List › TestCommand
+   │  │  │  └───────────────────────────────────── TestOperator · operator   in Script › List › TestCommand
+   │  │  └──────────────────────────────────────── Variable · variableName   in Script › List › TestCommand
+   │  └─────────────────────────────────────────── "[[" · punctuation        in Script › List › TestCommand
+ 6 │ [[ ! -e $path ]]
+   │ └┤ │ └┤ └───┤ └┴─ "]]" · punctuation
+   │  │ │  │     └──── Variable · variableName
+   │  │ │  └────────── TestOperator · operator
+   │  │ └───────────── TestOperator · operator
+   │  └─────────────── "[[" · punctuation
+   │                   in Script › TestCommand
+ 7 │ [[ ( $a -lt 1 ) || ( $b -ge 2 ) ]]
+   │ └┤ │ └┤ └─┤ │ │ └┤ │ └┤ └─┤ │ │ └┴─ "]]" · punctuation
+   │  │ │  │   │ │ │  │ │  │   │ │ └──── ")" · punctuation
+   │  │ │  │   │ │ │  │ │  │   │ └────── Word
+   │  │ │  │   │ │ │  │ │  │   └──────── TestOperator · operator
+   │  │ │  │   │ │ │  │ │  └──────────── Variable · variableName
+   │  │ │  │   │ │ │  │ └─────────────── "(" · punctuation
+   │  │ │  │   │ │ │  └───────────────── "||" · operator
+   │  │ │  │   │ │ └──────────────────── ")" · punctuation
+   │  │ │  │   │ └────────────────────── Word
+   │  │ │  │   └──────────────────────── TestOperator · operator
+   │  │ │  └──────────────────────────── Variable · variableName
+   │  │ └─────────────────────────────── "(" · punctuation
+   │  └───────────────────────────────── "[[" · punctuation
+   │                                     in Script › TestCommand
+ 8 │ [[ $a < $b ]]
+   │ └┤ └┤ │ └┤ └┴─ "]]" · punctuation
+   │  │  │ │  └──── Variable · variableName
+   │  │  │ └─────── "<" · operator
+   │  │  └───────── Variable · variableName
+   │  └──────────── "[[" · punctuation
+   │                in Script › TestCommand
+ 9 │ [[ -f $file
+   │ └┤ └┤ └───┴─ Variable · variableName
+   │  │  └─────── TestOperator · operator
+   │  └────────── "[[" · punctuation
+   │              in Script › TestCommand
+10 │    && -r $file ]]
+   │    └┤ └┤ └───┤ └┴─ "]]" · punctuation
+   │     │  │     └──── Variable · variableName
+   │     │  └────────── TestOperator · operator
+   │     └───────────── "&&" · operator
+   │                    in Script › TestCommand
+11 │ [ -f file ] && test -d dir
+   │ │ └┤ └──┤ │ └┤ └──┤ └┤ └─┴─ Word                    in Script › List › Command
+   │ │  │    │ │  │    │  └───── Option · propertyName   in Script › List › Command
+   │ │  │    │ │  │    └──────── Word · variableName     in Script › List › Command › CommandName
+   │ │  │    │ │  └───────────── "&&" · operator         in Script › List
+   │ │  │    │ └──────────────── Word                    in Script › List › Command
+   │ │  │    └────────────────── Word                    in Script › List › Command
+   │ │  └─────────────────────── Option · propertyName   in Script › List › Command
+   │ └────────────────────────── Word · variableName     in Script › List › Command › CommandName

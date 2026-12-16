@@ -1,0 +1,37 @@
+syntax = "proto2";
+
+import "google/protobuf/descriptor.proto";
+
+extend google.protobuf.FieldOptions {
+  optional Rule rule = 50000;
+}
+
+message Rule {
+  optional string pattern = 1;
+}
+
+message Validated {
+  optional string email = 1 [
+    (rule).pattern = "^.+@.+$",
+    (rule) = { pattern: "x" },
+    deprecated = true
+  ];
+  optional int32 age = 2 [(validate.rules).int32 = { gte: 0, lte: 150 }];
+}
+
+option (my_file_option) = {
+  name: "text"
+  count: -3
+  ratio: 1.5e10
+  flag: true
+  nested { a: 1; b: 2 }
+  angle < a: 1 >
+  list: [1, 2, 3]
+  messages [{ a: 1 }, { a: 2 }]
+  empty: []
+  [ext.field]: "extension"
+  [type.googleapis.com/pkg.Any] { value: 1 }
+  concat: "a" 'b'
+  inf_value: -inf
+  enum_value: FOO
+};

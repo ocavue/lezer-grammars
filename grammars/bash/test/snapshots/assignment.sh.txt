@@ -1,0 +1,112 @@
+ 1 │ name=value
+   │ └──┤│└───┴─ Word
+   │    │└────── "=" · operator
+   │    └─────── VariableName · variableName.definition
+   │             in Script › Command › Assignment
+ 2 │ empty=
+   │ └───┤└─ "=" · operator
+   │     └── VariableName · variableName.definition
+   │         in Script › Command › Assignment
+ 3 │ spaced= echo hi
+   │ └────┤│ └──┤ └┴─ Word                                     in Script › Command
+   │      ││    └──── Word · variableName                      in Script › Command › CommandName
+   │      │└───────── "=" · operator                           in Script › Command › Assignment
+   │      └────────── VariableName · variableName.definition   in Script › Command › Assignment
+ 4 │ path="$HOME/bin:$PATH"
+   │ └──┤││└───┤└───┤└───┤└─ "\"" · string                            in Script › Command › Assignment › String
+   │    │││    │    │    └── Variable · variableName                  in Script › Command › Assignment › String
+   │    │││    │    └─────── String · string                          in Script › Command › Assignment
+   │    │││    └──────────── Variable · variableName                  in Script › Command › Assignment › String
+   │    ││└───────────────── "\"" · string                            in Script › Command › Assignment › String
+   │    │└────────────────── "=" · operator                           in Script › Command › Assignment
+   │    └─────────────────── VariableName · variableName.definition   in Script › Command › Assignment
+ 5 │ count+=1
+   │ └───┤└┤└─ Word
+   │     │ └── "+=" · operator
+   │     └──── VariableName · variableName.definition
+   │           in Script › Command › Assignment
+ 6 │ x=$(date) y=`whoami` z=$((1 + 2))
+   │ ││└┤└──┤│ │││└────┤│ ││└─┤│ │ │└┴─ "))" · punctuation                       in Script › Command › Assignment › ArithmeticExpansion
+   │ ││ │   ││ │││     ││ ││  ││ │ └─── Number · number                          in Script › Command › Assignment › ArithmeticExpansion
+   │ ││ │   ││ │││     ││ ││  ││ └───── ArithmeticOperator · operator            in Script › Command › Assignment › ArithmeticExpansion
+   │ ││ │   ││ │││     ││ ││  │└─────── Number · number                          in Script › Command › Assignment › ArithmeticExpansion
+   │ ││ │   ││ │││     ││ ││  └──────── "$((" · punctuation                      in Script › Command › Assignment › ArithmeticExpansion
+   │ ││ │   ││ │││     ││ │└─────────── "=" · operator                           in Script › Command › Assignment
+   │ ││ │   ││ │││     ││ └──────────── VariableName · variableName.definition   in Script › Command › Assignment
+   │ ││ │   ││ │││     │└────────────── "`" · punctuation                        in Script › Command › Assignment › CommandSubstitution
+   │ ││ │   ││ │││     └─────────────── Word · variableName                      in Script › Command › Assignment › CommandSubstitution › Command › CommandName
+   │ ││ │   ││ ││└───────────────────── "`" · punctuation                        in Script › Command › Assignment › CommandSubstitution
+   │ ││ │   ││ │└────────────────────── "=" · operator                           in Script › Command › Assignment
+   │ ││ │   ││ └─────────────────────── VariableName · variableName.definition   in Script › Command › Assignment
+   │ ││ │   │└───────────────────────── ")" · punctuation                        in Script › Command › Assignment › CommandSubstitution
+   │ ││ │   └────────────────────────── Word · variableName                      in Script › Command › Assignment › CommandSubstitution › Command › CommandName
+   │ ││ └────────────────────────────── "$(" · punctuation                       in Script › Command › Assignment › CommandSubstitution
+   │ │└──────────────────────────────── "=" · operator                           in Script › Command › Assignment
+   │ └───────────────────────────────── VariableName · variableName.definition   in Script › Command › Assignment
+ 7 │ arr[0]=first
+   │ └─┤││││└───┴─ Word                                     in Script › Command › Assignment
+   │   ││││└────── "=" · operator                           in Script › Command › Assignment
+   │   │││└─────── "]" · punctuation                        in Script › Command › Assignment › Subscript
+   │   ││└──────── Number · number                          in Script › Command › Assignment › Subscript
+   │   │└───────── "[" · punctuation                        in Script › Command › Assignment › Subscript
+   │   └────────── VariableName · variableName.definition   in Script › Command › Assignment
+ 8 │ arr[$i+1]=next
+   │ └─┤│└┤││││└──┴─ Word                                     in Script › Command › Assignment
+   │   ││ ││││└───── "=" · operator                           in Script › Command › Assignment
+   │   ││ │││└────── "]" · punctuation                        in Script › Command › Assignment › Subscript
+   │   ││ ││└─────── Number · number                          in Script › Command › Assignment › Subscript
+   │   ││ │└──────── ArithmeticOperator · operator            in Script › Command › Assignment › Subscript
+   │   ││ └───────── Variable · variableName                  in Script › Command › Assignment › Subscript
+   │   │└─────────── "[" · punctuation                        in Script › Command › Assignment › Subscript
+   │   └──────────── VariableName · variableName.definition   in Script › Command › Assignment
+ 9 │ map[key]+=more
+   │ └─┤│└─┤│└┤└──┴─ Word                                     in Script › Command › Assignment
+   │   ││  ││ └───── "+=" · operator                          in Script › Command › Assignment
+   │   ││  │└─────── "]" · punctuation                        in Script › Command › Assignment › Subscript
+   │   ││  └──────── VariableName · variableName              in Script › Command › Assignment › Subscript
+   │   │└─────────── "[" · punctuation                        in Script › Command › Assignment › Subscript
+   │   └──────────── VariableName · variableName.definition   in Script › Command › Assignment
+10 │ declare -i number=42
+   │ └─────┤ └┤ └────┤│└┴─ Word                                     in Script › DeclarationCommand › Assignment
+   │       │  │      │└─── "=" · operator                           in Script › DeclarationCommand › Assignment
+   │       │  │      └──── VariableName · variableName.definition   in Script › DeclarationCommand › Assignment
+   │       │  └─────────── Option · propertyName                    in Script › DeclarationCommand
+   │       └────────────── DeclarationKeyword · keyword             in Script › DeclarationCommand
+11 │ declare -A assoc=([one]=1 [two]=2)
+   │ └─────┤ └┤ └───┤││└─────┤ └─────┤└─ ")" · punctuation                        in Script › DeclarationCommand › Assignment › Array
+   │       │  │     │││      │       └── Word                                     in Script › DeclarationCommand › Assignment › Array
+   │       │  │     │││      └────────── Word                                     in Script › DeclarationCommand › Assignment › Array
+   │       │  │     ││└───────────────── "(" · punctuation                        in Script › DeclarationCommand › Assignment › Array
+   │       │  │     │└────────────────── "=" · operator                           in Script › DeclarationCommand › Assignment
+   │       │  │     └─────────────────── VariableName · variableName.definition   in Script › DeclarationCommand › Assignment
+   │       │  └───────────────────────── Option · propertyName                    in Script › DeclarationCommand
+   │       └──────────────────────────── DeclarationKeyword · keyword             in Script › DeclarationCommand
+12 │ local a b=2
+   │ └───┤ │ ││└─ Word                                     in Script › DeclarationCommand › Assignment
+   │     │ │ │└── "=" · operator                           in Script › DeclarationCommand › Assignment
+   │     │ │ └─── VariableName · variableName.definition   in Script › DeclarationCommand › Assignment
+   │     │ └───── Word                                     in Script › DeclarationCommand
+   │     └─────── DeclarationKeyword · keyword             in Script › DeclarationCommand
+13 │ export PATH="$PATH:/usr/local/bin" EDITOR
+   │ └────┤ └──┤││└───┤└──────────────│ └────┴─ Word                                     in Script › DeclarationCommand
+   │      │    │││    │               └──────── "\"" · string                            in Script › DeclarationCommand › Assignment › String
+   │      │    │││    │               └──────── String · string                          in Script › DeclarationCommand › Assignment
+   │      │    │││    └──────────────────────── Variable · variableName                  in Script › DeclarationCommand › Assignment › String
+   │      │    ││└───────────────────────────── "\"" · string                            in Script › DeclarationCommand › Assignment › String
+   │      │    │└────────────────────────────── "=" · operator                           in Script › DeclarationCommand › Assignment
+   │      │    └─────────────────────────────── VariableName · variableName.definition   in Script › DeclarationCommand › Assignment
+   │      └──────────────────────────────────── DeclarationKeyword · keyword             in Script › DeclarationCommand
+14 │ readonly CONST=1
+   │ └──────┤ └───┤│└─ Word                                     in Script › DeclarationCommand › Assignment
+   │        │     │└── "=" · operator                           in Script › DeclarationCommand › Assignment
+   │        │     └─── VariableName · variableName.definition   in Script › DeclarationCommand › Assignment
+   │        └───────── DeclarationKeyword · keyword             in Script › DeclarationCommand
+15 │ typeset -r other=2
+   │ └─────┤ └┤ └───┤│└─ Word                                     in Script › DeclarationCommand › Assignment
+   │       │  │     │└── "=" · operator                           in Script › DeclarationCommand › Assignment
+   │       │  │     └─── VariableName · variableName.definition   in Script › DeclarationCommand › Assignment
+   │       │  └───────── Option · propertyName                    in Script › DeclarationCommand
+   │       └──────────── DeclarationKeyword · keyword             in Script › DeclarationCommand
+16 │ echo a=b
+   │ └──┤ └─┴─ Word                  in Script › Command
+   │    └───── Word · variableName   in Script › Command › CommandName
