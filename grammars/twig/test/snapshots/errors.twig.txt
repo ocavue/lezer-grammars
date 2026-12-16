@@ -1,0 +1,80 @@
+ 1 │ {{ name|upper
+   │ └┤ └──┤│└───┴─ FilterName · variableName2    in Template › Interpolation › FilterExpression
+   │  │    │└────── FilterOp · operator           in Template › Interpolation › FilterExpression
+   │  │    └─────── VariableName · variableName   in Template › Interpolation › FilterExpression
+   │  └──────────── "{{" · punctuation            in Template › Interpolation
+ 2 │ {{ name|upper }}
+   │ └┤ └──┤│└───┤ └┴─ "}}" · punctuation            in Template › Interpolation
+   │ ││    ││    └──── FilterName · variableName2    in Template › Interpolation › FilterExpression
+   │ ││    │└───────── FilterOp · operator           in Template › Interpolation › FilterExpression
+   │ ││    └────────── VariableName · variableName   in Template › Interpolation › FilterExpression
+   │ │└─────────────── "{{" · punctuation            in Template › Interpolation
+   │ └──────────────── ⚠                             in Template › Interpolation
+ 3 │ {% if user.active %}
+   │ └┤ └┤ └──┤│└────┤ └┴─ "%}" · punctuation            in Template › IfStatement › Tag
+   │  │  │    ││     └──── PropertyName · propertyName   in Template › IfStatement › Tag › MemberExpression
+   │  │  │    │└────────── "." · operator                in Template › IfStatement › Tag › MemberExpression
+   │  │  │    └─────────── VariableName · variableName   in Template › IfStatement › Tag › MemberExpression
+   │  │  └──────────────── if · keyword                  in Template › IfStatement › Tag
+   │  └─────────────────── "{%" · punctuation            in Template › IfStatement › Tag
+ 4 │ {% if user.active %}{% endif %}
+   │ └┤ └┤ └──┤│└────┤ └┤└┤ └───┤ └┴─ "%}" · punctuation            in Template › IfStatement › IfStatement › EndTag
+   │  │  │    ││     │  │ │     └──── endif · keyword               in Template › IfStatement › IfStatement › EndTag
+   │  │  │    ││     │  │ └────────── "{%" · punctuation            in Template › IfStatement › IfStatement › EndTag
+   │  │  │    ││     │  └──────────── "%}" · punctuation            in Template › IfStatement › IfStatement › Tag
+   │  │  │    ││     └─────────────── PropertyName · propertyName   in Template › IfStatement › IfStatement › Tag › MemberExpression
+   │  │  │    │└───────────────────── "." · operator                in Template › IfStatement › IfStatement › Tag › MemberExpression
+   │  │  │    └────────────────────── VariableName · variableName   in Template › IfStatement › IfStatement › Tag › MemberExpression
+   │  │  └─────────────────────────── if · keyword                  in Template › IfStatement › IfStatement › Tag
+   │  └────────────────────────────── "{%" · punctuation            in Template › IfStatement › IfStatement › Tag
+ 5 │ {{ a + }}
+   │ └┤ │ │ └┴─ "}}" · punctuation            in Template › IfStatement › Interpolation
+   │  │ │ │ └── ⚠                             in Template › IfStatement › Interpolation › BinaryExpression
+   │  │ │ └──── ArithOp · operator            in Template › IfStatement › Interpolation › BinaryExpression
+   │  │ └────── VariableName · variableName   in Template › IfStatement › Interpolation › BinaryExpression
+   │  └──────── "{{" · punctuation            in Template › IfStatement › Interpolation
+ 6 │ {{ a + b }}
+   │ └┤ │ │ │ └┴─ "}}" · punctuation            in Template › IfStatement › Interpolation
+   │  │ │ │ └──── VariableName · variableName   in Template › IfStatement › Interpolation › BinaryExpression
+   │  │ │ └────── ArithOp · operator            in Template › IfStatement › Interpolation › BinaryExpression
+   │  │ └──────── VariableName · variableName   in Template › IfStatement › Interpolation › BinaryExpression
+   │  └────────── "{{" · punctuation            in Template › IfStatement › Interpolation
+ 7 │ {% for in items %}{% endfor %}
+   │ └┤ └─┤ └─────────┤└┤ └────┤ └┴─ "%}" · punctuation   in Template › IfStatement › ForStatement › EndTag
+   │  │   │ │         │ │      └──── endfor · keyword     in Template › IfStatement › ForStatement › EndTag
+   │  │   │ │         │ └─────────── "{%" · punctuation   in Template › IfStatement › ForStatement › EndTag
+   │  │   │ │         └───────────── Text                 in Template › IfStatement › ForStatement
+   │  │   │ └─────────────────────── ⚠                    in Template › IfStatement › ForStatement › Tag
+   │  │   └───────────────────────── for · keyword        in Template › IfStatement › ForStatement › Tag
+   │  └───────────────────────────── "{%" · punctuation   in Template › IfStatement › ForStatement › Tag
+ 8 │ {% for item in items %}{% endfor %}
+   │ └┤ └─┤ └──┤ └┤ └───┤ └┤└┤ └────┤ └┴─ "%}" · punctuation                     in Template › IfStatement › ForStatement › EndTag
+   │  │   │    │  │     │  │ │      └──── endfor · keyword                       in Template › IfStatement › ForStatement › EndTag
+   │  │   │    │  │     │  │ └─────────── "{%" · punctuation                     in Template › IfStatement › ForStatement › EndTag
+   │  │   │    │  │     │  └───────────── "%}" · punctuation                     in Template › IfStatement › ForStatement › Tag
+   │  │   │    │  │     └──────────────── VariableName · variableName            in Template › IfStatement › ForStatement › Tag
+   │  │   │    │  └────────────────────── in · keyword                           in Template › IfStatement › ForStatement › Tag
+   │  │   │    └───────────────────────── Definition · variableName.definition   in Template › IfStatement › ForStatement › Tag
+   │  │   └────────────────────────────── for · keyword                          in Template › IfStatement › ForStatement › Tag
+   │  └────────────────────────────────── "{%" · punctuation                     in Template › IfStatement › ForStatement › Tag
+ 9 │ {{ "unclosed #{name" }}
+   │ └┤ │         └┤└──┤│ └┴─ "}}" · punctuation            in Template › IfStatement › Interpolation
+   │  │ │          │   │└──── "\"" · string                 in Template › IfStatement › Interpolation › StringLiteral
+   │  │ │          │   │└──── ⚠                             in Template › IfStatement › Interpolation › StringLiteral › StringInterpolation
+   │  │ │          │   └───── VariableName · variableName   in Template › IfStatement › Interpolation › StringLiteral › StringInterpolation
+   │  │ │          └───────── "#{" · punctuation            in Template › IfStatement › Interpolation › StringLiteral › StringInterpolation
+   │  │ └──────────────────── "\"" · string                 in Template › IfStatement › Interpolation › StringLiteral
+   │  └────────────────────── "{{" · punctuation            in Template › IfStatement › Interpolation
+10 │ {{ "closed #{name}" }}
+   │ └┤ │       └┤└──┤││ └┴─ "}}" · punctuation            in Template › IfStatement › Interpolation
+   │  │ │        │   ││└──── "\"" · string                 in Template › IfStatement › Interpolation › StringLiteral
+   │  │ │        │   │└───── "}" · punctuation             in Template › IfStatement › Interpolation › StringLiteral › StringInterpolation
+   │  │ │        │   └────── VariableName · variableName   in Template › IfStatement › Interpolation › StringLiteral › StringInterpolation
+   │  │ │        └────────── "#{" · punctuation            in Template › IfStatement › Interpolation › StringLiteral › StringInterpolation
+   │  │ └─────────────────── "\"" · string                 in Template › IfStatement › Interpolation › StringLiteral
+   │  └───────────────────── "{{" · punctuation            in Template › IfStatement › Interpolation
+11 │ {# unclosed comment
+   │ └┤└───────────────┤└─ ⚠                            in Template › IfStatement
+   │  │                │└─ ⚠                            in Template › IfStatement › Comment
+   │  │                └── Comment · comment            in Template › IfStatement
+   │  └─────────────────── "{#" · comment.punctuation   in Template › IfStatement › Comment

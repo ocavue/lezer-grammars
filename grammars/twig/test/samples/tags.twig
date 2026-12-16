@@ -1,0 +1,51 @@
+{% extends layout ?: 'base.html.twig' %}
+{% extends ['custom.html.twig', 'base.html.twig'] %}
+{% use 'blocks.html.twig' %}
+{% use 'blocks.html.twig' with sidebar as base_sidebar, title as base_title %}
+{% import 'forms.html' as forms %}
+{% import _self as helpers %}
+{% from 'forms.html' import input as input_field, textarea %}
+{% include 'header.html' %}
+{% include 'template.html' with {'foo': 'bar'} only %}
+{% include 'sidebar.html' ignore missing %}
+{% include ['page_detailed.html', 'page.html'] ignore missing with vars %}
+{% set foo = 'bar' %}
+{% set a, b = 1, 2 %}
+{% set content %}
+    <div>{{ body }}</div>
+{% endset %}
+{% block title %}Index{% endblock %}
+{% block header 'Header' ~ suffix %}
+{% block footer %}
+    {{ parent() }}
+{% endblock footer %}
+{% macro input(name, value = '', type = 'text', size = 20) %}
+    <input type="{{ type }}" name="{{ name }}" value="{{ value|e }}" size="{{ size }}"/>
+{% endmacro %}
+{% macro list(...items) %}{{ items|join }}{% endmacro list %}
+{% apply upper|escape %}
+    This text becomes uppercase
+{% endapply %}
+{% embed 'teasers_skeleton.html.twig' with {title: 'x'} %}
+    {% block left_teaser %}Left{% endblock %}
+{% endembed %}
+{% with {foo: 42} only %}
+    {{ foo }}
+{% endwith %}
+{% with %}{% set x = 1 %}{% endwith %}
+{% autoescape 'js' %}{{ var }}{% endautoescape %}
+{% autoescape false %}{{ var }}{% endautoescape %}
+{% autoescape %}{{ var }}{% endautoescape %}
+{% sandbox %}
+    {% include 'user.html' %}
+{% endsandbox %}
+{% cache 'key' ttl(300) %}cached{% endcache %}
+{% guard function importmap %}
+    {{ importmap('app') }}
+{% else %}
+    <script src="app.js"></script>
+{% endguard %}
+{% deprecated 'The "base.twig" template is deprecated.' package='acme/blog' version='1.0' %}
+{% types {is_correct: 'bool', score?: 'int'} %}
+{% do 1 + 2 %}
+{% flush %}
