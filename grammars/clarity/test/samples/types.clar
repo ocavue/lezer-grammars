@@ -22,3 +22,6 @@
 
 (define-public (nested (pairs (list 20 { key: (string-ascii 8), value: (optional int) })))
   (ok (len pairs)))
+
+(define-map legacy-balances ((user principal) (token principal)) ((amount uint)))
+(define-data-var legacy-pair (tuple (a uint) (b (optional int))) (tuple (a u1) (b none)))

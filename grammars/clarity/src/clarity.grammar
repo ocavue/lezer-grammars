@@ -47,7 +47,7 @@ TraitBody { "(" TraitFunction* ")" }
 
 TraitFunction { "(" FunctionName "(" type* ")" type ")" }
 
-type { TypeName | TraitRef | TupleType | TypeApplication }
+type { TypeName | TraitRef | TupleType | TypeApplication | LegacyTupleType }
 
 TypeApplication { "(" TypeName (type | Integer)* ")" }
 
@@ -58,6 +58,12 @@ Property { PropertyName ":" form }
 TupleType { "{" (PropertyType ("," PropertyType)* ","?)? "}" }
 
 PropertyType[@name=Property] { PropertyName ":" type }
+
+LegacyTupleType[@name=TupleType] {
+  "(" (tupleTypeKeyword LegacyPropertyType* | LegacyPropertyType+) ")"
+}
+
+LegacyPropertyType[@name=Property] { "(" PropertyName type ")" }
 
 LegacyProperty[@name=Property] { "(" PropertyName form ")" }
 
@@ -70,7 +76,7 @@ LegacyProperty[@name=Property] { "(" PropertyName form ")" }
 @local tokens {
   stringEnd[@name='"'] { '"' }
   Escape { "\\u{" $[0-9a-fA-F]* "}" | "\\" _ }
-  stringContent { !["\\\n]+ | "\n" }
+  stringContent { !["\\\n]+ }
   @precedence { Escape, stringContent }
 }
 
@@ -79,6 +85,7 @@ LegacyProperty[@name=Property] { "(" PropertyName form ")" }
   VariableDefinition,
   PropertyName,
   TypeName,
+  tupleTypeKeyword[@name=TypeName],
   functionDefine[@name=DefineKeyword],
   nameDefine[@name=DefineKeyword],
   typedDefine[@name=DefineKeyword],

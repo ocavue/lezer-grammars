@@ -10,5 +10,7 @@
 (let ((a 1)) a)
 )
 (ok true)
+(define-constant s "unclosed
+(define-constant s2 "closed")
 (define-public (broken (a uint)
 (define-public (fixed (a uint)) (ok a))
