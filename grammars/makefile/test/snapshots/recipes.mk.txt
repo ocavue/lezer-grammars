@@ -1,0 +1,74 @@
+ 1 │ build:
+   │ └───┤└─ ":" · punctuation    in Makefile › Rule
+   │     └── Target · labelName   in Makefile › Rule › Targets
+ 2 │ →@echo "building $(TARGET)"
+   │  │               └┤└────┤└─ ")" · punctuation             in Makefile › Rule › Recipe › VariableReference
+   │  │                │     └── VariableName · variableName   in Makefile › Rule › Recipe › VariableReference
+   │  │                └──────── "$(" · punctuation            in Makefile › Rule › Recipe › VariableReference
+   │  └───────────────────────── RecipePrefix · keyword        in Makefile › Rule › Recipe
+ 3 │ →-rm -f $(TARGET)
+   │  │      └┤└────┤└─ ")" · punctuation             in Makefile › Rule › Recipe › VariableReference
+   │  │       │     └── VariableName · variableName   in Makefile › Rule › Recipe › VariableReference
+   │  │       └──────── "$(" · punctuation            in Makefile › Rule › Recipe › VariableReference
+   │  └──────────────── RecipePrefix · keyword        in Makefile › Rule › Recipe
+ 4 │ →+$(MAKE) -C sub
+   │  │└┤└──┤└─ ")" · punctuation             in Makefile › Rule › Recipe › VariableReference
+   │  │ │   └── VariableName · variableName   in Makefile › Rule › Recipe › VariableReference
+   │  │ └────── "$(" · punctuation            in Makefile › Rule › Recipe › VariableReference
+   │  └──────── RecipePrefix · keyword        in Makefile › Rule › Recipe
+ 5 │
+ 6 │ →# a shell comment, still part of the recipe
+   │  └─────────────────────────────────────────┴─ Recipe
+   │                                               in Makefile › Rule
+ 7 │ # a makefile comment between recipe lines
+   │ └───────────────────────────────────────┴─ Comment · comment
+   │                                            in Makefile › Rule
+ 8 │ →for f in $(FILES); do \
+   │           └┤└───┤└─ ")" · punctuation
+   │            │    └── VariableName · variableName
+   │            └─────── "$(" · punctuation
+   │                     in Makefile › Rule › Recipe › VariableReference
+ 9 │ →  echo $$f; \
+   │         └┴─ Escape · string2
+   │             in Makefile › Rule › Recipe
+10 │ →done
+11 │ →echo "$${HOME}" '$$PATH'
+   │        └┤         └┴─ Escape · string2
+   │         └──────────── Escape · string2
+   │                       in Makefile › Rule › Recipe
+12 │
+13 │ deploy:
+   │ └────┤└─ ":" · punctuation    in Makefile › Rule
+   │      └── Target · labelName   in Makefile › Rule › Targets
+14 │ ifeq ($(ENV),prod)
+   │ └──┤ │└┤└─┤││    └─ ")" · punctuation             in Makefile › Conditional › IfDirective
+   │    │ │ │  ││└────── "," · punctuation             in Makefile › Conditional › IfDirective
+   │    │ │ │  │└─────── ")" · punctuation             in Makefile › Conditional › IfDirective › VariableReference
+   │    │ │ │  └──────── VariableName · variableName   in Makefile › Conditional › IfDirective › VariableReference
+   │    │ │ └─────────── "$(" · punctuation            in Makefile › Conditional › IfDirective › VariableReference
+   │    │ └───────────── "(" · punctuation             in Makefile › Conditional › IfDirective
+   │    └─────────────── Keyword · keyword             in Makefile › Conditional › IfDirective
+15 │ →./deploy --prod
+   │  └─────────────┴─ Recipe
+   │                   in Makefile › Conditional
+16 │ else
+   │ └──┴─ Keyword · keyword
+   │       in Makefile › Conditional › ElseDirective
+17 │ →./deploy --staging
+   │  └────────────────┴─ Recipe
+   │                      in Makefile › Conditional
+18 │ endif
+   │ └───┴─ Keyword · keyword
+   │        in Makefile › Conditional › EndifDirective
+19 │ →@echo done
+   │  └─ RecipePrefix · keyword
+   │     in Makefile › Recipe
+20 │
+21 │ empty:
+   │ └───┤└─ ":" · punctuation    in Makefile › Rule
+   │     └── Target · labelName   in Makefile › Rule › Targets
+22 │ →
+23 │ next: empty
+   │ └──┤│ └───┴─ Prerequisite         in Makefile › Rule › Prerequisites
+   │    │└─────── ":" · punctuation    in Makefile › Rule
+   │    └──────── Target · labelName   in Makefile › Rule › Targets
