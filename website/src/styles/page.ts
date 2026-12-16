@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex'
 
 import { colors } from '../tokens/colors.stylex.ts'
+import { media } from '../tokens/media.stylex.ts'
 import { spacing } from '../tokens/spacing.stylex.ts'
 import {
   darkColorTheme,
@@ -10,14 +11,12 @@ import {
 } from '../tokens/themes.stylex.ts'
 import { typography } from '../tokens/typography.stylex.ts'
 
-const REDUCED_MOTION = '@media (prefers-reduced-motion: reduce)'
-
 const pageStyles = stylex.create({
   html: {
     height: '100%',
     scrollBehavior: {
       default: 'smooth',
-      [REDUCED_MOTION]: 'auto',
+      [media.reducedMotion]: 'auto',
     },
     backgroundColor: colors.bgCanvas,
     color: colors.textPrimary,

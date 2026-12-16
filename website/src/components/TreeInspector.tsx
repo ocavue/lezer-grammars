@@ -1,8 +1,10 @@
 import * as stylex from '@stylexjs/stylex'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useState } from 'react'
 
-import type { TreeNodeItem, TreeSummary } from '../editor/parse-tree.ts'
+import { MAX_INSPECTED_NODES, type TreeNodeItem, type TreeSummary } from '../editor/parse-tree.ts'
 import { colors } from '../tokens/colors.stylex.ts'
+import { layers } from '../tokens/layers.stylex.ts'
+import { media } from '../tokens/media.stylex.ts'
 import { motion } from '../tokens/motion.stylex.ts'
 import { radii } from '../tokens/radii.stylex.ts'
 import { shadows } from '../tokens/shadows.stylex.ts'
@@ -14,14 +16,12 @@ import { ChevronRightIcon } from './Icons.tsx'
 
 interface TreeInspectorProps {
   summary: TreeSummary | null
-  parseTimeMs: number | null
   cursorPos: number
   onHoverRange: (range: HighlightRange | null) => void
   onSelectRange: (range: HighlightRange) => void
 }
 
-const HOVER_FINE = '@media (hover: hover) and (pointer: fine)'
-const REDUCED_MOTION = '@media (prefers-reduced-motion: reduce)'
+const DEFAULT_EXPANDED_DEPTH = 3
 
 const styles = stylex.create({
   root: {
@@ -30,359 +30,344 @@ const styles = stylex.create({
     height: '100%',
     minHeight: 0,
     backgroundColor: colors.bgSurface,
-    borderLeftWidth: spacing.borderWidth,
-    borderLeftStyle: 'solid',
-    borderLeftColor: colors.borderSubtle,
+    overflowX: 'hidden',
+    overflowY: 'hidden',
   },
   header: {
+    position: 'sticky',
+    top: spacing.s0,
+    zIndex: layers.overlay,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.s4,
-    minHeight: spacing.toolbarHeight,
-    paddingTop: spacing.s3,
-    paddingBottom: spacing.s3,
-    paddingLeft: spacing.s6,
-    paddingRight: spacing.s6,
+    paddingBlock: spacing.s5,
+    paddingInline: spacing.s7,
     borderBottomWidth: spacing.borderWidth,
     borderBottomStyle: 'solid',
     borderBottomColor: colors.borderSubtle,
+    backgroundColor: colors.bgSurfaceSubtle,
+    flexShrink: 0,
   },
-  headerTitleGroup: {
+  headerTitle: {
+    fontSize: typography.sizeXs,
+    fontWeight: typography.weightSemibold,
+    textTransform: 'uppercase',
+    letterSpacing: typography.trackingWide,
+    color: colors.textSecondary,
+  },
+  headerStats: {
     display: 'flex',
     alignItems: 'center',
     gap: spacing.s4,
-    minWidth: 0,
-  },
-  title: {
     fontSize: typography.sizeXs,
-    fontWeight: typography.weightSemibold,
-    letterSpacing: typography.trackingWide,
-    textTransform: 'uppercase',
-    color: colors.textSecondary,
-    whiteSpace: 'nowrap',
-  },
-  metricPill: {
-    fontFamily: typography.fontMono,
-    fontSize: typography.size2xs,
-    color: colors.textSecondary,
-    backgroundColor: colors.bgSurfaceSubtle,
-    paddingTop: spacing.s1,
-    paddingBottom: spacing.s1,
-    paddingLeft: spacing.s3,
-    paddingRight: spacing.s3,
-    borderRadius: radii.full,
-    whiteSpace: 'nowrap',
-  },
-  statusValid: {
-    color: colors.textSuccess,
-    backgroundColor: colors.bgSuccessSubtle,
-  },
-  statusError: {
-    color: colors.textError,
-    backgroundColor: colors.bgErrorSubtle,
-  },
-  collapseAction: {
-    borderWidth: spacing.s0,
-    backgroundColor: 'transparent',
+    fontVariantNumeric: 'tabular-nums',
     color: colors.textTertiary,
-    fontFamily: typography.fontSans,
-    fontSize: typography.sizeXs,
-    fontWeight: typography.weightMedium,
-    paddingTop: spacing.s2,
-    paddingBottom: spacing.s2,
-    paddingLeft: spacing.s3,
-    paddingRight: spacing.s3,
-    borderRadius: radii.xs,
-    cursor: 'pointer',
-    whiteSpace: 'nowrap',
-    transitionProperty: 'background-color, color, transform',
-    transitionDuration: {
-      default: motion.durationFast,
-      [REDUCED_MOTION]: motion.durationInstant,
-    },
-    transitionTimingFunction: motion.easeOut,
-    ':hover': {
-      [HOVER_FINE]: {
-        backgroundColor: colors.bgHover,
-        color: colors.textPrimary,
-      },
-    },
-    ':active': {
-      transform: {
-        default: motion.scalePress,
-        [REDUCED_MOTION]: 'none',
-      },
-    },
-    ':focus-visible': {
-      outline: 'none',
-      boxShadow: shadows.focusRing,
-    },
   },
-  body: {
-    flex: 1,
+  errorPill: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    paddingBlock: spacing.s1,
+    paddingInline: spacing.s4,
+    borderRadius: radii.full,
+    backgroundColor: colors.bgErrorSubtle,
+    color: colors.textError,
+    fontSize: typography.size2xs,
+    fontWeight: typography.weightSemibold,
+  },
+  scrollArea: {
+    flexGrow: 1,
     minHeight: 0,
-    overflow: 'auto',
-    paddingTop: spacing.s4,
-    paddingBottom: spacing.s8,
-    paddingLeft: spacing.s3,
-    paddingRight: spacing.s3,
-    fontFamily: typography.fontMono,
-    fontSize: typography.sizeXs,
-    lineHeight: typography.leadingNormal,
+    overflowY: 'auto',
+    overflowX: 'hidden',
+    paddingBlock: spacing.s4,
+    paddingInline: spacing.s3,
   },
-  rowWrap: {
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  row: {
-    boxSizing: 'border-box',
+  rowShell: {
     display: 'flex',
     alignItems: 'center',
-    gap: spacing.s2,
     width: '100%',
-    paddingTop: spacing.s2,
-    paddingBottom: spacing.s2,
-    paddingRight: spacing.s4,
-    borderWidth: spacing.s0,
-    borderRadius: radii.xs,
-    backgroundColor: 'transparent',
-    color: colors.textPrimary,
-    fontFamily: typography.fontMono,
-    fontSize: typography.sizeXs,
-    textAlign: 'left',
-    cursor: 'pointer',
-    whiteSpace: 'nowrap',
-    transitionProperty: 'background-color, color',
+    borderRadius: radii.sm,
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': {
+        default: null,
+        [media.hoverFine]: colors.bgHover,
+      },
+    },
+    transitionProperty: 'background-color',
     transitionDuration: {
       default: motion.durationFast,
-      [REDUCED_MOTION]: motion.durationInstant,
+      [media.reducedMotion]: motion.durationInstant,
     },
     transitionTimingFunction: motion.easeOut,
-    ':hover': {
-      [HOVER_FINE]: {
-        backgroundColor: colors.bgHover,
-      },
-    },
-    ':focus-visible': {
-      outline: 'none',
-      boxShadow: shadows.focusRing,
-    },
   },
-  rowActive: {
-    backgroundColor: colors.bgAccentSubtle,
-    ':hover': {
-      [HOVER_FINE]: {
-        backgroundColor: colors.bgAccentHover,
+  rowShellActive: {
+    backgroundColor: {
+      default: colors.bgAccentSubtle,
+      ':hover': {
+        default: null,
+        [media.hoverFine]: colors.bgAccentHover,
       },
     },
   },
-  rowError: {
-    backgroundColor: colors.bgErrorSubtle,
-    color: colors.textError,
+  rowShellError: {
+    backgroundColor: {
+      default: colors.bgErrorSubtle,
+      ':hover': {
+        default: null,
+        [media.hoverFine]: colors.bgErrorHover,
+      },
+    },
   },
   rowIndent: (depth: number) => ({
     paddingLeft: `calc(${spacing.s3} + ${depth} * ${spacing.treeIndentStep})`,
   }),
-  toggleSlot: {
+  toggleButton: {
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    width: spacing.iconSm,
-    height: spacing.iconSm,
+    width: spacing.s10,
+    height: spacing.s12,
+    padding: spacing.s0,
+    borderWidth: spacing.s0,
+    borderStyle: 'none',
+    borderRadius: radii.xs,
+    backgroundColor: 'transparent',
     color: colors.textTertiary,
+    cursor: 'pointer',
     flexShrink: 0,
+    outline: 'none',
+    boxShadow: {
+      default: null,
+      ':focus-visible': shadows.focusRing,
+    },
+  },
+  toggleSpacer: {
+    display: 'inline-block',
+    width: spacing.s10,
+    flexShrink: 0,
+  },
+  chevronIcon: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
     transitionProperty: 'transform',
     transitionDuration: {
       default: motion.durationFast,
-      [REDUCED_MOTION]: motion.durationInstant,
+      [media.reducedMotion]: motion.durationInstant,
     },
     transitionTimingFunction: motion.easeOut,
   },
-  toggleExpanded: {
-    transform: 'rotate(90deg)',
+  chevronExpanded: {
+    transform: motion.rotateQuarter,
   },
-  toggleLeafSpacer: {
-    width: spacing.iconSm,
-    height: spacing.iconSm,
-    flexShrink: 0,
+  selectButton: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: spacing.s3,
+    flexGrow: 1,
+    minWidth: spacing.s0,
+    paddingBlock: spacing.s2,
+    paddingLeft: spacing.s2,
+    paddingRight: spacing.s4,
+    borderWidth: spacing.s0,
+    borderStyle: 'none',
+    borderRadius: radii.sm,
+    backgroundColor: 'transparent',
+    color: colors.textPrimary,
+    fontFamily: typography.fontMono,
+    fontSize: typography.sizeXs,
+    lineHeight: typography.leadingNormal,
+    textAlign: 'left',
+    cursor: 'pointer',
+    outline: 'none',
+    boxShadow: {
+      default: null,
+      ':focus-visible': shadows.focusRing,
+    },
   },
   nodeName: {
     fontWeight: typography.weightMedium,
     color: colors.textPrimary,
-  },
-  nodeNameActive: {
-    color: colors.textAccent,
-    fontWeight: typography.weightSemibold,
+    flexShrink: 0,
+    whiteSpace: 'nowrap',
   },
   nodeNameError: {
     color: colors.textError,
     fontWeight: typography.weightSemibold,
   },
-  rangeText: {
-    color: colors.textTertiary,
-    fontSize: typography.size2xs,
-  },
   tagBadge: {
-    fontSize: typography.size2xs,
-    color: colors.textAccent,
-    backgroundColor: colors.bgAccentSubtle,
-    paddingTop: spacing.s0,
-    paddingBottom: spacing.s0,
-    paddingLeft: spacing.s2,
-    paddingRight: spacing.s2,
+    paddingBlock: spacing.s0,
+    paddingInline: spacing.s3,
     borderRadius: radii.xs,
+    backgroundColor: colors.bgSurfaceSubtle,
+    borderWidth: spacing.borderWidth,
+    borderStyle: 'solid',
+    borderColor: colors.borderSubtle,
+    color: colors.textAccent,
+    fontSize: typography.size2xs,
+    lineHeight: typography.leadingNormal,
+    flexShrink: 0,
+    whiteSpace: 'nowrap',
   },
   previewText: {
-    color: colors.syntaxString,
-    overflow: 'hidden',
+    color: colors.textSecondary,
+    flexGrow: 1,
+    minWidth: spacing.s0,
+    overflowX: 'hidden',
+    overflowY: 'hidden',
     textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
+  rangeText: {
+    marginLeft: 'auto',
+    paddingLeft: spacing.s3,
+    color: colors.textTertiary,
+    fontSize: typography.size2xs,
+    fontVariantNumeric: 'tabular-nums',
+    flexShrink: 0,
+    whiteSpace: 'nowrap',
   },
   truncatedBanner: {
     marginTop: spacing.s4,
-    marginLeft: spacing.s3,
-    marginRight: spacing.s3,
-    paddingTop: spacing.s3,
-    paddingBottom: spacing.s3,
-    paddingLeft: spacing.s4,
-    paddingRight: spacing.s4,
-    borderRadius: radii.sm,
+    marginInline: spacing.s3,
+    paddingBlock: spacing.s4,
+    paddingInline: spacing.s6,
+    borderRadius: radii.md,
     backgroundColor: colors.bgSurfaceSubtle,
+    borderWidth: spacing.borderWidth,
+    borderStyle: 'solid',
+    borderColor: colors.borderSubtle,
     color: colors.textSecondary,
-    fontFamily: typography.fontSans,
     fontSize: typography.sizeXs,
   },
   empty: {
-    paddingTop: spacing.s12,
-    paddingBottom: spacing.s12,
+    padding: spacing.s12,
     textAlign: 'center',
-    fontFamily: typography.fontSans,
-    fontSize: typography.sizeSm,
     color: colors.textTertiary,
+    fontSize: typography.sizeSm,
   },
 })
 
-function collectCollapsibleIds(node: TreeNodeItem, acc: Set<string>): void {
-  if (node.children.length > 0 && node.depth > 0) {
-    acc.add(node.id)
-  }
-  for (const child of node.children) {
-    collectCollapsibleIds(child, acc)
-  }
-}
-
-function isPosInside(node: TreeNodeItem, pos: number): boolean {
-  if (node.from === node.to) return pos === node.from
-  return pos >= node.from && pos <= node.to
-}
-
-interface TreeBranchProps {
+interface TreeRowProps {
   node: TreeNodeItem
   cursorPos: number
-  collapsed: ReadonlySet<string>
-  onToggleCollapse: (id: string) => void
+  toggled: ReadonlySet<string>
+  onToggle: (id: string) => void
   onHoverRange: (range: HighlightRange | null) => void
   onSelectRange: (range: HighlightRange) => void
 }
 
-function TreeBranch({
+function isNodeExpanded(node: TreeNodeItem, toggled: ReadonlySet<string>): boolean {
+  const defaultOpen = node.depth < DEFAULT_EXPANDED_DEPTH
+  return toggled.has(node.id) ? !defaultOpen : defaultOpen
+}
+
+function TreeRow({
   node,
   cursorPos,
-  collapsed,
-  onToggleCollapse,
+  toggled,
+  onToggle,
   onHoverRange,
   onSelectRange,
-}: TreeBranchProps) {
+}: TreeRowProps) {
   const hasChildren = node.children.length > 0
-  const isCollapsed = collapsed.has(node.id)
-  const containsCursor = isPosInside(node, cursorPos)
-  const isDeepestMatch =
-    containsCursor && !node.children.some((child) => isPosInside(child, cursorPos))
+  const expanded = hasChildren && isNodeExpanded(node, toggled)
+  const containsCursor =
+    node.from <= cursorPos &&
+    cursorPos <= node.to &&
+    (node.to > node.from || node.from === cursorPos)
+  const isTightActive = containsCursor && (!hasChildren || !expanded)
 
   return (
-    <div {...stylex.props(styles.rowWrap)}>
-      <button
-        type="button"
-        onMouseEnter={() => onHoverRange({ from: node.from, to: node.to })}
-        onFocus={() => onHoverRange({ from: node.from, to: node.to })}
-        onClick={() => {
-          onSelectRange({ from: node.from, to: node.to })
-        }}
+    <div
+      role="treeitem"
+      aria-expanded={hasChildren ? expanded : undefined}
+      aria-selected={isTightActive}
+    >
+      <div
         {...stylex.props(
-          styles.row,
+          styles.rowShell,
           styles.rowIndent(node.depth),
-          isDeepestMatch && styles.rowActive,
-          node.isError && styles.rowError,
+          isTightActive && styles.rowShellActive,
+          node.isError && styles.rowShellError,
         )}
+        onMouseEnter={() => {
+          onHoverRange({ from: node.from, to: node.to })
+        }}
+        onMouseLeave={() => {
+          onHoverRange(null)
+        }}
       >
         {hasChildren ? (
-          <span
-            role="presentation"
-            onClick={(event) => {
-              event.stopPropagation()
-              onToggleCollapse(node.id)
+          <button
+            type="button"
+            {...stylex.props(styles.toggleButton)}
+            aria-label={expanded ? `Collapse ${node.name}` : `Expand ${node.name}`}
+            onClick={() => {
+              onToggle(node.id)
             }}
-            {...stylex.props(styles.toggleSlot, !isCollapsed && styles.toggleExpanded)}
           >
-            <ChevronRightIcon size="sm" />
-          </span>
+            <span {...stylex.props(styles.chevronIcon, expanded && styles.chevronExpanded)}>
+              <ChevronRightIcon size="sm" />
+            </span>
+          </button>
         ) : (
-          <span {...stylex.props(styles.toggleLeafSpacer)} />
+          <span {...stylex.props(styles.toggleSpacer)} aria-hidden="true" />
         )}
-        <span
-          {...stylex.props(
-            styles.nodeName,
-            isDeepestMatch && styles.nodeNameActive,
-            node.isError && styles.nodeNameError,
-          )}
-        >
-          {node.name}
-        </span>
-        <span {...stylex.props(styles.rangeText)}>
-          [{node.from}..{node.to}]
-        </span>
-        {node.tagName && <span {...stylex.props(styles.tagBadge)}>{node.tagName}</span>}
-        {node.preview && <span {...stylex.props(styles.previewText)}>"{node.preview}"</span>}
-      </button>
 
-      {hasChildren &&
-        !isCollapsed &&
-        node.children.map((child) => (
-          <TreeBranch
-            key={child.id}
-            node={child}
-            cursorPos={cursorPos}
-            collapsed={collapsed}
-            onToggleCollapse={onToggleCollapse}
-            onHoverRange={onHoverRange}
-            onSelectRange={onSelectRange}
-          />
-        ))}
+        <button
+          type="button"
+          {...stylex.props(styles.selectButton)}
+          onClick={() => {
+            onSelectRange({ from: node.from, to: node.to })
+          }}
+        >
+          <span {...stylex.props(styles.nodeName, node.isError && styles.nodeNameError)}>
+            {node.name}
+          </span>
+          {node.tagName && <span {...stylex.props(styles.tagBadge)}>{node.tagName}</span>}
+          {node.preview && (
+            <span {...stylex.props(styles.previewText)} title={node.preview}>
+              &ldquo;{node.preview}&rdquo;
+            </span>
+          )}
+          <span {...stylex.props(styles.rangeText)}>
+            {node.from}:{node.to}
+          </span>
+        </button>
+      </div>
+
+      {expanded && (
+        <div role="group">
+          {node.children.map((child) => (
+            <TreeRow
+              key={child.id}
+              node={child}
+              cursorPos={cursorPos}
+              toggled={toggled}
+              onToggle={onToggle}
+              onHoverRange={onHoverRange}
+              onSelectRange={onSelectRange}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
 
 export function TreeInspector({
   summary,
-  parseTimeMs,
   cursorPos,
   onHoverRange,
   onSelectRange,
 }: TreeInspectorProps) {
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set())
+  const [toggled, setToggled] = useState<Set<string>>(() => new Set())
 
-  const allCollapsibleIds = useMemo(() => {
-    const ids = new Set<string>()
-    if (summary?.root) {
-      collectCollapsibleIds(summary.root, ids)
-    }
-    return ids
-  }, [summary])
-
-  const allCollapsed = allCollapsibleIds.size > 0 && collapsed.size >= allCollapsibleIds.size
-
-  const handleToggleCollapse = useCallback((id: string) => {
-    setCollapsed((prev) => {
+  const handleToggle = useCallback((id: string) => {
+    setToggled((prev) => {
       const next = new Set(prev)
       if (next.has(id)) {
         next.delete(id)
@@ -393,69 +378,57 @@ export function TreeInspector({
     })
   }, [])
 
-  function handleToggleAll(): void {
-    if (allCollapsed) {
-      setCollapsed(new Set())
-    } else {
-      setCollapsed(new Set(allCollapsibleIds))
-    }
-  }
-
-  const formattedTime =
-    parseTimeMs == null
-      ? null
-      : parseTimeMs < 0.1
-        ? '<0.1 ms'
-        : `${parseTimeMs.toFixed(parseTimeMs < 10 ? 2 : 1)} ms`
+  const nodeCountLabel = summary
+    ? summary.truncated
+      ? `${MAX_INSPECTED_NODES.toLocaleString()}+ nodes`
+      : `${summary.totalNodes.toLocaleString()} nodes`
+    : null
 
   return (
-    <section aria-label="Live Lezer syntax tree" {...stylex.props(styles.root)}>
+    <aside {...stylex.props(styles.root)} aria-label="Syntax tree inspector">
       <div {...stylex.props(styles.header)}>
-        <div {...stylex.props(styles.headerTitleGroup)}>
-          <span {...stylex.props(styles.title)}>Syntax Tree</span>
-          {summary && (
-            <span
-              {...stylex.props(
-                styles.metricPill,
-                summary.errorCount === 0 ? styles.statusValid : styles.statusError,
-              )}
-            >
-              {summary.errorCount === 0
-                ? 'Valid'
-                : `${summary.errorCount} ${summary.errorCount === 1 ? 'error' : 'errors'}`}
-            </span>
-          )}
-          {formattedTime && <span {...stylex.props(styles.metricPill)}>{formattedTime}</span>}
-        </div>
-
-        {allCollapsibleIds.size > 0 && (
-          <button type="button" onClick={handleToggleAll} {...stylex.props(styles.collapseAction)}>
-            {allCollapsed ? 'Expand' : 'Collapse'}
-          </button>
+        <span {...stylex.props(styles.headerTitle)}>Syntax Tree</span>
+        {summary && (
+          <div {...stylex.props(styles.headerStats)}>
+            <span>{nodeCountLabel}</span>
+            {summary.errorCount > 0 && (
+              <span {...stylex.props(styles.errorPill)}>
+                {summary.errorCount} {summary.errorCount === 1 ? 'error' : 'errors'}
+              </span>
+            )}
+          </div>
         )}
       </div>
 
-      <div onMouseLeave={() => onHoverRange(null)} {...stylex.props(styles.body)}>
+      <div
+        {...stylex.props(styles.scrollArea)}
+        role="tree"
+        aria-label="Parsed Lezer syntax tree"
+        onMouseLeave={() => {
+          onHoverRange(null)
+        }}
+      >
         {summary?.root ? (
           <>
-            <TreeBranch
+            <TreeRow
               node={summary.root}
               cursorPos={cursorPos}
-              collapsed={collapsed}
-              onToggleCollapse={handleToggleCollapse}
+              toggled={toggled}
+              onToggle={handleToggle}
               onHoverRange={onHoverRange}
               onSelectRange={onSelectRange}
             />
             {summary.truncated && (
               <div {...stylex.props(styles.truncatedBanner)}>
-                Showing the first 1,200 of {summary.totalNodes.toLocaleString()} nodes.
+                Showing the first {MAX_INSPECTED_NODES.toLocaleString()} nodes for instant
+                responsiveness.
               </div>
             )}
           </>
         ) : (
-          <div {...stylex.props(styles.empty)}>Loading grammar parser…</div>
+          <div {...stylex.props(styles.empty)}>Loading syntax tree…</div>
         )}
       </div>
-    </section>
+    </aside>
   )
 }

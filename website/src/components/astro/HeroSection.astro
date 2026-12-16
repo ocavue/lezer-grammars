@@ -1,0 +1,144 @@
+---
+import { galleryClasses, heroClasses, iconClasses, layoutClasses } from '../../styles/sections.ts'
+
+interface Props {
+  languageCount: number
+}
+
+const { languageCount } = Astro.props
+---
+
+<section id="top" class={heroClasses.section}>
+  <div class={heroClasses.container}>
+    <div class={heroClasses.inner}>
+      <a href="#languages" class={heroClasses.badge}>
+        <span class={heroClasses.badgeDot} aria-hidden="true"></span>
+        <span>{languageCount} incremental Lezer grammars</span>
+      </a>
+
+      <h1 class={heroClasses.headline}>
+        Incremental grammars
+        <br />
+        for <span class={heroClasses.headlineAccent}>every language.</span>
+      </h1>
+
+      <p class={heroClasses.subtitle}>
+        One curated collection of lightweight, error-recovering Lezer parsers for CodeMirror 6,
+        ProseMirror, and modern web editors. Tree-shakeable, zero-config, and ready to drop in.
+      </p>
+
+      <div class={heroClasses.ctaRow}>
+        <a href="#languages" class={heroClasses.primaryCta}>
+          <span>Explore languages</span>
+          <svg
+            class={iconClasses.sm}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14"></path>
+            <path d="M13 6l6 6-6 6"></path>
+          </svg>
+        </a>
+
+        <button
+          id="hero-install-copy"
+          type="button"
+          class={heroClasses.installBtn}
+          aria-label="Copy npm install lezer-grammars"
+        >
+          <span class={heroClasses.installPrompt} aria-hidden="true">
+            $
+          </span>
+          <span data-install-cmd>npm install lezer-grammars</span>
+          <span
+            data-install-copied
+            class={`${heroClasses.installCopiedText} ${galleryClasses.hidden}`}
+          >
+            Copied install command
+          </span>
+          <span class={heroClasses.installIcon} aria-hidden="true">
+            <svg
+              data-icon-copy
+              class={iconClasses.sm}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <svg
+              data-icon-check
+              class={`${iconClasses.sm} ${galleryClasses.hidden}`}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 13L9.5 17.5L19 7.5"></path>
+            </svg>
+          </span>
+        </button>
+
+        <span
+          id="hero-copy-status"
+          class={layoutClasses.srOnly}
+          role="status"
+          aria-live="polite"
+        ></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { galleryClasses } from '../../styles/sections.ts'
+
+  const button = document.getElementById('hero-install-copy')
+  const statusEl = document.getElementById('hero-copy-status')
+  const hiddenClass = galleryClasses.hidden
+
+  if (button) {
+    const cmdSpan = button.querySelector('[data-install-cmd]')
+    const copiedSpan = button.querySelector('[data-install-copied]')
+    const copyIcon = button.querySelector('[data-icon-copy]')
+    const checkIcon = button.querySelector('[data-icon-check]')
+    let timer: number | null = null
+
+    button.addEventListener('click', () => {
+      if (!('clipboard' in navigator)) return
+      void navigator.clipboard.writeText('npm install lezer-grammars').then(() => {
+        cmdSpan?.classList.add(hiddenClass)
+        copiedSpan?.classList.remove(hiddenClass)
+        copyIcon?.classList.add(hiddenClass)
+        checkIcon?.classList.remove(hiddenClass)
+        if (statusEl) {
+          statusEl.textContent = 'Copied install command'
+        }
+
+        if (timer !== null) {
+          window.clearTimeout(timer)
+        }
+        timer = window.setTimeout(() => {
+          cmdSpan?.classList.remove(hiddenClass)
+          copiedSpan?.classList.add(hiddenClass)
+          copyIcon?.classList.remove(hiddenClass)
+          checkIcon?.classList.add(hiddenClass)
+          if (statusEl) {
+            statusEl.textContent = ''
+          }
+        }, 1800)
+      })
+    })
+  }
+</script>

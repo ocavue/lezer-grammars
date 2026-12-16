@@ -9,54 +9,61 @@ import { typography } from '../tokens/typography.stylex.ts'
 interface HighlightedCodeProps {
   lines: readonly HighlightedLine[]
   variant?: 'preview' | 'block'
+  replacePlaceholder?: { from: string; to: string }
 }
 
 const styles = stylex.create({
   pre: {
     margin: spacing.s0,
     fontFamily: typography.fontMono,
+    lineHeight: typography.leadingCode,
     color: colors.textPrimary,
-    overflowX: 'auto',
+    tabSize: 2,
+    whiteSpace: 'pre',
   },
   preview: {
     fontSize: typography.sizeCodePreview,
-    lineHeight: typography.leadingCode,
-    overflow: 'hidden',
+    overflowX: 'hidden',
+    overflowY: 'hidden',
+    userSelect: 'none',
   },
   block: {
     fontSize: typography.sizeCode,
-    lineHeight: typography.leadingCode,
+    overflowX: 'auto',
+    overflowY: 'hidden',
   },
   line: {
     display: 'block',
-    whiteSpace: 'pre',
-    minHeight: typography.leadingCode,
-  },
-  previewLine: {
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
+    minHeight: typography.codeLineHeight,
   },
 })
 
-export function HighlightedCode({ lines, variant = 'block' }: HighlightedCodeProps) {
+export function HighlightedCode({
+  lines,
+  variant = 'block',
+  replacePlaceholder,
+}: HighlightedCodeProps) {
   return (
     <pre {...stylex.props(styles.pre, variant === 'preview' ? styles.preview : styles.block)}>
       <code>
         {lines.map((line, lineIndex) => (
-          <span
-            key={lineIndex}
-            {...stylex.props(styles.line, variant === 'preview' && styles.previewLine)}
-          >
-            {line.length === 0
-              ? ' '
-              : line.map((token, tokenIndex) => (
-                  <span
-                    key={tokenIndex}
-                    {...(token.styleKey ? stylex.props(syntaxStyles[token.styleKey]) : undefined)}
-                  >
-                    {token.text}
-                  </span>
-                ))}
+          <span key={lineIndex} {...stylex.props(styles.line)}>
+            {line.map((token, tokenIndex) => {
+              const text = replacePlaceholder
+                ? token.text.replaceAll(replacePlaceholder.from, replacePlaceholder.to)
+                : token.text
+              if (token.styleKeys.length === 0) {
+                return <span key={tokenIndex}>{text}</span>
+              }
+              return (
+                <span
+                  key={tokenIndex}
+                  {...stylex.props(...token.styleKeys.map((key) => syntaxStyles[key]))}
+                >
+                  {text}
+                </span>
+              )
+            })}
           </span>
         ))}
       </code>

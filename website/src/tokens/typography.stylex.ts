@@ -14,7 +14,6 @@ export const typography = stylex.defineVars({
   sizeBase: '0.9375rem',
   sizeSubtitle: '1.0625rem',
   sizeLg: '1.125rem',
-  sizeXl: '1.375rem',
   sizeSection: 'clamp(1.625rem, 3vw, 2.375rem)',
   sizeHero: 'clamp(2.5rem, 6.2vw, 4.5rem)',
   sizeHeroSerif: 'clamp(2.85rem, 7vw, 5.15rem)',
@@ -31,6 +30,7 @@ export const typography = stylex.defineVars({
   leadingNormal: '1.5',
   leadingRelaxed: '1.65',
   leadingCode: '1.65',
+  codeLineHeight: '1.65em',
 
   trackingDisplay: '-0.035em',
   trackingTight: '-0.02em',

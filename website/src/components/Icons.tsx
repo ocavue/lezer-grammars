@@ -13,38 +13,10 @@ const iconStyles = stylex.create({
     height: spacing.iconMd,
     flexShrink: 0,
   },
-  lg: {
-    width: spacing.iconLg,
-    height: spacing.iconLg,
-    flexShrink: 0,
-  },
 })
 
 interface IconProps {
-  size?: 'sm' | 'md' | 'lg'
-}
-
-export function BrandMarkIcon() {
-  return (
-    <svg
-      {...stylex.props(iconStyles.lg)}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="4.5" r="2.25" />
-      <circle cx="6" cy="18.5" r="2.25" />
-      <circle cx="18" cy="18.5" r="2.25" />
-      <circle cx="12" cy="12" r="2" />
-      <path d="M12 6.75V10" />
-      <path d="M10.5 13.5L7.4 16.7" />
-      <path d="M13.5 13.5L16.6 16.7" />
-    </svg>
-  )
+  size?: 'sm' | 'md'
 }
 
 export function SearchIcon({ size = 'sm' }: IconProps) {
@@ -219,19 +191,6 @@ export function WrapIcon({ size = 'sm' }: IconProps) {
   )
 }
 
-export function GitHubIcon({ size = 'md' }: IconProps) {
-  return (
-    <svg
-      {...stylex.props(iconStyles[size])}
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M12 2C6.48 2 2 6.58 2 12.22c0 4.51 2.87 8.33 6.84 9.68.5.09.68-.22.68-.49 0-.24-.01-1.04-.01-1.89-2.78.62-3.37-1.2-3.37-1.2-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.35 9.35 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.49A10.22 10.22 0 0 0 22 12.22C22 6.58 17.52 2 12 2Z" />
-    </svg>
-  )
-}
-
 export function ChevronRightIcon({ size = 'sm' }: IconProps) {
   return (
     <svg
@@ -303,24 +262,6 @@ export function ExternalLinkIcon({ size = 'sm' }: IconProps) {
   )
 }
 
-export function ArrowRightIcon({ size = 'sm' }: IconProps) {
-  return (
-    <svg
-      {...stylex.props(iconStyles[size])}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 12h14" />
-      <path d="M13 6l6 6-6 6" />
-    </svg>
-  )
-}
-
 export function TerminalIcon({ size = 'sm' }: IconProps) {
   return (
     <svg
@@ -335,80 +276,6 @@ export function TerminalIcon({ size = 'sm' }: IconProps) {
     >
       <path d="M4 17l6-5-6-5" />
       <path d="M12 19h8" />
-    </svg>
-  )
-}
-
-export function BoltIcon({ size = 'md' }: IconProps) {
-  return (
-    <svg
-      {...stylex.props(iconStyles[size])}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8Z" />
-    </svg>
-  )
-}
-
-export function ShieldIcon({ size = 'md' }: IconProps) {
-  return (
-    <svg
-      {...stylex.props(iconStyles[size])}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3Z" />
-      <path d="M9.5 12l1.8 1.8 3.7-3.8" />
-    </svg>
-  )
-}
-
-export function PackageIcon({ size = 'md' }: IconProps) {
-  return (
-    <svg
-      {...stylex.props(iconStyles[size])}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
-      <path d="M12 12l8-4.5" />
-      <path d="M12 12v9" />
-      <path d="M12 12L4 7.5" />
-    </svg>
-  )
-}
-
-export function LayersIcon({ size = 'md' }: IconProps) {
-  return (
-    <svg
-      {...stylex.props(iconStyles[size])}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M12 3l9 4.5-9 4.5-9-4.5L12 3Z" />
-      <path d="M3 12l9 4.5 9-4.5" />
-      <path d="M3 16.5L12 21l9-4.5" />
     </svg>
   )
 }

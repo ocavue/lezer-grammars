@@ -60,6 +60,7 @@ export function createEditorTheme(): Extension {
       paddingRight: spacing.s5,
       minWidth: spacing.s16,
       fontSize: typography.sizeXs,
+      lineHeight: typography.leadingCode,
     },
     '.cm-activeLineGutter': {
       backgroundColor: colors.bgEditorActiveLine,

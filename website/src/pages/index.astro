@@ -1,27 +1,57 @@
 ---
 import '../styles/stylex.css'
 
-import { grammars, loadParser, loadSamples } from 'virtual:lezer-grammars'
+import {
+  defaultGrammarId,
+  grammars,
+  initialSample,
+  loadParser,
+  loadSamples,
+} from 'virtual:lezer-grammars'
 
-import { ProjectSite } from '../components/ProjectSite.tsx'
-import type { QuickStartSnippet } from '../components/QuickStartSection.tsx'
+import FeaturesSection from '../components/astro/FeaturesSection.astro'
+import HeroSection from '../components/astro/HeroSection.astro'
+import LanguageGallery from '../components/astro/LanguageGallery.astro'
+import SiteFooter from '../components/astro/SiteFooter.astro'
+import SiteHeader from '../components/astro/SiteHeader.astro'
+import { QuickStartIsland, type QuickStartSnippet } from '../components/QuickStartIsland.tsx'
+import { ShowcaseIsland } from '../components/ShowcaseIsland.tsx'
 import {
   extractPreviewSnippet,
   highlightCodeToLines,
   type HighlightedLine,
 } from '../editor/static-highlight.ts'
 import { bodyBaseClass, darkThemeClass, htmlBaseClass, lightThemeClass } from '../styles/page.ts'
+import { layoutClasses } from '../styles/sections.ts'
+import { darkPalette, lightPalette } from '../tokens/palette.stylex.ts'
+
+const previewEntries = await Promise.all(
+  grammars.map(async (grammar) => {
+    const [{ parser }, samples] = await Promise.all([
+      loadParser(grammar.id),
+      loadSamples(grammar.id),
+    ])
+    const defaultSample = samples[0]
+    const snippet = extractPreviewSnippet(defaultSample?.content ?? '', 4)
+    const lines = highlightCodeToLines(parser, snippet, 4)
+    return [grammar.id, lines, parser] as const
+  }),
+)
 
 const previews: Record<string, HighlightedLine[]> = {}
-
-for (const grammar of grammars) {
-  const [{ parser }, samples] = await Promise.all([loadParser(grammar.id), loadSamples(grammar.id)])
-  const defaultSample = samples[0]
-  const snippet = extractPreviewSnippet(defaultSample?.content ?? '', 5)
-  previews[grammar.id] = highlightCodeToLines(parser, snippet, 5)
+const parsersById = new Map<string, (typeof previewEntries)[number][2]>()
+for (const [id, lines, parser] of previewEntries) {
+  previews[id] = lines
+  parsersById.set(id, parser)
 }
 
-const jsParserMod = await loadParser('javascript')
+const defaultParser = parsersById.get(defaultGrammarId)
+const initialCodeLines: HighlightedLine[] =
+  defaultParser && initialSample
+    ? highlightCodeToLines(defaultParser, initialSample.content, 24)
+    : []
+
+const jsParser = parsersById.get('javascript') ?? defaultParser
 
 const rawSnippets: Array<Omit<QuickStartSnippet, 'lines'>> = [
   {
@@ -29,7 +59,6 @@ const rawSnippets: Array<Omit<QuickStartSnippet, 'lines'>> = [
     label: 'All-in-one',
     installCmd: 'npm install lezer-grammars',
     code: `import { parser } from 'lezer-grammars/__LANG__'
-
 const tree = parser.parse(source)
 console.log(tree.topNode.name)`,
   },
@@ -38,7 +67,6 @@ console.log(tree.topNode.name)`,
     label: 'Single package',
     installCmd: 'npm install @lezer-grammars/__LANG__',
     code: `import { parser } from '@lezer-grammars/__LANG__'
-
 const tree = parser.parse(source)
 console.log(tree.toString())`,
   },
@@ -74,8 +102,13 @@ highlightTree(tree, classHighlighter, (from, to, classes) => {
 
 const quickStartSnippets: QuickStartSnippet[] = rawSnippets.map((snippet) => ({
   ...snippet,
-  lines: highlightCodeToLines(jsParserMod.parser, snippet.code),
+  lines: jsParser
+    ? highlightCodeToLines(jsParser, snippet.code)
+    : snippet.code.split('\n').map((line) => (line ? [{ text: line, styleKeys: [] }] : [])),
 }))
+
+const pageTitle = 'lezer-grammars: Incremental Lezer Grammars for Every Language'
+const pageDescription = `A curated collection of ${grammars.length} lightweight, incremental Lezer syntax grammars for CodeMirror 6, ProseMirror, and web editors.`
 ---
 
 <!doctype html>
@@ -83,11 +116,21 @@ const quickStartSnippets: QuickStartSnippet[] = rawSnippets.map((snippet) => ({
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={pageDescription} />
     <meta
-      name="description"
-      content="A curated collection of lightweight, incremental Lezer syntax grammars for CodeMirror, ProseMirror, and web editors."
+      name="theme-color"
+      content={lightPalette.bgCanvas}
+      media="(prefers-color-scheme: light)"
     />
-    <title>lezer-grammars: Incremental Lezer Grammars for Every Language</title>
+    <meta name="theme-color" content={darkPalette.bgCanvas} media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{pageTitle}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -110,6 +153,28 @@ const quickStartSnippets: QuickStartSnippet[] = rawSnippets.map((snippet) => ({
     </script>
   </head>
   <body class={bodyBaseClass}>
-    <ProjectSite client:load previews={previews} quickStartSnippets={quickStartSnippets} />
+    <div class={layoutClasses.page}>
+      <a href="#main-content" class={layoutClasses.skipLink}>
+        Skip to content
+      </a>
+      <div class={layoutClasses.atmosphere} aria-hidden="true"></div>
+      <div class={layoutClasses.dotGrid} aria-hidden="true"></div>
+
+      <SiteHeader />
+
+      <main id="main-content" class={layoutClasses.main}>
+        <HeroSection languageCount={grammars.length} />
+        <ShowcaseIsland client:load initialCodeLines={initialCodeLines} />
+        <FeaturesSection />
+        <LanguageGallery
+          grammars={grammars}
+          previews={previews}
+          defaultGrammarId={defaultGrammarId}
+        />
+        <QuickStartIsland client:visible snippets={quickStartSnippets} />
+      </main>
+
+      <SiteFooter />
+    </div>
   </body>
 </html>

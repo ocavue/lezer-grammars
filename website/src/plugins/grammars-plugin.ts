@@ -1,17 +1,54 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-import type { Plugin } from 'vite'
+import type { Plugin, ViteDevServer } from 'vite'
 
 const VIRTUAL_INDEX_ID = 'virtual:lezer-grammars'
 const RESOLVED_INDEX_ID = `\0${VIRTUAL_INDEX_ID}`
 const VIRTUAL_SAMPLES_PREFIX = 'virtual:lezer-grammars/samples/'
 const RESOLVED_SAMPLES_PREFIX = `\0${VIRTUAL_SAMPLES_PREFIX}`
+const MAX_SAMPLE_BYTES = 65_536
+
+const DISPLAY_NAME_OVERRIDES: Readonly<Record<string, string>> = {
+  angular: 'Angular',
+  cpp: 'C++',
+  css: 'CSS',
+  diff: 'Diff',
+  dockerfile: 'Dockerfile',
+  dotenv: 'Dotenv',
+  gitignore: '.gitignore',
+  go: 'Go',
+  graphql: 'GraphQL',
+  html: 'HTML',
+  ini: 'INI',
+  java: 'Java',
+  javascript: 'JavaScript',
+  jinja: 'Jinja',
+  json: 'JSON',
+  json5: 'JSON5',
+  less: 'Less',
+  liquid: 'Liquid',
+  makefile: 'Makefile',
+  markdown: 'Markdown',
+  php: 'PHP',
+  properties: 'Properties',
+  python: 'Python',
+  rust: 'Rust',
+  sass: 'Sass',
+  sql: 'SQL',
+  svelte: 'Svelte',
+  toml: 'TOML',
+  vue: 'Vue',
+  wast: 'WebAssembly',
+  xml: 'XML',
+  yaml: 'YAML',
+}
 
 interface PackageJson {
   name?: string
   description?: string
   dependencies?: Record<string, string>
+  exports?: Record<string, unknown>
 }
 
 interface DiscoveredSample {
@@ -26,7 +63,6 @@ interface DiscoveredGrammar {
   packageName: string
   importPath: string
   moduleSpecifier: string
-  description: string
   origin: 'custom' | 'official'
   upstream: string | null
   extensions: string[]
@@ -40,13 +76,19 @@ function readJsonFile(filePath: string): PackageJson {
   return JSON.parse(raw) as PackageJson
 }
 
-function deriveDisplayName(id: string, description: string): string {
-  const suffix = ' grammar for Lezer'
-  const trimmed = description.trim()
-  if (trimmed.toLowerCase().endsWith(suffix.toLowerCase())) {
-    const candidate = trimmed.slice(0, -suffix.length).trim()
-    if (candidate) return candidate
+function deriveDisplayName(id: string, description: string | undefined): string {
+  const override = DISPLAY_NAME_OVERRIDES[id]
+  if (override) return override
+
+  if (description) {
+    const suffix = ' grammar for Lezer'
+    const trimmed = description.trim()
+    if (trimmed.toLowerCase().endsWith(suffix.toLowerCase())) {
+      const candidate = trimmed.slice(0, -suffix.length).trim()
+      if (candidate) return candidate
+    }
   }
+
   return id
     .split(/[-_]/)
     .filter(Boolean)
@@ -117,11 +159,18 @@ function discoverSamples(grammarDir: string): DiscoveredSample[] {
     const entries = fs.readdirSync(dir, { withFileTypes: true })
     for (const entry of entries) {
       if (!entry.isFile()) continue
+      if (entry.name.startsWith('.')) continue
       if (isRedundantFixtureName(entry.name)) continue
       if (found.has(entry.name)) continue
 
       const filePath = path.join(dir, entry.name)
-      const content = fs.readFileSync(filePath, 'utf8').replaceAll('\r\n', '\n')
+      const stat = fs.statSync(filePath)
+      if (stat.size > MAX_SAMPLE_BYTES) continue
+
+      const raw = fs.readFileSync(filePath)
+      if (raw.includes(0)) continue
+
+      const content = raw.toString('utf8').replaceAll('\r\n', '\n')
       found.set(entry.name, {
         name: entry.name,
         content,
@@ -132,13 +181,7 @@ function discoverSamples(grammarDir: string): DiscoveredSample[] {
 
   const samples = Array.from(found.values())
   if (samples.length === 0) {
-    return [
-      {
-        name: 'sample.txt',
-        content: '',
-        isErrorSample: false,
-      },
-    ]
+    return []
   }
 
   samples.sort((a, b) => {
@@ -160,7 +203,7 @@ function extractExtensions(samples: DiscoveredSample[], id: string): string[] {
     }
   }
   if (extensions.size === 0) {
-    extensions.add(`.${id}`)
+    extensions.add(`.${id.toLowerCase()}`)
   }
   const preferredExt = `.${id.toLowerCase()}`
   return Array.from(extensions).sort((a, b) => {
@@ -170,9 +213,20 @@ function extractExtensions(samples: DiscoveredSample[], id: string): string[] {
   })
 }
 
+function readUmbrellaExports(repoRoot: string): ReadonlySet<string> {
+  const umbrellaPkgPath = path.join(repoRoot, 'packages', 'lezer-grammars', 'package.json')
+  if (!fs.existsSync(umbrellaPkgPath)) {
+    return new Set()
+  }
+  const pkg = readJsonFile(umbrellaPkgPath)
+  const keys = Object.keys(pkg.exports ?? {})
+  return new Set(keys)
+}
+
 function discoverGrammars(repoRoot: string): DiscoveredGrammar[] {
   const grammarsRoot = path.join(repoRoot, 'grammars')
   const umbrellaSrcRoot = path.join(repoRoot, 'packages', 'lezer-grammars', 'src')
+  const umbrellaExports = readUmbrellaExports(repoRoot)
 
   if (!fs.existsSync(grammarsRoot)) {
     return []
@@ -180,7 +234,7 @@ function discoverGrammars(repoRoot: string): DiscoveredGrammar[] {
 
   const dirs = fs
     .readdirSync(grammarsRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
     .map((entry) => entry.name)
     .sort((a, b) => a.localeCompare(b))
 
@@ -194,22 +248,26 @@ function discoverGrammars(repoRoot: string): DiscoveredGrammar[] {
 
     const pkg = readJsonFile(pkgPath)
     const packageName = pkg.name ?? `@lezer-grammars/${id}`
-    const description = pkg.description ?? `${id} grammar for Lezer`
-    const name = deriveDisplayName(id, description)
+    const name = deriveDisplayName(id, pkg.description)
     const { origin, upstream } = detectOrigin(grammarDir, pkg)
-    const samples = discoverSamples(grammarDir)
-    const extensions = extractExtensions(samples, id)
+    const rawSamples = discoverSamples(grammarDir)
+    const extensions = extractExtensions(rawSamples, id)
+    const samples: DiscoveredSample[] =
+      rawSamples.length > 0
+        ? rawSamples
+        : [{ name: `sample.${id}`, content: '', isErrorSample: false }]
 
-    const hasUmbrellaExport = fs.existsSync(path.join(umbrellaSrcRoot, `${id}.ts`))
+    const hasUmbrellaExport =
+      umbrellaExports.has(`./${id}`) && fs.existsSync(path.join(umbrellaSrcRoot, `${id}.ts`))
+    const importPath = hasUmbrellaExport ? `lezer-grammars/${id}` : packageName
     const moduleSpecifier = hasUmbrellaExport ? `lezer-grammars/${id}` : entryPath
 
     discovered.push({
       id,
       name,
       packageName,
-      importPath: `lezer-grammars/${id}`,
+      importPath,
       moduleSpecifier,
-      description,
       origin,
       upstream,
       extensions,
@@ -232,6 +290,48 @@ function pickDefaultGrammarId(grammars: DiscoveredGrammar[]): string {
   return grammars[0]?.id ?? ''
 }
 
+function isRelevantGrammarPath(changedPath: string, grammarsRoot: string): boolean {
+  const prefix = grammarsRoot.endsWith(path.sep) ? grammarsRoot : `${grammarsRoot}${path.sep}`
+  if (changedPath !== grammarsRoot && !changedPath.startsWith(prefix)) {
+    return false
+  }
+  const rel = path.relative(grammarsRoot, changedPath)
+  const segments = rel.split(path.sep)
+  if (segments.includes('dist') || segments.includes('snapshots') || segments.includes('.turbo')) {
+    return false
+  }
+  return true
+}
+
+function invalidateGraph<TNode>(graph: {
+  getModuleById: (id: string) => TNode | undefined
+  idToModuleMap: Map<string, TNode>
+  invalidateModule: (mod: TNode) => void
+}): void {
+  const indexMod = graph.getModuleById(RESOLVED_INDEX_ID)
+  if (indexMod) {
+    graph.invalidateModule(indexMod)
+  }
+  for (const [id, moduleNode] of graph.idToModuleMap) {
+    if (id.startsWith(RESOLVED_SAMPLES_PREFIX)) {
+      graph.invalidateModule(moduleNode)
+    }
+  }
+}
+
+function invalidateVirtualModules(server: ViteDevServer): void {
+  const environments = server.environments ? Object.values(server.environments) : []
+  if (environments.length > 0) {
+    for (const env of environments) {
+      invalidateGraph(env.moduleGraph)
+    }
+  } else {
+    invalidateGraph(server.moduleGraph)
+  }
+
+  server.ws.send({ type: 'full-reload' })
+}
+
 export function grammarsPlugin(repoRoot: string): Plugin {
   let cached: DiscoveredGrammar[] | null = null
 
@@ -246,23 +346,22 @@ export function grammarsPlugin(repoRoot: string): Plugin {
     name: 'lezer-grammars-discovery',
     configureServer(server) {
       const grammarsRoot = path.join(repoRoot, 'grammars')
-      server.watcher.add(grammarsRoot)
+      const umbrellaPkgPath = path.join(repoRoot, 'packages', 'lezer-grammars', 'package.json')
+      server.watcher.add([grammarsRoot, umbrellaPkgPath])
+
       const invalidate = (changedFile: string): void => {
-        if (!changedFile.startsWith(grammarsRoot)) return
+        if (changedFile !== umbrellaPkgPath && !isRelevantGrammarPath(changedFile, grammarsRoot)) {
+          return
+        }
         cached = null
-        const mod = server.moduleGraph.getModuleById(RESOLVED_INDEX_ID)
-        if (mod) {
-          server.moduleGraph.invalidateModule(mod)
-        }
-        for (const [id, moduleNode] of server.moduleGraph.idToModuleMap) {
-          if (id.startsWith(RESOLVED_SAMPLES_PREFIX)) {
-            server.moduleGraph.invalidateModule(moduleNode)
-          }
-        }
+        invalidateVirtualModules(server)
       }
+
       server.watcher.on('add', invalidate)
       server.watcher.on('change', invalidate)
       server.watcher.on('unlink', invalidate)
+      server.watcher.on('addDir', invalidate)
+      server.watcher.on('unlinkDir', invalidate)
     },
     resolveId(id) {
       if (id === VIRTUAL_INDEX_ID) {
@@ -283,17 +382,15 @@ export function grammarsPlugin(repoRoot: string): Plugin {
           name: grammar.name,
           packageName: grammar.packageName,
           importPath: grammar.importPath,
-          description: grammar.description,
           origin: grammar.origin,
           upstream: grammar.upstream,
           extensions: grammar.extensions,
-          sampleNames: grammar.samples.map((sample) => sample.name),
           defaultSampleName: grammar.defaultSampleName,
           githubPath: grammar.githubPath,
         }))
 
         const initialGrammar = list.find((grammar) => grammar.id === defaultId)
-        const initialSamples = initialGrammar ? { [initialGrammar.id]: initialGrammar.samples } : {}
+        const initialSample = initialGrammar?.samples[0] ?? null
 
         const parserLoaders = list
           .map((grammar) => {
@@ -309,7 +406,7 @@ export function grammarsPlugin(repoRoot: string): Plugin {
 
         return `export const grammars = ${JSON.stringify(meta, null, 2)};
 export const defaultGrammarId = ${JSON.stringify(defaultId)};
-export const initialSamples = ${JSON.stringify(initialSamples)};
+export const initialSample = ${JSON.stringify(initialSample)};
 const parserLoaders = {
 ${parserLoaders}
 };

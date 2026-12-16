@@ -1,15 +1,20 @@
 import * as stylex from '@stylexjs/stylex'
-import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { GrammarMeta } from 'virtual:lezer-grammars'
 
+import { getOriginLabel } from '../lib/events.ts'
+import { sharedStyles } from '../styles/shared.ts'
 import { colors } from '../tokens/colors.stylex.ts'
+import { effects } from '../tokens/effects.stylex.ts'
+import { layers } from '../tokens/layers.stylex.ts'
+import { media } from '../tokens/media.stylex.ts'
 import { motion } from '../tokens/motion.stylex.ts'
 import { radii } from '../tokens/radii.stylex.ts'
 import { shadows } from '../tokens/shadows.stylex.ts'
 import { spacing } from '../tokens/spacing.stylex.ts'
 import { typography } from '../tokens/typography.stylex.ts'
 
-import { CheckIcon, CloseIcon, SearchIcon } from './Icons.tsx'
+import { CloseIcon, SearchIcon } from './Icons.tsx'
 
 interface LanguageCommandModalProps {
   open: boolean
@@ -19,200 +24,165 @@ interface LanguageCommandModalProps {
   onClose: () => void
 }
 
-const HOVER_FINE = '@media (hover: hover) and (pointer: fine)'
-const REDUCED_MOTION = '@media (prefers-reduced-motion: reduce)'
-
 const styles = stylex.create({
   backdrop: {
     position: 'fixed',
     inset: spacing.s0,
-    zIndex: 60,
+    zIndex: layers.modal,
     display: 'flex',
     alignItems: 'flex-start',
     justifyContent: 'center',
-    paddingTop: spacing.s40,
-    paddingLeft: spacing.s6,
-    paddingRight: spacing.s6,
-    paddingBottom: spacing.s12,
+    paddingTop: {
+      default: '12vh',
+      [media.mobile]: spacing.s16,
+    },
+    paddingInline: spacing.s8,
     backgroundColor: colors.bgBackdrop,
-    backdropFilter: 'blur(6px)',
+    backdropFilter: effects.blurSm,
+    WebkitBackdropFilter: effects.blurSm,
   },
   dialog: {
     width: '100%',
     maxWidth: spacing.commandModalMax,
-    maxHeight: '72dvh',
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'hidden',
-    backgroundColor: colors.bgSurfaceElevated,
+    borderRadius: radii.xl,
     borderWidth: spacing.borderWidth,
     borderStyle: 'solid',
     borderColor: colors.borderDefault,
-    borderRadius: radii.xl,
+    backgroundColor: colors.bgSurfaceElevated,
     boxShadow: shadows.lg,
+    overflowX: 'hidden',
+    overflowY: 'hidden',
   },
-  searchBar: {
+  inputRow: {
     display: 'flex',
     alignItems: 'center',
-    gap: spacing.s4,
-    paddingTop: spacing.s5,
-    paddingBottom: spacing.s5,
-    paddingLeft: spacing.s8,
-    paddingRight: spacing.s6,
+    gap: spacing.s5,
+    paddingBlock: spacing.s6,
+    paddingInline: spacing.s8,
     borderBottomWidth: spacing.borderWidth,
     borderBottomStyle: 'solid',
     borderBottomColor: colors.borderSubtle,
   },
-  searchIcon: {
+  inputIcon: {
     color: colors.textTertiary,
     display: 'inline-flex',
     alignItems: 'center',
+    flexShrink: 0,
   },
   input: {
-    flex: 1,
-    minWidth: 0,
+    flexGrow: 1,
+    minWidth: spacing.s0,
     borderWidth: spacing.s0,
+    borderStyle: 'none',
     backgroundColor: 'transparent',
     color: colors.textPrimary,
     fontFamily: typography.fontSans,
     fontSize: typography.sizeBase,
     outline: 'none',
-    '::placeholder': {
-      color: colors.textTertiary,
-    },
   },
-  closeButton: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: spacing.touchTarget,
-    height: spacing.touchTarget,
-    borderWidth: spacing.s0,
-    borderRadius: radii.md,
-    backgroundColor: 'transparent',
+  escBadge: {
+    paddingBlock: spacing.s1,
+    paddingInline: spacing.s3,
+    borderRadius: radii.xs,
+    borderWidth: spacing.borderWidth,
+    borderStyle: 'solid',
+    borderColor: colors.borderDefault,
+    backgroundColor: colors.bgSurfaceSubtle,
     color: colors.textTertiary,
-    cursor: 'pointer',
-    transitionProperty: 'background-color, color, transform',
-    transitionDuration: {
-      default: motion.durationFast,
-      [REDUCED_MOTION]: motion.durationInstant,
-    },
-    transitionTimingFunction: motion.easeOut,
-    ':hover': {
-      [HOVER_FINE]: {
-        backgroundColor: colors.bgHover,
-        color: colors.textPrimary,
-      },
-    },
-    ':active': {
-      transform: {
-        default: motion.scalePress,
-        [REDUCED_MOTION]: 'none',
-      },
-    },
-    ':focus-visible': {
-      outline: 'none',
-      boxShadow: shadows.focusRing,
-    },
+    fontFamily: typography.fontMono,
+    fontSize: typography.size2xs,
+    flexShrink: 0,
   },
   list: {
-    flex: 1,
-    minHeight: 0,
+    maxHeight: spacing.commandListMax,
     overflowY: 'auto',
     margin: spacing.s0,
     padding: spacing.s4,
     listStyle: 'none',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: spacing.s1,
   },
-  optionButton: {
-    width: '100%',
+  itemButton: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.s6,
-    paddingTop: spacing.s4,
-    paddingBottom: spacing.s4,
-    paddingLeft: spacing.s6,
-    paddingRight: spacing.s6,
-    borderWidth: spacing.borderWidth,
-    borderStyle: 'solid',
-    borderColor: 'transparent',
+    gap: spacing.s5,
+    width: '100%',
+    paddingBlock: spacing.s5,
+    paddingInline: spacing.s6,
     borderRadius: radii.md,
-    backgroundColor: 'transparent',
-    color: colors.textPrimary,
-    fontFamily: typography.fontSans,
-    fontSize: typography.sizeMd,
-    textAlign: 'left',
-    cursor: 'pointer',
-    transitionProperty: 'background-color, border-color, color',
-    transitionDuration: {
-      default: motion.durationFast,
-      [REDUCED_MOTION]: motion.durationInstant,
-    },
-    transitionTimingFunction: motion.easeOut,
-    ':hover': {
-      [HOVER_FINE]: {
-        backgroundColor: colors.bgHover,
+    borderWidth: spacing.s0,
+    borderStyle: 'none',
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': {
+        default: null,
+        [media.hoverFine]: colors.bgHover,
       },
     },
-    ':focus-visible': {
-      outline: 'none',
-      boxShadow: shadows.focusRing,
-    },
-  },
-  optionHighlighted: {
-    backgroundColor: colors.bgHover,
-    borderColor: colors.borderDefault,
-  },
-  optionSelected: {
-    backgroundColor: colors.bgAccentSubtle,
-    borderColor: colors.borderAccent,
-  },
-  optionLeft: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: spacing.s4,
-    minWidth: 0,
-  },
-  optionName: {
-    fontWeight: typography.weightMedium,
     color: colors.textPrimary,
+    cursor: 'pointer',
+    textAlign: 'left',
+    transitionProperty: 'background-color',
+    transitionDuration: {
+      default: motion.durationFast,
+      [media.reducedMotion]: motion.durationInstant,
+    },
+    transitionTimingFunction: motion.easeOut,
   },
-  optionPkg: {
+  itemHighlighted: {
+    backgroundColor: colors.bgAccentSubtle,
+  },
+  itemMain: {
+    display: 'flex',
+    alignItems: 'baseline',
+    gap: spacing.s4,
+    minWidth: spacing.s0,
+  },
+  itemName: {
+    fontWeight: typography.weightSemibold,
+    fontSize: typography.sizeMd,
+    color: colors.textPrimary,
+    whiteSpace: 'nowrap',
+  },
+  itemImport: {
     fontFamily: typography.fontMono,
     fontSize: typography.sizeXs,
     color: colors.textTertiary,
-    overflow: 'hidden',
+    overflowX: 'hidden',
+    overflowY: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
   },
-  optionRight: {
-    display: 'inline-flex',
+  itemRight: {
+    display: 'flex',
     alignItems: 'center',
     gap: spacing.s4,
     flexShrink: 0,
   },
-  extBadge: {
+  itemExt: {
     fontFamily: typography.fontMono,
     fontSize: typography.size2xs,
-    color: colors.textSecondary,
-    backgroundColor: colors.bgSurfaceSubtle,
-    paddingTop: spacing.s1,
-    paddingBottom: spacing.s1,
-    paddingLeft: spacing.s3,
-    paddingRight: spacing.s3,
-    borderRadius: radii.xs,
+    color: colors.textTertiary,
   },
-  checkIcon: {
+  originBadge: {
+    paddingBlock: spacing.s1,
+    paddingInline: spacing.s4,
+    borderRadius: radii.full,
+    fontSize: typography.size2xs,
+    fontWeight: typography.weightMedium,
+    backgroundColor: colors.bgSurfaceSubtle,
+    borderWidth: spacing.borderWidth,
+    borderStyle: 'solid',
+    borderColor: colors.borderDefault,
+    color: colors.textSecondary,
+  },
+  originBadgeCustom: {
+    backgroundColor: colors.bgAccentSubtle,
+    borderColor: colors.borderAccent,
     color: colors.textAccent,
-    display: 'inline-flex',
-    alignItems: 'center',
   },
   empty: {
-    paddingTop: spacing.s16,
-    paddingBottom: spacing.s16,
+    paddingBlock: spacing.s16,
+    paddingInline: spacing.s8,
     textAlign: 'center',
     color: colors.textTertiary,
     fontSize: typography.sizeSm,
@@ -221,17 +191,15 @@ const styles = stylex.create({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: spacing.s4,
-    paddingBottom: spacing.s4,
-    paddingLeft: spacing.s8,
-    paddingRight: spacing.s8,
+    gap: spacing.s4,
+    paddingBlock: spacing.s4,
+    paddingInline: spacing.s8,
     borderTopWidth: spacing.borderWidth,
     borderTopStyle: 'solid',
     borderTopColor: colors.borderSubtle,
     backgroundColor: colors.bgSurfaceSubtle,
     fontSize: typography.size2xs,
     color: colors.textTertiary,
-    fontFamily: typography.fontMono,
   },
 })
 
@@ -243,58 +211,72 @@ export function LanguageCommandModal({
   onClose,
 }: LanguageCommandModalProps) {
   const [query, setQuery] = useState('')
-  const [activeIndex, setActiveIndex] = useState(0)
+  const [highlightedIndex, setHighlightedIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement | null>(null)
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([])
 
   const filtered = useMemo(() => {
-    const trimmed = query.trim().toLowerCase()
-    if (!trimmed) return grammars
+    const normalized = query.trim().toLowerCase()
+    if (!normalized) return grammars
     return grammars.filter((grammar) => {
-      if (grammar.name.toLowerCase().includes(trimmed)) return true
-      if (grammar.id.toLowerCase().includes(trimmed)) return true
-      if (grammar.packageName.toLowerCase().includes(trimmed)) return true
-      if (grammar.extensions.some((ext) => ext.toLowerCase().includes(trimmed))) return true
-      return false
+      return (
+        grammar.name.toLowerCase().includes(normalized) ||
+        grammar.id.toLowerCase().includes(normalized) ||
+        grammar.importPath.toLowerCase().includes(normalized) ||
+        grammar.extensions.some((ext) => ext.toLowerCase().includes(normalized)) ||
+        getOriginLabel(grammar).toLowerCase().includes(normalized)
+      )
     })
   }, [grammars, query])
 
   useEffect(() => {
     if (!open) return
     setQuery('')
-    setActiveIndex(0)
-    const frame = window.requestAnimationFrame(() => {
+    const currentIndex = grammars.findIndex((g) => g.id === selectedId)
+    setHighlightedIndex(currentIndex >= 0 ? currentIndex : 0)
+    requestAnimationFrame(() => {
       inputRef.current?.focus()
     })
-    return () => window.cancelAnimationFrame(frame)
-  }, [open])
+  }, [open, grammars, selectedId])
 
   useEffect(() => {
-    setActiveIndex(0)
-  }, [query])
+    if (highlightedIndex >= filtered.length) {
+      setHighlightedIndex(0)
+    }
+  }, [filtered.length, highlightedIndex])
+
+  useEffect(() => {
+    if (!open) return
+    itemRefs.current[highlightedIndex]?.scrollIntoView({ block: 'nearest' })
+  }, [open, highlightedIndex, filtered.length])
 
   if (!open) return null
 
-  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
+  const handleKeyDown = (event: React.KeyboardEvent): void => {
     if (event.key === 'Escape') {
       event.preventDefault()
       onClose()
       return
     }
-    if (event.key === 'ArrowDown' && filtered.length > 0) {
+    if (event.key === 'ArrowDown') {
       event.preventDefault()
-      setActiveIndex((prev) => (prev + 1) % filtered.length)
+      if (filtered.length > 0) {
+        setHighlightedIndex((prev) => (prev + 1) % filtered.length)
+      }
       return
     }
-    if (event.key === 'ArrowUp' && filtered.length > 0) {
+    if (event.key === 'ArrowUp') {
       event.preventDefault()
-      setActiveIndex((prev) => (prev - 1 + filtered.length) % filtered.length)
+      if (filtered.length > 0) {
+        setHighlightedIndex((prev) => (prev - 1 + filtered.length) % filtered.length)
+      }
       return
     }
-    if (event.key === 'Enter' && filtered.length > 0) {
+    if (event.key === 'Enter') {
       event.preventDefault()
-      const chosen = filtered[activeIndex] ?? filtered[0]
-      if (chosen) {
-        onSelect(chosen.id)
+      const target = filtered[highlightedIndex]
+      if (target) {
+        onSelect(target.id)
         onClose()
       }
     }
@@ -302,76 +284,101 @@ export function LanguageCommandModal({
 
   return (
     <div
+      {...stylex.props(styles.backdrop)}
       role="dialog"
       aria-modal="true"
-      aria-label="Choose a grammar"
-      onClick={(event) => {
+      aria-label="Switch grammar language"
+      onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose()
         }
       }}
-      {...stylex.props(styles.backdrop)}
+      onKeyDown={handleKeyDown}
     >
       <div {...stylex.props(styles.dialog)}>
-        <div {...stylex.props(styles.searchBar)}>
-          <span {...stylex.props(styles.searchIcon)}>
+        <div {...stylex.props(styles.inputRow)}>
+          <span {...stylex.props(styles.inputIcon)}>
             <SearchIcon size="md" />
           </span>
           <input
             ref={inputRef}
-            type="search"
+            type="text"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={`Search ${grammars.length} languages by name, package, or extension…`}
-            aria-label="Search languages"
+            onChange={(event) => {
+              setQuery(event.target.value)
+              setHighlightedIndex(0)
+            }}
+            placeholder={`Search ${grammars.length} languages…`}
+            aria-label="Filter languages"
+            autoComplete="off"
+            spellCheck={false}
             {...stylex.props(styles.input)}
           />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close language search"
-            {...stylex.props(styles.closeButton)}
-          >
-            <CloseIcon size="md" />
-          </button>
+          {query && (
+            <button
+              type="button"
+              {...stylex.props(sharedStyles.clearButton)}
+              aria-label="Clear search"
+              onClick={() => {
+                setQuery('')
+                setHighlightedIndex(0)
+                inputRef.current?.focus()
+              }}
+            >
+              <CloseIcon size="sm" />
+            </button>
+          )}
+          <span {...stylex.props(styles.escBadge)}>ESC</span>
         </div>
 
-        <ul role="listbox" aria-label="Matching languages" {...stylex.props(styles.list)}>
+        <ul {...stylex.props(styles.list)} role="listbox" aria-label="Available languages">
           {filtered.length === 0 ? (
-            <li {...stylex.props(styles.empty)}>No grammar matches “{query}”.</li>
+            <li role="presentation" {...stylex.props(styles.empty)}>
+              No languages match &ldquo;{query}&rdquo;
+            </li>
           ) : (
             filtered.map((grammar, index) => {
+              const isHighlighted = index === highlightedIndex
               const isSelected = grammar.id === selectedId
-              const isHighlighted = index === activeIndex
+              const originLabel = getOriginLabel(grammar)
               return (
-                <li key={grammar.id} role="option" aria-selected={isSelected}>
+                <li key={grammar.id} role="presentation">
                   <button
+                    ref={(el) => {
+                      itemRefs.current[index] = el
+                    }}
                     type="button"
-                    onMouseEnter={() => setActiveIndex(index)}
+                    role="option"
+                    aria-selected={isSelected}
+                    {...stylex.props(
+                      styles.itemButton,
+                      sharedStyles.focusRing,
+                      isHighlighted && styles.itemHighlighted,
+                    )}
+                    onMouseEnter={() => {
+                      setHighlightedIndex(index)
+                    }}
                     onClick={() => {
                       onSelect(grammar.id)
                       onClose()
                     }}
-                    {...stylex.props(
-                      styles.optionButton,
-                      isHighlighted && styles.optionHighlighted,
-                      isSelected && styles.optionSelected,
-                    )}
                   >
-                    <span {...stylex.props(styles.optionLeft)}>
-                      <span {...stylex.props(styles.optionName)}>{grammar.name}</span>
-                      <span {...stylex.props(styles.optionPkg)}>{grammar.importPath}</span>
+                    <span {...stylex.props(styles.itemMain)}>
+                      <span {...stylex.props(styles.itemName)}>{grammar.name}</span>
+                      <span {...stylex.props(styles.itemImport)}>{grammar.importPath}</span>
                     </span>
-                    <span {...stylex.props(styles.optionRight)}>
+                    <span {...stylex.props(styles.itemRight)}>
                       {grammar.extensions[0] && (
-                        <span {...stylex.props(styles.extBadge)}>{grammar.extensions[0]}</span>
+                        <span {...stylex.props(styles.itemExt)}>{grammar.extensions[0]}</span>
                       )}
-                      {isSelected && (
-                        <span {...stylex.props(styles.checkIcon)}>
-                          <CheckIcon size="sm" />
-                        </span>
-                      )}
+                      <span
+                        {...stylex.props(
+                          styles.originBadge,
+                          grammar.origin === 'custom' && styles.originBadgeCustom,
+                        )}
+                      >
+                        {originLabel}
+                      </span>
                     </span>
                   </button>
                 </li>
@@ -381,10 +388,10 @@ export function LanguageCommandModal({
         </ul>
 
         <div {...stylex.props(styles.footer)}>
-          <span>↑↓ navigate · ↵ select · esc close</span>
           <span>
-            {filtered.length} of {grammars.length}
+            {filtered.length} of {grammars.length} languages
           </span>
+          <span>↑↓ navigate · ↵ select</span>
         </div>
       </div>
     </div>

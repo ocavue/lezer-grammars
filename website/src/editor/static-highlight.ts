@@ -1,14 +1,27 @@
 import type { Parser } from '@lezer/common'
 import { highlightTree } from '@lezer/highlight'
 
-import { styleKeyHighlighter, type SyntaxStyleKey } from './syntax-highlight.ts'
+import { styleKeyHighlighter, syntaxClassMap, type SyntaxStyleKey } from './syntax-highlight.ts'
 
 interface HighlightToken {
   text: string
-  styleKey: SyntaxStyleKey | null
+  styleKeys: readonly SyntaxStyleKey[]
 }
 
 export type HighlightedLine = HighlightToken[]
+
+const VALID_STYLE_KEYS = new Set<string>(Object.keys(syntaxClassMap))
+
+function parseStyleKeys(classes: string): SyntaxStyleKey[] {
+  if (!classes) return []
+  const keys: SyntaxStyleKey[] = []
+  for (const part of classes.split(' ')) {
+    if (VALID_STYLE_KEYS.has(part)) {
+      keys.push(part as SyntaxStyleKey)
+    }
+  }
+  return keys
+}
 
 export function highlightCodeToLines(
   parser: Parser,
@@ -21,7 +34,7 @@ export function highlightCodeToLines(
   const lines: HighlightedLine[] = [[]]
   let pos = 0
 
-  function pushText(slice: string, styleKey: SyntaxStyleKey | null): void {
+  function pushText(slice: string, styleKeys: readonly SyntaxStyleKey[]): void {
     const parts = slice.split('\n')
     for (let index = 0; index < parts.length; index += 1) {
       if (index > 0) {
@@ -29,31 +42,53 @@ export function highlightCodeToLines(
       }
       const segment = parts[index]
       if (segment) {
-        lines[lines.length - 1].push({ text: segment, styleKey })
+        lines[lines.length - 1].push({ text: segment, styleKeys })
       }
     }
   }
 
   highlightTree(tree, styleKeyHighlighter, (from, to, classes) => {
     if (from > pos) {
-      pushText(source.slice(pos, from), null)
+      pushText(source.slice(pos, from), [])
     }
-    const primaryKey = (classes.split(' ')[0] ?? null) as SyntaxStyleKey | null
-    pushText(source.slice(from, to), primaryKey)
+    pushText(source.slice(from, to), parseStyleKeys(classes))
     pos = to
   })
 
   if (pos < source.length) {
-    pushText(source.slice(pos), null)
+    pushText(source.slice(pos), [])
   }
 
   return lines
 }
 
-export function extractPreviewSnippet(content: string, maxLines = 5): string {
+function isBannerDividerLine(line: string): boolean {
+  const trimmed = line.trim()
+  if (!trimmed) return true
+  return /^[;#/*=\-~_+.\s]+$/.test(trimmed)
+}
+
+export function extractPreviewSnippet(content: string, maxLines = 4): string {
   const lines = content.split('\n')
-  const startIndex = lines.findIndex((line) => line.trim().length > 0)
-  const slice =
-    startIndex === -1 ? lines.slice(0, maxLines) : lines.slice(startIndex, startIndex + maxLines)
-  return slice.join('\n')
+  const startIndex = lines.findIndex((line) => !isBannerDividerLine(line))
+  const effectiveStart = startIndex === -1 ? 0 : startIndex
+
+  const selected: string[] = []
+  for (let index = effectiveStart; index < lines.length && selected.length < maxLines; index += 1) {
+    const line = lines[index]
+    if (selected.length > 0 && isBannerDividerLine(line) && line.trim().length > 0) {
+      continue
+    }
+    selected.push(line)
+  }
+
+  while (selected.length > 1 && selected[selected.length - 1].trim() === '') {
+    selected.pop()
+  }
+
+  if (selected.length > 1 && /^[\s{[(]+$/.test(selected[selected.length - 1])) {
+    selected.pop()
+  }
+
+  return selected.join('\n')
 }

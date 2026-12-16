@@ -1,8 +1,11 @@
 import * as stylex from '@stylexjs/stylex'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { GrammarSample } from 'virtual:lezer-grammars'
 
+import { sharedStyles } from '../styles/shared.ts'
 import { colors } from '../tokens/colors.stylex.ts'
+import { layers } from '../tokens/layers.stylex.ts'
+import { media } from '../tokens/media.stylex.ts'
 import { motion } from '../tokens/motion.stylex.ts'
 import { radii } from '../tokens/radii.stylex.ts'
 import { shadows } from '../tokens/shadows.stylex.ts'
@@ -13,67 +16,49 @@ import { CheckIcon, ChevronDownIcon } from './Icons.tsx'
 
 interface SamplePickerProps {
   samples: readonly GrammarSample[]
-  selectedName: string
+  selectedSampleName: string
   onSelect: (name: string) => void
 }
-
-const HOVER_FINE = '@media (hover: hover) and (pointer: fine)'
-const REDUCED_MOTION = '@media (prefers-reduced-motion: reduce)'
 
 const styles = stylex.create({
   root: {
     position: 'relative',
     display: 'inline-flex',
-    alignItems: 'center',
   },
   trigger: {
     display: 'inline-flex',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.s4,
+    gap: spacing.s3,
     height: spacing.touchTarget,
-    paddingTop: spacing.s0,
-    paddingBottom: spacing.s0,
-    paddingLeft: spacing.s5,
-    paddingRight: spacing.s4,
-    fontFamily: typography.fontMono,
-    fontSize: typography.sizeXs,
-    fontWeight: typography.weightMedium,
-    color: colors.textPrimary,
-    backgroundColor: colors.bgSurfaceSubtle,
+    paddingInline: spacing.s5,
+    borderRadius: radii.md,
     borderWidth: spacing.borderWidth,
     borderStyle: 'solid',
-    borderColor: colors.borderDefault,
-    borderRadius: radii.md,
+    borderColor: {
+      default: colors.borderDefault,
+      ':hover': {
+        default: null,
+        [media.hoverFine]: colors.borderStrong,
+      },
+    },
+    backgroundColor: {
+      default: colors.bgSurface,
+      ':hover': {
+        default: null,
+        [media.hoverFine]: colors.bgHover,
+      },
+    },
+    color: colors.textPrimary,
+    fontFamily: typography.fontMono,
+    fontSize: typography.sizeXs,
     cursor: 'pointer',
     whiteSpace: 'nowrap',
     transitionProperty: 'background-color, border-color, transform',
     transitionDuration: {
       default: motion.durationFast,
-      [REDUCED_MOTION]: motion.durationInstant,
+      [media.reducedMotion]: motion.durationInstant,
     },
     transitionTimingFunction: motion.easeOut,
-    ':hover': {
-      [HOVER_FINE]: {
-        backgroundColor: colors.bgHover,
-        borderColor: colors.borderStrong,
-      },
-    },
-    ':active': {
-      transform: {
-        default: motion.scalePress,
-        [REDUCED_MOTION]: 'none',
-      },
-    },
-    ':focus-visible': {
-      outline: 'none',
-      borderColor: colors.borderAccent,
-      boxShadow: shadows.focusRing,
-    },
-  },
-  triggerOpen: {
-    borderColor: colors.borderAccent,
-    backgroundColor: colors.bgSurface,
   },
   chevron: {
     display: 'inline-flex',
@@ -82,161 +67,209 @@ const styles = stylex.create({
     transitionProperty: 'transform',
     transitionDuration: {
       default: motion.durationFast,
-      [REDUCED_MOTION]: motion.durationInstant,
+      [media.reducedMotion]: motion.durationInstant,
     },
     transitionTimingFunction: motion.easeOut,
   },
   chevronOpen: {
-    transform: 'rotate(180deg)',
+    transform: motion.rotateHalf,
   },
   menu: {
     position: 'absolute',
-    top: `calc(100% + ${spacing.s2})`,
+    top: `calc(100% + ${spacing.s3})`,
     left: spacing.s0,
-    zIndex: 30,
-    minWidth: '100%',
-    maxHeight: spacing.editorMinHeight,
+    zIndex: layers.dropdown,
+    minWidth: '188px',
+    maxHeight: '260px',
     overflowY: 'auto',
-    padding: spacing.s2,
     margin: spacing.s0,
+    padding: spacing.s2,
     listStyle: 'none',
-    backgroundColor: colors.bgSurfaceElevated,
+    borderRadius: radii.lg,
     borderWidth: spacing.borderWidth,
     borderStyle: 'solid',
     borderColor: colors.borderDefault,
-    borderRadius: radii.md,
-    boxShadow: shadows.md,
-    transformOrigin: 'top left',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: spacing.s1,
+    backgroundColor: colors.bgSurfaceElevated,
+    boxShadow: shadows.lg,
   },
   optionButton: {
-    width: '100%',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.s6,
-    paddingTop: spacing.s3,
-    paddingBottom: spacing.s3,
-    paddingLeft: spacing.s4,
-    paddingRight: spacing.s4,
-    borderWidth: spacing.s0,
+    gap: spacing.s4,
+    width: '100%',
+    paddingBlock: spacing.s3,
+    paddingInline: spacing.s5,
     borderRadius: radii.sm,
-    backgroundColor: 'transparent',
-    color: colors.textSecondary,
+    borderWidth: spacing.s0,
+    borderStyle: 'none',
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': {
+        default: null,
+        [media.hoverFine]: colors.bgHover,
+      },
+    },
+    color: colors.textPrimary,
     fontFamily: typography.fontMono,
     fontSize: typography.sizeXs,
     textAlign: 'left',
     cursor: 'pointer',
-    whiteSpace: 'nowrap',
     transitionProperty: 'background-color, color',
     transitionDuration: {
       default: motion.durationFast,
-      [REDUCED_MOTION]: motion.durationInstant,
+      [media.reducedMotion]: motion.durationInstant,
     },
     transitionTimingFunction: motion.easeOut,
-    ':hover': {
-      [HOVER_FINE]: {
-        backgroundColor: colors.bgHover,
-        color: colors.textPrimary,
-      },
-    },
-    ':focus-visible': {
-      outline: 'none',
-      boxShadow: shadows.focusRing,
-    },
   },
-  optionActive: {
+  optionSelected: {
     backgroundColor: colors.bgAccentSubtle,
     color: colors.textAccent,
     fontWeight: typography.weightSemibold,
   },
-  optionRight: {
+  optionLeft: {
     display: 'inline-flex',
     alignItems: 'center',
     gap: spacing.s3,
-    flexShrink: 0,
+    minWidth: spacing.s0,
   },
-  errorPill: {
+  errorTag: {
+    paddingBlock: spacing.s0,
+    paddingInline: spacing.s3,
+    borderRadius: radii.xs,
+    backgroundColor: colors.bgErrorSubtle,
+    color: colors.textError,
     fontFamily: typography.fontSans,
     fontSize: typography.size2xs,
-    fontWeight: typography.weightMedium,
-    color: colors.textError,
-    backgroundColor: colors.bgErrorSubtle,
-    paddingTop: spacing.s0,
-    paddingBottom: spacing.s0,
-    paddingLeft: spacing.s2,
-    paddingRight: spacing.s2,
-    borderRadius: radii.xs,
+    fontWeight: typography.weightSemibold,
+  },
+  singleBadge: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    height: spacing.touchTarget,
+    paddingInline: spacing.s5,
+    borderRadius: radii.md,
+    borderWidth: spacing.borderWidth,
+    borderStyle: 'solid',
+    borderColor: colors.borderSubtle,
+    backgroundColor: colors.bgSurfaceSubtle,
+    color: colors.textSecondary,
+    fontFamily: typography.fontMono,
+    fontSize: typography.sizeXs,
+    whiteSpace: 'nowrap',
   },
 })
 
-export function SamplePicker({ samples, selectedName, onSelect }: SamplePickerProps) {
+export function SamplePicker({ samples, selectedSampleName, onSelect }: SamplePickerProps) {
   const [open, setOpen] = useState(false)
-  const containerRef = useRef<HTMLDivElement | null>(null)
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([])
+  const listboxId = useId()
 
   useEffect(() => {
     if (!open) return
 
-    function handlePointerDown(event: PointerEvent): void {
-      const target = event.target as Node | null
-      if (target && containerRef.current && !containerRef.current.contains(target)) {
+    const handlePointerDown = (event: MouseEvent): void => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
         setOpen(false)
       }
     }
 
-    function handleKeyDown(event: globalThis.KeyboardEvent): void {
+    const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
+        event.preventDefault()
         setOpen(false)
+        triggerRef.current?.focus()
       }
     }
 
-    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('mousedown', handlePointerDown)
     document.addEventListener('keydown', handleKeyDown)
     return () => {
-      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('mousedown', handlePointerDown)
       document.removeEventListener('keydown', handleKeyDown)
     }
   }, [open])
 
+  if (samples.length <= 1) {
+    return <span {...stylex.props(styles.singleBadge)}>{selectedSampleName}</span>
+  }
+
+  const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLUListElement>): void => {
+    const activeIndex = optionRefs.current.findIndex((el) => el === document.activeElement)
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      const nextIndex = (activeIndex + 1) % samples.length
+      optionRefs.current[nextIndex]?.focus()
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      const prevIndex = (activeIndex - 1 + samples.length) % samples.length
+      optionRefs.current[prevIndex]?.focus()
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      optionRefs.current[0]?.focus()
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      optionRefs.current[samples.length - 1]?.focus()
+    }
+  }
+
   return (
-    <div ref={containerRef} {...stylex.props(styles.root)}>
+    <div ref={rootRef} {...stylex.props(styles.root)}>
       <button
+        ref={triggerRef}
         type="button"
+        {...stylex.props(styles.trigger, sharedStyles.focusRing, sharedStyles.pressable)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label="Choose a sample file"
-        onClick={() => setOpen((prev) => !prev)}
-        {...stylex.props(styles.trigger, open && styles.triggerOpen)}
+        aria-controls={listboxId}
+        aria-label="Select sample file"
+        onClick={() => {
+          setOpen((prev) => !prev)
+        }}
       >
-        <span>{selectedName}</span>
+        <span>{selectedSampleName}</span>
         <span {...stylex.props(styles.chevron, open && styles.chevronOpen)}>
           <ChevronDownIcon size="sm" />
         </span>
       </button>
 
       {open && (
-        <ul role="listbox" aria-label="Sample files" {...stylex.props(styles.menu)}>
-          {samples.map((sample) => {
-            const isSelected = sample.name === selectedName
+        <ul
+          id={listboxId}
+          role="listbox"
+          aria-label="Sample files"
+          {...stylex.props(styles.menu)}
+          onKeyDown={handleMenuKeyDown}
+        >
+          {samples.map((sample, index) => {
+            const isSelected = sample.name === selectedSampleName
             return (
-              <li key={sample.name} role="option" aria-selected={isSelected}>
+              <li key={sample.name} role="presentation">
                 <button
+                  ref={(el) => {
+                    optionRefs.current[index] = el
+                  }}
                   type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  {...stylex.props(
+                    styles.optionButton,
+                    sharedStyles.focusRing,
+                    isSelected && styles.optionSelected,
+                  )}
                   onClick={() => {
                     onSelect(sample.name)
                     setOpen(false)
+                    triggerRef.current?.focus()
                   }}
-                  {...stylex.props(styles.optionButton, isSelected && styles.optionActive)}
                 >
-                  <span>{sample.name}</span>
-                  <span {...stylex.props(styles.optionRight)}>
-                    {sample.isErrorSample && (
-                      <span {...stylex.props(styles.errorPill)}>errors</span>
-                    )}
-                    {isSelected && <CheckIcon size="sm" />}
+                  <span {...stylex.props(styles.optionLeft)}>
+                    <span>{sample.name}</span>
+                    {sample.isErrorSample && <span {...stylex.props(styles.errorTag)}>error</span>}
                   </span>
+                  {isSelected && <CheckIcon size="sm" />}
                 </button>
               </li>
             )

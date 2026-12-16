@@ -2,18 +2,22 @@ import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirro
 import {
   bracketMatching,
   defineLanguageFacet,
+  ensureSyntaxTree,
   indentOnInput,
   Language,
   LanguageSupport,
   syntaxHighlighting,
+  syntaxTree,
 } from '@codemirror/language'
 import {
+  Annotation,
   Compartment,
   EditorSelection,
   EditorState,
   type Extension,
   StateEffect,
   StateField,
+  type TransactionSpec,
 } from '@codemirror/state'
 import {
   Decoration,
@@ -31,6 +35,7 @@ import { useEffect, useRef } from 'react'
 
 import { createEditorTheme, editorDecorationStyles } from '../editor/editor-theme.ts'
 import { createStylexHighlighter } from '../editor/syntax-highlight.ts'
+import { createTimedParser } from '../editor/timed-parser.ts'
 
 export interface HighlightRange {
   from: number
@@ -60,14 +65,34 @@ interface CodeEditorProps {
   languageName: string
   parser: Parser | null
   lineWrapping: boolean
+  inspectTree: boolean
+  resetNonce: number
   highlightedRange: HighlightRange | null
   selectionRequest: SelectionRequest | null
   onChange: (nextValue: string) => void
   onParse: (result: ParseResult) => void
   onCursorChange: (cursor: EditorCursorInfo) => void
+  onMount?: () => void
 }
 
 const setHoverRange = StateEffect.define<HighlightRange | null>()
+const externalUpdateAnnotation = Annotation.define<boolean>()
+
+function resolveHoverSpan(
+  range: HighlightRange,
+  docLen: number,
+): { from: number; to: number } | null {
+  if (docLen === 0) return null
+  const clampedFrom = Math.max(0, Math.min(range.from, docLen))
+  const clampedTo = Math.max(clampedFrom, Math.min(range.to, docLen))
+  if (clampedFrom < clampedTo) {
+    return { from: clampedFrom, to: clampedTo }
+  }
+  if (clampedFrom < docLen) {
+    return { from: clampedFrom, to: clampedFrom + 1 }
+  }
+  return { from: Math.max(0, docLen - 1), to: docLen }
+}
 
 function createHoverHighlightField(): StateField<DecorationSet> {
   const hoverMarkClass = stylex.props(editorDecorationStyles.hoverHighlight).className ?? ''
@@ -82,13 +107,11 @@ function createHoverHighlightField(): StateField<DecorationSet> {
       for (const effect of transaction.effects) {
         if (effect.is(setHoverRange)) {
           const range = effect.value
-          if (!range || range.from >= range.to) {
+          if (!range) {
             next = Decoration.none
           } else {
-            const docLen = transaction.state.doc.length
-            const from = Math.max(0, Math.min(range.from, docLen))
-            const to = Math.max(from, Math.min(range.to, docLen))
-            next = from < to ? Decoration.set([hoverMark.range(from, to)]) : Decoration.none
+            const span = resolveHoverSpan(range, transaction.state.doc.length)
+            next = span ? Decoration.set([hoverMark.range(span.from, span.to)]) : Decoration.none
           }
         }
       }
@@ -98,18 +121,23 @@ function createHoverHighlightField(): StateField<DecorationSet> {
   })
 }
 
-function buildLanguageExtension(parser: Parser | null, languageId: string): Extension {
+function buildLanguageExtension(
+  parser: Parser | null,
+  languageId: string,
+  onTiming: (durationMs: number) => void,
+): Extension {
   if (!parser) return []
+  const timedParser = createTimedParser(parser, onTiming)
   const facet = defineLanguageFacet({})
-  const language = new Language(facet, parser, [], languageId)
+  const language = new Language(facet, timedParser, [], languageId)
   return new LanguageSupport(language)
 }
 
-function runTimedParse(parser: Parser, doc: string): ParseResult {
-  const start = performance.now()
-  const tree = parser.parse(doc)
-  const parseTimeMs = performance.now() - start
-  return { tree, parseTimeMs }
+function extractTree(state: EditorState, fullTree: boolean): Tree {
+  if (fullTree) {
+    return ensureSyntaxTree(state, state.doc.length, 50) ?? syntaxTree(state)
+  }
+  return syntaxTree(state)
 }
 
 const styles = stylex.create({
@@ -118,7 +146,8 @@ const styles = stylex.create({
     width: '100%',
     height: '100%',
     minHeight: 0,
-    overflow: 'hidden',
+    overflowX: 'hidden',
+    overflowY: 'hidden',
   },
 })
 
@@ -128,52 +157,92 @@ export function CodeEditor({
   languageName,
   parser,
   lineWrapping,
+  inspectTree,
+  resetNonce,
   highlightedRange,
   selectionRequest,
   onChange,
   onParse,
   onCursorChange,
+  onMount,
 }: CodeEditorProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const viewRef = useRef<EditorView | null>(null)
   const languageCompartmentRef = useRef(new Compartment())
+  const historyCompartmentRef = useRef(new Compartment())
   const wrapCompartmentRef = useRef(new Compartment())
   const ariaCompartmentRef = useRef(new Compartment())
+
   const parserRef = useRef<Parser | null>(parser)
+  const inspectTreeRef = useRef(inspectTree)
+  const lastParseTimeRef = useRef(0)
+  const lastTreeRef = useRef<Tree | null>(null)
+  const initialValueRef = useRef(value)
+  const initialLanguageIdRef = useRef(languageId)
+  const initialLanguageNameRef = useRef(languageName)
+  const initialLineWrappingRef = useRef(lineWrapping)
+  const appliedParserRef = useRef<Parser | null>(parser)
+  const appliedLanguageIdRef = useRef<string>(languageId)
+  const appliedResetNonceRef = useRef<number>(resetNonce)
+
   const onChangeRef = useRef(onChange)
   const onParseRef = useRef(onParse)
   const onCursorChangeRef = useRef(onCursorChange)
-  const lastExternalValueRef = useRef(value)
+  const onMountRef = useRef(onMount)
 
   useEffect(() => {
     onChangeRef.current = onChange
     onParseRef.current = onParse
     onCursorChangeRef.current = onCursorChange
-  }, [onChange, onParse, onCursorChange])
+    onMountRef.current = onMount
+  }, [onChange, onParse, onCursorChange, onMount])
 
   useEffect(() => {
     parserRef.current = parser
   }, [parser])
 
   useEffect(() => {
+    inspectTreeRef.current = inspectTree
+    const view = viewRef.current
+    if (!view || !inspectTree || !parserRef.current) return
+    const tree = extractTree(view.state, true)
+    if (tree.length > 0 || view.state.doc.length === 0) {
+      lastTreeRef.current = tree
+      onParseRef.current({ tree, parseTimeMs: lastParseTimeRef.current })
+    }
+  }, [inspectTree])
+
+  useEffect(() => {
     const host = containerRef.current
     if (!host) return
 
     const languageCompartment = languageCompartmentRef.current
+    const historyCompartment = historyCompartmentRef.current
     const wrapCompartment = wrapCompartmentRef.current
     const ariaCompartment = ariaCompartmentRef.current
     const highlighter = createStylexHighlighter()
     const editorTheme = createEditorTheme()
     const hoverField = createHoverHighlightField()
 
+    const emitParseIfChanged = (state: EditorState, force = false): void => {
+      if (!parserRef.current) return
+      const tree = extractTree(state, inspectTreeRef.current)
+      if (!force && tree === lastTreeRef.current) return
+      lastTreeRef.current = tree
+      onParseRef.current({ tree, parseTimeMs: lastParseTimeRef.current })
+    }
+
     const updateListener = EditorView.updateListener.of((update) => {
-      if (update.docChanged) {
-        const nextDoc = update.state.doc.toString()
-        lastExternalValueRef.current = nextDoc
-        onChangeRef.current(nextDoc)
-        const activeParser = parserRef.current
-        if (activeParser) {
-          onParseRef.current(runTimedParse(activeParser, nextDoc))
+      const isExternal = update.transactions.some((tr) => tr.annotation(externalUpdateAnnotation))
+
+      if (update.docChanged && !isExternal) {
+        onChangeRef.current(update.state.doc.toString())
+      }
+
+      if (parserRef.current) {
+        const currentTree = syntaxTree(update.state)
+        if (update.docChanged || isExternal || currentTree !== lastTreeRef.current) {
+          emitParseIfChanged(update.state, update.docChanged || isExternal)
         }
       }
 
@@ -189,12 +258,12 @@ export function CodeEditor({
     })
 
     const state = EditorState.create({
-      doc: lastExternalValueRef.current,
+      doc: initialValueRef.current,
       extensions: [
         lineNumbers(),
         highlightActiveLineGutter(),
         highlightActiveLine(),
-        history(),
+        historyCompartment.of(history()),
         drawSelection(),
         indentOnInput(),
         bracketMatching(),
@@ -202,11 +271,15 @@ export function CodeEditor({
         syntaxHighlighting(highlighter),
         editorTheme,
         hoverField,
-        languageCompartment.of(buildLanguageExtension(parserRef.current, languageId)),
-        wrapCompartment.of(lineWrapping ? EditorView.lineWrapping : []),
+        languageCompartment.of(
+          buildLanguageExtension(parserRef.current, initialLanguageIdRef.current, (ms) => {
+            lastParseTimeRef.current = ms
+          }),
+        ),
+        wrapCompartment.of(initialLineWrappingRef.current ? EditorView.lineWrapping : []),
         ariaCompartment.of(
           EditorView.contentAttributes.of({
-            'aria-label': `${languageName} code editor`,
+            'aria-label': `${initialLanguageNameRef.current} code editor`,
             spellcheck: 'false',
           }),
         ),
@@ -228,11 +301,29 @@ export function CodeEditor({
       pos: initialHead,
     })
 
-    if (parserRef.current) {
-      onParseRef.current(runTimedParse(parserRef.current, view.state.doc.toString()))
+    emitParseIfChanged(view.state, true)
+    onMountRef.current?.()
+
+    let resizeObserver: ResizeObserver | null = null
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        view.requestMeasure()
+      })
+      resizeObserver.observe(host)
+    }
+
+    let cancelled = false
+    if ('fonts' in document) {
+      void document.fonts.ready.then(() => {
+        if (!cancelled) {
+          view.requestMeasure()
+        }
+      })
     }
 
     return () => {
+      cancelled = true
+      resizeObserver?.disconnect()
       view.destroy()
       viewRef.current = null
     }
@@ -241,15 +332,51 @@ export function CodeEditor({
   useEffect(() => {
     const view = viewRef.current
     if (!view) return
-    view.dispatch({
-      effects: languageCompartmentRef.current.reconfigure(
-        buildLanguageExtension(parser, languageId),
-      ),
-    })
-    if (parser) {
-      onParseRef.current(runTimedParse(parser, view.state.doc.toString()))
+
+    const languageChanged =
+      parser !== appliedParserRef.current || languageId !== appliedLanguageIdRef.current
+    const resetRequested = resetNonce !== appliedResetNonceRef.current
+    const currentDoc = view.state.doc.toString()
+    const docDiffers = value !== currentDoc
+
+    if (!languageChanged && !resetRequested && !docDiffers) {
+      return
     }
-  }, [parser, languageId])
+
+    appliedParserRef.current = parser
+    appliedLanguageIdRef.current = languageId
+    appliedResetNonceRef.current = resetNonce
+
+    const effects: StateEffect<unknown>[] = []
+    if (languageChanged) {
+      lastTreeRef.current = null
+      effects.push(
+        languageCompartmentRef.current.reconfigure(
+          buildLanguageExtension(parser, languageId, (ms) => {
+            lastParseTimeRef.current = ms
+          }),
+        ),
+      )
+    }
+
+    if (languageChanged || resetRequested) {
+      effects.push(historyCompartmentRef.current.reconfigure(history()))
+    }
+
+    const spec: TransactionSpec = {
+      annotations: externalUpdateAnnotation.of(true),
+    }
+    if (effects.length > 0) {
+      spec.effects = effects
+    }
+    if (docDiffers) {
+      spec.changes = { from: 0, to: currentDoc.length, insert: value }
+      spec.selection = EditorSelection.cursor(0)
+      spec.scrollIntoView = true
+    }
+
+    view.dispatch(spec)
+  }, [parser, languageId, value, resetNonce])
 
   useEffect(() => {
     const view = viewRef.current
@@ -270,21 +397,8 @@ export function CodeEditor({
     view.dispatch({
       effects: wrapCompartmentRef.current.reconfigure(lineWrapping ? EditorView.lineWrapping : []),
     })
+    view.requestMeasure()
   }, [lineWrapping])
-
-  useEffect(() => {
-    const view = viewRef.current
-    if (!view) return
-    const currentDoc = view.state.doc.toString()
-    if (value !== currentDoc) {
-      lastExternalValueRef.current = value
-      view.dispatch({
-        changes: { from: 0, to: currentDoc.length, insert: value },
-        selection: EditorSelection.cursor(0),
-        scrollIntoView: true,
-      })
-    }
-  }, [value])
 
   useEffect(() => {
     const view = viewRef.current

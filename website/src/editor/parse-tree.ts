@@ -30,7 +30,7 @@ export interface BreadcrumbSegment {
   isError: boolean
 }
 
-const MAX_INSPECTED_NODES = 1200
+export const MAX_INSPECTED_NODES = 1200
 
 function formatPreview(text: string): string {
   const escaped = text.replaceAll('\n', '\\n').replaceAll('\t', '\\t').replaceAll('\r', '\\r')
@@ -38,22 +38,40 @@ function formatPreview(text: string): string {
   return `${escaped.slice(0, 35)}…`
 }
 
-function collectTagRanges(tree: Tree): Map<string, string> {
+function collectTagRanges(tree: Tree, maxTo: number): Map<string, string> {
   const map = new Map<string, string>()
-  highlightTree(tree, tagNameHighlighter, (from, to, classes) => {
-    const key = `${from}:${to}`
-    if (!map.has(key) && classes) {
-      map.set(key, classes.split(' ')[0] ?? classes)
-    }
-  })
+  highlightTree(
+    tree,
+    tagNameHighlighter,
+    (from, to, classes) => {
+      const key = `${from}:${to}`
+      if (!map.has(key) && classes) {
+        map.set(key, classes.split(' ')[0] ?? classes)
+      }
+    },
+    0,
+    maxTo,
+  )
   return map
 }
 
+function attachTagsToTree(node: TreeNodeItem, tagMap: Map<string, string>): void {
+  const hasSameRangeChild = node.children.some(
+    (child) => child.from === node.from && child.to === node.to,
+  )
+  if (!hasSameRangeChild) {
+    node.tagName = tagMap.get(`${node.from}:${node.to}`) ?? null
+  }
+  for (const child of node.children) {
+    attachTagsToTree(child, tagMap)
+  }
+}
+
 export function buildTreeSummary(tree: Tree, doc: string): TreeSummary {
-  const tagMap = collectTagRanges(tree)
   let totalNodes = 0
   let errorCount = 0
   let truncated = false
+  let maxInspectedTo = 0
 
   const cursor = tree.cursor()
 
@@ -61,12 +79,15 @@ export function buildTreeSummary(tree: Tree, doc: string): TreeSummary {
     totalNodes += 1
     const from = cursor.from
     const to = cursor.to
+    if (to > maxInspectedTo) {
+      maxInspectedTo = to
+    }
     const isError = cursor.type.isError
     if (isError) {
       errorCount += 1
     }
 
-    const name = cursor.name || (isError ? '⚠' : 'Anonymous')
+    const name = isError ? '⚠ Error' : cursor.name || 'Anonymous'
     const id = `${depth}:${from}:${to}:${name}:${totalNodes}`
     const children: TreeNodeItem[] = []
 
@@ -76,7 +97,7 @@ export function buildTreeSummary(tree: Tree, doc: string): TreeSummary {
           children.push(readNode(depth + 1))
         } else {
           truncated = true
-          countRemainingSubtree()
+          break
         }
       } while (cursor.nextSibling())
       cursor.parent()
@@ -85,7 +106,6 @@ export function buildTreeSummary(tree: Tree, doc: string): TreeSummary {
     const isLeaf = children.length === 0
     const rawSlice = isLeaf && to > from ? doc.slice(from, Math.min(to, from + 80)) : ''
     const preview = rawSlice ? formatPreview(rawSlice) : null
-    const tagName = tagMap.get(`${from}:${to}`) ?? null
 
     return {
       id,
@@ -94,26 +114,15 @@ export function buildTreeSummary(tree: Tree, doc: string): TreeSummary {
       to,
       depth,
       isError,
-      tagName,
+      tagName: null,
       preview,
       children,
     }
   }
 
-  function countRemainingSubtree(): void {
-    totalNodes += 1
-    if (cursor.type.isError) {
-      errorCount += 1
-    }
-    if (cursor.firstChild()) {
-      do {
-        countRemainingSubtree()
-      } while (cursor.nextSibling())
-      cursor.parent()
-    }
-  }
-
   const root = readNode(0)
+  const tagMap = collectTagRanges(tree, maxInspectedTo)
+  attachTagsToTree(root, tagMap)
 
   return {
     root,
@@ -135,7 +144,7 @@ export function getCursorBreadcrumbs(tree: Tree, pos: number): BreadcrumbSegment
   while (current) {
     segments.push({
       id: `${index}:${current.from}:${current.to}:${current.name}`,
-      name: current.name || (current.type.isError ? '⚠' : 'Node'),
+      name: current.type.isError ? '⚠ Error' : current.name || 'Node',
       from: current.from,
       to: current.to,
       isError: current.type.isError,

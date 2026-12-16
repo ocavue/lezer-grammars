@@ -10,11 +10,9 @@ declare module 'virtual:lezer-grammars' {
     name: string
     packageName: string
     importPath: string
-    description: string
     origin: GrammarOrigin
     upstream: string | null
     extensions: string[]
-    sampleNames: string[]
     defaultSampleName: string
     githubPath: string
   }
@@ -31,7 +29,7 @@ declare module 'virtual:lezer-grammars' {
 
   export const grammars: readonly GrammarMeta[]
   export const defaultGrammarId: string
-  export const initialSamples: Readonly<Record<string, readonly GrammarSample[]>>
+  export const initialSample: GrammarSample | null
   export const loadParser: (id: string) => Promise<ParserModule>
   export const loadSamples: (id: string) => Promise<readonly GrammarSample[]>
 }

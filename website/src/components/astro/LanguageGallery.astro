@@ -1,0 +1,343 @@
+---
+import type { GrammarMeta } from 'virtual:lezer-grammars'
+
+import type { HighlightedLine } from '../../editor/static-highlight.ts'
+import { syntaxClassMap } from '../../editor/syntax-highlight.ts'
+import { getOriginLabel } from '../../lib/events.ts'
+import { galleryClasses, iconClasses } from '../../styles/sections.ts'
+
+interface Props {
+  grammars: readonly GrammarMeta[]
+  previews: Readonly<Record<string, readonly HighlightedLine[]>>
+  defaultGrammarId: string
+}
+
+const { grammars, previews, defaultGrammarId } = Astro.props
+
+const customCount = grammars.filter((g) => g.origin === 'custom').length
+const officialCount = grammars.length - customCount
+---
+
+<section id="languages" class={galleryClasses.section} aria-labelledby="languages-heading">
+  <div class={galleryClasses.container}>
+    <div class={galleryClasses.headerRow}>
+      <div class={galleryClasses.headerText}>
+        <span class={galleryClasses.eyebrow}>Language Catalog</span>
+        <h2 id="languages-heading" class={galleryClasses.heading}>
+          {grammars.length} languages, ready to import.
+        </h2>
+        <p class={galleryClasses.subtitle}>
+          Every preview below is syntax-highlighted at build time with its real Lezer parser. Click
+          any card to load it live in the showcase above.
+        </p>
+      </div>
+    </div>
+
+    <div class={galleryClasses.controlsBar}>
+      <div class={galleryClasses.searchWrap}>
+        <span class={galleryClasses.searchIcon} aria-hidden="true">
+          <svg
+            class={iconClasses.sm}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20L16.2 16.2"></path>
+          </svg>
+        </span>
+        <input
+          id="gallery-search"
+          type="text"
+          class={galleryClasses.searchInput}
+          placeholder={`Filter ${grammars.length} languages by name or extension…`}
+          aria-label="Filter languages"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button
+          id="gallery-search-clear"
+          type="button"
+          class={`${galleryClasses.clearButton} ${galleryClasses.hidden}`}
+          aria-label="Clear language filter"
+        >
+          <svg
+            class={iconClasses.sm}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12"></path>
+            <path d="M18 6l-12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class={galleryClasses.filterGroup} role="group" aria-label="Filter by grammar origin">
+        <button
+          type="button"
+          class={galleryClasses.filterButtonActive}
+          data-gallery-filter="all"
+          aria-pressed="true"
+        >
+          All ({grammars.length})
+        </button>
+        <button
+          type="button"
+          class={galleryClasses.filterButton}
+          data-gallery-filter="custom"
+          aria-pressed="false"
+        >
+          Custom ({customCount})
+        </button>
+        <button
+          type="button"
+          class={galleryClasses.filterButton}
+          data-gallery-filter="official"
+          aria-pressed="false"
+        >
+          Official ({officialCount})
+        </button>
+      </div>
+    </div>
+
+    <div id="gallery-grid" class={galleryClasses.grid}>
+      {grammars.map((grammar) => {
+        const isActive = grammar.id === defaultGrammarId
+        const originLabel = getOriginLabel(grammar)
+        const lines = previews[grammar.id] ?? []
+        const searchBlob = [
+          grammar.name,
+          grammar.id,
+          grammar.importPath,
+          grammar.packageName,
+          originLabel,
+          ...grammar.extensions,
+        ]
+          .join(' ')
+          .toLowerCase()
+
+        return (
+          <button
+            type="button"
+            class={isActive ? galleryClasses.cardActive : galleryClasses.card}
+            data-gallery-card={grammar.id}
+            data-origin={grammar.origin}
+            data-search={searchBlob}
+            aria-pressed={isActive ? 'true' : 'false'}
+          >
+            <div class={galleryClasses.cardTop}>
+              <div class={galleryClasses.cardTitleGroup}>
+                <span class={galleryClasses.cardName}>{grammar.name}</span>
+                {grammar.extensions[0] && (
+                  <span class={galleryClasses.cardExt}>{grammar.extensions[0]}</span>
+                )}
+              </div>
+              <span
+                class={
+                  grammar.origin === 'custom'
+                    ? galleryClasses.badgeCustom
+                    : galleryClasses.badgeOfficial
+                }
+              >
+                {originLabel}
+              </span>
+            </div>
+
+            <div class={galleryClasses.snippetBox}>
+              <pre class={galleryClasses.previewPre}>
+                  <code>
+                    {lines.map((line) => (
+                      <span class={galleryClasses.previewLine}>
+                        {line.map((token) =>
+                          token.styleKeys.length === 0 ? (
+                            <span>{token.text}</span>
+                          ) : (
+                            <span
+                              class={token.styleKeys.map((key) => syntaxClassMap[key]).join(' ')}
+                            >
+                              {token.text}
+                            </span>
+                          ),
+                        )}
+                      </span>
+                    ))}
+                  </code>
+                </pre>
+            </div>
+
+            <div class={galleryClasses.cardFooter}>
+              <span class={galleryClasses.cardImport}>{grammar.importPath}</span>
+              <span class={galleryClasses.tryLabel} data-card-status>
+                <span
+                  class={
+                    isActive
+                      ? galleryClasses.activeDot
+                      : `${galleryClasses.activeDot} ${galleryClasses.hidden}`
+                  }
+                  data-active-dot
+                  aria-hidden="true"
+                />
+                <span data-status-text>{isActive ? 'Active' : 'Try live'}</span>
+              </span>
+            </div>
+          </button>
+        )
+      })}
+
+      <a
+        id="gallery-roadmap-card"
+        href="https://github.com/prosekit/lezer-grammars/issues"
+        target="_blank"
+        rel="noopener noreferrer"
+        class={galleryClasses.roadmapCard}
+      >
+        <h3 class={galleryClasses.roadmapTitle}>Growing to 100+ languages</h3>
+        <p class={galleryClasses.roadmapDesc}>
+          Missing a language you need? Request a grammar or open a pull request. Every package in
+          grammars/ is picked up automatically.
+        </p>
+        <span class={galleryClasses.roadmapCta}>
+          <span>Request a grammar</span>
+          <svg
+            class={iconClasses.sm}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14"></path>
+            <path d="M13 6l6 6-6 6"></path>
+          </svg>
+        </span>
+      </a>
+    </div>
+
+    <div
+      id="gallery-empty"
+      class={`${galleryClasses.emptyState} ${galleryClasses.hidden}`}
+      role="status"
+    >
+      No languages match your current search and filter.
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    dispatchSelectLanguage,
+    LANGUAGE_CHANGED_EVENT,
+    type LanguageChangedDetail,
+  } from '../../lib/events.ts'
+  import { galleryClasses } from '../../styles/sections.ts'
+
+  const searchInput = document.getElementById('gallery-search') as HTMLInputElement | null
+  const clearBtn = document.getElementById('gallery-search-clear') as HTMLButtonElement | null
+  const filterButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-gallery-filter]'),
+  )
+  const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gallery-card]'))
+  const roadmapCard = document.getElementById('gallery-roadmap-card')
+  const emptyState = document.getElementById('gallery-empty')
+
+  let activeFilter = 'all'
+  let activeLangId =
+    cards.find((card) => card.getAttribute('aria-pressed') === 'true')?.dataset.galleryCard ?? ''
+
+  function applyFilters(): void {
+    const query = (searchInput?.value ?? '').trim().toLowerCase()
+    if (clearBtn) {
+      clearBtn.classList.toggle(galleryClasses.hidden, query.length === 0)
+    }
+
+    let visibleCount = 0
+    for (const card of cards) {
+      const origin = card.dataset.origin ?? ''
+      const searchText = card.dataset.search ?? ''
+      const matchesOrigin = activeFilter === 'all' || origin === activeFilter
+      const matchesQuery = query.length === 0 || searchText.includes(query)
+      const isVisible = matchesOrigin && matchesQuery
+      card.classList.toggle(galleryClasses.hidden, !isVisible)
+      if (isVisible) visibleCount += 1
+    }
+
+    if (roadmapCard) {
+      roadmapCard.classList.toggle(galleryClasses.hidden, query.length > 0)
+    }
+    if (emptyState) {
+      emptyState.classList.toggle(galleryClasses.hidden, visibleCount > 0)
+    }
+  }
+
+  function updateActiveCard(nextId: string): void {
+    activeLangId = nextId
+    for (const card of cards) {
+      const isSelected = card.dataset.galleryCard === activeLangId
+      card.className = isSelected ? galleryClasses.cardActive : galleryClasses.card
+      card.setAttribute('aria-pressed', isSelected ? 'true' : 'false')
+      const dot = card.querySelector('[data-active-dot]')
+      const label = card.querySelector('[data-status-text]')
+      if (dot) {
+        dot.className = isSelected
+          ? galleryClasses.activeDot
+          : `${galleryClasses.activeDot} ${galleryClasses.hidden}`
+      }
+      if (label) {
+        label.textContent = isSelected ? 'Active' : 'Try live'
+      }
+    }
+    applyFilters()
+  }
+
+  for (const card of cards) {
+    card.addEventListener('click', () => {
+      const id = card.dataset.galleryCard
+      if (!id) return
+      dispatchSelectLanguage({ id, scrollToShowcase: true })
+    })
+  }
+
+  for (const btn of filterButtons) {
+    btn.addEventListener('click', () => {
+      activeFilter = btn.dataset.galleryFilter ?? 'all'
+      for (const other of filterButtons) {
+        const isCurrent = other === btn
+        other.className = isCurrent
+          ? galleryClasses.filterButtonActive
+          : galleryClasses.filterButton
+        other.setAttribute('aria-pressed', isCurrent ? 'true' : 'false')
+      }
+      applyFilters()
+    })
+  }
+
+  searchInput?.addEventListener('input', applyFilters)
+  clearBtn?.addEventListener('click', () => {
+    if (!searchInput) return
+    searchInput.value = ''
+    applyFilters()
+    searchInput.focus()
+  })
+
+  const urlLang = new URLSearchParams(window.location.search).get('lang')
+  if (urlLang && cards.some((card) => card.dataset.galleryCard === urlLang)) {
+    updateActiveCard(urlLang)
+  }
+
+  window.addEventListener(LANGUAGE_CHANGED_EVENT, (event: Event) => {
+    const detail = (event as CustomEvent<LanguageChangedDetail>).detail
+    if (detail?.id) {
+      updateActiveCard(detail.id)
+    }
+  })
+</script>
