@@ -1,0 +1,59 @@
+@dialects { ros1 }
+
+@top Document { line? (newline line?)* }
+
+line { Annotation? declaration | Annotation | Separator }
+
+declaration {
+  Field<Type, scalar> | Constant<Type, scalar> |
+  Field<StringType, stringValue> | Constant<StringType, stringConstant>
+}
+
+Field<type, value> { type ArraySize? Property (value | Array)? }
+Constant<type, value> { type ConstantName "=" value }
+
+Property { identifier }
+ConstantName { identifier }
+
+Type { TypeName ("/" TypeName)? }
+TypeName { typeWord }
+StringType { StringName ("<=" Integer)? }
+StringName { @specialize<typeWord, "string" | "wstring"> }
+ArraySize { "[" ("<="? Integer)? "]" }
+
+Array { "[" ((scalar | String) ("," (scalar | String))* ","?)? "]" }
+scalar { Boolean | Number }
+stringConstant { (legacyString | stringValue)? }
+stringValue { String | BareString }
+
+@skip { space | Comment }
+
+@tokens {
+  space { $[ \t\u{feff}]+ }
+  newline { "\r\n" | $[\r\n] }
+  Comment { "#" ![\r\n]* }
+  Annotation { "@optional" }
+  Separator { "---" }
+  identifier { $[a-zA-Z] $[a-zA-Z0-9_]* }
+  typeWord { identifier }
+  Integer { @digit+ }
+  Boolean { "true" | "false" | "True" | "False" | "TRUE" | "FALSE" }
+  Number {
+    $[+\-]? (
+      ("nan" | "NaN" | "inf" | "Inf" | "Infinity") |
+      "0" ($[xX] $[0-9a-fA-F]+ | $[bB] $[01]+ | $[oO] $[0-7]+) |
+      (@digit+ ("." @digit*)? | "." @digit+) ($[eE] $[+\-]? @digit+)?
+    )
+  }
+  escape { "\\" ![\r\n] }
+  String {
+    '"' (![\\\r\n"] | escape)* '"' |
+    "'" (![\\\r\n'] | escape)* "'"
+  }
+  legacyString[@dialect=ros1, @name=BareString] { ![\u{feff} \t\r\n] ![\r\n]* }
+  @precedence { legacyString, Comment, String, BareString }
+  BareString { ![\u{feff} \t\r\n#"'=\[] (![ \t\r\n#] | $[ \t]+ ![ \t\r\n#])* }
+}
+
+@external propSource rosmsgHighlighting from "./highlight.ts"
+@detectDelim
