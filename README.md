@@ -108,8 +108,6 @@ Each language is a package in `grammars/`:
 - `test/samples/` holds the tests. Each file is one test. To add a test, add a file and run `pnpm run test:update`. Then check the new file in `test/snapshots/`.
 - `test/samples/demo.<ext>` is the sample that the website shows. Without it, the website shows the largest sample that is not `errors.<ext>`.
 
-The website in `website/` finds every package in `grammars/` by itself. Run `pnpm -F @lezer-grammars/website dev` to start it.
-
 ## License
 
 MIT
