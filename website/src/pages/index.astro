@@ -1,14 +1,42 @@
-<html lang="en">
+---
+import '../styles/stylex.css'
+
+import { Playground } from '../components/Playground.tsx'
+import { bodyBaseClass, darkThemeClass, htmlBaseClass, lightThemeClass } from '../styles/page.ts'
+---
+
+<!doctype html>
+<html lang="en" class={htmlBaseClass}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>lezer-grammars</title>
+    <meta
+      name="description"
+      content="Interactive syntax highlighting playground and live parse tree inspector for lezer-grammars."
+    />
+    <title>lezer-grammars: Live Lezer Syntax Highlighting Playground</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+      rel="stylesheet"
+    />
+    {import.meta.env.DEV && <link rel="stylesheet" href="/virtual:stylex.css" />}
+    <script is:inline define:vars={{ lightThemeClass, darkThemeClass }}>
+      try {
+        const stored = localStorage.getItem('lezer-grammars-theme')
+        const root = document.documentElement
+        if (stored === 'light') {
+          root.classList.add(...lightThemeClass.split(' ').filter(Boolean))
+          root.style.colorScheme = 'light'
+        } else if (stored === 'dark') {
+          root.classList.add(...darkThemeClass.split(' ').filter(Boolean))
+          root.style.colorScheme = 'dark'
+        }
+      } catch {}
+    </script>
   </head>
-  <body>
-    <h1>lezer-grammars</h1>
-    <p>A collection of Lezer grammars...</p>
-    <p>
-      <a href="https://github.com/prosekit/lezer-grammars">GitHub</a>
-    </p>
+  <body class={bodyBaseClass}>
+    <Playground client:load />
   </body>
 </html>
