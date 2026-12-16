@@ -23,7 +23,9 @@ export const treeStyles = stylex.create({
     lineHeight: lineHeights.code,
   },
   row: {
-    display: 'flex',
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr) auto',
+    columnGap: space.md,
     alignItems: 'stretch',
     width: '100%',
     minHeight: { default: 'auto', [media.coarse]: sizes.touchTarget },
@@ -47,6 +49,12 @@ export const treeStyles = stylex.create({
       default: colors.accentSoft,
       ':hover': colors.accentSoft,
     },
+  },
+  main: {
+    display: 'flex',
+    alignItems: 'stretch',
+    minWidth: 0,
+    overflow: 'hidden',
   },
   indent: (depth: number) => ({
     flexShrink: 0,
@@ -75,9 +83,6 @@ export const treeStyles = stylex.create({
     whiteSpace: 'pre',
   },
   range: {
-    flexShrink: 0,
-    marginInlineStart: 'auto',
-    paddingInlineStart: space.md,
     color: colors.textFaint,
   },
   badge: {

@@ -23,6 +23,7 @@ const MAX_TEXT = 28
 
 export const ROW_CLASS: string = getClassName(styles.row, focus.inset)
 const BADGE_CLASS = getClassName(styles.badge)
+const MAIN_CLASS = getClassName(styles.main)
 export const ACTIVE_ROW_CLASS: string = getClassName(styles.row, styles.active, focus.inset)
 
 function isVisible(name: string): boolean {
@@ -107,7 +108,7 @@ export function renderTreeRows(rows: TreeRow[], text: string, interactive: boole
       .map((token) => `<span class="${BADGE_CLASS} ${TOKEN_CLASSES[token]}">${token}</span>`)
       .join('')
     const range = `<span class="${getClassName(styles.range)}">${row.from}–${row.to}</span>`
-    html += `<li><${tag} class="${ROW_CLASS}"${attrs}>${renderIndent(row.depth)}${name}${badges}${quoted}${range}</${tag}></li>`
+    html += `<li><${tag} class="${ROW_CLASS}"${attrs}><span class="${MAIN_CLASS}">${renderIndent(row.depth)}${name}${badges}${quoted}</span>${range}</${tag}></li>`
   }
   if (rows.length > MAX_ROWS) {
     html += `<li class="${getClassName(styles.truncated)}">First ${MAX_ROWS.toLocaleString('en-US')} nodes</li>`
