@@ -1,0 +1,73 @@
+ 1 │ @host = api.example.com
+   │ │└──┤ │ └─────────────┴─ VariableValue · string
+   │ │   │ └───────────────── "=" · operator
+   │ │   └─────────────────── VariableName · variableName.definition
+   │ └─────────────────────── "@" · meta
+   │                          in Document › VariableDefinition
+ 2 │ @token = abc123
+   │ │└───┤ │ └────┴─ VariableValue · string
+   │ │    │ └──────── "=" · operator
+   │ │    └────────── VariableName · variableName.definition
+   │ └─────────────── "@" · meta
+   │                  in Document › VariableDefinition
+ 3 │
+ 4 │ GET https://{{host}}/items HTTP/1.1
+   │ └─┤ └────────────────────┤ └──────┴─ HttpVersion · meta
+   │   │                      └────────── RequestTarget · url
+   │   └───────────────────────────────── Method · keyword
+   │                                      in Document › Message › RequestLine
+ 5 │ # Comment between headers
+   │ └───────────────────────┴─ Comment · comment
+   │                            in Document › Message
+ 6 │ Authorization: Bearer {{token}}
+   │ └───────────┤│ └──────────────┴─ HeaderValue · string
+   │             │└────────────────── ":" · punctuation
+   │             └─────────────────── HeaderName · propertyName
+   │                                  in Document › Message › Header
+ 7 │
+ 8 │ ### Body from a file
+   │ └──────────────────┴─ Separator · comment
+   │                       in Document
+ 9 │ POST https://{{host}}/items HTTP/1.1
+   │ └──┤ └────────────────────┤ └──────┴─ HttpVersion · meta
+   │    │                      └────────── RequestTarget · url
+   │    └───────────────────────────────── Method · keyword
+   │                                       in Document › Message › RequestLine
+10 │ Content-Type: application/json
+   │ └──────────┤│ └──────────────┴─ HeaderValue · string
+   │            │└────────────────── ":" · punctuation
+   │            └─────────────────── HeaderName · propertyName
+   │                                 in Document › Message › Header
+11 │
+12 │ < ./item.json
+   │ └───────────┴─ Body
+   │                in Document › Message
+13 │
+14 │ ### GraphQL
+   │ └─────────┴─ Separator · comment
+   │              in Document
+15 │ POST https://{{host}}/graphql HTTP/1.1
+   │ └──┤ └──────────────────────┤ └──────┴─ HttpVersion · meta
+   │    │                        └────────── RequestTarget · url
+   │    └─────────────────────────────────── Method · keyword
+   │                                         in Document › Message › RequestLine
+16 │ Content-Type: application/json
+   │ └──────────┤│ └──────────────┴─ HeaderValue · string
+   │            │└────────────────── ":" · punctuation
+   │            └─────────────────── HeaderName · propertyName
+   │                                 in Document › Message › Header
+17 │ X-Request-Type: GraphQL
+   │ └────────────┤│ └─────┴─ HeaderValue · string
+   │              │└───────── ":" · punctuation
+   │              └────────── HeaderName · propertyName
+   │                          in Document › Message › Header
+18 │
+19 │ query Items {
+   │ └───────────┴─ Body
+   │                in Document › Message
+20 │   items { id }
+   │ └────────────┴─ Body
+   │                 in Document › Message
+21 │ }
+   │ └─ Body
+   │    in Document › Message

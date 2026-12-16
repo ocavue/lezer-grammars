@@ -1,0 +1,161 @@
+@precedence {
+  member,
+  call,
+  prefix,
+  times @left,
+  plus @left,
+  compare @left,
+  equal @left,
+  and @left,
+  or @left,
+  cond @right
+}
+
+@top ConfigFile { (newline | statement)* }
+
+statement { Attribute | Block }
+
+Attribute { PropertyName "=" expression }
+
+Block { BlockType (String | LabelName)* Body }
+
+Body { "{" (newline | statement)* "}" }
+
+expression[@isGroup=Expression] {
+  Number |
+  BooleanLiteral |
+  Null |
+  String |
+  Heredoc |
+  VariableName |
+  CallExpression |
+  Tuple |
+  Object |
+  ForTupleExpression |
+  ForObjectExpression |
+  ParenthesizedExpression |
+  GetAttr |
+  Index |
+  Splat |
+  UnaryExpression |
+  BinaryExpression |
+  ConditionalExpression
+}
+
+BooleanLiteral { trueKeyword | falseKeyword }
+Null { nullKeyword }
+
+trueKeyword { @specialize<identifier, "true"> }
+falseKeyword { @specialize<identifier, "false"> }
+nullKeyword { @specialize<identifier, "null"> }
+
+name { identifier | trueKeyword | falseKeyword | nullKeyword | forKeyword | inKeyword | ifKeyword }
+
+ParenthesizedExpression { "(" expression ")" }
+
+CallExpression { FunctionName !call ArgList }
+FunctionName { identifier ("::" identifier)* }
+ArgList { "(" (expression ("," expression)* ("," | "...")?)? ")" }
+
+GetAttr { expression !member "." (PropertyName | Number) }
+Index { expression !member "[" expression "]" }
+Splat { expression !member ("." "*" | "[" "*" "]") }
+
+UnaryExpression { !prefix ("!" | "-") expression }
+
+BinaryExpression {
+  expression !times ("*" | "/" | "%") expression |
+  expression !plus ("+" | "-") expression |
+  expression !compare (">" | ">=" | "<" | "<=") expression |
+  expression !equal ("==" | "!=") expression |
+  expression !and "&&" expression |
+  expression !or "||" expression
+}
+
+ConditionalExpression { expression !cond "?" expression ":" expression }
+
+Tuple { "[" (expression ("," expression)* ","?)? "]" }
+
+lbrace { "{" newline* }
+
+Object { lbrace (ObjectItem (objectSeparator ObjectItem)* objectSeparator?)? "}" }
+objectSeparator { ("," | newline) newline* }
+ObjectItem { expression ("=" | ":") expression }
+
+ForTupleExpression { "[" forIntro expression forCondition? "]" }
+ForObjectExpression { lbrace forIntro expression "=>" expression "..."? forCondition? newline* "}" }
+forIntro { forKeyword VariableName ("," VariableName)? inKeyword expression ":" }
+forCondition { ifKeyword expression }
+
+forKeyword[@name=for] { @specialize<identifier, "for"> }
+inKeyword[@name=in] { @specialize<identifier, "in"> }
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+endifKeyword[@name=endif] { @specialize<identifier, "endif"> }
+endforKeyword[@name=endfor] { @specialize<identifier, "endfor"> }
+
+@skip {} {
+  String { stringStart templatePart* stringEnd }
+  Heredoc { HeredocStart templatePart* HeredocEnd }
+  TemplateIf { TemplateIfDirective templatePart* (TemplateElseDirective templatePart*)? TemplateEndifDirective }
+  TemplateFor { TemplateForDirective templatePart* TemplateEndforDirective }
+}
+
+templatePart { TemplateContent | Escape | TemplateInterpolation | TemplateIf | TemplateFor }
+
+TemplateInterpolation { "${" strip? expression strip? "}" }
+TemplateIfDirective { ifOpen strip? ifKeyword expression strip? "}" }
+TemplateElseDirective { elseOpen strip? elseKeyword strip? "}" }
+TemplateEndifDirective { endifOpen strip? endifKeyword strip? "}" }
+TemplateForDirective { forOpen strip? forKeyword VariableName ("," VariableName)? inKeyword expression strip? "}" }
+TemplateEndforDirective { endforOpen strip? endforKeyword strip? "}" }
+
+strip { "~" }
+
+PropertyName { name }
+BlockType { name }
+LabelName { identifier }
+VariableName { identifier }
+
+@context trackTemplate from "./tokens.ts"
+
+@external tokens newlineTokenizer from "./tokens.ts" { newline }
+
+@external tokens templateTokenizer from "./tokens.ts" {
+  TemplateContent,
+  Escape,
+  stringEnd,
+  HeredocEnd,
+  ifOpen[@name="%{"],
+  elseOpen[@name="%{"],
+  endifOpen[@name="%{"],
+  forOpen[@name="%{"],
+  endforOpen[@name="%{"]
+}
+
+@external tokens startTokenizer from "./tokens.ts" { HeredocStart, stringStart }
+
+@skip { space | Comment | BlockComment }
+
+@tokens {
+  space { ($[ \t\r\n] | "\u{feff}")+ }
+  Comment { ("#" | "//") ![\n]* }
+  BlockComment { "/*" blockCommentRest }
+  blockCommentRest { ![*] blockCommentRest | "*" blockCommentAfterStar }
+  blockCommentAfterStar { "/" | "*" blockCommentAfterStar | ![/*] blockCommentRest }
+
+  identifier { $[a-zA-Z_\u{a1}-\u{fefe}\u{ff00}-\u{10ffff}] $[a-zA-Z0-9_\-\u{a1}-\u{fefe}\u{ff00}-\u{10ffff}]* }
+
+  Number { @digit+ ("." @digit+)? ($[eE] $[+\-]? @digit+)? }
+
+  "${"
+  "=" ":" "," "..." "=>" "::" "." "?" "~"
+  "(" ")" "[" "]" "{" "}"
+  "!" "-" "+" "*" "/" "%" ">" ">=" "<" "<=" "==" "!=" "&&" "||"
+
+  @precedence { Comment, BlockComment, "/" }
+}
+
+@external propSource hclHighlighting from "./highlight.ts"
+
+@detectDelim

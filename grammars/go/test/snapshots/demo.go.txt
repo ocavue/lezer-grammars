@@ -1,0 +1,262 @@
+ 1 │ // Package shapes measures simple shapes.
+   │ └───────────────────────────────────────┴─ LineComment · comment
+   │                                            in SourceFile
+ 2 │ package shapes
+   │ └─────┤ └────┴─ DefName · variableName.definition
+   │       └──────── package · keyword
+   │                 in SourceFile › PackageClause
+ 3 │
+ 4 │ import (
+   │ └────┤ └─ "(" · punctuation   in SourceFile › ImportDecl › SpecList
+   │      └─── import · keyword    in SourceFile › ImportDecl
+ 5 │ →"errors"
+   │  └──────┴─ String · string
+   │            in SourceFile › ImportDecl › SpecList › ImportSpec
+ 6 │ →"fmt"
+   │  └───┴─ String · string
+   │         in SourceFile › ImportDecl › SpecList › ImportSpec
+ 7 │ →"math"
+   │  └────┴─ String · string
+   │          in SourceFile › ImportDecl › SpecList › ImportSpec
+ 8 │ )
+   │ └─ ")" · punctuation
+   │    in SourceFile › ImportDecl › SpecList
+ 9 │
+10 │ var ErrNegative = errors.New("shapes: negative size")
+   │ └─┤ └─────────┤ │ └────┤│└─┤│└─────────────────────┤└─ ")" · punctuation                   in SourceFile › VarDecl › VarSpec › CallExpr › Arguments
+   │   │           │ │      ││  ││                      └── String · string                     in SourceFile › VarDecl › VarSpec › CallExpr › Arguments
+   │   │           │ │      ││  │└───────────────────────── "(" · punctuation                   in SourceFile › VarDecl › VarSpec › CallExpr › Arguments
+   │   │           │ │      ││  └────────────────────────── FieldName · propertyName            in SourceFile › VarDecl › VarSpec › CallExpr › SelectorExpr
+   │   │           │ │      │└───────────────────────────── "." · operator                      in SourceFile › VarDecl › VarSpec › CallExpr › SelectorExpr
+   │   │           │ │      └────────────────────────────── VariableName · variableName         in SourceFile › VarDecl › VarSpec › CallExpr › SelectorExpr
+   │   │           │ └───────────────────────────────────── "=" · operator                      in SourceFile › VarDecl › VarSpec
+   │   │           └─────────────────────────────────────── DefName · variableName.definition   in SourceFile › VarDecl › VarSpec
+   │   └─────────────────────────────────────────────────── var · keyword                       in SourceFile › VarDecl
+11 │
+12 │ type Shape interface {
+   │ └──┤ └───┤ └───────┤ └─ "{" · punctuation     in SourceFile › TypeDecl › TypeSpec › InterfaceType › InterfaceBody
+   │    │     │         └─── interface · keyword   in SourceFile › TypeDecl › TypeSpec › InterfaceType
+   │    │     └───────────── DefName · typeName    in SourceFile › TypeDecl › TypeSpec
+   │    └─────────────────── type · keyword        in SourceFile › TypeDecl
+13 │ →Area() float64
+   │  └──┤││ └─────┴─ TypeName · typeName        in SourceFile › TypeDecl › TypeSpec › InterfaceType › InterfaceBody › MethodElem
+   │     ││└───────── ")" · punctuation          in SourceFile › TypeDecl › TypeSpec › InterfaceType › InterfaceBody › MethodElem › Parameters
+   │     │└────────── "(" · punctuation          in SourceFile › TypeDecl › TypeSpec › InterfaceType › InterfaceBody › MethodElem › Parameters
+   │     └─────────── FieldName · propertyName   in SourceFile › TypeDecl › TypeSpec › InterfaceType › InterfaceBody › MethodElem
+14 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › TypeDecl › TypeSpec › InterfaceType › InterfaceBody
+15 │
+16 │ type Circle struct {
+   │ └──┤ └────┤ └────┤ └─ "{" · punctuation    in SourceFile › TypeDecl › TypeSpec › StructType › StructBody
+   │    │      │      └─── struct · keyword     in SourceFile › TypeDecl › TypeSpec › StructType
+   │    │      └────────── DefName · typeName   in SourceFile › TypeDecl › TypeSpec
+   │    └───────────────── type · keyword       in SourceFile › TypeDecl
+17 │ →Radius float64 `json:"radius"`
+   │  └────┤ └─────┤ └─────────────┴─ String · string
+   │       │       └───────────────── TypeName · typeName
+   │       └───────────────────────── FieldName · propertyName
+   │                                  in SourceFile › TypeDecl › TypeSpec › StructType › StructBody › FieldDecl
+18 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › TypeDecl › TypeSpec › StructType › StructBody
+19 │
+20 │ func (c Circle) Area() float64 {
+   │ └──┤ ││ └────┤│ └──┤││ └─────┤ └─ "{" · punctuation                   in SourceFile › MethodDecl › Block
+   │    │ ││      ││    │││       └─── TypeName · typeName                 in SourceFile › MethodDecl
+   │    │ ││      ││    ││└─────────── ")" · punctuation                   in SourceFile › MethodDecl › Parameters
+   │    │ ││      ││    │└──────────── "(" · punctuation                   in SourceFile › MethodDecl › Parameters
+   │    │ ││      ││    └───────────── FieldName · propertyName            in SourceFile › MethodDecl
+   │    │ ││      │└────────────────── ")" · punctuation                   in SourceFile › MethodDecl › Parameters
+   │    │ ││      └─────────────────── TypeName · typeName                 in SourceFile › MethodDecl › Parameters › Parameter
+   │    │ │└────────────────────────── DefName · variableName.definition   in SourceFile › MethodDecl › Parameters › Parameter
+   │    │ └─────────────────────────── "(" · punctuation                   in SourceFile › MethodDecl › Parameters
+   │    └───────────────────────────── func · keyword                      in SourceFile › MethodDecl
+21 │ →return math.Pi * c.Radius * c.Radius
+   │  └────┤ └──┤│└┤ │ ││└────┤ │ ││└────┴─ FieldName · propertyName      in SourceFile › MethodDecl › Block › ReturnStatement › BinaryExp › SelectorExpr
+   │       │    ││ │ │ ││     │ │ │└─────── "." · operator                in SourceFile › MethodDecl › Block › ReturnStatement › BinaryExp › SelectorExpr
+   │       │    ││ │ │ ││     │ │ └──────── VariableName · variableName   in SourceFile › MethodDecl › Block › ReturnStatement › BinaryExp › SelectorExpr
+   │       │    ││ │ │ ││     │ └────────── ArithOp · operator            in SourceFile › MethodDecl › Block › ReturnStatement › BinaryExp
+   │       │    ││ │ │ ││     └──────────── FieldName · propertyName      in SourceFile › MethodDecl › Block › ReturnStatement › BinaryExp › BinaryExp › SelectorExpr
+   │       │    ││ │ │ │└────────────────── "." · operator                in SourceFile › MethodDecl › Block › ReturnStatement › BinaryExp › BinaryExp › SelectorExpr
+   │       │    ││ │ │ └─────────────────── VariableName · variableName   in SourceFile › MethodDecl › Block › ReturnStatement › BinaryExp › BinaryExp › SelectorExpr
+   │       │    ││ │ └───────────────────── ArithOp · operator            in SourceFile › MethodDecl › Block › ReturnStatement › BinaryExp › BinaryExp
+   │       │    ││ └─────────────────────── FieldName · propertyName      in SourceFile › MethodDecl › Block › ReturnStatement › BinaryExp › BinaryExp › SelectorExpr
+   │       │    │└───────────────────────── "." · operator                in SourceFile › MethodDecl › Block › ReturnStatement › BinaryExp › BinaryExp › SelectorExpr
+   │       │    └────────────────────────── VariableName · variableName   in SourceFile › MethodDecl › Block › ReturnStatement › BinaryExp › BinaryExp › SelectorExpr
+   │       └─────────────────────────────── return · keyword              in SourceFile › MethodDecl › Block › ReturnStatement
+22 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › MethodDecl › Block
+23 │
+24 │ // Largest returns the shape with the largest area.
+   │ └─────────────────────────────────────────────────┴─ LineComment · comment
+   │                                                      in SourceFile
+25 │ func Largest[S Shape](shapes ...S) (S, error) {
+   │ └──┤ └─────┤││ └───┤││└────┤ └─┤││ │││ └───┤│ └─ "{" · punctuation                   in SourceFile › FunctionDecl › Block
+   │    │       │││     │││     │   │││ │││     │└─── ")" · punctuation                   in SourceFile › FunctionDecl › Parameters
+   │    │       │││     │││     │   │││ │││     └──── TypeName · typeName                 in SourceFile › FunctionDecl › Parameters › Parameter
+   │    │       │││     │││     │   │││ ││└────────── "," · punctuation                   in SourceFile › FunctionDecl › Parameters
+   │    │       │││     │││     │   │││ │└─────────── TypeName · typeName                 in SourceFile › FunctionDecl › Parameters › Parameter
+   │    │       │││     │││     │   │││ └──────────── "(" · punctuation                   in SourceFile › FunctionDecl › Parameters
+   │    │       │││     │││     │   ││└────────────── ")" · punctuation                   in SourceFile › FunctionDecl › Parameters
+   │    │       │││     │││     │   │└─────────────── TypeName · typeName                 in SourceFile › FunctionDecl › Parameters › Parameter
+   │    │       │││     │││     │   └──────────────── "..." · punctuation                 in SourceFile › FunctionDecl › Parameters › Parameter
+   │    │       │││     │││     └──────────────────── DefName · variableName.definition   in SourceFile › FunctionDecl › Parameters › Parameter
+   │    │       │││     ││└────────────────────────── "(" · punctuation                   in SourceFile › FunctionDecl › Parameters
+   │    │       │││     │└─────────────────────────── "]" · punctuation                   in SourceFile › FunctionDecl › TypeParams
+   │    │       │││     └──────────────────────────── TypeName · typeName                 in SourceFile › FunctionDecl › TypeParams › TypeParam
+   │    │       ││└────────────────────────────────── TypeName · typeName                 in SourceFile › FunctionDecl › TypeParams › TypeParam
+   │    │       │└─────────────────────────────────── "[" · punctuation                   in SourceFile › FunctionDecl › TypeParams
+   │    │       └──────────────────────────────────── DefName · variableName.definition   in SourceFile › FunctionDecl
+   │    └──────────────────────────────────────────── func · keyword                      in SourceFile › FunctionDecl
+26 │ →var best S
+   │  └─┤ └──┤ └─ TypeName · typeName                 in SourceFile › FunctionDecl › Block › VarDecl › VarSpec
+   │    │    └─── DefName · variableName.definition   in SourceFile › FunctionDecl › Block › VarDecl › VarSpec
+   │    └──────── var · keyword                       in SourceFile › FunctionDecl › Block › VarDecl
+27 │ →for i, s := range shapes {
+   │  └─┤ ││ │ └┤ └───┤ └────┤ └─ "{" · punctuation                   in SourceFile › FunctionDecl › Block › ForStatement › Block
+   │    │ ││ │  │     │      └─── VariableName · variableName         in SourceFile › FunctionDecl › Block › ForStatement › RangeClause
+   │    │ ││ │  │     └────────── range · keyword                     in SourceFile › FunctionDecl › Block › ForStatement › RangeClause
+   │    │ ││ │  └──────────────── ":=" · operator                     in SourceFile › FunctionDecl › Block › ForStatement › RangeClause
+   │    │ ││ └─────────────────── DefName · variableName.definition   in SourceFile › FunctionDecl › Block › ForStatement › RangeClause
+   │    │ │└───────────────────── "," · punctuation                   in SourceFile › FunctionDecl › Block › ForStatement › RangeClause
+   │    │ └────────────────────── DefName · variableName.definition   in SourceFile › FunctionDecl › Block › ForStatement › RangeClause
+   │    └──────────────────────── for · keyword                       in SourceFile › FunctionDecl › Block › ForStatement
+28 │ →→if s.Area() < 0 {
+   │   └┤ ││└──┤││ │ │ └─ "{" · punctuation             in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block
+   │    │ ││   │││ │ └─── Number · number               in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp
+   │    │ ││   │││ └───── CompareOp · operator          in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp
+   │    │ ││   ││└─────── ")" · punctuation             in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › CallExpr › Arguments
+   │    │ ││   │└──────── "(" · punctuation             in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › CallExpr › Arguments
+   │    │ ││   └───────── FieldName · propertyName      in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › CallExpr › SelectorExpr
+   │    │ │└───────────── "." · operator                in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › CallExpr › SelectorExpr
+   │    │ └────────────── VariableName · variableName   in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › CallExpr › SelectorExpr
+   │    └──────────────── if · keyword                  in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement
+29 │ →→→return best, fmt.Errorf("shape %d: %w", i, ErrNegative)
+   │    └────┤ └──┤│ └─┤│└────┤│└────────────┤│ ││ └─────────┤└─ ")" · punctuation             in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block › ReturnStatement › CallExpr › Arguments
+   │         │    ││   ││     ││             ││ ││           └── VariableName · variableName   in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block › ReturnStatement › CallExpr › Arguments
+   │         │    ││   ││     ││             ││ │└────────────── "," · punctuation             in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block › ReturnStatement › CallExpr › Arguments
+   │         │    ││   ││     ││             ││ └─────────────── VariableName · variableName   in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block › ReturnStatement › CallExpr › Arguments
+   │         │    ││   ││     ││             │└───────────────── "," · punctuation             in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block › ReturnStatement › CallExpr › Arguments
+   │         │    ││   ││     ││             └────────────────── String · string               in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block › ReturnStatement › CallExpr › Arguments
+   │         │    ││   ││     │└──────────────────────────────── "(" · punctuation             in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block › ReturnStatement › CallExpr › Arguments
+   │         │    ││   ││     └───────────────────────────────── FieldName · propertyName      in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block › ReturnStatement › CallExpr › SelectorExpr
+   │         │    ││   │└─────────────────────────────────────── "." · operator                in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block › ReturnStatement › CallExpr › SelectorExpr
+   │         │    ││   └──────────────────────────────────────── VariableName · variableName   in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block › ReturnStatement › CallExpr › SelectorExpr
+   │         │    │└──────────────────────────────────────────── "," · punctuation             in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block › ReturnStatement
+   │         │    └───────────────────────────────────────────── VariableName · variableName   in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block › ReturnStatement
+   │         └────────────────────────────────────────────────── return · keyword              in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block › ReturnStatement
+30 │ →→}
+   │   └─ "}" · punctuation
+   │      in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block
+31 │ →→if i == 0 || s.Area() > best.Area() {
+   │   └┤ │ └┤ │ └┤ ││└──┤││ │ └──┤│└──┤││ └─ "{" · punctuation             in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block
+   │    │ │  │ │  │ ││   │││ │    ││   ││└─── ")" · punctuation             in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › BinaryExp › CallExpr › Arguments
+   │    │ │  │ │  │ ││   │││ │    ││   │└──── "(" · punctuation             in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › BinaryExp › CallExpr › Arguments
+   │    │ │  │ │  │ ││   │││ │    ││   └───── FieldName · propertyName      in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › BinaryExp › CallExpr › SelectorExpr
+   │    │ │  │ │  │ ││   │││ │    │└───────── "." · operator                in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › BinaryExp › CallExpr › SelectorExpr
+   │    │ │  │ │  │ ││   │││ │    └────────── VariableName · variableName   in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › BinaryExp › CallExpr › SelectorExpr
+   │    │ │  │ │  │ ││   │││ └─────────────── CompareOp · operator          in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › BinaryExp
+   │    │ │  │ │  │ ││   ││└───────────────── ")" · punctuation             in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › BinaryExp › CallExpr › Arguments
+   │    │ │  │ │  │ ││   │└────────────────── "(" · punctuation             in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › BinaryExp › CallExpr › Arguments
+   │    │ │  │ │  │ ││   └─────────────────── FieldName · propertyName      in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › BinaryExp › CallExpr › SelectorExpr
+   │    │ │  │ │  │ │└─────────────────────── "." · operator                in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › BinaryExp › CallExpr › SelectorExpr
+   │    │ │  │ │  │ └──────────────────────── VariableName · variableName   in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › BinaryExp › CallExpr › SelectorExpr
+   │    │ │  │ │  └────────────────────────── LogicOp · operator            in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp
+   │    │ │  │ └───────────────────────────── Number · number               in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › BinaryExp
+   │    │ │  └─────────────────────────────── CompareOp · operator          in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › BinaryExp
+   │    │ └────────────────────────────────── VariableName · variableName   in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › BinaryExp › BinaryExp
+   │    └──────────────────────────────────── if · keyword                  in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement
+32 │ →→→best = s
+   │    └──┤ │ └─ VariableName · variableName
+   │       │ └─── "=" · operator
+   │       └───── VariableName · variableName
+   │              in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block › Assignment
+33 │ →→}
+   │   └─ "}" · punctuation
+   │      in SourceFile › FunctionDecl › Block › ForStatement › Block › IfStatement › Block
+34 │ →}
+   │  └─ "}" · punctuation
+   │     in SourceFile › FunctionDecl › Block › ForStatement › Block
+35 │ →return best, nil
+   │  └────┤ └──┤│ └─┴─ Nil · keyword
+   │       │    │└───── "," · punctuation
+   │       │    └────── VariableName · variableName
+   │       └─────────── return · keyword
+   │                    in SourceFile › FunctionDecl › Block › ReturnStatement
+36 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › FunctionDecl › Block
+37 │
+38 │ func main() {
+   │ └──┤ └──┤││ └─ "{" · punctuation                   in SourceFile › FunctionDecl › Block
+   │    │    ││└─── ")" · punctuation                   in SourceFile › FunctionDecl › Parameters
+   │    │    │└──── "(" · punctuation                   in SourceFile › FunctionDecl › Parameters
+   │    │    └───── DefName · variableName.definition   in SourceFile › FunctionDecl
+   │    └────────── func · keyword                      in SourceFile › FunctionDecl
+39 │ →done := make(chan struct{})
+   │  └──┤ └┤ └──┤│└──┤ └────┤││└─ ")" · punctuation                   in SourceFile › FunctionDecl › Block › VarDecl › CallExpr › Arguments
+   │     │  │    ││   │      ││└── "}" · punctuation                   in SourceFile › FunctionDecl › Block › VarDecl › CallExpr › Arguments › ChannelType › StructType › StructBody
+   │     │  │    ││   │      │└─── "{" · punctuation                   in SourceFile › FunctionDecl › Block › VarDecl › CallExpr › Arguments › ChannelType › StructType › StructBody
+   │     │  │    ││   │      └──── struct · keyword                    in SourceFile › FunctionDecl › Block › VarDecl › CallExpr › Arguments › ChannelType › StructType
+   │     │  │    ││   └─────────── chan · keyword                      in SourceFile › FunctionDecl › Block › VarDecl › CallExpr › Arguments › ChannelType
+   │     │  │    │└─────────────── "(" · punctuation                   in SourceFile › FunctionDecl › Block › VarDecl › CallExpr › Arguments
+   │     │  │    └──────────────── make                                in SourceFile › FunctionDecl › Block › VarDecl › CallExpr
+   │     │  └───────────────────── ":=" · operator                     in SourceFile › FunctionDecl › Block › VarDecl
+   │     └──────────────────────── DefName · variableName.definition   in SourceFile › FunctionDecl › Block › VarDecl
+40 │ →go func() {
+   │  └┤ └──┤││ └─ "{" · punctuation   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block
+   │   │    ││└─── ")" · punctuation   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Parameters
+   │   │    │└──── "(" · punctuation   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Parameters
+   │   │    └───── func · keyword      in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral
+   │   └────────── go · keyword        in SourceFile › FunctionDecl › Block › GoStatement
+41 │ →→defer close(done)
+   │   └───┤ └───┤│└──┤└─ ")" · punctuation             in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › DeferStatement › CallExpr › Arguments
+   │       │     ││   └── VariableName · variableName   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › DeferStatement › CallExpr › Arguments
+   │       │     │└────── "(" · punctuation             in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › DeferStatement › CallExpr › Arguments
+   │       │     └─────── VariableName · variableName   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › DeferStatement › CallExpr
+   │       └───────────── defer · keyword               in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › DeferStatement
+42 │ →→c, _ := Largest(Circle{1.5}, Circle{Radius: 2e-1})
+   │   ││ │ └┤ └─────┤│└────┤│└─┤││ └────┤│└────┤│ └──┤│└─ ")" · punctuation                   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl › CallExpr › Arguments
+   │   ││ │  │       ││     ││  │││      ││     ││    │└── "}" · punctuation                   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl › CallExpr › Arguments › TypedLiteral › LiteralValue
+   │   ││ │  │       ││     ││  │││      ││     ││    └─── Number · number                     in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl › CallExpr › Arguments › TypedLiteral › LiteralValue › Element
+   │   ││ │  │       ││     ││  │││      ││     │└──────── ":" · punctuation                   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl › CallExpr › Arguments › TypedLiteral › LiteralValue › Element
+   │   ││ │  │       ││     ││  │││      ││     └───────── VariableName · variableName         in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl › CallExpr › Arguments › TypedLiteral › LiteralValue › Element › Key
+   │   ││ │  │       ││     ││  │││      │└─────────────── "{" · punctuation                   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl › CallExpr › Arguments › TypedLiteral › LiteralValue
+   │   ││ │  │       ││     ││  │││      └──────────────── TypeName · typeName                 in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl › CallExpr › Arguments › TypedLiteral
+   │   ││ │  │       ││     ││  ││└─────────────────────── "," · punctuation                   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl › CallExpr › Arguments
+   │   ││ │  │       ││     ││  │└──────────────────────── "}" · punctuation                   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl › CallExpr › Arguments › TypedLiteral › LiteralValue
+   │   ││ │  │       ││     ││  └───────────────────────── Number · number                     in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl › CallExpr › Arguments › TypedLiteral › LiteralValue › Element
+   │   ││ │  │       ││     │└──────────────────────────── "{" · punctuation                   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl › CallExpr › Arguments › TypedLiteral › LiteralValue
+   │   ││ │  │       ││     └───────────────────────────── TypeName · typeName                 in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl › CallExpr › Arguments › TypedLiteral
+   │   ││ │  │       │└─────────────────────────────────── "(" · punctuation                   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl › CallExpr › Arguments
+   │   ││ │  │       └──────────────────────────────────── VariableName · variableName         in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl › CallExpr
+   │   ││ │  └──────────────────────────────────────────── ":=" · operator                     in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl
+   │   ││ └─────────────────────────────────────────────── DefName · variableName.definition   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl
+   │   │└───────────────────────────────────────────────── "," · punctuation                   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl
+   │   └────────────────────────────────────────────────── DefName · variableName.definition   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › VarDecl
+43 │ →→fmt.Printf("%.2f\n", c.Area())
+   │   └─┤│└────┤│└──────┤│ ││└──┤││└─ ")" · punctuation             in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › ExprStatement › CallExpr › Arguments
+   │     ││     ││       ││ ││   ││└── ")" · punctuation             in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › ExprStatement › CallExpr › Arguments › CallExpr › Arguments
+   │     ││     ││       ││ ││   │└─── "(" · punctuation             in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › ExprStatement › CallExpr › Arguments › CallExpr › Arguments
+   │     ││     ││       ││ ││   └──── FieldName · propertyName      in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › ExprStatement › CallExpr › Arguments › CallExpr › SelectorExpr
+   │     ││     ││       ││ │└──────── "." · operator                in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › ExprStatement › CallExpr › Arguments › CallExpr › SelectorExpr
+   │     ││     ││       ││ └───────── VariableName · variableName   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › ExprStatement › CallExpr › Arguments › CallExpr › SelectorExpr
+   │     ││     ││       │└─────────── "," · punctuation             in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › ExprStatement › CallExpr › Arguments
+   │     ││     ││       └──────────── String · string               in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › ExprStatement › CallExpr › Arguments
+   │     ││     │└──────────────────── "(" · punctuation             in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › ExprStatement › CallExpr › Arguments
+   │     ││     └───────────────────── FieldName · propertyName      in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › ExprStatement › CallExpr › SelectorExpr
+   │     │└─────────────────────────── "." · operator                in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › ExprStatement › CallExpr › SelectorExpr
+   │     └──────────────────────────── VariableName · variableName   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block › ExprStatement › CallExpr › SelectorExpr
+44 │ →}()
+   │  ││└─ ")" · punctuation   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › Arguments
+   │  │└── "(" · punctuation   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › Arguments
+   │  └─── "}" · punctuation   in SourceFile › FunctionDecl › Block › GoStatement › CallExpr › FunctionLiteral › Block
+45 │ →<-done
+   │  └┤└──┴─ VariableName · variableName
+   │   └───── "<-" · operator
+   │          in SourceFile › FunctionDecl › Block › ExprStatement › UnaryExp
+46 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › FunctionDecl › Block

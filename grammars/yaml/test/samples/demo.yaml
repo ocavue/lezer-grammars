@@ -1,0 +1,38 @@
+# CI workflow
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+env:
+  NODE_VERSION: 24
+  FORCE_COLOR: "1"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Test
+        run: |
+          pnpm run build
+          pnpm run test --shard=${{ matrix.shard }}/2
+        continue-on-error: false
+
+defaults: &defaults
+  retries: 3
+  verbose: ~
+release:
+  <<: *defaults
+  notes: >
+    Folded text that
+    spans two lines.

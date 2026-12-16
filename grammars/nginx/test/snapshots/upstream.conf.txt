@@ -1,0 +1,100 @@
+ 1 │ upstream backend {
+   │ └──────┤ └─────┤ └─ "{" · punctuation         in Config › Directive › Block
+   │        │       └─── Word                      in Config › Directive
+   │        └─────────── DirectiveName · keyword   in Config › Directive
+ 2 │     least_conn;
+   │     └────────┤└─ ";" · punctuation
+   │              └── DirectiveName · keyword
+   │                  in Config › Directive › Block › Directive
+ 3 │     server backend1.example.com weight=5;
+   │     └────┤ └──────────────────┤ └──────┤└─ ";" · punctuation
+   │          │                    │        └── Word
+   │          │                    └─────────── Word
+   │          └──────────────────────────────── DirectiveName · keyword
+   │                                            in Config › Directive › Block › Directive
+ 4 │     server 127.0.0.1:8080 max_fails=3 fail_timeout=30s;
+   │     └────┤ └────────────┤ └─────────┤ └──────────────┤└─ ";" · punctuation
+   │          │              │           │                └── Word
+   │          │              │           └─────────────────── Word
+   │          │              └─────────────────────────────── Word
+   │          └────────────────────────────────────────────── DirectiveName · keyword
+   │                                                          in Config › Directive › Block › Directive
+ 5 │     server unix:/tmp/backend3 backup;
+   │     └────┤ └────────────────┤ └────┤└─ ";" · punctuation
+   │          │                  │      └── Word
+   │          │                  └───────── Word
+   │          └──────────────────────────── DirectiveName · keyword
+   │                                        in Config › Directive › Block › Directive
+ 6 │     keepalive 32;
+   │     └───────┤ └┤└─ ";" · punctuation
+   │             │  └── Number · number
+   │             └───── DirectiveName · keyword
+   │                    in Config › Directive › Block › Directive
+ 7 │ }
+   │ └─ "}" · punctuation
+   │    in Config › Directive › Block
+ 8 │
+ 9 │ server {
+   │ └────┤ └─ "{" · punctuation         in Config › Directive › Block
+   │      └─── DirectiveName · keyword   in Config › Directive
+10 │     listen 443 ssl http2;
+   │     └────┤ └─┤ └─┤ └───┤└─ ";" · punctuation
+   │          │   │   │     └── Word
+   │          │   │   └──────── Word
+   │          │   └──────────── Number · number
+   │          └──────────────── DirectiveName · keyword
+   │                            in Config › Directive › Block › Directive
+11 │     listen [::]:443 ssl;
+   │     └────┤ └──────┤ └─┤└─ ";" · punctuation
+   │          │        │   └── Word
+   │          │        └────── Word
+   │          └─────────────── DirectiveName · keyword
+   │                           in Config › Directive › Block › Directive
+12 │     ssl_certificate /etc/ssl/cert.pem;
+   │     └─────────────┤ └───────────────┤└─ ";" · punctuation
+   │                   │                 └── Word
+   │                   └──────────────────── DirectiveName · keyword
+   │                                         in Config › Directive › Block › Directive
+13 │     ssl_protocols TLSv1.2 TLSv1.3;
+   │     └───────────┤ └─────┤ └─────┤└─ ";" · punctuation
+   │                 │       │       └── Word
+   │                 │       └────────── Word
+   │                 └────────────────── DirectiveName · keyword
+   │                                     in Config › Directive › Block › Directive
+14 │     ssl_ciphers HIGH:!aNULL:!MD5;
+   │     └─────────┤ └──────────────┤└─ ";" · punctuation
+   │               │                └── Word
+   │               └─────────────────── DirectiveName · keyword
+   │                                    in Config › Directive › Block › Directive
+15 │
+16 │     location / {
+   │     └──────┤ │ └─ "{" · punctuation         in Config › Directive › Block › Directive › Block
+   │            │ └─── Word                      in Config › Directive › Block › Directive
+   │            └───── DirectiveName · keyword   in Config › Directive › Block › Directive
+17 │         proxy_pass http://backend;
+   │         └────────┤ └────────────┤└─ ";" · punctuation
+   │                  │              └── Word
+   │                  └───────────────── DirectiveName · keyword
+   │                                     in Config › Directive › Block › Directive › Block › Directive
+18 │         proxy_http_version 1.1;
+   │         └────────────────┤ └─┤└─ ";" · punctuation
+   │                          │   └── Number · number
+   │                          └────── DirectiveName · keyword
+   │                                  in Config › Directive › Block › Directive › Block › Directive
+19 │         proxy_set_header Connection "";
+   │         └──────────────┤ └────────┤ └┤└─ ";" · punctuation
+   │                        │          │  └── String · string
+   │                        │          └───── Word
+   │                        └──────────────── DirectiveName · keyword
+   │                                          in Config › Directive › Block › Directive › Block › Directive
+20 │         proxy_read_timeout 90;
+   │         └────────────────┤ └┤└─ ";" · punctuation
+   │                          │  └── Number · number
+   │                          └───── DirectiveName · keyword
+   │                                 in Config › Directive › Block › Directive › Block › Directive
+21 │     }
+   │     └─ "}" · punctuation
+   │        in Config › Directive › Block › Directive › Block
+22 │ }
+   │ └─ "}" · punctuation
+   │    in Config › Directive › Block

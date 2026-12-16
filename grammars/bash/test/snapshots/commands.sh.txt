@@ -1,0 +1,72 @@
+ 1 │ echo hello world
+   │ └──┤ └───┤ └───┴─ Word                  in Script › Command
+   │    │     └─────── Word                  in Script › Command
+   │    └───────────── Word · variableName   in Script › Command › CommandName
+ 2 │ ls -la /tmp; pwd
+   │ └┤ └─┤ └──┤│ └─┴─ Word · variableName     in Script › Command › CommandName
+   │  │   │    │└───── ";" · punctuation       in Script
+   │  │   │    └────── Word                    in Script › Command
+   │  │   └─────────── Option · propertyName   in Script › Command
+   │  └─────────────── Word · variableName     in Script › Command › CommandName
+ 3 │ sleep 1 &
+   │ └───┤ │ └─ "&" · punctuation     in Script
+   │     │ └─── Word                  in Script › Command
+   │     └───── Word · variableName   in Script › Command › CommandName
+ 4 │ make && make install || echo failed
+   │ └──┤ └┤ └──┤ └─────┤ └┤ └──┤ └────┴─ Word                  in Script › List › Command
+   │    │  │    │       │  │    └──────── Word · variableName   in Script › List › Command › CommandName
+   │    │  │    │       │  └───────────── "||" · operator       in Script › List
+   │    │  │    │       └──────────────── Word                  in Script › List › Command
+   │    │  │    └──────────────────────── Word · variableName   in Script › List › Command › CommandName
+   │    │  └───────────────────────────── "&&" · operator       in Script › List
+   │    └──────────────────────────────── Word · variableName   in Script › List › Command › CommandName
+ 5 │ cat file | grep -v '^#' | sort -u |& tee log
+   │ └─┤ └──┤ │ └──┤ └┤ └──┤ │ └──┤ └┤ └┤ └─┤ └─┴─ Word                    in Script › Pipeline › Command
+   │   │    │ │    │  │    │ │    │  │  │   └───── Word · variableName     in Script › Pipeline › Command › CommandName
+   │   │    │ │    │  │    │ │    │  │  └───────── "|&" · operator         in Script › Pipeline
+   │   │    │ │    │  │    │ │    │  └──────────── Option · propertyName   in Script › Pipeline › Command
+   │   │    │ │    │  │    │ │    └─────────────── Word · variableName     in Script › Pipeline › Command › CommandName
+   │   │    │ │    │  │    │ └──────────────────── "|" · operator          in Script › Pipeline
+   │   │    │ │    │  │    └────────────────────── RawString · string      in Script › Pipeline › Command
+   │   │    │ │    │  └─────────────────────────── Option · propertyName   in Script › Pipeline › Command
+   │   │    │ │    └────────────────────────────── Word · variableName     in Script › Pipeline › Command › CommandName
+   │   │    │ └─────────────────────────────────── "|" · operator          in Script › Pipeline
+   │   │    └───────────────────────────────────── Word                    in Script › Pipeline › Command
+   │   └────────────────────────────────────────── Word · variableName     in Script › Pipeline › Command › CommandName
+ 6 │ ! grep -q pattern file
+   │ │ └──┤ └┤ └─────┤ └──┴─ Word                    in Script › Pipeline › Command
+   │ │    │  │       └────── Word                    in Script › Pipeline › Command
+   │ │    │  └────────────── Option · propertyName   in Script › Pipeline › Command
+   │ │    └───────────────── Word · variableName     in Script › Pipeline › Command › CommandName
+   │ └────────────────────── "!" · operator          in Script › Pipeline
+ 7 │ time ls
+   │ └──┤ └┴─ Word · variableName   in Script › Pipeline › Command › CommandName
+   │    └──── time · keyword        in Script › Pipeline
+ 8 │ cd .. ; cd -
+   │ └┤ └┤ │ └┤ └─ Word                  in Script › Command
+   │  │  │ │  └─── Word · variableName   in Script › Command › CommandName
+   │  │  │ └────── ";" · punctuation     in Script
+   │  │  └──────── Word                  in Script › Command
+   │  └─────────── Word · variableName   in Script › Command › CommandName
+ 9 │ FOO=bar BAZ=1 env
+   │ └─┤│└─┤ └─┤││ └─┴─ Word · variableName                      in Script › Command › CommandName
+   │   ││  │   ││└───── Word                                     in Script › Command › Assignment
+   │   ││  │   │└────── "=" · operator                           in Script › Command › Assignment
+   │   ││  │   └─────── VariableName · variableName.definition   in Script › Command › Assignment
+   │   ││  └─────────── Word                                     in Script › Command › Assignment
+   │   │└────────────── "=" · operator                           in Script › Command › Assignment
+   │   └─────────────── VariableName · variableName.definition   in Script › Command › Assignment
+10 │ echo a\ b \$HOME \"quoted\"
+   │ └──┤ └──┤ └────┤ └────────┴─ Word                  in Script › Command
+   │    │    │      └──────────── Word                  in Script › Command
+   │    │    └─────────────────── Word                  in Script › Command
+   │    └──────────────────────── Word · variableName   in Script › Command › CommandName
+11 │ command -v git >/dev/null 2>&1
+   │ └─────┤ └┤ └─┤ │└───────┤ │└┤└─ Word                      in Script › Command › Redirect
+   │       │  │   │ │        │ │ └── ">&" · operator           in Script › Command › Redirect
+   │       │  │   │ │        │ └──── FileDescriptor · number   in Script › Command › Redirect
+   │       │  │   │ │        └────── Word                      in Script › Command › Redirect
+   │       │  │   │ └─────────────── ">" · operator            in Script › Command › Redirect
+   │       │  │   └───────────────── Word                      in Script › Command
+   │       │  └───────────────────── Option · propertyName     in Script › Command
+   │       └──────────────────────── Word · variableName       in Script › Command › CommandName

@@ -1,0 +1,270 @@
+ 1 │ // A tiny thread-safe cache
+   │ └─────────────────────────┴─ LineComment · comment
+   │                              in Program
+ 2 │ #include <map>
+   │ └──────┤ └───┴─ SystemLibString · string2
+   │        └─────── "#include" · meta
+   │                 in Program › PreprocDirective
+ 3 │ #include <mutex>
+   │ └──────┤ └─────┴─ SystemLibString · string2
+   │        └───────── "#include" · meta
+   │                   in Program › PreprocDirective
+ 4 │ #include <optional>
+   │ └──────┤ └────────┴─ SystemLibString · string2
+   │        └──────────── "#include" · meta
+   │                      in Program › PreprocDirective
+ 5 │ #include <string>
+   │ └──────┤ └──────┴─ SystemLibString · string2
+   │        └────────── "#include" · meta
+   │                    in Program › PreprocDirective
+ 6 │
+ 7 │ #define CACHE_LIMIT 128
+   │ └─────┤ └─────────┤└──┴─ PreprocArg · meta
+   │       │           └───── Identifier · variableName
+   │       └───────────────── "#define" · meta
+   │                          in Program › PreprocDirective
+ 8 │
+ 9 │ namespace demo {
+   │ └───────┤ └──┤ └─ "{" · punctuation           in Program › NamespaceDefinition › CompoundStatement
+   │         │    └─── Identifier · variableName   in Program › NamespaceDefinition
+   │         └──────── namespace · keyword         in Program › NamespaceDefinition
+10 │
+11 │ template <typename Key, typename Value>
+   │ └──────┤ │└──────┤ └─┤│ └──────┤ └───┤└─ ">" · punctuation           in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › TemplateParameterList
+   │        │ │       │   ││        │     └── TypeIdentifier · typeName   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › TemplateParameterList › TypeParameterDeclaration
+   │        │ │       │   ││        └──────── typename · keyword          in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › TemplateParameterList › TypeParameterDeclaration
+   │        │ │       │   │└───────────────── "," · punctuation           in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › TemplateParameterList
+   │        │ │       │   └────────────────── TypeIdentifier · typeName   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › TemplateParameterList › TypeParameterDeclaration
+   │        │ │       └────────────────────── typename · keyword          in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › TemplateParameterList › TypeParameterDeclaration
+   │        │ └────────────────────────────── "<" · punctuation           in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › TemplateParameterList
+   │        └──────────────────────────────── template · keyword          in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration
+12 │ class Cache {
+   │ └───┤ └───┤ └─ "{" · punctuation           in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList
+   │     │     └─── TypeIdentifier · typeName   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier
+   │     └───────── class · keyword             in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier
+13 │ public:
+   │ └────┴─ Access · keyword
+   │         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › AccessSpecifier
+14 │   explicit Cache(std::size_t limit = CACHE_LIMIT) : limit_(limit) {}
+   │   └──────┤ └───┤│└─┤└┤└────┤ └───┤   └─────────┤│   └────┤│└───┤│ │└─ "}" · punctuation                      in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement
+   │          │     ││  │ │     │     │             ││        ││    ││ └── "{" · punctuation                      in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement
+   │          │     ││  │ │     │     │             ││        ││    │└──── ")" · punctuation                      in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FieldInitializerList › FieldInitializer › ArgumentList
+   │          │     ││  │ │     │     │             ││        ││    └───── Identifier · variableName              in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FieldInitializerList › FieldInitializer › ArgumentList
+   │          │     ││  │ │     │     │             ││        │└────────── "(" · punctuation                      in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FieldInitializerList › FieldInitializer › ArgumentList
+   │          │     ││  │ │     │     │             ││        └─────────── FieldIdentifier · propertyName         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FieldInitializerList › FieldInitializer
+   │          │     ││  │ │     │     │             │└──────────────────── ")" · punctuation                      in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList
+   │          │     ││  │ │     │     │             └───────────────────── Identifier · variableName              in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList › OptionalParameterDeclaration
+   │          │     ││  │ │     │     └─────────────────────────────────── Identifier · variableName              in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList › OptionalParameterDeclaration
+   │          │     ││  │ │     └───────────────────────────────────────── TypeIdentifier · typeName              in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList › OptionalParameterDeclaration › ScopedTypeIdentifier
+   │          │     ││  │ └─────────────────────────────────────────────── "::"                                   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList › OptionalParameterDeclaration › ScopedTypeIdentifier
+   │          │     ││  └───────────────────────────────────────────────── NamespaceIdentifier · namespace        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList › OptionalParameterDeclaration › ScopedTypeIdentifier
+   │          │     │└──────────────────────────────────────────────────── "(" · punctuation                      in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList
+   │          │     └───────────────────────────────────────────────────── Identifier · variableName.definition   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator
+   │          └─────────────────────────────────────────────────────────── explicit · keyword                     in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › ExplicitFunctionSpecifier
+15 │
+16 │   std::optional<Value> get(const Key& key) const {
+   │   └─┤└┤└──────┤│└───┤│ └─┤│└───┤ └─┤  └─┤│ └───┤ └─ "{" · punctuation                 in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement
+   │     │ │       ││    ││   ││    │   │    ││     └─── const · keyword                   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator
+   │     │ │       ││    ││   ││    │   │    │└───────── ")" · punctuation                 in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList
+   │     │ │       ││    ││   ││    │   │    └────────── Identifier · variableName         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList › ParameterDeclaration › ReferenceDeclarator
+   │     │ │       ││    ││   ││    │   └─────────────── TypeIdentifier · typeName         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList › ParameterDeclaration
+   │     │ │       ││    ││   ││    └─────────────────── const · keyword                   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList › ParameterDeclaration
+   │     │ │       ││    ││   │└──────────────────────── "(" · punctuation                 in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList
+   │     │ │       ││    ││   └───────────────────────── FieldIdentifier · propertyName    in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator
+   │     │ │       ││    │└───────────────────────────── ">" · punctuation                 in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › TemplateType › TemplateArgumentList
+   │     │ │       ││    └────────────────────────────── TypeIdentifier · typeName         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › TemplateType › TemplateArgumentList › TypeDescriptor
+   │     │ │       │└─────────────────────────────────── "<" · punctuation                 in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › TemplateType › TemplateArgumentList
+   │     │ │       └──────────────────────────────────── TypeIdentifier · typeName         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › TemplateType › ScopedTypeIdentifier
+   │     │ └──────────────────────────────────────────── "::"                              in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › TemplateType › ScopedTypeIdentifier
+   │     └────────────────────────────────────────────── NamespaceIdentifier · namespace   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › TemplateType › ScopedTypeIdentifier
+17 │     std::lock_guard<std::mutex> lock(mutex_);
+   │     └─┤└┤└────────┤│└─┤└┤└───┤│ └──┤│└────┤└─ ")" · punctuation                      in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › FunctionDeclarator › ParameterList
+   │       │ │         ││  │ │    ││    ││     └── TypeIdentifier · typeName              in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › FunctionDeclarator › ParameterList › ParameterDeclaration
+   │       │ │         ││  │ │    ││    │└──────── "(" · punctuation                      in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › FunctionDeclarator › ParameterList
+   │       │ │         ││  │ │    ││    └───────── Identifier · variableName.definition   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › FunctionDeclarator
+   │       │ │         ││  │ │    │└────────────── ">" · punctuation                      in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › TemplateType › TemplateArgumentList
+   │       │ │         ││  │ │    └─────────────── TypeIdentifier · typeName              in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › TemplateType › TemplateArgumentList › TypeDescriptor › ScopedTypeIdentifier
+   │       │ │         ││  │ └──────────────────── "::"                                   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › TemplateType › TemplateArgumentList › TypeDescriptor › ScopedTypeIdentifier
+   │       │ │         ││  └────────────────────── NamespaceIdentifier · namespace        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › TemplateType › TemplateArgumentList › TypeDescriptor › ScopedTypeIdentifier
+   │       │ │         │└───────────────────────── "<" · punctuation                      in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › TemplateType › TemplateArgumentList
+   │       │ │         └────────────────────────── TypeIdentifier · typeName              in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › TemplateType › ScopedTypeIdentifier
+   │       │ └──────────────────────────────────── "::"                                   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › TemplateType › ScopedTypeIdentifier
+   │       └────────────────────────────────────── NamespaceIdentifier · namespace        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › TemplateType › ScopedTypeIdentifier
+18 │     auto it = entries_.find(key);
+   │     └──┤ └┤   └──────┤ └──┤│└─┤└─ ")" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › InitDeclarator › CallExpression › ArgumentList
+   │        │  │          │    ││  └── Identifier · variableName        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › InitDeclarator › CallExpression › ArgumentList
+   │        │  │          │    │└───── "(" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › InitDeclarator › CallExpression › ArgumentList
+   │        │  │          │    └────── FieldIdentifier · propertyName   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › InitDeclarator › CallExpression › FieldExpression
+   │        │  │          └─────────── Identifier · variableName        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › InitDeclarator › CallExpression › FieldExpression
+   │        │  └────────────────────── Identifier · variableName        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › InitDeclarator
+   │        └───────────────────────── auto · keyword                   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration
+19 │     if (it == entries_.end()) {
+   │     └┤ │└┤ └┤ └──────┤ └─┤│││ └─ "{" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › CompoundStatement
+   │      │ │ │  │        │   │││└─── ")" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › ConditionClause
+   │      │ │ │  │        │   ││└──── ")" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › ConditionClause › BinaryExpression › CallExpression › ArgumentList
+   │      │ │ │  │        │   │└───── "(" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › ConditionClause › BinaryExpression › CallExpression › ArgumentList
+   │      │ │ │  │        │   └────── FieldIdentifier · propertyName   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › ConditionClause › BinaryExpression › CallExpression › FieldExpression
+   │      │ │ │  │        └────────── Identifier · variableName        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › ConditionClause › BinaryExpression › CallExpression › FieldExpression
+   │      │ │ │  └─────────────────── CompareOp · operator             in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › ConditionClause › BinaryExpression
+   │      │ │ └────────────────────── Identifier · variableName        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › ConditionClause › BinaryExpression
+   │      │ └──────────────────────── "(" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › ConditionClause
+   │      └────────────────────────── if · keyword                     in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement
+20 │       return std::nullopt;
+   │       └────┤ └─┤└┤└─────┴─ Identifier · variableName         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › CompoundStatement › ReturnStatement › ScopedIdentifier
+   │            │   │ └──────── "::"                              in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › CompoundStatement › ReturnStatement › ScopedIdentifier
+   │            │   └────────── NamespaceIdentifier · namespace   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › CompoundStatement › ReturnStatement › ScopedIdentifier
+   │            └────────────── return · keyword                  in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › CompoundStatement › ReturnStatement
+21 │     }
+   │     └─ "}" · punctuation
+   │        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › CompoundStatement
+22 │     return it->second;
+   │     └────┤ └┤  └────┴─ FieldIdentifier · propertyName   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ReturnStatement › FieldExpression
+   │          │  └───────── Identifier · variableName        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ReturnStatement › FieldExpression
+   │          └──────────── return · keyword                 in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ReturnStatement
+23 │   }
+   │   └─ "}" · punctuation
+   │      in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement
+24 │
+25 │   void put(Key key, Value value) {
+   │   └──┤ └─┤│└─┤ └─┤│ └───┤ └───┤│ └─ "{" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement
+   │      │   ││  │   ││     │     │└─── ")" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList
+   │      │   ││  │   ││     │     └──── Identifier · variableName        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList › ParameterDeclaration
+   │      │   ││  │   ││     └────────── TypeIdentifier · typeName        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList › ParameterDeclaration
+   │      │   ││  │   │└──────────────── "," · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList
+   │      │   ││  │   └───────────────── Identifier · variableName        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList › ParameterDeclaration
+   │      │   ││  └───────────────────── TypeIdentifier · typeName        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList › ParameterDeclaration
+   │      │   │└──────────────────────── "(" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator › ParameterList
+   │      │   └───────────────────────── FieldIdentifier · propertyName   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › FunctionDeclarator
+   │      └───────────────────────────── PrimitiveType · typeName         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition
+26 │     std::lock_guard<std::mutex> lock(mutex_);
+   │     └─┤└┤└────────┤│└─┤└┤└───┤│ └──┤│└────┤└─ ")" · punctuation                      in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › FunctionDeclarator › ParameterList
+   │       │ │         ││  │ │    ││    ││     └── TypeIdentifier · typeName              in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › FunctionDeclarator › ParameterList › ParameterDeclaration
+   │       │ │         ││  │ │    ││    │└──────── "(" · punctuation                      in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › FunctionDeclarator › ParameterList
+   │       │ │         ││  │ │    ││    └───────── Identifier · variableName.definition   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › FunctionDeclarator
+   │       │ │         ││  │ │    │└────────────── ">" · punctuation                      in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › TemplateType › TemplateArgumentList
+   │       │ │         ││  │ │    └─────────────── TypeIdentifier · typeName              in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › TemplateType › TemplateArgumentList › TypeDescriptor › ScopedTypeIdentifier
+   │       │ │         ││  │ └──────────────────── "::"                                   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › TemplateType › TemplateArgumentList › TypeDescriptor › ScopedTypeIdentifier
+   │       │ │         ││  └────────────────────── NamespaceIdentifier · namespace        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › TemplateType › TemplateArgumentList › TypeDescriptor › ScopedTypeIdentifier
+   │       │ │         │└───────────────────────── "<" · punctuation                      in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › TemplateType › TemplateArgumentList
+   │       │ │         └────────────────────────── TypeIdentifier · typeName              in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › TemplateType › ScopedTypeIdentifier
+   │       │ └──────────────────────────────────── "::"                                   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › TemplateType › ScopedTypeIdentifier
+   │       └────────────────────────────────────── NamespaceIdentifier · namespace        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › Declaration › TemplateType › ScopedTypeIdentifier
+27 │     if (entries_.size() >= limit_) {
+   │     └┤ │└──────┤ └──┤││ └┤ └────┤│ └─ "{" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › CompoundStatement
+   │      │ │       │    │││  │      │└─── ")" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › ConditionClause
+   │      │ │       │    │││  │      └──── Identifier · variableName        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › ConditionClause › BinaryExpression
+   │      │ │       │    │││  └─────────── CompareOp · operator             in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › ConditionClause › BinaryExpression
+   │      │ │       │    ││└────────────── ")" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › ConditionClause › BinaryExpression › CallExpression › ArgumentList
+   │      │ │       │    │└─────────────── "(" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › ConditionClause › BinaryExpression › CallExpression › ArgumentList
+   │      │ │       │    └──────────────── FieldIdentifier · propertyName   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › ConditionClause › BinaryExpression › CallExpression › FieldExpression
+   │      │ │       └───────────────────── Identifier · variableName        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › ConditionClause › BinaryExpression › CallExpression › FieldExpression
+   │      │ └───────────────────────────── "(" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › ConditionClause
+   │      └─────────────────────────────── if · keyword                     in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement
+28 │       entries_.erase(entries_.begin());
+   │       └──────┤ └───┤│└──────┤ └───┤││└─ ")" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › CompoundStatement › ExpressionStatement › CallExpression › ArgumentList
+   │              │     ││       │     ││└── ")" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › CompoundStatement › ExpressionStatement › CallExpression › ArgumentList › CallExpression › ArgumentList
+   │              │     ││       │     │└─── "(" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › CompoundStatement › ExpressionStatement › CallExpression › ArgumentList › CallExpression › ArgumentList
+   │              │     ││       │     └──── FieldIdentifier · propertyName   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › CompoundStatement › ExpressionStatement › CallExpression › ArgumentList › CallExpression › FieldExpression
+   │              │     ││       └────────── Identifier · variableName        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › CompoundStatement › ExpressionStatement › CallExpression › ArgumentList › CallExpression › FieldExpression
+   │              │     │└────────────────── "(" · punctuation                in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › CompoundStatement › ExpressionStatement › CallExpression › ArgumentList
+   │              │     └─────────────────── FieldIdentifier · propertyName   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › CompoundStatement › ExpressionStatement › CallExpression › FieldExpression
+   │              └───────────────────────── Identifier · variableName        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › CompoundStatement › ExpressionStatement › CallExpression › FieldExpression
+29 │     }
+   │     └─ "}" · punctuation
+   │        in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › IfStatement › CompoundStatement
+30 │     entries_[std::move(key)] = std::move(value);
+   │     └──────┤│└─┤└┤└──┤│└─┤││   └─┤└┤└──┤│└───┤└─ ")" · punctuation                 in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList
+   │            ││  │ │   ││  │││     │ │   ││    └── Identifier · variableName         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList
+   │            ││  │ │   ││  │││     │ │   │└─────── "(" · punctuation                 in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList
+   │            ││  │ │   ││  │││     │ │   └──────── Identifier · variableName         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ScopedIdentifier
+   │            ││  │ │   ││  │││     │ └──────────── "::"                              in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ScopedIdentifier
+   │            ││  │ │   ││  │││     └────────────── NamespaceIdentifier · namespace   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ScopedIdentifier
+   │            ││  │ │   ││  ││└──────────────────── "]" · punctuation                 in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › SubscriptExpression
+   │            ││  │ │   ││  │└───────────────────── ")" · punctuation                 in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › SubscriptExpression › CallExpression › ArgumentList
+   │            ││  │ │   ││  └────────────────────── Identifier · variableName         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › SubscriptExpression › CallExpression › ArgumentList
+   │            ││  │ │   │└───────────────────────── "(" · punctuation                 in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › SubscriptExpression › CallExpression › ArgumentList
+   │            ││  │ │   └────────────────────────── Identifier · variableName         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › SubscriptExpression › CallExpression › ScopedIdentifier
+   │            ││  │ └────────────────────────────── "::"                              in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › SubscriptExpression › CallExpression › ScopedIdentifier
+   │            ││  └──────────────────────────────── NamespaceIdentifier · namespace   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › SubscriptExpression › CallExpression › ScopedIdentifier
+   │            │└─────────────────────────────────── "[" · punctuation                 in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › SubscriptExpression
+   │            └──────────────────────────────────── Identifier · variableName         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › SubscriptExpression
+31 │   }
+   │   └─ "}" · punctuation
+   │      in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FunctionDefinition › CompoundStatement
+32 │
+33 │ private:
+   │ └─────┴─ Access · keyword
+   │          in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › AccessSpecifier
+34 │   std::size_t limit_;
+   │   └─┤└┤└────┤ └────┴─ FieldIdentifier · propertyName    in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration
+   │     │ │     └──────── TypeIdentifier · typeName         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration › ScopedTypeIdentifier
+   │     │ └────────────── "::"                              in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration › ScopedTypeIdentifier
+   │     └──────────────── NamespaceIdentifier · namespace   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration › ScopedTypeIdentifier
+35 │   mutable std::mutex mutex_;
+   │   └─────┤ └─┤└┤└───┤ └────┴─ FieldIdentifier · propertyName    in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration
+   │         │   │ │    └──────── TypeIdentifier · typeName         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration › ScopedTypeIdentifier
+   │         │   │ └───────────── "::"                              in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration › ScopedTypeIdentifier
+   │         │   └─────────────── NamespaceIdentifier · namespace   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration › ScopedTypeIdentifier
+   │         └─────────────────── mutable · keyword                 in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration
+36 │   std::map<Key, Value> entries_;
+   │   └─┤└┤└─┤│└─┤│ └───┤│ └──────┴─ FieldIdentifier · propertyName    in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration
+   │     │ │  ││  ││     │└────────── ">" · punctuation                 in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration › TemplateType › TemplateArgumentList
+   │     │ │  ││  ││     └─────────── TypeIdentifier · typeName         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration › TemplateType › TemplateArgumentList › TypeDescriptor
+   │     │ │  ││  │└───────────────── "," · punctuation                 in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration › TemplateType › TemplateArgumentList
+   │     │ │  ││  └────────────────── TypeIdentifier · typeName         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration › TemplateType › TemplateArgumentList › TypeDescriptor
+   │     │ │  │└───────────────────── "<" · punctuation                 in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration › TemplateType › TemplateArgumentList
+   │     │ │  └────────────────────── TypeIdentifier · typeName         in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration › TemplateType › ScopedTypeIdentifier
+   │     │ └───────────────────────── "::"                              in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration › TemplateType › ScopedTypeIdentifier
+   │     └─────────────────────────── NamespaceIdentifier · namespace   in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList › FieldDeclaration › TemplateType › ScopedTypeIdentifier
+37 │ };
+   │ └─ "}" · punctuation
+   │    in Program › NamespaceDefinition › CompoundStatement › TemplateDeclaration › ClassSpecifier › FieldDeclarationList
+38 │
+39 │ }  // namespace demo
+   │ │  └───────────────┴─ LineComment · comment   in Program
+   │ └──────────────────── "}" · punctuation       in Program › NamespaceDefinition › CompoundStatement
+40 │
+41 │ int main() {
+   │ └─┤ └──┤││ └─ "{" · punctuation                      in Program › FunctionDefinition › CompoundStatement
+   │   │    ││└─── ")" · punctuation                      in Program › FunctionDefinition › FunctionDeclarator › ParameterList
+   │   │    │└──── "(" · punctuation                      in Program › FunctionDefinition › FunctionDeclarator › ParameterList
+   │   │    └───── Identifier · variableName.definition   in Program › FunctionDefinition › FunctionDeclarator
+   │   └────────── PrimitiveType · typeName               in Program › FunctionDefinition
+42 │   demo::Cache<std::string, int> cache;
+   │   └──┤└┤└───┤│└─┤└┤└────┤│ └─┤│ └───┴─ Identifier · variableName         in Program › FunctionDefinition › CompoundStatement › Declaration
+   │      │ │    ││  │ │     ││   │└─────── ">" · punctuation                 in Program › FunctionDefinition › CompoundStatement › Declaration › TemplateType › TemplateArgumentList
+   │      │ │    ││  │ │     ││   └──────── PrimitiveType · typeName          in Program › FunctionDefinition › CompoundStatement › Declaration › TemplateType › TemplateArgumentList › TypeDescriptor
+   │      │ │    ││  │ │     │└──────────── "," · punctuation                 in Program › FunctionDefinition › CompoundStatement › Declaration › TemplateType › TemplateArgumentList
+   │      │ │    ││  │ │     └───────────── TypeIdentifier · typeName         in Program › FunctionDefinition › CompoundStatement › Declaration › TemplateType › TemplateArgumentList › TypeDescriptor › ScopedTypeIdentifier
+   │      │ │    ││  │ └─────────────────── "::"                              in Program › FunctionDefinition › CompoundStatement › Declaration › TemplateType › TemplateArgumentList › TypeDescriptor › ScopedTypeIdentifier
+   │      │ │    ││  └───────────────────── NamespaceIdentifier · namespace   in Program › FunctionDefinition › CompoundStatement › Declaration › TemplateType › TemplateArgumentList › TypeDescriptor › ScopedTypeIdentifier
+   │      │ │    │└──────────────────────── "<" · punctuation                 in Program › FunctionDefinition › CompoundStatement › Declaration › TemplateType › TemplateArgumentList
+   │      │ │    └───────────────────────── TypeIdentifier · typeName         in Program › FunctionDefinition › CompoundStatement › Declaration › TemplateType › ScopedTypeIdentifier
+   │      │ └────────────────────────────── "::"                              in Program › FunctionDefinition › CompoundStatement › Declaration › TemplateType › ScopedTypeIdentifier
+   │      └──────────────────────────────── NamespaceIdentifier · namespace   in Program › FunctionDefinition › CompoundStatement › Declaration › TemplateType › ScopedTypeIdentifier
+43 │   cache.put("answer", 42);
+   │   └───┤ └─┤│└──────┤│ └┤└─ ")" · punctuation                in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › CallExpression › ArgumentList
+   │       │   ││       ││  └── Number · number                  in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › CallExpression › ArgumentList
+   │       │   ││       │└───── "," · punctuation                in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › CallExpression › ArgumentList
+   │       │   ││       └────── String · string                  in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › CallExpression › ArgumentList
+   │       │   │└────────────── "(" · punctuation                in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › CallExpression › ArgumentList
+   │       │   └─────────────── FieldIdentifier · propertyName   in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › CallExpression › FieldExpression
+   │       └─────────────────── Identifier · variableName        in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › CallExpression › FieldExpression
+44 │   return cache.get("answer").value_or(0) == 42 ? 0 : 1;
+   │   └────┤ └───┤ └─┤│└──────┤│ └──────┤│││ └┤ └┤   │   └─ Number · number                  in Program › FunctionDefinition › CompoundStatement › ReturnStatement › ConditionalExpression
+   │        │     │   ││       ││        ││││  │  │   └───── Number · number                  in Program › FunctionDefinition › CompoundStatement › ReturnStatement › ConditionalExpression
+   │        │     │   ││       ││        ││││  │  └───────── Number · number                  in Program › FunctionDefinition › CompoundStatement › ReturnStatement › ConditionalExpression › BinaryExpression
+   │        │     │   ││       ││        ││││  └──────────── CompareOp · operator             in Program › FunctionDefinition › CompoundStatement › ReturnStatement › ConditionalExpression › BinaryExpression
+   │        │     │   ││       ││        │││└─────────────── ")" · punctuation                in Program › FunctionDefinition › CompoundStatement › ReturnStatement › ConditionalExpression › BinaryExpression › CallExpression › ArgumentList
+   │        │     │   ││       ││        ││└──────────────── Number · number                  in Program › FunctionDefinition › CompoundStatement › ReturnStatement › ConditionalExpression › BinaryExpression › CallExpression › ArgumentList
+   │        │     │   ││       ││        │└───────────────── "(" · punctuation                in Program › FunctionDefinition › CompoundStatement › ReturnStatement › ConditionalExpression › BinaryExpression › CallExpression › ArgumentList
+   │        │     │   ││       ││        └────────────────── FieldIdentifier · propertyName   in Program › FunctionDefinition › CompoundStatement › ReturnStatement › ConditionalExpression › BinaryExpression › CallExpression › FieldExpression
+   │        │     │   ││       │└─────────────────────────── ")" · punctuation                in Program › FunctionDefinition › CompoundStatement › ReturnStatement › ConditionalExpression › BinaryExpression › CallExpression › FieldExpression › CallExpression › ArgumentList
+   │        │     │   ││       └──────────────────────────── String · string                  in Program › FunctionDefinition › CompoundStatement › ReturnStatement › ConditionalExpression › BinaryExpression › CallExpression › FieldExpression › CallExpression › ArgumentList
+   │        │     │   │└──────────────────────────────────── "(" · punctuation                in Program › FunctionDefinition › CompoundStatement › ReturnStatement › ConditionalExpression › BinaryExpression › CallExpression › FieldExpression › CallExpression › ArgumentList
+   │        │     │   └───────────────────────────────────── FieldIdentifier · propertyName   in Program › FunctionDefinition › CompoundStatement › ReturnStatement › ConditionalExpression › BinaryExpression › CallExpression › FieldExpression › CallExpression › FieldExpression
+   │        │     └───────────────────────────────────────── Identifier · variableName        in Program › FunctionDefinition › CompoundStatement › ReturnStatement › ConditionalExpression › BinaryExpression › CallExpression › FieldExpression › CallExpression › FieldExpression
+   │        └─────────────────────────────────────────────── return · keyword                 in Program › FunctionDefinition › CompoundStatement › ReturnStatement
+45 │ }
+   │ └─ "}" · punctuation
+   │    in Program › FunctionDefinition › CompoundStatement

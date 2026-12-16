@@ -1,0 +1,61 @@
+ 1 │ location /lua {
+   │ └──────┤ └──┤ └─ "{" · punctuation         in Config › Directive › Block
+   │        │    └─── Word                      in Config › Directive
+   │        └──────── DirectiveName · keyword   in Config › Directive
+ 2 │     content_by_lua_block {
+   │     └──────────────────┤ └─ "{" · punctuation
+   │                        └─── DirectiveName · keyword
+   │                             in Config › Directive › Block › Directive
+ 3 │         local name = ngx.var.arg_name or "world"
+   │ └──────────────────────────────────────────────┴─ LuaCode
+   │                                                   in Config › Directive › Block › Directive
+ 4 │         if name == "}" then
+   │ └─────────────────────────┴─ LuaCode
+   │                              in Config › Directive › Block › Directive
+ 5 │             ngx.say('{')
+   │ └──────────────────────┴─ LuaCode
+   │                           in Config › Directive › Block › Directive
+ 6 │         end
+   │ └─────────┴─ LuaCode
+   │              in Config › Directive › Block › Directive
+ 7 │         local t = { a = 1, b = { c = 2 } }
+   │ └────────────────────────────────────────┴─ LuaCode
+   │                                             in Config › Directive › Block › Directive
+ 8 │         -- a comment with }
+   │ └─────────────────────────┴─ LuaCode
+   │                              in Config › Directive › Block › Directive
+ 9 │         ngx.say("hello, ", name)
+   │ └──────────────────────────────┴─ LuaCode
+   │                                   in Config › Directive › Block › Directive
+10 │     }
+   │ └──┤└─ "}" · punctuation
+   │    └── LuaCode
+   │        in Config › Directive › Block › Directive
+11 │ }
+   │ └─ "}" · punctuation
+   │    in Config › Directive › Block
+12 │
+13 │ set_by_lua_block $res { return 32 + math.cos(32) }
+   │ └──────────────┤ └──┤ │└────────────────────────┤└─ "}" · punctuation
+   │                │    │ │                         └── LuaCode
+   │                │    │ └──────────────────────────── "{" · punctuation
+   │                │    └────────────────────────────── Variable · variableName
+   │                └─────────────────────────────────── DirectiveName · keyword
+   │                                                     in Config › Directive
+14 │
+15 │ init_by_lua_block {}
+   │ └───────────────┤ │└─ "}" · punctuation
+   │                 │ └── "{" · punctuation
+   │                 └──── DirectiveName · keyword
+   │                       in Config › Directive
+16 │
+17 │ access_by_lua_block {
+   │ └─────────────────┤ └─ "{" · punctuation
+   │                   └─── DirectiveName · keyword
+   │                        in Config › Directive
+18 │     local s = [[ long } string ]]
+   │ └───────────────────────────────┴─ LuaCode
+   │                                    in Config › Directive
+19 │ }
+   │ └─ "}" · punctuation
+   │    in Config › Directive
