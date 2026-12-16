@@ -1,0 +1,37 @@
+@top Program { (ProcedureDefinition | item | newline)* }
+
+ProcedureDefinition { To ProcedureName ParameterList newline (item | newline)* End }
+ProcedureName { word | Control }
+ParameterList { (VariableName | List | Number)* }
+
+item { Command | Control | VariableName | String | Number | Operator | List | Array | ParenthesizedExpression }
+Command { word }
+nested { item | To | End | newline }
+List { "[" nested* "]" }
+Array { "{" nested* "}" Origin? }
+ParenthesizedExpression { "(" nested* ")" }
+
+@skip { space | Comment | Continuation }
+
+@external specialize { word } specialize from "./tokens.ts" { To, End, Control }
+
+@tokens {
+  "[" "]" "{" "}" "(" ")"
+  space { $[ \t\u{FEFF}]+ }
+  newline { "\r\n" | $[\r\n] }
+  Comment { ";" ![\r\n]* }
+  Continuation { "~" $[ \t]* newline }
+  escaped { "\\" _ | "|" (![|\\\r\n] | "\\" _)* "|" }
+  part { ![ \t\r\n\u{FEFF}()\[\]{};|\\+*/=<>~\-] | escaped }
+  word { (![ \t\r\n\u{FEFF}()\[\]{};|\\+*/=<>~\-":@0-9] | escaped) part* }
+  String { '"' (![ \t\r\n\u{FEFF}()\[\]{};|\\~] | escaped)* }
+  VariableName { ":" part+ }
+  Number { (@digit+ ("." @digit*)? | "." @digit+) ($[eE] $[+\-]? @digit+)? }
+  Origin { "@" "-"? @digit+ }
+  Operator { $[+*/=<>\-] | "<>" | "<=" | ">=" }
+  @precedence { Number, word }
+}
+
+@external propSource logoHighlighting from "./highlight.ts"
+
+@detectDelim
