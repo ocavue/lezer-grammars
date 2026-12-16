@@ -74,3 +74,6 @@ assert x == 1 : "x should be 1 but was $x"
 assert list, 'list must not be empty'
 
 return
+def arm = switch (value) {
+    case 1 -> { yield 2 } default -> 3
+}

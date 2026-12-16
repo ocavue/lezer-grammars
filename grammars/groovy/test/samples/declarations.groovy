@@ -84,3 +84,7 @@ def (first, second) = [1, 2]
 final def constant = 42
 def "a method with spaces"() { true }
 void main(String[] args) {}
+def spaced(String ... rest) {}
+var String typedVar = 1
+sealed interface Shape permits Circle {}
+non-sealed class Circle implements Shape {}

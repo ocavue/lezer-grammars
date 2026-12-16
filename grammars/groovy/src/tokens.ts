@@ -316,7 +316,6 @@ const primitiveTypes = new Set([
   'float',
   'double',
   'void',
-  'var',
 ])
 
 const reservedWords = new Set([
@@ -475,7 +474,12 @@ function typedName(input: InputStream, lenient: boolean): boolean {
       if (!next) return false
       end = next.end
     }
-    if (peek(input, end) === DOT && peek(input, end + 1) === DOT && peek(input, end + 2) === DOT) {
+    const dots = skipSpaces(input, end)
+    if (
+      peek(input, dots) === DOT &&
+      peek(input, dots + 1) === DOT &&
+      peek(input, dots + 2) === DOT
+    ) {
       return true
     }
   }
@@ -682,6 +686,13 @@ function contextualKeyword(input: InputStream, stack: Stack, word: string): void
     const length = word === 'non' ? sealedLength(input) : word.length
     if (length > 0 && isIdentifierStart(peek(input, skipSpaces(input, length)))) {
       input.acceptToken(terms.sealedKeyword, length)
+    }
+  } else if (word === 'var' && stack.canShift(terms.varKeyword)) {
+    if (readName(input, skipSpaces(input, 3)) > 3) input.acceptToken(terms.varKeyword, 3)
+  } else if (word === 'yield' && stack.canShift(terms.yieldKeyword)) {
+    const next = peek(input, skipSpaces(input, 5))
+    if (skipSpaces(input, 5) > 5 && next !== EQUALS && next !== DOT && next !== PAREN_OPEN) {
+      input.acceptToken(terms.yieldKeyword, 5)
     }
   } else if (word === 'record' && stack.canShift(terms.recordKeyword)) {
     const name = skipSpaces(input, word.length)

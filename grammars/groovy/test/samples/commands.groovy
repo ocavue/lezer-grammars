@@ -19,3 +19,4 @@ foo {
 send to: 'ops', subject: "Build ${number}"
 sleep 1000
 println $/raw $value/$
+promise { compute() } onError(IOException) { log it }

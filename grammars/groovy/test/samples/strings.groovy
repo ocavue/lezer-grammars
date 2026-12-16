@@ -30,3 +30,5 @@ def emptySingle = ''
 def emptyDouble = ""
 def continued = "first \
 second"
+def adjacent = "$a${b}|$a$b"
+def nested = "Failed to fetch $url${code > 0 ? " (HTTP $code)" : ""}"

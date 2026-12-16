@@ -437,7 +437,7 @@
    │   │        │ │ └─── "'" · string                             in Script › VariableDeclaration › VariableDeclarator › String
    │   │        │ └───── "=" · operator                           in Script › VariableDeclaration › VariableDeclarator
    │   │        └─────── VariableName · variableName.definition   in Script › VariableDeclaration › VariableDeclarator
-   │   └──────────────── TypeName · typeName                      in Script › VariableDeclaration
+   │   └──────────────── var · keyword                            in Script › VariableDeclaration
 80 │ int a = 1, b = 2
    │ └─┤ │ │ ││ │ │ └─ Number · number                          in Script › VariableDeclaration › VariableDeclarator
    │   │ │ │ ││ │ └─── "=" · operator                           in Script › VariableDeclaration › VariableDeclarator
@@ -517,3 +517,35 @@
    │    │    │└────────────────── "(" · punctuation                        in Script › MethodDeclaration › Parameters
    │    │    └─────────────────── MethodName · variableName.definition     in Script › MethodDeclaration
    │    └──────────────────────── TypeName · typeName                      in Script › MethodDeclaration
+87 │ def spaced(String ... rest) {}
+   │ └─┤ └────┤│└────┤ └─┤ └──┤│ │└─ "}" · punctuation                        in Script › MethodDeclaration › Block
+   │   │      ││     │   │    ││ └── "{" · punctuation                        in Script › MethodDeclaration › Block
+   │   │      ││     │   │    │└──── ")" · punctuation                        in Script › MethodDeclaration › Parameters
+   │   │      ││     │   │    └───── VariableName · variableName.definition   in Script › MethodDeclaration › Parameters › Parameter
+   │   │      ││     │   └────────── "..." · operator                         in Script › MethodDeclaration › Parameters › Parameter
+   │   │      ││     └────────────── TypeName · typeName                      in Script › MethodDeclaration › Parameters › Parameter
+   │   │      │└──────────────────── "(" · punctuation                        in Script › MethodDeclaration › Parameters
+   │   │      └───────────────────── MethodName · variableName.definition     in Script › MethodDeclaration
+   │   └──────────────────────────── def · keyword                            in Script › MethodDeclaration
+88 │ var String typedVar = 1
+   │ └─┤ └────┤ └──────┤ │ └─ Number · number                          in Script › VariableDeclaration › VariableDeclarator
+   │   │      │        │ └─── "=" · operator                           in Script › VariableDeclaration › VariableDeclarator
+   │   │      │        └───── VariableName · variableName.definition   in Script › VariableDeclaration › VariableDeclarator
+   │   │      └────────────── TypeName · typeName                      in Script › VariableDeclaration
+   │   └───────────────────── var · keyword                            in Script › VariableDeclaration
+89 │ sealed interface Shape permits Circle {}
+   │ └────┤ └───────┤ └───┤ └─────┤ └────┤ │└─ "}" · punctuation     in Script › ClassDeclaration › ClassBody
+   │      │         │     │       │      │ └── "{" · punctuation     in Script › ClassDeclaration › ClassBody
+   │      │         │     │       │      └──── TypeName · typeName   in Script › ClassDeclaration › PermitsClause
+   │      │         │     │       └─────────── permits · keyword     in Script › ClassDeclaration › PermitsClause
+   │      │         │     └─────────────────── TypeName · typeName   in Script › ClassDeclaration
+   │      │         └───────────────────────── interface · keyword   in Script › ClassDeclaration
+   │      └─────────────────────────────────── sealed · keyword      in Script › ClassDeclaration
+90 │ non-sealed class Circle implements Shape {}
+   │ └────────┤ └───┤ └────┤ └────────┤ └───┤ │└─ "}" · punctuation      in Script › ClassDeclaration › ClassBody
+   │          │     │      │          │     │ └── "{" · punctuation      in Script › ClassDeclaration › ClassBody
+   │          │     │      │          │     └──── TypeName · typeName    in Script › ClassDeclaration › ImplementsClause
+   │          │     │      │          └────────── implements · keyword   in Script › ClassDeclaration › ImplementsClause
+   │          │     │      └───────────────────── TypeName · typeName    in Script › ClassDeclaration
+   │          │     └──────────────────────────── class · keyword        in Script › ClassDeclaration
+   │          └────────────────────────────────── sealed · keyword       in Script › ClassDeclaration

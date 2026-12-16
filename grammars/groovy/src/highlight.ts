@@ -2,11 +2,11 @@ import type { NodePropSource } from '@lezer/common'
 import { styleTags, tags } from '@lezer/highlight'
 
 export const groovyHighlighting: NodePropSource = styleTags({
-  'class interface enum trait record "@interface" def package import extends implements permits throws':
+  'class interface enum trait record "@interface" def var package import extends implements permits throws':
     tags.definitionKeyword,
-  'public protected private static final abstract native transient volatile synchronized strictfp':
+  'public protected private static final abstract native transient volatile synchronized strictfp sealed':
     tags.modifier,
-  'if else for while do switch case default try catch finally return break continue throw assert':
+  'if else for while do switch case default try catch finally return break continue throw assert yield':
     tags.controlKeyword,
   'in as instanceof new "!in" "!instanceof"': tags.operatorKeyword,
   'this super': tags.self,

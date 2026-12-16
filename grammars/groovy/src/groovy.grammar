@@ -47,6 +47,7 @@ statement[@isGroup=Statement] {
   SynchronizedStatement |
   ReturnStatement { returnKeyword (!jump expression)? } |
   ThrowStatement { throwKeyword expression } |
+  YieldStatement { yieldKeyword expression } |
   BreakStatement { breakKeyword (!jump Label)? } |
   ContinueStatement { continueKeyword (!jump Label)? } |
   AssertStatement { assertKeyword expression ((":" | ",") expression)? } |
@@ -78,7 +79,8 @@ modifier {
   strictfpKeyword |
   defaultKeyword |
   defKeyword |
-  sealedKeyword
+  sealedKeyword |
+  varKeyword
 }
 
 Annotation { atName ("." identifier)* (!member AnnotationArguments)? }
@@ -233,13 +235,17 @@ ArrayInitializer { arrayBrace (expression ("," expression)* ","?)? "}" }
 
 SwitchExpression { switchKeyword "(" expression ")" SwitchBody }
 
-SwitchBody { "{" sep* (switchItem sep+)* switchItem? "}" }
+SwitchBody { "{" sep* ((switchItem sep+ | blockArm sep*))* switchItem? "}" }
+
+blockArm[@name=SwitchCase] { caseLabel "->" Block ~arm }
 
 switchItem { SwitchCase | statement }
 
+caseLabel { caseKeyword expression ("," expression)* | defaultKeyword }
+
 SwitchCase {
-  (caseKeyword expression ("," expression)* | defaultKeyword)
-  (":" (!jump statement)? | "->" statement)
+  caseLabel
+  (":" (!jump statement)? | "->" statement ~arm)
 }
 
 CastExpression { castOpen type ")" !cast expression }
@@ -299,7 +305,7 @@ CommandExpression {
   expression (cmdStart CommandArguments commandChain* | chainMark commandChain+)
 }
 
-commandChain { PropertyName (cmdStart CommandArguments | Arguments | Closure)? }
+commandChain { PropertyName (cmdStart CommandArguments | Arguments Closure? | Closure)? }
 
 CommandArguments { argument (!member "," argument)* }
 
@@ -410,9 +416,9 @@ annotationKeyword[@name="@interface"] { @specialize<atName, "@interface"> }
     templateDollar interpolationVariable (interpolationDot interpolationProperty)*
   }
 
-  interpolationVariable[@name=VariableName] { identifier }
+  interpolationVariable[@name=VariableName] { gstringIdentifier }
 
-  interpolationProperty[@name=PropertyName] { identifier }
+  interpolationProperty[@name=PropertyName] { gstringIdentifier }
 }
 
 Interpolation { interpolationStart "->"? value? "}" }
@@ -455,7 +461,9 @@ Interpolation { interpolationStart "->"? value? "}" }
   traitKeyword[@name=trait],
   recordKeyword[@name=record],
   permitsKeyword[@name=permits],
-  sealedKeyword[@name=sealed]
+  sealedKeyword[@name=sealed],
+  varKeyword[@name=var],
+  yieldKeyword[@name=yield]
 }
 
 @skip { space | newline | LineComment | BlockComment | DocComment }
@@ -470,6 +478,10 @@ Interpolation { interpolationStart "->"? value? "}" }
   Shebang { "#!" ![\n\r]* }
 
   identifierStart { $[a-zA-Z_$\u{80}-\u{fefe}\u{ff00}-\u{10ffff}] }
+
+  gstringLetter { $[a-zA-Z_\u{80}-\u{fefe}\u{ff00}-\u{10ffff}] }
+
+  gstringIdentifier { gstringLetter (gstringLetter | $[0-9])* }
 
   identifier { identifierStart (identifierStart | $[0-9])* }
 
