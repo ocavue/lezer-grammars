@@ -6,7 +6,7 @@ topForm { form }
 
 form { formNoString | String }
 
-formNoString {
+atom {
   Symbol |
   Keyword |
   Number |
@@ -15,10 +15,6 @@ formNoString {
   T |
   LabelReference |
   BoolVector |
-  List |
-  defList1 |
-  defList2 |
-  defList3 |
   Vector |
   ByteCode |
   Record |
@@ -32,39 +28,75 @@ formNoString {
   Label
 }
 
+formNoString {
+  atom |
+  List |
+  defList1 |
+  defunList |
+  defvarList |
+  defList3 |
+  lambdaList |
+  letList |
+  methodList
+}
+
+formNoList { atom | String }
+
+dataForm { atom | String | DataList }
+
 nameSlot { DefName | form }
 
 docSlot { DocString | formNoString }
+
+body { DocString form+ | String | formNoString form* }
 
 List {
   "(" (Operator | SpecialKeyword | DefKeyword DefName?)? form* (Dot form)? ")"
 }
 
+DataList[@name=List] { "(" dataForm* (Dot dataForm)? ")" }
+
 defList1[@name=List] {
   "(" DefKeyword1 (nameSlot (docSlot form*)?)? ")"
 }
 
-defList2[@name=List] {
-  "(" DefKeyword2 (nameSlot (form (docSlot form*)?)?)? ")"
+defunList[@name=List] {
+  "(" DefunKeyword (nameSlot (dataForm body?)?)? ")"
+}
+
+defvarList[@name=List] {
+  "(" DefvarKeyword (nameSlot (form (docSlot form*)?)?)? ")"
 }
 
 defList3[@name=List] {
   "(" DefKeyword3 (nameSlot (form (form (docSlot form*)?)?)?)? ")"
 }
 
-Vector { "[" form* "]" }
+lambdaList[@name=List] { "(" LambdaKeyword (dataForm body?)? ")" }
 
-ByteCode { "#[" form* "]" }
+letList[@name=List] { "(" LetKeyword ((Bindings | formNoList) form*)? ")" }
 
-Record { "#s(" form* ")" }
+Bindings[@name=List] { "(" (Binding | formNoList)* ")" }
 
-PropertizedString { "#(" form* ")" }
+Binding[@name=List] { "(" form* ")" }
 
-CharTable { ("#^[" | "#^^[") form* "]" }
+methodList[@name=List] {
+  "(" MethodKeyword (nameSlot (Keyword | String)* (DataList form*)?)? ")"
+}
 
-Quote { "'" form }
+Vector { "[" dataForm* "]" }
 
-Backquote { "`" form }
+ByteCode { "#[" dataForm* "]" }
+
+Record { "#s(" dataForm* ")" }
+
+PropertizedString { "#(" dataForm* ")" }
+
+CharTable { ("#^[" | "#^^[") dataForm* "]" }
+
+Quote { "'" dataForm }
+
+Backquote { "`" dataForm }
 
 Unquote { "," form }
 
@@ -88,7 +120,19 @@ String { stringBody }
 
 @local tokens {
   stringEnd[@name='"'] { '"' }
-  Escape { "\\" _ }
+  Escape {
+    "\\" (
+      (modifier ("\\" modifier)* ("\\" _ | _)) |
+      $[0-7] $[0-7]? $[0-7]? |
+      "x" hex* |
+      "u" hex hex hex hex |
+      "U" hex hex hex hex hex hex hex hex |
+      "N{" ![}\n]* "}" |
+      _
+    )
+  }
+  modifier { $[CMSHsA] "-" | "^" }
+  hex { $[0-9a-fA-F] }
   stringContent { !["\\\n]+ | "\n" }
 }
 
@@ -106,7 +150,11 @@ String { stringBody }
   SpecialKeyword,
   DefKeyword,
   DefKeyword1[@name=DefKeyword],
-  DefKeyword2[@name=DefKeyword],
+  DefunKeyword[@name=DefKeyword],
+  DefvarKeyword[@name=DefKeyword],
+  MethodKeyword[@name=DefKeyword],
+  LambdaKeyword[@name=SpecialKeyword],
+  LetKeyword[@name=SpecialKeyword],
   DefKeyword3[@name=DefKeyword],
   DefName,
   labelStart[@name=LabelStart],

@@ -11,25 +11,24 @@
    │ │      │     └───────────────────── String · string    in Program
    │ │      └─────────────────────────── Escape · string2   in Program › String
    │ └────────────────────────────────── "\"" · string      in Program › String
- 3 │ "escapes: \n \t \e \C-a \M-x \x41\ é \N{LATIN SMALL LETTER A}"
-   │ │         └┤│└┤│└┤│└┤└─┤└┤└─┤└┤└┤└┤└┤└┤└─────────────────────└─ "\"" · string      in Program › String
-   │ │          ││ ││ ││ │  │ │  │ │ │ │ │ │                      └─ String · string    in Program
-   │ │          ││ ││ ││ │  │ │  │ │ │ │ │ └──────────────────────── Escape · string2   in Program › String
-   │ │          ││ ││ ││ │  │ │  │ │ │ │ └────────────────────────── String · string    in Program
-   │ │          ││ ││ ││ │  │ │  │ │ │ └──────────────────────────── Escape · string2   in Program › String
-   │ │          ││ ││ ││ │  │ │  │ │ └────────────────────────────── String · string    in Program
-   │ │          ││ ││ ││ │  │ │  │ └──────────────────────────────── Escape · string2   in Program › String
-   │ │          ││ ││ ││ │  │ │  └────────────────────────────────── String · string    in Program
-   │ │          ││ ││ ││ │  │ └───────────────────────────────────── Escape · string2   in Program › String
-   │ │          ││ ││ ││ │  └─────────────────────────────────────── String · string    in Program
-   │ │          ││ ││ ││ └────────────────────────────────────────── Escape · string2   in Program › String
-   │ │          ││ ││ │└──────────────────────────────────────────── String · string    in Program
-   │ │          ││ ││ └───────────────────────────────────────────── Escape · string2   in Program › String
-   │ │          ││ │└─────────────────────────────────────────────── String · string    in Program
-   │ │          ││ └──────────────────────────────────────────────── Escape · string2   in Program › String
-   │ │          │└────────────────────────────────────────────────── String · string    in Program
-   │ │          └─────────────────────────────────────────────────── Escape · string2   in Program › String
-   │ └────────────────────────────────────────────────────────────── "\"" · string      in Program › String
+ 3 │ "escapes: \n \t \e \C-a \M-x \x41\ \u00e9 \N{LATIN SMALL LETTER A}"
+   │ │         └┤│└┤│└┤│└──┤│└──┤│└──┤└┤└────┤│└──────────────────────┤└─ "\"" · string      in Program › String
+   │ │          ││ ││ ││   ││   ││   │ │     ││                       └── Escape · string2   in Program › String
+   │ │          ││ ││ ││   ││   ││   │ │     │└────────────────────────── String · string    in Program
+   │ │          ││ ││ ││   ││   ││   │ │     └─────────────────────────── Escape · string2   in Program › String
+   │ │          ││ ││ ││   ││   ││   │ └───────────────────────────────── Escape · string2   in Program › String
+   │ │          ││ ││ ││   ││   ││   └─────────────────────────────────── Escape · string2   in Program › String
+   │ │          ││ ││ ││   ││   │└─────────────────────────────────────── String · string    in Program
+   │ │          ││ ││ ││   ││   └──────────────────────────────────────── Escape · string2   in Program › String
+   │ │          ││ ││ ││   │└──────────────────────────────────────────── String · string    in Program
+   │ │          ││ ││ ││   └───────────────────────────────────────────── Escape · string2   in Program › String
+   │ │          ││ ││ │└───────────────────────────────────────────────── String · string    in Program
+   │ │          ││ ││ └────────────────────────────────────────────────── Escape · string2   in Program › String
+   │ │          ││ │└──────────────────────────────────────────────────── String · string    in Program
+   │ │          ││ └───────────────────────────────────────────────────── Escape · string2   in Program › String
+   │ │          │└─────────────────────────────────────────────────────── String · string    in Program
+   │ │          └──────────────────────────────────────────────────────── Escape · string2   in Program › String
+   │ └─────────────────────────────────────────────────────────────────── "\"" · string      in Program › String
  4 │ "multi
    │ └─ "\"" · string
    │    in Program › String
@@ -49,8 +48,8 @@
    │ └── "\"" · string
    │     in Program › String
 10 │ #&5"\37"
-   │ └──┤└┤ └─ "\"" · string2
-   │    │ └─── Escape · string2
+   │ └──┤└─┤└─ "\"" · string2
+   │    │  └── Escape · string2
    │    └───── BoolVectorStart · string2
    │           in Program › BoolVector
 11 │ #&0""
@@ -58,13 +57,28 @@
    │    └── BoolVectorStart · string2
    │        in Program › BoolVector
 12 │ #("text" 0 4 (face bold))
-   │ └┤│    │ │ │ │└──┤ └──┤│└─ ")" · punctuation         in Program › PropertizedString
-   │  ││    │ │ │ │   │    │└── ")" · punctuation         in Program › PropertizedString › List
-   │  ││    │ │ │ │   │    └─── Symbol · variableName     in Program › PropertizedString › List
-   │  ││    │ │ │ │   └──────── Operator · variableName   in Program › PropertizedString › List
-   │  ││    │ │ │ └──────────── "(" · punctuation         in Program › PropertizedString › List
-   │  ││    │ │ └────────────── Number · number           in Program › PropertizedString
-   │  ││    │ └──────────────── Number · number           in Program › PropertizedString
-   │  ││    └────────────────── "\"" · string             in Program › PropertizedString › String
-   │  │└─────────────────────── "\"" · string             in Program › PropertizedString › String
-   │  └──────────────────────── "#(" · punctuation        in Program › PropertizedString
+   │ └┤│    │ │ │ │└──┤ └──┤│└─ ")" · punctuation       in Program › PropertizedString
+   │  ││    │ │ │ │   │    │└── ")" · punctuation       in Program › PropertizedString › List
+   │  ││    │ │ │ │   │    └─── Symbol · variableName   in Program › PropertizedString › List
+   │  ││    │ │ │ │   └──────── Symbol · variableName   in Program › PropertizedString › List
+   │  ││    │ │ │ └──────────── "(" · punctuation       in Program › PropertizedString › List
+   │  ││    │ │ └────────────── Number · number         in Program › PropertizedString
+   │  ││    │ └──────────────── Number · number         in Program › PropertizedString
+   │  ││    └────────────────── "\"" · string           in Program › PropertizedString › String
+   │  │└─────────────────────── "\"" · string           in Program › PropertizedString › String
+   │  └──────────────────────── "#(" · punctuation      in Program › PropertizedString
+13 │ "\300\x41\ \u00e9\U0001F600\N{LATIN SMALL LETTER A}\C-a\M-\C-b\^I\s\d"
+   │ │└──┤└──┤└┤└────┤└────────┤└──────────────────────┤└──┤└─────┤└─┤└┤└┤└─ "\"" · string
+   │ │   │   │ │     │         │                       │   │      │  │ │ └── Escape · string2
+   │ │   │   │ │     │         │                       │   │      │  │ └──── Escape · string2
+   │ │   │   │ │     │         │                       │   │      │  └────── Escape · string2
+   │ │   │   │ │     │         │                       │   │      └───────── Escape · string2
+   │ │   │   │ │     │         │                       │   └──────────────── Escape · string2
+   │ │   │   │ │     │         │                       └──────────────────── Escape · string2
+   │ │   │   │ │     │         └──────────────────────────────────────────── Escape · string2
+   │ │   │   │ │     └────────────────────────────────────────────────────── Escape · string2
+   │ │   │   │ └──────────────────────────────────────────────────────────── Escape · string2
+   │ │   │   └────────────────────────────────────────────────────────────── Escape · string2
+   │ │   └────────────────────────────────────────────────────────────────── Escape · string2
+   │ └────────────────────────────────────────────────────────────────────── "\"" · string
+   │                                                                         in Program › String

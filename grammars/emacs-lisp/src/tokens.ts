@@ -20,6 +20,8 @@ import {
   EXCLAMATION,
   FORM_FEED,
   HASH,
+  HIGH_SURROGATE_END,
+  HIGH_SURROGATE_START,
   LOWER_A,
   LOWER_B,
   LOWER_F,
@@ -127,7 +129,6 @@ const specialKeywords = new Set([
 ])
 
 const defKeywords = new Set([
-  'cl-defmethod',
   'define-advice',
   'define-globalized-minor-mode',
   'defadvice',
@@ -136,23 +137,28 @@ const defKeywords = new Set([
 
 const defKeywords1 = new Set(['cl-defstruct', 'define-minor-mode'])
 
-const defKeywords2 = new Set([
+const defunKeywords = new Set([
   'cl-defgeneric',
   'cl-defmacro',
   'cl-defsubst',
   'cl-defun',
-  'defconst',
-  'defcustom',
-  'defface',
-  'defgroup',
   'define-inline',
   'defmacro',
   'defsubst',
   'defun',
-  'defvar',
-  'defvar-local',
   'ert-deftest',
 ])
+
+const defvarKeywords = new Set([
+  'defconst',
+  'defcustom',
+  'defface',
+  'defgroup',
+  'defvar',
+  'defvar-local',
+])
+
+const letKeywords = new Set(['dlet', 'let', 'let*', 'letrec', 'pcase-let', 'pcase-let*'])
 
 const defKeywords3 = new Set(['defclass', 'define-derived-mode'])
 
@@ -203,7 +209,9 @@ function peek(input: InputStream, offset: number): number {
 
 function charLength(input: InputStream, offset: number): number {
   const char = peek(input, offset)
-  return char >= 0xd800 && char <= 0xdbff && peek(input, offset + 1) >= 0 ? 2 : 1
+  return char >= HIGH_SURROGATE_START && char <= HIGH_SURROGATE_END && peek(input, offset + 1) >= 0
+    ? 2
+    : 1
 }
 
 interface Atom {
@@ -294,7 +302,11 @@ function classifySymbol(atom: Atom, stack: Stack): number {
   if (stack.canShift(terms.DefName)) return terms.DefName
   if (!atom.escaped) {
     if (defKeywords1.has(text) && stack.canShift(terms.DefKeyword1)) return terms.DefKeyword1
-    if (defKeywords2.has(text) && stack.canShift(terms.DefKeyword2)) return terms.DefKeyword2
+    if (defunKeywords.has(text) && stack.canShift(terms.DefunKeyword)) return terms.DefunKeyword
+    if (defvarKeywords.has(text) && stack.canShift(terms.DefvarKeyword)) return terms.DefvarKeyword
+    if (text === 'cl-defmethod' && stack.canShift(terms.MethodKeyword)) return terms.MethodKeyword
+    if (text === 'lambda' && stack.canShift(terms.LambdaKeyword)) return terms.LambdaKeyword
+    if (letKeywords.has(text) && stack.canShift(terms.LetKeyword)) return terms.LetKeyword
     if (defKeywords3.has(text) && stack.canShift(terms.DefKeyword3)) return terms.DefKeyword3
     if (defKeywords.has(text) && stack.canShift(terms.DefKeyword)) return terms.DefKeyword
     if (specialKeywords.has(text) && stack.canShift(terms.SpecialKeyword)) {

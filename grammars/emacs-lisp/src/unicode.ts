@@ -48,3 +48,5 @@ export const LOWER_X = 120
 export const BRACE_OPEN = 123
 export const BRACE_CLOSE = 125
 export const BOM = 0xfeff
+export const HIGH_SURROGATE_START = 0xd800
+export const HIGH_SURROGATE_END = 0xdbff
