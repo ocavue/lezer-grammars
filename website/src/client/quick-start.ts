@@ -35,6 +35,11 @@ export function setupQuickStart(): void {
   }
   const tabs = [...root.querySelectorAll<HTMLElement>('[role="tab"]')]
 
+  const params = new URLSearchParams(location.search)
+  const lang = params.get('lang')
+  if (lang && [...select.options].some((option) => option.value === lang)) {
+    select.value = lang
+  }
   select.addEventListener('change', () => selectLanguage(root, select.value))
   selectLanguage(root, select.value)
 
@@ -62,7 +67,8 @@ export function setupQuickStart(): void {
     }
   })
 
-  for (const link of document.querySelectorAll<HTMLElement>('[data-quick-start-tab]')) {
-    link.addEventListener('click', () => selectTab(root, link.dataset.quickStartTab ?? '', false))
+  const tab = params.get('tab')
+  if (tab && tabs.some((element) => element.dataset.tab === tab)) {
+    selectTab(root, tab, false)
   }
 }
