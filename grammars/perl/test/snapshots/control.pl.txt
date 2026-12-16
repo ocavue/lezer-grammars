@@ -122,3 +122,70 @@
    │      │   │ └──────────────────────────────────────── "(" · punctuation                        in Program › Loop › ParenthesizedExpression
    │      │   └────────────────────────────────────────── For · keyword                            in Program › Loop
    │      └────────────────────────────────────────────── Label · labelName                        in Program
+11 │ eval { 1 } while (0);
+   │ └──┤ │ │ │ └───┤ │││└─ ";" · punctuation    in Program
+   │    │ │ │ │     │ ││└── ")" · punctuation    in Program › ParenthesizedExpression
+   │    │ │ │ │     │ │└─── Number · number      in Program › ParenthesizedExpression
+   │    │ │ │ │     │ └──── "(" · punctuation    in Program › ParenthesizedExpression
+   │    │ │ │ │     └────── Modifier · keyword   in Program › EvalBlock
+   │    │ │ │ └──────────── "}" · punctuation    in Program › EvalBlock › Block
+   │    │ │ └────────────── Number · number      in Program › EvalBlock › Block
+   │    │ └──────────────── "{" · punctuation    in Program › EvalBlock › Block
+   │    └────────────────── Eval · keyword       in Program › EvalBlock
+12 │ print 99;
+   │ └───┤ └┤└─ ";" · punctuation
+   │     │  └── Number · number
+   │     └───── Builtin · variableName
+   │            in Program
+13 │ eval { do { 2 } } unless (0);
+   │ └──┤ │ └┤ │ │ │ │ └────┤ │││└─ ";" · punctuation    in Program
+   │    │ │  │ │ │ │ │      │ ││└── ")" · punctuation    in Program › ParenthesizedExpression
+   │    │ │  │ │ │ │ │      │ │└─── Number · number      in Program › ParenthesizedExpression
+   │    │ │  │ │ │ │ │      │ └──── "(" · punctuation    in Program › ParenthesizedExpression
+   │    │ │  │ │ │ │ │      └────── Modifier · keyword   in Program › EvalBlock
+   │    │ │  │ │ │ │ └───────────── "}" · punctuation    in Program › EvalBlock › Block
+   │    │ │  │ │ │ └─────────────── "}" · punctuation    in Program › EvalBlock › Block › DoBlock › Block
+   │    │ │  │ │ └───────────────── Number · number      in Program › EvalBlock › Block › DoBlock › Block
+   │    │ │  │ └─────────────────── "{" · punctuation    in Program › EvalBlock › Block › DoBlock › Block
+   │    │ │  └───────────────────── Do · keyword         in Program › EvalBlock › Block › DoBlock
+   │    │ └──────────────────────── "{" · punctuation    in Program › EvalBlock › Block
+   │    └────────────────────────── Eval · keyword       in Program › EvalBlock
+14 │ my $f = sub { 1 } unless (0);
+   │ └┤ └┤ │ └─┤ │ │ │ └────┤ │││└─ ";" · punctuation                        in Program
+   │  │  │ │   │ │ │ │      │ ││└── ")" · punctuation                        in Program › ParenthesizedExpression
+   │  │  │ │   │ │ │ │      │ │└─── Number · number                          in Program › ParenthesizedExpression
+   │  │  │ │   │ │ │ │      │ └──── "(" · punctuation                        in Program › ParenthesizedExpression
+   │  │  │ │   │ │ │ │      └────── Modifier · keyword                       in Program › AnonymousSub
+   │  │  │ │   │ │ │ └───────────── "}" · punctuation                        in Program › AnonymousSub › Block
+   │  │  │ │   │ │ └─────────────── Number · number                          in Program › AnonymousSub › Block
+   │  │  │ │   │ └───────────────── "{" · punctuation                        in Program › AnonymousSub › Block
+   │  │  │ │   └─────────────────── Sub · keyword                            in Program › AnonymousSub
+   │  │  │ └─────────────────────── Operator · operator                      in Program
+   │  │  └───────────────────────── VariableName · variableName.definition   in Program › VariableDeclaration
+   │  └──────────────────────────── Declaration · keyword                    in Program › VariableDeclaration
+15 │ my $h = { next => 1 } if (1);
+   │ └┤ └┤ │ │ └──┤ └┤ │ │ └┤ │││└─ ";" · punctuation                        in Program
+   │  │  │ │ │    │  │ │ │  │ ││└── ")" · punctuation                        in Program › ParenthesizedExpression
+   │  │  │ │ │    │  │ │ │  │ │└─── Number · number                          in Program › ParenthesizedExpression
+   │  │  │ │ │    │  │ │ │  │ └──── "(" · punctuation                        in Program › ParenthesizedExpression
+   │  │  │ │ │    │  │ │ │  └────── Keyword · keyword                        in Program
+   │  │  │ │ │    │  │ │ └───────── "}" · punctuation                        in Program › Block
+   │  │  │ │ │    │  │ └─────────── Number · number                          in Program › Block
+   │  │  │ │ │    │  └───────────── Operator · operator                      in Program › Block
+   │  │  │ │ │    └──────────────── PropertyName · propertyName              in Program › Block
+   │  │  │ │ └───────────────────── "{" · punctuation                        in Program › Block
+   │  │  │ └─────────────────────── Operator · operator                      in Program
+   │  │  └───────────────────────── VariableName · variableName.definition   in Program › VariableDeclaration
+   │  └──────────────────────────── Declaration · keyword                    in Program › VariableDeclaration
+16 │ sub done { 1 } until (1) {}
+   │ └─┤ └──┤ │ │ │ └───┤ │││ │└─ "}" · punctuation                      in Program › Loop › Block
+   │   │    │ │ │ │     │ │││ └── "{" · punctuation                      in Program › Loop › Block
+   │   │    │ │ │ │     │ ││└──── ")" · punctuation                      in Program › Loop › ParenthesizedExpression
+   │   │    │ │ │ │     │ │└───── Number · number                        in Program › Loop › ParenthesizedExpression
+   │   │    │ │ │ │     │ └────── "(" · punctuation                      in Program › Loop › ParenthesizedExpression
+   │   │    │ │ │ │     └──────── While · keyword                        in Program › Loop
+   │   │    │ │ │ └────────────── "}" · punctuation                      in Program › SubDeclaration › Block
+   │   │    │ │ └──────────────── Number · number                        in Program › SubDeclaration › Block
+   │   │    │ └────────────────── "{" · punctuation                      in Program › SubDeclaration › Block
+   │   │    └──────────────────── Identifier · variableName.definition   in Program › SubDeclaration
+   │   └───────────────────────── Sub · keyword                          in Program › SubDeclaration

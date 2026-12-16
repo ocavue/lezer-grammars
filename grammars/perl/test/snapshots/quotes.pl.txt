@@ -1,45 +1,124 @@
-1 │ my @days = qw(Mon Tue);
-  │ └┤ └───┤ │ └─────────┤└─ ";" · punctuation                        in Program
-  │  │     │ │           └── String · string                          in Program
-  │  │     │ └────────────── Operator · operator                      in Program
-  │  │     └──────────────── VariableName · variableName.definition   in Program › VariableDeclaration
-  │  └────────────────────── Declaration · keyword                    in Program › VariableDeclaration
-2 │ my $raw = q{one {two} three};
-  │ └┤ └──┤ │ └────────────────┤└─ ";" · punctuation                        in Program
-  │  │    │ │                  └── String · string                          in Program
-  │  │    │ └───────────────────── Operator · operator                      in Program
-  │  │    └─────────────────────── VariableName · variableName.definition   in Program › VariableDeclaration
-  │  └──────────────────────────── Declaration · keyword                    in Program › VariableDeclaration
-3 │ my $msg = qq!$days[0]\n!;
-  │ └┤ └──┤ │ └────────────┤└─ ";" · punctuation                        in Program
-  │  │    │ │              └── String · string                          in Program
-  │  │    │ └───────────────── Operator · operator                      in Program
-  │  │    └─────────────────── VariableName · variableName.definition   in Program › VariableDeclaration
-  │  └──────────────────────── Declaration · keyword                    in Program › VariableDeclaration
-4 │ my $alt = q|a\|b|;
-  │ └┤ └──┤ │ └─────┤└─ ";" · punctuation                        in Program
-  │  │    │ │       └── String · string                          in Program
-  │  │    │ └────────── Operator · operator                      in Program
-  │  │    └──────────── VariableName · variableName.definition   in Program › VariableDeclaration
-  │  └───────────────── Declaration · keyword                    in Program › VariableDeclaration
-5 │ my $a = q
-  │ └┤ └┤ │ └─ String · string                          in Program
-  │  │  │ └─── Operator · operator                      in Program
-  │  │  └───── VariableName · variableName.definition   in Program › VariableDeclaration
-  │  └──────── Declaration · keyword                    in Program › VariableDeclaration
-6 │ {#}; print 2;
-  │ └─┤│ └───┤ │└─ ";" · punctuation
-  │   ││     │ └── Number · number
-  │   ││     └──── Builtin · variableName
-  │   │└────────── ";" · punctuation
-  │   └─────────── String · string
-  │                in Program
-7 │ $a =~ s{a}
-  │ └┤ └┤ └──┴─ RegExp · string2
-  │  │  └────── Operator · operator
-  │  └───────── VariableName · variableName
-  │             in Program
-8 │ {b}g;
-  │ └──┤└─ ";" · punctuation
-  │    └── RegExp · string2
-  │        in Program
+ 1 │ my @days = qw(Mon Tue);
+   │ └┤ └───┤ │ └─────────┤└─ ";" · punctuation                        in Program
+   │  │     │ │           └── String · string                          in Program
+   │  │     │ └────────────── Operator · operator                      in Program
+   │  │     └──────────────── VariableName · variableName.definition   in Program › VariableDeclaration
+   │  └────────────────────── Declaration · keyword                    in Program › VariableDeclaration
+ 2 │ my $raw = q{one {two} three};
+   │ └┤ └──┤ │ └────────────────┤└─ ";" · punctuation                        in Program
+   │  │    │ │                  └── String · string                          in Program
+   │  │    │ └───────────────────── Operator · operator                      in Program
+   │  │    └─────────────────────── VariableName · variableName.definition   in Program › VariableDeclaration
+   │  └──────────────────────────── Declaration · keyword                    in Program › VariableDeclaration
+ 3 │ my $msg = qq!$days[0]\n!;
+   │ └┤ └──┤ │ └────────────┤└─ ";" · punctuation                        in Program
+   │  │    │ │              └── String · string                          in Program
+   │  │    │ └───────────────── Operator · operator                      in Program
+   │  │    └─────────────────── VariableName · variableName.definition   in Program › VariableDeclaration
+   │  └──────────────────────── Declaration · keyword                    in Program › VariableDeclaration
+ 4 │ my $alt = q|a\|b|;
+   │ └┤ └──┤ │ └─────┤└─ ";" · punctuation                        in Program
+   │  │    │ │       └── String · string                          in Program
+   │  │    │ └────────── Operator · operator                      in Program
+   │  │    └──────────── VariableName · variableName.definition   in Program › VariableDeclaration
+   │  └───────────────── Declaration · keyword                    in Program › VariableDeclaration
+ 5 │ my $a = q
+   │ └┤ └┤ │ └─ String · string                          in Program
+   │  │  │ └─── Operator · operator                      in Program
+   │  │  └───── VariableName · variableName.definition   in Program › VariableDeclaration
+   │  └──────── Declaration · keyword                    in Program › VariableDeclaration
+ 6 │ {#}; print 2;
+   │ └─┤│ └───┤ │└─ ";" · punctuation
+   │   ││     │ └── Number · number
+   │   ││     └──── Builtin · variableName
+   │   │└────────── ";" · punctuation
+   │   └─────────── String · string
+   │                in Program
+ 7 │ $a =~ s{a}
+   │ └┤ └┤ └──┴─ RegExp · string2
+   │  │  └────── Operator · operator
+   │  └───────── VariableName · variableName
+   │             in Program
+ 8 │ {b}g;
+   │ └──┤└─ ";" · punctuation
+   │    └── RegExp · string2
+   │        in Program
+ 9 │ my $s = q # note
+   │ └┤ └┤ │ └──────┴─ String · string                          in Program
+   │  │  │ └────────── Operator · operator                      in Program
+   │  │  └──────────── VariableName · variableName.definition   in Program › VariableDeclaration
+   │  └─────────────── Declaration · keyword                    in Program › VariableDeclaration
+10 │ {#}; print 99;
+   │ └─┤│ └───┤ └┤└─ ";" · punctuation
+   │   ││     │  └── Number · number
+   │   ││     └───── Builtin · variableName
+   │   │└─────────── ";" · punctuation
+   │   └──────────── String · string
+   │                 in Program
+11 │ my $t = q#one# . qq#two#;
+   │ └┤ └┤ │ └────┤ │ └─────┤└─ ";" · punctuation                        in Program
+   │  │  │ │      │ │       └── String · string                          in Program
+   │  │  │ │      │ └────────── Operator · operator                      in Program
+   │  │  │ │      └──────────── String · string                          in Program
+   │  │  │ └─────────────────── Operator · operator                      in Program
+   │  │  └───────────────────── VariableName · variableName.definition   in Program › VariableDeclaration
+   │  └──────────────────────── Declaration · keyword                    in Program › VariableDeclaration
+12 │ my @tags = qw # tags
+   │ └┤ └───┤ │ └───────┴─ String · string                          in Program
+   │  │     │ └─────────── Operator · operator                      in Program
+   │  │     └───────────── VariableName · variableName.definition   in Program › VariableDeclaration
+   │  └─────────────────── Declaration · keyword                    in Program › VariableDeclaration
+13 │     # more tags
+   │ └─────────────┴─ String · string
+   │                  in Program
+14 │     (a b);
+   │ └───────┤└─ ";" · punctuation
+   │         └── String · string
+   │             in Program
+15 │ my $rx = qr # pattern
+   │ └┤ └─┤ │ └──────────┴─ RegExp · string2                         in Program
+   │  │   │ └────────────── Operator · operator                      in Program
+   │  │   └──────────────── VariableName · variableName.definition   in Program › VariableDeclaration
+   │  └──────────────────── Declaration · keyword                    in Program › VariableDeclaration
+16 │ {a+}i;
+   │ └───┤└─ ";" · punctuation
+   │     └── RegExp · string2
+   │         in Program
+17 │ $s =~ m#x#;
+   │ └┤ └┤ └──┤└─ ";" · punctuation
+   │  │  │    └── RegExp · string2
+   │  │  └─────── Operator · operator
+   │  └────────── VariableName · variableName
+   │              in Program
+18 │ $s =~ s # search
+   │ └┤ └┤ └────────┴─ RegExp · string2
+   │  │  └──────────── Operator · operator
+   │  └─────────────── VariableName · variableName
+   │                   in Program
+19 │ {a} # replace
+   │ └───────────┴─ RegExp · string2
+   │                in Program
+20 │ {b}g;
+   │ └──┤└─ ";" · punctuation
+   │    └── RegExp · string2
+   │        in Program
+21 │ $s =~ s{a}#b#g;
+   │ └┤ └┤ └──────┤└─ ";" · punctuation
+   │  │  │        └── RegExp · string2
+   │  │  └─────────── Operator · operator
+   │  └────────────── VariableName · variableName
+   │                  in Program
+22 │ $s =~ tr[a] # map
+   │ └┤ └┤ └─────────┴─ RegExp · string2
+   │  │  └───────────── Operator · operator
+   │  └──────────────── VariableName · variableName
+   │                    in Program
+23 │ [b];
+   │ └─┤└─ ";" · punctuation
+   │   └── RegExp · string2
+   │       in Program
+24 │ print 100;
+   │ └───┤ └─┤└─ ";" · punctuation
+   │     │   └── Number · number
+   │     └────── Builtin · variableName
+   │             in Program

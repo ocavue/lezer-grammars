@@ -4,21 +4,21 @@ import {perlTokens, context} from "./tokens.ts"
 import {perlHighlighting} from "./highlight.ts"
 export const parser: LRParser = LRParser.deserialize({
   version: 14,
-  states: "(WQ`QROOO%VQRO'#C|O%^QRO'#DPO%eQRO'#CyO%sQRO'#DRO%xQRO'#DTO&QQRO'#DUO&TQRO'#DVO&YQRO'#DWO&TQRO'#DXO&_QRO'#DXO&jQRO'#D]OOQP'#Df'#DfOOQP'#De'#DeQ`QROOOOQP'#D_'#D_OOQP'#D`'#D`O&qQRO,59hOOQP,59h,59hOOQP'#Da'#DaO&xQRO,59kOOQP,59k,59kOOQP,59e,59eO'PQRO,59eO'XQRO,59eO'dQRO,59mOOQP,59o,59oOOQP,59p,59pO&YQRO,59qO'oQRO,59rO&YQRO,59sO){QRO'#DYO&eQRO,59sO*SQRO,59wOOQP,59w,59wOOQP-E7]-E7]OOQP-E7^-E7^OOQP1G/S1G/SOOQP-E7_-E7_OOQP1G/V1G/VOOQP1G/P1G/PO*ZQRO1G/POOQP1G/X1G/XO*cQRO1G/XOOQP1G/]1G/]OOQP1G/^1G/^OOQP1G/_1G/_O*kQRO,59tOOQP,59t,59tO&YQRO1G/_OOQP1G/c1G/cOOQP7+$k7+$kOOQP7+$s7+$sOOQP1G/`1G/`OOQP7+$y7+$y",
-  stateData: "*r~O!WOSkOSfOSeOS~OP[OQRORSOSTOTUOUWOWVOXXOYYOZ[O[[O][O^[O_[O`[Oa[Ob[Oc[Od[Og[Oh[Oi[Oj[OoPOrQOt]Ov[O!OZO!Q[O~OP[OQRORSOSTOTUOUWOWVOXXOYYOZ[O[[O][O^[O_[O`[Oa[Ob[Oc[Od[Og[Oh[Oi[Oj[OoPOrQOv[O!OZO!Q[O~OnbO~P#]OqeO~P`O]hOoPOrQOtfO~O]iO~O]jOvjO~O_kOoPO~OrQO~OTUO_pOooO~O}rO~P#]OnuO~P#]OqwO~P`OrQOtxO~OoPOrQOtxO~OrQOtzOv{O~OV}OPzaQzaRzaSzaTzaUzaWzaXzaYzaZza[za]za^za_za`zaazabzaczadzagzahzaizajzaozarzatzavza!Oza!Qza!Uzanzaqza}za~On!QO~P`O}!SO~P#]OrQOt!TO~OrQOt!UO~On!VO~P`O",
-  goto: "%h!ZPPPPPPPPPPPPPPPPPPPPPPPPPPPPP![PP!hPP#TP![P![#}![![![$^PP![P$d$j$tPPP%O%Ye[OPQZ^adoq!Pd[OPQZ^adoq!PQgRQkUQlVQnXRyhd[OPQZ^adoq!PQfRQmWSxghQziQ|lQ!OnQ!TyQ!U{R!W!Rd[OPQZ^adoq!PRpYQnYR!RpQ^ORs^QaPQqZTtaqQdQSvd!PR!PoS_O^XcQdo!P[]OQ^do!PX`PZaq",
-  nodeNames: "⚠ Label Sub Package Import Declaration Do Modifier If While For Keyword Builtin Identifier PropertyName VariableName String RegExp Command Readline HeredocMarker HeredocBody Pod Data Operator UpdateOp Arrow Comment Program SubDeclaration ) ( ParenthesizedExpression } { Block ; PackageDeclaration Number ImportDeclaration VariableDeclaration Conditional DoBlock Loop ParenthesizedExpression ] [ ArrayExpression ,",
-  maxTerm: 56,
+  states: "(|Q`QROOO%]QRO'#C}O%dQRO'#DQO%kQRO'#DZO%vQRO'#DSO%{QRO'#DUO&TQRO'#DVO&WQRO'#DWO%qQRO'#DXO%qQRO'#DYO&WQRO'#D[O&]QRO'#D[O&hQRO'#D`OOQP'#Di'#DiOOQP'#Dh'#DhQ`QROOOOQP'#Db'#DbOOQP'#Dc'#DcO&oQRO,59iOOQP,59i,59iOOQP'#Dd'#DdO&vQRO,59lOOQP,59l,59lO&}QRO,59fO'YQRO,59uO%qQRO,59uO)iQRO,59nOOQP,59p,59pOOQP,59q,59qO%qQRO,59rO)tQRO,59sO,TQRO,59tO%qQRO,59vO.dQRO'#D]O&cQRO,59vO.kQRO,59zOOQP,59z,59zOOQP-E7`-E7`OOQP-E7a-E7aOOQP1G/T1G/TOOQP-E7b-E7bOOQP1G/W1G/WOOQP1G/Q1G/QO.rQRO1G/QOOQP1G/a1G/aO.zQRO1G/aOOQP1G/Y1G/YO1ZQRO1G/YOOQP1G/^1G/^OOQP1G/_1G/_OOQP1G/`1G/`OOQP1G/b1G/bO1cQRO,59wOOQP,59w,59wO%qQRO1G/bOOQP1G/f1G/fOOQP7+$l7+$lOOQP7+${7+${OOQP7+$t7+$tOOQP1G/c1G/cOOQP7+$|7+$|",
+  stateData: "1j~O!ZOSlOSgOSfOS~OP]OQRORSOSTOTUOUWOVXOXVOYYOZZO[]O]]O^]O_]O`]Oa]Ob]Oc]Od]Oe]Oh]Oi]Oj]Ok]OpPOsQOu^Ow]O!R[O!T]O~OP]OQRORSOSTOTUOUWOVXOXVOYYOZZO[]O]]O^]O_]O`]Oa]Ob]Oc]Od]Oe]Oh]Oi]Oj]Ok]OpPOsQOw]O!R[O!T]O~OocO~P#`OrfO~P`O^gOpPOsQO~O^jO~O^kOwkO~O`lOpPO~OTUO`rOpqO~O!QtO~P#`OowO~P#`OryO~P`OpPOsQOuzO~OW|OP}aQ}aR}aS}aT}aU}aV}aX}aY}aZ}a[}a]}a^}a_}a`}aa}ab}ac}ad}ae}ah}ai}aj}ak}ap}as}au}aw}a!R}a!T}a!X}ao}ar}a!Q}a~OsQOu!OOw!PO~OW!ROP{aQ{aR{aS{aT{aU{aV{aX{aY{aZ{a[{a]{a^{a_{a`{aa{ab{ac{ad{ae{ah{ai{aj{ak{ap{as{au{aw{a!R{a!T{a!X{ao{ar{a!Q{a~OW!SOP|aQ|aR|aS|aT|aU|aV|aX|aY|aZ|a[|a]|a^|a_|a`|aa|ab|ac|ad|ae|ah|ai|aj|ak|ap|as|au|aw|a!R|a!T|a!X|ao|ar|a!Q|a~Oo!VO~P`O!Q!XO~P#`OsQOu!YO~OW!ZOP}iQ}iR}iS}iT}iU}iV}iX}iY}iZ}i[}i]}i^}i_}i`}ia}ib}ic}id}ie}ih}ii}ij}ik}ip}is}iu}iw}i!R}i!T}i!X}io}ir}i!Q}i~OsQOu![O~Oo!]O~P`O",
+  goto: "%p!^PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP!_PP!kPP#WP!_P!_$V!_!_!_!_!_$fPP!_P$l$r$|PPP%W%be]OPQ[_beqs!Ud]OPQ[_beqs!UQiRQlUQmVQpYR{gd]OPQ[_beqs!UQhRQnWQoXQzgQ}iQ!OjQ!QmQ!TpQ!Y{Q![!PR!^!Wd]OPQ[_beqs!URrZQpZR!WrQ_ORu_QbPQs[TvbsQeQSxe!UR!UqS`O_XdQeq!U[^OQ_eq!UXaP[bs",
+  nodeNames: "⚠ Label Sub Package Import Declaration Do Eval Modifier If While For Keyword Builtin Identifier PropertyName VariableName String RegExp Command Readline HeredocMarker HeredocBody Pod Data Operator UpdateOp Arrow Comment Program SubDeclaration ) ( ParenthesizedExpression } { Block ; PackageDeclaration Number ImportDeclaration VariableDeclaration Conditional DoBlock EvalBlock AnonymousSub Loop ParenthesizedExpression ] [ ArrayExpression ,",
+  maxTerm: 59,
   context: context,
   nodeProps: [
-    ["openedBy", 30,"(",33,"{",45,"["],
-    ["closedBy", 31,")",34,"}",46,"]"]
+    ["openedBy", 31,"(",34,"{",48,"["],
+    ["closedBy", 32,")",35,"}",49,"]"]
   ],
   propSources: [perlHighlighting],
-  skippedNodes: [0,21,22,27],
+  skippedNodes: [0,22,23,28],
   repeatNodeCount: 3,
-  tokenData: "(W~RaXY!WYZ!i[]!W]^!Wpq!Wst!nxy#Yyz#_|}#d!O!P#i!Q!R$o!R![%g!]!^'m!}#O'r#P#Q'w#o#p'|#q#r(R~!]S!W~XY!W[]!W]^!Wpq!W~!nO!W~~!sTk~OY!nZ]!n^;'S!n;'S;=`#S<%lO!n~#VP;=`<%l!n~#_Oo~~#dOn~~#iO!Q~~#lP!Q![#o~#tSv~!Q![#o!g!h$Q#R#S#o#X#Y$Q~$TR{|$^}!O$^!Q![$d~$aP!Q![$d~$iQv~!Q![$d#R#S$d~$tZv~!O!P#i!Q![%g!d!e%{!g!h$Q!q!r&g!z!{&{#R#S%g#U#V%{#X#Y$Q#c#d&g#l#m&{~%lTv~!O!P#i!Q![%g!g!h$Q#R#S%g#X#Y$Q~&OR!Q!R&X!R!S&X#R#S&X~&^Rv~!Q!R&X!R!S&X#R#S&X~&jQ!Q!Y&p#R#S&p~&uQv~!Q!Y&p#R#S&p~'OS!Q!['[!c!i'[#R#S'[#T#Z'[~'aSv~!Q!['[!c!i'[#R#S'[#T#Z'[~'rOt~~'wO!O~~'|O}~~(ROr~~(WOq~",
+  tokenData: "(W~RaXY!WYZ!i[]!W]^!Wpq!Wst!nxy#Yyz#_|}#d!O!P#i!Q!R$o!R![%g!]!^'m!}#O'r#P#Q'w#o#p'|#q#r(R~!]S!Z~XY!W[]!W]^!Wpq!W~!nO!Z~~!sTl~OY!nZ]!n^;'S!n;'S;=`#S<%lO!n~#VP;=`<%l!n~#_Op~~#dOo~~#iO!T~~#lP!Q![#o~#tSw~!Q![#o!g!h$Q#R#S#o#X#Y$Q~$TR{|$^}!O$^!Q![$d~$aP!Q![$d~$iQw~!Q![$d#R#S$d~$tZw~!O!P#i!Q![%g!d!e%{!g!h$Q!q!r&g!z!{&{#R#S%g#U#V%{#X#Y$Q#c#d&g#l#m&{~%lTw~!O!P#i!Q![%g!g!h$Q#R#S%g#X#Y$Q~&OR!Q!R&X!R!S&X#R#S&X~&^Rw~!Q!R&X!R!S&X#R#S&X~&jQ!Q!Y&p#R#S&p~&uQw~!Q!Y&p#R#S&p~'OS!Q!['[!c!i'[#R#S'[#T#Z'[~'aSw~!Q!['[!c!i'[#R#S'[#T#Z'[~'rOu~~'wO!R~~'|O!Q~~(ROs~~(WOr~",
   tokenizers: [perlTokens, 0],
-  topRules: {"Program":[0,28]},
+  topRules: {"Program":[0,29]},
   tokenPrec: 0
 })

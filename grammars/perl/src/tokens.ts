@@ -3,7 +3,7 @@ import { ContextTracker, ExternalTokenizer, type InputStream } from '@lezer/lr'
 import * as terms from './parser.gen.terms.ts'
 import { LF, CR, ESCAPE, TICK } from './unicode.ts'
 
-type Brace = { key: boolean; parent?: Brace; hash: number }
+type Brace = { expression: boolean; parent?: Brace; hash: number }
 type State = { last: string; brace?: Brace; pending: string[] }
 
 function ch(input: InputStream, i = 0): string {
@@ -21,16 +21,21 @@ function change(state: State, name: string, input: InputStream, start: number, e
     return { ...state, last: name, pending: [...state.pending, marker] }
   }
   if (name === '{') {
-    const key = ['Arrow', 'VariableName', ']', 'KeyClose'].includes(state.last)
+    const key = ['Arrow', 'VariableName', ']', 'ValueClose'].includes(state.last)
+    const expression = key || ['Operator', 'Builtin', ','].includes(state.last)
     const brace = {
-      key,
+      expression,
       parent: state.brace,
-      hash: Math.imul(state.brace?.hash ?? 0, 31) + (key ? 1 : 2),
+      hash: Math.imul(state.brace?.hash ?? 0, 31) + (expression ? 1 : 2),
     }
     return { ...state, brace, last: key ? 'KeyOpen' : name }
   }
   if (name === '}')
-    return { ...state, brace: state.brace?.parent, last: state.brace?.key ? 'KeyClose' : name }
+    return {
+      ...state,
+      brace: state.brace?.parent,
+      last: state.brace?.expression ? 'ValueClose' : name,
+    }
   return { ...state, last: name }
 }
 
@@ -62,7 +67,7 @@ export const context: ContextTracker<State> = new ContextTracker<State>({
 })
 
 const values = new Set([
-  'KeyClose',
+  'ValueClose',
   'VariableName',
   'Identifier',
   'PropertyName',
@@ -124,6 +129,12 @@ function lineEnd(input: InputStream, i: number) {
   return i
 }
 
+function delimiter(input: InputStream, start: number) {
+  let i = skipWhitespace(input, start)
+  while (i > start && ch(input, i) === '#') i = skipWhitespace(input, lineEnd(input, i))
+  return i
+}
+
 function section(input: InputStream, start: number, open: string) {
   const close = pairs.get(open) ?? open
   let depth = 1
@@ -144,7 +155,7 @@ function quote(input: InputStream, start: number, word: string, term: number) {
   if (end < 0) return false
   if (word === 's' || word === 'tr' || word === 'y') {
     if (pairs.has(open)) {
-      const next = skipWhitespace(input, end)
+      const next = delimiter(input, end)
       if (!ch(input, next)) return false
       end = section(input, next + 1, ch(input, next))
     } else end = section(input, end, open)
@@ -278,7 +289,7 @@ export const perlTokens: ExternalTokenizer = new ExternalTokenizer(
         return input.acceptToken(terms.Data, i)
       }
       const kind = quotes.get(word)
-      if (kind && !(pos > n && after === '#') && quote(input, pos, word, kind)) return
+      if (kind && quote(input, delimiter(input, n), word, kind)) return
       let term = words.get(word) ?? terms.Identifier
       if (after === ':' && ch(input, pos + 1) !== ':' && ['', ';', '{', '}'].includes(last))
         return input.acceptToken(terms.Label, pos + 1)
@@ -298,7 +309,8 @@ export const perlTokens: ExternalTokenizer = new ExternalTokenizer(
           (after === 'm' && ch(input, pos + 1) === 'y' && /\s/.test(ch(input, pos + 2))))
       )
         term = terms.For
-      if (word === 'do' && after === '{') term = terms.Do
+      if ((word === 'do' || word === 'eval') && ch(input, delimiter(input, n)) === '{')
+        term = word === 'do' ? terms.Do : terms.Eval
       if (/^(?:while|until|if|unless|for|foreach)$/.test(word) && stack.canShift(terms.Modifier))
         term = terms.Modifier
       if (word === 'x' && !operand) term = terms.Operator
