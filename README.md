@@ -101,6 +101,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/lua`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/lua)
 - [`@lezer-grammars/makefile`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/makefile)
 - [`@lezer-grammars/markdown`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/markdown)
+- [`@lezer-grammars/mdx`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/mdx)
 - [`@lezer-grammars/nginx`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nginx)
 - [`@lezer-grammars/nix`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nix)
 - [`@lezer-grammars/php`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/php)
