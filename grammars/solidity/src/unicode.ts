@@ -1,0 +1,17 @@
+export const TAB = 9
+export const NEWLINE = 10
+export const CARRIAGE_RETURN = 13
+export const SPACE = 32
+export const STAR = 42
+export const SLASH = 47
+export const SEMICOLON = 59
+export const DOLLAR = 36
+export const DIGIT_0 = 48
+export const DIGIT_9 = 57
+export const COLON = 58
+export const UPPER_A = 65
+export const UPPER_Z = 90
+export const UNDERSCORE = 95
+export const LOWER_A = 97
+export const LOWER_Z = 122
+export const LEFT_BRACE = 123
