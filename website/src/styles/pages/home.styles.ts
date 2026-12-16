@@ -165,6 +165,7 @@ export const homeStyles = stylex.create({
     display: 'grid',
     placeItems: 'center',
     color: colors.accent,
+    pointerEvents: 'none',
     transform: {
       default: 'rotate(90deg)',
       [media.md]: 'none',
