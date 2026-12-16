@@ -17,7 +17,7 @@ pnpm run gen
 pnpm run test
 ```
 
-`pnpm run gen` runs `lezer-grammars-generator` (from `packages/generator`) in each grammar package. It reads the one `src/*.grammar` file and writes `src/parser.gen.ts`. With `--terms`, it also writes the node and token ids to `src/parser.gen.terms.ts`. Use it when a grammar has hand-written tokenizers, as in `grammars/dockerfile`.
+`pnpm run gen` runs `lezer-grammars-generator` (from `packages/generator`) in each grammar package. It reads the one `src/*.grammar` file and writes `src/parser.gen.ts`.
 
 Dependency versions live in the `catalog` of `pnpm-workspace.yaml`. Each `package.json` writes `"catalog:"` instead of a version, and `pnpm add` updates the catalog for you.
 
