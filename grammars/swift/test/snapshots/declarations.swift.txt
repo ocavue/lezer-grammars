@@ -1,0 +1,610 @@
+ 1 │ import Foundation
+   │ └────┤ └────────┴─ QualifiedName · namespace
+   │      └──────────── import · keyword
+   │                    in SourceFile › ImportDeclaration
+ 2 │ @testable import MyModule
+   │ └───────┤ └────┤ └──────┴─ QualifiedName · namespace
+   │         │      └────────── import · keyword
+   │         └───────────────── Attribute · meta
+   │                            in SourceFile › ImportDeclaration
+ 3 │ import struct Swift.Array
+   │ └────┤ └────┤ └───┤│└───┴─ QualifiedName · namespace   in SourceFile › ImportDeclaration
+   │      │      │     │└────── "." · operator              in SourceFile › ImportDeclaration › QualifiedName
+   │      │      │     └─────── QualifiedName · namespace   in SourceFile › ImportDeclaration
+   │      │      └───────────── struct · keyword            in SourceFile › ImportDeclaration
+   │      └──────────────────── import · keyword            in SourceFile › ImportDeclaration
+ 4 │
+ 5 │ public protocol Shape: AnyObject, Sendable {
+   │ └────┤ └──────┤ └───┤│ └───────┤│ └──────┤ └─ "{" · punctuation     in SourceFile › ClassDeclaration › ClassBody
+   │      │        │     ││         ││        └─── TypeName · typeName   in SourceFile › ClassDeclaration › InheritanceClause › UserType
+   │      │        │     ││         │└──────────── "," · punctuation     in SourceFile › ClassDeclaration › InheritanceClause
+   │      │        │     ││         └───────────── TypeName · typeName   in SourceFile › ClassDeclaration › InheritanceClause › UserType
+   │      │        │     │└─────────────────────── ":" · punctuation     in SourceFile › ClassDeclaration › InheritanceClause
+   │      │        │     └──────────────────────── TypeName · typeName   in SourceFile › ClassDeclaration
+   │      │        └────────────────────────────── protocol · keyword    in SourceFile › ClassDeclaration
+   │      └─────────────────────────────────────── Modifier · keyword    in SourceFile › ClassDeclaration
+ 6 │     associatedtype Unit: Numeric = Double
+   │     └────────────┤ └──┤│ └─────┤ │ └────┴─ TypeName · typeName        in SourceFile › ClassDeclaration › ClassBody › AssociatedTypeDeclaration › UserType
+   │                  │    ││       │ └──────── "=" · operator             in SourceFile › ClassDeclaration › ClassBody › AssociatedTypeDeclaration
+   │                  │    ││       └────────── TypeName · typeName        in SourceFile › ClassDeclaration › ClassBody › AssociatedTypeDeclaration › InheritanceClause › UserType
+   │                  │    │└────────────────── ":" · punctuation          in SourceFile › ClassDeclaration › ClassBody › AssociatedTypeDeclaration › InheritanceClause
+   │                  │    └─────────────────── TypeName · typeName        in SourceFile › ClassDeclaration › ClassBody › AssociatedTypeDeclaration
+   │                  └──────────────────────── associatedtype · keyword   in SourceFile › ClassDeclaration › ClassBody › AssociatedTypeDeclaration
+ 7 │     var area: Double { get }
+   │     └─┤ └──┤│ └────┤ │ └─┤ └─ "}" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock
+   │       │    ││      │ │   └─── AccessorKeyword · keyword                      in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor
+   │       │    ││      │ └─────── "{" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock
+   │       │    ││      └───────── TypeName · typeName                            in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation › UserType
+   │       │    │└──────────────── ":" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation
+   │       │    └───────────────── VariableDefinition · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │       └────────────────────── var · keyword                                  in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+ 8 │     var name: String { get set }
+   │     └─┤ └──┤│ └────┤ │ └─┤ └─┤ └─ "}" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock
+   │       │    ││      │ │   │   └─── AccessorKeyword · keyword                      in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor
+   │       │    ││      │ │   └─────── AccessorKeyword · keyword                      in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor
+   │       │    ││      │ └─────────── "{" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock
+   │       │    ││      └───────────── TypeName · typeName                            in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation › UserType
+   │       │    │└──────────────────── ":" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation
+   │       │    └───────────────────── VariableDefinition · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │       └────────────────────────── var · keyword                                  in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+ 9 │     func scaled(by factor: Double) -> Self
+   │     └──┤ └────┤│└┤ └────┤│ └────┤│ └┤ └──┴─ Self · keyword                            in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › UserType
+   │        │      ││ │      ││      ││  └────── "->" · operator                           in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+   │        │      ││ │      ││      │└───────── ")" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause
+   │        │      ││ │      ││      └────────── TypeName · typeName                       in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter › UserType
+   │        │      ││ │      │└───────────────── ":" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter
+   │        │      ││ │      └────────────────── ParameterName · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter
+   │        │      ││ └───────────────────────── ParameterName · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter
+   │        │      │└─────────────────────────── "(" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause
+   │        │      └──────────────────────────── FunctionName · variableName.definition    in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+   │        └─────────────────────────────────── func · keyword                            in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+10 │     init(size: Double)
+   │     └──┤│└──┤│ └────┤└─ ")" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › ParameterClause
+   │        ││   ││      └── TypeName · typeName                       in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › ParameterClause › Parameter › UserType
+   │        ││   │└───────── ":" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › ParameterClause › Parameter
+   │        ││   └────────── ParameterName · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › ParameterClause › Parameter
+   │        │└────────────── "(" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › ParameterClause
+   │        └─────────────── init · keyword                            in SourceFile › ClassDeclaration › ClassBody › InitDeclaration
+11 │     static func == (lhs: Self, rhs: Self) -> Bool
+   │     └────┤ └──┤ └┤ │└─┤│ └──┤│ └─┤│ └──┤│ └┤ └──┴─ TypeName · typeName                       in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › UserType
+   │          │    │  │ │  ││    ││   ││    ││  └────── "->" · operator                           in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+   │          │    │  │ │  ││    ││   ││    │└───────── ")" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause
+   │          │    │  │ │  ││    ││   ││    └────────── Self · keyword                            in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter › UserType
+   │          │    │  │ │  ││    ││   │└─────────────── ":" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter
+   │          │    │  │ │  ││    ││   └──────────────── ParameterName · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter
+   │          │    │  │ │  ││    │└──────────────────── "," · punctuation                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause
+   │          │    │  │ │  ││    └───────────────────── Self · keyword                            in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter › UserType
+   │          │    │  │ │  │└────────────────────────── ":" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter
+   │          │    │  │ │  └─────────────────────────── ParameterName · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter
+   │          │    │  │ └────────────────────────────── "(" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause
+   │          │    │  └──────────────────────────────── Operator · operator                       in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+   │          │    └─────────────────────────────────── func · keyword                            in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+   │          └──────────────────────────────────────── Modifier · keyword                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+12 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › ClassDeclaration › ClassBody
+13 │
+14 │ open class Base<T: Equatable>: NSObject, Codable where T: Hashable {
+   │ └──┤ └───┤ └──┤│││ └───────┤││ └──────┤│ └─────┤ └───┤ ││ └──────┤ └─ "{" · punctuation     in SourceFile › ClassDeclaration › ClassBody
+   │    │     │    ││││         │││        ││       │     │ ││        └─── TypeName · typeName   in SourceFile › ClassDeclaration › WhereClause › UserType
+   │    │     │    ││││         │││        ││       │     │ │└──────────── ":" · punctuation     in SourceFile › ClassDeclaration › WhereClause
+   │    │     │    ││││         │││        ││       │     │ └───────────── TypeName · typeName   in SourceFile › ClassDeclaration › WhereClause › UserType
+   │    │     │    ││││         │││        ││       │     └─────────────── where · keyword       in SourceFile › ClassDeclaration › WhereClause
+   │    │     │    ││││         │││        ││       └───────────────────── TypeName · typeName   in SourceFile › ClassDeclaration › InheritanceClause › UserType
+   │    │     │    ││││         │││        │└───────────────────────────── "," · punctuation     in SourceFile › ClassDeclaration › InheritanceClause
+   │    │     │    ││││         │││        └────────────────────────────── TypeName · typeName   in SourceFile › ClassDeclaration › InheritanceClause › UserType
+   │    │     │    ││││         ││└─────────────────────────────────────── ":" · punctuation     in SourceFile › ClassDeclaration › InheritanceClause
+   │    │     │    ││││         │└──────────────────────────────────────── ">" · punctuation     in SourceFile › ClassDeclaration › TypeParameters
+   │    │     │    ││││         └───────────────────────────────────────── TypeName · typeName   in SourceFile › ClassDeclaration › TypeParameters › TypeParameter › UserType
+   │    │     │    │││└─────────────────────────────────────────────────── ":" · punctuation     in SourceFile › ClassDeclaration › TypeParameters › TypeParameter
+   │    │     │    ││└──────────────────────────────────────────────────── TypeName · typeName   in SourceFile › ClassDeclaration › TypeParameters › TypeParameter
+   │    │     │    │└───────────────────────────────────────────────────── "<" · punctuation     in SourceFile › ClassDeclaration › TypeParameters
+   │    │     │    └────────────────────────────────────────────────────── TypeName · typeName   in SourceFile › ClassDeclaration
+   │    │     └─────────────────────────────────────────────────────────── class · keyword       in SourceFile › ClassDeclaration
+   │    └───────────────────────────────────────────────────────────────── Modifier · keyword    in SourceFile › ClassDeclaration
+15 │     open var value: T
+   │     └──┤ └─┤ └───┤│ └─ TypeName · typeName                            in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation › UserType
+   │        │   │     │└─── ":" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation
+   │        │   │     └──── VariableDefinition · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │        │   └────────── var · keyword                                  in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │        └────────────── Modifier · keyword                             in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+16 │     public private(set) var count = 0
+   │     └────┤ └──────────┤ └─┤ └───┤ │ └─ Number · number
+   │          │            │   │     │ └─── "=" · operator
+   │          │            │   │     └───── VariableDefinition · variableName.definition
+   │          │            │   └─────────── var · keyword
+   │          │            └─────────────── Modifier · keyword
+   │          └──────────────────────────── Modifier · keyword
+   │                                        in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+17 │     lazy var cache: [String: T] = [:]
+   │     └──┤ └─┤ └───┤│ │└────┤│ ││ │ ││└─ "]" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › DictionaryExpression
+   │        │   │     ││ │     ││ ││ │ │└── ":" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › DictionaryExpression
+   │        │   │     ││ │     ││ ││ │ └─── "[" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › DictionaryExpression
+   │        │   │     ││ │     ││ ││ └───── "=" · operator                                 in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │        │   │     ││ │     ││ │└─────── "]" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation › DictionaryType
+   │        │   │     ││ │     ││ └──────── TypeName · typeName                            in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation › DictionaryType › UserType
+   │        │   │     ││ │     │└────────── ":" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation › DictionaryType
+   │        │   │     ││ │     └─────────── TypeName · typeName                            in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation › DictionaryType › UserType
+   │        │   │     ││ └───────────────── "[" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation › DictionaryType
+   │        │   │     │└─────────────────── ":" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation
+   │        │   │     └──────────────────── VariableDefinition · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │        │   └────────────────────────── var · keyword                                  in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │        └────────────────────────────── Modifier · keyword                             in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+18 │     weak var delegate: Delegate?
+   │     └──┤ └─┤ └──────┤│ └──────┤└─ "?" · operator                                 in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation › OptionalType
+   │        │   │        ││        └── TypeName · typeName                            in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation › OptionalType › UserType
+   │        │   │        │└─────────── ":" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation
+   │        │   │        └──────────── VariableDefinition · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │        │   └───────────────────── var · keyword                                  in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │        └───────────────────────── Modifier · keyword                             in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+19 │     static let shared = Base(value: 0)
+   │     └────┤ └─┤ └────┤ │ └──┤│└───┤│ │└─ ")" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › CallExpression › ValueArguments
+   │          │   │      │ │    ││    ││ └── Number · number                                in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › CallExpression › ValueArguments
+   │          │   │      │ │    ││    │└──── ":" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › CallExpression › ValueArguments
+   │          │   │      │ │    ││    └───── ArgumentLabel · propertyName                   in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › CallExpression › ValueArguments
+   │          │   │      │ │    │└────────── "(" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › CallExpression › ValueArguments
+   │          │   │      │ │    └─────────── VariableName · variableName                    in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › CallExpression
+   │          │   │      │ └──────────────── "=" · operator                                 in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │          │   │      └────────────────── VariableDefinition · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │          │   └───────────────────────── let · keyword                                  in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │          └───────────────────────────── Modifier · keyword                             in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+20 │     class var kind: String { "base" }
+   │     └───┤ └─┤ └──┤│ └────┤ │ │    │ └─ "}" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock
+   │         │   │    ││      │ │ │    └─── "\"" · string                                  in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › String
+   │         │   │    ││      │ │ └──────── "\"" · string                                  in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › String
+   │         │   │    ││      │ └────────── "{" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock
+   │         │   │    ││      └──────────── TypeName · typeName                            in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation › UserType
+   │         │   │    │└─────────────────── ":" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation
+   │         │   │    └──────────────────── VariableDefinition · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │         │   └───────────────────────── var · keyword                                  in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │         └───────────────────────────── Modifier · keyword                             in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+21 │
+22 │     required init(value: T) {
+   │     └──────┤ └──┤│└───┤│ ││ └─ "{" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody
+   │            │    ││    ││ │└─── ")" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › ParameterClause
+   │            │    ││    ││ └──── TypeName · typeName                       in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › ParameterClause › Parameter › UserType
+   │            │    ││    │└────── ":" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › ParameterClause › Parameter
+   │            │    ││    └─────── ParameterName · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › ParameterClause › Parameter
+   │            │    │└──────────── "(" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › ParameterClause
+   │            │    └───────────── init · keyword                            in SourceFile › ClassDeclaration › ClassBody › InitDeclaration
+   │            └────────────────── Modifier · keyword                        in SourceFile › ClassDeclaration › ClassBody › InitDeclaration
+23 │         self.value = value
+   │         └──┤│└───┤ │ └───┴─ VariableName · variableName   in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › Assignment
+   │            ││    │ └─────── "=" · operator                in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › Assignment
+   │            ││    └───────── PropertyName · propertyName   in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › Assignment › MemberExpression
+   │            │└────────────── "." · operator                in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › Assignment › MemberExpression
+   │            └─────────────── self · keyword                in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › Assignment › MemberExpression
+24 │         super.init()
+   │         └───┤│└──┤│└─ ")" · punctuation             in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › CallExpression › ValueArguments
+   │             ││   │└── "(" · punctuation             in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › CallExpression › ValueArguments
+   │             ││   └─── PropertyName · propertyName   in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › CallExpression › MemberExpression
+   │             │└─────── "." · operator                in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › CallExpression › MemberExpression
+   │             └──────── super · keyword               in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › CallExpression › MemberExpression
+25 │     }
+   │     └─ "}" · punctuation
+   │        in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody
+26 │
+27 │     convenience init?(string: String) throws {
+   │     └─────────┤ └──┤││└────┤│ └────┤│ └────┤ └─ "{" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody
+   │               │    │││     ││      ││      └─── throws · keyword                          in SourceFile › ClassDeclaration › ClassBody › InitDeclaration
+   │               │    │││     ││      │└────────── ")" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › ParameterClause
+   │               │    │││     ││      └─────────── TypeName · typeName                       in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › ParameterClause › Parameter › UserType
+   │               │    │││     │└────────────────── ":" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › ParameterClause › Parameter
+   │               │    │││     └─────────────────── ParameterName · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › ParameterClause › Parameter
+   │               │    ││└───────────────────────── "(" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › ParameterClause
+   │               │    │└────────────────────────── "?" · operator                            in SourceFile › ClassDeclaration › ClassBody › InitDeclaration
+   │               │    └─────────────────────────── init · keyword                            in SourceFile › ClassDeclaration › ClassBody › InitDeclaration
+   │               └──────────────────────────────── Modifier · keyword                        in SourceFile › ClassDeclaration › ClassBody › InitDeclaration
+28 │         guard let v = T(string) else { return nil }
+   │         └───┤ └─┤ │ │ ││└────┤│ └──┤ │ └────┤ └─┤ └─ "}" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › GuardStatement › ControlBlock
+   │             │   │ │ │ ││     ││    │ │      │   └─── nil · keyword                                  in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › GuardStatement › ControlBlock › ReturnStatement
+   │             │   │ │ │ ││     ││    │ │      └─────── return · keyword                               in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › GuardStatement › ControlBlock › ReturnStatement
+   │             │   │ │ │ ││     ││    │ └────────────── "{" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › GuardStatement › ControlBlock
+   │             │   │ │ │ ││     ││    └──────────────── else · keyword                                 in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › GuardStatement
+   │             │   │ │ │ ││     │└───────────────────── ")" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › GuardStatement › OptionalBinding › CallExpression › ValueArguments
+   │             │   │ │ │ ││     └────────────────────── VariableName · variableName                    in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › GuardStatement › OptionalBinding › CallExpression › ValueArguments
+   │             │   │ │ │ │└──────────────────────────── "(" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › GuardStatement › OptionalBinding › CallExpression › ValueArguments
+   │             │   │ │ │ └───────────────────────────── VariableName · variableName                    in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › GuardStatement › OptionalBinding › CallExpression
+   │             │   │ │ └─────────────────────────────── "=" · operator                                 in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › GuardStatement › OptionalBinding
+   │             │   │ └───────────────────────────────── VariableDefinition · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › GuardStatement › OptionalBinding
+   │             │   └─────────────────────────────────── let · keyword                                  in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › GuardStatement › OptionalBinding
+   │             └─────────────────────────────────────── guard · keyword                                in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › GuardStatement
+29 │         self.init(value: v)
+   │         └──┤│└──┤│└───┤│ │└─ ")" · punctuation              in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › CallExpression › ValueArguments
+   │            ││   ││    ││ └── VariableName · variableName    in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › CallExpression › ValueArguments
+   │            ││   ││    │└──── ":" · punctuation              in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › CallExpression › ValueArguments
+   │            ││   ││    └───── ArgumentLabel · propertyName   in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › CallExpression › ValueArguments
+   │            ││   │└────────── "(" · punctuation              in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › CallExpression › ValueArguments
+   │            ││   └─────────── PropertyName · propertyName    in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › CallExpression › MemberExpression
+   │            │└─────────────── "." · operator                 in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › CallExpression › MemberExpression
+   │            └──────────────── self · keyword                 in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody › CallExpression › MemberExpression
+30 │     }
+   │     └─ "}" · punctuation
+   │        in SourceFile › ClassDeclaration › ClassBody › InitDeclaration › FunctionBody
+31 │
+32 │     deinit {
+   │     └────┤ └─ "{" · punctuation   in SourceFile › ClassDeclaration › ClassBody › DeinitDeclaration › FunctionBody
+   │          └─── deinit · keyword    in SourceFile › ClassDeclaration › ClassBody › DeinitDeclaration
+33 │         print("bye")
+   │         └───┤││   │└─ ")" · punctuation             in SourceFile › ClassDeclaration › ClassBody › DeinitDeclaration › FunctionBody › CallExpression › ValueArguments
+   │             │││   └── "\"" · string                 in SourceFile › ClassDeclaration › ClassBody › DeinitDeclaration › FunctionBody › CallExpression › ValueArguments › String
+   │             ││└────── "\"" · string                 in SourceFile › ClassDeclaration › ClassBody › DeinitDeclaration › FunctionBody › CallExpression › ValueArguments › String
+   │             │└─────── "(" · punctuation             in SourceFile › ClassDeclaration › ClassBody › DeinitDeclaration › FunctionBody › CallExpression › ValueArguments
+   │             └──────── VariableName · variableName   in SourceFile › ClassDeclaration › ClassBody › DeinitDeclaration › FunctionBody › CallExpression
+34 │     }
+   │     └─ "}" · punctuation
+   │        in SourceFile › ClassDeclaration › ClassBody › DeinitDeclaration › FunctionBody
+35 │
+36 │     subscript(index: Int) -> T {
+   │     └───────┤│└───┤│ └─┤│ └┤ │ └─ "{" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › AccessorBlock
+   │             ││    ││   ││  │ └─── TypeName · typeName                       in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › UserType
+   │             ││    ││   ││  └───── "->" · operator                           in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration
+   │             ││    ││   │└──────── ")" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › ParameterClause
+   │             ││    ││   └───────── TypeName · typeName                       in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › ParameterClause › Parameter › UserType
+   │             ││    │└───────────── ":" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › ParameterClause › Parameter
+   │             ││    └────────────── ParameterName · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › ParameterClause › Parameter
+   │             │└─────────────────── "(" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › ParameterClause
+   │             └──────────────────── subscript · keyword                       in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration
+37 │         get { value }
+   │         └─┤ │ └───┤ └─ "}" · punctuation             in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › AccessorBlock › Accessor › FunctionBody
+   │           │ │     └─── VariableName · variableName   in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › AccessorBlock › Accessor › FunctionBody
+   │           │ └───────── "{" · punctuation             in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › AccessorBlock › Accessor › FunctionBody
+   │           └─────────── AccessorKeyword · keyword     in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › AccessorBlock › Accessor
+38 │         set(newValue) { value = newValue }
+   │         └─┤│└──────┤│ │ └───┤ │ └──────┤ └─ "}" · punctuation             in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › AccessorBlock › Accessor › FunctionBody
+   │           ││       ││ │     │ │        └─── VariableName · variableName   in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › AccessorBlock › Accessor › FunctionBody › Assignment
+   │           ││       ││ │     │ └──────────── "=" · operator                in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › AccessorBlock › Accessor › FunctionBody › Assignment
+   │           ││       ││ │     └────────────── VariableName · variableName   in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › AccessorBlock › Accessor › FunctionBody › Assignment
+   │           ││       ││ └──────────────────── "{" · punctuation             in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › AccessorBlock › Accessor › FunctionBody
+   │           ││       │└────────────────────── ")" · punctuation             in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › AccessorBlock › Accessor
+   │           ││       └─────────────────────── VariableName · variableName   in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › AccessorBlock › Accessor
+   │           │└─────────────────────────────── "(" · punctuation             in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › AccessorBlock › Accessor
+   │           └──────────────────────────────── AccessorKeyword · keyword     in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › AccessorBlock › Accessor
+39 │     }
+   │     └─ "}" · punctuation
+   │        in SourceFile › ClassDeclaration › ClassBody › SubscriptDeclaration › AccessorBlock
+40 │
+41 │     var observed: Int = 0 {
+   │     └─┤ └──────┤│ └─┤ │ │ └─ "{" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock
+   │       │        ││   │ │ └─── Number · number                                in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │       │        ││   │ └───── "=" · operator                                 in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │       │        ││   └─────── TypeName · typeName                            in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation › UserType
+   │       │        │└─────────── ":" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation
+   │       │        └──────────── VariableDefinition · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │       └───────────────────── var · keyword                                  in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+42 │         willSet { print(newValue) }
+   │         └─────┤ │ └───┤│└──────┤│ └─ "}" · punctuation             in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor › FunctionBody
+   │               │ │     ││       │└─── ")" · punctuation             in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor › FunctionBody › CallExpression › ValueArguments
+   │               │ │     ││       └──── VariableName · variableName   in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor › FunctionBody › CallExpression › ValueArguments
+   │               │ │     │└──────────── "(" · punctuation             in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor › FunctionBody › CallExpression › ValueArguments
+   │               │ │     └───────────── VariableName · variableName   in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor › FunctionBody › CallExpression
+   │               │ └─────────────────── "{" · punctuation             in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor › FunctionBody
+   │               └───────────────────── AccessorKeyword · keyword     in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor
+43 │         didSet(old) { print(old) }
+   │         └────┤│└─┤│ │ └───┤│└─┤│ └─ "}" · punctuation             in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor › FunctionBody
+   │              ││  ││ │     ││  │└─── ")" · punctuation             in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor › FunctionBody › CallExpression › ValueArguments
+   │              ││  ││ │     ││  └──── VariableName · variableName   in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor › FunctionBody › CallExpression › ValueArguments
+   │              ││  ││ │     │└─────── "(" · punctuation             in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor › FunctionBody › CallExpression › ValueArguments
+   │              ││  ││ │     └──────── VariableName · variableName   in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor › FunctionBody › CallExpression
+   │              ││  ││ └────────────── "{" · punctuation             in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor › FunctionBody
+   │              ││  │└──────────────── ")" · punctuation             in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor
+   │              ││  └───────────────── VariableName · variableName   in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor
+   │              │└──────────────────── "(" · punctuation             in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor
+   │              └───────────────────── AccessorKeyword · keyword     in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock › Accessor
+44 │     }
+   │     └─ "}" · punctuation
+   │        in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorBlock
+45 │
+46 │     override func copy() -> Any { self }
+   │     └──────┤ └──┤ └──┤││ └┤ └─┤ │ └──┤ └─ "}" · punctuation                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody
+   │            │    │    │││  │   │ │    └─── self · keyword                           in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody
+   │            │    │    │││  │   │ └──────── "{" · punctuation                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody
+   │            │    │    │││  │   └────────── TypeName · typeName                      in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › UserType
+   │            │    │    │││  └────────────── "->" · operator                          in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+   │            │    │    ││└───────────────── ")" · punctuation                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause
+   │            │    │    │└────────────────── "(" · punctuation                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause
+   │            │    │    └─────────────────── FunctionName · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+   │            │    └──────────────────────── func · keyword                           in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+   │            └───────────────────────────── Modifier · keyword                       in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+47 │     @discardableResult
+   │     └────────────────┴─ Attribute · meta
+   │                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+48 │     mutating func update<U>(_ x: U, with y: inout Int) async throws -> U? where U: Codable {
+   │     └──────┤ └──┤ └────┤│││││ ││ ││ └──┤ ││ └───┤ └─┤│ └───┤ └────┤ └┤ ││ └───┤ ││ └─────┤ └─ "{" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody
+   │            │    │      ││││││ ││ ││    │ ││     │   ││     │      │  │ ││     │ ││       └─── TypeName · typeName                       in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › WhereClause › UserType
+   │            │    │      ││││││ ││ ││    │ ││     │   ││     │      │  │ ││     │ │└─────────── ":" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › WhereClause
+   │            │    │      ││││││ ││ ││    │ ││     │   ││     │      │  │ ││     │ └──────────── TypeName · typeName                       in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › WhereClause › UserType
+   │            │    │      ││││││ ││ ││    │ ││     │   ││     │      │  │ ││     └────────────── where · keyword                           in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › WhereClause
+   │            │    │      ││││││ ││ ││    │ ││     │   ││     │      │  │ │└──────────────────── "?" · operator                            in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › OptionalType
+   │            │    │      ││││││ ││ ││    │ ││     │   ││     │      │  │ └───────────────────── TypeName · typeName                       in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › OptionalType › UserType
+   │            │    │      ││││││ ││ ││    │ ││     │   ││     │      │  └─────────────────────── "->" · operator                           in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+   │            │    │      ││││││ ││ ││    │ ││     │   ││     │      └────────────────────────── throws · keyword                          in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+   │            │    │      ││││││ ││ ││    │ ││     │   ││     └───────────────────────────────── async · keyword                           in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+   │            │    │      ││││││ ││ ││    │ ││     │   │└─────────────────────────────────────── ")" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause
+   │            │    │      ││││││ ││ ││    │ ││     │   └──────────────────────────────────────── TypeName · typeName                       in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter › InoutType › UserType
+   │            │    │      ││││││ ││ ││    │ ││     └──────────────────────────────────────────── inout · keyword                           in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter › InoutType
+   │            │    │      ││││││ ││ ││    │ │└────────────────────────────────────────────────── ":" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter
+   │            │    │      ││││││ ││ ││    │ └─────────────────────────────────────────────────── ParameterName · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter
+   │            │    │      ││││││ ││ ││    └───────────────────────────────────────────────────── ParameterName · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter
+   │            │    │      ││││││ ││ │└────────────────────────────────────────────────────────── "," · punctuation                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause
+   │            │    │      ││││││ ││ └─────────────────────────────────────────────────────────── TypeName · typeName                       in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter › UserType
+   │            │    │      ││││││ │└───────────────────────────────────────────────────────────── ":" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter
+   │            │    │      ││││││ └────────────────────────────────────────────────────────────── ParameterName · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter
+   │            │    │      │││││└──────────────────────────────────────────────────────────────── ParameterName · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause › Parameter
+   │            │    │      ││││└───────────────────────────────────────────────────────────────── "(" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause
+   │            │    │      │││└────────────────────────────────────────────────────────────────── ">" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › TypeParameters
+   │            │    │      ││└─────────────────────────────────────────────────────────────────── TypeName · typeName                       in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › TypeParameters › TypeParameter
+   │            │    │      │└──────────────────────────────────────────────────────────────────── "<" · punctuation                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › TypeParameters
+   │            │    │      └───────────────────────────────────────────────────────────────────── FunctionName · variableName.definition    in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+   │            │    └──────────────────────────────────────────────────────────────────────────── func · keyword                            in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+   │            └───────────────────────────────────────────────────────────────────────────────── Modifier · keyword                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+49 │         return nil
+   │         └────┤ └─┴─ nil · keyword
+   │              └───── return · keyword
+   │                     in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody › ReturnStatement
+50 │     }
+   │     └─ "}" · punctuation
+   │        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody
+51 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › ClassDeclaration › ClassBody
+52 │
+53 │ enum Direction: String, CaseIterable {
+   │ └──┤ └───────┤│ └────┤│ └──────────┤ └─ "{" · punctuation     in SourceFile › ClassDeclaration › ClassBody
+   │    │         ││      ││            └─── TypeName · typeName   in SourceFile › ClassDeclaration › InheritanceClause › UserType
+   │    │         ││      │└──────────────── "," · punctuation     in SourceFile › ClassDeclaration › InheritanceClause
+   │    │         ││      └───────────────── TypeName · typeName   in SourceFile › ClassDeclaration › InheritanceClause › UserType
+   │    │         │└──────────────────────── ":" · punctuation     in SourceFile › ClassDeclaration › InheritanceClause
+   │    │         └───────────────────────── TypeName · typeName   in SourceFile › ClassDeclaration
+   │    └─────────────────────────────────── enum · keyword        in SourceFile › ClassDeclaration
+54 │     case north = "N", south = "S"
+   │     └──┤ └───┤ │ │ ││ └───┤ │ │ └─ "\"" · string                                  in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase › String
+   │        │     │ │ │ ││     │ │ └─── "\"" · string                                  in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase › String
+   │        │     │ │ │ ││     │ └───── "=" · operator                                 in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase
+   │        │     │ │ │ ││     └─────── VariableDefinition · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase
+   │        │     │ │ │ │└───────────── "," · punctuation                              in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration
+   │        │     │ │ │ └────────────── "\"" · string                                  in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase › String
+   │        │     │ │ └──────────────── "\"" · string                                  in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase › String
+   │        │     │ └────────────────── "=" · operator                                 in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase
+   │        │     └──────────────────── VariableDefinition · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase
+   │        └────────────────────────── case · keyword                                 in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration
+55 │     case east, west
+   │     └──┤ └──┤│ └──┴─ VariableDefinition · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase
+   │        │    │└────── "," · punctuation                              in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration
+   │        │    └─────── VariableDefinition · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase
+   │        └──────────── case · keyword                                 in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration
+56 │     indirect case nested(Direction, label: String = "")
+   │     └──────┤ └──┤ └────┤│└───────┤│ └───┤│ └────┤ │ ││└─ ")" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase › TupleType
+   │            │    │      ││        ││     ││      │ │ │└── "\"" · string                                  in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase › TupleType › String
+   │            │    │      ││        ││     ││      │ │ └─── "\"" · string                                  in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase › TupleType › String
+   │            │    │      ││        ││     ││      │ └───── "=" · operator                                 in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase › TupleType
+   │            │    │      ││        ││     ││      └─────── TypeName · typeName                            in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase › TupleType › UserType
+   │            │    │      ││        ││     │└────────────── ":" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase › TupleType
+   │            │    │      ││        ││     └─────────────── ArgumentLabel · propertyName                   in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase › TupleType
+   │            │    │      ││        │└───────────────────── "," · punctuation                              in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase › TupleType
+   │            │    │      ││        └────────────────────── TypeName · typeName                            in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase › TupleType › UserType
+   │            │    │      │└─────────────────────────────── "(" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase › TupleType
+   │            │    │      └──────────────────────────────── VariableDefinition · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration › EnumCase
+   │            │    └─────────────────────────────────────── case · keyword                                 in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration
+   │            └──────────────────────────────────────────── Modifier · keyword                             in SourceFile › ClassDeclaration › ClassBody › EnumCaseDeclaration
+57 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › ClassDeclaration › ClassBody
+58 │
+59 │ extension Array: Shape where Element == Int {
+   │ └───────┤ └───┤│ └───┤ └───┤ └─────┤ └┤ └─┤ └─ "{" · punctuation      in SourceFile › ClassDeclaration › ClassBody
+   │         │     ││     │     │       │  │   └─── TypeName · typeName    in SourceFile › ClassDeclaration › WhereClause › UserType
+   │         │     ││     │     │       │  └─────── CompareOp · operator   in SourceFile › ClassDeclaration › WhereClause
+   │         │     ││     │     │       └────────── TypeName · typeName    in SourceFile › ClassDeclaration › WhereClause › UserType
+   │         │     ││     │     └────────────────── where · keyword        in SourceFile › ClassDeclaration › WhereClause
+   │         │     ││     └──────────────────────── TypeName · typeName    in SourceFile › ClassDeclaration › InheritanceClause › UserType
+   │         │     │└────────────────────────────── ":" · punctuation      in SourceFile › ClassDeclaration › InheritanceClause
+   │         │     └─────────────────────────────── TypeName · typeName    in SourceFile › ClassDeclaration › UserType
+   │         └───────────────────────────────────── extension · keyword    in SourceFile › ClassDeclaration
+60 │     func sum() -> Int { reduce(0, +) }
+   │     └──┤ └─┤││ └┤ └─┤ │ └────┤│││ ││ └─ "}" · punctuation                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody
+   │        │   │││  │   │ │      ││││ │└─── ")" · punctuation                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody › CallExpression › ValueArguments
+   │        │   │││  │   │ │      ││││ └──── ArithOp · operator                       in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody › CallExpression › ValueArguments › OperatorReference
+   │        │   │││  │   │ │      │││└────── "," · punctuation                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody › CallExpression › ValueArguments
+   │        │   │││  │   │ │      ││└─────── Number · number                          in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody › CallExpression › ValueArguments
+   │        │   │││  │   │ │      │└──────── "(" · punctuation                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody › CallExpression › ValueArguments
+   │        │   │││  │   │ │      └───────── VariableName · variableName              in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody › CallExpression
+   │        │   │││  │   │ └──────────────── "{" · punctuation                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody
+   │        │   │││  │   └────────────────── TypeName · typeName                      in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › UserType
+   │        │   │││  └────────────────────── "->" · operator                          in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+   │        │   ││└───────────────────────── ")" · punctuation                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause
+   │        │   │└────────────────────────── "(" · punctuation                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause
+   │        │   └─────────────────────────── FunctionName · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+   │        └─────────────────────────────── func · keyword                           in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+61 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › ClassDeclaration › ClassBody
+62 │
+63 │ actor Counter {
+   │ └───┤ └─────┤ └─ "{" · punctuation     in SourceFile › ClassDeclaration › ClassBody
+   │     │       └─── TypeName · typeName   in SourceFile › ClassDeclaration
+   │     └─────────── actor · keyword       in SourceFile › ClassDeclaration
+64 │     nonisolated let id: Int
+   │     └─────────┤ └─┤ └┤│ └─┴─ TypeName · typeName                            in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation › UserType
+   │               │   │  │└───── ":" · punctuation                              in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation
+   │               │   │  └────── VariableDefinition · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │               │   └───────── let · keyword                                  in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+   │               └───────────── Modifier · keyword                             in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+65 │     private var value = 0
+   │     └─────┤ └─┤ └───┤ │ └─ Number · number
+   │           │   │     │ └─── "=" · operator
+   │           │   │     └───── VariableDefinition · variableName.definition
+   │           │   └─────────── var · keyword
+   │           └─────────────── Modifier · keyword
+   │                            in SourceFile › ClassDeclaration › ClassBody › PropertyDeclaration
+66 │     func increment() -> Int { value += 1; return value }
+   │     └──┤ └───────┤││ └┤ └─┤ │ └───┤ └┤ ││ └────┤ └───┤ └─ "}" · punctuation                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody
+   │        │         │││  │   │ │     │  │ ││      │     └─── VariableName · variableName              in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody › ReturnStatement
+   │        │         │││  │   │ │     │  │ ││      └───────── return · keyword                         in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody › ReturnStatement
+   │        │         │││  │   │ │     │  │ │└──────────────── ";" · punctuation                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody
+   │        │         │││  │   │ │     │  │ └───────────────── Number · number                          in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody › Assignment
+   │        │         │││  │   │ │     │  └─────────────────── UpdateOp · operator                      in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody › Assignment
+   │        │         │││  │   │ │     └────────────────────── VariableName · variableName              in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody › Assignment
+   │        │         │││  │   │ └──────────────────────────── "{" · punctuation                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › FunctionBody
+   │        │         │││  │   └────────────────────────────── TypeName · typeName                      in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › UserType
+   │        │         │││  └────────────────────────────────── "->" · operator                          in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+   │        │         ││└───────────────────────────────────── ")" · punctuation                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause
+   │        │         │└────────────────────────────────────── "(" · punctuation                        in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration › ParameterClause
+   │        │         └─────────────────────────────────────── FunctionName · variableName.definition   in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+   │        └───────────────────────────────────────────────── func · keyword                           in SourceFile › ClassDeclaration › ClassBody › FunctionDeclaration
+67 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › ClassDeclaration › ClassBody
+68 │
+69 │ typealias Handler<T> = (Result<T, Error>) -> Void
+   │ └───────┤ └─────┤│││ │ │└────┤│││ └───┤││ └┤ └──┴─ TypeName · typeName   in SourceFile › TypeAliasDeclaration › FunctionType › UserType
+   │         │       ││││ │ │     ││││     │││  └────── "->" · operator       in SourceFile › TypeAliasDeclaration › FunctionType
+   │         │       ││││ │ │     ││││     ││└───────── ")" · punctuation     in SourceFile › TypeAliasDeclaration › FunctionType › TupleType
+   │         │       ││││ │ │     ││││     │└────────── ">" · punctuation     in SourceFile › TypeAliasDeclaration › FunctionType › TupleType › UserType › TypeArguments
+   │         │       ││││ │ │     ││││     └─────────── TypeName · typeName   in SourceFile › TypeAliasDeclaration › FunctionType › TupleType › UserType › TypeArguments › UserType
+   │         │       ││││ │ │     │││└───────────────── "," · punctuation     in SourceFile › TypeAliasDeclaration › FunctionType › TupleType › UserType › TypeArguments
+   │         │       ││││ │ │     ││└────────────────── TypeName · typeName   in SourceFile › TypeAliasDeclaration › FunctionType › TupleType › UserType › TypeArguments › UserType
+   │         │       ││││ │ │     │└─────────────────── "<" · punctuation     in SourceFile › TypeAliasDeclaration › FunctionType › TupleType › UserType › TypeArguments
+   │         │       ││││ │ │     └──────────────────── TypeName · typeName   in SourceFile › TypeAliasDeclaration › FunctionType › TupleType › UserType
+   │         │       ││││ │ └────────────────────────── "(" · punctuation     in SourceFile › TypeAliasDeclaration › FunctionType › TupleType
+   │         │       ││││ └──────────────────────────── "=" · operator        in SourceFile › TypeAliasDeclaration
+   │         │       │││└────────────────────────────── ">" · punctuation     in SourceFile › TypeAliasDeclaration › TypeParameters
+   │         │       ││└─────────────────────────────── TypeName · typeName   in SourceFile › TypeAliasDeclaration › TypeParameters › TypeParameter
+   │         │       │└──────────────────────────────── "<" · punctuation     in SourceFile › TypeAliasDeclaration › TypeParameters
+   │         │       └───────────────────────────────── TypeName · typeName   in SourceFile › TypeAliasDeclaration
+   │         └───────────────────────────────────────── typealias · keyword   in SourceFile › TypeAliasDeclaration
+70 │ infix operator <>: AdditionPrecedence
+   │ └───┤ └──────┤ └┤│ └────────────────┴─ TypeName · typeName
+   │     │        │  │└──────────────────── ":" · punctuation
+   │     │        │  └───────────────────── Operator · operator
+   │     │        └──────────────────────── operator · keyword
+   │     └───────────────────────────────── Modifier · keyword
+   │                                        in SourceFile › OperatorDeclaration
+71 │ prefix operator √
+   │ └────┤ └──────┤ └─ Operator · operator
+   │      │        └─── operator · keyword
+   │      └──────────── Modifier · keyword
+   │                    in SourceFile › OperatorDeclaration
+72 │ precedencegroup PowerPrecedence {
+   │ └─────────────┤ └─────────────┤ └─ "{" · punctuation
+   │               │               └─── TypeName · typeName
+   │               └─────────────────── precedencegroup · keyword
+   │                                    in SourceFile › PrecedenceGroupDeclaration
+73 │     higherThan: MultiplicationPrecedence
+   │     └────────┤│ └──────────────────────┴─ TypeName · typeName
+   │              │└────────────────────────── ":" · punctuation
+   │              └─────────────────────────── PropertyName · propertyName
+   │                                           in SourceFile › PrecedenceGroupDeclaration › PrecedenceGroupAttribute
+74 │     associativity: right
+   │     └───────────┤│ └───┴─ TypeName · typeName
+   │                 │└─────── ":" · punctuation
+   │                 └──────── PropertyName · propertyName
+   │                           in SourceFile › PrecedenceGroupDeclaration › PrecedenceGroupAttribute
+75 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › PrecedenceGroupDeclaration
+76 │
+77 │ func <> (a: String, b: String) -> String { a + b }
+   │ └──┤ └┤ │││ └────┤│ ││ └────┤│ └┤ └────┤ │ │ │ │ └─ "}" · punctuation                         in SourceFile › FunctionDeclaration › FunctionBody
+   │    │  │ │││      ││ ││      ││  │      │ │ │ │ └─── VariableName · variableName               in SourceFile › FunctionDeclaration › FunctionBody › BinaryExpression
+   │    │  │ │││      ││ ││      ││  │      │ │ │ └───── ArithOp · operator                        in SourceFile › FunctionDeclaration › FunctionBody › BinaryExpression
+   │    │  │ │││      ││ ││      ││  │      │ │ └─────── VariableName · variableName               in SourceFile › FunctionDeclaration › FunctionBody › BinaryExpression
+   │    │  │ │││      ││ ││      ││  │      │ └───────── "{" · punctuation                         in SourceFile › FunctionDeclaration › FunctionBody
+   │    │  │ │││      ││ ││      ││  │      └─────────── TypeName · typeName                       in SourceFile › FunctionDeclaration › UserType
+   │    │  │ │││      ││ ││      ││  └────────────────── "->" · operator                           in SourceFile › FunctionDeclaration
+   │    │  │ │││      ││ ││      │└───────────────────── ")" · punctuation                         in SourceFile › FunctionDeclaration › ParameterClause
+   │    │  │ │││      ││ ││      └────────────────────── TypeName · typeName                       in SourceFile › FunctionDeclaration › ParameterClause › Parameter › UserType
+   │    │  │ │││      ││ │└───────────────────────────── ":" · punctuation                         in SourceFile › FunctionDeclaration › ParameterClause › Parameter
+   │    │  │ │││      ││ └────────────────────────────── ParameterName · variableName.definition   in SourceFile › FunctionDeclaration › ParameterClause › Parameter
+   │    │  │ │││      │└──────────────────────────────── "," · punctuation                         in SourceFile › FunctionDeclaration › ParameterClause
+   │    │  │ │││      └───────────────────────────────── TypeName · typeName                       in SourceFile › FunctionDeclaration › ParameterClause › Parameter › UserType
+   │    │  │ ││└──────────────────────────────────────── ":" · punctuation                         in SourceFile › FunctionDeclaration › ParameterClause › Parameter
+   │    │  │ │└───────────────────────────────────────── ParameterName · variableName.definition   in SourceFile › FunctionDeclaration › ParameterClause › Parameter
+   │    │  │ └────────────────────────────────────────── "(" · punctuation                         in SourceFile › FunctionDeclaration › ParameterClause
+   │    │  └──────────────────────────────────────────── Operator · operator                       in SourceFile › FunctionDeclaration
+   │    └─────────────────────────────────────────────── func · keyword                            in SourceFile › FunctionDeclaration
+78 │ prefix func √ (x: Double) -> Double { x.squareRoot() }
+   │ └────┤ └──┤ │ │││ └────┤│ └┤ └────┤ │ ││└────────┤││ └─ "}" · punctuation                         in SourceFile › FunctionDeclaration › FunctionBody
+   │      │    │ │ │││      ││  │      │ │ ││         ││└─── ")" · punctuation                         in SourceFile › FunctionDeclaration › FunctionBody › CallExpression › ValueArguments
+   │      │    │ │ │││      ││  │      │ │ ││         │└──── "(" · punctuation                         in SourceFile › FunctionDeclaration › FunctionBody › CallExpression › ValueArguments
+   │      │    │ │ │││      ││  │      │ │ ││         └───── PropertyName · propertyName               in SourceFile › FunctionDeclaration › FunctionBody › CallExpression › MemberExpression
+   │      │    │ │ │││      ││  │      │ │ │└─────────────── "." · operator                            in SourceFile › FunctionDeclaration › FunctionBody › CallExpression › MemberExpression
+   │      │    │ │ │││      ││  │      │ │ └──────────────── VariableName · variableName               in SourceFile › FunctionDeclaration › FunctionBody › CallExpression › MemberExpression
+   │      │    │ │ │││      ││  │      │ └────────────────── "{" · punctuation                         in SourceFile › FunctionDeclaration › FunctionBody
+   │      │    │ │ │││      ││  │      └──────────────────── TypeName · typeName                       in SourceFile › FunctionDeclaration › UserType
+   │      │    │ │ │││      ││  └─────────────────────────── "->" · operator                           in SourceFile › FunctionDeclaration
+   │      │    │ │ │││      │└────────────────────────────── ")" · punctuation                         in SourceFile › FunctionDeclaration › ParameterClause
+   │      │    │ │ │││      └─────────────────────────────── TypeName · typeName                       in SourceFile › FunctionDeclaration › ParameterClause › Parameter › UserType
+   │      │    │ │ ││└────────────────────────────────────── ":" · punctuation                         in SourceFile › FunctionDeclaration › ParameterClause › Parameter
+   │      │    │ │ │└─────────────────────────────────────── ParameterName · variableName.definition   in SourceFile › FunctionDeclaration › ParameterClause › Parameter
+   │      │    │ │ └──────────────────────────────────────── "(" · punctuation                         in SourceFile › FunctionDeclaration › ParameterClause
+   │      │    │ └────────────────────────────────────────── Operator · operator                       in SourceFile › FunctionDeclaration
+   │      │    └──────────────────────────────────────────── func · keyword                            in SourceFile › FunctionDeclaration
+   │      └───────────────────────────────────────────────── Modifier · keyword                        in SourceFile › FunctionDeclaration
+79 │
+80 │ @freestanding(expression)
+   │ └───────────┤│└────────┤└─ ")" · meta.punctuation             in SourceFile › MacroDeclaration › Attribute › AttributeArguments
+   │             ││         └── VariableName · meta.variableName   in SourceFile › MacroDeclaration › Attribute › AttributeArguments
+   │             │└──────────── "(" · meta.punctuation             in SourceFile › MacroDeclaration › Attribute › AttributeArguments
+   │             └───────────── Attribute · meta                   in SourceFile › MacroDeclaration
+81 │ public macro stringify<T>(_ value: T) -> (T, String) = #externalMacro(module: "Macros", type: "StringifyMacro")
+   │ └────┤ └───┤ └───────┤│││││ └───┤│ ││ └┤ │││ └────┤│ │ └────────────┤│└────┤│ │      ││ └──┤│ │              │└─ ")" · punctuation                         in SourceFile › MacroDeclaration › CallExpression › ValueArguments
+   │      │     │         ││││││     ││ ││  │ │││      ││ │              ││     ││ │      ││    ││ │              └── "\"" · string                             in SourceFile › MacroDeclaration › CallExpression › ValueArguments › String
+   │      │     │         ││││││     ││ ││  │ │││      ││ │              ││     ││ │      ││    ││ └───────────────── "\"" · string                             in SourceFile › MacroDeclaration › CallExpression › ValueArguments › String
+   │      │     │         ││││││     ││ ││  │ │││      ││ │              ││     ││ │      ││    │└─────────────────── ":" · punctuation                         in SourceFile › MacroDeclaration › CallExpression › ValueArguments
+   │      │     │         ││││││     ││ ││  │ │││      ││ │              ││     ││ │      ││    └──────────────────── ArgumentLabel · propertyName              in SourceFile › MacroDeclaration › CallExpression › ValueArguments
+   │      │     │         ││││││     ││ ││  │ │││      ││ │              ││     ││ │      │└───────────────────────── "," · punctuation                         in SourceFile › MacroDeclaration › CallExpression › ValueArguments
+   │      │     │         ││││││     ││ ││  │ │││      ││ │              ││     ││ │      └────────────────────────── "\"" · string                             in SourceFile › MacroDeclaration › CallExpression › ValueArguments › String
+   │      │     │         ││││││     ││ ││  │ │││      ││ │              ││     ││ └───────────────────────────────── "\"" · string                             in SourceFile › MacroDeclaration › CallExpression › ValueArguments › String
+   │      │     │         ││││││     ││ ││  │ │││      ││ │              ││     │└─────────────────────────────────── ":" · punctuation                         in SourceFile › MacroDeclaration › CallExpression › ValueArguments
+   │      │     │         ││││││     ││ ││  │ │││      ││ │              ││     └──────────────────────────────────── ArgumentLabel · propertyName              in SourceFile › MacroDeclaration › CallExpression › ValueArguments
+   │      │     │         ││││││     ││ ││  │ │││      ││ │              │└────────────────────────────────────────── "(" · punctuation                         in SourceFile › MacroDeclaration › CallExpression › ValueArguments
+   │      │     │         ││││││     ││ ││  │ │││      ││ │              └─────────────────────────────────────────── MacroName · macroName                     in SourceFile › MacroDeclaration › CallExpression › MacroExpansionExpression
+   │      │     │         ││││││     ││ ││  │ │││      ││ └────────────────────────────────────────────────────────── "=" · operator                            in SourceFile › MacroDeclaration
+   │      │     │         ││││││     ││ ││  │ │││      │└──────────────────────────────────────────────────────────── ")" · punctuation                         in SourceFile › MacroDeclaration › TupleType
+   │      │     │         ││││││     ││ ││  │ │││      └───────────────────────────────────────────────────────────── TypeName · typeName                       in SourceFile › MacroDeclaration › TupleType › UserType
+   │      │     │         ││││││     ││ ││  │ ││└──────────────────────────────────────────────────────────────────── "," · punctuation                         in SourceFile › MacroDeclaration › TupleType
+   │      │     │         ││││││     ││ ││  │ │└───────────────────────────────────────────────────────────────────── TypeName · typeName                       in SourceFile › MacroDeclaration › TupleType › UserType
+   │      │     │         ││││││     ││ ││  │ └────────────────────────────────────────────────────────────────────── "(" · punctuation                         in SourceFile › MacroDeclaration › TupleType
+   │      │     │         ││││││     ││ ││  └──────────────────────────────────────────────────────────────────────── "->" · operator                           in SourceFile › MacroDeclaration
+   │      │     │         ││││││     ││ │└─────────────────────────────────────────────────────────────────────────── ")" · punctuation                         in SourceFile › MacroDeclaration › ParameterClause
+   │      │     │         ││││││     ││ └──────────────────────────────────────────────────────────────────────────── TypeName · typeName                       in SourceFile › MacroDeclaration › ParameterClause › Parameter › UserType
+   │      │     │         ││││││     │└────────────────────────────────────────────────────────────────────────────── ":" · punctuation                         in SourceFile › MacroDeclaration › ParameterClause › Parameter
+   │      │     │         ││││││     └─────────────────────────────────────────────────────────────────────────────── ParameterName · variableName.definition   in SourceFile › MacroDeclaration › ParameterClause › Parameter
+   │      │     │         │││││└───────────────────────────────────────────────────────────────────────────────────── ParameterName · variableName.definition   in SourceFile › MacroDeclaration › ParameterClause › Parameter
+   │      │     │         ││││└────────────────────────────────────────────────────────────────────────────────────── "(" · punctuation                         in SourceFile › MacroDeclaration › ParameterClause
+   │      │     │         │││└─────────────────────────────────────────────────────────────────────────────────────── ">" · punctuation                         in SourceFile › MacroDeclaration › TypeParameters
+   │      │     │         ││└──────────────────────────────────────────────────────────────────────────────────────── TypeName · typeName                       in SourceFile › MacroDeclaration › TypeParameters › TypeParameter
+   │      │     │         │└───────────────────────────────────────────────────────────────────────────────────────── "<" · punctuation                         in SourceFile › MacroDeclaration › TypeParameters
+   │      │     │         └────────────────────────────────────────────────────────────────────────────────────────── FunctionName · variableName.definition    in SourceFile › MacroDeclaration
+   │      │     └──────────────────────────────────────────────────────────────────────────────────────────────────── macro · keyword                           in SourceFile › MacroDeclaration
+   │      └────────────────────────────────────────────────────────────────────────────────────────────────────────── Modifier · keyword                        in SourceFile › MacroDeclaration
+82 │
+83 │ let (a, b): (Int, Int) = (1, 2)
+   │ └─┤ │││ │││ │└─┤│ └─┤│ │ │││ │└─ ")" · punctuation                              in SourceFile › PropertyDeclaration › TupleExpression
+   │   │ │││ │││ │  ││   ││ │ │││ └── Number · number                                in SourceFile › PropertyDeclaration › TupleExpression
+   │   │ │││ │││ │  ││   ││ │ ││└──── "," · punctuation                              in SourceFile › PropertyDeclaration › TupleExpression
+   │   │ │││ │││ │  ││   ││ │ │└───── Number · number                                in SourceFile › PropertyDeclaration › TupleExpression
+   │   │ │││ │││ │  ││   ││ │ └────── "(" · punctuation                              in SourceFile › PropertyDeclaration › TupleExpression
+   │   │ │││ │││ │  ││   ││ └──────── "=" · operator                                 in SourceFile › PropertyDeclaration
+   │   │ │││ │││ │  ││   │└────────── ")" · punctuation                              in SourceFile › PropertyDeclaration › TypeAnnotation › TupleType
+   │   │ │││ │││ │  ││   └─────────── TypeName · typeName                            in SourceFile › PropertyDeclaration › TypeAnnotation › TupleType › UserType
+   │   │ │││ │││ │  │└─────────────── "," · punctuation                              in SourceFile › PropertyDeclaration › TypeAnnotation › TupleType
+   │   │ │││ │││ │  └──────────────── TypeName · typeName                            in SourceFile › PropertyDeclaration › TypeAnnotation › TupleType › UserType
+   │   │ │││ │││ └─────────────────── "(" · punctuation                              in SourceFile › PropertyDeclaration › TypeAnnotation › TupleType
+   │   │ │││ ││└───────────────────── ":" · punctuation                              in SourceFile › PropertyDeclaration › TypeAnnotation
+   │   │ │││ │└────────────────────── ")" · punctuation                              in SourceFile › PropertyDeclaration › TuplePattern
+   │   │ │││ └─────────────────────── VariableDefinition · variableName.definition   in SourceFile › PropertyDeclaration › TuplePattern
+   │   │ ││└───────────────────────── "," · punctuation                              in SourceFile › PropertyDeclaration › TuplePattern
+   │   │ │└────────────────────────── VariableDefinition · variableName.definition   in SourceFile › PropertyDeclaration › TuplePattern
+   │   │ └─────────────────────────── "(" · punctuation                              in SourceFile › PropertyDeclaration › TuplePattern
+   │   └───────────────────────────── let · keyword                                  in SourceFile › PropertyDeclaration
+84 │ var x = 1, y: String
+   │ └─┤ │ │ ││ ││ └────┴─ TypeName · typeName                            in SourceFile › PropertyDeclaration › TypeAnnotation › UserType
+   │   │ │ │ ││ │└──────── ":" · punctuation                              in SourceFile › PropertyDeclaration › TypeAnnotation
+   │   │ │ │ ││ └───────── VariableDefinition · variableName.definition   in SourceFile › PropertyDeclaration
+   │   │ │ │ │└─────────── "," · punctuation                              in SourceFile › PropertyDeclaration
+   │   │ │ │ └──────────── Number · number                                in SourceFile › PropertyDeclaration
+   │   │ │ └────────────── "=" · operator                                 in SourceFile › PropertyDeclaration
+   │   │ └──────────────── VariableDefinition · variableName.definition   in SourceFile › PropertyDeclaration
+   │   └────────────────── var · keyword                                  in SourceFile › PropertyDeclaration
