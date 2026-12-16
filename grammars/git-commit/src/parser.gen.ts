@@ -4,16 +4,16 @@ import {lineTokenizer, breakTokenizer} from "./tokens.ts"
 import {gitCommitHighlighting} from "./highlight.ts"
 export const parser: LRParser = LRParser.deserialize({
   version: 14,
-  states: "&lQQOUOOOiOQO'#DROtOVO'#CqOOOS'#Cq'#CqO!SOQO'#CrO!_OTO'#CsOOOS'#DQ'#DQO!mOVO'#CwO#UOVO'#CwQaOSOOQaOSOOOOOU,59m,59mO#]OQO,59mO#bOQO,59mOOOS,59],59]O#gOVO,59^O#xOVO'#CvO$^OTO,59_OOOS'#DS'#DSOOOS,59c,59cO$lOQO'#CuO$qOTO'#CtOOOS-E6u-E6uOOOU1G/X1G/XO%POQO1G/XOOOS1G.x1G.xOOOS,59b,59bOOOS-E6t-E6tO%UOVO,59aO%jOQO'#CyO%uOTO,59`O&TOQO7+$sO&]OQO'#CxO&bOTO1G.{O&bOTO1G.{OOOS,59e,59eOOOS-E6w-E6wOOOU<<H_<<H_O&sOQO<<H_OOOS,59d,59dOOOS-E6v-E6vO&xOTO7+$gOOOUAN=yAN=y",
-  stateData: "'Z~OPPOVROXUOYSObTOoVOpWO~OQ]OT[OUZO~OV^OneXoeXpeX~OZ_O[_O]_O~Os`OngXogXpgX~OWbOXbOYSObTOnkXokXpkX~O_dO~P!mOUgO~ORhO~O^iOnfaofapfaqfa~OXjOcjOnjXojXpjXsjX~Os`Ongaogapga~O`lO~OqmOnhXohXphX~OSoO~OarOrpOniaoiapiaqia~OXsOYSO_dO~OqmOnhaohapha~OTvOUuO~OawO~OrpOniioiipiiqii~OUzO~OrpOniqoiqpiqqiq~O",
-  goto: "#`wPPPPPPPPPPPPPPPPPPPPPx{!V!^!a!g!m!t#OPPPPPP#U#X#[RUOQUOSbVWRsmQUOTbVWRcWQeWRsmQaTRkaSXOYRfXQqlSxqyRyrQneRtnRYORQOTcVW",
-  nodeNames: "⚠ Type ( Scope ) Breaking : SubjectText Text Comment StatusMark NewFile DeletedFile ChangedFile Path TrailerKey Separator TrailerValue Scissors Diff Message Subject FileStatus Verbose Trailers Trailer",
-  maxTerm: 38,
+  states: ")lQQOUOOOlOQO'#CrOOOS'#DT'#DTOOOU'#Cw'#CwQwOSO'#CwQQOUOOO!POVO'#DWOOOS'#DW'#DWO!_OQO'#DXOOOS'#Cs'#CsO!jOVO'#CsO!{OTO'#CtOOOS'#DV'#DVQ#ZOSOOO#cOVO,59^OOOU,59c,59cOOOU-E6u-E6uOOOS,59r,59rOOOU,59s,59sO#wOQO,59sO#|OQO,59sOOOS,59_,59_O$ROVO'#CxO$gOTO,59`O$uOVO'#DYO%^OVO'#DYOOOS'#Cy'#CyQ#ZOSOOO%hOVO'#DUOOOS'#DU'#DUOOOS1G.x1G.xOOOU1G/_1G/_O%yOQO1G/_OOOS,59d,59dOOOS-E6v-E6vOOOS'#DZ'#DZOOOS,59t,59tO&OOQO'#CvO&WOTO'#CuOOOS-E6w-E6wOOOS,59p,59pP&fOUO,59^O&tOQO7+$yO&|OVO,59bO'eOQO,59bO'jOQO'#C{O'xOTO,59aP(WOUO'#DUOOOU<<He<<HeO(cOQO<<HeO(hOVO'#D[OOOS'#D['#D[O(|OQO'#CzO)UOTO1G.|O)UOTO1G.|O)gOVO1G.|OOOS,59g,59gOOOS-E6y-E6yOOOUAN>PAN>POOOS,59v,59vOOOS,59f,59fOOOS-E6x-E6xO)qOTO7+$hO)qOTO7+$hO*SOTO<<HSP*eOQO'#Cr",
+  stateData: "*p~OPWOVVOYQOZPOcZOqUOrROsRO~O[^O]^O^^O~Or_Os_O~OVaOpzXrzXszX~OQdOTcOUbO~OVVOqUOpgXrgXsgX~OvfOphXrhXshX~OrhOsiO~O_mOqlOpfarfasfatfa~OUoO~ORpO~OYqOdqOplXrlXslXvlX~OvfOpharhasha~OWsOYsOZPOcZOp|Xr|Xs|X~OXvO`uO~P$uO_xOpxXrxXsxXtxX~OSzO~Oa{Oq|O~Ot}OpiXriXsiX~O_mOq!POrfasfa~OT!ROU!QO~Ob!TOq!SOu!UOpjarjasjatja~Oa!XO~OX!YOY!YOZPO`uO~Ot}Opiariasia~O_xOrxXsxX~OU![O~Ob!]Op!OXr!OXs!OXt!OXu!OX~Ob!TOq!SO~Ou!UOpjirjisjitji~Ob!TOq!SO~P)UOu!UOpjqrjqsjqtjq~Ou!UOpjyrjysjytjy~O[yO]yO^yO~O",
+  goto: "$e!PPPPPPPPPPPPPPPPPPPPPPP!Q!]!a!i!l!r!x#O#U#ePPPPPPP#k#o#s#w$O$S$W$[SQOTSshiR!Y}T[OTS[OTTshiRtiQviR!Y}QTOR`TQgZRrgQk]RwkQ!V{U!_!V!`!bS!`!W!XR!b!aQ!OvR!Z!OTSOTTn^yT]OTSXOTReYTYOTTj]kTthiQ!W{Q!^!UR!a!X",
+  nodeNames: "⚠ Type ( Scope ) Breaking : SubjectText Text Text Comment StatusMark NewFile DeletedFile ChangedFile Path TrailerKey Separator TrailerValue Scissors Diff Message FileStatus Subject Verbose Trailers Trailer",
+  maxTerm: 46,
   propSources: [gitCommitHighlighting],
   skippedNodes: [0],
-  repeatNodeCount: 4,
+  repeatNodeCount: 5,
   tokenData: "RORO",
   tokenizers: [0, lineTokenizer, breakTokenizer],
-  topRules: {"Message":[0,20]},
+  topRules: {"Message":[0,21]},
   tokenPrec: 0
 })

@@ -1,25 +1,33 @@
-@top Message { first? (newline item? | paraBreak (item | Trailers)?)* }
+@top Message { (preamble? (newline | paraBreak))* (start rest* | preamble)? }
 
-first { Subject | Comment | FileStatus | Verbose }
+preamble { Comment | FileStatus }
+
+start { Subject | Verbose }
+
+rest { newline item? | paraBreak (item | Trailers)? }
 
 item { Text | Comment | FileStatus | Verbose }
 
-Subject { prefix SubjectText? | SubjectText }
+value<content> { space content? | content }
+
+Subject { value<SubjectText> | prefix value<SubjectText>? }
 
 prefix { Type (openParen Scope closeParen)? Breaking? colon }
 
-Trailers { Trailer (trailerBreak (Trailer | Comment | FileStatus))* }
+Trailers { (Trailer | blockText) (trailerBreak (Trailer | blockText | Comment | FileStatus))* }
 
-Trailer { TrailerKey separator TrailerValue? (continuationBreak TrailerValue)* }
+Trailer {
+  TrailerKey space? separator value<TrailerValue>? (continuationBreak value<TrailerValue>)*
+}
 
-FileStatus { statusMark (NewFile | DeletedFile | ChangedFile) Path? }
+FileStatus { statusMark (NewFile | DeletedFile | ChangedFile) value<Path>? }
 
 Verbose { Scissors (verboseBreak (Comment | Diff)?)* }
 
 @external tokens lineTokenizer from "./tokens.ts" {
   Type, openParen[@name="("], Scope, closeParen[@name=")"], Breaking, colon[@name=":"], SubjectText,
-  Text, Comment, statusMark[@name=StatusMark], NewFile, DeletedFile, ChangedFile, Path,
-  TrailerKey, separator[@name=Separator], TrailerValue, Scissors, Diff
+  Text, blockText[@name=Text], Comment, statusMark[@name=StatusMark], NewFile, DeletedFile,
+  ChangedFile, Path, TrailerKey, separator[@name=Separator], TrailerValue, Scissors, Diff, space
 }
 
 @external tokens breakTokenizer from "./tokens.ts" {
