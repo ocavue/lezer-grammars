@@ -1,0 +1,15 @@
+export const NEWLINE = 10
+export const CARRIAGE_RETURN = 13
+export const SPACE = 32
+export const TAB = 9
+export const STAR = 42
+export const AT = 64
+export const BACKSLASH = 92
+export const BRACKET_OPEN = 91
+export const BRACKET_CLOSE = 93
+export const BRACE_OPEN = 123
+export const BRACE_CLOSE = 125
+export const UPPER_A = 65
+export const UPPER_Z = 90
+export const LOWER_A = 97
+export const LOWER_Z = 122

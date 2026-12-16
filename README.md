@@ -36,6 +36,7 @@ You can also install the package of a single language, such as `@lezer-grammars/
 - [`@lezer-grammars/jinja`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/jinja)
 - [`@lezer-grammars/json5`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/json5)
 - [`@lezer-grammars/json`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/json)
+- [`@lezer-grammars/latex`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/latex)
 - [`@lezer-grammars/less`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/less)
 - [`@lezer-grammars/liquid`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/liquid)
 - [`@lezer-grammars/lua`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/lua)
