@@ -3,37 +3,29 @@ import * as stylex from '@stylexjs/stylex'
 
 import CodeBlock from '../components/CodeBlock.astro'
 import CopyButton from '../components/CopyButton.astro'
+import TextLink from '../components/TextLink.astro'
 import Layout from '../layouts/Layout.astro'
+import { LEZER_URL, NPM_URL } from '../lib/links.ts'
 import { quickStartStyles as styles } from '../styles/pages/quick-start.styles.ts'
-import { focus, section } from '../styles/shared.ts'
+import { section } from '../styles/shared.ts'
 
-const USES = [
-  {
-    id: 'parse',
-    title: 'Parse',
-    text: 'parser.parse returns a syntax tree. Broken code gets error nodes instead of an exception.',
-    install: 'npm install @lezer-grammars/javascript',
-    code: `import { parser } from '@lezer-grammars/javascript'
+const PACKAGE_URL = 'https://www.npmjs.com/package/@lezer-grammars/javascript'
+const LEZER_DOCS = 'https://lezer.codemirror.net/docs/ref/'
+const CODEMIRROR_URL = 'https://codemirror.net/'
+const PROSEMIRROR_URL = 'https://prosemirror.net/'
+const PROSEMIRROR_HIGHLIGHT_URL = 'https://github.com/ocavue/prosemirror-highlight'
+
+const PARSE = `import { parser } from '@lezer-grammars/javascript'
 
 const tree = parser.parse(source)
-console.log(tree.toString())`,
-  },
-  {
-    id: 'codemirror',
-    title: 'CodeMirror 6',
-    text: 'Wrap the parser in an LRLanguage and add it to your editor extensions.',
-    install: 'npm install @lezer-grammars/javascript @codemirror/language',
-    code: `import { LanguageSupport, LRLanguage } from '@codemirror/language'
+console.log(tree.toString())`
+
+const CODEMIRROR = `import { LanguageSupport, LRLanguage } from '@codemirror/language'
 import { parser } from '@lezer-grammars/javascript'
 
-const language = new LanguageSupport(LRLanguage.define({ parser }))`,
-  },
-  {
-    id: 'prosemirror',
-    title: 'ProseMirror',
-    text: 'prosemirror-highlight turns the tree of every code block into decorations.',
-    install: 'npm install @lezer-grammars/javascript prosemirror-highlight @lezer/highlight',
-    code: `import { classHighlighter } from '@lezer/highlight'
+const language = new LanguageSupport(LRLanguage.define({ parser }))`
+
+const PROSEMIRROR = `import { classHighlighter } from '@lezer/highlight'
 import { createHighlightPlugin } from 'prosemirror-highlight'
 import { createParser } from 'prosemirror-highlight/lezer'
 
@@ -44,22 +36,15 @@ const highlightPlugin = createHighlightPlugin({
     highlighter: classHighlighter,
     parse: ({ content }) => parser.parse(content),
   }),
-})`,
-  },
-  {
-    id: 'highlight',
-    title: '@lezer/highlight',
-    text: 'Without an editor, highlightTree calls you once for each highlighted range.',
-    install: 'npm install @lezer-grammars/javascript @lezer/highlight',
-    code: `import { classHighlighter, highlightTree } from '@lezer/highlight'
+})`
+
+const HIGHLIGHT = `import { classHighlighter, highlightTree } from '@lezer/highlight'
 import { parser } from '@lezer-grammars/javascript'
 
 const tree = parser.parse(source)
 highlightTree(tree, classHighlighter, (from, to, classes) => {
   console.log(source.slice(from, to), classes)
-})`,
-  },
-]
+})`
 ---
 
 <Layout
@@ -69,25 +54,63 @@ highlightTree(tree, classHighlighter, (from, to, classes) => {
   <main id="main" {...stylex.props(styles.page)}>
     <h1 {...stylex.props(styles.title)}>Quick start</h1>
     <p {...stylex.props(styles.text)}>
-      Each language is an npm package that exports a Lezer{' '}
-      <code {...stylex.props(section.inlineCode)}>parser</code>. The examples use JavaScript. For
-      another language, replace <code {...stylex.props(section.inlineCode)}>javascript</code> with
-      its id from the{' '}
-      <a href="/#languages" {...stylex.props(styles.link, focus.outer)}>
-        language list
-      </a>
-      . To get every language from one package, install{' '}
-      <code {...stylex.props(section.inlineCode)}>lezer-grammars</code> and import from{' '}
+      Each language is an npm package that exports a <TextLink href={LEZER_URL}>Lezer</TextLink>{' '}
+      <TextLink href={`${LEZER_DOCS}#lr.LRParser`} code>parser</TextLink>. The examples use{' '}
+      <TextLink href={PACKAGE_URL} code>@lezer-grammars/javascript</TextLink>. For another language,
+      replace <code {...stylex.props(section.inlineCode)}>javascript</code> with its id from the{' '}
+      <TextLink href="/#languages">language list</TextLink>. To get every language from one package,
+      install <TextLink href={NPM_URL} code>lezer-grammars</TextLink> and import from{' '}
       <code {...stylex.props(section.inlineCode)}>lezer-grammars/javascript</code>.
     </p>
 
-    {USES.map((use) => (
-      <section id={use.id} {...stylex.props(styles.use)}>
-        <h2 {...stylex.props(styles.heading)}>{use.title}</h2>
-        <p {...stylex.props(styles.text)}>{use.text}</p>
-        <CopyButton text={use.install} />
-        <CodeBlock code={use.code} />
-      </section>
-    ))}
+    <section id="parse" {...stylex.props(styles.use)}>
+      <h2 {...stylex.props(styles.heading)}>Parse</h2>
+      <p {...stylex.props(styles.text)}>
+        <TextLink href={`${LEZER_DOCS}#common.Parser.parse`} code>parser.parse</TextLink> returns a{' '}
+        <TextLink href={`${LEZER_DOCS}#common.Tree`} code>Tree</TextLink>. Broken code gets error
+        nodes instead of an exception.
+      </p>
+      <CopyButton text="npm install @lezer-grammars/javascript" />
+      <CodeBlock code={PARSE} />
+    </section>
+
+    <section id="codemirror" {...stylex.props(styles.use)}>
+      <h2 {...stylex.props(styles.heading)}>CodeMirror 6</h2>
+      <p {...stylex.props(styles.text)}>
+        Wrap the parser in an{' '}
+        <TextLink href={`${CODEMIRROR_URL}docs/ref/#language.LRLanguage`} code>LRLanguage</TextLink>{' '}
+        from{' '}
+        <TextLink
+          href="https://www.npmjs.com/package/@codemirror/language"
+          code
+        >@codemirror/language</TextLink>{' '}
+        and add it to your <TextLink href={CODEMIRROR_URL}>CodeMirror</TextLink> extensions.
+      </p>
+      <CopyButton text="npm install @lezer-grammars/javascript @codemirror/language" />
+      <CodeBlock code={CODEMIRROR} />
+    </section>
+
+    <section id="prosemirror" {...stylex.props(styles.use)}>
+      <h2 {...stylex.props(styles.heading)}>ProseMirror</h2>
+      <p {...stylex.props(styles.text)}>
+        <TextLink href={PROSEMIRROR_HIGHLIGHT_URL} code>prosemirror-highlight</TextLink> turns the
+        tree of every code block in a <TextLink href={PROSEMIRROR_URL}>ProseMirror</TextLink> editor
+        into decorations.
+      </p>
+      <CopyButton text="npm install @lezer-grammars/javascript prosemirror-highlight @lezer/highlight" />
+      <CodeBlock code={PROSEMIRROR} />
+    </section>
+
+    <section id="highlight" {...stylex.props(styles.use)}>
+      <h2 {...stylex.props(styles.heading)}>@lezer/highlight</h2>
+      <p {...stylex.props(styles.text)}>
+        Without an editor,{' '}
+        <TextLink href={`${LEZER_DOCS}#highlight.highlightTree`} code>highlightTree</TextLink> from{' '}
+        <TextLink href={`${LEZER_DOCS}#highlight`} code>@lezer/highlight</TextLink> calls you once
+        for each highlighted range.
+      </p>
+      <CopyButton text="npm install @lezer-grammars/javascript @lezer/highlight" />
+      <CodeBlock code={HIGHLIGHT} />
+    </section>
   </main>
 </Layout>
