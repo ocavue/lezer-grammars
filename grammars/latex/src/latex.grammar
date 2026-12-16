@@ -1,0 +1,139 @@
+@precedence { arg, end }
+
+@top Document { topItem* }
+
+topItem { textItem }
+
+@skip { space | newline }
+
+textItem {
+  common<textItem, textItem> |
+  Text |
+  paragraphBreak |
+  InlineMath |
+  DisplayMath |
+  VerbatimEnvironment |
+  CommentEnvironment |
+  MathEnvironment |
+  Environment<textItem, textItem>
+}
+
+mathItem {
+  common<mathItem, mathGroupItem> |
+  MathText |
+  Environment<mathItem, mathGroupItem>
+}
+
+mathGroupItem { mathItem | InlineMath }
+
+optionalItem { common<optionalItem, textItem> | Text | InlineMath }
+
+common<item, groupItem> {
+  Comment |
+  EndEnvironment |
+  Command<groupItem> |
+  ControlSymbol |
+  LineBreak |
+  Parameter |
+  InlineVerbatim |
+  Group<groupItem> |
+  "&" |
+  "~" |
+  "^" |
+  "_" |
+  "#" |
+  "*" |
+  bracket
+}
+
+Command<item> {
+  commandName (!arg argument<item>)* |
+  sectionName (!arg sectionArgument<item>)* |
+  textCommand (!arg argument<textItem>)* |
+  bareCommand
+}
+
+commandName { CommandName | StructureKeyword | DefinitionKeyword }
+
+LineBreak { lineBreak (!arg OptionalArgument)? }
+
+
+argument<item> { Group<item> !arg | OptionalArgument }
+
+sectionArgument<item> { SectionTitle<item> !arg | OptionalArgument }
+
+SectionTitle<item> { "{" item* "}" }
+
+Group<item> { "{" item* "}" }
+
+OptionalArgument { optOpen optionalItem* optClose }
+
+InlineVerbatim { verbCommand VerbatimText }
+
+InlineMath { "$" mathItem* "$" | "\\(" mathItem* "\\)" }
+
+DisplayMath { "$$" mathItem* "$$" | "\\[" mathItem* "\\]" }
+
+envName { EnvNameGroup { "{" (EnvName | Command<textItem> | Parameter)* "}" } }
+
+Environment<item, groupItem> { BeginEnvironment<groupItem> (!end item)* (!end EndEnvironment)? }
+
+BeginEnvironment<item> { begin envName (!arg argument<item>)* }
+
+EndEnvironment { EndKeyword (!arg envName)? }
+
+MathEnvironment { beginMath envName (!arg argument<mathGroupItem>)* (!end mathItem)* (!end EndEnvironment)? }
+
+VerbatimEnvironment { beginVerbatim envName (!arg argument<textItem>)* VerbatimContent? EndEnvironment }
+
+CommentEnvironment { beginComment envName VerbatimContent? EndEnvironment }
+
+@external tokens verbatim from "./tokens.ts" {
+  begin[@name=BeginKeyword],
+  beginMath[@name=BeginKeyword],
+  beginVerbatim[@name=BeginKeyword],
+  beginComment[@name=BeginKeyword],
+  verbCommand[@name=VerbKeyword],
+  VerbatimText,
+  VerbatimContent
+}
+
+@external tokens brackets from "./tokens.ts" { optOpen[@name="["], optClose[@name="]"], bracket }
+
+@external tokens commands from "./tokens.ts" {
+  controlWord,
+  StructureKeyword,
+  DefinitionKeyword,
+  bareCommand[@name=CommandName],
+  sectionName[@name=StructureKeyword],
+  textCommand[@name=CommandName],
+  EndKeyword
+}
+
+CommandName { controlWord }
+
+Text { text }
+
+MathText { text }
+
+@tokens {
+  space { $[ \t]+ }
+  newline { "\n" | "\r\n" | "\r" }
+  paragraphBreak { newline ($[ \t]* newline)+ }
+  Comment { "%" ![\n\r]* }
+  lineBreak[@name="\\\\"] { "\\\\" "*"? }
+  ControlSymbol { "\\" ![a-zA-Z@\n\r] | "\\" }
+  Parameter { "#"+ $[1-9] }
+  textChar { ![\\{}$%&~#^_*\[\] \t\n\r] }
+  text { textChar+ }
+  EnvName { $[a-zA-Z@*]+ }
+  @precedence { paragraphBreak, newline }
+  @precedence { lineBreak, "\\(", "\\)", "\\[", "\\]", ControlSymbol }
+  @precedence { Parameter, "#" }
+  "{" "}" "$" "$$" "&" "~" "^" "_" "#" "*"
+  "\\(" "\\)" "\\[" "\\]"
+}
+
+@external propSource latexHighlighting from "./highlight.ts"
+
+@detectDelim
