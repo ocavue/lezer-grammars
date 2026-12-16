@@ -50,7 +50,8 @@ function position() {
   ) {
     names.push(node.name)
   }
-  path.textContent = names.reverse().join('  ›  ')
+  element('leaf').textContent = names.shift() ?? ''
+  element('parents').textContent = names.length ? names.reverse().join(' › ') + ' › ' : ''
   path.scrollLeft = path.scrollWidth
   element('position').textContent =
     `Ln ${prefix.split('\n').length}, Col ${prefix.length - prefix.lastIndexOf('\n')}`
@@ -197,9 +198,14 @@ const usage = element('usage')
 function toggleGuide() {
   usage.hidden = !usage.hidden
   guide.setAttribute('aria-expanded', String(!usage.hidden))
-  guide.textContent = usage.hidden ? 'Quick start ↓' : 'Quick start ↑'
+  guide.textContent = usage.hidden ? 'Quick start' : 'Hide guide'
   if (usage.hidden) guide.focus()
   else usage.scrollIntoView({ block: 'nearest' })
+}
+element('try-ini').onclick = () => {
+  toggleGuide()
+  code.focus({ preventScroll: true })
+  code.scrollIntoView({ block: 'center' })
 }
 guide.onclick = toggleGuide
 element('close').onclick = toggleGuide

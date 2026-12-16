@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 import collection from '../../packages/lezer-grammars/package.json'
+import wave from './wave.js.txt?raw'
 
 const preferred: Record<string, string> = {
   dockerfile: 'node-app.dockerfile',
@@ -17,6 +18,7 @@ export const languages = Object.keys(collection.exports).map((entry) => {
     description: string
   }
   const name = description.split(' grammar')[0]
+  if (id === 'javascript') return { id, name, file: 'wave.js', text: wave.trimEnd() }
   const directory = join(root, 'test/samples')
   const files = readdirSync(directory)
     .filter((file) => !file.startsWith('.') && !/^(?:errors|crlf)\./.test(file))

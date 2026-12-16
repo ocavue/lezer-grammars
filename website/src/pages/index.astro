@@ -84,7 +84,7 @@ const badges = {
       <div class={css('intro')}>
         <div class={css('lead')}>
           <div class={css('label')}>
-            <span class={css('dot')}></span> {languages.length} languages · Live playground
+            <span class={css('dot')}></span> {languages.length} languages · Repository preview
           </div>
           <div class={css('titleRow')}>
             <h1 class={css('heading')}>
@@ -102,16 +102,21 @@ const badges = {
               data-copy="command"
               aria-label="Copy installation command"
             >
-              <span class={css('accent')}>$</span>
-              <span id="command">npm install lezer-grammars</span>
+              <span id="command">npm i lezer-grammars</span>
               <span role="status" data-feedback>
                 <Icon name="copy" />
               </span>
             </button>
             <button class={css('primary')} id="guide" aria-expanded="false" aria-controls="usage">
-              Quick start ↓
+              Quick start
             </button>
           </div>
+          <p class={css('release')}>
+            <a class={css('link')} href="https://www.npmjs.com/package/lezer-grammars/v/0.0.2">
+              npm 0.0.2
+            </a>{' '}
+            includes INI only. Try every parser below.
+          </p>
         </div>
       </div>
       <section class={css('quick')} id="usage" hidden aria-labelledby="instructions">
@@ -146,12 +151,10 @@ const badges = {
               class={css('snippet')}
             ><code id="example"><span class={css('purple')}>import</span> {'{ parser }'} <span class={css('purple')}>from</span> <span class={css('green')}>'lezer-grammars/ini'</span>{'\n\n'}<span class={css('purple')}>const</span> tree = parser.parse(<span class={css('green')}>'port = 3306'</span>){'\n'}console.log(tree.toString()){'\n'}<span class={css('comment')}>// Document(Property(Key,"=",Value))</span></code></pre>
             <p class={css('description')}>
-              Run this in a JavaScript module to print the syntax tree. The playground also includes
-              grammars awaiting release on{' '}
-              <a class={css('link')} href="https://www.npmjs.com/package/lezer-grammars">
-                npm
+              Run this in a JavaScript module to print the syntax tree.
+              <a id="try-ini" class={css('inline')} href="#ini">
+                Try INI ↓
               </a>
-              .
             </p>
           </div>
         </div>
@@ -233,10 +236,19 @@ const badges = {
             </div>
           </div>
           <div class={css('path')}>
-            <span class={css('accent')} aria-hidden="true">
-              ⑂
+            <span class={css('accent', 'row')}>
+              <Icon name="tree" />
             </span>
-            <span id="path" class={css('crumbs')}></span>
+            <span
+              id="path"
+              class={css('crumbs')}
+              aria-label="Syntax path"
+              role="group"
+              tabindex="0"
+            >
+              <span id="parents"></span>
+              <strong id="leaf" class={css('accent')}></strong>
+            </span>
           </div>
           <div class={css('stage')}>
             <pre id="lines" aria-hidden="true" class={css('numbers')}></pre>
