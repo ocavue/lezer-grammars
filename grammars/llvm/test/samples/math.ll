@@ -6,3 +6,8 @@ define double @scale(double %x) {
   ret double %z
 }
 !0 = !{i32 2}
+define i32 @sum(i32 %a, i32 %b) {
+  %total = add i32 %a,
+    %b
+  ret i32 %total
+}

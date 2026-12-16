@@ -25,3 +25,33 @@
   │    │ └─────────────── "=" · operator
   │    └───────────────── GlobalName · variableName
   │                       in Module › GlobalDefinition
+5 │ define i32 @recover() {
+  │ └────┤ └─┤ └──────┤││ └─ "{" · punctuation           in Module › FunctionDefinition
+  │      │   │        ││└─── ")" · punctuation           in Module › FunctionDefinition › Signature › ParameterList
+  │      │   │        │└──── "(" · punctuation           in Module › FunctionDefinition › Signature › ParameterList
+  │      │   │        └───── GlobalName · variableName   in Module › FunctionDefinition › Signature
+  │      │   └────────────── TypeName · typeName         in Module › FunctionDefinition › Signature
+  │      └────────────────── Define · keyword            in Module › FunctionDefinition
+6 │   %x = add i32 1,
+  │   └┤ │ └─┤ └─┤ ││└─ ⚠                          in Module › FunctionDefinition › BasicBlock › Instruction
+  │    │ │   │   │ │└── "," · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction
+  │    │ │   │   │ └─── Number · number            in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+  │    │ │   │   └───── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+  │    │ │   └───────── Opcode · keyword           in Module › FunctionDefinition › BasicBlock › Instruction
+  │    │ └───────────── "=" · operator             in Module › FunctionDefinition › BasicBlock › Instruction
+  │    └─────────────── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction
+7 │   %y = mul i32 3, 4
+  │   └┤ │ └─┤ └─┤ ││ └─ Number · number            in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+  │    │ │   │   │ │└─── "," · punctuation          in Module › FunctionDefinition › BasicBlock › Instruction
+  │    │ │   │   │ └──── Number · number            in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+  │    │ │   │   └────── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+  │    │ │   └────────── Opcode · keyword           in Module › FunctionDefinition › BasicBlock › Instruction
+  │    │ └────────────── "=" · operator             in Module › FunctionDefinition › BasicBlock › Instruction
+  │    └──────────────── LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction
+8 │   ret i32 %y
+  │   └─┤ └─┤ └┴─ LocalName · variableName   in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+  │     │   └──── TypeName · typeName        in Module › FunctionDefinition › BasicBlock › Instruction › Operand
+  │     └──────── Opcode · keyword           in Module › FunctionDefinition › BasicBlock › Instruction
+9 │ }
+  │ └─ "}" · punctuation
+  │    in Module › FunctionDefinition

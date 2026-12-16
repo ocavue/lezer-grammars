@@ -5,25 +5,32 @@ item { FunctionDefinition | FunctionDeclaration | TypeDefinition | GlobalDefinit
 
 FunctionDefinition { Define Signature newline* "{" newline* BasicBlock (newline+ BasicBlock)* newline* "}" }
 FunctionDeclaration { Declare Signature }
-Signature { (atom | Struct | LocalName)* GlobalName ParameterList atom* }
-ParameterList { "(" contents ")" }
+Signature { (atom | Struct | NamedType)* GlobalName ParameterList (atom | StringAttribute)* }
+StringAttribute { String "=" String }
+ParameterList { "(" newline* (parameter ("," newline* parameter)*)? ")" }
+parameter { (NamedType | nonLocal) (value | newline | "=")* }
 
 Label { label }
-BasicBlock { (Label newline*)? (Instruction newline+)* Terminator }
+BasicBlock { (Label newline*)? ((Instruction | DebugRecord) newline+)* Terminator }
+DebugRecord { DebugName ArgumentList }
 Instruction { (LocalName "=")? TailKind? Opcode operands }
 Terminator[@name=Instruction] { (LocalName "=")? ControlOpcode operands }
-operands { Operand? ("," newline* Operand)* }
+operands { Operand? ("," continuation* Operand)* }
 
 TypeDefinition { LocalName "=" TypeKeyword operand+ }
-GlobalDefinition { GlobalName "=" operand+ }
+GlobalDefinition { GlobalName "=" globalPart ("," continuation* globalPart)* }
+globalPart { (nonLocal | NamedType)+ }
 MetadataDefinition { Metadata "=" operand+ }
 AttributeDefinition { Attributes AttributeGroup "=" Struct }
 ComdatDefinition { Comdat "=" Keyword Keyword }
 Directive { Keyword ("=" | operand)* }
 
-Operand { value+ }
+Operand { NamedType value+ | LocalName | nonLocal value* }
+NamedType { local }
+LocalName { local }
 operand { value | "," }
-value { atom | LocalName | GlobalName | Struct | Opcode | TailKind }
+value { nonLocal | LocalName }
+nonLocal { atom | GlobalName | Struct | Opcode | TailKind }
 atom { Keyword | TypeName | Constant | Number | String | AttributeGroup | Metadata |
   Comdat | ArgumentList | Array | PackedStruct | Vector | "*" | "..." | "|" | "!" }
 contents { (operand | newline | Property | "=")* }
@@ -60,13 +67,16 @@ Keyword { word }
 
 @skip { space | Comment }
 
+@external tokens lineBreak from "./tokens.ts" { continuation }
+
 @tokens {
   space { $[ \t\u{B}\u{C}\u{FEFF}]+ }
   newline { "\r\n" | $[\r\n] }
   Comment { ";" ![\n\r]* }
   quoted { '"' !["\r\n]* '"' }
   name { $[a-zA-Z0-9_.$\-]+ | quoted }
-  LocalName { "%" name }
+  local { "%" name }
+  DebugName { "#dbg_" ("value" | "declare" | "declare_value" | "assign" | "label") }
   GlobalName { "@" name }
   Comdat { "$" name }
   label { name ":" }
