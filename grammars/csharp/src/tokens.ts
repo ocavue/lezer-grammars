@@ -386,11 +386,7 @@ export const punctuationTokenizer: ExternalTokenizer = new ExternalTokenizer(
       if (generic && (!less || isTypeArguments(input))) input.acceptToken(terms.typeArgsOpen, 1)
       else if (less) input.acceptToken(terms.lessThan, 1)
     } else if (next === LEFT_PAREN) {
-      if (
-        stack.canShift(terms.lambdaOpen) &&
-        !followsWhen(input) &&
-        isLambdaParams(input, 0)
-      ) {
+      if (stack.canShift(terms.lambdaOpen) && !followsWhen(input) && isLambdaParams(input, 0)) {
         input.acceptToken(terms.lambdaOpen, 1)
       } else if (stack.canShift(terms.castOpen) && isCast(input)) {
         input.acceptToken(terms.castOpen, 1)

@@ -1,0 +1,272 @@
+ 1 │ #include "Common.hlsli"
+   │ └──────┤ └────────────┴─ String · string
+   │        └──────────────── PreprocDirectiveName · meta
+   │                          in Program › PreprocDirective
+ 2 │ #define MAX_LIGHTS 4
+   │ └─────┤ └────────┤ └─ PreprocArg · meta
+   │       │          └─── MacroName · macroName
+   │       └────────────── PreprocDirectiveName · meta
+   │                       in Program › PreprocDirective
+ 3 │
+ 4 │ cbuffer PerFrame : register(b0)
+   │ └─────┤ └──────┤ │ └──────┤│└┤└─ ")" · punctuation          in Program › CBufferDeclaration › Register
+   │       │        │ │        ││ └── RegisterName · labelName   in Program › CBufferDeclaration › Register
+   │       │        │ │        │└──── "(" · punctuation          in Program › CBufferDeclaration › Register
+   │       │        │ │        └───── register · keyword         in Program › CBufferDeclaration › Register
+   │       │        │ └────────────── ":" · punctuation          in Program › CBufferDeclaration
+   │       │        └──────────────── BlockName · typeName       in Program › CBufferDeclaration
+   │       └───────────────────────── cbuffer · keyword          in Program › CBufferDeclaration
+ 5 │ {
+   │ └─ "{" · punctuation
+   │    in Program › CBufferDeclaration › FieldDeclarationList
+ 6 │     float4x4 viewProj;
+   │     └──────┤ └──────┤└─ ";" · punctuation                           in Program › CBufferDeclaration › FieldDeclarationList › FieldDeclaration
+   │            │        └── FieldIdentifier · propertyName.definition   in Program › CBufferDeclaration › FieldDeclarationList › FieldDeclaration › FieldDeclarator
+   │            └─────────── PrimitiveType · typeName                    in Program › CBufferDeclaration › FieldDeclarationList › FieldDeclaration › TypeSpecifier
+ 7 │     float3 cameraPos : packoffset(c4);
+   │     └────┤ └───────┤ │ └────────┤│└┤│└─ ";" · punctuation                           in Program › CBufferDeclaration › FieldDeclarationList › FieldDeclaration
+   │          │         │ │          ││ │└── ")" · punctuation                           in Program › CBufferDeclaration › FieldDeclarationList › FieldDeclaration › FieldDeclarator › PackOffset
+   │          │         │ │          ││ └─── RegisterName · labelName                    in Program › CBufferDeclaration › FieldDeclarationList › FieldDeclaration › FieldDeclarator › PackOffset
+   │          │         │ │          │└───── "(" · punctuation                           in Program › CBufferDeclaration › FieldDeclarationList › FieldDeclaration › FieldDeclarator › PackOffset
+   │          │         │ │          └────── packoffset · keyword                        in Program › CBufferDeclaration › FieldDeclarationList › FieldDeclaration › FieldDeclarator › PackOffset
+   │          │         │ └───────────────── ":" · punctuation                           in Program › CBufferDeclaration › FieldDeclarationList › FieldDeclaration › FieldDeclarator
+   │          │         └─────────────────── FieldIdentifier · propertyName.definition   in Program › CBufferDeclaration › FieldDeclarationList › FieldDeclaration › FieldDeclarator
+   │          └───────────────────────────── PrimitiveType · typeName                    in Program › CBufferDeclaration › FieldDeclarationList › FieldDeclaration › TypeSpecifier
+ 8 │     uint lightCount;
+   │     └──┤ └────────┤└─ ";" · punctuation                           in Program › CBufferDeclaration › FieldDeclarationList › FieldDeclaration
+   │        │          └── FieldIdentifier · propertyName.definition   in Program › CBufferDeclaration › FieldDeclarationList › FieldDeclaration › FieldDeclarator
+   │        └───────────── PrimitiveType · typeName                    in Program › CBufferDeclaration › FieldDeclarationList › FieldDeclaration › TypeSpecifier
+ 9 │ };
+   │ │└─ ";" · punctuation   in Program
+   │ └── "}" · punctuation   in Program › CBufferDeclaration › FieldDeclarationList
+10 │
+11 │ Texture2D<float4> albedoMap : register(t0);
+   │ └───────┤│└────┤│ └───────┤ │ └──────┤│└┤│└─ ";" · punctuation                        in Program › Declaration
+   │         ││     ││         │ │        ││ │└── ")" · punctuation                        in Program › Declaration › Declarator › Register
+   │         ││     ││         │ │        ││ └─── RegisterName · labelName                 in Program › Declaration › Declarator › Register
+   │         ││     ││         │ │        │└───── "(" · punctuation                        in Program › Declaration › Declarator › Register
+   │         ││     ││         │ │        └────── register · keyword                       in Program › Declaration › Declarator › Register
+   │         ││     ││         │ └─────────────── ":" · punctuation                        in Program › Declaration › Declarator
+   │         ││     ││         └───────────────── VariableName · variableName.definition   in Program › Declaration › Declarator
+   │         ││     │└─────────────────────────── ">" · punctuation                        in Program › Declaration › TypeSpecifier › TemplateArguments
+   │         ││     └──────────────────────────── PrimitiveType · typeName                 in Program › Declaration › TypeSpecifier › TemplateArguments › TypeSpecifier
+   │         │└────────────────────────────────── "<" · punctuation                        in Program › Declaration › TypeSpecifier › TemplateArguments
+   │         └─────────────────────────────────── PrimitiveType · typeName                 in Program › Declaration › TypeSpecifier
+12 │ SamplerState linearSampler : register(s0);
+   │ └──────────┤ └───────────┤ │ └──────┤│└┤│└─ ";" · punctuation                        in Program › Declaration
+   │            │             │ │        ││ │└── ")" · punctuation                        in Program › Declaration › Declarator › Register
+   │            │             │ │        ││ └─── RegisterName · labelName                 in Program › Declaration › Declarator › Register
+   │            │             │ │        │└───── "(" · punctuation                        in Program › Declaration › Declarator › Register
+   │            │             │ │        └────── register · keyword                       in Program › Declaration › Declarator › Register
+   │            │             │ └─────────────── ":" · punctuation                        in Program › Declaration › Declarator
+   │            │             └───────────────── VariableName · variableName.definition   in Program › Declaration › Declarator
+   │            └─────────────────────────────── PrimitiveType · typeName                 in Program › Declaration › TypeSpecifier
+13 │ StructuredBuffer<float4> lightColors : register(t1, space1);
+   │ └──────────────┤│└────┤│ └─────────┤ │ └──────┤│└┤│ └────┤│└─ ";" · punctuation                        in Program › Declaration
+   │                ││     ││           │ │        ││ ││      │└── ")" · punctuation                        in Program › Declaration › Declarator › Register
+   │                ││     ││           │ │        ││ ││      └─── RegisterName · labelName                 in Program › Declaration › Declarator › Register
+   │                ││     ││           │ │        ││ │└────────── "," · punctuation                        in Program › Declaration › Declarator › Register
+   │                ││     ││           │ │        ││ └─────────── RegisterName · labelName                 in Program › Declaration › Declarator › Register
+   │                ││     ││           │ │        │└───────────── "(" · punctuation                        in Program › Declaration › Declarator › Register
+   │                ││     ││           │ │        └────────────── register · keyword                       in Program › Declaration › Declarator › Register
+   │                ││     ││           │ └─────────────────────── ":" · punctuation                        in Program › Declaration › Declarator
+   │                ││     ││           └───────────────────────── VariableName · variableName.definition   in Program › Declaration › Declarator
+   │                ││     │└───────────────────────────────────── ">" · punctuation                        in Program › Declaration › TypeSpecifier › TemplateArguments
+   │                ││     └────────────────────────────────────── PrimitiveType · typeName                 in Program › Declaration › TypeSpecifier › TemplateArguments › TypeSpecifier
+   │                │└──────────────────────────────────────────── "<" · punctuation                        in Program › Declaration › TypeSpecifier › TemplateArguments
+   │                └───────────────────────────────────────────── PrimitiveType · typeName                 in Program › Declaration › TypeSpecifier
+14 │
+15 │ struct VSInput
+   │ └────┤ └─────┴─ TypeIdentifier · typeName
+   │      └───────── struct · keyword
+   │                 in Program › Declaration › StructSpecifier
+16 │ {
+   │ └─ "{" · punctuation
+   │    in Program › Declaration › StructSpecifier › FieldDeclarationList
+17 │     float3 position : POSITION;
+   │     └────┤ └──────┤ │ └──────┤└─ ";" · punctuation                           in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration
+   │          │        │ │        └── Semantic · labelName                        in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration › FieldDeclarator
+   │          │        │ └─────────── ":" · punctuation                           in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration › FieldDeclarator
+   │          │        └───────────── FieldIdentifier · propertyName.definition   in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration › FieldDeclarator
+   │          └────────────────────── PrimitiveType · typeName                    in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration › TypeSpecifier
+18 │     float2 uv : TEXCOORD0;
+   │     └────┤ └┤ │ └───────┤└─ ";" · punctuation                           in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration
+   │          │  │ │         └── Semantic · labelName                        in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration › FieldDeclarator
+   │          │  │ └──────────── ":" · punctuation                           in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration › FieldDeclarator
+   │          │  └────────────── FieldIdentifier · propertyName.definition   in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration › FieldDeclarator
+   │          └───────────────── PrimitiveType · typeName                    in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration › TypeSpecifier
+19 │ };
+   │ │└─ ";" · punctuation   in Program › Declaration
+   │ └── "}" · punctuation   in Program › Declaration › StructSpecifier › FieldDeclarationList
+20 │
+21 │ struct PSInput
+   │ └────┤ └─────┴─ TypeIdentifier · typeName
+   │      └───────── struct · keyword
+   │                 in Program › Declaration › StructSpecifier
+22 │ {
+   │ └─ "{" · punctuation
+   │    in Program › Declaration › StructSpecifier › FieldDeclarationList
+23 │     float4 position : SV_Position;
+   │     └────┤ └──────┤ │ └─────────┤└─ ";" · punctuation                           in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration
+   │          │        │ │           └── Semantic · labelName                        in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration › FieldDeclarator
+   │          │        │ └────────────── ":" · punctuation                           in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration › FieldDeclarator
+   │          │        └──────────────── FieldIdentifier · propertyName.definition   in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration › FieldDeclarator
+   │          └───────────────────────── PrimitiveType · typeName                    in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration › TypeSpecifier
+24 │     nointerpolation float2 uv : TEXCOORD0;
+   │     └─────────────┤ └────┤ └┤ │ └───────┤└─ ";" · punctuation                           in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration
+   │                   │      │  │ │         └── Semantic · labelName                        in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration › FieldDeclarator
+   │                   │      │  │ └──────────── ":" · punctuation                           in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration › FieldDeclarator
+   │                   │      │  └────────────── FieldIdentifier · propertyName.definition   in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration › FieldDeclarator
+   │                   │      └───────────────── PrimitiveType · typeName                    in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration › TypeSpecifier
+   │                   └──────────────────────── Qualifier · keyword                         in Program › Declaration › StructSpecifier › FieldDeclarationList › FieldDeclaration
+25 │ };
+   │ │└─ ";" · punctuation   in Program › Declaration
+   │ └── "}" · punctuation   in Program › Declaration › StructSpecifier › FieldDeclarationList
+26 │
+27 │ PSInput VSMain(VSInput input)
+   │ └─────┤ └────┤│└─────┤ └───┤└─ ")" · punctuation                        in Program › FunctionDefinition › ParameterList
+   │       │      ││      │     └── VariableName · variableName.definition   in Program › FunctionDefinition › ParameterList › ParameterDeclaration
+   │       │      ││      └──────── TypeIdentifier · typeName                in Program › FunctionDefinition › ParameterList › ParameterDeclaration › TypeSpecifier
+   │       │      │└─────────────── "(" · punctuation                        in Program › FunctionDefinition › ParameterList
+   │       │      └──────────────── FunctionName · variableName.definition   in Program › FunctionDefinition
+   │       └─────────────────────── TypeIdentifier · typeName                in Program › FunctionDefinition › TypeSpecifier
+28 │ {
+   │ └─ "{" · punctuation
+   │    in Program › FunctionDefinition › CompoundStatement
+29 │     PSInput output;
+   │     └─────┤ └────┤└─ ";" · punctuation                        in Program › FunctionDefinition › CompoundStatement › Declaration
+   │           │      └── VariableName · variableName.definition   in Program › FunctionDefinition › CompoundStatement › Declaration › Declarator
+   │           └───────── TypeIdentifier · typeName                in Program › FunctionDefinition › CompoundStatement › Declaration › TypeSpecifier
+30 │     output.position = mul(float4(input.position, 1.0f), viewProj);
+   │     └────┤│└──────┤ │ └─┤│└────┤│└───┤│└──────┤│ └──┤││ └──────┤│└─ ";" · punctuation                in Program › FunctionDefinition › CompoundStatement › ExpressionStatement
+   │          ││       │ │   ││     ││    ││       ││    │││        │└── ")" · punctuation                in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList
+   │          ││       │ │   ││     ││    ││       ││    │││        └─── Identifier · variableName        in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList
+   │          ││       │ │   ││     ││    ││       ││    ││└──────────── "," · punctuation                in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList
+   │          ││       │ │   ││     ││    ││       ││    │└───────────── ")" · punctuation                in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList › CallExpression › ArgumentList
+   │          ││       │ │   ││     ││    ││       ││    └────────────── Number · number                  in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList › CallExpression › ArgumentList
+   │          ││       │ │   ││     ││    ││       │└─────────────────── "," · punctuation                in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList › CallExpression › ArgumentList
+   │          ││       │ │   ││     ││    ││       └──────────────────── FieldIdentifier · propertyName   in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList › CallExpression › ArgumentList › FieldExpression
+   │          ││       │ │   ││     ││    │└──────────────────────────── "." · operator                   in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList › CallExpression › ArgumentList › FieldExpression
+   │          ││       │ │   ││     ││    └───────────────────────────── Identifier · variableName        in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList › CallExpression › ArgumentList › FieldExpression
+   │          ││       │ │   ││     │└────────────────────────────────── "(" · punctuation                in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList › CallExpression › ArgumentList
+   │          ││       │ │   ││     └─────────────────────────────────── PrimitiveType · typeName         in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList › CallExpression
+   │          ││       │ │   │└───────────────────────────────────────── "(" · punctuation                in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList
+   │          ││       │ │   └────────────────────────────────────────── Identifier · variableName        in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression
+   │          ││       │ └────────────────────────────────────────────── "=" · operator                   in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression
+   │          ││       └──────────────────────────────────────────────── FieldIdentifier · propertyName   in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › FieldExpression
+   │          │└──────────────────────────────────────────────────────── "." · operator                   in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › FieldExpression
+   │          └───────────────────────────────────────────────────────── Identifier · variableName        in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › FieldExpression
+31 │     output.uv = input.uv;
+   │     └────┤│└┤ │ └───┤│└┤└─ ";" · punctuation                in Program › FunctionDefinition › CompoundStatement › ExpressionStatement
+   │          ││ │ │     ││ └── FieldIdentifier · propertyName   in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › FieldExpression
+   │          ││ │ │     │└──── "." · operator                   in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › FieldExpression
+   │          ││ │ │     └───── Identifier · variableName        in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › FieldExpression
+   │          ││ │ └─────────── "=" · operator                   in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression
+   │          ││ └───────────── FieldIdentifier · propertyName   in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › FieldExpression
+   │          │└─────────────── "." · operator                   in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › FieldExpression
+   │          └──────────────── Identifier · variableName        in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › FieldExpression
+32 │     return output;
+   │     └────┤ └────┤└─ ";" · punctuation
+   │          │      └── Identifier · variableName
+   │          └───────── return · keyword
+   │                     in Program › FunctionDefinition › CompoundStatement › ReturnStatement
+33 │ }
+   │ └─ "}" · punctuation
+   │    in Program › FunctionDefinition › CompoundStatement
+34 │
+35 │ float4 PSMain(PSInput input) : SV_Target
+   │ └────┤ └────┤│└─────┤ └───┤│ │ └───────┴─ Semantic · labelName                     in Program › FunctionDefinition
+   │      │      ││      │     ││ └─────────── ":" · punctuation                        in Program › FunctionDefinition
+   │      │      ││      │     │└───────────── ")" · punctuation                        in Program › FunctionDefinition › ParameterList
+   │      │      ││      │     └────────────── VariableName · variableName.definition   in Program › FunctionDefinition › ParameterList › ParameterDeclaration
+   │      │      ││      └──────────────────── TypeIdentifier · typeName                in Program › FunctionDefinition › ParameterList › ParameterDeclaration › TypeSpecifier
+   │      │      │└─────────────────────────── "(" · punctuation                        in Program › FunctionDefinition › ParameterList
+   │      │      └──────────────────────────── FunctionName · variableName.definition   in Program › FunctionDefinition
+   │      └─────────────────────────────────── PrimitiveType · typeName                 in Program › FunctionDefinition › TypeSpecifier
+36 │ {
+   │ └─ "{" · punctuation
+   │    in Program › FunctionDefinition › CompoundStatement
+37 │     float4 color = albedoMap.Sample(linearSampler, input.uv);
+   │     └────┤ └───┤ │ └───────┤│└────┤│└───────────┤│ └───┤│└┤│└─ ";" · punctuation                        in Program › FunctionDefinition › CompoundStatement › Declaration
+   │          │     │ │         ││     ││            ││     ││ │└── ")" · punctuation                        in Program › FunctionDefinition › CompoundStatement › Declaration › Declarator › CallExpression › ArgumentList
+   │          │     │ │         ││     ││            ││     ││ └─── FieldIdentifier · propertyName           in Program › FunctionDefinition › CompoundStatement › Declaration › Declarator › CallExpression › ArgumentList › FieldExpression
+   │          │     │ │         ││     ││            ││     │└───── "." · operator                           in Program › FunctionDefinition › CompoundStatement › Declaration › Declarator › CallExpression › ArgumentList › FieldExpression
+   │          │     │ │         ││     ││            ││     └────── Identifier · variableName                in Program › FunctionDefinition › CompoundStatement › Declaration › Declarator › CallExpression › ArgumentList › FieldExpression
+   │          │     │ │         ││     ││            │└──────────── "," · punctuation                        in Program › FunctionDefinition › CompoundStatement › Declaration › Declarator › CallExpression › ArgumentList
+   │          │     │ │         ││     ││            └───────────── Identifier · variableName                in Program › FunctionDefinition › CompoundStatement › Declaration › Declarator › CallExpression › ArgumentList
+   │          │     │ │         ││     │└────────────────────────── "(" · punctuation                        in Program › FunctionDefinition › CompoundStatement › Declaration › Declarator › CallExpression › ArgumentList
+   │          │     │ │         ││     └─────────────────────────── FieldIdentifier · propertyName           in Program › FunctionDefinition › CompoundStatement › Declaration › Declarator › CallExpression › FieldExpression
+   │          │     │ │         │└───────────────────────────────── "." · operator                           in Program › FunctionDefinition › CompoundStatement › Declaration › Declarator › CallExpression › FieldExpression
+   │          │     │ │         └────────────────────────────────── Identifier · variableName                in Program › FunctionDefinition › CompoundStatement › Declaration › Declarator › CallExpression › FieldExpression
+   │          │     │ └──────────────────────────────────────────── "=" · operator                           in Program › FunctionDefinition › CompoundStatement › Declaration › Declarator
+   │          │     └────────────────────────────────────────────── VariableName · variableName.definition   in Program › FunctionDefinition › CompoundStatement › Declaration › Declarator
+   │          └──────────────────────────────────────────────────── PrimitiveType · typeName                 in Program › FunctionDefinition › CompoundStatement › Declaration › TypeSpecifier
+38 │     float3 light = 0.0h;
+   │     └────┤ └───┤ │ └──┤└─ ";" · punctuation                        in Program › FunctionDefinition › CompoundStatement › Declaration
+   │          │     │ │    └── Number · number                          in Program › FunctionDefinition › CompoundStatement › Declaration › Declarator
+   │          │     │ └─────── "=" · operator                           in Program › FunctionDefinition › CompoundStatement › Declaration › Declarator
+   │          │     └───────── VariableName · variableName.definition   in Program › FunctionDefinition › CompoundStatement › Declaration › Declarator
+   │          └─────────────── PrimitiveType · typeName                 in Program › FunctionDefinition › CompoundStatement › Declaration › TypeSpecifier
+39 │     [unroll]
+   │     │└────┤└─ "]" · punctuation              in Program › FunctionDefinition › CompoundStatement › Attribute
+   │     │     └── AttributeName · propertyName   in Program › FunctionDefinition › CompoundStatement › Attribute › AttributeItem
+   │     └──────── "[" · punctuation              in Program › FunctionDefinition › CompoundStatement › Attribute
+40 │     for (uint i = 0; i < MAX_LIGHTS; ++i)
+   │     └─┤ │└──┤ │ │ ││ │ │ └────────┤│ └┤│└─ ")" · punctuation                        in Program › FunctionDefinition › CompoundStatement › ForStatement
+   │       │ │   │ │ │ ││ │ │          ││  │└── Identifier · variableName                in Program › FunctionDefinition › CompoundStatement › ForStatement › UpdateExpression
+   │       │ │   │ │ │ ││ │ │          ││  └─── UpdateOp · operator                      in Program › FunctionDefinition › CompoundStatement › ForStatement › UpdateExpression
+   │       │ │   │ │ │ ││ │ │          │└────── ";" · punctuation                        in Program › FunctionDefinition › CompoundStatement › ForStatement
+   │       │ │   │ │ │ ││ │ │          └─────── Identifier · variableName                in Program › FunctionDefinition › CompoundStatement › ForStatement › BinaryExpression
+   │       │ │   │ │ │ ││ │ └────────────────── "<" · operator                           in Program › FunctionDefinition › CompoundStatement › ForStatement › BinaryExpression
+   │       │ │   │ │ │ ││ └──────────────────── Identifier · variableName                in Program › FunctionDefinition › CompoundStatement › ForStatement › BinaryExpression
+   │       │ │   │ │ │ │└────────────────────── ";" · punctuation                        in Program › FunctionDefinition › CompoundStatement › ForStatement › Declaration
+   │       │ │   │ │ │ └─────────────────────── Number · number                          in Program › FunctionDefinition › CompoundStatement › ForStatement › Declaration › Declarator
+   │       │ │   │ │ └───────────────────────── "=" · operator                           in Program › FunctionDefinition › CompoundStatement › ForStatement › Declaration › Declarator
+   │       │ │   │ └─────────────────────────── VariableName · variableName.definition   in Program › FunctionDefinition › CompoundStatement › ForStatement › Declaration › Declarator
+   │       │ │   └───────────────────────────── PrimitiveType · typeName                 in Program › FunctionDefinition › CompoundStatement › ForStatement › Declaration › TypeSpecifier
+   │       │ └───────────────────────────────── "(" · punctuation                        in Program › FunctionDefinition › CompoundStatement › ForStatement
+   │       └─────────────────────────────────── for · keyword                            in Program › FunctionDefinition › CompoundStatement › ForStatement
+41 │     {
+   │     └─ "{" · punctuation
+   │        in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement
+42 │         light += lightColors[i].rgb * (i < lightCount ? 1.0 : 0.0);
+   │         └───┤ └┤ └─────────┤││││└─┤ │ ││ │ └────────┤ │ └─┤ │ └─┤│└─ ";" · punctuation                in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement
+   │             │  │           │││││  │ │ ││ │          │ │   │ │   │└── ")" · punctuation                in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression › BinaryExpression › ParenthesizedExpression
+   │             │  │           │││││  │ │ ││ │          │ │   │ │   └─── Number · number                  in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression › BinaryExpression › ParenthesizedExpression › ConditionalExpression
+   │             │  │           │││││  │ │ ││ │          │ │   │ └─────── ":" · punctuation                in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression › BinaryExpression › ParenthesizedExpression › ConditionalExpression
+   │             │  │           │││││  │ │ ││ │          │ │   └───────── Number · number                  in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression › BinaryExpression › ParenthesizedExpression › ConditionalExpression
+   │             │  │           │││││  │ │ ││ │          │ └───────────── "?" · operator                   in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression › BinaryExpression › ParenthesizedExpression › ConditionalExpression
+   │             │  │           │││││  │ │ ││ │          └─────────────── Identifier · variableName        in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression › BinaryExpression › ParenthesizedExpression › ConditionalExpression › BinaryExpression
+   │             │  │           │││││  │ │ ││ └────────────────────────── "<" · operator                   in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression › BinaryExpression › ParenthesizedExpression › ConditionalExpression › BinaryExpression
+   │             │  │           │││││  │ │ │└──────────────────────────── Identifier · variableName        in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression › BinaryExpression › ParenthesizedExpression › ConditionalExpression › BinaryExpression
+   │             │  │           │││││  │ │ └───────────────────────────── "(" · punctuation                in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression › BinaryExpression › ParenthesizedExpression
+   │             │  │           │││││  │ └─────────────────────────────── "*" · operator                   in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression › BinaryExpression
+   │             │  │           │││││  └───────────────────────────────── FieldIdentifier · propertyName   in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression › BinaryExpression › FieldExpression
+   │             │  │           ││││└──────────────────────────────────── "." · operator                   in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression › BinaryExpression › FieldExpression
+   │             │  │           │││└───────────────────────────────────── "]" · punctuation                in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression › BinaryExpression › FieldExpression › SubscriptExpression
+   │             │  │           ││└────────────────────────────────────── Identifier · variableName        in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression › BinaryExpression › FieldExpression › SubscriptExpression
+   │             │  │           │└─────────────────────────────────────── "[" · punctuation                in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression › BinaryExpression › FieldExpression › SubscriptExpression
+   │             │  │           └──────────────────────────────────────── Identifier · variableName        in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression › BinaryExpression › FieldExpression › SubscriptExpression
+   │             │  └──────────────────────────────────────────────────── AssignOp · operator              in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression
+   │             └─────────────────────────────────────────────────────── Identifier · variableName        in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement › ExpressionStatement › AssignmentExpression
+43 │     }
+   │     └─ "}" · punctuation
+   │        in Program › FunctionDefinition › CompoundStatement › ForStatement › CompoundStatement
+44 │     return float4(color.rgb * light, color.a);
+   │     └────┤ └────┤│└───┤│└─┤ │ └───┤│ └───┤│││└─ ";" · punctuation                in Program › FunctionDefinition › CompoundStatement › ReturnStatement
+   │          │      ││    ││  │ │     ││     │││└── ")" · punctuation                in Program › FunctionDefinition › CompoundStatement › ReturnStatement › CallExpression › ArgumentList
+   │          │      ││    ││  │ │     ││     ││└─── FieldIdentifier · propertyName   in Program › FunctionDefinition › CompoundStatement › ReturnStatement › CallExpression › ArgumentList › FieldExpression
+   │          │      ││    ││  │ │     ││     │└──── "." · operator                   in Program › FunctionDefinition › CompoundStatement › ReturnStatement › CallExpression › ArgumentList › FieldExpression
+   │          │      ││    ││  │ │     ││     └───── Identifier · variableName        in Program › FunctionDefinition › CompoundStatement › ReturnStatement › CallExpression › ArgumentList › FieldExpression
+   │          │      ││    ││  │ │     │└─────────── "," · punctuation                in Program › FunctionDefinition › CompoundStatement › ReturnStatement › CallExpression › ArgumentList
+   │          │      ││    ││  │ │     └──────────── Identifier · variableName        in Program › FunctionDefinition › CompoundStatement › ReturnStatement › CallExpression › ArgumentList › BinaryExpression
+   │          │      ││    ││  │ └────────────────── "*" · operator                   in Program › FunctionDefinition › CompoundStatement › ReturnStatement › CallExpression › ArgumentList › BinaryExpression
+   │          │      ││    ││  └──────────────────── FieldIdentifier · propertyName   in Program › FunctionDefinition › CompoundStatement › ReturnStatement › CallExpression › ArgumentList › BinaryExpression › FieldExpression
+   │          │      ││    │└─────────────────────── "." · operator                   in Program › FunctionDefinition › CompoundStatement › ReturnStatement › CallExpression › ArgumentList › BinaryExpression › FieldExpression
+   │          │      ││    └──────────────────────── Identifier · variableName        in Program › FunctionDefinition › CompoundStatement › ReturnStatement › CallExpression › ArgumentList › BinaryExpression › FieldExpression
+   │          │      │└───────────────────────────── "(" · punctuation                in Program › FunctionDefinition › CompoundStatement › ReturnStatement › CallExpression › ArgumentList
+   │          │      └────────────────────────────── PrimitiveType · typeName         in Program › FunctionDefinition › CompoundStatement › ReturnStatement › CallExpression
+   │          └───────────────────────────────────── return · keyword                 in Program › FunctionDefinition › CompoundStatement › ReturnStatement
+45 │ }
+   │ └─ "}" · punctuation
+   │    in Program › FunctionDefinition › CompoundStatement
