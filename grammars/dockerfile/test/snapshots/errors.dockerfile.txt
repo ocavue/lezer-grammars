@@ -1,0 +1,61 @@
+ 1 │ FROM
+   │ └──┴─ Keyword · keyword
+   │       in Document › FromInstruction
+ 2 │ USER ok
+   │ └──┤ └┴─ Value · string
+   │    └──── Keyword · keyword
+   │          in Document › UserInstruction
+ 3 │ ENV a=1 b
+   │ └─┤ │││ │└─ ⚠                             in Document › EnvInstruction › Property
+   │   │ │││ └── PropertyName · propertyName   in Document › EnvInstruction › Property
+   │   │ ││└──── Value · string                in Document › EnvInstruction › Property
+   │   │ │└───── "=" · operator                in Document › EnvInstruction › Property
+   │   │ └────── PropertyName · propertyName   in Document › EnvInstruction › Property
+   │   └──────── Keyword · keyword             in Document › EnvInstruction
+ 4 │ USER ok
+   │ └──┤ └┴─ Value · string
+   │    └──── Keyword · keyword
+   │          in Document › UserInstruction
+ 5 │ ENV =1
+   │ └─┤ └┴─ InstructionName     in Document › UnknownInstruction
+   │   │ └── ⚠                   in Document
+   │   └──── Keyword · keyword   in Document › EnvInstruction
+ 6 │ USER ok
+   │ └──┤ └┴─ Value · string
+   │    └──── Keyword · keyword
+   │          in Document › UserInstruction
+ 7 │ FROM alpine AS a b
+   │ └──┤ └────┤ └┤ │ └─ InstructionName         in Document › UnknownInstruction
+   │    │      │  │ │ └─ ⚠                       in Document
+   │    │      │  │ └─── StageName · labelName   in Document › FromInstruction
+   │    │      │  └───── Keyword · keyword       in Document › FromInstruction
+   │    │      └──────── ImageName · string      in Document › FromInstruction › Image
+   │    └─────────────── Keyword · keyword       in Document › FromInstruction
+ 8 │ USER ok
+   │ └──┤ └┴─ Value · string
+   │    └──── Keyword · keyword
+   │          in Document › UserInstruction
+ 9 │ RUN echo "unclosed
+   │ └─┤      └───────┴─ String · string     in Document › RunInstruction › ShellCommand
+   │   └──────────────── Keyword · keyword   in Document › RunInstruction
+10 │ USER ok
+   │ └──┤ └┴─ Value · string
+   │    └──── Keyword · keyword
+   │          in Document › UserInstruction
+11 │ COPY --from= a b
+   │ └──┤ └────┤│ │ └─ Value · string            in Document › CopyInstruction
+   │    │      ││ └─── Value · string            in Document › CopyInstruction
+   │    │      │└───── "=" · operator            in Document › CopyInstruction › Flag
+   │    │      └────── FlagName · propertyName   in Document › CopyInstruction › Flag
+   │    └───────────── Keyword · keyword         in Document › CopyInstruction
+12 │ USER ok
+   │ └──┤ └┴─ Value · string
+   │    └──── Keyword · keyword
+   │          in Document › UserInstruction
+13 │ RUN <<EOF
+   │ └─┤ └───┴─ HeredocMarker · labelName   in Document › RunInstruction › ShellCommand
+   │   └─────── Keyword · keyword           in Document › RunInstruction
+14 │ no end
+   │ └────┤└─ ⚠                         in Document
+   │      │└─ ⚠                         in Document › RunInstruction › Heredoc
+   │      └── HeredocContent · string   in Document › RunInstruction › Heredoc

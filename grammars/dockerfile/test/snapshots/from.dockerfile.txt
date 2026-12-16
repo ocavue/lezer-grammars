@@ -1,0 +1,45 @@
+1 │ # syntax=docker/dockerfile:1
+  │ │ └────┤│└─────────────────┴─ DirectiveValue · meta
+  │ │      │└──────────────────── "=" · meta
+  │ │      └───────────────────── DirectiveName · meta
+  │ └──────────────────────────── "#" · meta
+  │                               in Document › Directive
+2 │ # check=skip=all
+  │ │ └───┤│└──────┴─ DirectiveValue · meta
+  │ │     │└───────── "=" · meta
+  │ │     └────────── DirectiveName · meta
+  │ └──────────────── "#" · meta
+  │                   in Document › Directive
+3 │ ARG VERSION=3.20
+  │ └─┤ └─────┤│└──┴─ Value · string                in Document › ArgInstruction › Property
+  │   │       │└───── "=" · operator                in Document › ArgInstruction › Property
+  │   │       └────── PropertyName · propertyName   in Document › ArgInstruction › Property
+  │   └────────────── Keyword · keyword             in Document › ArgInstruction
+4 │ FROM alpine
+  │ └──┤ └────┴─ ImageName · string   in Document › FromInstruction › Image
+  │    └──────── Keyword · keyword    in Document › FromInstruction
+5 │ FROM alpine:${VERSION} AS base
+  │ └──┤ └────┤│└────────┤ └┤ └──┴─ StageName · labelName      in Document › FromInstruction
+  │    │      ││         │  └────── Keyword · keyword          in Document › FromInstruction
+  │    │      ││         └───────── Variable · variableName2   in Document › FromInstruction › Image › ImageTag
+  │    │      │└─────────────────── ":" · punctuation          in Document › FromInstruction › Image › ImageTag
+  │    │      └──────────────────── ImageName · string         in Document › FromInstruction › Image
+  │    └─────────────────────────── Keyword · keyword          in Document › FromInstruction
+6 │ FROM --platform=$BUILDPLATFORM localhost:5000/team/app:1.2-slim@sha256:0123abcd as build
+  │ └──┤ └────────┤│└────────────┤ └─────────────────────┤│└──────┤│└─────────────┤ └┤ └───┴─ StageName · labelName      in Document › FromInstruction
+  │    │          ││             │                       ││       ││              │  └─────── Keyword · keyword          in Document › FromInstruction
+  │    │          ││             │                       ││       ││              └────────── ImageDigest · string       in Document › FromInstruction › Image
+  │    │          ││             │                       ││       │└───────────────────────── "@" · punctuation          in Document › FromInstruction › Image › ImageDigest
+  │    │          ││             │                       ││       └────────────────────────── ImageTag · string          in Document › FromInstruction › Image
+  │    │          ││             │                       │└────────────────────────────────── ":" · punctuation          in Document › FromInstruction › Image › ImageTag
+  │    │          ││             │                       └─────────────────────────────────── ImageName · string         in Document › FromInstruction › Image
+  │    │          ││             └─────────────────────────────────────────────────────────── Variable · variableName2   in Document › FromInstruction › Flag › Value
+  │    │          │└───────────────────────────────────────────────────────────────────────── "=" · operator             in Document › FromInstruction › Flag
+  │    │          └────────────────────────────────────────────────────────────────────────── FlagName · propertyName    in Document › FromInstruction › Flag
+  │    └───────────────────────────────────────────────────────────────────────────────────── Keyword · keyword          in Document › FromInstruction
+7 │ FROM localhost:5000/team/app
+  │ └──┤ └─────────────────────┴─ ImageName · string   in Document › FromInstruction › Image
+  │    └───────────────────────── Keyword · keyword    in Document › FromInstruction
+8 │ from scratch
+  │ └──┤ └─────┴─ ImageName · string   in Document › FromInstruction › Image
+  │    └───────── Keyword · keyword    in Document › FromInstruction

@@ -1,0 +1,73 @@
+ 1 │ RUN <<EOF
+   │ └─┤ └───┴─ HeredocMarker · labelName   in Document › RunInstruction › ShellCommand
+   │   └─────── Keyword · keyword           in Document › RunInstruction
+ 2 │ apt-get update
+   │ └────────────┴─ HeredocContent · string
+   │                 in Document › RunInstruction › Heredoc
+ 3 │ # not a Dockerfile comment
+   │ └────────────────────────┴─ HeredocContent · string
+   │                             in Document › RunInstruction › Heredoc
+ 4 │ FROM is not an instruction here
+   │ └─────────────────────────────┴─ HeredocContent · string
+   │                                  in Document › RunInstruction › Heredoc
+ 5 │ EOF
+   │ └─┴─ HeredocEnd · labelName
+   │      in Document › RunInstruction › Heredoc
+ 6 │ RUN <<-"SCRIPT" python3
+   │ └─┤ └─────────┴─ HeredocMarker · labelName   in Document › RunInstruction › ShellCommand
+   │   └───────────── Keyword · keyword           in Document › RunInstruction
+ 7 │ →print("$NOT_EXPANDED")
+   │ └─────────────────────┴─ HeredocContent · string
+   │                          in Document › RunInstruction › Heredoc
+ 8 │ →SCRIPT
+   │ │└────┴─ HeredocEnd · labelName
+   │ └─────── HeredocContent · string
+   │          in Document › RunInstruction › Heredoc
+ 9 │ COPY <<a.txt <<b.txt /files/
+   │ └──┤ └─────┤ └─────┤ └─────┴─ Value · string
+   │    │       │       └───────── HeredocMarker · labelName
+   │    │       └───────────────── HeredocMarker · labelName
+   │    └───────────────────────── Keyword · keyword
+   │                               in Document › CopyInstruction
+10 │ first
+   │ └───┴─ HeredocContent · string
+   │        in Document › CopyInstruction › Heredoc
+11 │ a.txt
+   │ └───┴─ HeredocEnd · labelName
+   │        in Document › CopyInstruction › Heredoc
+12 │ second
+   │ └────┴─ HeredocContent · string
+   │         in Document › CopyInstruction › Heredoc
+13 │ b.txt
+   │ └───┴─ HeredocEnd · labelName
+   │        in Document › CopyInstruction › Heredoc
+14 │ COPY <<empty /empty
+   │ └──┤ └─────┤ └────┴─ Value · string
+   │    │       └──────── HeredocMarker · labelName
+   │    └──────────────── Keyword · keyword
+   │                      in Document › CopyInstruction
+15 │ empty
+   │ └───┴─ HeredocEnd · labelName
+   │        in Document › CopyInstruction › Heredoc
+16 │ RUN cat << EOF
+   │ └─┤ └────────┴─ ShellCommand
+   │   └──────────── Keyword · keyword
+   │                 in Document › RunInstruction
+17 │ RUN cat<<EOF
+   │ └─┤ └──────┴─ ShellCommand
+   │   └────────── Keyword · keyword
+   │               in Document › RunInstruction
+18 │ ONBUILD RUN <<'EOF'
+   │ └─────┤ └─┤ └─────┴─ HeredocMarker · labelName   in Document › OnbuildInstruction › RunInstruction › ShellCommand
+   │       │   └───────── Keyword · keyword           in Document › OnbuildInstruction › RunInstruction
+   │       └───────────── Keyword · keyword           in Document › OnbuildInstruction
+19 │ echo onbuild
+   │ └──────────┴─ HeredocContent · string
+   │               in Document › OnbuildInstruction › RunInstruction › Heredoc
+20 │ EOF
+   │ └─┴─ HeredocEnd · labelName
+   │      in Document › OnbuildInstruction › RunInstruction › Heredoc
+21 │ USER app
+   │ └──┤ └─┴─ Value · string
+   │    └───── Keyword · keyword
+   │           in Document › UserInstruction
