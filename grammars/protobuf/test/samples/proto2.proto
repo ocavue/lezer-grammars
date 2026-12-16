@@ -1,0 +1,28 @@
+syntax = "proto2";
+
+package legacy;
+
+message SearchResponse {
+  required string query = 1;
+  optional int32 page = 2 [default = 10];
+  repeated group Result = 3 {
+    required string url = 4;
+    optional string title = 5 [default = "none"];
+  }
+  extensions 100 to 199;
+  extensions 1000 to max [verification = UNVERIFIED];
+}
+
+extend SearchResponse {
+  optional string extra = 100;
+}
+
+message Outer {
+  extend SearchResponse {
+    repeated int32 more = 101 [packed = true];
+  }
+  optional .legacy.Outer self = 2;
+  optional group Inner = 1 {
+    optional bool flag = 1;
+  }
+}
