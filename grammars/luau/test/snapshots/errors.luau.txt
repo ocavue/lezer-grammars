@@ -1,0 +1,69 @@
+ 1 │ local broken: = 1
+   │ └───┤ └────┤│ │ └─ Number · number               in Chunk › Block › LocalDeclaration
+   │     │      ││ └─── "=" · operator                in Chunk › Block › LocalDeclaration
+   │     │      ││ └─── ⚠                             in Chunk › Block › LocalDeclaration › TypeAnnotation
+   │     │      │└───── ":" · operator                in Chunk › Block › LocalDeclaration › TypeAnnotation
+   │     │      └────── VariableName · variableName   in Chunk › Block › LocalDeclaration
+   │     └───────────── local · keyword               in Chunk › Block › LocalDeclaration
+ 2 │ local good = 2
+   │ └───┤ └──┤ │ └─ Number · number
+   │     │    │ └─── "=" · operator
+   │     │    └───── VariableName · variableName
+   │     └────────── local · keyword
+   │                 in Chunk › Block › LocalDeclaration
+ 3 │ count += ;
+   │ └───┤ └┤ └─ ";" · punctuation             in Chunk › Block
+   │     │  │ └─ ⚠                             in Chunk › Block › CompoundAssignment
+   │     │  └─── "+=" · operator               in Chunk › Block › CompoundAssignment
+   │     └────── VariableName · variableName   in Chunk › Block › CompoundAssignment
+ 4 │ print(good)
+   │ └───┤│└──┤└─ ")" · punctuation             in Chunk › Block › CallStatement › FunctionCall › Arguments
+   │     ││   └── VariableName · variableName   in Chunk › Block › CallStatement › FunctionCall › Arguments
+   │     │└────── "(" · punctuation             in Chunk › Block › CallStatement › FunctionCall › Arguments
+   │     └─────── VariableName · variableName   in Chunk › Block › CallStatement › FunctionCall
+ 5 │ local bad = `{}`
+   │ └───┤ └─┤ │ │││└─ "`" · string                  in Chunk › Block › LocalDeclaration › InterpolatedString
+   │     │   │ │ ││└── StringContent · string        in Chunk › Block › LocalDeclaration › InterpolatedString
+   │     │   │ │ ││└── ⚠                             in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation
+   │     │   │ │ │└─── "{" · punctuation             in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation
+   │     │   │ │ └──── "`" · string                  in Chunk › Block › LocalDeclaration › InterpolatedString
+   │     │   │ └────── "=" · operator                in Chunk › Block › LocalDeclaration
+   │     │   └──────── VariableName · variableName   in Chunk › Block › LocalDeclaration
+   │     └──────────── local · keyword               in Chunk › Block › LocalDeclaration
+ 6 │ local last = true
+   │ └───┤ └──┤ │ └──┴─ true · bool                   in Chunk › Block › LocalDeclaration › Boolean
+   │     │    │ └────── "=" · operator                in Chunk › Block › LocalDeclaration
+   │     │    └──────── VariableName · variableName   in Chunk › Block › LocalDeclaration
+   │     └───────────── local · keyword               in Chunk › Block › LocalDeclaration
+ 7 │ print `hello {name}`
+   │ └───┤ │└────┤│└──┤│└─ "`" · string                  in Chunk › Block › AssignmentStatement › InterpolatedString
+   │     │ │     ││   │└── "}" · punctuation             in Chunk › Block › AssignmentStatement › InterpolatedString › Interpolation
+   │     │ │     ││   └─── VariableName · variableName   in Chunk › Block › AssignmentStatement › InterpolatedString › Interpolation
+   │     │ │     │└─────── "{" · punctuation             in Chunk › Block › AssignmentStatement › InterpolatedString › Interpolation
+   │     │ │     └──────── StringContent · string        in Chunk › Block › AssignmentStatement › InterpolatedString
+   │     │ └────────────── "`" · string                  in Chunk › Block › AssignmentStatement › InterpolatedString
+   │     │ └────────────── ⚠                             in Chunk › Block › AssignmentStatement
+   │     └──────────────── VariableName · variableName   in Chunk › Block › AssignmentStatement
+ 8 │ local afterCall = 1
+   │ └───┤ └───────┤ │ └─ Number · number
+   │     │         │ └─── "=" · operator
+   │     │         └───── VariableName · variableName
+   │     └─────────────── local · keyword
+   │                      in Chunk › Block › LocalDeclaration
+ 9 │ local s = `{{x}}`
+   │ └───┤ │ │ ││││││└─ "`" · string                  in Chunk › Block › LocalDeclaration › InterpolatedString
+   │     │ │ │ │││││└── StringContent · string        in Chunk › Block › LocalDeclaration › InterpolatedString
+   │     │ │ │ ││││└─── "}" · punctuation             in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation
+   │     │ │ │ │││└──── VariableName · variableName   in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation
+   │     │ │ │ ││└───── "{" · punctuation             in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation
+   │     │ │ │ │└────── "{" · punctuation             in Chunk › Block › LocalDeclaration › InterpolatedString › ⚠
+   │     │ │ │ └─────── "`" · string                  in Chunk › Block › LocalDeclaration › InterpolatedString
+   │     │ │ └───────── "=" · operator                in Chunk › Block › LocalDeclaration
+   │     │ └─────────── VariableName · variableName   in Chunk › Block › LocalDeclaration
+   │     └───────────── local · keyword               in Chunk › Block › LocalDeclaration
+10 │ local afterBraces = 2
+   │ └───┤ └─────────┤ │ └─ Number · number
+   │     │           │ └─── "=" · operator
+   │     │           └───── VariableName · variableName
+   │     └───────────────── local · keyword
+   │                        in Chunk › Block › LocalDeclaration
