@@ -1,5 +1,5 @@
 ---
-'@lezer-grammars/ini': minor
+'@lezer-grammars/ini': patch
 ---
 
 Initial release.
