@@ -1,6 +1,12 @@
 name: Setup
 description: Setup the environment
 
+inputs:
+  cache:
+    description: Whether to cache the pnpm store
+    required: false
+    default: 'true'
+
 runs:
   using: composite
   steps:
@@ -21,7 +27,7 @@ runs:
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       with:
         run_install: false
-        cache: false
+        cache: ${{ inputs.cache }}
 
     - name: Install dependencies
       shell: bash
