@@ -1,0 +1,32 @@
+@top Document { value | properties? }
+
+@skip { space | LineComment | BlockComment }
+
+properties { Property (","? Property)* ","? }
+Property { PropertyName ":" value }
+PropertyName { bareKey | quoted }
+
+value { Object | Array | String | Number | True | False | Null }
+Object { "{" properties? "}" }
+Array { "[" (value (","? value)* ","?)? "]" }
+String { quoted | multiline | bareString }
+
+@external tokens bare from "./tokens.ts" {
+  bareKey, bareString, Number, True, False, Null
+}
+
+@tokens {
+  space { $[ \t\n\r\u{feff}]+ }
+  LineComment { ("#" | "//") ![\r\n]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  escape { "\\" ($["'\\/bfnrt] | "u" $[0-9a-fA-F] $[0-9a-fA-F] $[0-9a-fA-F] $[0-9a-fA-F]) }
+  quoted {
+    '"' (!["\\\r\n] | escape)* '"' |
+    "'" (!['\\\r\n] | escape)* "'"
+  }
+  multiline { "'''" (("'" | "''")? !['])* "'''" }
+  @precedence { multiline, quoted }
+}
+
+@detectDelim
+@external propSource hjsonHighlighting from "./highlight.ts"
