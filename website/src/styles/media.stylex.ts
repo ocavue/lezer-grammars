@@ -5,4 +5,5 @@ export const media = stylex.defineConsts({
   lg: '@media (min-width: 64rem)',
   xl: '@media (min-width: 90rem)',
   hover: '@media (hover: hover)',
+  coarse: '@media (pointer: coarse)',
 })

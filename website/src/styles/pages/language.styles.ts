@@ -146,8 +146,8 @@ export const languagePageStyles = stylex.create({
   },
   pagerLink: {
     display: 'flex',
-    flexDirection: 'column',
-    gap: space.xxs,
+    alignItems: 'center',
+    gap: space.xs,
     paddingBlock: space.md,
     paddingInline: space.lg,
     borderWidth: sizes.hairline,
@@ -158,18 +158,13 @@ export const languagePageStyles = stylex.create({
     },
     borderRadius: radii.lg,
     color: colors.text,
+    fontWeight: fontWeights.semibold,
     textDecorationLine: 'none',
     transitionProperty: 'border-color',
     transitionDuration: motion.fast,
   },
   pagerNext: {
-    alignItems: 'flex-end',
+    justifyContent: 'flex-end',
     textAlign: 'end',
-  },
-  pagerName: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: space.xs,
-    fontWeight: fontWeights.semibold,
   },
 })

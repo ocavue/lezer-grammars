@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 
+import { media } from '../styles/media.stylex.ts'
 import {
   colors,
   fonts,
@@ -26,6 +27,7 @@ export const treeStyles = stylex.create({
     alignItems: 'stretch',
     width: '100%',
     minWidth: 'max-content',
+    minHeight: { default: 'auto', [media.coarse]: sizes.touchTarget },
     paddingBlock: 0,
     paddingInline: space.sm,
     borderWidth: 0,

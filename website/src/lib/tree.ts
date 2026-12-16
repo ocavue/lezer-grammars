@@ -93,7 +93,7 @@ export function renderTreeRows(rows: TreeRow[], text: string, interactive: boole
   const tag = interactive ? 'button' : 'span'
   let html = ''
   for (const [index, row] of rows.entries()) {
-    const attrs = interactive ? ` type="button" data-index="${index}"` : ''
+    const attrs = interactive ? ` type="button" tabindex="-1" data-index="${index}"` : ''
     const name = `<span class="${getClassName(styles.name, row.isError && styles.errorName)}">${escapeHTML(row.name)}</span>`
     const value = snippet(text, row)
     const quoted = value

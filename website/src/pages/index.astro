@@ -8,7 +8,7 @@ import { renderHighlight } from '../lib/highlight.ts'
 import { findLanguage, languages } from '../lib/languages.ts'
 import { flattenTree, renderTreeRows, TREE_LIST_CLASS } from '../lib/tree.ts'
 import { homeStyles as styles } from '../styles/pages/home.styles.ts'
-import { a11y, focus, search } from '../styles/shared.ts'
+import { focus, search } from '../styles/shared.ts'
 
 const PREVIEW_LINES = 9
 const HERO_SAMPLE = '[server]\nhost = "127.0.0.1"\nport = 8080\n'
@@ -106,14 +106,11 @@ const cards = languages.map((language) => {
         <h2 id="languages-heading" {...stylex.props(styles.sectionTitle)}>
           Languages <span {...stylex.props(styles.count)}>{languages.length}</span>
         </h2>
-        <div {...stylex.props(search.box, styles.searchBox, focus.within)}>
+        <label {...stylex.props(search.box, styles.searchBox, focus.within)}>
           <Icon name="search" size="sm" />
-          <label for="home-filter" {...stylex.props(a11y.visuallyHidden)}>
-            Filter languages
-          </label>
           <input
-            id="home-filter"
             type="search"
+            aria-label="Filter languages"
             placeholder="Filter languages"
             autocomplete="off"
             spellcheck="false"
@@ -123,7 +120,7 @@ const cards = languages.map((language) => {
           <kbd {...stylex.props(search.kbd)} aria-hidden="true">
             /
           </kbd>
-        </div>
+        </label>
       </div>
       <ul {...stylex.props(styles.grid)}>
         {cards.map(({ language, html }) => (
@@ -146,7 +143,7 @@ const cards = languages.map((language) => {
         ))}
       </ul>
       <p data-filter-empty hidden {...stylex.props(styles.empty)}>
-        No languages match. Missing one?
+        No languages match. Missing one?{' '}
         <a
           href="https://github.com/prosekit/lezer-grammars/issues"
           {...stylex.props(styles.emptyLink, focus.outer)}

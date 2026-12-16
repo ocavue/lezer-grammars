@@ -97,6 +97,7 @@ export const sizes = stylex.defineVars({
   hairline: '1px',
   ring: '2px',
   icon: '1.125rem',
+  touchTarget: '1.5rem',
   control: '2.25rem',
   controlLarge: '2.75rem',
   header: '3.5rem',
