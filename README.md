@@ -114,6 +114,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/latex`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/latex)
 - [`@lezer-grammars/less`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/less)
 - [`@lezer-grammars/liquid`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/liquid)
+- [`@lezer-grammars/log`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/log)
 - [`@lezer-grammars/lua`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/lua)
 - [`@lezer-grammars/makefile`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/makefile)
 - [`@lezer-grammars/markdown`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/markdown)

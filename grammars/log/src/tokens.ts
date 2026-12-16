@@ -1,0 +1,60 @@
+import { ExternalTokenizer } from '@lezer/lr'
+
+import * as terms from './parser.gen.terms.ts'
+import { COLON, OPEN_PAREN, CR, LF, SPACE, TAB, EQUALS, OPEN_BRACKET } from './unicode.ts'
+
+const timestamp =
+  /^(?:\d{4}[-/]\d\d[-/]\d\d[T ]|[A-Z][a-z]{2} +\d{1,2} |\d\d\/[A-Z][a-z]{2}\/\d{4}:)?\d\d:\d\d:\d\d(?:[.,]\d+)?(?:Z| ?[+-]\d\d:?\d\d)?\b/
+const levels =
+  /^(?:TRACE|DEBUG|INFO|NOTICE|VERBOSE|WARN(?:ING)?|ERR(?:OR)?|FATAL|CRITICAL|ALERT|EMERGENCY)\b/i
+
+export const fields: ExternalTokenizer = new ExternalTokenizer((input) => {
+  const prev = input.peek(-1)
+  const start = prev < 0 || prev === LF || prev === CR
+  const bracket = prev === OPEN_BRACKET
+  if (!start && !bracket && prev !== EQUALS && prev !== SPACE && prev !== TAB) return
+  let prefix = ''
+  for (let i = 0; i < 64; i++) {
+    const ch = input.peek(i)
+    if (ch < 0 || ch === LF || ch === CR) break
+    prefix += String.fromCharCode(ch)
+  }
+  function match(pattern: RegExp, term: number) {
+    const value = pattern.exec(prefix)?.[0]
+    if (!value) return false
+    input.acceptToken(term, value.length)
+    return true
+  }
+  if (
+    match(timestamp, terms.Timestamp) ||
+    match(/^\d{4}-\d\d-\d\d\b/, terms.Timestamp) ||
+    match(/^(?:\d{1,3}\.){3}\d{1,3}\b/, terms.Address) ||
+    match(/^[\w.-]+(?==)/, terms.Property) ||
+    match(/^[\w.]+(?:Exception|Error)\b/, terms.Exception)
+  )
+    return
+  const level =
+    levels.exec(prefix)?.[0] ?? (bracket ? /^[VDIWEF](?=\])/i.exec(prefix)?.[0] : undefined)
+  if (!level) return
+  const upper = level.toUpperCase()
+  if (!bracket && prev !== EQUALS && level !== upper && prefix[level.length] !== ':') return
+  input.acceptToken(
+    upper.startsWith('W') ? terms.Warning : /^[EFCA]/.test(upper) ? terms.ErrorLevel : terms.Level,
+    level.length,
+  )
+})
+
+export const frame: ExternalTokenizer = new ExternalTokenizer((input) => {
+  if (String.fromCharCode(input.next, input.peek(1)) !== 'at') return
+  const space = input.peek(2)
+  if (space !== TAB && space !== SPACE) return
+  let length = 3
+  let location = false
+  while (true) {
+    const ch = input.peek(length)
+    if (ch < 0 || ch === LF || ch === CR) break
+    if (length > 3 && (ch === COLON || ch === OPEN_PAREN)) location = true
+    length++
+  }
+  if (location) input.acceptToken(terms.StackFrame, length)
+})
