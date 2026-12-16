@@ -1,0 +1,921 @@
+@precedence {
+  newArgs @left
+  member @left
+  call @left
+  power @left
+  prefix @right
+  times @left
+  intDiv @left
+  mod @left
+  plus @left
+  concat @left
+  shift @left
+  compare @left
+  not @right
+  and @left
+  or @left
+  xor @left
+  assign @right
+  lambda @right
+  queryShift @right
+  query @right
+  colon @left
+  else @right
+}
+
+@top Program { line* }
+
+line { newline | ":" | Label | statement eos }
+
+eos { newline | ":" | eof }
+
+blank { newline | ":" }
+
+Label { labelDef ":" }
+
+statement {
+  OptionStatement |
+  ImportsStatement |
+  AttributeStatement |
+  InheritsStatement |
+  ImplementsStatement |
+  declaration |
+  blockStatement |
+  simpleStatement
+}
+
+OptionStatement {
+  optionKw (explicitKw | strictKw | inferKw | compareKw) (onKw | offKw | binaryKw | textKw)?
+}
+
+ImportsStatement { importsKw importClause ("," importClause)* }
+
+importClause { (Identifier "=")? qualifiedTypeName | XmlLiteral }
+
+AttributeStatement {
+  attrOpen globalAttribute ("," globalAttribute)* ">"
+}
+
+globalAttribute { (assemblyKw | moduleKw) ":" Attribute }
+
+InheritsStatement { inheritsKw type ("," type)* }
+
+ImplementsStatement { implementsKw type ("," type)* }
+
+attrs { AttributeList+ }
+
+AttributeList { attrOpen Attribute ("," Attribute)* ">" }
+
+Attribute { (globalKw ".")? TypeName ("." TypeName)* ArgList? }
+
+modifiers { modifier+ }
+
+modifier {
+  publicKw | privateKw | protectedKw | friendKw | sharedKw | shadowsKw | overloadsKw |
+  overridesKw | overridableKw | notoverridableKw | mustinheritKw | notinheritableKw |
+  partialKw | readonlyKw | writeonlyKw | witheventsKw | defaultKw | wideningKw |
+  narrowingKw | staticKw | asyncKw | iteratorKw | dimKw | constKw
+}
+
+declaration {
+  NamespaceDeclaration |
+  typeDeclaration |
+  memberDeclaration |
+  abstractMember |
+  CustomEventDeclaration
+}
+
+prefix { attrs modifiers? | modifiers }
+
+abstractPrefix { attrs? modifiers? mustoverrideKw modifiers? }
+
+NamespaceDeclaration {
+  namespaceKw (qualifiedTypeName | globalKw) eos line* endKw namespaceKw
+}
+
+typeDeclaration {
+  ClassDeclaration |
+  ModuleDeclaration |
+  StructureDeclaration |
+  InterfaceDeclaration |
+  EnumDeclaration |
+  DelegateDeclaration
+}
+
+ClassDeclaration {
+  prefix? classKw TypeDefinition TypeParameters? eos line* endKw classKw
+}
+
+ModuleDeclaration {
+  prefix? moduleKw TypeDefinition eos line* endKw moduleKw
+}
+
+StructureDeclaration {
+  prefix? structureKw TypeDefinition TypeParameters? eos line* endKw structureKw
+}
+
+InterfaceDeclaration {
+  prefix? interfaceKw TypeDefinition TypeParameters? eos interfaceLine* endKw interfaceKw
+}
+
+interfaceLine { blank | interfaceMember eos }
+
+interfaceMember {
+  InheritsStatement |
+  typeDeclaration |
+  interfaceMethod[@name=MethodDeclaration] { prefix? (subKw | functionKw) methodSignature } |
+  interfaceProperty[@name=PropertyDeclaration] { prefix? propertyKw propertySignature } |
+  EventDeclaration
+}
+
+EnumDeclaration {
+  prefix? enumKw TypeDefinition (asKw type)? eos enumLine* endKw enumKw
+}
+
+enumLine { blank | EnumMember eos }
+
+EnumMember { attrs? PropertyDefinition ("=" expression)? }
+
+DelegateDeclaration {
+  prefix? delegateKw (subKw | functionKw) TypeDefinition TypeParameters? ParamList? returnType?
+}
+
+TypeParameters { typeArgsOpen ofKw TypeParameter ("," TypeParameter)* ")" }
+
+TypeParameter {
+  (inKw | outKw)? TypeDefinition (asKw (constraint | "{" constraint ("," constraint)* "}"))?
+}
+
+constraint { type | newKw | classKw | structureKw }
+
+memberDeclaration {
+  MethodDeclaration |
+  PropertyDeclaration |
+  EventDeclaration |
+  OperatorDeclaration |
+  DeclareStatement
+}
+
+abstractMember {
+  abstractMethod[@name=MethodDeclaration] { abstractPrefix (subKw | functionKw) methodSignature } |
+  abstractProperty[@name=PropertyDeclaration] { abstractPrefix propertyKw propertySignature }
+}
+
+methodSignature {
+  methodName TypeParameters? ParamList? returnType? HandlesClause? ImplementsClause?
+}
+
+methodName { FunctionDefinition | newKw }
+
+returnType { asKw attrs? type }
+
+MethodDeclaration {
+  prefix? subKw methodSignature eos line* endKw subKw |
+  prefix? functionKw methodSignature eos line* endKw functionKw
+}
+
+PropertyDeclaration {
+  prefix? propertyKw propertySignature ~prop (eos blank* Accessor+ endKw propertyKw)? |
+  prefix? propertyKw (getKw | letKw | setKw) methodSignature eos line* endKw propertyKw
+}
+
+propertySignature {
+  PropertyDefinition ParamList? (asKw (NewExpression | attrs? type))? ("=" expression)? ImplementsClause?
+}
+
+Accessor {
+  accessorHead (getKw | setKw) ParamList? eos line* endKw (getKw | setKw) eos blank*
+}
+
+EventDeclaration {
+  prefix? eventKw PropertyDefinition (ParamList | asKw type)? ImplementsClause?
+}
+
+CustomEventDeclaration {
+  attrs? modifiers? customKw modifiers? eventKw PropertyDefinition asKw type ImplementsClause? eos blank* EventAccessor+ endKw eventKw
+}
+
+accessorHead { attrs? modifiers? }
+
+EventAccessor {
+  attrs? (addhandlerKw | removehandlerKw | raiseeventKw) ParamList eos line*
+  endKw (addhandlerKw | removehandlerKw | raiseeventKw) eos blank*
+}
+
+OperatorDeclaration {
+  prefix? operatorKw operatorSymbol ParamList returnType? eos line* endKw operatorKw
+}
+
+operatorSymbol {
+  "+" | "-" | "*" | "/" | "\\" | "^" | "&" | "=" | "<>" | "<" | ">" | "<=" | ">=" |
+  "<<" | ">>" | modKw | andKw | orKw | xorKw | notKw | likeKw | istrueKw | isfalseKw | ctypeKw
+}
+
+DeclareStatement {
+  prefix? declareKw (ansiKw | unicodeKw | autoKw)? (subKw | functionKw) FunctionDefinition declareTail
+}
+
+declareTail { libKw String (aliasKw String)? ParamList? returnType? }
+
+HandlesClause { handlesKw eventMember ("," eventMember)* }
+
+eventMember { (VariableName | meKw | mybaseKw | myclassKw) ("." PropertyName)+ }
+
+ImplementsClause { implementsKw qualifiedTypeName ("," qualifiedTypeName)* }
+
+ParamList { "(" (Parameter ("," Parameter)*)? ")" }
+
+Parameter {
+  attrs? (byvalKw | byrefKw | optionalKw | paramarrayKw)*
+  VariableDefinition "?"? ArrayRank* (asKw attrs? type)? ("=" expression)?
+}
+
+VariableDeclaration { attrs? modifiers declarator ("," declarator)* }
+
+declarator {
+  VariableDefinition "?"? ArgList* (asKw (NewExpression | attrs? type ("*" Number)?))? ("=" expression)?
+}
+
+blockStatement {
+  IfStatement |
+  SelectStatement |
+  ForStatement |
+  ForEachStatement |
+  DoStatement |
+  WhileStatement |
+  TryStatement |
+  UsingStatement |
+  SyncLockStatement |
+  WithStatement
+}
+
+IfStatement {
+  ifKw expression thenKw? eos line* ElseIfClause* ElseClause? endKw ifKw
+}
+
+ElseIfClause { (elseifKw | elseKw ifKw) expression thenKw? eos line* }
+
+ElseClause { elseKw eos line* }
+
+SingleLineIfStatement {
+  ifKw expression thenKw singleLineStatements (!else elseKw singleLineStatements?)?
+}
+
+singleLineStatements { simpleStatement (!colon ":" simpleStatement)* }
+
+SelectStatement {
+  selectKw caseKw? expression eos blank* CaseClause* endKw selectKw
+}
+
+CaseClause { caseKw (elseKw | caseItem ("," caseItem)*) eos line* }
+
+caseItem { isKw? compareOperator expression | expression (toKw expression)? }
+
+compareOperator { "=" | "<>" | "<" | ">" | "<=" | ">=" }
+
+ForStatement {
+  forKw loopVariable "=" expression toKw expression (stepKw expression)? eos line* nextKw (expression ("," expression)*)?
+}
+
+ForEachStatement {
+  forKw eachKw loopVariable inKw expression eos line* nextKw (expression ("," expression)*)?
+}
+
+loopVariable { VariableDefinition "?"? (asKw type)? }
+
+DoStatement {
+  doKw ((whileKw | untilKw) expression)? eos line* loopKw ((whileKw | untilKw) expression)?
+}
+
+WhileStatement { whileKw expression eos line* (endKw whileKw | wendKw) }
+
+TryStatement { tryKw eos line* CatchClause* FinallyClause? endKw tryKw }
+
+CatchClause { catchKw (VariableDefinition (asKw type)?)? (whenKw expression)? eos line* }
+
+FinallyClause { finallyKw eos line* }
+
+UsingStatement {
+  usingKw usingResource ("," usingResource)* eos line* endKw usingKw
+}
+
+usingResource {
+  VariableDefinition asKw (NewExpression | type) ("=" expression)? |
+  expression
+}
+
+SyncLockStatement { synclockKw expression eos line* endKw synclockKw }
+
+WithStatement { withKw expression eos line* endKw withKw }
+
+simpleStatement {
+  SingleLineIfStatement |
+  VariableDeclaration |
+  ExpressionStatement |
+  AssignmentStatement |
+  CallStatement |
+  ReturnStatement |
+  ExitStatement |
+  ContinueStatement |
+  GoToStatement |
+  ThrowStatement |
+  StopStatement |
+  EndStatement |
+  EraseStatement |
+  ReDimStatement |
+  RaiseEventStatement |
+  AddHandlerStatement |
+  OnErrorStatement |
+  ResumeStatement |
+  YieldStatement |
+  SetStatement |
+  ErrorStatement
+}
+
+lambdaStatement {
+  lambdaCall[@name=ExpressionStatement] { postfixExpression !lambda } |
+  AwaitExpression |
+  lambdaAssign[@name=AssignmentStatement] { postfixExpression !assign assignOperator expression } |
+  CallStatement |
+  lambdaThrow[@name=ThrowStatement] { throwKw expression } |
+  lambdaReturn[@name=ReturnStatement] { returnKw } |
+  ExitStatement |
+  RaiseEventStatement |
+  AddHandlerStatement
+}
+
+ExpressionStatement {
+  postfixExpression (bareArgs (bareArgument ((","  | ";") bareArgument?)*)?)? |
+  AwaitExpression
+}
+
+bareArgument { expression }
+
+AssignmentStatement { postfixExpression assignOperator expression }
+
+assignOperator { "=" | "+=" | "-=" | "*=" | "/=" | "\\=" | "^=" | "&=" | "<<=" | ">>=" }
+
+CallStatement { callKw postfixExpression }
+
+ReturnStatement { returnKw expression? }
+
+ExitStatement {
+  exitKw (doKw | forKw | subKw | functionKw | propertyKw | selectKw | tryKw | whileKw | operatorKw)
+}
+
+ContinueStatement { continueKw (doKw | forKw | whileKw) }
+
+GoToStatement { (gotoKw | gosubKw) labelTarget }
+
+labelTarget { LabelName | Number }
+
+ThrowStatement { throwKw expression? }
+
+StopStatement { stopKw }
+
+EndStatement { endStatementKw }
+
+EraseStatement { eraseKw expression ("," expression)* }
+
+ReDimStatement { redimKw preserveKw? postfixExpression ("," postfixExpression)* }
+
+RaiseEventStatement { raiseeventKw PropertyName ArgList? }
+
+AddHandlerStatement { (addhandlerKw | removehandlerKw) expression "," expression }
+
+OnErrorStatement {
+  onKw errorKw (gotoKw ("-"? Number | LabelName) | resumeKw nextKw)
+}
+
+ResumeStatement { resumeKw (nextKw | labelTarget)? }
+
+YieldStatement { yieldKw expression }
+
+SetStatement { (setKw | letKw) postfixExpression "=" expression }
+
+ErrorStatement { errorKw expression }
+
+expression[@isGroup=Expression] {
+  postfixExpression |
+  UnaryExpression |
+  BinaryExpression |
+  AwaitExpression |
+  TypeOfExpression |
+  LambdaExpression |
+  QueryExpression
+}
+
+UnaryExpression {
+  !prefix ("-" | "+") expression |
+  !not notKw expression |
+  !prefix addressofKw expression
+}
+
+AwaitExpression { !prefix awaitKw expression }
+
+BinaryExpression {
+  expression !power "^" expression |
+  expression !times ("*" | "/") expression |
+  expression !intDiv "\\" expression |
+  expression !mod modKw expression |
+  expression !plus ("+" | "-") expression |
+  expression !concat "&" expression |
+  expression !shift ("<<" | ">>") expression |
+  expression !compare (compareOperator | isKw | isnotKw | likeKw) expression |
+  expression !and (andKw | andalsoKw) expression |
+  expression !or (orKw | orelseKw) expression |
+  expression !xor xorKw expression
+}
+
+TypeOfExpression { typeofKw postfixExpression (isKw | isnotKw) type }
+
+postfixExpression {
+  primary |
+  MemberExpression |
+  CallExpression |
+  DictionaryAccess |
+  XmlMemberAccess
+}
+
+MemberExpression {
+  postfixExpression? !member ("." | "?.") PropertyName
+}
+
+CallExpression {
+  postfixExpression !call "?"? (ArgList | TypeArgs)
+}
+
+DictionaryAccess { postfixExpression? !member "!" PropertyName }
+
+XmlMemberAccess { postfixExpression !member XmlMember }
+
+ArgList { "(" arguments? ")" }
+
+arguments {
+  argument ("," argument?)* |
+  "," argument? ("," argument?)*
+}
+
+argument {
+  expression ~ifx (toKw expression)? |
+  ArgumentName ":=" expression ~ifx
+}
+
+primary {
+  Number |
+  String |
+  Character |
+  Date |
+  InterpolatedString |
+  XmlLiteral |
+  Boolean { trueKw | falseKw } |
+  Nothing { nothingKw } |
+  Self { meKw | mybaseKw | myclassKw } |
+  Global { globalKw } |
+  VariableName |
+  PredefinedType |
+  ParenthesizedExpression |
+  TupleExpression |
+  NewExpression |
+  CollectionInitializer |
+  CastExpression |
+  GetTypeExpression |
+  NameOfExpression |
+  IfExpression |
+  GetXmlNamespaceExpression
+}
+
+ParenthesizedExpression { "(" expression ~ifx ")" }
+
+TupleExpression { "(" tupleElement ("," tupleElement)+ ")" }
+
+tupleElement { expression ~ifx | ArgumentName ":=" expression ~ifx }
+
+NewExpression {
+  newKw (newType (!newArgs ArgList)* initializer? | withKw ObjectInitializer)
+}
+
+newType {
+  PredefinedType |
+  TupleType |
+  newTypeName
+}
+
+newTypeName {
+  newTypePart |
+  globalKw "." newTypePart |
+  newTypeName !newArgs "." newTypePart
+}
+
+newTypePart { TypeName | TypeName !newArgs TypeArgs }
+
+initializer {
+  withKw ObjectInitializer |
+  fromBraceKw CollectionInitializer |
+  CollectionInitializer
+}
+
+ObjectInitializer { "{" (FieldInitializer ("," FieldInitializer)*)? "}" }
+
+FieldInitializer { keyKw? expression }
+
+CollectionInitializer { "{" (expression ("," expression)*)? "}" }
+
+CastExpression {
+  (ctypeKw | directcastKw | trycastKw) "(" expression "," type ")" |
+  conversionKw "(" expression ")"
+}
+
+conversionKw {
+  cboolKw | cbyteKw | ccharKw | cdateKw | cdblKw | cdecKw | cintKw | clngKw | cobjKw |
+  csbyteKw | cshortKw | csngKw | cstrKw | cuintKw | culngKw | cushortKw
+}
+
+GetTypeExpression { gettypeKw "(" type ")" }
+
+NameOfExpression { nameofKw "(" expression ")" }
+
+IfExpression { ifKw ~ifx ArgList }
+
+GetXmlNamespaceExpression { getxmlnamespaceKw "(" Identifier? ")" }
+
+LambdaExpression {
+  (asyncKw | iteratorKw)* (
+    functionKw ParamList (!lambda expression | returnType? newline line* endKw functionKw) |
+    subKw ParamList (!lambda lambdaStatement | newline line* endKw subKw)
+  )
+}
+
+QueryExpression {
+  queryHead !query | queryHead queryClause+ !query
+}
+
+queryHead { fromKw rangeList | aggregateKw collectionRange
+}
+
+collectionRange { VariableDefinition "?"? (asKw type)? inKw expression }
+
+queryClause {
+  FromClause |
+  WhereClause |
+  SelectClause |
+  DistinctClause |
+  OrderByClause |
+  LetClause |
+  PartitionClause |
+  GroupByClause |
+  JoinClause |
+  AggregateClause |
+  IntoClause
+}
+
+IntoClause { intoKw intoList }
+
+FromClause { fromKw rangeList }
+
+rangeList { collectionRange !query | rangeList !query "," collectionRange }
+
+queryExpressions { expression !query | queryExpressions !query "," expression }
+
+WhereClause { whereKw expression }
+
+SelectClause { selectKw queryExpressions }
+
+DistinctClause { distinctKw }
+
+OrderByClause { orderKw byKw orderings }
+
+orderings { ordering !query | orderings !query "," ordering }
+
+LetClause { letKw queryExpressions }
+
+PartitionClause { (skipKw | takeKw) whileKw? expression }
+
+GroupByClause { groupKw queryExpressions? byKw queryExpressions intoKw intoList }
+
+JoinClause { groupKw? joinKw collectionRange JoinClause* onKw joinCondition !query }
+
+AggregateClause { aggregateKw collectionRange }
+
+joinCondition { expression equalsKw expression }
+
+ordering { expression !query | expression !queryShift (ascendingKw | descendingKw) }
+
+intoList { intoItem !query | intoList !query "," intoItem }
+
+intoItem { expression | groupKw | expression "=" groupKw }
+
+type { typeCore "?"? ArrayRank* }
+
+TupleType { "(" tupleTypeElement ("," tupleTypeElement)+ ")" }
+
+tupleTypeElement { type | VariableDefinition asKw type }
+
+typeCore { PredefinedType | qualifiedTypeName | TupleType }
+
+qualifiedTypeName { (globalKw ".")? TypeName TypeArgs? ("." TypeName TypeArgs?)* }
+
+TypeArgs { typeArgsOpen ofKw (type? ("," type?)*) ")" }
+
+ArrayRank { "(" ","* ")" }
+
+PredefinedType {
+  booleanKw | byteKw | charKw | dateKw | decimalKw | doubleKw | integerKw | longKw |
+  objectKw | sbyteKw | shortKw | singleKw | stringKw | uintegerKw | ulongKw | ushortKw
+}
+
+@skip {} {
+  String { stringOpen stringContent* stringClose }
+
+  Character { stringOpen stringContent? charClose }
+
+  InterpolatedString {
+    interpolatedStart (interpolatedContent | Interpolation)* interpolatedEnd
+  }
+}
+
+Interpolation {
+  interpolationStart expression ("," "-"? Number)? FormatSpecifier? interpolationEnd
+}
+
+Identifier { identifier }
+VariableName { identifier }
+VariableDefinition { identifier }
+TypeName { identifier }
+TypeDefinition { identifier }
+PropertyName { identifier }
+PropertyDefinition { identifier }
+FunctionDefinition { identifier }
+LabelName { identifier }
+ArgumentName { identifier }
+
+@skip { space | LineContinuation | continuationNewline | Comment | DocComment | PreprocessorDirective | DisabledText }
+
+@external tokens stringTokenizer from "./tokens.ts" {
+  stringContent[@name=StringContent],
+  stringClose[@name=StringEnd],
+  charClose[@name=StringEnd]
+}
+
+@external tokens interpolationTokenizer from "./tokens.ts" {
+  interpolatedContent[@name=StringContent],
+  interpolatedEnd[@name=StringEnd],
+  interpolationStart[@name="{"],
+  interpolationEnd[@name="}"],
+  FormatSpecifier
+}
+
+@external tokens triviaTokenizer from "./tokens.ts" {
+  Comment,
+  DocComment,
+  PreprocessorDirective,
+  DisabledText
+}
+
+@external tokens newlineTokenizer from "./tokens.ts" { newline, eof, continuationNewline }
+
+@external tokens labelTokenizer from "./tokens.ts" { labelDef[@name=LabelName] }
+
+@external tokens bareArgsTokenizer from "./tokens.ts" { bareArgs }
+
+@external tokens parenTokenizer from "./tokens.ts" { typeArgsOpen[@name="("] }
+
+@external tokens lessThanTokenizer from "./tokens.ts" { XmlLiteral, attrOpen[@name="<"] }
+
+
+
+@external tokens wordTokenizer from "./tokens.ts" {
+  identifier,
+  endStatementKw[@name=end],
+  fromBraceKw[@name=from],
+  addhandlerKw[@name=addhandler],
+  addressofKw[@name=addressof],
+  aliasKw[@name=alias],
+  andKw[@name=and],
+  andalsoKw[@name=andalso],
+  asKw[@name=as],
+  booleanKw[@name=boolean],
+  byrefKw[@name=byref],
+  byteKw[@name=byte],
+  byvalKw[@name=byval],
+  callKw[@name=call],
+  caseKw[@name=case],
+  catchKw[@name=catch],
+  cboolKw[@name=cbool],
+  cbyteKw[@name=cbyte],
+  ccharKw[@name=cchar],
+  cdateKw[@name=cdate],
+  cdblKw[@name=cdbl],
+  cdecKw[@name=cdec],
+  charKw[@name=char],
+  cintKw[@name=cint],
+  classKw[@name=class],
+  clngKw[@name=clng],
+  cobjKw[@name=cobj],
+  constKw[@name=const],
+  continueKw[@name=continue],
+  csbyteKw[@name=csbyte],
+  cshortKw[@name=cshort],
+  csngKw[@name=csng],
+  cstrKw[@name=cstr],
+  ctypeKw[@name=ctype],
+  cuintKw[@name=cuint],
+  culngKw[@name=culng],
+  cushortKw[@name=cushort],
+  dateKw[@name=date],
+  decimalKw[@name=decimal],
+  declareKw[@name=declare],
+  defaultKw[@name=default],
+  delegateKw[@name=delegate],
+  dimKw[@name=dim],
+  directcastKw[@name=directcast],
+  doKw[@name=do],
+  doubleKw[@name=double],
+  eachKw[@name=each],
+  elseKw[@name=else],
+  elseifKw[@name=elseif],
+  endKw[@name=end],
+  enumKw[@name=enum],
+  eraseKw[@name=erase],
+  errorKw[@name=error],
+  eventKw[@name=event],
+  exitKw[@name=exit],
+  falseKw[@name=false],
+  finallyKw[@name=finally],
+  forKw[@name=for],
+  friendKw[@name=friend],
+  functionKw[@name=function],
+  getKw[@name=get],
+  gettypeKw[@name=gettype],
+  getxmlnamespaceKw[@name=getxmlnamespace],
+  globalKw[@name=global],
+  gosubKw[@name=gosub],
+  gotoKw[@name=goto],
+  handlesKw[@name=handles],
+  ifKw[@name=if],
+  implementsKw[@name=implements],
+  importsKw[@name=imports],
+  inKw[@name=in],
+  inheritsKw[@name=inherits],
+  integerKw[@name=integer],
+  interfaceKw[@name=interface],
+  isKw[@name=is],
+  isnotKw[@name=isnot],
+  letKw[@name=let],
+  libKw[@name=lib],
+  likeKw[@name=like],
+  longKw[@name=long],
+  loopKw[@name=loop],
+  meKw[@name=me],
+  modKw[@name=mod],
+  moduleKw[@name=module],
+  mustinheritKw[@name=mustinherit],
+  mustoverrideKw[@name=mustoverride],
+  mybaseKw[@name=mybase],
+  myclassKw[@name=myclass],
+  nameofKw[@name=nameof],
+  namespaceKw[@name=namespace],
+  narrowingKw[@name=narrowing],
+  newKw[@name=new],
+  nextKw[@name=next],
+  notKw[@name=not],
+  nothingKw[@name=nothing],
+  notinheritableKw[@name=notinheritable],
+  notoverridableKw[@name=notoverridable],
+  objectKw[@name=object],
+  ofKw[@name=of],
+  onKw[@name=on],
+  operatorKw[@name=operator],
+  optionKw[@name=option],
+  optionalKw[@name=optional],
+  orKw[@name=or],
+  orelseKw[@name=orelse],
+  overloadsKw[@name=overloads],
+  overridableKw[@name=overridable],
+  overridesKw[@name=overrides],
+  paramarrayKw[@name=paramarray],
+  partialKw[@name=partial],
+  privateKw[@name=private],
+  propertyKw[@name=property],
+  protectedKw[@name=protected],
+  publicKw[@name=public],
+  raiseeventKw[@name=raiseevent],
+  readonlyKw[@name=readonly],
+  redimKw[@name=redim],
+  removehandlerKw[@name=removehandler],
+  resumeKw[@name=resume],
+  returnKw[@name=return],
+  sbyteKw[@name=sbyte],
+  selectKw[@name=select],
+  setKw[@name=set],
+  shadowsKw[@name=shadows],
+  sharedKw[@name=shared],
+  shortKw[@name=short],
+  singleKw[@name=single],
+  staticKw[@name=static],
+  stepKw[@name=step],
+  stopKw[@name=stop],
+  stringKw[@name=string],
+  structureKw[@name=structure],
+  subKw[@name=sub],
+  synclockKw[@name=synclock],
+  thenKw[@name=then],
+  throwKw[@name=throw],
+  toKw[@name=to],
+  trueKw[@name=true],
+  tryKw[@name=try],
+  trycastKw[@name=trycast],
+  typeofKw[@name=typeof],
+  uintegerKw[@name=uinteger],
+  ulongKw[@name=ulong],
+  ushortKw[@name=ushort],
+  usingKw[@name=using],
+  wendKw[@name=wend],
+  whenKw[@name=when],
+  whileKw[@name=while],
+  wideningKw[@name=widening],
+  withKw[@name=with],
+  witheventsKw[@name=withevents],
+  writeonlyKw[@name=writeonly],
+  xorKw[@name=xor],
+  aggregateKw[@name=aggregate],
+  ansiKw[@name=ansi],
+  ascendingKw[@name=ascending],
+  assemblyKw[@name=assembly],
+  asyncKw[@name=async],
+  autoKw[@name=auto],
+  awaitKw[@name=await],
+  binaryKw[@name=binary],
+  byKw[@name=by],
+  compareKw[@name=compare],
+  customKw[@name=custom],
+  descendingKw[@name=descending],
+  distinctKw[@name=distinct],
+  equalsKw[@name=equals],
+  explicitKw[@name=explicit],
+  fromKw[@name=from],
+  groupKw[@name=group],
+  inferKw[@name=infer],
+  intoKw[@name=into],
+  iteratorKw[@name=iterator],
+  joinKw[@name=join],
+  keyKw[@name=key],
+  offKw[@name=off],
+  orderKw[@name=order],
+  outKw[@name=out],
+  preserveKw[@name=preserve],
+  skipKw[@name=skip],
+  strictKw[@name=strict],
+  takeKw[@name=take],
+  textKw[@name=text],
+  unicodeKw[@name=unicode],
+  untilKw[@name=until],
+  whereKw[@name=where],
+  yieldKw[@name=yield],
+  istrueKw[@name=istrue],
+  isfalseKw[@name=isfalse]
+}
+
+@tokens {
+  space { $[ \t\u{A0}\u{3000}\u{FEFF}]+ }
+
+  LineContinuation { "_" }
+
+  digit { $[0-9] }
+
+  hexDigit { $[0-9a-fA-F] }
+
+  integerSuffix { $[sSiIlL] | $[uU] $[sSiIlL] | $[%&] }
+
+  numberSuffix { integerSuffix | $[dDfFrR@!#] }
+
+  Number {
+    "&" $[hH] (hexDigit | "_")+ integerSuffix? |
+    "&" $[oO] $[0-7_]+ integerSuffix? |
+    "&" $[bB] $[01_]+ integerSuffix? |
+    (digit (digit | "_")* ("." digit (digit | "_")*)? | "." digit (digit | "_")*)
+      ($[eE] $[+\-]? digit+)? numberSuffix?
+  }
+
+  stringOpen[@name=StringStart] { '"' }
+
+  Date { "#" $[0-9/:\-. \taApPmM]+ "#" }
+
+  interpolatedStart[@name=StringStart] { '$"' }
+
+  xmlName { $[a-zA-Z_] $[a-zA-Z0-9_:\-.]* }
+
+  XmlMember { ("." | "...") "<" xmlName ">" | ".@" (xmlName | "<" xmlName ">") }
+
+  "(" ")" "{" "}" "," ";" "." "?." "?" "!" ":" ":="
+  "=" "<>" "<" ">" "<=" ">=" "<<" ">>"
+  "+" "-" "*" "/" "\\" "^" "&"
+  "+=" "-=" "*=" "/=" "\\=" "^=" "&=" "<<=" ">>="
+
+  @precedence { Number, Date, "&=", "&" }
+  @precedence { XmlMember, Number, "?.", "." }
+}
+
+@external propSource vbHighlighting from "./highlight.ts"
+
+@detectDelim
