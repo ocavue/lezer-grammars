@@ -13,6 +13,7 @@ const BLANK_PATTERN =
   /(\{%-?\s*comment\s*-?%\}[\s\S]*?\{%-?\s*endcomment\s*-?%\}|\{%-?\s*#[\s\S]*?%\})|[^\n]/g
 const NOT_LINE_BREAK = /[^\n]/g
 const WORD_CHAR = /\w/
+const STYLE_CONTENT = /<style\b[^>]*>[\s\S]*?(?:<\/style|$)/gi
 
 type Range = { from: number; to: number }
 
@@ -22,6 +23,7 @@ class BlankInput implements Input {
   private readonly input: Input
   private readonly ranges: readonly Range[]
   private readonly gaps = new Map<number, string>()
+  private styles?: Range[]
 
   constructor(input: Input, ranges: readonly Range[]) {
     this.input = input
@@ -56,10 +58,11 @@ class BlankInput implements Input {
     let gap = this.gaps.get(index)
     if (gap === undefined) {
       const gapEnd = this.ranges.at(index)?.from ?? this.length
+      const filler = this.isInStyle(gapStart) ? SPACE_TEXT : FILLER_TEXT
       gap = this.input
         .read(gapStart, gapEnd)
         .replaceAll(BLANK_PATTERN, (_match: string, comment?: string) => {
-          return comment ? comment.replaceAll(NOT_LINE_BREAK, SPACE_TEXT) : FILLER_TEXT
+          return comment ? comment.replaceAll(NOT_LINE_BREAK, SPACE_TEXT) : filler
         })
       if (gap.startsWith(FILLER_TEXT) && this.isWordChar(gapStart - 1)) {
         gap = SPACE_TEXT + gap.slice(1)
@@ -70,6 +73,17 @@ class BlankInput implements Input {
       this.gaps.set(index, gap)
     }
     return gap
+  }
+
+  private isInStyle(pos: number): boolean {
+    this.styles ??= Array.from(
+      this.input.read(0, this.length).matchAll(STYLE_CONTENT),
+      (match) => ({
+        from: match.index,
+        to: match.index + match[0].length,
+      }),
+    )
+    return this.styles.some((range) => range.from < pos && pos < range.to)
   }
 
   private isWordChar(pos: number): boolean {
