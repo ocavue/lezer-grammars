@@ -128,7 +128,6 @@ export const shadows = stylex.defineVars({
 })
 
 export const motion = stylex.defineVars({
-  instant: '0ms',
   fast: { default: '120ms', [media.reducedMotion]: '0ms' },
   normal: { default: '200ms', [media.reducedMotion]: '0ms' },
   ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)',

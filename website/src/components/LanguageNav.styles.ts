@@ -71,24 +71,6 @@ export const languageNavStyles = stylex.create({
       default: shadows.lg,
       [media.lg]: 'none',
     },
-    opacity: {
-      default: 1,
-      '@starting-style': 0,
-    },
-    translate: {
-      default: 0,
-      ':not(:popover-open)': `0 ${space.xxl}`,
-      '@starting-style': `0 ${space.xxl}`,
-      [media.lg]: 0,
-    },
-    transitionProperty: 'opacity, translate, display, overlay',
-    transitionDuration: {
-      default: motion.instant,
-      ':popover-open': motion.normal,
-      [media.lg]: motion.normal,
-    },
-    transitionTimingFunction: motion.ease,
-    transitionBehavior: 'allow-discrete',
     '::backdrop': {
       backgroundColor: colors.overlay,
     },
