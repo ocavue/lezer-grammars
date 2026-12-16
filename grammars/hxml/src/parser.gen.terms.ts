@@ -9,4 +9,16 @@ export const
   Define = 8,
   DefineFlag = 9,
   PropertyName = 10,
-  Argument = 11
+  defineValue = 11,
+  doubleQuote = 12,
+  doubleKey = 13,
+  doubleValue = 14,
+  singleQuote = 15,
+  singleKey = 16,
+  singleValue = 17,
+  Argument = 18,
+  Run = 19,
+  RunFlag = 20,
+  positional = 21,
+  switchArg = 22,
+  switchValue = 23

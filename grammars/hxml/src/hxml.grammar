@@ -1,12 +1,24 @@
-@top Document { line (newline line)* }
+@top Document { (line newline)* (line | space? Run) }
 
 line { space? (Comment | Option | Define | (Include | Argument) space?)? }
 
 Option { Flag (separator (Value space?)?)? }
 
-Define { DefineFlag (separator PropertyName space? ("=" space? (Value space?)?)?)? }
+Run { RunFlag (separator (Value space?)?)? (newline runLine)* }
+
+RunFlag { @specialize<Flag, "--run"> }
+
+runLine { space? (Comment | positional space? | switchArg (space (switchValue space?)?)?)? }
+
+Define { DefineFlag (separator definition)? }
 
 DefineFlag { @specialize<Flag, "-D" | "--define"> }
+
+definition {
+  PropertyName ("=" defineValue? space?)? |
+  doubleQuote doubleKey ("=" doubleValue?)? doubleQuote space? |
+  singleQuote singleKey ("=" singleValue?)? singleQuote space?
+}
 
 separator { space | "=" }
 
@@ -15,10 +27,21 @@ separator { space | "=" }
   newline { "\r\n" | $[\r\n] }
   Comment { "#" ![\r\n]* }
   Flag { "-" "-"? $[a-zA-Z] $[a-zA-Z0-9_-]* }
-  PropertyName { ![ \t\r\n=]+ }
+  PropertyName { ![ \t\r\n="'] ![\r\n=]* }
+  defineValue[@name=Value] { ![\r\n]* ![ \t\r\n] }
+  doubleKey[@name=PropertyName] { ![\r\n="]+ }
+  doubleValue[@name=Value] { ![\r\n"]+ }
+  singleKey[@name=PropertyName] { ![\r\n=']+ }
+  singleValue[@name=Value] { ![\r\n']+ }
   Value { ![ \t\r\n] (![\r\n]* ![ \t\r\n])? }
   Argument { ![ \t\r\n#-] (![\r\n]* ![ \t\r\n])? }
+  positional[@name=Argument] { ![ \t\r\n#-] (![\r\n]* ![ \t\r\n])? }
+  switchValue[@name=Argument] { ![ \t\r\n] (![\r\n]* ![ \t\r\n])? }
+  switchArg[@name=Argument] { "-" ![ \t\r\n]* }
+  @precedence { defineValue, space }
   "="
+  singleQuote[@name=Quote] { "'" }
+  doubleQuote[@name=Quote] { '"' }
 }
 
 @external specialize { Argument } specializeArgument from "./tokens.ts" { Include }
