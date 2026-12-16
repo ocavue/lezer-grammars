@@ -8,7 +8,7 @@ Annotation {
   | (kw<"pragma"> | kw<"bindingset" | "overlay" | "language">) "[" list<annotationArg> "]" }
 annotationArg { (VariableName | Self) "?"? }
 Import { kw<"import"> Path (kw<"as"> name)? }
-Path { name ("." name)* }
+Path { name ("." name)* TypeArguments? ("::" name TypeArguments?)* }
 Module {
   kw<"module"> (";" | name ("<" list<Parameter> ">")?
     (kw<"implements"> list<Reference>)? (Block | "=" Reference ";"))
@@ -44,23 +44,24 @@ name { VariableName | TypeName ~cast }
 VariableName { id }
 TypeName { upper | kw<"int" | "float" | "string" | "boolean" | "date"> }
 Self { kw<"this" | "result" | "super"> }
-@precedence { dot @left, unary, mod @left, mul @left, add @left, compare @left, neg, and @left, or @left, implies @right, cond @right }
-expr { BinaryExpression | UnaryExpression | Conditional | Cast | Parenthesized | Call | MemberExpression ~close |
+@precedence { dot @left, unary, mul @left, add @left, compare @left, neg, cond, and @left, or @left }
+expr { operand | Implication }
+Implication { operand kw<"implies"> operand }
+operand { BinaryExpression | UnaryExpression | Conditional | Cast | Parenthesized | Call | MemberExpression ~close |
   Quantifier | Set | Integer | Float | String | Boolean | Self | Reference ~cast ~close | "_" }
 BinaryExpression {
-  expr !mod "%" expr |
-  expr !mul ("*" | "/") ~close expr |
-  expr !add ("+" | "-") ~close expr |
-  expr !compare ("=" | "!=" | "<" | ">" | "<=" | ">=" | kw<"in"> | kw<"instanceof">) expr |
-  expr !and kw<"and"> expr | expr !or kw<"or"> expr | expr !implies kw<"implies"> expr
+  operand !mul ("*" | "/" | "%") ~close operand |
+  operand !add ("+" | "-") ~close operand |
+  operand !compare ("=" | "!=" | "<" | ">" | "<=" | ">=" | kw<"in"> | kw<"instanceof">) operand |
+  operand !and kw<"and"> operand | operand !or kw<"or"> operand
 }
-UnaryExpression { ("+" | "-") !unary expr | kw<"not"> !neg expr }
-Conditional { kw<"if"> expr kw<"then"> expr kw<"else"> expr !cond }
-Cast { "(" TypeName ~cast ")" !unary expr }
+UnaryExpression { ("+" | "-") !unary operand | kw<"not"> !neg operand }
+Conditional { kw<"if"> expr kw<"then"> expr kw<"else"> operand !cond }
+Cast[@dynamicPrecedence=1] { "(" (part ("::" part)* "::")? TypeName ~cast ")" !unary operand }
 Parenthesized { "(" expr ~close ")" }
-MemberExpression { expr !dot "." (VariableName | Self | "(" Reference ")") }
-Call { expr !dot Arguments | closureCall | kw<"pragma"> "[" VariableName "]" Arguments |
-  expr !dot "[" expr "]" Arguments }
+MemberExpression { operand !dot "." (VariableName | Self | "(" Reference ")") }
+Call { operand !dot Arguments | closureCall | kw<"pragma"> "[" VariableName "]" Arguments |
+  operand !dot "[" expr "]" Arguments }
 
 closureCall[@dynamicPrecedence=1] { (Reference | MemberExpression) ~close ("+" | "*") ~close Arguments }
 Quantifier { kw<"exists" | "forall" | "forex"> Arguments }
