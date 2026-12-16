@@ -1,0 +1,93 @@
+ 1 │ // SPDX-License-Identifier: MIT
+   │ └─────────────────────────────┴─ LineComment · comment
+   │                                  in SourceUnit
+ 2 │
+ 3 │ // A line comment
+   │ └───────────────┴─ LineComment · comment
+   │                    in SourceUnit
+ 4 │ //// Not a doc comment
+   │ └────────────────────┴─ LineComment · comment
+   │                         in SourceUnit
+ 5 │
+ 6 │ /* A block
+   │ └────────┴─ BlockComment · comment
+   │             in SourceUnit
+ 7 │    comment */
+   │ └───────────┴─ BlockComment · comment
+   │                in SourceUnit
+ 8 │
+ 9 │ /**
+   │ └─┴─ DocComment · comment
+   │      in SourceUnit
+10 │  * @title Counter
+   │ └───────────────┴─ DocComment · comment
+   │                    in SourceUnit
+11 │  * @author Someone
+   │ └────────────────┴─ DocComment · comment
+   │                     in SourceUnit
+12 │  * @notice Counts things
+   │ └──────────────────────┴─ DocComment · comment
+   │                           in SourceUnit
+13 │  * @dev Uses a single slot
+   │ └────────────────────────┴─ DocComment · comment
+   │                             in SourceUnit
+14 │  */
+   │ └─┴─ DocComment · comment
+   │      in SourceUnit
+15 │ contract Counter {
+   │ └──────┤ └─────┤ └─ "{" · punctuation       in SourceUnit › ContractDefinition › ContractBody
+   │        │       └─── Identifier · typeName   in SourceUnit › ContractDefinition
+   │        └─────────── contract · keyword      in SourceUnit › ContractDefinition
+16 │     /// @notice The current count
+   │     └───────────────────────────┴─ DocComment · comment
+   │                                    in SourceUnit › ContractDefinition › ContractBody
+17 │     uint256 public count; // trailing comment
+   │     └─────┤ └────┤ └───┤│ └─────────────────┴─ LineComment · comment                  in SourceUnit › ContractDefinition › ContractBody
+   │           │      │     │└───────────────────── ";" · punctuation                      in SourceUnit › ContractDefinition › ContractBody › StateVariableDeclaration
+   │           │      │     └────────────────────── Identifier · variableName.definition   in SourceUnit › ContractDefinition › ContractBody › StateVariableDeclaration
+   │           │      └──────────────────────────── public · keyword                       in SourceUnit › ContractDefinition › ContractBody › StateVariableDeclaration › Visibility
+   │           └─────────────────────────────────── ElementaryTypeName · typeName          in SourceUnit › ContractDefinition › ContractBody › StateVariableDeclaration
+18 │
+19 │     /// @param by The amount to add
+   │     └─────────────────────────────┴─ DocComment · comment
+   │                                      in SourceUnit › ContractDefinition › ContractBody
+20 │     /// @return The new count
+   │     └───────────────────────┴─ DocComment · comment
+   │                                in SourceUnit › ContractDefinition › ContractBody
+21 │     function add(uint256 by) external returns (uint256) {
+   │     └──────┤ └─┤│└─────┤ └┤│ └──────┤ └─────┤ │└─────┤│ └─ "{" · punctuation                      in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition › Block
+   │            │   ││      │  ││        │       │ │      │└─── ")" · punctuation                      in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition › ReturnsClause › ParameterList
+   │            │   ││      │  ││        │       │ │      └──── ElementaryTypeName · typeName          in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition › ReturnsClause › ParameterList › Parameter
+   │            │   ││      │  ││        │       │ └─────────── "(" · punctuation                      in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition › ReturnsClause › ParameterList
+   │            │   ││      │  ││        │       └───────────── returns · keyword                      in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition › ReturnsClause
+   │            │   ││      │  ││        └───────────────────── external · keyword                     in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition › Visibility
+   │            │   ││      │  │└────────────────────────────── ")" · punctuation                      in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition › ParameterList
+   │            │   ││      │  └─────────────────────────────── Identifier · variableName.definition   in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition › ParameterList › Parameter
+   │            │   ││      └────────────────────────────────── ElementaryTypeName · typeName          in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition › ParameterList › Parameter
+   │            │   │└───────────────────────────────────────── "(" · punctuation                      in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition › ParameterList
+   │            │   └────────────────────────────────────────── Identifier · variableName.definition   in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition
+   │            └────────────────────────────────────────────── function · keyword                     in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition
+22 │         /* inline */ count += by;
+   │         └──────────┤ └───┤ └┤ └┤└─ ";" · punctuation             in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition › Block › ExpressionStatement
+   │                    │     │  │  └── VariableName · variableName   in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition › Block › ExpressionStatement › AssignmentExpression
+   │                    │     │  └───── AssignOp · operator           in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition › Block › ExpressionStatement › AssignmentExpression
+   │                    │     └──────── VariableName · variableName   in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition › Block › ExpressionStatement › AssignmentExpression
+   │                    └────────────── BlockComment · comment        in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition › Block
+23 │         return count;
+   │         └────┤ └───┤└─ ";" · punctuation
+   │              │     └── VariableName · variableName
+   │              └──────── return · keyword
+   │                        in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition › Block › ReturnStatement
+24 │     }
+   │     └─ "}" · punctuation
+   │        in SourceUnit › ContractDefinition › ContractBody › FunctionDefinition › Block
+25 │
+26 │     /**/
+   │     └──┴─ BlockComment · comment
+   │           in SourceUnit › ContractDefinition › ContractBody
+27 │     /***/
+   │     └───┴─ BlockComment · comment
+   │            in SourceUnit › ContractDefinition › ContractBody
+28 │ }
+   │ └─ "}" · punctuation
+   │    in SourceUnit › ContractDefinition › ContractBody
