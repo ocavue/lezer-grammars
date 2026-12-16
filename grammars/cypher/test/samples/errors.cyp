@@ -1,0 +1,4 @@
+RETURN 2 + ;
+RETURN 3;
+MATCH (n:) RETURN n;
+MATCH (s) RETURN s;

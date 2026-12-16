@@ -1,0 +1,177 @@
+@top Document { (Query ";" | ";")* Query? }
+
+Query { clause+ (Union clause+)* }
+Union { UnionKw (AllKw | DistinctKw)? }
+clause {
+  MatchClause | WhereClause | ReturnClause | WithClause | OrderByClause |
+  SkipClause | LimitClause | UnwindClause | CreateClause | MergeClause |
+  SetClause | RemoveClause | DeleteClause | CallClause | LoadCSVClause |
+  ForeachClause | UseClause | ExplainKw | ProfileKw
+}
+UseClause { UseKw VariableName }
+MatchClause { OptionalKw? MatchKw comma<Pattern> }
+WhereClause { WhereKw expr }
+ReturnClause { ReturnKw projection }
+WithClause { WithKw projection }
+projection { DistinctKw? comma<ProjectionItem> }
+ProjectionItem { "*" | expr (AsKw VariableName)? }
+OrderByClause { OrderKw ByKw comma<SortItem> }
+SortItem { expr (AscKw | DescKw | AscendingKw | DescendingKw)? }
+SkipClause { (SkipKw | OffsetKw) expr }
+LimitClause { LimitKw expr }
+UnwindClause { UnwindKw expr AsKw VariableName }
+CreateClause { CreateKw comma<Pattern> }
+MergeClause { MergeKw Pattern (OnKw (MatchKw | CreateKw) SetClause)* }
+SetClause { SetKw comma<SetItem> }
+SetItem { target (("=" | "+=") expr | Labels) }
+target { (VariableName | ParenthesizedExpression) ("." PropertyName | Index)* }
+RemoveClause { RemoveKw comma<removeItem> }
+removeItem { target Labels? }
+DeleteClause { DetachKw? DeleteKw comma<expr> }
+CallClause { OptionalKw? CallKw (ProcedureName Arguments? YieldClause? | Scope? Subquery) }
+Scope { "(" ("*" | comma<VariableName>)? ")" }
+Subquery { "{" Query "}" }
+ProcedureName { name ("." name)* }
+YieldClause { YieldKw comma<ProjectionItem> }
+LoadCSVClause { LoadKw CsvKw (WithKw HeadersKw)? FromKw expr AsKw VariableName (FieldterminatorKw String)? }
+ForeachClause { ForeachKw "(" VariableName InKw expr "|" clause+ ")" }
+
+comma<item> { item ("," item)* }
+Pattern { (VariableName "=")? (Path | FunctionName "(" Path ")") }
+Path { NodePattern (RelationshipPattern NodePattern)* }
+NodePattern { "(" VariableName? Labels? properties? WhereClause? ")" }
+properties { Map | Parameter }
+Labels { ":" Label ((":" | "&" | "|" ":"?) Label)* }
+Label { name }
+RelationshipPattern { ("-" | "<-") RelationshipDetail? ("-" | "->") Quantifier? }
+RelationshipDetail { "[" VariableName? Labels? Range? properties? WhereClause? "]" }
+Range { "*" Number? (".." Number?)? }
+Quantifier { "+" | "*" | "{" Number? ("," Number?)? "}" }
+
+@precedence {
+  postfix @left, sign, power @left, times @left, plus @left,
+  compare @left, negate, and @left, xor @left, or @left
+}
+
+expr { atom | UnaryExpression | BinaryExpression | MemberExpression | IndexExpression | LabelExpression | NullTest }
+UnaryExpression { ("+" | "-") !sign expr | NotKw !negate expr }
+BinaryExpression {
+  expr !power "^" expr |
+  expr !times ("*" | "/" | "%") expr |
+  expr !plus ("+" | "-" | "||") expr |
+  expr !compare comparison expr |
+  expr !and AndKw expr | expr !xor XorKw expr | expr !or OrKw expr
+}
+comparison { "=" | "<>" | "!=" | "<" | ">" | "<=" | ">=" | "=~" | InKw | ContainsKw | (StartsKw | EndsKw) WithKw }
+NullTest { expr !compare IsKw NotKw? Null }
+LabelExpression { expr !postfix ":" Label }
+MemberExpression { expr !postfix "." PropertyName }
+IndexExpression { expr !postfix Index }
+Index { "[" (expr | expr? ".." expr?) "]" }
+atom {
+  VariableName | Number | String | Boolean | Null | Parameter |
+  ParenthesizedExpression ~path | List | Map | MapProjection | CallExpression |
+  CaseExpression | SubqueryExpression | PatternExpression
+}
+PatternExpression { (ParenthesizedExpression | AnonymousNode) (edge NodePattern)+ ~path }
+AnonymousNode[@name=NodePattern] { "(" Labels? ")" }
+edge[@name=RelationshipPattern] { ~path ("-" | "<-") RelationshipDetail? ("-" | "->") }
+ParenthesizedExpression { "(" expr ")" }
+List { "[" (comma<expr> WhereClause? ("|" expr)?)? "]" }
+Map { "{" comma<Property>? "}" }
+Property { PropertyName ":" expr }
+MapProjection { VariableName "{" comma<selector>? "}" }
+selector { "." (PropertyName | "*") | Property | VariableName }
+CallExpression { FunctionName Arguments | expr !postfix "." FunctionName Arguments }
+Arguments { "(" (DistinctKw? comma<argument> | "*")? ")" }
+argument { expr WhereClause? ("|" expr)? }
+CaseExpression { CaseKw expr? WhenClause+ (ElseKw expr)? EndKw }
+WhenClause { WhenKw expr ThenKw expr }
+SubqueryExpression { (ExistsKw | CountKw | CollectKw) "{" (Query | comma<Pattern> WhereClause?) "}" }
+VariableName { name }
+PropertyName { name }
+FunctionName { name }
+name { identifier | escaped }
+
+@skip { space | Comment | BlockComment }
+@tokens {
+  "(" ")" "[" "]" "{" "}" "," ";" "." ":" "|" "&" ".."
+  "<-" "->" "+=" "=" "<>" "!=" "<" ">" "<=" ">=" "=~"
+  "+" "-" "*" "/" "%" "^" "||"
+  space { @whitespace+ }
+  Comment { "//" ![\n\r]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  @precedence { Comment, BlockComment, "/" }
+  start { @asciiLetter | "_" | $[\u{aa}-\u{167f}\u{1681}-\u{1fff}\u{2070}-\u{2fff}\u{3001}-\u{fefe}\u{ff00}-\u{ffff}] }
+  identifier { start (start | @digit)* }
+  escaped { "`" (![`\n\r] | "``")* "`" }
+  Parameter { "$" (identifier | escaped | @digit+) }
+  String {
+    "'" (!['\\\n\r] | "\\" ![\n\r])* "'" |
+    '"' (!["\\\n\r] | "\\" ![\n\r])* '"'
+  }
+  digits { @digit ("_"? @digit)* }
+  Number {
+    "0" $[xX] $[0-9a-fA-F_]+ | "0" $[oO] $[0-7_]+ |
+    (digits ("." digits)? | "." digits) ($[eE] $[+\-]? digits)?
+  }
+  @precedence { Number, "..", "." }
+}
+@detectDelim
+@external propSource cypherHighlighting from "./highlight.ts"
+
+@external specialize {identifier} specialize from "./tokens.ts" {
+  AllKw[@name=Keyword],
+  AndKw[@name=Keyword],
+  AsKw[@name=Keyword],
+  AscKw[@name=Keyword],
+  AscendingKw[@name=Keyword],
+  ByKw[@name=Keyword],
+  CallKw[@name=Keyword],
+  CaseKw[@name=Keyword],
+  ContainsKw[@name=Keyword],
+  CreateKw[@name=Keyword],
+  CsvKw[@name=Keyword],
+  DeleteKw[@name=Keyword],
+  DescKw[@name=Keyword],
+  DescendingKw[@name=Keyword],
+  DetachKw[@name=Keyword],
+  DistinctKw[@name=Keyword],
+  ElseKw[@name=Keyword],
+  EndKw[@name=Keyword],
+  EndsKw[@name=Keyword],
+  ExplainKw[@name=Keyword],
+  FieldterminatorKw[@name=Keyword],
+  ForeachKw[@name=Keyword],
+  FromKw[@name=Keyword],
+  HeadersKw[@name=Keyword],
+  InKw[@name=Keyword],
+  IsKw[@name=Keyword],
+  LimitKw[@name=Keyword],
+  LoadKw[@name=Keyword],
+  MatchKw[@name=Keyword],
+  MergeKw[@name=Keyword],
+  NotKw[@name=Keyword],
+  OffsetKw[@name=Keyword],
+  OnKw[@name=Keyword],
+  OptionalKw[@name=Keyword],
+  OrKw[@name=Keyword],
+  OrderKw[@name=Keyword],
+  ProfileKw[@name=Keyword],
+  RemoveKw[@name=Keyword],
+  ReturnKw[@name=Keyword],
+  SetKw[@name=Keyword],
+  SkipKw[@name=Keyword],
+  StartsKw[@name=Keyword],
+  ThenKw[@name=Keyword],
+  UnionKw[@name=Keyword],
+  UnwindKw[@name=Keyword],
+  UseKw[@name=Keyword],
+  WhenKw[@name=Keyword],
+  WhereKw[@name=Keyword],
+  WithKw[@name=Keyword],
+  XorKw[@name=Keyword],
+  YieldKw[@name=Keyword], Boolean, Null
+}
+
+@external extend {identifier} subquery from "./tokens.ts" { CountKw[@name=Keyword], CollectKw[@name=Keyword], ExistsKw[@name=Keyword] }
