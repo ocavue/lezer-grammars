@@ -32,3 +32,7 @@ Each language is a package in `grammars/`:
 
 - `src/*.grammar` is the grammar.
 - `test/samples/` holds the tests. Each file is one test. To add a test, add a file and run `pnpm run test:update`. Then check the new file in `test/snapshots/`.
+
+## License
+
+MIT

@@ -29,3 +29,7 @@ const dockerfile = new LanguageSupport(LRLanguage.define({ parser }))
 
 - [BuildKit](https://github.com/moby/buildkit) (Apache-2.0): reference for the parsing rules, and used to check the parser.
 - [tree-sitter-dockerfile](https://github.com/camdencheek/tree-sitter-dockerfile) by Camden Cheek (MIT): reference for the syntax tree.
+
+## License
+
+MIT
