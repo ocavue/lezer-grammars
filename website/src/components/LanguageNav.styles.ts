@@ -81,7 +81,11 @@ export const languageNavStyles = stylex.create({
       [media.lg]: 0,
     },
     transitionProperty: 'opacity, translate, display, overlay',
-    transitionDuration: motion.normal,
+    transitionDuration: {
+      default: motion.instant,
+      ':popover-open': motion.normal,
+      [media.lg]: motion.normal,
+    },
     transitionTimingFunction: motion.ease,
     transitionBehavior: 'allow-discrete',
     '::backdrop': {
@@ -121,8 +125,9 @@ export const languageNavStyles = stylex.create({
     flexDirection: 'column',
     gap: space.xxs,
     margin: 0,
-    padding: space.xxs,
-    marginInline: `calc(${space.xxs} * -1)`,
+    paddingBlock: space.xxs,
+    paddingInline: 0,
+    overflowX: 'hidden',
     overflowY: 'auto',
     overscrollBehavior: {
       default: 'contain',

@@ -78,6 +78,7 @@ export const headerStyles = stylex.create({
     fontSize: fontSizes.sm,
     fontWeight: fontWeights.medium,
     textDecorationLine: 'none',
+    whiteSpace: 'nowrap',
     transitionProperty: 'color, background-color',
     transitionDuration: motion.fast,
   },

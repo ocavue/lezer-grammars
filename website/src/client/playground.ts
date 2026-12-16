@@ -68,7 +68,6 @@ class Playground {
   private readonly resetButton: HTMLButtonElement
   private readonly path: HTMLElement
   private readonly treeList: HTMLElement
-  private readonly treeScroller: HTMLElement
   private readonly sampleSelect: HTMLSelectElement
   private readonly samples: Record<string, string>
 
@@ -102,7 +101,6 @@ class Playground {
     this.resetButton = query(root, '[data-reset]')
     this.path = query(root, '[data-path]')
     this.treeList = query(root, '[data-tree]')
-    this.treeScroller = query(root, '[data-tree-scroller]')
     this.sampleSelect = query(root, '[data-sample]')
     this.samples = JSON.parse(query(root, '[data-samples]').textContent ?? '{}') as Record<
       string,
@@ -293,7 +291,6 @@ class Playground {
       if (!this.treeList.contains(document.activeElement)) {
         this.setTabStop(next)
       }
-      this.revealRow(next)
     }
   }
 
@@ -362,17 +359,6 @@ class Playground {
     this.input.value = text
     this.input.setSelectionRange(0, 0)
     this.onInput()
-  }
-
-  private revealRow(row: HTMLElement): void {
-    const scroller = this.treeScroller
-    const top = row.offsetTop
-    if (
-      top < scroller.scrollTop ||
-      top + row.offsetHeight > scroller.scrollTop + scroller.clientHeight
-    ) {
-      scroller.scrollTop = top - scroller.clientHeight / 2
-    }
   }
 
   private select(from: number, to: number): void {

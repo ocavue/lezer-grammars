@@ -234,11 +234,6 @@ export const playgroundStyles = stylex.create({
     },
   },
   inspector: {
-    position: {
-      default: 'static',
-      [media.wide]: 'sticky',
-    },
-    top: `calc(${sizes.header} + ${space.lg})`,
     display: 'flex',
     flexDirection: 'column',
     minWidth: 0,
@@ -304,13 +299,8 @@ export const playgroundStyles = stylex.create({
     cursor: 'pointer',
   },
   treeScroller: {
-    position: 'relative',
-    maxHeight: {
-      default: sizes.treeMax,
-      [media.wide]: sizes.inspectorTreeMax,
-    },
     paddingBlock: space.sm,
     paddingInline: space.xs,
-    overflow: 'auto',
+    overflowX: 'auto',
   },
 })

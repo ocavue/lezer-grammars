@@ -112,30 +112,6 @@ export const languagePageStyles = stylex.create({
     boxShadow: shadows.sm,
     cursor: 'pointer',
   },
-  usage: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    gap: space.lg,
-    paddingBlockStart: space.lg,
-  },
-  sectionTitle: {
-    margin: 0,
-    fontSize: fontSizes.xl,
-    fontWeight: fontWeights.bold,
-    letterSpacing: letterSpacings.tight,
-  },
-  example: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: space.sm,
-    width: '100%',
-    margin: 0,
-  },
-  caption: {
-    color: colors.textMuted,
-    fontSize: fontSizes.sm,
-  },
   pager: {
     display: 'grid',
     gridTemplateColumns: '1fr 1fr',

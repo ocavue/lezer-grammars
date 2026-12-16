@@ -105,8 +105,6 @@ export const sizes = stylex.defineVars({
   content: '76rem',
   prose: '38rem',
   editorMin: '18rem',
-  inspectorTreeMax: 'calc(100dvh - 12rem)',
-  treeMax: '24rem',
   sheetMax: '80dvh',
   card: '17rem',
   tab: '4',
@@ -127,6 +125,7 @@ export const shadows = stylex.defineVars({
 })
 
 export const motion = stylex.defineVars({
+  instant: '0ms',
   fast: { default: '120ms', [media.reducedMotion]: '0ms' },
   normal: { default: '200ms', [media.reducedMotion]: '0ms' },
   ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)',

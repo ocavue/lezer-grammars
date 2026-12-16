@@ -1,8 +1,6 @@
 ---
 import * as stylex from '@stylexjs/stylex'
 
-import CodeBlock from '../../components/CodeBlock.astro'
-import CopyButton from '../../components/CopyButton.astro'
 import Icon from '../../components/Icon.astro'
 import LanguageNav from '../../components/LanguageNav.astro'
 import Playground from '../../components/Playground.astro'
@@ -46,6 +44,12 @@ const { language, previous, next } = Astro.props
               {language.packageName}
             </a>
             <span {...stylex.props(styles.version)}>v{language.version}</span>
+            <a
+              href={`/quick-start/?lang=${language.id}`}
+              {...stylex.props(styles.packageLink, focus.outer)}
+            >
+              Quick start
+            </a>
           </p>
         </div>
         <button
@@ -59,21 +63,6 @@ const { language, previous, next } = Astro.props
       </header>
 
       <Playground language={language} />
-
-      <section aria-labelledby="usage-heading" {...stylex.props(styles.usage)}>
-        <h2 id="usage-heading" {...stylex.props(styles.sectionTitle)}>
-          Usage
-        </h2>
-        <CopyButton text={`npm install ${language.packageName}`} />
-        {language.usage.map((example) => (
-          <figure {...stylex.props(styles.example)}>
-            {example.caption && (
-              <figcaption {...stylex.props(styles.caption)}>{example.caption}</figcaption>
-            )}
-            <CodeBlock code={example.code} />
-          </figure>
-        ))}
-      </section>
 
       <nav aria-label="Other languages" {...stylex.props(styles.pager)}>
         <a href={previous.href} rel="prev" {...stylex.props(styles.pagerLink, focus.outer)}>
