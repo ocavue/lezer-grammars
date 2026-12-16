@@ -1,0 +1,137 @@
+ 1 │ server {
+   │ └────┤ └─ "{" · punctuation         in Config › Directive › Block
+   │      └─── DirectiveName · keyword   in Config › Directive
+ 2 │     listen 80 default_server;
+   │     └────┤ └┤ └────────────┤└─ ";" · punctuation
+   │          │  │              └── Word
+   │          │  └───────────────── Number · number
+   │          └──────────────────── DirectiveName · keyword
+   │                                in Config › Directive › Block › Directive
+ 3 │     server_name example.com www.example.com;
+   │     └─────────┤ └─────────┤ └─────────────┤└─ ";" · punctuation
+   │               │           │               └── Word
+   │               │           └────────────────── Word
+   │               └────────────────────────────── DirectiveName · keyword
+   │                                               in Config › Directive › Block › Directive
+ 4 │
+ 5 │     location / {
+   │     └──────┤ │ └─ "{" · punctuation         in Config › Directive › Block › Directive › Block
+   │            │ └─── Word                      in Config › Directive › Block › Directive
+   │            └───── DirectiveName · keyword   in Config › Directive › Block › Directive
+ 6 │         try_files $uri $uri/ =404;
+   │         └───────┤ └──┤ └──┤│ └──┤└─ ";" · punctuation
+   │                 │    │    ││    └── Word
+   │                 │    │    │└─────── Word
+   │                 │    │    └──────── Variable · variableName
+   │                 │    └───────────── Variable · variableName
+   │                 └────────────────── DirectiveName · keyword
+   │                                     in Config › Directive › Block › Directive › Block › Directive
+ 7 │     }
+   │     └─ "}" · punctuation
+   │        in Config › Directive › Block › Directive › Block
+ 8 │
+ 9 │     location = /favicon.ico {
+   │     └──────┤ │ └──────────┤ └─ "{" · punctuation         in Config › Directive › Block › Directive › Block
+   │            │ │            └─── Word                      in Config › Directive › Block › Directive
+   │            │ └──────────────── Operator · operator       in Config › Directive › Block › Directive
+   │            └────────────────── DirectiveName · keyword   in Config › Directive › Block › Directive
+10 │         log_not_found off;
+   │         └───────────┤ └─┤└─ ";" · punctuation
+   │                     │   └── Boolean · bool
+   │                     └────── DirectiveName · keyword
+   │                             in Config › Directive › Block › Directive › Block › Directive
+11 │     }
+   │     └─ "}" · punctuation
+   │        in Config › Directive › Block › Directive › Block
+12 │
+13 │     location ^~ /images/ {
+   │     └──────┤ └┤ └──────┤ └─ "{" · punctuation         in Config › Directive › Block › Directive › Block
+   │            │  │        └─── Word                      in Config › Directive › Block › Directive
+   │            │  └──────────── Operator · operator       in Config › Directive › Block › Directive
+   │            └─────────────── DirectiveName · keyword   in Config › Directive › Block › Directive
+14 │         root /data;
+   │         └──┤ └───┤└─ ";" · punctuation
+   │            │     └── Word
+   │            └──────── DirectiveName · keyword
+   │                      in Config › Directive › Block › Directive › Block › Directive
+15 │     }
+   │     └─ "}" · punctuation
+   │        in Config › Directive › Block › Directive › Block
+16 │
+17 │     location ~ \.php$ {
+   │     └──────┤ │ └────┤ └─ "{" · punctuation         in Config › Directive › Block › Directive › Block
+   │            │ │      └─── Regex · string2           in Config › Directive › Block › Directive
+   │            │ └────────── Operator · operator       in Config › Directive › Block › Directive
+   │            └──────────── DirectiveName · keyword   in Config › Directive › Block › Directive
+18 │         fastcgi_pass unix:/run/php/php-fpm.sock;
+   │         └──────────┤ └────────────────────────┤└─ ";" · punctuation
+   │                    │                          └── Word
+   │                    └───────────────────────────── DirectiveName · keyword
+   │                                                   in Config › Directive › Block › Directive › Block › Directive
+19 │     }
+   │     └─ "}" · punctuation
+   │        in Config › Directive › Block › Directive › Block
+20 │
+21 │     location ~* \.(gif|jpg|png)$ {
+   │     └──────┤ └┤ └──────────────┤ └─ "{" · punctuation         in Config › Directive › Block › Directive › Block
+   │            │  │                └─── Regex · string2           in Config › Directive › Block › Directive
+   │            │  └──────────────────── Operator · operator       in Config › Directive › Block › Directive
+   │            └─────────────────────── DirectiveName · keyword   in Config › Directive › Block › Directive
+22 │         expires 30d;
+   │         └─────┤ └─┤└─ ";" · punctuation
+   │               │   └── Number · number
+   │               └────── DirectiveName · keyword
+   │                       in Config › Directive › Block › Directive › Block › Directive
+23 │     }
+   │     └─ "}" · punctuation
+   │        in Config › Directive › Block › Directive › Block
+24 │
+25 │     location ~ "^/a{2,3}/" {
+   │     └──────┤ │ └─────────┤ └─ "{" · punctuation         in Config › Directive › Block › Directive › Block
+   │            │ │           └─── String · string           in Config › Directive › Block › Directive
+   │            │ └─────────────── Operator · operator       in Config › Directive › Block › Directive
+   │            └───────────────── DirectiveName · keyword   in Config › Directive › Block › Directive
+26 │         return 403;
+   │         └────┤ └─┤└─ ";" · punctuation
+   │              │   └── Number · number
+   │              └────── DirectiveName · keyword
+   │                      in Config › Directive › Block › Directive › Block › Directive
+27 │     }
+   │     └─ "}" · punctuation
+   │        in Config › Directive › Block › Directive › Block
+28 │
+29 │     location @fallback {
+   │     └──────┤ └───────┤ └─ "{" · punctuation         in Config › Directive › Block › Directive › Block
+   │            │         └─── Word                      in Config › Directive › Block › Directive
+   │            └───────────── DirectiveName · keyword   in Config › Directive › Block › Directive
+30 │         proxy_pass http://backend;
+   │         └────────┤ └────────────┤└─ ";" · punctuation
+   │                  │              └── Word
+   │                  └───────────────── DirectiveName · keyword
+   │                                     in Config › Directive › Block › Directive › Block › Directive
+31 │     }
+   │     └─ "}" · punctuation
+   │        in Config › Directive › Block › Directive › Block
+32 │
+33 │     location /api/ {
+   │     └──────┤ └───┤ └─ "{" · punctuation         in Config › Directive › Block › Directive › Block
+   │            │     └─── Word                      in Config › Directive › Block › Directive
+   │            └───────── DirectiveName · keyword   in Config › Directive › Block › Directive
+34 │         location /api/v1/ {
+   │         └──────┤ └──────┤ └─ "{" · punctuation         in Config › Directive › Block › Directive › Block › Directive › Block
+   │                │        └─── Word                      in Config › Directive › Block › Directive › Block › Directive
+   │                └──────────── DirectiveName · keyword   in Config › Directive › Block › Directive › Block › Directive
+35 │             proxy_pass http://127.0.0.1:8080;
+   │             └────────┤ └───────────────────┤└─ ";" · punctuation
+   │                      │                     └── Word
+   │                      └──────────────────────── DirectiveName · keyword
+   │                                                in Config › Directive › Block › Directive › Block › Directive › Block › Directive
+36 │         }
+   │         └─ "}" · punctuation
+   │            in Config › Directive › Block › Directive › Block › Directive › Block
+37 │     }
+   │     └─ "}" · punctuation
+   │        in Config › Directive › Block › Directive › Block
+38 │ }
+   │ └─ "}" · punctuation
+   │    in Config › Directive › Block
