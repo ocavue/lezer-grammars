@@ -150,7 +150,6 @@ export const playgroundStyles = stylex.create({
     fontFamily: fonts.mono,
     fontSize: fontSizes.code,
     lineHeight: lineHeights.code,
-    fontVariantLigatures: 'none',
     tabSize: sizes.tab,
   },
   gutter: {

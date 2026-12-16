@@ -3,25 +3,25 @@ import { highlightTree, tagHighlighter, tags } from '@lezer/highlight'
 
 import { getClassName } from '../styles/shared.ts'
 
-import { syntaxStyles as styles } from './syntax.styles.ts'
+import { syntaxStyles as styles, type TokenName } from './syntax.styles.ts'
 
 const highlighter = tagHighlighter([
-  { tag: tags.comment, class: getClassName(styles.comment) },
-  { tag: [tags.keyword, tags.self, tags.null], class: getClassName(styles.keyword) },
+  { tag: tags.comment, class: 'comment' },
+  { tag: [tags.keyword, tags.self, tags.null], class: 'keyword' },
   {
     tag: [tags.string, tags.docString, tags.character, tags.attributeValue],
-    class: getClassName(styles.string),
+    class: 'string',
   },
   {
     tag: [tags.regexp, tags.escape, tags.special(tags.string)],
-    class: getClassName(styles.escape),
+    class: 'escape',
   },
-  { tag: [tags.number, tags.unit], class: getClassName(styles.number) },
+  { tag: [tags.number, tags.unit], class: 'number' },
   {
     tag: [tags.bool, tags.atom, tags.literal, tags.color, tags.constant(tags.variableName)],
-    class: getClassName(styles.atom),
+    class: 'atom',
   },
-  { tag: [tags.propertyName, tags.attributeName], class: getClassName(styles.property) },
+  { tag: [tags.propertyName, tags.attributeName], class: 'property' },
   {
     tag: [
       tags.function(tags.variableName),
@@ -29,10 +29,10 @@ const highlighter = tagHighlighter([
       tags.function(tags.definition(tags.variableName)),
       tags.macroName,
     ],
-    class: getClassName(styles.func),
+    class: 'func',
   },
-  { tag: [tags.typeName, tags.className, tags.namespace], class: getClassName(styles.type) },
-  { tag: [tags.tagName, tags.labelName], class: getClassName(styles.tag) },
+  { tag: [tags.typeName, tags.className, tags.namespace], class: 'type' },
+  { tag: [tags.tagName, tags.labelName], class: 'tag' },
   {
     tag: [
       tags.meta,
@@ -42,24 +42,19 @@ const highlighter = tagHighlighter([
       tags.processingInstruction,
       tags.special(tags.variableName),
     ],
-    class: getClassName(styles.meta),
+    class: 'meta',
   },
-  { tag: [tags.link, tags.url], class: getClassName(styles.link) },
-  { tag: tags.operator, class: getClassName(styles.operator) },
+  { tag: [tags.link, tags.url], class: 'link' },
+  { tag: tags.operator, class: 'operator' },
   {
     tag: [tags.punctuation, tags.contentSeparator, tags.quote],
-    class: getClassName(styles.punctuation),
+    class: 'punctuation',
   },
-  { tag: tags.heading, class: getClassName(styles.heading) },
-  { tag: tags.strong, class: getClassName(styles.strong) },
-  { tag: tags.emphasis, class: getClassName(styles.emphasis) },
-  { tag: tags.strikethrough, class: getClassName(styles.strikethrough) },
-  { tag: tags.monospace, class: getClassName(styles.string) },
-  { tag: tags.invalid, class: getClassName(styles.invalid) },
+  { tag: tags.heading, class: 'heading' },
+  { tag: tags.strikethrough, class: 'strikethrough' },
+  { tag: tags.monospace, class: 'string' },
+  { tag: tags.invalid, class: 'invalid' },
 ])
-
-const ERROR_CLASS = getClassName(styles.error)
-const ERROR_MARK = `<span class="${getClassName(styles.errorMark)}"></span>`
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
 
@@ -84,71 +79,75 @@ export function collectErrors(tree: Tree): ErrorRange[] {
   return errors
 }
 
-export function renderHighlight(text: string, tree: Tree, errors: ErrorRange[] = []): string {
-  const end = text.length
-  const spans: { from: number; to: number; className: string }[] = []
+export interface Token {
+  from: number
+  to: number
+  name: TokenName
+}
+
+function widenError(text: string, error: ErrorRange): ErrorRange | undefined {
+  if (error.from < error.to) {
+    return error
+  }
+  if (error.from < text.length && text[error.from] !== '\n') {
+    return { from: error.from, to: error.from + 1 }
+  }
+  if (error.from > 0 && text[error.from - 1] !== '\n') {
+    return { from: error.from - 1, to: error.from }
+  }
+  return undefined
+}
+
+export function collectTokens(text: string, tree: Tree, errors: ErrorRange[] = []): Token[] {
+  const tokens: Token[] = []
   highlightTree(
     tree,
     highlighter,
-    (from, to, className) => {
-      spans.push({ from, to, className })
+    (from, to, names) => {
+      for (const name of names.split(' ')) {
+        tokens.push({ from, to, name: name as TokenName })
+      }
     },
     0,
-    end,
+    text.length,
   )
-
-  const cuts = new Set([0, end])
-  for (const span of spans) {
-    cuts.add(span.from)
-    cuts.add(span.to)
-  }
-  const marks = new Set<number>()
-  const errorDelta = new Map<number, number>()
   for (const error of errors) {
-    if (error.from === error.to) {
-      marks.add(error.from)
-      cuts.add(error.from)
-    } else {
-      cuts.add(error.from)
-      cuts.add(error.to)
-      errorDelta.set(error.from, (errorDelta.get(error.from) ?? 0) + 1)
-      errorDelta.set(error.to, (errorDelta.get(error.to) ?? 0) - 1)
+    const range = widenError(text, error)
+    if (range && range.to <= text.length) {
+      tokens.push({ ...range, name: 'error' })
     }
   }
-  const points = [...cuts].filter((pos) => pos <= end).sort((a, b) => a - b)
-
-  let html = ''
-  let spanIndex = 0
-  let errorDepth = 0
-  for (let i = 0; i < points.length; i++) {
-    const from = points[i]
-    errorDepth += errorDelta.get(from) ?? 0
-    if (marks.has(from)) {
-      html += ERROR_MARK
-    }
-    const to = points[i + 1]
-    if (to === undefined) {
-      break
-    }
-    while (spanIndex < spans.length && spans[spanIndex].to <= from) {
-      spanIndex++
-    }
-    const span = spans[spanIndex]
-    const classes: string[] = []
-    if (span && span.from <= from) {
-      classes.push(span.className)
-    }
-    if (errorDepth > 0) {
-      classes.push(ERROR_CLASS)
-    }
-    const content = escapeHTML(text.slice(from, to))
-    html += classes.length > 0 ? `<span class="${classes.join(' ')}">${content}</span>` : content
-  }
-  return html
+  return tokens
 }
 
-export function renderEditor(text: string, tree: Tree, errors: ErrorRange[]): string {
-  return renderHighlight(text, tree, errors) + (text.endsWith('\n') ? ' ' : '')
+const TOKEN_CLASSES = Object.fromEntries(
+  Object.entries(styles).map(([name, style]) => [name, getClassName(style)]),
+) as Record<TokenName, string>
+
+export function renderHighlight(text: string, tree: Tree, errors: ErrorRange[] = []): string {
+  const tokens = collectTokens(text, tree, errors)
+  const cuts = new Set([0, text.length])
+  const opened = new Map<number, Token[]>()
+  for (const token of tokens) {
+    cuts.add(token.from)
+    cuts.add(token.to)
+    opened.set(token.from, [...(opened.get(token.from) ?? []), token])
+  }
+  const points = [...cuts].sort((a, b) => a - b)
+
+  let html = ''
+  let active: Token[] = []
+  for (let i = 0; i < points.length - 1; i++) {
+    const from = points[i]
+    const to = points[i + 1]
+    active = [...active.filter((token) => token.to > from), ...(opened.get(from) ?? [])]
+    const content = escapeHTML(text.slice(from, to))
+    html +=
+      active.length > 0
+        ? `<span class="${active.map((token) => TOKEN_CLASSES[token.name]).join(' ')}">${content}</span>`
+        : content
+  }
+  return html
 }
 
 export function renderLineNumbers(count: number): string {

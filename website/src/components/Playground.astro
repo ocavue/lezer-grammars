@@ -1,8 +1,14 @@
 ---
 import * as stylex from '@stylexjs/stylex'
 
-import { collectErrors, describeErrors, renderEditor, renderLineNumbers } from '../lib/highlight.ts'
+import {
+  collectErrors,
+  describeErrors,
+  renderHighlight,
+  renderLineNumbers,
+} from '../lib/highlight.ts'
 import type { Language } from '../lib/languages.ts'
+import { highlightStyles } from '../lib/syntax.styles.ts'
 import { findPath, flattenTree, renderTreeRows, TREE_LIST_CLASS } from '../lib/tree.ts'
 import { focus } from '../styles/shared.ts'
 import Icon from './Icon.astro'
@@ -69,7 +75,10 @@ const lineCount = text.split('\n').length
             aria-hidden="true"
             data-highlight
             {...stylex.props(styles.layer, styles.highlight)}
-          ><code set:html={renderEditor(text, tree, errors)} /></pre>
+          ><code
+            {...stylex.props(highlightStyles.editor)}
+            set:html={renderHighlight(text, tree, errors)}
+          /></pre>
           <textarea
             data-input
             readonly

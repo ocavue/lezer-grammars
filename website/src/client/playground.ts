@@ -5,7 +5,8 @@ import {
   collectErrors,
   describeErrors,
   escapeHTML,
-  renderEditor,
+  collectTokens,
+  renderHighlight,
   renderLineNumbers,
   type ErrorRange,
 } from '../lib/highlight.ts'
@@ -17,7 +18,17 @@ import {
   ROW_CLASS,
   type TreeRow,
 } from '../lib/tree.ts'
+import { syntaxStyles, type TokenName } from '../lib/syntax.styles.ts'
 import { focus, getClassName } from '../styles/shared.ts'
+
+const HIGHLIGHTS = new Map<TokenName, Highlight>()
+if ('highlights' in CSS) {
+  for (const name of Object.keys(syntaxStyles) as TokenName[]) {
+    const highlight = new Highlight()
+    HIGHLIGHTS.set(name, highlight)
+    CSS.highlights.set(`syntax-${name}`, highlight)
+  }
+}
 
 const parsers = import.meta.glob<Parser>('../../../grammars/*/src/index.ts', { import: 'parser' })
 
@@ -183,7 +194,7 @@ class Playground {
 
   private renderCode(): void {
     this.errors = collectErrors(this.tree)
-    this.highlight.innerHTML = renderEditor(this.text, this.tree, this.errors)
+    this.paint()
 
     const lineCount = countLines(this.text, this.text.length)
     if (lineCount !== this.lineCount) {
@@ -197,6 +208,31 @@ class Playground {
     this.resetButton.disabled = this.text === this.initial
     this.treeDirty = true
     this.schedule()
+  }
+
+  private paint(): void {
+    if (!('highlights' in CSS)) {
+      this.highlight.innerHTML = renderHighlight(this.text, this.tree, this.errors)
+      return
+    }
+    this.highlight.textContent = this.text
+    const node = this.highlight.firstChild
+    for (const highlight of HIGHLIGHTS.values()) {
+      highlight.clear()
+    }
+    if (!node) {
+      return
+    }
+    for (const token of collectTokens(this.text, this.tree, this.errors)) {
+      HIGHLIGHTS.get(token.name)?.add(
+        new StaticRange({
+          startContainer: node,
+          startOffset: token.from,
+          endContainer: node,
+          endOffset: token.to,
+        }),
+      )
+    }
   }
 
   private schedule(): void {
