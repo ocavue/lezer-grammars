@@ -1,0 +1,70 @@
+@dialects { ros1 }
+
+@top Document { line? (newline line?)* }
+
+line { Annotation? declaration | Annotation | Separator }
+
+declaration {
+  Field<Type, scalar, scalar> | Constant<Type, scalar> |
+  Field<StringType, stringValue, stringElement> | Constant<StringType, stringConstant>
+}
+
+Field<type, value, element> { type (Property value? | ArraySize Property Array<element>?) }
+Constant<type, value> { type ConstantName "=" value }
+
+Property { identifier }
+ConstantName { identifier }
+
+Type { TypeName ("/" TypeName)? }
+TypeName { typeWord }
+StringType { StringName ("<=" Integer)? }
+StringName { @specialize<typeWord, "string" | "wstring"> }
+ArraySize { "[" ("<="? Integer)? "]" }
+
+Array<element> { "[" (element ("," element)* ","?)? "]" }
+scalar { Boolean | Number }
+stringConstant { (legacyString | suffixed | String | constantText)? }
+stringElement { quotedElement+ elementText? | elementText }
+stringValue { suffixed | String | BareString }
+
+@skip { space | Comment }
+
+@external tokens arrayElement from "./tokens.ts" { elementText[@name=BareString] }
+
+@tokens {
+  space { $[ \t\u{feff}]+ }
+  newline { "\r\n" | $[\r\n] }
+  Comment { "#" ![\r\n]* }
+  Annotation { "@optional" }
+  Separator { "---" }
+  identifier { $[a-zA-Z] $[a-zA-Z0-9_]* }
+  typeWord { identifier }
+  Integer { @digit+ }
+  Boolean { $[tT] $[rR] $[uU] $[eE] | $[fF] $[aA] $[lL] $[sS] $[eE] }
+  Number {
+    $[+\-]? (
+      $[nN] $[aA] $[nN] |
+      $[iI] $[nN] $[fF] ($[iI] $[nN] $[iI] $[tT] $[yY])? |
+      "0" ($[xX] $[0-9a-fA-F]+ | $[bB] $[01]+ | $[oO] $[0-7]+) |
+      (@digit+ ("." @digit*)? | "." @digit+) ($[eE] $[+\-]? @digit+)?
+    )
+  }
+  escape { "\\" ![#\r\n] }
+  doubleQuoted { '"' (![#\\\r\n"] | escape)* '"' }
+  singleQuoted { "'" (![#\\\r\n'] | escape)* "'" }
+  String { doubleQuoted | singleQuoted }
+  quotedElement[@name=String] { String }
+  legacyString[@dialect=ros1, @name=BareString] { ![\u{feff} \t\r\n] ![\r\n]* }
+  suffixed[@name=BareString] {
+    doubleQuoted ![#\r\n]* !["# \t\r\n] |
+    singleQuoted ![#\r\n]* !['# \t\r\n]
+  }
+  @precedence { legacyString, Comment, suffixed, String, constantText }
+  @precedence { suffixed, String, BareString }
+  constantText[@name=BareString] { ![\u{feff} \t\r\n#] textTail }
+  BareString { ![\u{feff} \t\r\n#=] textTail }
+  textTail { (![ \t\r\n#] | $[ \t]+ ![ \t\r\n#])* }
+}
+
+@external propSource rosmsgHighlighting from "./highlight.ts"
+@detectDelim
