@@ -12,3 +12,5 @@ end
 if (x > 0) y = -x; end
 if ready disp done, end
 y = 2;
+if x -1, y = 1; end
+if ~isempty(frag.end) disp(frag.end), end

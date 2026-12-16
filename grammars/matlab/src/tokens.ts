@@ -264,7 +264,9 @@ export const separatorTokenizer: ExternalTokenizer = new ExternalTokenizer(
       i = skipSpaces(input, next)
     }
     const c = peek(input, i)
-    if (term === terms.conditionEnd && (c === PAREN_OPEN || c === BRACE_OPEN)) return
+    if (term === terms.conditionEnd && (c === PAREN_OPEN || c === BRACE_OPEN || c === PLUS || c === DASH)) {
+      return
+    }
     if (startsElement(c, peek(input, i + 1))) input.acceptToken(term, length)
   },
   { contextual: true },
@@ -351,7 +353,9 @@ const blockKeywords = new Map<string, number>([
 
 export function keywords(value: unknown, stack: unknown): number {
   if (value === 'end') {
-    if (((stack as Stack).context as Brackets).depth > 0) return terms.End
+    if (((stack as Stack).context as Brackets).depth > 0 && (stack as Stack).canShift(terms.End)) {
+      return terms.End
+    }
     return (stack as Stack).canShift(terms.endKeyword) ? terms.endKeyword : -1
   }
   const term = hardKeywords.get(value as string)
@@ -503,6 +507,9 @@ function needsOuterEnd(input: InputStream): boolean {
           (word.startsWith('end') && hardKeywords.get(word) === terms.endKeyword)
         ) {
           balance++
+          if (balance > 0) return true
+        } else if (word === 'function' && i > 0 && wasLineStart) {
+          return balance === 0
         } else if (blockOpeners.has(word)) {
           balance--
         } else if (wasLineStart && lineOpeners.has(word)) {
