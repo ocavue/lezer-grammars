@@ -174,6 +174,7 @@ export const contextual: ExternalTokenizer = new ExternalTokenizer(
     )
       input.acceptToken(t.commentBreak, end)
     else if (stack.canShift(t.innerBreak)) input.acceptToken(t.innerBreak, end)
+    else if (name === 'if' && stack.canShift(t.bodyIf)) input.acceptToken(t.bodyIf, end)
     else if (name === 'if' && stack.canShift(t.caseIf) && startsCases(input, end))
       input.acceptToken(t.caseIf, end)
     else if (name === 'else' && stack.canShift(t.caseElse)) input.acceptToken(t.caseElse, end)
