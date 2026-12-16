@@ -1,0 +1,93 @@
+@top Script { (statement | newline)* }
+@skip { space | Comment | BlockComment }
+@context indentation from "./tokens.ts"
+@external tokens layout from "./tokens.ts" { indent, dedent, eof, continuation }
+@external propSource genieHighlighting from "./highlight.ts"
+@precedence { attach, call, typed }
+
+statement { common | LocalDeclaration }
+common { (FunctionDeclaration | TypeDeclaration | VariableDeclaration | PropertyDeclaration |
+  Init | IfStatement | LoopStatement | ReturnStatement | UsingStatement | ExpressionStatement | Finalizer) }
+end { newline (!attach newline)* | eof }
+Block { indent (statement | newline)+ dedent }
+
+kw<word> { @specialize[@name=Keyword]<identifier, word> }
+FunctionDeclaration { kw<"def" | "delegate" | "signal"> Modifier* FunctionName ParamList part* end Block? }
+FunctionName { identifier }
+ParamList { "(" arguments ")" }
+TypeDeclaration { kw<"class" | "interface" | "struct" | "enum" | "exception"> Modifier* TypeName part* end TypeBlock? | kw<"namespace"> TypeName part* end Block? }
+VariableDeclaration { kw<"var" | "const"> VariableDefinition part* end Block? }
+VariableDefinition { identifier }
+PropertyDeclaration { kw<"prop"> Modifier* PropertyDefinition part* end Block? }
+PropertyDefinition { identifier }
+Init { kw<"init" | "construct"> part* end Block? }
+InlineBody { kw<"do"> statement }
+IfStatement { (kw<"if" | "case" | "when"> | kw<"else"> kw<"if">?) part* (InlineBody | end Block?) }
+LoopStatement { (kw<"for" | "while"> | kw<"do">) declarationKeyword? part* (InlineBody | end Block?) }
+ReturnStatement { kw<"return" | "yield" | "raise"> part* end Block? }
+UsingStatement { (kw<"using"> part+ | kw<"uses"> part*) end Block? }
+Finalizer { kw<"final"> end Block? }
+ExpressionStatement { part+ end Block? }
+
+arguments { breaks (argumentPart continuation* | ("," | Operator | WordOperator) breaks)* }
+breaks { (newline | continuation)* }
+inner { part | newline }
+declarationKeyword { kw<"var" | "const"> }
+part { argumentPart | Operator | WordOperator | "," }
+argumentPart { VariableName | CallExpression | ParenthesizedExpression | ArrayExpression | Initializer |
+  Member | Number | String | RawString | Character | Boolean | Null | BuiltinType |
+  Modifier | ControlKeyword | ":" | ";" | Directive }
+CallExpression { (VariableName | Member) !call ArgList }
+ArgList { "(" arguments ")" }
+ParenthesizedExpression { "(" arguments ")" }
+ArrayExpression { "[" inner* "]" }
+Initializer { "{" inner* "}" }
+Member { "." Property }
+Property { identifier }
+VariableName { identifier }
+TypeBlock[@name=Block] { indent (common | FieldDeclaration | newline)+ dedent }
+LocalName[@name=VariableDefinition] { identifier !typed }
+LocalDeclaration[@name=VariableDeclaration] { LocalName ":" part+ end Block? }
+FieldName { identifier !typed }
+FieldDeclaration { FieldName ":" part+ end Block? }
+TypeName { identifier }
+Modifier { @specialize<identifier,
+    "abstract" | "static" | "override" | "virtual" | "readonly" | "private"
+  | "public" | "protected" | "internal" | "async" | "weak" | "owned"
+  | "unowned" | "inline" | "extern" | "sealed" | "volatile"
+> }
+WordOperator[@name=ControlKeyword] { @specialize<identifier, "and" | "or" | "not" | "is" | "isa" | "as" | "in"> }
+ControlKeyword { @specialize<identifier,
+    "to" | "downto" | "step" | "of" | "new"
+  | "implements" | "raises" | "try" | "except" | "finally" | "break"
+  | "continue" | "pass" | "get" | "set" | "this" | "self"
+  | "super" | "base" | "out" | "ref" | "lock" | "delete"
+  | "typeof" | "sizeof"
+> }
+Boolean { @specialize<identifier, "true" | "false"> }
+Null { @specialize<identifier, "null"> }
+BuiltinType { @specialize<identifier,
+    "int" | "uint" | "long" | "ulong" | "short" | "ushort"
+  | "char" | "uchar" | "unichar" | "string" | "float" | "double"
+  | "bool" | "int8" | "int16" | "int32" | "int64" | "uint8"
+  | "uint16" | "uint32" | "uint64" | "void" | "array" | "list"
+  | "dict"
+> }
+
+@tokens {
+  "(" ")" "[" "]" "{" "}" "." ":" "," ";"
+  space { $[ \t\u{feff}]+ }
+  newline { "\r\n" | $[\r\n] }
+  identifier { "@"? ($[a-zA-Z_] | $[\u{80}-\u{fefe}]) ($[a-zA-Z_0-9] | $[\u{80}-\u{fefe}])* }
+  Comment { "//" ![\n\r]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  Directive { "#" ![\r\n]* }
+  Number { ("0" $[xX] $[a-fA-F0-9]+ | @digit+ ("." @digit+)? ($[eE] $[+\-]? @digit+)?) $[uUlLfFdD]* }
+  String { "@"? '"' (!["\\\n\r] | "\\" ![\n\r])* '"' }
+  RawString { '"""' (!["] | '"' !["] | '""' !["])* '"""' }
+  Character { "'" (!['\\\n\r] | "\\" ![\n\r])+ "'" }
+  Operator { $[+\-*/%&|^!~=<>?]+ | "..." }
+  @precedence { RawString, String, identifier }
+  @precedence { Comment, BlockComment, Operator, "." }
+}
+@detectDelim
