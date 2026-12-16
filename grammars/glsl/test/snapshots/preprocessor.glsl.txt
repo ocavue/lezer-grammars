@@ -1,0 +1,142 @@
+ 1 │ #version 300 es
+   │ └──────┤ └────┴─ PreprocArg · meta
+   │        └──────── PreprocDirectiveName · meta
+   │                  in Program › PreprocDirective
+ 2 │ #version 460 core
+   │ └──────┤ └──────┴─ PreprocArg · meta
+   │        └────────── PreprocDirectiveName · meta
+   │                    in Program › PreprocDirective
+ 3 │ #extension GL_GOOGLE_include_directive : require
+   │ └────────┤ └───────────────────────────────────┴─ PreprocArg · meta
+   │          └─────────────────────────────────────── PreprocDirectiveName · meta
+   │                                                   in Program › PreprocDirective
+ 4 │ #extension GL_ARB_separate_shader_objects : enable
+   │ └────────┤ └─────────────────────────────────────┴─ PreprocArg · meta
+   │          └───────────────────────────────────────── PreprocDirectiveName · meta
+   │                                                     in Program › PreprocDirective
+ 5 │ #define PI 3.14159265
+   │ └─────┤ └┤ └────────┴─ PreprocArg · meta
+   │       │  └──────────── MacroName · macroName
+   │       └─────────────── PreprocDirectiveName · meta
+   │                        in Program › PreprocDirective
+ 6 │ #define SQUARE(x) ((x) * (x))
+   │ └─────┤ └────┤└─────────────┴─ PreprocArg · meta
+   │       │      └──────────────── MacroName · macroName
+   │       └─────────────────────── PreprocDirectiveName · meta
+   │                                in Program › PreprocDirective
+ 7 │ #define LONG_MACRO(a, b) \
+   │ └─────┤ └────────┤└──────┴─ PreprocArg · meta
+   │       │          └───────── MacroName · macroName
+   │       └──────────────────── PreprocDirectiveName · meta
+   │                             in Program › PreprocDirective
+ 8 │   ((a) + \
+   │ └────────┴─ PreprocArg · meta
+   │             in Program › PreprocDirective
+ 9 │    (b))
+   │ └─────┴─ PreprocArg · meta
+   │          in Program › PreprocDirective
+10 │ #undef PI
+   │ └────┤ └┴─ MacroName · macroName
+   │      └──── PreprocDirectiveName · meta
+   │            in Program › PreprocDirective
+11 │ #ifdef USE_FOG
+   │ └────┤ └─────┴─ MacroName · macroName
+   │      └───────── PreprocDirectiveName · meta
+   │                 in Program › PreprocDirective
+12 │ #ifndef FOG_DENSITY
+   │ └─────┤ └─────────┴─ MacroName · macroName
+   │       └───────────── PreprocDirectiveName · meta
+   │                      in Program › PreprocDirective
+13 │ # define FOG_DENSITY 0.5
+   │ └──────┤ └─────────┤ └─┴─ PreprocArg · meta
+   │        │           └───── MacroName · macroName
+   │        └───────────────── PreprocDirectiveName · meta
+   │                           in Program › PreprocDirective
+14 │ #endif
+   │ └────┴─ PreprocDirectiveName · meta
+   │         in Program › PreprocDirective
+15 │ #elif defined(USE_HAZE) && HAZE_LEVEL > 2
+   │ └───┤ └─────────────────────────────────┴─ PreprocArg · meta
+   │     └───────────────────────────────────── PreprocDirectiveName · meta
+   │                                            in Program › PreprocDirective
+16 │ #else
+   │ └───┴─ PreprocDirectiveName · meta
+   │        in Program › PreprocDirective
+17 │ #endif
+   │ └────┴─ PreprocDirectiveName · meta
+   │         in Program › PreprocDirective
+18 │ #if __VERSION__ >= 300 // trailing comment
+   │ └─┤ └─────────────────┤└─────────────────┴─ LineComment · comment
+   │   │                   └──────────────────── PreprocArg · meta
+   │   └──────────────────────────────────────── PreprocDirectiveName · meta
+   │                                             in Program › PreprocDirective
+19 │ #endif /* block comment */
+   │ └────┤ └─────────────────┴─ BlockComment · comment
+   │      └───────────────────── PreprocDirectiveName · meta
+   │                             in Program › PreprocDirective
+20 │ #include "common.glsl"
+   │ └──────┤ └───────────┴─ String · string
+   │        └─────────────── PreprocDirectiveName · meta
+   │                         in Program › PreprocDirective
+21 │ #include <packing>
+   │ └──────┤ └───────┴─ HeaderName · string
+   │        └─────────── PreprocDirectiveName · meta
+   │                     in Program › PreprocDirective
+22 │ #pragma optimize(off)
+   │ └─────┤ └───────────┴─ PreprocArg · meta
+   │       └─────────────── PreprocDirectiveName · meta
+   │                        in Program › PreprocDirective
+23 │ #define B /* c */ 2
+   │ └─────┤ │ └─────┤ └─ PreprocArg · meta
+   │       │ │       └─── BlockComment · comment
+   │       │ └─────────── MacroName · macroName
+   │       └───────────── PreprocDirectiveName · meta
+   │                      in Program › PreprocDirective
+24 │ #if A /* c */ && B
+   │ └─┤ └┤└─────┤ └──┴─ PreprocArg · meta
+   │   │  │      └────── BlockComment · comment
+   │   │  └───────────── PreprocArg · meta
+   │   └──────────────── PreprocDirectiveName · meta
+   │                     in Program › PreprocDirective
+25 │ #endif
+   │ └────┴─ PreprocDirectiveName · meta
+   │         in Program › PreprocDirective
+26 │ #pragma debug(on)
+   │ └─────┤ └───────┴─ PreprocArg · meta
+   │       └─────────── PreprocDirectiveName · meta
+   │                    in Program › PreprocDirective
+27 │ #line 10 2
+   │ └───┤ └──┴─ PreprocArg · meta
+   │     └────── PreprocDirectiveName · meta
+   │             in Program › PreprocDirective
+28 │ #error unsupported configuration
+   │ └────┤ └───────────────────────┴─ PreprocArg · meta
+   │      └─────────────────────────── PreprocDirectiveName · meta
+   │                                   in Program › PreprocDirective
+29 │ #
+   │ └─ PreprocDirectiveName · meta
+   │    in Program › PreprocDirective
+30 │ void main() {
+   │ └──┤ └──┤││ └─ "{" · punctuation                        in Program › FunctionDefinition › CompoundStatement
+   │    │    ││└─── ")" · punctuation                        in Program › FunctionDefinition › ParameterList
+   │    │    │└──── "(" · punctuation                        in Program › FunctionDefinition › ParameterList
+   │    │    └───── FunctionName · variableName.definition   in Program › FunctionDefinition
+   │    └────────── PrimitiveType · typeName                 in Program › FunctionDefinition › TypeSpecifier
+31 │ #ifdef USE_MAP
+   │ └────┤ └─────┴─ MacroName · macroName
+   │      └───────── PreprocDirectiveName · meta
+   │                 in Program › FunctionDefinition › CompoundStatement › PreprocDirective
+32 │   gl_FragColor = vec4(1.0);
+   │   └──────────┤ │ └──┤│└─┤│└─ ";" · punctuation           in Program › FunctionDefinition › CompoundStatement › ExpressionStatement
+   │              │ │    ││  │└── ")" · punctuation           in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList
+   │              │ │    ││  └─── Number · number             in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList
+   │              │ │    │└────── "(" · punctuation           in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList
+   │              │ │    └─────── PrimitiveType · typeName    in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression
+   │              │ └──────────── "=" · operator              in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression
+   │              └────────────── Identifier · variableName   in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression
+33 │ #endif
+   │ └────┴─ PreprocDirectiveName · meta
+   │         in Program › FunctionDefinition › CompoundStatement › PreprocDirective
+34 │ }
+   │ └─ "}" · punctuation
+   │    in Program › FunctionDefinition › CompoundStatement
