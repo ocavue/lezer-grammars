@@ -96,6 +96,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/groovy`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/groovy)
 - [`@lezer-grammars/handlebars`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/handlebars)
 - [`@lezer-grammars/hcl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/hcl)
+- [`@lezer-grammars/hjson`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/hjson)
 - [`@lezer-grammars/hlsl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/hlsl)
 - [`@lezer-grammars/html`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/html)
 - [`@lezer-grammars/http`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/http)
