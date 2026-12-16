@@ -1,0 +1,42 @@
+ 1 │ x := "unterminated
+   │ │ └┤ └───────────┴─ String · string
+   │ │  └─────────────── ":=" · operator
+   │ └────────────────── VariableDefinition · variableName.definition
+   │                     in Justfile › Assignment
+ 2 │ y := "ok"
+   │ └────┤└┤└─ ⚠                                      in Justfile › Recipe › RecipeName
+   │      ││└── RecipeName · variableName.definition   in Justfile › Recipe
+   │      │└─── ⚠                                      in Justfile
+   │      └──── String · string                        in Justfile › Assignment
+ 3 │ z := + 1
+   │ └──────┴─ ⚠
+   │           in Justfile › Recipe › RecipeName
+ 4 │ w := "ok"
+   │ └────┤└┤└─ ⚠                                         in Justfile › Recipe › Parameter
+   │      │ └── ParameterName · variableName.definition   in Justfile › Recipe › Parameter
+   │      └──── ⚠                                         in Justfile › Recipe › RecipeName
+ 5 │ bad recipe ::: here
+   │ └─────────────────┴─ ⚠
+   │                      in Justfile › Recipe › Parameter
+ 6 │ good:
+   │ └───┴─ ⚠
+   │        in Justfile › Recipe › Parameter
+ 7 │     echo fine
+   │ └───────────┴─ ⚠
+   │                in Justfile › Recipe › Parameter
+ 8 │ alias := nothing
+   │ └──────────────┴─ ⚠
+   │                   in Justfile › Recipe › Parameter
+ 9 │ alias a := good
+   │ └─────────────┴─ ⚠
+   │                  in Justfile › Recipe › Parameter
+10 │ q := if a == b { "c"
+   │ └────────────────┤│└─ ⚠
+   │                  │└── ParameterName · variableName.definition
+   │                  └─── ⚠
+   │                       in Justfile › Recipe › Parameter
+11 │ r := "ok"
+   │ └────┤└┤│└─ ⚠                                         in Justfile › Recipe
+   │      │ │└── ⚠                                         in Justfile › Recipe › Parameter
+   │      │ └─── ParameterName · variableName.definition   in Justfile › Recipe › Parameter
+   │      └───── ⚠                                         in Justfile › Recipe › Parameter

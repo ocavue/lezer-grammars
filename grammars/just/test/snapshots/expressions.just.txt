@@ -1,0 +1,203 @@
+ 1 │ set lists
+   │ └─┤ └───┴─ SettingName · propertyName
+   │   └─────── Keyword · keyword
+   │            in Justfile › Setting
+ 2 │
+ 3 │ a := "a"
+   │ │ └┤ └─┴─ String · string
+   │ │  └───── ":=" · operator
+   │ └──────── VariableDefinition · variableName.definition
+   │           in Justfile › Assignment
+ 4 │ b := 'b' + a
+   │ │ └┤ └─┤ │ └─ VariableName · variableName                    in Justfile › Assignment › BinaryExpression
+   │ │  │   │ └─── "+" · operator                                 in Justfile › Assignment › BinaryExpression
+   │ │  │   └───── String · string                                in Justfile › Assignment › BinaryExpression
+   │ │  └───────── ":=" · operator                                in Justfile › Assignment
+   │ └──────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+ 5 │ c := a + b + "c"
+   │ │ └┤ │ │ │ │ └─┴─ String · string                                in Justfile › Assignment › BinaryExpression › BinaryExpression
+   │ │  │ │ │ │ └───── "+" · operator                                 in Justfile › Assignment › BinaryExpression › BinaryExpression
+   │ │  │ │ │ └─────── VariableName · variableName                    in Justfile › Assignment › BinaryExpression › BinaryExpression
+   │ │  │ │ └───────── "+" · operator                                 in Justfile › Assignment › BinaryExpression
+   │ │  │ └─────────── VariableName · variableName                    in Justfile › Assignment › BinaryExpression
+   │ │  └───────────── ":=" · operator                                in Justfile › Assignment
+   │ └──────────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+ 6 │ path := "/usr" / "local" / "bin"
+   │ └──┤ └┤ └────┤ │ └─────┤ │ └───┴─ String · string                                in Justfile › Assignment › BinaryExpression › BinaryExpression
+   │    │  │      │ │       │ └─────── "/" · operator                                 in Justfile › Assignment › BinaryExpression › BinaryExpression
+   │    │  │      │ │       └───────── String · string                                in Justfile › Assignment › BinaryExpression › BinaryExpression
+   │    │  │      │ └───────────────── "/" · operator                                 in Justfile › Assignment › BinaryExpression
+   │    │  │      └─────────────────── String · string                                in Justfile › Assignment › BinaryExpression
+   │    │  └────────────────────────── ":=" · operator                                in Justfile › Assignment
+   │    └───────────────────────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+ 7 │ root := / "etc"
+   │ └──┤ └┤ │ └───┴─ String · string                                in Justfile › Assignment › UnaryExpression
+   │    │  │ └─────── "/" · operator                                 in Justfile › Assignment › UnaryExpression
+   │    │  └───────── ":=" · operator                                in Justfile › Assignment
+   │    └──────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+ 8 │ joined := a ++ b
+   │ └────┤ └┤ │ └┤ └─ VariableName · variableName                    in Justfile › Assignment › BinaryExpression
+   │      │  │ │  └─── "++" · operator                                in Justfile › Assignment › BinaryExpression
+   │      │  │ └────── VariableName · variableName                    in Justfile › Assignment › BinaryExpression
+   │      │  └──────── ":=" · operator                                in Justfile › Assignment
+   │      └─────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+ 9 │ cond := if a == "a" { "yes" } else { "no" }
+   │ └──┤ └┤ └┤ │ └┤ └─┤ │ └───┤ │ └──┤ │ └──┤ └─ "}" · punctuation                              in Justfile › Assignment › IfExpression › Block
+   │    │  │  │ │  │   │ │     │ │    │ │    └─── String · string                                in Justfile › Assignment › IfExpression › Block
+   │    │  │  │ │  │   │ │     │ │    │ └──────── "{" · punctuation                              in Justfile › Assignment › IfExpression › Block
+   │    │  │  │ │  │   │ │     │ │    └────────── else · keyword                                 in Justfile › Assignment › IfExpression
+   │    │  │  │ │  │   │ │     │ └─────────────── "}" · punctuation                              in Justfile › Assignment › IfExpression › Block
+   │    │  │  │ │  │   │ │     └───────────────── String · string                                in Justfile › Assignment › IfExpression › Block
+   │    │  │  │ │  │   │ └─────────────────────── "{" · punctuation                              in Justfile › Assignment › IfExpression › Block
+   │    │  │  │ │  │   └───────────────────────── String · string                                in Justfile › Assignment › IfExpression › BinaryExpression
+   │    │  │  │ │  └───────────────────────────── CompareOp · operator                           in Justfile › Assignment › IfExpression › BinaryExpression
+   │    │  │  │ └──────────────────────────────── VariableName · variableName                    in Justfile › Assignment › IfExpression › BinaryExpression
+   │    │  │  └────────────────────────────────── if · keyword                                   in Justfile › Assignment › IfExpression
+   │    │  └───────────────────────────────────── ":=" · operator                                in Justfile › Assignment
+   │    └──────────────────────────────────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+10 │ nested := if a != b { "x" } else if a =~ 'a.*' { "y" } else { "z" }
+   │ └────┤ └┤ └┤ │ └┤ │ │ └─┤ │ └──┤ └┤ │ └┤ └───┤ │ └─┤ │ └──┤ │ └─┤ └─ "}" · punctuation                              in Justfile › Assignment › IfExpression › IfExpression › Block
+   │      │  │  │ │  │ │ │   │ │    │  │ │  │     │ │   │ │    │ │   └─── String · string                                in Justfile › Assignment › IfExpression › IfExpression › Block
+   │      │  │  │ │  │ │ │   │ │    │  │ │  │     │ │   │ │    │ └─────── "{" · punctuation                              in Justfile › Assignment › IfExpression › IfExpression › Block
+   │      │  │  │ │  │ │ │   │ │    │  │ │  │     │ │   │ │    └───────── else · keyword                                 in Justfile › Assignment › IfExpression › IfExpression
+   │      │  │  │ │  │ │ │   │ │    │  │ │  │     │ │   │ └────────────── "}" · punctuation                              in Justfile › Assignment › IfExpression › IfExpression › Block
+   │      │  │  │ │  │ │ │   │ │    │  │ │  │     │ │   └──────────────── String · string                                in Justfile › Assignment › IfExpression › IfExpression › Block
+   │      │  │  │ │  │ │ │   │ │    │  │ │  │     │ └──────────────────── "{" · punctuation                              in Justfile › Assignment › IfExpression › IfExpression › Block
+   │      │  │  │ │  │ │ │   │ │    │  │ │  │     └────────────────────── String · string                                in Justfile › Assignment › IfExpression › IfExpression › BinaryExpression
+   │      │  │  │ │  │ │ │   │ │    │  │ │  └──────────────────────────── CompareOp · operator                           in Justfile › Assignment › IfExpression › IfExpression › BinaryExpression
+   │      │  │  │ │  │ │ │   │ │    │  │ └─────────────────────────────── VariableName · variableName                    in Justfile › Assignment › IfExpression › IfExpression › BinaryExpression
+   │      │  │  │ │  │ │ │   │ │    │  └───────────────────────────────── if · keyword                                   in Justfile › Assignment › IfExpression › IfExpression
+   │      │  │  │ │  │ │ │   │ │    └──────────────────────────────────── else · keyword                                 in Justfile › Assignment › IfExpression
+   │      │  │  │ │  │ │ │   │ └───────────────────────────────────────── "}" · punctuation                              in Justfile › Assignment › IfExpression › Block
+   │      │  │  │ │  │ │ │   └─────────────────────────────────────────── String · string                                in Justfile › Assignment › IfExpression › Block
+   │      │  │  │ │  │ │ └─────────────────────────────────────────────── "{" · punctuation                              in Justfile › Assignment › IfExpression › Block
+   │      │  │  │ │  │ └───────────────────────────────────────────────── VariableName · variableName                    in Justfile › Assignment › IfExpression › BinaryExpression
+   │      │  │  │ │  └─────────────────────────────────────────────────── CompareOp · operator                           in Justfile › Assignment › IfExpression › BinaryExpression
+   │      │  │  │ └────────────────────────────────────────────────────── VariableName · variableName                    in Justfile › Assignment › IfExpression › BinaryExpression
+   │      │  │  └──────────────────────────────────────────────────────── if · keyword                                   in Justfile › Assignment › IfExpression
+   │      │  └─────────────────────────────────────────────────────────── ":=" · operator                                in Justfile › Assignment
+   │      └────────────────────────────────────────────────────────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+11 │ logic := a || b
+   │ └───┤ └┤ │ └┤ └─ VariableName · variableName                    in Justfile › Assignment › BinaryExpression
+   │     │  │ │  └─── "||" · operator                                in Justfile › Assignment › BinaryExpression
+   │     │  │ └────── VariableName · variableName                    in Justfile › Assignment › BinaryExpression
+   │     │  └──────── ":=" · operator                                in Justfile › Assignment
+   │     └─────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+12 │ both := a && b
+   │ └──┤ └┤ │ └┤ └─ VariableName · variableName                    in Justfile › Assignment › BinaryExpression
+   │    │  │ │  └─── "&&" · operator                                in Justfile › Assignment › BinaryExpression
+   │    │  │ └────── VariableName · variableName                    in Justfile › Assignment › BinaryExpression
+   │    │  └──────── ":=" · operator                                in Justfile › Assignment
+   │    └─────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+13 │ negated := !""
+   │ └─────┤ └┤ │└┴─ String · string                                in Justfile › Assignment › UnaryExpression
+   │       │  │ └─── "!" · operator                                 in Justfile › Assignment › UnaryExpression
+   │       │  └───── ":=" · operator                                in Justfile › Assignment
+   │       └──────── VariableDefinition · variableName.definition   in Justfile › Assignment
+14 │ grouped := (a + b) / c
+   │ └─────┤ └┤ ││ │ ││ │ └─ VariableName · variableName                    in Justfile › Assignment › BinaryExpression
+   │       │  │ ││ │ ││ └─── "/" · operator                                 in Justfile › Assignment › BinaryExpression
+   │       │  │ ││ │ │└───── ")" · punctuation                              in Justfile › Assignment › BinaryExpression › ParenthesizedExpression
+   │       │  │ ││ │ └────── VariableName · variableName                    in Justfile › Assignment › BinaryExpression › ParenthesizedExpression › BinaryExpression
+   │       │  │ ││ └──────── "+" · operator                                 in Justfile › Assignment › BinaryExpression › ParenthesizedExpression › BinaryExpression
+   │       │  │ │└────────── VariableName · variableName                    in Justfile › Assignment › BinaryExpression › ParenthesizedExpression › BinaryExpression
+   │       │  │ └─────────── "(" · punctuation                              in Justfile › Assignment › BinaryExpression › ParenthesizedExpression
+   │       │  └───────────── ":=" · operator                                in Justfile › Assignment
+   │       └──────────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+15 │ called := uppercase(a)
+   │ └────┤ └┤ └───────┤││└─ ")" · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │      │  │         ││└── VariableName · variableName                    in Justfile › Assignment › CallExpression › ArgList
+   │      │  │         │└─── "(" · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │      │  │         └──── FunctionName · variableName                    in Justfile › Assignment › CallExpression
+   │      │  └────────────── ":=" · operator                                in Justfile › Assignment
+   │      └───────────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+16 │ many := replace(a, "a", "b")
+   │ └──┤ └┤ └─────┤│││ └─┤│ └─┤└─ ")" · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │    │  │       ││││   ││   └── String · string                                in Justfile › Assignment › CallExpression › ArgList
+   │    │  │       ││││   │└────── "," · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │    │  │       ││││   └─────── String · string                                in Justfile › Assignment › CallExpression › ArgList
+   │    │  │       │││└─────────── "," · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │    │  │       ││└──────────── VariableName · variableName                    in Justfile › Assignment › CallExpression › ArgList
+   │    │  │       │└───────────── "(" · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │    │  │       └────────────── FunctionName · variableName                    in Justfile › Assignment › CallExpression
+   │    │  └────────────────────── ":=" · operator                                in Justfile › Assignment
+   │    └───────────────────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+17 │ trailing := join(a, b, c,)
+   │ └──────┤ └┤ └──┤│││ ││ ││└─ ")" · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │        │  │    ││││ ││ │└── "," · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │        │  │    ││││ ││ └─── VariableName · variableName                    in Justfile › Assignment › CallExpression › ArgList
+   │        │  │    ││││ │└───── "," · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │        │  │    ││││ └────── VariableName · variableName                    in Justfile › Assignment › CallExpression › ArgList
+   │        │  │    │││└──────── "," · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │        │  │    ││└───────── VariableName · variableName                    in Justfile › Assignment › CallExpression › ArgList
+   │        │  │    │└────────── "(" · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │        │  │    └─────────── FunctionName · variableName                    in Justfile › Assignment › CallExpression
+   │        │  └──────────────── ":=" · operator                                in Justfile › Assignment
+   │        └─────────────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+18 │ listed := ["a", "b"]
+   │ └────┤ └┤ │└─┤│ └─┤└─ "]" · punctuation                              in Justfile › Assignment › List
+   │      │  │ │  ││   └── String · string                                in Justfile › Assignment › List
+   │      │  │ │  │└────── "," · punctuation                              in Justfile › Assignment › List
+   │      │  │ │  └─────── String · string                                in Justfile › Assignment › List
+   │      │  │ └────────── "[" · punctuation                              in Justfile › Assignment › List
+   │      │  └──────────── ":=" · operator                                in Justfile › Assignment
+   │      └─────────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+19 │ empty := []
+   │ └───┤ └┤ │└─ "]" · punctuation                              in Justfile › Assignment › List
+   │     │  │ └── "[" · punctuation                              in Justfile › Assignment › List
+   │     │  └──── ":=" · operator                                in Justfile › Assignment
+   │     └─────── VariableDefinition · variableName.definition   in Justfile › Assignment
+20 │ multiline := join(
+   │ └───────┤ └┤ └──┤└─ "(" · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │         │  │    └── FunctionName · variableName                    in Justfile › Assignment › CallExpression
+   │         │  └─────── ":=" · operator                                in Justfile › Assignment
+   │         └────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+21 │   a,
+   │   │└─ "," · punctuation
+   │   └── VariableName · variableName
+   │       in Justfile › Assignment › CallExpression › ArgList
+22 │   b,
+   │   │└─ "," · punctuation
+   │   └── VariableName · variableName
+   │       in Justfile › Assignment › CallExpression › ArgList
+23 │ )
+   │ └─ ")" · punctuation
+   │    in Justfile › Assignment › CallExpression › ArgList
+24 │ os_name := os()
+   │ └─────┤ └┤ └┤│└─ ")" · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │       │  │  │└── "(" · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │       │  │  └─── FunctionName · variableName                    in Justfile › Assignment › CallExpression
+   │       │  └────── ":=" · operator                                in Justfile › Assignment
+   │       └───────── VariableDefinition · variableName.definition   in Justfile › Assignment
+25 │ asserted := assert(a == "a", "a must be a")
+   │ └──────┤ └┤ └────┤││ └┤ └─┤│ └───────────┤└─ ")" · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │        │  │      │││  │   ││             └── String · string                                in Justfile › Assignment › CallExpression › ArgList
+   │        │  │      │││  │   │└──────────────── "," · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │        │  │      │││  │   └───────────────── String · string                                in Justfile › Assignment › CallExpression › ArgList › BinaryExpression
+   │        │  │      │││  └───────────────────── CompareOp · operator                           in Justfile › Assignment › CallExpression › ArgList › BinaryExpression
+   │        │  │      ││└──────────────────────── VariableName · variableName                    in Justfile › Assignment › CallExpression › ArgList › BinaryExpression
+   │        │  │      │└───────────────────────── "(" · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │        │  │      └────────────────────────── FunctionName · variableName                    in Justfile › Assignment › CallExpression
+   │        │  └───────────────────────────────── ":=" · operator                                in Justfile › Assignment
+   │        └──────────────────────────────────── VariableDefinition · variableName.definition   in Justfile › Assignment
+26 │
+27 │ double(x, y) := x + y
+   │ └────┤│││ ││ └┤ │ │ └─ VariableName · variableName               in Justfile › FunctionDefinition › BinaryExpression
+   │      ││││ ││  │ │ └─── "+" · operator                            in Justfile › FunctionDefinition › BinaryExpression
+   │      ││││ ││  │ └───── VariableName · variableName               in Justfile › FunctionDefinition › BinaryExpression
+   │      ││││ ││  └─────── ":=" · operator                           in Justfile › FunctionDefinition
+   │      ││││ │└────────── ")" · punctuation                         in Justfile › FunctionDefinition
+   │      ││││ └─────────── ParameterName · variableName.definition   in Justfile › FunctionDefinition
+   │      │││└───────────── "," · punctuation                         in Justfile › FunctionDefinition
+   │      ││└────────────── ParameterName · variableName.definition   in Justfile › FunctionDefinition
+   │      │└─────────────── "(" · punctuation                         in Justfile › FunctionDefinition
+   │      └──────────────── FunctionName · variableName               in Justfile › FunctionDefinition
+28 │ usage := double("a", "b")
+   │ └───┤ └┤ └────┤│└─┤│ └─┤└─ ")" · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │     │  │      ││  ││   └── String · string                                in Justfile › Assignment › CallExpression › ArgList
+   │     │  │      ││  │└────── "," · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │     │  │      ││  └─────── String · string                                in Justfile › Assignment › CallExpression › ArgList
+   │     │  │      │└────────── "(" · punctuation                              in Justfile › Assignment › CallExpression › ArgList
+   │     │  │      └─────────── FunctionName · variableName                    in Justfile › Assignment › CallExpression
+   │     │  └────────────────── ":=" · operator                                in Justfile › Assignment
+   │     └───────────────────── VariableDefinition · variableName.definition   in Justfile › Assignment

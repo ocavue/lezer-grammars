@@ -1,0 +1,219 @@
+@precedence {
+  prefix,
+  join @right,
+  plus @right,
+  compare @left,
+  and @right,
+  or @right,
+  ifExpr
+}
+
+@top Justfile { (item? newline)* item? }
+
+@skip { space | Comment | ignoredNewline | lineContinuation }
+
+item {
+  AttributeList+ declaration? |
+  declaration
+}
+
+declaration[@isGroup=Declaration] {
+  Recipe |
+  Assignment |
+  ExportDeclaration |
+  UnexportDeclaration |
+  FunctionDefinition |
+  Alias |
+  Setting |
+  Import |
+  Module
+}
+
+AttributeList { bracketOpen Attribute ("," Attribute)* ","? bracketClose }
+
+Attribute { AttributeName (":" String | ArgList)? }
+
+AttributeName { name }
+
+Recipe {
+  "@"? RecipeName Parameter* Variadic? ":"
+  Dependency* ("&&" Dependency+)?
+  RecipeBody?
+}
+
+RecipeName { name }
+
+Parameter { "$"? ParameterName ("=" value)? }
+
+Variadic { ("*" | "+") Parameter }
+
+ParameterName { name }
+
+Dependency { target | "*"? parenOpen target argument* parenClose }
+
+argument { "*" value | expression }
+
+target { RecipeName ("::" RecipeName)* }
+
+RecipeBody { (bodyNewline RecipeLine)+ }
+
+RecipeLine {
+  LinePrefix (Text | Interpolation)* |
+  (Text | Interpolation)+
+}
+
+Interpolation { interpolationStart expression interpolationEnd }
+
+Assignment { VariableDefinition ":=" expression }
+
+VariableDefinition { name }
+
+ExportDeclaration { export Assignment }
+
+UnexportDeclaration { unexport VariableName }
+
+FunctionDefinition {
+  FunctionName parenOpen (ParameterName ("," ParameterName)* ","?)? parenClose ":=" expression
+}
+
+FunctionName { name }
+
+Alias { alias VariableDefinition ":=" target }
+
+Setting { set SettingName (":=" expression)? }
+
+SettingName { name }
+
+Import { import "?"? String? }
+
+Module { mod "?"? ModuleName String? }
+
+ModuleName { name }
+
+expression[@isGroup=Expression] {
+  BinaryExpression |
+  UnaryExpression |
+  IfExpression |
+  value
+}
+
+BinaryExpression {
+  expression !or "||" expression |
+  expression !and "&&" expression |
+  expression !compare CompareOp expression |
+  expression !plus ("+" | "++") expression |
+  expression !join "/" expression
+}
+
+UnaryExpression {
+  !prefix "/" expression |
+  !prefix "!" value
+}
+
+IfExpression {
+  ifKeyword expression Block (elseKeyword (IfExpression | Block))?
+}
+
+Block { braceOpen expression braceClose }
+
+value {
+  CallExpression |
+  VariableName |
+  Boolean |
+  String |
+  Command |
+  List |
+  ParenthesizedExpression
+}
+
+CallExpression[@dynamicPrecedence=1] { calleeName ArgList }
+
+calleeName[@name=FunctionName] { identifier ~callee }
+
+ArgList { parenOpen (expression ("," expression)* ","?)? parenClose }
+
+List { bracketOpen (expression ("," expression)* ","?)? bracketClose }
+
+ParenthesizedExpression { parenOpen expression parenClose }
+
+VariableName { identifier ~callee }
+
+Boolean { trueKeyword | falseKeyword }
+
+String { string }
+
+Command { command }
+
+name { identifier }
+
+export[@name=Keyword] { @extend<identifier, "export"> }
+unexport[@name=Keyword] { @extend<identifier, "unexport"> }
+alias[@name=Keyword] { @extend<identifier, "alias"> }
+set[@name=Keyword] { @extend<identifier, "set"> }
+import[@name=Keyword] { @extend<identifier, "import"> }
+mod[@name=Keyword] { @extend<identifier, "mod"> }
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+trueKeyword[@name=true] { @specialize<identifier, "true"> }
+falseKeyword[@name=false] { @specialize<identifier, "false"> }
+
+@context trackDepth from "./tokens.ts"
+
+@external tokens bodyTokenizer from "./tokens.ts" {
+  LinePrefix
+  Text
+  interpolationStart[@name="{{"]
+}
+
+@external tokens newlineTokenizer from "./tokens.ts" {
+  bodyNewline
+  newline
+  ignoredNewline
+}
+
+@tokens {
+  space { $[ \t\r]+ }
+
+  Comment { "#" ![\n]* }
+
+  identifier { $[a-zA-Z_] $[a-zA-Z0-9_\-]* }
+
+  stringBody {
+    "'''" (!['] | "'" !['] | "''" ![']) * "'''" |
+    "'" ![']* "'" |
+    '"""' (!["\\] | "\\" _ | '"' !["\\] | '""' !["\\])* '"""' |
+    '"' (!["\\] | "\\" _)* '"'
+  }
+
+  string { ($[xf])? stringBody }
+
+  command { "```" (![`] | "`" ![`] | "``" ![`])* "```" | "`" ![`]* "`" }
+
+  CompareOp { "==" | "!=" | "=~" | "!~" }
+
+  interpolationEnd[@name="}}"] { "}}" }
+
+  @precedence { string, identifier }
+  @precedence { CompareOp, "=" }
+  parenOpen[@name="("] { "(" }
+
+  bracketOpen[@name="["] { "[" }
+
+  braceOpen[@name="{"] { "{" }
+
+  lineContinuation { "\\" "\r"? "\n" }
+
+  parenClose[@name=")"] { ")" }
+
+  bracketClose[@name="]"] { "]" }
+
+  braceClose[@name="}"] { "}" }
+
+  @precedence { interpolationEnd, braceClose }
+
+  "@" "$" "*" "+" "++" "/" "!" "?" ":" "::" ":=" "=" "," "||" "&&"
+}
+
+@external propSource justHighlighting from "./highlight.ts"
+
+@detectDelim
