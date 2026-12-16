@@ -4,7 +4,7 @@ import * as terms from './parser.gen.terms.ts'
 import { LESS, LF, CR, SPACE, TAB } from './unicode.ts'
 
 const options = new Set(
-  'title labels offset with w lines points linespoints lp dots impulses boxes vectors filledcurves notitle axes axis ls lt lw lc pt ps linewidth linecolor linestyle dashtype rgb variable palette smooth every index matrix binary via errors nooutput in sum grid key xlabel ylabel zlabel xrange yrange zrange logscale terminal term output samples isosamples style data function size origin multiplot layout view border xtics ytics label arrow object format left right top bottom center'.split(
+  'title labels offset with w lines points linespoints lp dots impulses boxes vectors filledcurves notitle axes axis rotate by font textcolor tc ls lt lc pt ps linecolor linestyle dashtype rgb variable palette smooth every index matrix binary via errors nooutput in sum grid key xlabel ylabel zlabel xrange yrange zrange logscale terminal term output samples isosamples style data function size origin multiplot layout view border xtics ytics label arrow object format left right top bottom center'.split(
     ' ',
   ),
 )
@@ -19,8 +19,10 @@ const keywords = new Map<string, number>([
   ['title', terms.TitleKeyword],
   ['t', terms.TitleKeyword],
   ['labels', terms.LabelsKeyword],
-  ['using', terms.Using],
-  ['u', terms.Using],
+  ['using', terms.ValueOption],
+  ['u', terms.ValueOption],
+  ['linewidth', terms.ValueOption],
+  ['lw', terms.ValueOption],
   ['at', terms.At],
   ['offset', terms.Offset],
   ['beginning', terms.Location],

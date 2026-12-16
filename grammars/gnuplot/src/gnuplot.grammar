@@ -25,13 +25,13 @@ FunctionDefinition { Definition ParameterList "=" argument+ }
 Definition[@dynamicPrecedence=5] { word ~head }
 ParameterList { "(" (VariableName ("," VariableName)*)? ")" }
 PlotCommand { Plot (PlotElement ("," PlotElement)*)? }
-PlotElement { plotItem (plotItem | option | Title | Labels)* operator* }
+PlotElement { (For? BracketExpression)* operator* value (plotItem | option | Title | Labels)* operator* }
 plotItem { operator* atom }
 Title { TitleKeyword (!more item)* (At (Location | Coordinates))? }
 Labels { LabelsKeyword (!more item)* (Offset Coordinates)? }
 Coordinates { Coordinate "," Coordinate }
-Coordinate { System? item (!more item)* }
-option[@dynamicPrecedence=1] { Option | Using }
+Coordinate { System? plotItem (!more operator+ atom | !more BracketExpression | !more Bang)* }
+option[@dynamicPrecedence=1] { Option | ValueOption }
 
 SetCommand { SetKeyword (argument | option)* }
 Command { (CommandName | Macro) argument* }
@@ -41,9 +41,10 @@ DataBlock { DataName DataBody }
 argument { item | "," }
 item { operator | atom }
 operator { Operator | StringOperator | "=" | ":" }
-atom {
-  Bang | VariableName | If | For | Number | String | Substitution | Column | DataName | Macro |
-  CallExpression | ParenthesizedExpression | BracketExpression | ComplexNumber
+atom { For | BracketExpression | value }
+value {
+  Bang | VariableName | If | Number | String | Substitution | Column | DataName | Macro |
+  CallExpression | ParenthesizedExpression | ComplexNumber
 }
 
 @precedence { call, more }
@@ -56,7 +57,7 @@ ComplexNumber { "{" argument+ "}" }
 
 @external tokens data from "./tokens.ts" { DataBody }
 @external specialize {word} keyword from "./tokens.ts" {
-  Plot, SetKeyword, Using[@name=Option], TitleKeyword, LabelsKeyword, At, Location, Offset, System,
+  Plot, SetKeyword, ValueOption[@name=Option], TitleKeyword, LabelsKeyword, At, Location, Offset, System,
   StringOperator[@name=Operator]
 }
 @external extend {word} optionName from "./tokens.ts" { Option }
