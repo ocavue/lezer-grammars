@@ -12,47 +12,33 @@ function setupFilter(root: HTMLElement): void {
 
   const update = (): void => {
     const query = input.value.trim().toLowerCase()
-    let count = 0
     for (const item of items) {
-      const match = (item.dataset.filterText ?? '').includes(query)
-      item.hidden = !match
-      if (match) {
-        count++
-      }
+      item.hidden = !(item.dataset.filterText ?? '').includes(query)
     }
     if (empty) {
-      empty.hidden = count > 0
+      empty.hidden = items.some((item) => !item.hidden)
     }
   }
 
   input.addEventListener('input', update)
-  input.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      visibleLinks()[0]?.click()
-    } else if (event.key === 'ArrowDown') {
-      event.preventDefault()
-      visibleLinks()[0]?.focus()
-    }
-  })
   root.addEventListener('keydown', (event) => {
-    const target = event.target
-    if (
-      !(target instanceof HTMLAnchorElement) ||
-      (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')
-    ) {
+    if (event.isComposing) {
       return
     }
-    const links = visibleLinks()
-    const index = links.indexOf(target)
+    if (event.key === 'Enter' && event.target === input) {
+      visibleLinks()[0]?.click()
+      return
+    }
+    if (event.key !== 'ArrowDown' && (event.key !== 'ArrowUp' || event.target === input)) {
+      return
+    }
+    const stops: HTMLElement[] = [input, ...visibleLinks()]
+    const index = stops.findIndex((stop) => stop === event.target)
     if (index === -1) {
       return
     }
     event.preventDefault()
-    if (event.key === 'ArrowUp' && index === 0) {
-      input.focus()
-    } else {
-      links[index + (event.key === 'ArrowDown' ? 1 : -1)]?.focus()
-    }
+    stops[index + (event.key === 'ArrowDown' ? 1 : -1)]?.focus()
   })
   update()
 }

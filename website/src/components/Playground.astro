@@ -1,7 +1,7 @@
 ---
 import * as stylex from '@stylexjs/stylex'
 
-import { collectErrors, renderHighlight } from '../lib/highlight.ts'
+import { collectErrors, describeErrors, renderEditor, renderLineNumbers } from '../lib/highlight.ts'
 import type { Language } from '../lib/languages.ts'
 import { findPath, flattenTree, renderTreeRows, TREE_LIST_CLASS } from '../lib/tree.ts'
 import { focus } from '../styles/shared.ts'
@@ -39,9 +39,7 @@ const lineCount = text.split('\n').length
           disabled={errors.length === 0}
           {...stylex.props(s.errorButton, focus.inset)}
         >
-          <span data-error-count>
-            {errors.length === 0 ? 'No errors' : `${errors.length} errors`}
-          </span>
+          <span data-error-count>{describeErrors(errors.length)}</span>
         </button>
       </span>
       <button
@@ -58,7 +56,7 @@ const lineCount = text.split('\n').length
     <div data-scroller {...stylex.props(s.scroller)}>
       <div {...stylex.props(s.code)}>
         <div aria-hidden="true" data-gutter {...stylex.props(s.gutter)}>
-          {Array.from({ length: lineCount }, (_, index) => index + 1).join('\n')}
+          {renderLineNumbers(lineCount)}
         </div>
         <div {...stylex.props(s.layers)}>
           <div aria-hidden="true" data-active-line hidden {...stylex.props(s.activeLine)}></div>
@@ -66,7 +64,7 @@ const lineCount = text.split('\n').length
             aria-hidden="true"
             data-highlight
             {...stylex.props(s.layer, s.highlight)}
-          ><code set:html={renderHighlight(text, tree, errors) + (text.endsWith('\n') ? ' ' : '')} /></pre>
+          ><code set:html={renderEditor(text, tree, errors)} /></pre>
           <textarea
             data-input
             readonly

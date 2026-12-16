@@ -174,6 +174,7 @@ export const playgroundStyles = stylex.create({
   },
   activeLine: {
     position: 'absolute',
+    scrollMarginBlock: space.xxxl,
     insetInline: 0,
     top: space.lg,
     height: '1lh',

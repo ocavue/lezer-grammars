@@ -90,6 +90,7 @@ export function renderHighlight(
     cuts.add(span.to)
   }
   const marks = new Set<number>()
+  const errorDelta = new Map<number, number>()
   for (const error of errors) {
     if (error.from === error.to) {
       marks.add(error.from)
@@ -97,14 +98,18 @@ export function renderHighlight(
     } else {
       cuts.add(error.from)
       cuts.add(error.to)
+      errorDelta.set(error.from, (errorDelta.get(error.from) ?? 0) + 1)
+      errorDelta.set(error.to, (errorDelta.get(error.to) ?? 0) - 1)
     }
   }
   const points = [...cuts].filter((pos) => pos <= end).sort((a, b) => a - b)
 
   let html = ''
   let spanIndex = 0
+  let errorDepth = 0
   for (let i = 0; i < points.length; i++) {
     const from = points[i]
+    errorDepth += errorDelta.get(from) ?? 0
     if (marks.has(from)) {
       html += ERROR_MARK
     }
@@ -120,11 +125,23 @@ export function renderHighlight(
     if (span && span.from <= from) {
       classes.push(span.className)
     }
-    if (errors.some((error) => error.from < error.to && error.from <= from && error.to >= to)) {
+    if (errorDepth > 0) {
       classes.push(ERROR_CLASS)
     }
     const content = escapeHTML(text.slice(from, to))
     html += classes.length > 0 ? `<span class="${classes.join(' ')}">${content}</span>` : content
   }
   return html
+}
+
+export function renderEditor(text: string, tree: Tree, errors: ErrorRange[]): string {
+  return renderHighlight(text, tree, errors) + (text.endsWith('\n') ? ' ' : '')
+}
+
+export function renderLineNumbers(count: number): string {
+  return Array.from({ length: count }, (_, index) => index + 1).join('\n')
+}
+
+export function describeErrors(count: number): string {
+  return count === 0 ? 'No errors' : `${count} error${count === 1 ? '' : 's'}`
 }

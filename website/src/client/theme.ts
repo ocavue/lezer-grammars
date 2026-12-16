@@ -3,25 +3,17 @@ import { THEME_CLASSES, type Theme } from '../styles/theme.ts'
 const STORAGE_KEY = 'theme'
 const darkQuery = matchMedia('(prefers-color-scheme: dark)')
 
-function currentTheme(): Theme {
-  const stored = localStorage.getItem(STORAGE_KEY)
-  return stored === 'light' || stored === 'dark' ? stored : 'system'
-}
-
 function effectiveTheme(): 'light' | 'dark' {
-  const theme = currentTheme()
-  if (theme !== 'system') {
-    return theme
+  const stored = localStorage.getItem(STORAGE_KEY)
+  if (stored === 'light' || stored === 'dark') {
+    return stored
   }
   return darkQuery.matches ? 'dark' : 'light'
 }
 
 function applyTheme(theme: Theme): void {
-  const root = document.documentElement
-  for (const className of Object.values(THEME_CLASSES)) {
-    root.classList.remove(className)
-  }
-  root.classList.add(THEME_CLASSES[theme])
+  document.documentElement.classList.remove(...Object.values(THEME_CLASSES))
+  document.documentElement.classList.add(THEME_CLASSES[theme])
 }
 
 function updateButtons(): void {

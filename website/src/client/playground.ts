@@ -2,7 +2,14 @@ import { TreeFragment, type Parser, type Tree } from '@lezer/common'
 import * as stylex from '@stylexjs/stylex'
 
 import { playgroundStyles as s } from '../components/Playground.styles.ts'
-import { collectErrors, escapeHTML, renderHighlight, type ErrorRange } from '../lib/highlight.ts'
+import {
+  collectErrors,
+  describeErrors,
+  escapeHTML,
+  renderEditor,
+  renderLineNumbers,
+  type ErrorRange,
+} from '../lib/highlight.ts'
 import {
   ACTIVE_ROW_CLASS,
   findPath,
@@ -34,13 +41,13 @@ function formatDuration(ms: number): string {
   return `${ms < 10 ? ms.toFixed(1) : Math.round(ms)} ms`
 }
 
-function plural(count: number, word: string): string {
-  return `${count} ${word}${count === 1 ? '' : 's'}`
-}
-
-function countLines(text: string): number {
+function countLines(text: string, end: number): number {
   let lines = 1
-  for (let index = text.indexOf('\n'); index !== -1; index = text.indexOf('\n', index + 1)) {
+  for (
+    let index = text.indexOf('\n');
+    index !== -1 && index < end;
+    index = text.indexOf('\n', index + 1)
+  ) {
     lines++
   }
   return lines
@@ -83,9 +90,10 @@ class Playground {
   private errors: ErrorRange[] = []
   private rows: TreeRow[] = []
   private lineCount = 0
-  private activeRow: HTMLElement | null = null
+  private activeRow: HTMLElement | undefined
   private frame = 0
   private treeDirty = true
+  private revealPending = false
 
   constructor(
     root: HTMLElement,
@@ -167,7 +175,7 @@ class Playground {
     this.showParseTime(performance.now() - start)
     this.fragments = TreeFragment.addTree(this.tree, this.fragments)
     this.renderCode()
-    this.revealCaret()
+    this.revealPending = true
   }
 
   private showParseTime(ms: number): void {
@@ -176,19 +184,16 @@ class Playground {
 
   private renderCode(): void {
     this.errors = collectErrors(this.tree)
-    this.highlight.innerHTML =
-      renderHighlight(this.text, this.tree, this.errors) + (this.text.endsWith('\n') ? ' ' : '')
+    this.highlight.innerHTML = renderEditor(this.text, this.tree, this.errors)
 
-    const lineCount = countLines(this.text)
+    const lineCount = countLines(this.text, this.text.length)
     if (lineCount !== this.lineCount) {
       this.lineCount = lineCount
-      this.gutter.textContent = Array.from({ length: lineCount }, (_, index) => index + 1).join(
-        '\n',
-      )
+      this.gutter.textContent = renderLineNumbers(lineCount)
     }
 
     const count = this.errors.length
-    this.errorCount.textContent = count === 0 ? 'No errors' : plural(count, 'error')
+    this.errorCount.textContent = describeErrors(count)
     this.errorButton.disabled = count === 0
     this.resetButton.disabled = this.text === this.initial
     this.treeDirty = true
@@ -206,18 +211,22 @@ class Playground {
         this.renderTree()
       }
       this.renderCursor()
+      if (this.revealPending) {
+        this.revealPending = false
+        this.activeLine.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      }
     })
   }
 
   private renderTree(): void {
     this.rows = flattenTree(this.tree)
     this.treeList.innerHTML = renderTreeRows(this.rows, this.text, true)
-    this.activeRow = null
+    this.activeRow = undefined
   }
 
   private renderCursor(): void {
     const pos = this.input.selectionStart
-    const line = countLines(this.text.slice(0, pos)) - 1
+    const line = countLines(this.text, pos) - 1
     this.activeLine.style.translate = `0 ${line}lh`
 
     this.path.innerHTML = findPath(this.tree, pos)
@@ -235,8 +244,9 @@ class Playground {
         index = i
       }
     }
-    const next =
-      (this.treeList.children[index]?.firstElementChild as HTMLElement | null | undefined) ?? null
+    const next = (this.treeList.children[index]?.firstElementChild ?? undefined) as
+      | HTMLElement
+      | undefined
     if (next === this.activeRow) {
       return
     }
@@ -263,25 +273,10 @@ class Playground {
     }
   }
 
-  private revealCaret(): void {
-    const pre = this.highlight.parentElement!
-    const style = getComputedStyle(pre)
-    const lineHeight = Number.parseFloat(style.lineHeight)
-    const line = countLines(this.text.slice(0, this.input.selectionEnd)) - 1
-    const top =
-      pre.getBoundingClientRect().top + Number.parseFloat(style.paddingTop) + line * lineHeight
-    const header = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0
-    if (top < header + lineHeight) {
-      window.scrollBy({ top: top - header - lineHeight * 2 })
-    } else if (top + lineHeight * 2 > window.innerHeight) {
-      window.scrollBy({ top: top + lineHeight * 3 - window.innerHeight })
-    }
-  }
-
   private select(from: number, to: number): void {
     this.input.focus({ preventScroll: true })
     this.input.setSelectionRange(from, to)
-    this.revealCaret()
+    this.revealPending = true
     this.schedule()
   }
 
