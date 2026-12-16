@@ -1,0 +1,29 @@
+1 │ %options token-stack
+  │ └──────┤ └─────────┴─ Name · variableName
+  │        └───────────── Directive · keyword
+  │                       in Document › Declaration
+2 │ %parse-param context
+  │ └──────────┤ └─────┴─ Name · variableName
+  │            └───────── Directive · keyword
+  │                       in Document › Declaration
+3 │ %token NAME
+  │ └────┤ └──┴─ Name · variableName
+  │      └────── Directive · keyword
+  │              in Document › Declaration
+4 │ %nonassoc '='
+  │ └───────┤ └─┴─ String · string
+  │         └───── Directive · keyword
+  │                in Document › Declaration
+5 │ %%
+  │ └┴─ "%%" · meta
+  │     in Document
+6 │ test : NAME '=' NAME | /* empty */ ;
+  │ └──┤ │ └──┤ └─┤ └──┤ │ └─────────┤ └─ ";" · punctuation                      in Document › Production
+  │    │ │    │   │    │ │           │ └─ Alternative                            in Document › Production
+  │    │ │    │   │    │ │           └─── Comment · comment                      in Document › Production
+  │    │ │    │   │    │ └─────────────── "|" · operator                         in Document › Production
+  │    │ │    │   │    └───────────────── Name · variableName                    in Document › Production › Alternative
+  │    │ │    │   └────────────────────── String · string                        in Document › Production › Alternative
+  │    │ │    └────────────────────────── Name · variableName                    in Document › Production › Alternative
+  │    │ └─────────────────────────────── ":" · punctuation                      in Document › Production
+  │    └───────────────────────────────── Definition · variableName.definition   in Document › Production

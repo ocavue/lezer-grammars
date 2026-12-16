@@ -1,0 +1,90 @@
+ 1 │ %%
+   │ └┴─ "%%" · meta
+   │     in Document
+ 2 │ bad : VALUE %prec ;
+   │ └─┤ │ └───┤ └───┤ └─ ";" · punctuation                      in Document › Production
+   │   │ │     │     │ └─ ⚠                                      in Document › Production › Alternative › Precedence
+   │   │ │     │     └─── "%prec" · keyword                      in Document › Production › Alternative › Precedence
+   │   │ │     └───────── Name · variableName                    in Document › Production › Alternative
+   │   │ └─────────────── ":" · punctuation                      in Document › Production
+   │   └───────────────── Definition · variableName.definition   in Document › Production
+ 3 │ good : NUMBER ;
+   │ └──┤ │ └────┤ └─ ";" · punctuation                      in Document › Production
+   │    │ │      └─── Name · variableName                    in Document › Production › Alternative
+   │    │ └────────── ":" · punctuation                      in Document › Production
+   │    └──────────── Definition · variableName.definition   in Document › Production
+ 4 │ missing : = ;
+   │ └─────┤ │ │ └─ ";" · punctuation
+   │       │ │ │ └─ Alternative
+   │       │ │ └─── ⚠
+   │       │ └───── ":" · punctuation
+   │       └─────── Definition · variableName.definition
+   │                in Document › Production
+ 5 │ next : WORD ;
+   │ └──┤ │ └──┤ └─ ";" · punctuation                      in Document › Production
+   │    │ │    └─── Name · variableName                    in Document › Production › Alternative
+   │    │ └──────── ":" · punctuation                      in Document › Production
+   │    └────────── Definition · variableName.definition   in Document › Production
+ 6 │ r:X {return 1;
+   │ │││ │└────┤ │└─ Punctuation · punctuation              in Document › Production › Alternative › Action › Block
+   │ │││ │     │ └── Number · number                        in Document › Production › Alternative › Action › Block
+   │ │││ │     └──── Keyword · keyword                      in Document › Production › Alternative › Action › Block
+   │ │││ └────────── "{" · punctuation                      in Document › Production › Alternative › Action › Block
+   │ ││└──────────── Name · variableName                    in Document › Production › Alternative
+   │ │└───────────── ":" · punctuation                      in Document › Production
+   │ └────────────── Definition · variableName.definition   in Document › Production
+ 7 │ after:Y;
+   │ └───┤││└─ ";" · punctuation                      in Document › Production
+   │ │   ││└── Name · variableName                    in Document › Production › Alternative
+   │ │   │└─── ":" · punctuation                      in Document › Production
+   │ │   └──── Definition · variableName.definition   in Document › Production
+   │ └──────── ⚠                                      in Document › Production
+   │ └──────── ⚠                                      in Document › Production › Alternative › Action › Block
+ 8 │ last:Z;
+   │ └──┤││└─ ";" · punctuation                      in Document › Production
+   │    ││└── Name · variableName                    in Document › Production › Alternative
+   │    │└─── ":" · punctuation                      in Document › Production
+   │    └──── Definition · variableName.definition   in Document › Production
+ 9 │ other:X {return 1;
+   │ └───┤││ │└────┤ │└─ Punctuation · punctuation              in Document › Production › Alternative › Action › Block
+   │     │││ │     │ └── Number · number                        in Document › Production › Alternative › Action › Block
+   │     │││ │     └──── Keyword · keyword                      in Document › Production › Alternative › Action › Block
+   │     │││ └────────── "{" · punctuation                      in Document › Production › Alternative › Action › Block
+   │     ││└──────────── Name · variableName                    in Document › Production › Alternative
+   │     │└───────────── ":" · punctuation                      in Document › Production
+   │     └────────────── Definition · variableName.definition   in Document › Production
+10 │ second:Y {return 2;};
+   │ └────┤││ │└────┤ │││└─ ";" · punctuation                      in Document › Production
+   │ │    │││ │     │ ││└── "}" · punctuation                      in Document › Production › Alternative › Action › Block
+   │ │    │││ │     │ │└─── Punctuation · punctuation              in Document › Production › Alternative › Action › Block
+   │ │    │││ │     │ └──── Number · number                        in Document › Production › Alternative › Action › Block
+   │ │    │││ │     └────── Keyword · keyword                      in Document › Production › Alternative › Action › Block
+   │ │    │││ └──────────── "{" · punctuation                      in Document › Production › Alternative › Action › Block
+   │ │    ││└────────────── Name · variableName                    in Document › Production › Alternative
+   │ │    │└─────────────── ":" · punctuation                      in Document › Production
+   │ │    └──────────────── Definition · variableName.definition   in Document › Production
+   │ └───────────────────── ⚠                                      in Document › Production
+   │ └───────────────────── ⚠                                      in Document › Production › Alternative › Action › Block
+11 │ third:Z {return 3;};
+   │ └───┤││ │└────┤ │││└─ ";" · punctuation                      in Document › Production
+   │     │││ │     │ ││└── "}" · punctuation                      in Document › Production › Alternative › Action › Block
+   │     │││ │     │ │└─── Punctuation · punctuation              in Document › Production › Alternative › Action › Block
+   │     │││ │     │ └──── Number · number                        in Document › Production › Alternative › Action › Block
+   │     │││ │     └────── Keyword · keyword                      in Document › Production › Alternative › Action › Block
+   │     │││ └──────────── "{" · punctuation                      in Document › Production › Alternative › Action › Block
+   │     ││└────────────── Name · variableName                    in Document › Production › Alternative
+   │     │└─────────────── ":" · punctuation                      in Document › Production
+   │     └──────────────── Definition · variableName.definition   in Document › Production
+12 │ %%
+   │ └┴─ "%%" · meta
+   │     in Document
+13 │ const settings = { debug: true };
+   │ └───┤ └──────┤ │ │ └───┤│ └──┤ │└─ Punctuation · punctuation     in Document › ModuleCode
+   │     │        │ │ │     ││    │ └── "}" · punctuation             in Document › ModuleCode › Block
+   │     │        │ │ │     ││    └──── Keyword · keyword             in Document › ModuleCode › Block
+   │     │        │ │ │     │└───────── Operator · operator           in Document › ModuleCode › Block
+   │     │        │ │ │     └────────── VariableName · variableName   in Document › ModuleCode › Block
+   │     │        │ │ └──────────────── "{" · punctuation             in Document › ModuleCode › Block
+   │     │        │ └────────────────── Operator · operator           in Document › ModuleCode
+   │     │        └──────────────────── VariableName · variableName   in Document › ModuleCode
+   │     └───────────────────────────── Keyword · keyword             in Document › ModuleCode
