@@ -157,7 +157,6 @@ export const playgroundStyles = stylex.create({
     borderRadius: radii.md,
     backgroundColor: {
       default: colors.dangerSoft,
-      ':hover': colors.dangerSoft,
       ':disabled': 'transparent',
     },
     color: {
