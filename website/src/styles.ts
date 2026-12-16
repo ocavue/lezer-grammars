@@ -341,6 +341,7 @@ export const styles = stylex.create({
     },
   },
   highlight: { ...code, pointerEvents: 'none', overflow: 'hidden' },
+  plain: { color: c.ink },
   textarea: {
     ...code,
     resize: 'none',

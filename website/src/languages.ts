@@ -3,6 +3,7 @@ import { join } from 'node:path'
 
 import collection from '../../packages/lezer-grammars/package.json'
 
+import { getLoader } from './parsers'
 import wave from './wave.js.txt?raw'
 
 const preferred: Record<string, string> = {
@@ -14,6 +15,7 @@ const preferred: Record<string, string> = {
 
 export const languages = Object.keys(collection.exports).map((entry) => {
   const id = entry.slice(2)
+  getLoader(id)
   const root = join(process.cwd(), '../grammars', id)
   const { description } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
     description: string

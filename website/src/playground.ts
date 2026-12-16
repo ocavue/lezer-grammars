@@ -1,176 +1,114 @@
-import type { Parser, Tree } from '@lezer/common'
-import { highlightTree, tagHighlighter, tags } from '@lezer/highlight'
+import type { Parser } from '@lezer/common'
 
+import { code, render, status } from './editor'
+import { element } from './element'
+import { getLoader } from './parsers'
 import { classes as css, themes } from './styles'
 
-const parsers = import.meta.glob<{ parser: Parser }>('../../packages/lezer-grammars/src/*.ts')
-const highlighter = tagHighlighter([
-  { tag: [tags.keyword, tags.operator, tags.heading], class: css('purple') },
-  { tag: [tags.string, tags.url, tags.inserted], class: css('green') },
-  { tag: [tags.number, tags.atom, tags.bool, tags.literal, tags.deleted], class: css('red') },
-  { tag: [tags.propertyName, tags.variableName, tags.link, tags.tagName], class: css('blue') },
-  {
-    tag: [tags.typeName, tags.className, tags.attributeName, tags.regexp, tags.meta],
-    class: css('amber'),
-  },
-  { tag: tags.comment, class: css('comment') },
-])
-
-function element<T extends HTMLElement = HTMLElement>(id: string) {
-  return document.getElementById(id) as T
-}
-const code = element<HTMLTextAreaElement>('code')
-const highlight = element('highlight')
-const lines = element('lines')
 const language = element<HTMLSelectElement>('language')
 const filter = element<HTMLInputElement>('filter')
-const entries = Array.from(document.querySelectorAll<HTMLElement>('[data-language]'))
 const reset = element<HTMLButtonElement>('reset')
-const resetHistory = new Map<string, string>()
-const drafts = new Map<string, string>()
-let parser: Parser | undefined
-let tree: Tree | undefined
-let active = ''
-let sample = ''
-let timer: number
-
-function syncScroll() {
-  highlight.scrollTop = code.scrollTop
-  highlight.scrollLeft = code.scrollLeft
-  lines.scrollTop = code.scrollTop
-}
-
-function position() {
-  const offset = code.selectionDirection === 'backward' ? code.selectionStart : code.selectionEnd
-  const prefix = code.value.slice(0, offset)
-  const path = element('path')
-  const names = []
-  for (
-    let node = tree?.resolveInner(offset, offset === 0 ? 1 : -1);
-    node;
-    node = node.parent ?? undefined
-  ) {
-    names.push(node.name)
+const entries = Array.from(document.querySelectorAll<HTMLElement>('[data-language]'), (row) => {
+  const { language: id, name, file, text } = row.dataset
+  if (!id || !name || !file || text == null) throw new Error('Incomplete grammar entry')
+  const link = row.querySelector('a')!
+  const check = row.querySelector<HTMLElement>('[data-check]')!
+  const search = (id + ' ' + name).toLowerCase()
+  link.onclick = (event) => {
+    if (event.detail === 0) code.focus()
   }
-  element('leaf').textContent = names.shift() ?? ''
-  element('parents').textContent = names.length > 0 ? names.reverse().join(' › ') + ' › ' : ''
-  path.scrollLeft = path.scrollWidth
-  element('position').textContent =
-    `Ln ${prefix.split('\n').length}, Col ${prefix.length - prefix.lastIndexOf('\n')}`
-}
+  return {
+    id,
+    name,
+    file,
+    text,
+    row,
+    link,
+    check,
+    search,
+    draft: text,
+    undo: undefined as string | undefined,
+  }
+})
+type Entry = (typeof entries)[number]
+const fallback = entries.find((entry) => entry.id === 'javascript') ?? entries[0]
+let active: Entry
+let parser: Parser | undefined
+let loading = false
 
-function render() {
-  const text = code.value
-  const undo = resetHistory.has(active)
-  reset.disabled = !undo && text === sample
+function updateEditor() {
+  const undo = active.undo != null
+  reset.disabled = !undo && code.value === active.text
   reset.title = undo ? 'Undo reset' : 'Reset sample'
   reset.setAttribute('aria-label', reset.title)
   element('reset-label').textContent = undo ? 'Undo' : 'Reset'
   element('reset-icon').hidden = undo
   element('undo-icon').hidden = !undo
-  const fragment = document.createDocumentFragment()
-  let offset = 0
-  tree = parser?.parse(text)
-  if (tree) {
-    highlightTree(tree, highlighter, (from, to, classes) => {
-      const span = document.createElement('span')
-      span.className = classes
-      span.textContent = text.slice(from, to)
-      fragment.append(text.slice(offset, from), span)
-      offset = to
-    })
-  }
-  fragment.append(text.slice(offset) + '\n')
-  highlight.replaceChildren(fragment)
-  lines.textContent = text
-    .split('\n')
-    .map((_, index) => index + 1)
-    .join('\n')
-  syncScroll()
-  position()
+  render(parser, loading)
 }
 
-function status(message?: string) {
-  clearTimeout(timer)
-  element('live').hidden = !parser || !!message
-  element('message').textContent = message ?? (parser ? 'Live highlighting' : 'Parser unavailable')
-  if (message) timer = window.setTimeout(() => status(), 2000)
+function mark(entry: Entry, selected: boolean) {
+  entry.link.className = selected ? css('item', 'selected') : css('item')
+  entry.link.setAttribute('aria-current', String(selected))
+  entry.check.hidden = !selected
 }
 
 async function selectLanguage() {
-  const current =
-    entries.find((entry) => entry.dataset.language === location.hash.slice(1)) ??
-    entries.find((entry) => entry.dataset.language === 'javascript') ??
-    entries[0]
-  const { language: id, file, text } = current.dataset
-  if (!id || text == null) return
-  if (current.hidden) {
+  const id = location.hash.slice(1)
+  const current = entries.find((entry) => entry.id === id) ?? fallback
+  if (current.row.hidden) {
     filter.value = ''
     filterLanguages()
   }
-  if (id === active) return
-  if (active) drafts.set(active, code.value)
-  active = id
-  language.value = id
-  for (const entry of entries) {
-    const link = entry.querySelector('a')!
-    const selected = entry === current
-    link.className = selected ? css('item', 'selected') : css('item')
-    link.setAttribute('aria-current', String(selected))
-    entry.querySelector<HTMLElement>('span:last-child')!.hidden = !selected
+  if (current === active) return
+  if (active) {
+    active.draft = code.value
+    mark(active, false)
   }
+  active = current
+  mark(active, true)
+  language.value = active.id
   const list = element('list')
-  const item = current.getBoundingClientRect()
+  const item = active.row.getBoundingClientRect()
   const bounds = list.getBoundingClientRect()
-  if (item.top < bounds.top || item.bottom > bounds.bottom) {
-    list.scrollTop += item.top - bounds.top
-  }
-  element('file').textContent = file ?? id
-  element('docs').textContent = language.selectedOptions[0].text + ' docs'
+  if (item.top < bounds.top || item.bottom > bounds.bottom) list.scrollTop += item.top - bounds.top
+  element('file').textContent = active.file
+  element('docs').textContent = active.name + ' docs'
   element<HTMLAnchorElement>('source').href =
-    'https://github.com/prosekit/lezer-grammars/tree/master/grammars/' + id
-  code.setAttribute('aria-label', language.selectedOptions[0].text + ' code')
-  sample = text
+    'https://github.com/prosekit/lezer-grammars/tree/master/grammars/' + active.id
+  code.setAttribute('aria-label', active.name + ' code')
   parser = undefined
-  code.value = drafts.get(id) ?? sample
+  loading = true
+  setCode(active.draft)
+  const module = await getLoader(active.id)().catch(() => undefined)
+  if (active !== current) return
+  loading = false
+  parser = module?.parser
+  updateEditor()
+}
+
+function setCode(text: string) {
+  code.value = text
   code.setSelectionRange(0, 0)
   code.scrollTo(0, 0)
-  render()
-  clearTimeout(timer)
-  element('live').hidden = true
-  element('message').textContent = 'Loading…'
-  try {
-    const module = await parsers[`../../packages/lezer-grammars/src/${id}.ts`]()
-    if (active !== id) return
-    parser = module.parser
-    render()
-  } catch {
-    if (active !== id) return
-    parser = undefined
-    render()
-  }
-  status()
+  updateEditor()
 }
 
 function filterLanguages() {
   const query = filter.value.trim().toLowerCase()
-  for (const entry of entries) entry.hidden = !entry.textContent.toLowerCase().includes(query)
-  const count = entries.filter((entry) => !entry.hidden).length
+  let count = 0
+  for (const entry of entries) {
+    entry.row.hidden = !entry.search.includes(query)
+    if (!entry.row.hidden) count++
+  }
   element('count').textContent = String(count)
-  element('empty').hidden = !!count
+  element('empty').hidden = count > 0
 }
 filter.oninput = filterLanguages
 filter.onkeydown = (event) => {
   if (event.isComposing || event.key !== 'Enter') return
   event.preventDefault()
-  entries
-    .find((entry) => !entry.hidden)
-    ?.querySelector('a')
-    ?.click()
-}
-element('list').onclick = (event) => {
-  if (event.detail === 0 && event.target instanceof Element && event.target.closest('a'))
-    code.focus()
+  entries.find((entry) => !entry.row.hidden)?.link.click()
 }
 element('skip').onclick = () => code.focus()
 language.onchange = () => {
@@ -178,21 +116,14 @@ language.onchange = () => {
 }
 window.addEventListener('hashchange', selectLanguage)
 code.oninput = () => {
-  resetHistory.delete(active)
-  render()
+  active.undo = undefined
+  updateEditor()
 }
-code.onscroll = syncScroll
-code.addEventListener('selectionchange', position)
 reset.onclick = () => {
-  const previous = resetHistory.get(active)
-  if (previous == null) resetHistory.set(active, code.value)
-  else resetHistory.delete(active)
-  code.value = previous ?? sample
-  code.setSelectionRange(0, 0)
-  code.scrollTo(0, 0)
-  render()
+  const previous = active.undo
+  active.undo = previous == null ? code.value : undefined
+  setCode(previous ?? active.text)
   status(previous == null ? 'Sample reset' : 'Draft restored')
-  if (reset.disabled) code.focus()
 }
 element('copy').onclick = async () => {
   try {
