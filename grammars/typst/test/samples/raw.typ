@@ -4,3 +4,8 @@ Use `#text`.
 $literal$
 ```
 // end
+Empty: ``
+Inline: `two words`
+````
+```
+````

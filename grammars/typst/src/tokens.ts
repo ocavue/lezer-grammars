@@ -1,7 +1,7 @@
 import { ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { TICK, BACKSLASH, LF, CR } from './unicode.ts'
+import { TICK, BACKSLASH, LF, CR, HIGH_SURROGATE, LOW_SURROGATE } from './unicode.ts'
 
 const statements = new Map([
   ['let', terms.letKeyword],
@@ -26,37 +26,51 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
       const n = input.peek(i)
       return n < 0 ? '' : String.fromCharCode(n)
     }
+    function point(i: number) {
+      const first = at(i)
+      return HIGH_SURROGATE.test(first) && LOW_SURROGATE.test(at(i + 1)) ? first + at(i + 1) : first
+    }
+    function labelLength(offset: number) {
+      if (at(offset) !== '<') return 0
+      let i = offset + 1
+      while (label.test(point(i))) i += point(i).length
+      return i > offset + 1 && at(i) === '>' ? i - offset + 1 : 0
+    }
     function emit(token: number, length = 1) {
       input.advance(length)
       input.acceptToken(token)
     }
     const c = at(0),
       next = at(1)
-    if ((c === '(' || c === '[' || (c === '.' && start.test(next))) && stack.canShift(terms.join))
-      return emit(terms.join, 0)
-    if (stack.canShift(terms.endInline)) {
-      if (c === '(' || c === '[' || (c === '.' && start.test(next))) return
-      return emit(terms.endInline, 0)
+    const suffix = c === '(' || c === '[' || (c === '.' && start.test(point(1)))
+    if (suffix && stack.canShift(terms.join)) return emit(terms.join, 0)
+    const lineEnd = !c || c === LF || c === CR || c === ']'
+    if (lineEnd && stack.canShift(terms.endStatement)) return emit(terms.endStatement, 0)
+    if (lineEnd && stack.canShift(terms.lineEnd)) return emit(terms.lineEnd, 0)
+    if (stack.canShift(terms.headingEnd)) {
+      let i = 0
+      while (at(i) === ' ' || at(i) === '\t') i++
+      if (lineEnd || labelLength(i)) return emit(terms.headingEnd, 0)
     }
-    if ((!c || c === LF || c === CR || c === ']') && stack.canShift(terms.endStatement))
-      return emit(terms.endStatement, 0)
-    if ((!c || c === LF || c === CR || c === ']') && stack.canShift(terms.lineEnd))
-      return emit(terms.lineEnd, 0)
     if (c === '$' && stack.canShift(terms.mathEnd)) return emit(terms.mathEnd, 0)
-    if (!c) return
     if (stack.canShift(terms.Else)) {
       let i = 0
-      while (/\s/.test(at(i))) i++
+      while (at(i) === ' ' || at(i) === '\t') i++
       if (
         at(i) === 'e' &&
         at(i + 1) === 'l' &&
         at(i + 2) === 's' &&
         at(i + 3) === 'e' &&
-        !name.test(at(i + 4))
+        !name.test(point(i + 4))
       ) {
         return i ? emit(terms.beforeElse, i) : emit(terms.Else, 4)
       }
     }
+    if (stack.canShift(terms.endInline)) {
+      if (suffix) return
+      return c === ';' ? emit(terms.inlineSemi) : emit(terms.endInline, 0)
+    }
+    if (!c) return
     if (
       c === 'i' &&
       next === 'f' &&
@@ -92,7 +106,7 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
       while (at(i) && run < width) {
         run = at(i++) === TICK ? run + 1 : 0
       }
-      return emit(terms.Raw, i)
+      return emit(run === width ? terms.Raw : terms.rawStart, i)
     }
     if (c === BACKSLASH && stack.canShift(terms.Escape)) {
       let i = next && !/\s/.test(next) ? 2 : 1
@@ -104,9 +118,8 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
       return emit(terms.Escape, i)
     }
     if (c === '<' && stack.canShift(terms.Label)) {
-      let i = 1
-      while (label.test(at(i))) i++
-      if (i > 1 && at(i) === '>') return emit(terms.Label, i + 1)
+      const size = labelLength(0)
+      if (size) return emit(terms.Label, size)
     }
     if (stack.canShift(terms.MathIdentifier)) {
       if (c === ')')
@@ -114,18 +127,18 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
       if (c === '_' || c === '^') return emit(terms.Attachment)
       if (c === '/') return emit(terms.Fraction)
       if (c === '&') return emit(terms.AlignPoint)
-      if (/\p{L}/u.test(c)) {
-        let i = 1
-        while (/[\p{L}\p{M}]/u.test(at(i))) i++
+      if (/\p{L}/u.test(point(0))) {
+        let i = point(0).length
+        while (/[\p{L}\p{M}]/u.test(point(i))) i += point(i).length
         return emit(terms.MathIdentifier, i)
       }
-      if (!/[\s\d"$#()]/.test(c)) return emit(terms.MathOperator)
+      if (!/[\s\d"$#()]/.test(c)) return emit(terms.MathOperator, point(0).length)
       return
     }
     if (stack.canShift(terms.Identifier)) {
-      if (!start.test(c)) return
-      let word = c
-      while (name.test(at(word.length))) word += at(word.length)
+      let word = point(0)
+      if (!start.test(word)) return
+      while (name.test(point(word.length))) word += point(word.length)
       const statement = statements.get(word)
       let token: number = terms.Identifier
       if (at(-1) === '.') return emit(terms.Identifier, word.length)
@@ -142,9 +155,9 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
     if (c === ']') return emit(terms.CloseBracket)
     if ((c === '*' || c === '_') && !(/[a-z0-9]/i.test(at(-1)) && /[a-z0-9]/i.test(next)))
       return emit(c === '*' ? terms.Star : terms.Underline)
-    if (c === '@' && label.test(next)) {
-      let i = 2
-      while (label.test(at(i))) i++
+    if (c === '@' && label.test(point(1))) {
+      let i = 1
+      while (label.test(point(i))) i += point(i).length
       while (i > 2 && /[.:]/.test(at(i - 1))) i--
       return emit(terms.Reference, i)
     }
@@ -155,7 +168,12 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
     }
     if (linkAt(0)) {
       let i = 1
-      while (at(i) && !/[\s<>[\]]/.test(at(i))) i++
+      let depth = 0
+      while (/[\w~:/?#@!$&'()*+,;=.%\-]/.test(at(i))) {
+        if (at(i) === '(') depth++
+        if (at(i) === ')' && --depth < 0) break
+        i++
+      }
       while (/[.,;:!?]/.test(at(i - 1))) i--
       return emit(terms.Link, i)
     }
@@ -183,6 +201,9 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
     let i = 1
     if (c !== LF && c !== CR)
       while (at(i) && at(i) !== TICK && !/[\r\n#$*_@<>[\]\\/]/.test(at(i)) && !linkAt(i)) i++
+    if (at(i) === '<' && stack.canShift(terms.headingEnd) && labelLength(i)) {
+      while (i > 1 && (at(i - 1) === ' ' || at(i - 1) === '\t')) i--
+    }
     return emit(terms.Text, i)
   },
   { contextual: true },

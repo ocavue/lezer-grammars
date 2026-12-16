@@ -7,7 +7,7 @@ export const typstHighlighting: NodePropSource = styleTags({
   'Field/Identifier': t.propertyName,
   'BindingName/Identifier': t.definition(t.variableName),
   Number: t.number,
-  'String Raw': t.string,
+  'String Raw UnclosedRaw': t.string,
   Comment: t.comment,
   Escape: t.escape,
   MathIdentifier: t.variableName,
