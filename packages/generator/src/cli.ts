@@ -23,8 +23,14 @@ function main(): number {
     throw error
   }
 
+  const parts = parser.split('export const parser = ')
+  if (parts.length !== 2) {
+    console.error('Expected one `export const parser = ` in the generated parser')
+    return 1
+  }
+
   const outFile = path.join('src', 'parser.gen.ts')
-  writeFileSync(outFile, parser)
+  writeFileSync(outFile, parts.join('export const parser: LRParser = '))
   console.log(`Wrote ${outFile}`)
   return 0
 }
