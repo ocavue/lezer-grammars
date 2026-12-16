@@ -1,0 +1,63 @@
+@top Program { topItem? ((newline | Diamond) topItem?)* }
+
+topItem { TraditionalFunction | Statement }
+
+TraditionalFunction {
+  "∇" Header newline (LocalsLine? newline)* (Statement (newline | Diamond)+)* "∇"
+}
+Header { Expression local* }
+LocalsLine { local+ }
+local { ";" (VariableName | SystemName) }
+
+Statement { Label statementBody? | statementBody }
+Label { VariableName ":" }
+statementBody { (Control Expression?)+ | Expression }
+
+Control { ":" Keyword }
+
+Expression { item+ (Assignment item+)* }
+
+item {
+  VariableName | SystemName | Argument | EmptyVector | Namespace
+  | Number | String | PrimitiveFunction | Operator | Branch
+  | Group | Index | DirectFunction | "."
+}
+
+Group { "(" DfnExpression? ")" }
+Index { "[" DfnExpression? (";" DfnExpression?)* "]" }
+DirectFunction { "{" clause? ((newline | Diamond) clause?)* "}" }
+clause { Guard | DfnExpression }
+Guard { DfnExpression ":" ":"? DfnExpression }
+DfnExpression[@name=Expression] { operand+ (Assignment operand+)* }
+operand { item | "∇" }
+
+@skip { space | Comment | Hashbang }
+
+@tokens {
+  space { $[ \t\u{feff}]+ }
+  newline { "\r\n" | $[\r\n] }
+  Comment { "⍝" ![\r\n]* }
+  Hashbang { "#!" ![\r\n]* }
+  Diamond { "⋄" }
+  letter { $[a-zA-Z_∆⍙À-ÖØ-öø-ÿⒶ-Ⓩ] }
+  name { letter (letter | @digit)* }
+  VariableName { name }
+  SystemName { "⎕" name? | "⍞" }
+  Namespace { "#" "#"? }
+  Keyword { name }
+  Argument { "⍺" "⍺"? | "⍵" "⍵"? }
+  "(" ")" "[" "]" "{" "}" ":" ";" "." "∇"
+  EmptyVector { "⍬" }
+  real { "¯"? (@digit+ ("." @digit*)? | "." @digit+) ($[Ee] "¯"? @digit+)? }
+  Number { real ($[Jj] real)? }
+  String { "'" (!['\r\n] | "''")* "'" }
+  Assignment { "←" }
+  Branch { "→" }
+  PrimitiveFunction { $[+×÷⌈⌊|*⍟○!⌹<≤=≥>≠≡≢∊⍷∪∩~∧^∣∨⍲⍱⍴,⍪⌽⊖⍉↑↓⊂⊃⊆⌷⍳⍸⍋⍒⊤⊥⍎⍕?⊣⊢-] }
+  Operator { $[/\\⌿⍀¨⍨⌸⌺⍣⍤⍥∘@⍠⌶&⍛] | "∘." }
+  @precedence { Hashbang, Namespace }
+  @precedence { Number, "." }
+}
+
+@detectDelim
+@external propSource aplHighlighting from "./highlight.ts"
