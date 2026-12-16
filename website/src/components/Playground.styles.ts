@@ -57,6 +57,7 @@ export const playgroundStyles = stylex.create({
     backgroundColor: colors.surfaceSunken,
   },
   sampleSelect: {
+    fieldSizing: 'content',
     minWidth: 0,
     maxWidth: '100%',
     paddingBlock: space.xxs,
@@ -179,11 +180,22 @@ export const playgroundStyles = stylex.create({
   },
   activeLine: {
     position: 'absolute',
-    scrollMarginBlock: space.xxxl,
     insetInline: 0,
     top: space.lg,
     height: '1lh',
     backgroundColor: colors.highlight,
+    pointerEvents: 'none',
+  },
+  caret: {
+    position: 'absolute',
+    top: space.lg,
+    left: space.sm,
+    width: '1ch',
+    height: '1lh',
+    scrollMarginBlock: space.xxxl,
+    scrollMarginInlineStart: '8ch',
+    scrollMarginInlineEnd: space.xxl,
+    visibility: 'hidden',
     pointerEvents: 'none',
   },
   layer: {

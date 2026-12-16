@@ -89,6 +89,8 @@ class Playground {
   private readonly gutter: HTMLElement
   private readonly scroller: HTMLElement
   private readonly activeLine: HTMLElement
+  private readonly caret: HTMLElement
+  private readonly tabSize: number
   private readonly parseInfo: HTMLElement
   private readonly errorButton: HTMLButtonElement
   private readonly errorCount: HTMLElement
@@ -121,6 +123,8 @@ class Playground {
     this.gutter = query(root, '[data-gutter]')
     this.scroller = query(root, '[data-scroller]')
     this.activeLine = query(root, '[data-active-line]')
+    this.caret = query(root, '[data-caret]')
+    this.tabSize = Number(getComputedStyle(this.caret).tabSize) || 4
     this.parseInfo = query(root, '[data-parse-info]')
     this.errorButton = query(root, '[data-error-button]')
     this.errorCount = query(root, '[data-error-count]')
@@ -162,6 +166,7 @@ class Playground {
     })
     document.addEventListener('selectionchange', () => {
       if (document.activeElement === this.input) {
+        this.revealPending = true
         this.schedule()
       }
     })
@@ -268,7 +273,7 @@ class Playground {
       this.renderCursor()
       if (this.revealPending) {
         this.revealPending = false
-        this.activeLine.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+        this.caret.scrollIntoView({ block: 'nearest', inline: 'nearest' })
       }
     })
   }
@@ -285,6 +290,7 @@ class Playground {
     const pos = this.input.selectionStart
     const line = countLines(this.text, pos) - 1
     this.activeLine.style.translate = `0 ${line}lh`
+    this.caret.style.translate = `${this.getColumn(pos)}ch ${line}lh`
 
     this.path.innerHTML = findPath(this.tree, pos)
       .map((node, index) => {
@@ -318,6 +324,17 @@ class Playground {
       }
       this.revealRow(next)
     }
+  }
+
+  private getColumn(pos: number): number {
+    let column = 0
+    for (let index = this.text.lastIndexOf('\n', pos - 1) + 1; index < pos; index++) {
+      column =
+        this.text[index] === '\t'
+          ? (Math.floor(column / this.tabSize) + 1) * this.tabSize
+          : column + 1
+    }
+    return column
   }
 
   private getRowButton(index: number): HTMLElement | undefined {
