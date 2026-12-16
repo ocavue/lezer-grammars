@@ -1,6 +1,6 @@
 # @lezer-grammars/javascript
 
-A [JavaScript](https://developer.mozilla.org/docs/Web/JavaScript) grammar for [Lezer](https://lezer.codemirror.net/). It re-exports the official [`@lezer/javascript`](https://www.npmjs.com/package/@lezer/javascript).
+A [JavaScript](https://developer.mozilla.org/docs/Web/JavaScript) grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
 
@@ -27,7 +27,7 @@ const javascript = new LanguageSupport(LRLanguage.define({ parser }))
 
 ## Credits
 
-The grammar is written by the authors of [`@lezer/javascript`](https://www.npmjs.com/package/@lezer/javascript) (MIT).
+This package only re-exports the parser of the official [`@lezer/javascript`](https://www.npmjs.com/package/@lezer/javascript) (MIT), written by its authors.
 
 ## License
 
