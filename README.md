@@ -20,6 +20,7 @@ You can also install the package of a single language, such as `@lezer-grammars/
 - [`@lezer-grammars/css`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/css)
 - [`@lezer-grammars/dockerfile`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/dockerfile)
 - [`@lezer-grammars/go`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/go)
+- [`@lezer-grammars/graphql`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/graphql)
 - [`@lezer-grammars/ini`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ini)
 - [`@lezer-grammars/javascript`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/javascript)
 - [`@lezer-grammars/json`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/json)
