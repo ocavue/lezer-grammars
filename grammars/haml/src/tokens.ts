@@ -93,7 +93,7 @@ export const indentation: ExternalTokenizer = new ExternalTokenizer(
   { contextual: true },
 )
 
-function readLine(input: InputStream, from: number) {
+function readLine(input: InputStream, from: number, ruby = false) {
   let end = from
   let last = from - 1
   while (!boundary(input.peek(end))) {
@@ -104,16 +104,31 @@ function readLine(input: InputStream, from: number) {
   return {
     end,
     trimmed: last + 1,
-    pipe: continuation(input, from, last),
+    pipe: continuation(input, last) && !(ruby && blockParameters(input, from, last)),
     comma: last >= from && input.peek(last) === COMMA,
   }
 }
 
-function continuation(input: InputStream, from: number, last: number): boolean {
-  if (last <= from || input.peek(last) !== PIPE || input.peek(last - 1) !== SPACE) return false
+function continuation(input: InputStream, last: number): boolean {
+  if (last < 0 || input.peek(last) !== PIPE) return false
+  const before = input.peek(last - 1)
+  return before === SPACE || before === TAB
+}
+
+function nextContinuation(input: InputStream, end: number): number {
+  while (input.peek(end) >= 0) {
+    const from = end + newline(input, end)
+    const line = readLine(input, from)
+    if (line.trimmed > from) return line.pipe ? from : -1
+    end = line.end
+  }
+  return -1
+}
+
+function blockParameters(input: InputStream, from: number, last: number): boolean {
   let line = ''
   for (let pos = from; pos <= last; pos++) line += String.fromCharCode(input.peek(pos))
-  return !/\bdo\s*\|[^|]*\|$/.test(line)
+  return /\bdo\s*\|[^|]*\|$/.test(line)
 }
 
 export const expressions: ExternalTokenizer = new ExternalTokenizer(
@@ -135,11 +150,11 @@ export const expressions: ExternalTokenizer = new ExternalTokenizer(
           ? terms.Ruby
           : 0
       if (!kind || width(input)) return
-      let line = readLine(input, 0)
+      let line = readLine(input, 0, kind === terms.Ruby)
       if (kind === terms.Ruby) {
         while (input.peek(line.end) >= 0 && (line.pipe || line.comma)) {
           const from = line.end + newline(input, line.end)
-          const next = readLine(input, from)
+          const next = readLine(input, from, true)
           if (line.pipe && !next.pipe) break
           line = next
         }
@@ -150,11 +165,19 @@ export const expressions: ExternalTokenizer = new ExternalTokenizer(
     let depth = 0,
       quote = 0,
       last = 0
+    let pipe = false
     const open = term === terms.ObjectReference ? BRACKET : OPEN
     const close = open === BRACKET ? RIGHT : CLOSE
     while (input.next >= 0) {
       const ch = input.peek(0)
       if (boundary(ch)) {
+        if (term === terms.Expression && pipe) {
+          const next = nextContinuation(input, 0)
+          if (next < 0) break
+          input.advance(next)
+          pipe = false
+          continue
+        }
         if (term !== terms.RubyAttributes || quote || (last !== COMMA && last !== OPEN)) break
         input.advance(newline(input, 0))
         last = 0
@@ -172,7 +195,10 @@ export const expressions: ExternalTokenizer = new ExternalTokenizer(
           return input.acceptToken(term)
         }
       }
-      if (ch !== SPACE && ch !== TAB) last = ch
+      if (ch !== SPACE && ch !== TAB) {
+        pipe = ch === PIPE && continuation(input, 0)
+        last = ch
+      }
       input.advance()
     }
     if (term === terms.Expression && c !== CLOSE) input.acceptToken(term)
@@ -188,15 +214,14 @@ export const text: ExternalTokenizer = new ExternalTokenizer(
       if (/^(?:[%/=~\\-]|[.#:][\w:@-]|!!!|[!&][=~])/.test(prefix)) return
     }
     let len = 0
-    let from = 0
     let last = -1
     while (true) {
       const ch = input.peek(len)
       if (boundary(ch)) {
-        if (ch < 0 || !continuation(input, from, last) || stack.canShift(terms.continued)) break
-        const next = len + newline(input, len)
-        if (!readLine(input, next).pipe) break
-        from = next
+        if (ch < 0 || !continuation(input, last) || stack.canShift(terms.continued)) break
+        const next = nextContinuation(input, len)
+        if (next < 0) break
+        last = -1
         len = next
         continue
       }
