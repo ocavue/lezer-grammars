@@ -39,6 +39,7 @@ You can also install the package of a single language, such as `@lezer-grammars/
 - [`@lezer-grammars/rust`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/rust)
 - [`@lezer-grammars/sass`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/sass)
 - [`@lezer-grammars/sql`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/sql)
+- [`@lezer-grammars/svelte`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/svelte)
 - [`@lezer-grammars/toml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/toml)
 - [`@lezer-grammars/vue`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vue)
 - [`@lezer-grammars/wast`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/wast)
