@@ -1,0 +1,57 @@
+ 1 │ // A line comment
+   │ └───────────────┴─ LineComment · comment
+   │                    in Script
+ 2 │ /* A block comment */
+   │ └───────────────────┴─ BlockComment · comment
+   │                        in Script
+ 3 │ /*
+   │ └┴─ BlockComment · comment
+   │     in Script
+ 4 │  * A multiline block comment
+   │ └──────────────────────────┴─ BlockComment · comment
+   │                               in Script
+ 5 │  */
+   │ └─┴─ BlockComment · comment
+   │      in Script
+ 6 │ /**
+   │ └─┴─ DocComment · comment
+   │      in Script
+ 7 │  * Groovydoc for a method.
+   │ └────────────────────────┴─ DocComment · comment
+   │                             in Script
+ 8 │  * @param x the input
+   │ └───────────────────┴─ DocComment · comment
+   │                        in Script
+ 9 │  */
+   │ └─┴─ DocComment · comment
+   │      in Script
+10 │ def twice(x) { x * 2 } // trailing comment
+   │ └─┤ └───┤│││ │ │ │ │ │ └─────────────────┴─ LineComment · comment                    in Script
+   │   │     ││││ │ │ │ │ └───────────────────── "}" · punctuation                        in Script › MethodDeclaration › Block
+   │   │     ││││ │ │ │ └─────────────────────── Number · number                          in Script › MethodDeclaration › Block › BinaryExpression
+   │   │     ││││ │ │ └───────────────────────── "*" · operator                           in Script › MethodDeclaration › Block › BinaryExpression
+   │   │     ││││ │ └─────────────────────────── VariableName · variableName              in Script › MethodDeclaration › Block › BinaryExpression
+   │   │     ││││ └───────────────────────────── "{" · punctuation                        in Script › MethodDeclaration › Block
+   │   │     │││└─────────────────────────────── ")" · punctuation                        in Script › MethodDeclaration › Parameters
+   │   │     ││└──────────────────────────────── VariableName · variableName.definition   in Script › MethodDeclaration › Parameters › Parameter
+   │   │     │└───────────────────────────────── "(" · punctuation                        in Script › MethodDeclaration › Parameters
+   │   │     └────────────────────────────────── MethodName · variableName.definition     in Script › MethodDeclaration
+   │   └──────────────────────────────────────── def · keyword                            in Script › MethodDeclaration
+11 │ /**/
+   │ └──┴─ BlockComment · comment
+   │       in Script
+12 │ def a = 1 /* inline */ + 2
+   │ └─┤ │ │ │ └──────────┤ │ └─ Number · number                          in Script › VariableDeclaration › VariableDeclarator › BinaryExpression
+   │   │ │ │ │            │ └─── "+" · operator                           in Script › VariableDeclaration › VariableDeclarator › BinaryExpression
+   │   │ │ │ │            └───── BlockComment · comment                   in Script › VariableDeclaration › VariableDeclarator › BinaryExpression
+   │   │ │ │ └────────────────── Number · number                          in Script › VariableDeclaration › VariableDeclarator › BinaryExpression
+   │   │ │ └──────────────────── "=" · operator                           in Script › VariableDeclaration › VariableDeclarator
+   │   │ └────────────────────── VariableName · variableName.definition   in Script › VariableDeclaration › VariableDeclarator
+   │   └──────────────────────── def · keyword                            in Script › VariableDeclaration
+13 │ def url = 'http://example.com' // not a comment inside the string
+   │ └─┤ └─┤ │ │                  │ └────────────────────────────────┴─ LineComment · comment                    in Script
+   │   │   │ │ │                  └──────────────────────────────────── "'" · string                             in Script › VariableDeclaration › VariableDeclarator › String
+   │   │   │ │ └─────────────────────────────────────────────────────── "'" · string                             in Script › VariableDeclaration › VariableDeclarator › String
+   │   │   │ └───────────────────────────────────────────────────────── "=" · operator                           in Script › VariableDeclaration › VariableDeclarator
+   │   │   └─────────────────────────────────────────────────────────── VariableName · variableName.definition   in Script › VariableDeclaration › VariableDeclarator
+   │   └─────────────────────────────────────────────────────────────── def · keyword                            in Script › VariableDeclaration

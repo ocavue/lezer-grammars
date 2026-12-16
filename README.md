@@ -81,6 +81,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/glsl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/glsl)
 - [`@lezer-grammars/go`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/go)
 - [`@lezer-grammars/graphql`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/graphql)
+- [`@lezer-grammars/groovy`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/groovy)
 - [`@lezer-grammars/handlebars`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/handlebars)
 - [`@lezer-grammars/hcl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/hcl)
 - [`@lezer-grammars/hlsl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/hlsl)
