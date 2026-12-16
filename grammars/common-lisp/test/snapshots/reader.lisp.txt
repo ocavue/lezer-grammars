@@ -1,0 +1,97 @@
+ 1 │ `(a ,b ,@cs ,.ds . ,tail)
+   │ │││ ││ └┤└┤ └┤└┤ │ │└──┤└─ ")" · punctuation         in Program › Backquote › List
+   │ │││ ││  │ │  │ │ │ │   └── Symbol · variableName     in Program › Backquote › List › Unquote
+   │ │││ ││  │ │  │ │ │ └────── "," · operator            in Program › Backquote › List › Unquote
+   │ │││ ││  │ │  │ │ └──────── Dot · punctuation         in Program › Backquote › List
+   │ │││ ││  │ │  │ └────────── Symbol · variableName     in Program › Backquote › List › UnquoteSplicing
+   │ │││ ││  │ │  └──────────── ",." · operator           in Program › Backquote › List › UnquoteSplicing
+   │ │││ ││  │ └─────────────── Symbol · variableName     in Program › Backquote › List › UnquoteSplicing
+   │ │││ ││  └───────────────── ",@" · operator           in Program › Backquote › List › UnquoteSplicing
+   │ │││ │└──────────────────── Symbol · variableName     in Program › Backquote › List › Unquote
+   │ │││ └───────────────────── "," · operator            in Program › Backquote › List › Unquote
+   │ ││└─────────────────────── Operator · variableName   in Program › Backquote › List
+   │ │└──────────────────────── "(" · punctuation         in Program › Backquote › List
+   │ └───────────────────────── "`" · operator            in Program › Backquote
+ 2 │ #'cl:mapcar
+   │ └┤└───────┴─ Symbol · variableName
+   │  └────────── "#'" · operator
+   │              in Program › FunctionQuote
+ 3 │ #+(and unix (not debug)) (start)
+   │ └┤│└─┤ └──┤ │└─┤ └───┤││ │└───┤└─ ")" · punctuation          in Program › Conditional › List
+   │  ││  │    │ │  │     │││ │    └── Operator · variableName    in Program › Conditional › List
+   │  ││  │    │ │  │     │││ └─────── "(" · punctuation          in Program › Conditional › List
+   │  ││  │    │ │  │     ││└───────── ")" · punctuation          in Program › Conditional › List
+   │  ││  │    │ │  │     │└────────── ")" · punctuation          in Program › Conditional › List › List
+   │  ││  │    │ │  │     └─────────── Symbol · variableName      in Program › Conditional › List › List
+   │  ││  │    │ │  └───────────────── Operator · variableName    in Program › Conditional › List › List
+   │  ││  │    │ └──────────────────── "(" · punctuation          in Program › Conditional › List › List
+   │  ││  │    └────────────────────── Symbol · variableName      in Program › Conditional › List
+   │  ││  └─────────────────────────── SpecialKeyword · keyword   in Program › Conditional › List
+   │  │└────────────────────────────── "(" · punctuation          in Program › Conditional › List
+   │  └─────────────────────────────── "#+" · operator            in Program › Conditional
+ 4 │ #-unix (fallback)
+   │ └┤└──┤ │└──────┤└─ ")" · punctuation         in Program › Conditional › List
+   │  │   │ │       └── Operator · variableName   in Program › Conditional › List
+   │  │   │ └────────── "(" · punctuation         in Program › Conditional › List
+   │  │   └──────────── Symbol · variableName     in Program › Conditional
+   │  └──────────────── "#-" · operator           in Program › Conditional
+ 5 │ #.(+ 1 2)
+   │ └┤││ │ │└─ ")" · punctuation         in Program › ReadEval › List
+   │  │││ │ └── Number · number           in Program › ReadEval › List
+   │  │││ └──── Number · number           in Program › ReadEval › List
+   │  ││└────── Operator · variableName   in Program › ReadEval › List
+   │  │└─────── "(" · punctuation         in Program › ReadEval › List
+   │  └──────── "#." · operator           in Program › ReadEval
+ 6 │ #1=(a . #1#)
+   │ └─┤││ │ └─┤└─ ")" · punctuation            in Program › Label › List
+   │   │││ │   └── LabelReference · labelName   in Program › Label › List
+   │   │││ └────── Dot · punctuation            in Program › Label › List
+   │   ││└──────── Operator · variableName      in Program › Label › List
+   │   │└───────── "(" · punctuation            in Program › Label › List
+   │   └────────── LabelStart · labelName       in Program › Label
+ 7 │ #P"tmp/file"
+   │ └┤│        └─ "\"" · string       in Program › Pathname › String
+   │  │└────────── "\"" · string       in Program › Pathname › String
+   │  └─────────── PathPrefix · meta   in Program › Pathname
+ 8 │ #S(point :x 1 :y 0)
+   │ └┤│└───┤ └┤ │ └┤ │└─ ")" · punctuation         in Program › Structure › List
+   │  ││    │  │ │  │ └── Number · number           in Program › Structure › List
+   │  ││    │  │ │  └──── Keyword · atom            in Program › Structure › List
+   │  ││    │  │ └─────── Number · number           in Program › Structure › List
+   │  ││    │  └───────── Keyword · atom            in Program › Structure › List
+   │  ││    └──────────── Operator · variableName   in Program › Structure › List
+   │  │└───────────────── "(" · punctuation         in Program › Structure › List
+   │  └────────────────── StructurePrefix · meta    in Program › Structure
+ 9 │ #2A((1 2) (3 4))
+   │ └─┤│││ ││ ││ ││└─ ")" · punctuation    in Program › Array › List
+   │   ││││ ││ ││ │└── ")" · punctuation    in Program › Array › List › List
+   │   ││││ ││ ││ └─── Number · number      in Program › Array › List › List
+   │   ││││ ││ │└───── Number · number      in Program › Array › List › List
+   │   ││││ ││ └────── "(" · punctuation    in Program › Array › List › List
+   │   ││││ │└──────── ")" · punctuation    in Program › Array › List › List
+   │   ││││ └───────── Number · number      in Program › Array › List › List
+   │   │││└─────────── Number · number      in Program › Array › List › List
+   │   ││└──────────── "(" · punctuation    in Program › Array › List › List
+   │   │└───────────── "(" · punctuation    in Program › Array › List
+   │   └────────────── ArrayPrefix · meta   in Program › Array
+10 │ #(a b) #4(0) #*101 #8*10
+   │ └┤│ ││ └─┤││ └───┤ └───┴─ BitVector · number          in Program
+   │  ││ ││   │││     └─────── BitVector · number          in Program
+   │  ││ ││   ││└───────────── ")" · punctuation           in Program › Vector
+   │  ││ ││   │└────────────── Number · number             in Program › Vector
+   │  ││ ││   └─────────────── VectorStart · punctuation   in Program › Vector
+   │  ││ │└─────────────────── ")" · punctuation           in Program › Vector
+   │  ││ └──────────────────── Symbol · variableName       in Program › Vector
+   │  │└────────────────────── Symbol · variableName       in Program › Vector
+   │  └─────────────────────── VectorStart · punctuation   in Program › Vector
+11 │ #8@(1 2)
+   │ └──┤│ │└─ ")" · punctuation
+   │    ││ └── Number · number
+   │    │└──── Number · number
+   │    └───── VectorStart · punctuation
+   │           in Program › Vector
+12 │ #* #0* #6*101
+   │ └┤ └─┤ └────┴─ BitVector · number
+   │  │   └──────── BitVector · number
+   │  └──────────── BitVector · number
+   │                in Program
