@@ -1,0 +1,83 @@
+ 1 │ Header set X-Open "unterminated
+   │ └────┤ └─┤ └────┤ │└──────────┴─ StringContent · string    in Document › Directive › Argument › String
+   │      │   │      │ └───────────── "\"" · string             in Document › Directive › Argument › String
+   │      │   │      └─────────────── Text                      in Document › Directive › Argument
+   │      │   └────────────────────── Text                      in Document › Directive › Argument
+   │      └────────────────────────── DirectiveName · keyword   in Document › Directive
+ 2 │ Header set X-Closed "terminated"
+   │ └────┤ └─┤ └──────┤ │└────────┤└─ "\"" · string             in Document › Directive › Argument › String
+   │      │   │        │ │         └── StringContent · string    in Document › Directive › Argument › String
+   │      │   │        │ └──────────── "\"" · string             in Document › Directive › Argument › String
+   │      │   │        └────────────── Text                      in Document › Directive › Argument
+   │      │   └─────────────────────── Text                      in Document › Directive › Argument
+   │      └─────────────────────────── DirectiveName · keyword   in Document › Directive
+ 3 │ <Directory /var/www
+   │ │└───────┤ └──────┤└─ ⚠                    in Document › Section › OpenTag
+   │ │        │        └── Text                 in Document › Section › OpenTag › Argument
+   │ │        └─────────── TagName · typeName   in Document › Section › OpenTag
+   │ └──────────────────── "<" · punctuation    in Document › Section › OpenTag
+ 4 │ </Directory>
+   │ └┤└───────┤└─ ">" · punctuation
+   │  │        └── TagName · typeName
+   │  └─────────── "</" · punctuation
+   │               in Document › Section › CloseTag
+ 5 │ <Location /a>
+   │ │└──────┤ └┤└─ ">" · punctuation    in Document › Section › OpenTag
+   │ │       │  └── Text                 in Document › Section › OpenTag › Argument
+   │ │       └───── TagName · typeName   in Document › Section › OpenTag
+   │ └───────────── "<" · punctuation    in Document › Section › OpenTag
+ 6 │ </Location>
+   │ └┤└──────┤└─ ">" · punctuation
+   │  │       └── TagName · typeName
+   │  └────────── "</" · punctuation
+   │              in Document › Section › CloseTag
+ 7 │ </IfModule>
+   │ └┤└──────┤└─ Text                      in Document › Directive › Argument
+   │  │       └── DirectiveName · keyword   in Document › Directive
+   │  └────────── "</" · punctuation        in Document › ⚠
+ 8 │ ServerName example.com
+   │ └────────┤ └─────────┴─ Text                      in Document › Directive › Argument
+   │          └───────────── DirectiveName · keyword   in Document › Directive
+ 9 │ <Files "x.txt">
+   │ │└───┤ │└───┤│└─ ">" · punctuation        in Document › Section › OpenTag
+   │ │    │ │    │└── "\"" · string            in Document › Section › OpenTag › Argument › String
+   │ │    │ │    └─── StringContent · string   in Document › Section › OpenTag › Argument › String
+   │ │    │ └──────── "\"" · string            in Document › Section › OpenTag › Argument › String
+   │ │    └────────── TagName · typeName       in Document › Section › OpenTag
+   │ └─────────────── "<" · punctuation        in Document › Section › OpenTag
+10 │ Require all denied
+   │ └─────┤ └─┤ └────┴─ Text                      in Document › Section › Directive › Argument
+   │       │   └──────── Text                      in Document › Section › Directive › Argument
+   │       └──────────── DirectiveName · keyword   in Document › Section › Directive
+11 │ <VirtualHost *:80>
+   │ │└─────────┤ └──┤└─ ">" · punctuation    in Document › Section › Section › OpenTag
+   │ │          │    └── Text                 in Document › Section › Section › OpenTag › Argument
+   │ │          └─────── TagName · typeName   in Document › Section › Section › OpenTag
+   │ └────────────────── "<" · punctuation    in Document › Section › Section › OpenTag
+12 │ </VirtualHost>
+   │ └┤└─────────┤└─ ">" · punctuation
+   │  │          └── TagName · typeName
+   │  └───────────── "</" · punctuation
+   │                 in Document › Section › Section › CloseTag
+13 │ RewriteRule
+   │ └─────────┤└─ ⚠
+   │           └── DirectiveName · keyword
+   │               in Document › Section › Directive
+14 │ RewriteRule ^a$ /b [L]
+   │ └─────────┤ └┤│ └┤ ││└─ "]" · punctuation         in Document › Section › Directive › Flags
+   │           │  ││  │ │└── FlagName · propertyName   in Document › Section › Directive › Flags › Flag
+   │           │  ││  │ └─── "[" · punctuation         in Document › Section › Directive › Flags
+   │           │  ││  └───── Text                      in Document › Section › Directive › Argument
+   │           │  │└──────── Text · string2            in Document › Section › Directive › Regex
+   │           │  └───────── Text · string2            in Document › Section › Directive › Regex
+   │           └──────────── DirectiveName · keyword   in Document › Section › Directive
+15 │ <>
+   │ │└─ ">" · punctuation
+   │ │└─ ⚠
+   │ └── "<" · punctuation
+   │     in Document › Section › Section › OpenTag
+16 │ Listen 80
+   │ └────┤ └┤└─ ⚠                         in Document › Section
+   │      │  │└─ ⚠                         in Document › Section › Section
+   │      │  └── Number · number           in Document › Section › Section › Directive › Argument
+   │      └───── DirectiveName · keyword   in Document › Section › Section › Directive
