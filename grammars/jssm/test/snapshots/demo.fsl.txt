@@ -1,0 +1,90 @@
+ 1 │ machine_name: "Parcel locker";
+   │ └──────────┤  └─────────────┴─ String · string
+   │            └────────────────── PropertyName · propertyName
+   │                                in Machine › Configuration
+ 2 │ machine_version: 1.2.0;
+   │ └─────────────┤  └───┴─ Version · number
+   │               └──────── PropertyName · propertyName
+   │                         in Machine › Configuration
+ 3 │ start_states: [Empty];
+   │ └──────────┤   └───┴─ State · variableName          in Machine › Configuration › List
+   │            └───────── PropertyName · propertyName   in Machine › Configuration
+ 4 │ flow: right;
+   │ └──┤  └───┴─ Identifier · variableName
+   │    └──────── PropertyName · propertyName
+   │              in Machine › Configuration
+ 5 │
+ 6 │ state Empty: {
+   │ └───┤ └───┴─ State · variableName
+   │     └─────── Keyword · keyword
+   │              in Machine › StateDeclaration
+ 7 │   label: "Ready for delivery";
+   │   └───┤  └──────────────────┴─ String · string
+   │       └─────────────────────── PropertyName · propertyName
+   │                                in Machine › StateDeclaration › Attributes › Property
+ 8 │   background-color: lightgreen;
+   │   └──────────────┤  └────────┴─ Identifier · variableName
+   │                  └───────────── PropertyName · propertyName
+   │                                 in Machine › StateDeclaration › Attributes › Property
+ 9 │ };
+10 │ state Reserved: {
+   │ └───┤ └──────┴─ State · variableName
+   │     └────────── Keyword · keyword
+   │                 in Machine › StateDeclaration
+11 │   shape: box;
+   │   └───┤  └─┴─ Identifier · variableName
+   │       └────── PropertyName · propertyName
+   │               in Machine › StateDeclaration › Attributes › Property
+12 │   border-color: #336699;
+   │   └──────────┤  └─────┴─ Color · literal
+   │              └────────── PropertyName · propertyName
+   │                          in Machine › StateDeclaration › Attributes › Property
+13 │ };
+14 │
+15 │ // The courier can release a reservation.
+   │ └───────────────────────────────────────┴─ LineComment · comment
+   │                                            in Machine
+16 │ Empty 'reserve' <=> 'release' Reserved;
+   │ └───┤ └───────┤ └─┤ └───────┤ └──────┴─ State · variableName   in Machine › Transition › Step
+   │     │         │   │         └────────── Action · string        in Machine › Transition › Step
+   │     │         │   └──────────────────── Arrow · operator       in Machine › Transition › Step
+   │     │         └──────────────────────── Action · string        in Machine › Transition › Step
+   │     └────────────────────────────────── State · variableName   in Machine › Transition
+17 │ Reserved 'deliver' => Locked;
+   │ └──────┤ └───────┤ └┤ └────┴─ State · variableName   in Machine › Transition › Step
+   │        │         │  └──────── Arrow · operator       in Machine › Transition › Step
+   │        │         └─────────── Action · string        in Machine › Transition › Step
+   │        └───────────────────── State · variableName   in Machine › Transition
+18 │ Reserved after 10 minutes -> Empty;
+   │ └──────┤ └───┤ └┤ └─────┤ └┤ └───┴─ State · variableName   in Machine › Transition › Step
+   │        │     │  │       │  └─────── Arrow · operator       in Machine › Transition › Step
+   │        │     │  │       └────────── Unit · number          in Machine › Transition › Step › Delay
+   │        │     │  └────────────────── Duration · number      in Machine › Transition › Step › Delay
+   │        │     └───────────────────── Keyword · keyword      in Machine › Transition › Step › Delay
+   │        └─────────────────────────── State · variableName   in Machine › Transition
+19 │
+20 │ // Return parcels that nobody collects.
+   │ └─────────────────────────────────────┴─ LineComment · comment
+   │                                          in Machine
+21 │ Locked 'scan code' => Open;
+   │ └────┤ └─────────┤ └┤ └──┴─ State · variableName   in Machine › Transition › Step
+   │      │           │  └────── Arrow · operator       in Machine › Transition › Step
+   │      │           └───────── Action · string        in Machine › Transition › Step
+   │      └───────────────────── State · variableName   in Machine › Transition
+22 │ Open 'close' => Empty;
+   │ └──┤ └─────┤ └┤ └───┴─ State · variableName   in Machine › Transition › Step
+   │    │       │  └─────── Arrow · operator       in Machine › Transition › Step
+   │    │       └────────── Action · string        in Machine › Transition › Step
+   │    └────────────────── State · variableName   in Machine › Transition
+23 │ Locked after 3 days ~> Expired;
+   │ └────┤ └───┤ │ └──┤ └┤ └─────┴─ State · variableName   in Machine › Transition › Step
+   │      │     │ │    │  └───────── Arrow · operator       in Machine › Transition › Step
+   │      │     │ │    └──────────── Unit · number          in Machine › Transition › Step › Delay
+   │      │     │ └───────────────── Duration · number      in Machine › Transition › Step › Delay
+   │      │     └─────────────────── Keyword · keyword      in Machine › Transition › Step › Delay
+   │      └───────────────────────── State · variableName   in Machine › Transition
+24 │ Expired 'collect return' -> Empty;
+   │ └─────┤ └──────────────┤ └┤ └───┴─ State · variableName   in Machine › Transition › Step
+   │       │                │  └─────── Arrow · operator       in Machine › Transition › Step
+   │       │                └────────── Action · string        in Machine › Transition › Step
+   │       └─────────────────────────── State · variableName   in Machine › Transition
