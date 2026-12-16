@@ -4,3 +4,6 @@ type Config = {
   names: string[]?
 }
 param config Config
+type Choice = Stage
+  | Config
+  | string
