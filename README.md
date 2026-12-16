@@ -27,6 +27,7 @@ You can also install the package of a single language, such as `@lezer-grammars/
 - [`@lezer-grammars/go`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/go)
 - [`@lezer-grammars/graphql`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/graphql)
 - [`@lezer-grammars/html`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/html)
+- [`@lezer-grammars/http`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/http)
 - [`@lezer-grammars/ini`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ini)
 - [`@lezer-grammars/java`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/java)
 - [`@lezer-grammars/javascript`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/javascript)
