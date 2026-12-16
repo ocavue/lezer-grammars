@@ -22,6 +22,7 @@ export const languageNavStyles = stylex.create({
     },
     flexDirection: 'column',
     gap: space.sm,
+    overflow: 'visible',
     position: {
       default: 'fixed',
       [media.lg]: 'sticky',
@@ -70,20 +71,6 @@ export const languageNavStyles = stylex.create({
       default: shadows.lg,
       [media.lg]: 'none',
     },
-    opacity: {
-      default: 1,
-      '@starting-style': 0,
-    },
-    translate: {
-      default: 0,
-      ':not(:popover-open)': `0 ${space.xxl}`,
-      '@starting-style': `0 ${space.xxl}`,
-      [media.lg]: 0,
-    },
-    transitionProperty: 'opacity, translate, display, overlay',
-    transitionDuration: motion.normal,
-    transitionTimingFunction: motion.ease,
-    transitionBehavior: 'allow-discrete',
     '::backdrop': {
       backgroundColor: colors.overlay,
     },
@@ -121,8 +108,9 @@ export const languageNavStyles = stylex.create({
     flexDirection: 'column',
     gap: space.xxs,
     margin: 0,
-    padding: space.xxs,
-    marginInline: `calc(${space.xxs} * -1)`,
+    paddingBlock: space.xxs,
+    paddingInline: 0,
+    overflowX: 'hidden',
     overflowY: 'auto',
     overscrollBehavior: {
       default: 'contain',
@@ -179,5 +167,22 @@ export const languageNavStyles = stylex.create({
     paddingInline: space.md,
     color: colors.textMuted,
     fontSize: fontSizes.sm,
+  },
+  request: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: space.sm,
+    flexShrink: 0,
+    minHeight: sizes.control,
+    paddingInline: space.md,
+    borderTopWidth: sizes.hairline,
+    borderTopStyle: 'solid',
+    borderTopColor: colors.border,
+    color: {
+      default: colors.textMuted,
+      ':hover': colors.accent,
+    },
+    fontSize: fontSizes.sm,
+    textDecorationLine: 'none',
   },
 })

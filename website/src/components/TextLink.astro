@@ -1,0 +1,23 @@
+---
+import * as stylex from '@stylexjs/stylex'
+
+import { focus, section } from '../styles/shared.ts'
+import { textLinkStyles as styles } from './TextLink.styles.ts'
+
+interface Props {
+  href: string
+  code?: boolean
+}
+
+const { href, code = false } = Astro.props
+const external = href.startsWith('https://')
+---
+
+<a
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener' : undefined}
+  {...stylex.props(code && section.inlineCode, styles.link, focus.outer)}
+>
+  <slot />
+</a>

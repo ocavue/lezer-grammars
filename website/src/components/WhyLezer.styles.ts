@@ -1,0 +1,203 @@
+import * as stylex from '@stylexjs/stylex'
+
+import { media } from '../styles/media.stylex.ts'
+import {
+  colors,
+  fonts,
+  fontSizes,
+  fontWeights,
+  lineHeights,
+  motion,
+  radii,
+  shadows,
+  sizes,
+  space,
+} from '../styles/tokens.stylex.ts'
+
+export const whyLezerStyles = stylex.create({
+  grid: {
+    display: 'grid',
+    gridTemplateColumns: {
+      default: 'minmax(0, 1fr)',
+      [media.lg]: 'repeat(12, minmax(0, 1fr))',
+    },
+    gap: space.lg,
+  },
+  card: {
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    gap: space.xl,
+    padding: space.xl,
+    borderWidth: sizes.hairline,
+    borderStyle: 'solid',
+    borderColor: colors.border,
+    borderRadius: radii.xl,
+    backgroundColor: colors.surface,
+    boxShadow: shadows.sm,
+  },
+  wide: {
+    gridColumn: { default: 'auto', [media.lg]: 'span 7' },
+  },
+  narrow: {
+    gridColumn: { default: 'auto', [media.lg]: 'span 5' },
+  },
+  cardText: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: space.sm,
+  },
+  icon: {
+    display: 'grid',
+    placeItems: 'center',
+    width: sizes.control,
+    height: sizes.control,
+    marginBlockEnd: space.xs,
+    borderRadius: radii.md,
+    backgroundColor: colors.accentSoft,
+    color: colors.accent,
+  },
+  cardTitle: {
+    margin: 0,
+    fontSize: fontSizes.lg,
+    fontWeight: fontWeights.semibold,
+  },
+  cardBody: {
+    margin: 0,
+    color: colors.textMuted,
+    fontSize: fontSizes.sm,
+    textWrap: 'pretty',
+  },
+  artifact: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: space.md,
+    margin: 0,
+    padding: space.lg,
+    borderRadius: radii.lg,
+    backgroundColor: colors.surfaceSunken,
+    fontFamily: fonts.mono,
+    fontSize: fontSizes.xs,
+  },
+  artifactHead: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: space.sm,
+    color: colors.textMuted,
+  },
+  reuseValue: {
+    margin: 0,
+    color: colors.accent,
+    fontSize: fontSizes.lg,
+    fontWeight: fontWeights.semibold,
+  },
+  bar: {
+    display: 'flex',
+    height: space.md,
+    overflow: 'hidden',
+    borderRadius: radii.full,
+  },
+  fill: (ratio: number) => ({
+    width: `${ratio * 100}%`,
+  }),
+  reused: {
+    backgroundColor: colors.accent,
+  },
+  reparsed: {
+    backgroundColor: colors.border,
+  },
+  legend: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: space.lg,
+    color: colors.textMuted,
+  },
+  legendItem: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: space.xs,
+  },
+  dot: {
+    width: space.sm,
+    height: space.sm,
+    borderRadius: radii.full,
+  },
+  recovery: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: space.xs,
+    margin: 0,
+    padding: 0,
+    listStyle: 'none',
+    lineHeight: lineHeights.code,
+  },
+  recoveryRow: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.sm,
+    paddingInline: space.sm,
+    borderRadius: radii.sm,
+  },
+  recoveryRowError: {
+    backgroundColor: colors.dangerSoft,
+  },
+  recoveryCode: {
+    whiteSpace: 'pre',
+  },
+  nodeBadge: {
+    color: colors.accent,
+  },
+  nodeBadgeError: {
+    color: colors.danger,
+  },
+  packages: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: space.sm,
+    margin: 0,
+    padding: 0,
+    listStyle: 'none',
+  },
+  packageRow: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: space.sm,
+  },
+  packageSize: {
+    color: colors.accent,
+    fontWeight: fontWeights.semibold,
+    fontVariantNumeric: 'tabular-nums',
+  },
+  chips: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: space.sm,
+  },
+  chip: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: space.xs,
+    height: sizes.control,
+    paddingInline: space.md,
+    borderWidth: sizes.hairline,
+    borderStyle: 'solid',
+    borderColor: {
+      default: colors.border,
+      ':hover': colors.accent,
+    },
+    borderRadius: radii.full,
+    backgroundColor: colors.surface,
+    color: colors.text,
+    fontFamily: fonts.sans,
+    fontSize: fontSizes.sm,
+    fontWeight: fontWeights.medium,
+    textDecorationLine: 'none',
+    transitionProperty: 'border-color',
+    transitionDuration: motion.fast,
+  },
+})

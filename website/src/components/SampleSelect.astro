@@ -1,0 +1,25 @@
+---
+import * as stylex from '@stylexjs/stylex'
+
+import type { Sample } from '../lib/languages.ts'
+import { focus, layout } from '../styles/shared.ts'
+import { toolbarStyles as styles } from './Toolbar.styles.ts'
+
+interface Props {
+  samples: Sample[]
+}
+
+const { samples } = Astro.props
+---
+
+<lg-sample-select {...stylex.props(layout.contents)}>
+  <select disabled aria-label="Sample" {...stylex.props(styles.button, styles.sample, focus.inset)}>
+    {samples.map((sample) => (
+      <option data-text={sample.text}>{sample.file}</option>
+    ))}
+  </select>
+</lg-sample-select>
+
+<script>
+  import '../client/sample-select.ts'
+</script>
