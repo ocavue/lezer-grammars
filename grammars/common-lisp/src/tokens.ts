@@ -46,7 +46,8 @@ const special = new Set(
 
 export function classify(value: unknown, context: unknown): number {
   const word = String(value)
-  if (word === '.') return terms.Dot
+  const stack = context as Stack
+  if (word === '.') return stack.canShift(terms.Dot) ? terms.Dot : terms.InvalidDots
   if (/^\.{2,}$/.test(word)) return terms.InvalidDots
   if (word.startsWith(':')) return terms.Keyword
   if (/^[+-]?(?:\d+\.?|\d+\/\d+|(?:\d*\.\d+|\d+\.?)[esfdl][+-]?\d+|\d*\.\d+)$/i.test(word))
@@ -56,7 +57,6 @@ export function classify(value: unknown, context: unknown): number {
   if (name === 't') return terms.Boolean
   if (/^&(?:optional|rest|body|key|allow-other-keys|aux|whole|environment)$/.test(name))
     return terms.LambdaKeyword
-  const stack = context as Stack
   if (stack.canShift(terms.DefName)) return terms.DefName
   if (stack.canShift(terms.Operator)) {
     if (definitions.has(name)) return terms.DefKeyword

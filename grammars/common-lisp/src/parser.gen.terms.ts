@@ -2,6 +2,7 @@
 export const
   BlockComment = 1,
   UnclosedComment = 2,
+  missingTerminator = 62,
   InvalidBits = 3,
   InvalidDots = 4,
   Dot = 5,

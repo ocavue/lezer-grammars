@@ -21,10 +21,12 @@
    │ └────── "(" · punctuation
    │         in Program › List
  5 │ (. x)
-   │ ││ │└─ ")" · punctuation       in Program › List
-   │ ││ └── Symbol · variableName   in Program › List
-   │ │└──── Dot · punctuation       in Program › List › ⚠
-   │ └───── "(" · punctuation       in Program › List
+   │ ││││└─ ")" · punctuation
+   │ │││└── Symbol · variableName
+   │ ││└─── ⚠
+   │ │└──── InvalidDots · invalid
+   │ └───── "(" · punctuation
+   │        in Program › List
  6 │ (ok 3)
    │ │└┤ │└─ ")" · punctuation
    │ │ │ └── Number · number
@@ -32,8 +34,9 @@
    │ └────── "(" · punctuation
    │         in Program › List
  7 │ #*10x
-   │ └───┴─ InvalidBits · invalid
-   │        in Program › ⚠
+   │ └───┤└─ ⚠
+   │     └── InvalidBits · invalid
+   │         in Program
  8 │ (ok 1)
    │ │└┤ │└─ ")" · punctuation
    │ │ │ └── Number · number
@@ -41,8 +44,9 @@
    │ └────── "(" · punctuation
    │         in Program › List
  9 │ ..
-   │ └┴─ InvalidDots · invalid
-   │     in Program › ⚠
+   │ └┤└─ ⚠
+   │  └── InvalidDots · invalid
+   │      in Program
 10 │ (ok 1)
    │ │└┤ │└─ ")" · punctuation
    │ │ │ └── Number · number
@@ -50,8 +54,9 @@
    │ └────── "(" · punctuation
    │         in Program › List
 11 │ #1*01
-   │ └───┴─ InvalidBits · invalid
-   │        in Program › ⚠
+   │ └───┤└─ ⚠
+   │     └── InvalidBits · invalid
+   │         in Program
 12 │ (ok 2)
    │ │└┤ │└─ ")" · punctuation
    │ │ │ └── Number · number
@@ -59,17 +64,103 @@
    │ └────── "(" · punctuation
    │         in Program › List
 13 │ #2*
-   │ └─┴─ InvalidBits · invalid
-   │      in Program › ⚠
+   │ └─┤└─ ⚠
+   │   └── InvalidBits · invalid
+   │       in Program
 14 │ (ok 3)
    │ │└┤ │└─ ")" · punctuation
    │ │ │ └── Number · number
    │ │ └──── Operator · variableName
    │ └────── "(" · punctuation
    │         in Program › List
-15 │ #| unfinished
+15 │ (a . ..)
+   │ ││ │ └┤└─ ")" · punctuation
+   │ ││ │  │└─ ⚠
+   │ ││ │  └── InvalidDots · invalid
+   │ ││ └───── Dot · punctuation
+   │ │└─────── Operator · variableName
+   │ └──────── "(" · punctuation
+   │           in Program › List
+16 │ (ok 1)
+   │ │└┤ │└─ ")" · punctuation
+   │ │ │ └── Number · number
+   │ │ └──── Operator · variableName
+   │ └────── "(" · punctuation
+   │         in Program › List
+17 │ (a . #*x)
+   │ ││ │ └─┤└─ ")" · punctuation
+   │ ││ │   │└─ ⚠
+   │ ││ │   └── InvalidBits · invalid
+   │ ││ └────── Dot · punctuation
+   │ │└──────── Operator · variableName
+   │ └───────── "(" · punctuation
+   │            in Program › List
+18 │ (ok 1)
+   │ │└┤ │└─ ")" · punctuation
+   │ │ │ └── Number · number
+   │ │ └──── Operator · variableName
+   │ └────── "(" · punctuation
+   │         in Program › List
+19 │ '..
+   │ │└┤└─ ⚠
+   │ │ └── InvalidDots · invalid
+   │ └──── "'" · operator
+   │       in Program › Quote
+20 │ (ok 1)
+   │ │└┤ │└─ ")" · punctuation
+   │ │ │ └── Number · number
+   │ │ └──── Operator · variableName
+   │ └────── "(" · punctuation
+   │         in Program › List
+21 │ '#*10x
+   │ │└───┤└─ ⚠
+   │ │    └── InvalidBits · invalid
+   │ └─────── "'" · operator
+   │          in Program › Quote
+22 │ (ok 1)
+   │ │└┤ │└─ ")" · punctuation
+   │ │ │ └── Number · number
+   │ │ └──── Operator · variableName
+   │ └────── "(" · punctuation
+   │         in Program › List
+23 │ #'..
+   │ └┤└┤└─ ⚠
+   │  │ └── InvalidDots · invalid
+   │  └──── "#'" · operator
+   │        in Program › FunctionQuote
+24 │ (ok 1)
+   │ │└┤ │└─ ")" · punctuation
+   │ │ │ └── Number · number
+   │ │ └──── Operator · variableName
+   │ └────── "(" · punctuation
+   │         in Program › List
+25 │ #+unix #*x
+   │ └┤└──┤ └─┤└─ ⚠
+   │  │   │   └── InvalidBits · invalid
+   │  │   └────── Symbol · variableName
+   │  └────────── "#+" · operator
+   │              in Program › Conditional
+26 │ (ok 1)
+   │ │└┤ │└─ ")" · punctuation
+   │ │ │ └── Number · number
+   │ │ └──── Operator · variableName
+   │ └────── "(" · punctuation
+   │         in Program › List
+27 │ ,..
+   │ └┤│└─ ⚠
+   │  │└── InvalidDots · invalid
+   │  └─── ",." · operator
+   │       in Program › UnquoteSplicing
+28 │ (ok 1)
+   │ │└┤ │└─ ")" · punctuation
+   │ │ │ └── Number · number
+   │ │ └──── Operator · variableName
+   │ └────── "(" · punctuation
+   │         in Program › List
+29 │ #| unfinished
    │ └───────────┴─ UnclosedComment · comment
-   │                in Program › ⚠
-16 │ (defun f () 3)
-   │ └────────────┴─ UnclosedComment · comment
-   │                 in Program › ⚠
+   │                in Program
+30 │ (defun f () 3)
+   │ └────────────┤└─ ⚠
+   │              └── UnclosedComment · comment
+   │                  in Program

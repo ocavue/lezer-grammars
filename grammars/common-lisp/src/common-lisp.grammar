@@ -8,7 +8,7 @@ form {
   List | Symbol | Keyword | LambdaKeyword | Number | RadixNumber | Boolean | Nil |
   Character | String | UninternedSymbol | Vector | BitVector | Array | Structure |
   Complex | Pathname | Quote | Backquote | Unquote | UnquoteSplicing |
-  FunctionQuote | Conditional | ReadEval | Label | LabelReference
+  FunctionQuote | Conditional | ReadEval | Label | LabelReference | malformed
 }
 
 List { open (head form* (Dot form)?)? ")" }
@@ -30,6 +30,7 @@ ReadEval { "#." form }
 Label { LabelStart form }
 
 @skip {} {
+  malformed { (InvalidDots | InvalidBits | UnclosedComment) missingTerminator }
   String { stringStart (content | Escape)* stringEnd }
 }
 
@@ -39,7 +40,7 @@ Label { LabelStart form }
   content { !["\\\n]+ | "\n" }
 }
 
-@external tokens comments from "./tokens.ts" { BlockComment, UnclosedComment }
+@external tokens comments from "./tokens.ts" { BlockComment, UnclosedComment, missingTerminator }
 
 @external specialize { BitVector } classifyBits from "./tokens.ts" { InvalidBits }
 
