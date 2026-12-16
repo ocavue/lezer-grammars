@@ -5,7 +5,7 @@ export const hamlHighlighting: NodePropSource = styleTags({
   ClassName: tags.className,
   Id: tags.labelName,
   AttributeName: tags.attributeName,
-  String: tags.string,
+  'DoubleQuote SingleQuote StringContent': tags.string,
   'VariableName Ruby Expression RubyAttributes ObjectReference': tags.variableName,
   'Trim SelfClose Output Interpolated Dash "="': tags.operator,
   'FilterName Doctype': tags.meta,

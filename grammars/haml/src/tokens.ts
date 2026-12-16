@@ -49,6 +49,16 @@ export const layout: ContextTracker<Level> = new ContextTracker<Level>({
 
 export const indentation: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
+    if (stack.canShift(terms.space)) {
+      let pos = width(input)
+      if (input.peek(pos) === LF || input.peek(pos) === CR) {
+        const next = pos + newline(input, pos)
+        const end = next + width(input, next)
+        if (/[\w:@)-]/.test(String.fromCharCode(input.peek(end)))) pos = end
+      }
+      if (pos) input.acceptToken(terms.space, pos)
+      return
+    }
     const level = stack.context as Level
     if (stack.canShift(terms.end)) {
       if (!boundary(input.next)) return
@@ -85,7 +95,7 @@ export const indentation: ExternalTokenizer = new ExternalTokenizer(
 
 function readLine(input: InputStream, from: number) {
   let end = from
-  let last = from
+  let last = from - 1
   while (!boundary(input.peek(end))) {
     const ch = input.peek(end)
     if (ch !== SPACE && ch !== TAB) last = end
@@ -93,9 +103,17 @@ function readLine(input: InputStream, from: number) {
   }
   return {
     end,
-    pipe: input.peek(last) === PIPE && input.peek(last - 1) === SPACE,
-    comma: input.peek(last) === COMMA,
+    trimmed: last + 1,
+    pipe: continuation(input, from, last),
+    comma: last >= from && input.peek(last) === COMMA,
   }
+}
+
+function continuation(input: InputStream, from: number, last: number): boolean {
+  if (last <= from || input.peek(last) !== PIPE || input.peek(last - 1) !== SPACE) return false
+  let line = ''
+  for (let pos = from; pos <= last; pos++) line += String.fromCharCode(input.peek(pos))
+  return !/\bdo\s*\|[^|]*\|$/.test(line)
 }
 
 export const expressions: ExternalTokenizer = new ExternalTokenizer(
@@ -120,12 +138,13 @@ export const expressions: ExternalTokenizer = new ExternalTokenizer(
       let line = readLine(input, 0)
       if (kind === terms.Ruby) {
         while (input.peek(line.end) >= 0 && (line.pipe || line.comma)) {
-          const next = readLine(input, line.end + newline(input, line.end))
+          const from = line.end + newline(input, line.end)
+          const next = readLine(input, from)
           if (line.pipe && !next.pipe) break
           line = next
         }
       }
-      input.advance(line.end)
+      input.advance(kind === terms.Ruby ? line.trimmed : line.end)
       return input.acceptToken(kind)
     }
     let depth = 0,
@@ -169,10 +188,22 @@ export const text: ExternalTokenizer = new ExternalTokenizer(
       if (/^(?:[%/=~\\-]|[.#:][\w:@-]|!!!|[!&][=~])/.test(prefix)) return
     }
     let len = 0
-    while (!boundary(input.peek(len))) {
-      if (input.peek(len) === HASH && input.peek(len + 1) === OPEN) break
-      if (input.peek(len) === BACKSLASH && !boundary(input.peek(len + 1))) len++
+    let from = 0
+    let last = -1
+    while (true) {
+      const ch = input.peek(len)
+      if (boundary(ch)) {
+        if (ch < 0 || !continuation(input, from, last) || stack.canShift(terms.continued)) break
+        const next = len + newline(input, len)
+        if (!readLine(input, next).pipe) break
+        from = next
+        len = next
+        continue
+      }
+      if (ch === HASH && input.peek(len + 1) === OPEN) break
+      if (ch === BACKSLASH && !boundary(input.peek(len + 1))) len++
       len++
+      if (ch !== SPACE && ch !== TAB) last = len - 1
     }
     if (len) input.acceptToken(terms.Text, len)
   },

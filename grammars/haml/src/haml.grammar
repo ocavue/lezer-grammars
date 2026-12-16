@@ -6,21 +6,25 @@ Block { indent line+ dedent }
 statement { Script | SilentScript | Filter | Comment | SilentComment | Doctype | Escape content | content }
 Tag { (TagName selector* | selector+) (Attributes | RubyAttributes | ObjectReference)* Trim? (SelfClose | Script | gap content?)? }
 selector { ClassName | Id }
-Script { Output gap? Ruby | Interpolated content }
-SilentScript { Dash gap? Ruby }
-Filter { FilterName (continued content)* }
+Script { Output gap? Ruby gap? | Interpolated content }
+SilentScript { Dash gap? Ruby gap? }
+Filter { FilterName gap? (continued content)* }
 SilentComment { CommentStart (continued CommentText)* }
 content { (Text | Interpolation)+ }
 Interpolation { InterpolationStart Expression? InterpolationEnd }
 Attributes { "(" space* (Attribute space*)* ")" }
 Attribute { AttributeName ("=" (String | VariableName))? }
 
+String {
+  DoubleQuote (DoubleText | Hash | Interpolation)* DoubleQuote |
+  SingleQuote (SingleText | Hash | Interpolation)* SingleQuote
+}
+
 @context layout from "./tokens.ts"
-@external tokens indentation from "./tokens.ts" { start, blank, indent, dedent, end, continued }
+@external tokens indentation from "./tokens.ts" { space, start, blank, indent, dedent, end, continued }
 @external tokens expressions from "./tokens.ts" { RubyAttributes, ObjectReference, Expression, Ruby, CommentText }
 @external tokens text from "./tokens.ts" { Text }
 @tokens {
-  space { $[ \t\r\n]+ }
   gap { $[ \t]+ }
   TagName { "%" $[a-zA-Z0-9_:\-]+ }
   ClassName { "." $[a-zA-Z0-9_:@\-]+ }
@@ -30,7 +34,7 @@ Attribute { AttributeName ("=" (String | VariableName))? }
   Output { $[!&]? $[=~] }
   Interpolated { $[!&]? "==" }
   Dash { "-" }
-  FilterName { ":" $[a-zA-Z0-9_\-]+ $[ \t]* }
+  FilterName { ":" $[a-zA-Z0-9_\-]+ }
   CommentStart { "-#" ![\r\n]* }
   Comment { "/" ![\r\n]* }
   Doctype { "!!!" ![\r\n]* }
@@ -39,7 +43,12 @@ Attribute { AttributeName ("=" (String | VariableName))? }
   InterpolationStart { "#{" }
   AttributeName { $[a-zA-Z0-9_:\-@]+ }
   VariableName { $[a-zA-Z0-9_:@.\-]+ }
-  String { '"' (!["\\\r\n] | "\\" ![\r\n])* '"' | "'" (!['\\\r\n] | "\\" ![\r\n])* "'" }
+  DoubleQuote { '"' }
+  SingleQuote { "'" }
+  DoubleText[@name=StringContent] { (!["#\\\r\n] | "\\" ![\r\n])+ }
+  SingleText[@name=StringContent] { (!['#\\\r\n] | "\\" ![\r\n])+ }
+  Hash[@name=StringContent] { "#" }
+  @precedence { InterpolationStart, Hash }
   @precedence { CommentStart, Dash }
   @precedence { Interpolated, Output }
 }

@@ -7,14 +7,16 @@
   │  └────── TagName · typeName
   │          in Document › Element › Tag
 3 │ %a(href="missing"
-  │ └┤ └──┤ └───────┴─ String · string                in Document › Element › Tag › Attributes › Attribute
-  │  │    └─────────── AttributeName · propertyName   in Document › Element › Tag › Attributes › Attribute
-  │  └──────────────── TagName · typeName             in Document › Element › Tag
+  │ └┤ └──┤ │└─────┤│└─ ⚠                              in Document › Element › Tag › Attributes
+  │  │    │ │      │└── DoubleQuote · string           in Document › Element › Tag › Attributes › Attribute › String
+  │  │    │ │      └─── StringContent · string         in Document › Element › Tag › Attributes › Attribute › String
+  │  │    │ └────────── DoubleQuote · string           in Document › Element › Tag › Attributes › Attribute › String
+  │  │    └──────────── AttributeName · propertyName   in Document › Element › Tag › Attributes › Attribute
+  │  └───────────────── TagName · typeName             in Document › Element › Tag
 4 │ %strong Next
-  │ └─────┤ └──┴─ Text · string        in Document › Element › Tag
-  │ │     └────── TagName · typeName   in Document › Element › Tag
-  │ └──────────── ⚠                    in Document › Element
-  │ └──────────── ⚠                    in Document › Element › Tag › Attributes
+  │ └─────┤ └──┴─ Text · string
+  │       └────── TagName · typeName
+  │               in Document › Element › Tag
 5 │ %p Hello #{name
   │ └┤ └────┤└┤└──┤└─ ⚠                                  in Document › Element › Tag › Interpolation
   │  │      │ │   └── Expression · variableName          in Document › Element › Tag › Interpolation
@@ -25,3 +27,17 @@
   │ └─┤ └──┴─ Text · string
   │   └────── TagName · typeName
   │           in Document › Element › Tag
+7 │ %a(title="Hi #{who}"
+  │ └┤ └───┤ │└─┤└┤└─┤││└─ ⚠                                  in Document › Element › Tag › Attributes
+  │  │     │ │  │ │  ││└── DoubleQuote · string               in Document › Element › Tag › Attributes › Attribute › String
+  │  │     │ │  │ │  │└─── InterpolationEnd · punctuation     in Document › Element › Tag › Attributes › Attribute › String › Interpolation
+  │  │     │ │  │ │  └──── Expression · variableName          in Document › Element › Tag › Attributes › Attribute › String › Interpolation
+  │  │     │ │  │ └─────── InterpolationStart · punctuation   in Document › Element › Tag › Attributes › Attribute › String › Interpolation
+  │  │     │ │  └───────── StringContent · string             in Document › Element › Tag › Attributes › Attribute › String
+  │  │     │ └──────────── DoubleQuote · string               in Document › Element › Tag › Attributes › Attribute › String
+  │  │     └────────────── AttributeName · propertyName       in Document › Element › Tag › Attributes › Attribute
+  │  └──────────────────── TagName · typeName                 in Document › Element › Tag
+8 │ %br/
+  │ └─┤└─ SelfClose · operator
+  │   └── TagName · typeName
+  │       in Document › Element › Tag
