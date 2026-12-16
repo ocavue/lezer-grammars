@@ -21,11 +21,13 @@ part { Text | Escape | Wildcard | Globstar | CharacterClass | Slash | openBracke
 
   Slash { "/" }
 
-  CharacterClass { "[" "!"? "]"? (![\]\n\\] | "\\" ![\n\r])* "]" }
+  CharacterClass { "[" (("!" | "^") ("]" | classChar) | "]" | ![\]\n\\!^] | "\\" ![\n\r]) classChar* "]" }
+
+  classChar { ![\]\n\\] | "\\" ![\n\r] }
 
   openBracket { "[" }
 
-  Text { ![\n\r\\*?[/ \t]+ }
+  Text { ("\r"* ![\n\r\\*?[/ \t])+ }
 }
 
 @external propSource gitignoreHighlighting from "./highlight.ts"

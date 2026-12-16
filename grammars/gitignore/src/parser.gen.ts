@@ -12,7 +12,7 @@ export const parser: LRParser = LRParser.deserialize({
   propSources: [gitignoreHighlighting],
   skippedNodes: [0],
   repeatNodeCount: 2,
-  tokenData: "'u~RcOX!^XY#XYZ#dZ]!^]^#i^p!^pq#Xqz!^z{#r{!P!^!P!Q$P!Q!a!^!a!b$U!b!}!^!}#O$Z#O#P'W#P;'S!^;'S;=`#R<%lO!^~!cYT~OX!^Z]!^^p!^qz!^{!P!^!Q!a!^!b!}!^#P;'S!^;'S;=`#R<%lO!^~#UP;=`<%l!^~#^Qa~XY#Xpq#X~#iOb~~#lQYZ#d]^#i~#wPV~z{#z~$POW~~$UOY~~$ZOV~~$`X`~OY${Zq${qr&Sr#O${#O#P%e#P#Q&l#Q;'S${;'S;=`%w<%lO${~%OVOY${Z#O${#O#P%e#P#Q%}#Q;'S${;'S;=`%w<%lO${~%hTOY${Z]${^;'S${;'S;=`%w<%lO${~%zP;=`<%l${~&SOX~~&VVOY${Z#O${#O#P%e#P#Q&l#Q;'S${;'S;=`%w<%lO${~&qVX~OY${Z#O${#O#P%e#P#Q%}#Q;'S${;'S;=`%w<%lO${~'ZTOY'jZ]'j^;'S'j;'S;=`'o<%lO'j~'oOU~~'rP;=`<%l'j",
+  tokenData: "(u~RcOX!^XY$QYZ$]Z]!^]^$b^p!^pq$Qqz!^z{%Z{!P!^!P!Q%h!Q!a!^!a!b%m!b!}!^!}#O%r#O#P(W#P;'S!^;'S;=`#z<%lO!^~!cZT~OX!^Z]!^]^#U^p!^qz!^{!P!^!Q!a!^!b!}!^#P;'S!^;'S;=`#z<%lO!^~#XZOX!^Z]!^]^#U^p!^qz!^{!P!^!Q!a!^!b!}!^#P;'S!^;'S;=`#z<%lO!^~#}P;=`<%l!^~$VQa~XY$Qpq$Q~$bOb~~$e[OX!^YZ$]Z]!^]^$b^p!^qz!^{!P!^!Q!a!^!b!}!^#P;'S!^;'S;=`#z<%lO!^~%`PV~z{%c~%hOW~~%mOY~~%rOV~~%wY`~OY&gZq&gqr'nr#O&g#O#P'P#P#Q&g#Q#R'n#R;'S&g;'S;=`'c<%lO&g~&jVOY&gZ#O&g#O#P'P#P#Q'i#Q;'S&g;'S;=`'c<%lO&g~'STOY&gZ]&g^;'S&g;'S;=`'c<%lO&g~'fP;=`<%l&g~'nOX~~'qVOY&gZ#O&g#O#P'P#P#Q&g#Q;'S&g;'S;=`'c<%lO&g~(ZTOY(jZ](j^;'S(j;'S;=`(o<%lO(j~(oOU~~(rP;=`<%l(j",
   tokenizers: [lineStartTokenizer, 0],
   topRules: {"Document":[0,3]},
   tokenPrec: 0
