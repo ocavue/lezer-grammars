@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 
-import { colors, fontSizes, sizes, space } from '../styles/tokens.stylex.ts'
+import { colors, fontSizes, radii, sizes, space } from '../styles/tokens.stylex.ts'
 
 export const footerStyles = stylex.create({
   footer: {
@@ -10,7 +10,6 @@ export const footerStyles = stylex.create({
     borderTopColor: colors.border,
   },
   inner: {
-    margin: 0,
     display: 'flex',
     flexWrap: 'wrap',
     alignItems: 'center',
@@ -20,5 +19,24 @@ export const footerStyles = stylex.create({
     paddingInline: space.page,
     color: colors.textMuted,
     fontSize: fontSizes.sm,
+  },
+  license: {
+    margin: 0,
+  },
+  nav: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: space.lg,
+  },
+  link: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: space.xxs,
+    borderRadius: radii.sm,
+    color: {
+      default: colors.textMuted,
+      ':hover': colors.text,
+    },
+    textDecorationLine: 'none',
   },
 })

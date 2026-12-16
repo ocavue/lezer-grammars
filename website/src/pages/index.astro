@@ -3,12 +3,16 @@ import * as stylex from '@stylexjs/stylex'
 
 import CopyButton from '../components/CopyButton.astro'
 import Icon from '../components/Icon.astro'
+import Editor from '../components/Editor.astro'
+import PlaygroundRoot from '../components/PlaygroundRoot.astro'
+import SyntaxTree from '../components/SyntaxTree.astro'
+import WhyLezer from '../components/WhyLezer.astro'
 import Layout from '../layouts/Layout.astro'
 import { renderHighlight } from '../lib/highlight.ts'
 import { findLanguage, languages } from '../lib/languages.ts'
-import { flattenTree, renderTreeRows, TREE_LIST_CLASS } from '../lib/tree.ts'
+import { REQUEST_URL } from '../lib/links.ts'
 import { homeStyles as styles } from '../styles/pages/home.styles.ts'
-import { focus, search } from '../styles/shared.ts'
+import { focus, layout, search } from '../styles/shared.ts'
 
 const PREVIEW_LINES = 9
 const HERO_SAMPLE = '[server]\nhost = "127.0.0.1"\nport = 8080\n'
@@ -55,110 +59,94 @@ const cards = languages.map((language) => {
           </div>
         </div>
 
-        <figure {...stylex.props(styles.figure)} aria-label="A TOML file and its syntax tree">
-          <div {...stylex.props(styles.figurePane)}>
-            <p {...stylex.props(styles.figureLabel)}>config.toml</p>
-            <pre
-              {...stylex.props(styles.figureCode)}
-            ><code set:html={renderHighlight(HERO_SAMPLE, heroTree)} /></pre>
-          </div>
-          <div {...stylex.props(styles.figureArrow)} aria-hidden="true">
-            <Icon name="arrow" />
-          </div>
-          <div {...stylex.props(styles.figurePane)}>
-            <p {...stylex.props(styles.figureLabel)}>Syntax tree</p>
-            <ol
-              class={TREE_LIST_CLASS}
-              set:html={renderTreeRows(flattenTree(heroTree), HERO_SAMPLE, false)}
+        <PlaygroundRoot language={heroLanguage.id}>
+          <figure {...stylex.props(styles.figure)} aria-label="A TOML file and its syntax tree">
+            <div {...stylex.props(styles.figurePane, focus.within)}>
+              <p {...stylex.props(styles.figureLabel)}>config.toml</p>
+              <Editor text={HERO_SAMPLE} tree={heroTree} label="TOML code" bare />
+            </div>
+            <div {...stylex.props(styles.figureArrow)} aria-hidden="true">
+              <Icon name="arrow" />
+            </div>
+            <div {...stylex.props(styles.figurePane)}>
+              <p {...stylex.props(styles.figureLabel)}>Syntax tree</p>
+              <SyntaxTree text={HERO_SAMPLE} tree={heroTree} />
+            </div>
+          </figure>
+        </PlaygroundRoot>
+      </div>
+    </section>
+
+    <WhyLezer />
+
+    <lg-language-filter {...stylex.props(layout.contents)}>
+      <section
+        id="languages"
+        aria-labelledby="languages-heading"
+        {...stylex.props(styles.languages)}
+      >
+        <div {...stylex.props(styles.languagesHead)}>
+          <h2 id="languages-heading" {...stylex.props(styles.sectionTitle)}>
+            Languages <span {...stylex.props(styles.count)}>{languages.length}</span>
+          </h2>
+          <label {...stylex.props(search.box, styles.searchBox, focus.within)}>
+            <Icon name="search" size="sm" />
+            <input
+              type="search"
+              aria-label="Filter languages"
+              placeholder="Filter languages"
+              autocomplete="off"
+              spellcheck="false"
+              data-filter-input
+              {...stylex.props(search.input)}
             />
-          </div>
-        </figure>
-      </div>
-    </section>
-
-    <section {...stylex.props(styles.features)} aria-label="Features">
-      <div {...stylex.props(styles.feature)}>
-        <h2 {...stylex.props(styles.featureTitle)}>Incremental</h2>
-        <p {...stylex.props(styles.featureText)}>
-          After an edit, Lezer re-parses only the changed region and reuses the rest of the tree.
-        </p>
-      </div>
-      <div {...stylex.props(styles.feature)}>
-        <h2 {...stylex.props(styles.featureTitle)}>Error-tolerant</h2>
-        <p {...stylex.props(styles.featureText)}>
-          Broken code still gets a full tree, so the highlighting stays stable while you type.
-        </p>
-      </div>
-      <div {...stylex.props(styles.feature)}>
-        <h2 {...stylex.props(styles.featureTitle)}>Tested</h2>
-        <p {...stylex.props(styles.featureText)}>
-          Every grammar has snapshot tests, and every package is tree-shakable.
-        </p>
-      </div>
-    </section>
-
-    <section
-      id="languages"
-      aria-labelledby="languages-heading"
-      data-filter
-      {...stylex.props(styles.languages)}
-    >
-      <div {...stylex.props(styles.languagesHead)}>
-        <h2 id="languages-heading" {...stylex.props(styles.sectionTitle)}>
-          Languages <span {...stylex.props(styles.count)}>{languages.length}</span>
-        </h2>
-        <label {...stylex.props(search.box, styles.searchBox, focus.within)}>
-          <Icon name="search" size="sm" />
-          <input
-            type="search"
-            aria-label="Filter languages"
-            placeholder="Filter languages"
-            autocomplete="off"
-            spellcheck="false"
-            data-filter-input
-            {...stylex.props(search.input)}
-          />
-          <kbd {...stylex.props(search.kbd)} aria-hidden="true">
-            /
-          </kbd>
-        </label>
-      </div>
-      <ul {...stylex.props(styles.grid)}>
-        {cards.map(({ language, html }) => (
-          <li
-            data-filter-item
-            data-filter-text={`${language.name} ${language.id} ${language.packageName} ${language.extension}`.toLowerCase()}
-            {...stylex.props(styles.cardItem)}
-          >
-            <a href={language.href} {...stylex.props(styles.card, focus.outer)}>
-              <span {...stylex.props(styles.cardHead)}>
-                <span {...stylex.props(styles.cardName)}>{language.name}</span>
-                <span {...stylex.props(styles.cardExtension)}>{language.extension}</span>
+            <kbd {...stylex.props(search.kbd)} aria-hidden="true">
+              /
+            </kbd>
+          </label>
+        </div>
+        <ul {...stylex.props(styles.grid)}>
+          {cards.map(({ language, html }) => (
+            <li
+              data-filter-item
+              data-filter-text={`${language.name} ${language.id} ${language.packageName} ${language.extension}`.toLowerCase()}
+              {...stylex.props(styles.cardItem)}
+            >
+              <a href={language.href} {...stylex.props(styles.card, focus.outer)}>
+                <span {...stylex.props(styles.cardHead)}>
+                  <span {...stylex.props(styles.cardName)}>{language.name}</span>
+                  <span {...stylex.props(styles.cardExtension)}>{language.extension}</span>
+                </span>
+                <pre
+                  {...stylex.props(styles.cardCode)}
+                  aria-hidden="true"
+                ><code set:html={html} /></pre>
+              </a>
+            </li>
+          ))}
+          <li {...stylex.props(styles.cardItem)}>
+            <a
+              href={REQUEST_URL}
+              target="_blank"
+              rel="noopener"
+              {...stylex.props(styles.card, styles.requestCard, focus.outer)}
+            >
+              <span {...stylex.props(styles.requestIcon)} aria-hidden="true">
+                <Icon name="plus" />
               </span>
-              <pre
-                {...stylex.props(styles.cardCode)}
-                aria-hidden="true"
-              ><code set:html={html} /></pre>
+              <span {...stylex.props(styles.cardName)}>Request a grammar</span>
+              <span {...stylex.props(styles.requestText)}>Missing a language? Let us know.</span>
             </a>
           </li>
-        ))}
-      </ul>
-      <p data-filter-empty hidden {...stylex.props(styles.empty)}>
-        No languages match. Missing one?{' '}
-        <a
-          href="https://github.com/prosekit/lezer-grammars/issues"
-          {...stylex.props(styles.emptyLink, focus.outer)}
-        >
-          Open an issue
-        </a>
-        .
-      </p>
-    </section>
+        </ul>
+        <p data-filter-empty hidden {...stylex.props(styles.empty)}>
+          No languages match.
+        </p>
+      </section>
+    </lg-language-filter>
   </main>
 </Layout>
 
 <script>
-  import { setupFilters } from '../client/filter.ts'
-
-  setupFilters()
+  import '../client/language-filter.ts'
 </script>

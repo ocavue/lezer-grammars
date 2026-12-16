@@ -1,9 +1,34 @@
 ---
 import * as stylex from '@stylexjs/stylex'
 
+import { LEZER_URL, NPM_URL, REPO_URL, REQUEST_URL } from '../lib/links.ts'
+import { focus } from '../styles/shared.ts'
+import Icon from './Icon.astro'
 import { footerStyles as styles } from './Footer.styles.ts'
+
+const LINKS = [
+  { href: REPO_URL, label: 'GitHub' },
+  { href: NPM_URL, label: 'npm' },
+  { href: LEZER_URL, label: 'Lezer' },
+  { href: REQUEST_URL, label: 'Request a grammar' },
+]
 ---
 
 <footer {...stylex.props(styles.footer)}>
-  <p {...stylex.props(styles.inner)}>MIT License</p>
+  <div {...stylex.props(styles.inner)}>
+    <p {...stylex.props(styles.license)}>MIT License</p>
+    <nav aria-label="Project" {...stylex.props(styles.nav)}>
+      {LINKS.map((link) => (
+        <a
+          href={link.href}
+          target="_blank"
+          rel="noopener"
+          {...stylex.props(styles.link, focus.outer)}
+        >
+          {link.label}
+          <Icon name="external" size="sm" />
+        </a>
+      ))}
+    </nav>
+  </div>
 </footer>

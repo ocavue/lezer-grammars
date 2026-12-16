@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 
-import { media } from '../styles/media.stylex.ts'
+import { media } from './media.stylex.ts'
 import {
   colors,
   fonts,
@@ -11,9 +11,12 @@ import {
   sizes,
   space,
   syntax,
-} from '../styles/tokens.stylex.ts'
+} from './tokens.stylex.ts'
 
 export const treeStyles = stylex.create({
+  root: {
+    display: 'block',
+  },
   list: {
     margin: 0,
     padding: 0,
@@ -23,10 +26,11 @@ export const treeStyles = stylex.create({
     lineHeight: lineHeights.code,
   },
   row: {
-    display: 'flex',
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr) auto',
+    columnGap: space.md,
     alignItems: 'stretch',
     width: '100%',
-    minWidth: 'max-content',
     minHeight: { default: 'auto', [media.coarse]: sizes.touchTarget },
     paddingBlock: 0,
     paddingInline: space.sm,
@@ -35,7 +39,8 @@ export const treeStyles = stylex.create({
     color: colors.text,
     backgroundColor: {
       default: 'transparent',
-      ':hover': colors.surfaceHover,
+      ':hover:not([aria-current])': colors.surfaceHover,
+      ':is([aria-current])': colors.accentSoft,
     },
     font: 'inherit',
     textAlign: 'start',
@@ -43,11 +48,11 @@ export const treeStyles = stylex.create({
     transitionProperty: 'background-color',
     transitionDuration: motion.fast,
   },
-  active: {
-    backgroundColor: {
-      default: colors.accentSoft,
-      ':hover': colors.accentSoft,
-    },
+  main: {
+    display: 'flex',
+    alignItems: 'stretch',
+    minWidth: 0,
+    overflow: 'hidden',
   },
   indent: (depth: number) => ({
     flexShrink: 0,
@@ -55,6 +60,10 @@ export const treeStyles = stylex.create({
     backgroundImage: `repeating-linear-gradient(to right, transparent 0 ${space.xs}, ${colors.border} ${space.xs} calc(${space.xs} + ${sizes.hairline}), transparent calc(${space.xs} + ${sizes.hairline}) ${space.md})`,
   }),
   name: {
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
     color: syntax.property,
     paddingInlineEnd: space.sm,
   },
@@ -62,23 +71,50 @@ export const treeStyles = stylex.create({
     color: colors.danger,
   },
   text: {
+    flexGrow: 1,
+    flexBasis: 0,
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
     color: syntax.string,
     paddingInlineEnd: space.sm,
     whiteSpace: 'pre',
   },
   range: {
-    marginInlineStart: 'auto',
-    paddingInlineStart: space.md,
     color: colors.textFaint,
   },
   badge: {
+    flexShrink: 0,
     alignSelf: 'center',
     marginInline: space.xs,
-    lineHeight: 1.4,
+    lineHeight: lineHeights.badge,
     paddingInline: space.xxs,
     borderRadius: radii.sm,
-    fontSize: '0.85em',
+    fontSize: fontSizes.xxs,
     backgroundColor: colors.surfaceSunken,
+  },
+  pathItem: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: space.xxs,
+    color: syntax.property,
+  },
+  pathSeparator: {
+    color: colors.textFaint,
+  },
+  pathButton: {
+    minHeight: { default: 'auto', [media.coarse]: sizes.touchTarget },
+    paddingBlock: space.xxs,
+    paddingInline: space.xs,
+    borderWidth: 0,
+    borderRadius: radii.sm,
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': colors.surfaceHover,
+    },
+    color: 'inherit',
+    font: 'inherit',
+    cursor: 'pointer',
   },
   truncated: {
     paddingBlock: space.xs,
