@@ -1,5 +1,6 @@
 import type { Parser } from '@lezer/common'
 import { highlightTree, tagHighlighter, tags } from '@lezer/highlight'
+
 import { classes as css, themes } from './styles'
 
 const parsers = import.meta.glob<{ parser: Parser }>('../../packages/lezer-grammars/src/*.ts')
@@ -174,4 +175,4 @@ element('theme').onclick = () => {
   }
 }
 setTheme(document.body.className === themes.dark)
-selectLanguage()
+void selectLanguage()
