@@ -1,0 +1,55 @@
+@top Document { (Declaration | LexSection | Include)* "%%" Production+ ("%%" ModuleCode)? }
+@skip { space | newline | Comment }
+
+Declaration { Directive (symbol | Type | Number)* }
+Include { "%{" code* "%}" }
+Production { Definition ":" Alternative ("|" Alternative)* ";" }
+Definition { id }
+Alternative { item* Precedence? (Action | ArrowAction)? }
+Precedence { "%prec" symbol }
+item { (symbol | Group) Quantifier? Alias? }
+Group { "(" item* ("|" item*)* ")" }
+Alias { "[" Name "]" }
+symbol { Name | String }
+Name { id }
+
+Action { Block | Include }
+Block { "{" code* "}" }
+ModuleCode { code* }
+code { atom | Block }
+atom { VariableName | Reference | Number | String | Template | RegExp | Operator | Punctuation | Keyword }
+VariableName { jsId }
+Keyword { @specialize<jsId, "return" | "function" | "var" | "let" | "const" | "if" | "else" | "new" | "this" | "null" | "true" | "false" | "throw" | "while" | "for" | "typeof"> }
+
+@skip { space | Comment } {
+  ArrowAction { "->" (atom | Block)+ newline }
+  LexSection { "%lex" (newline | Macro | LexDirective | Include)* "%%" (newline | LexRule)* ("%%" (code | newline)*)? "/lex" }
+  Macro { Definition Pattern newline }
+  LexDirective { Directive Name+ newline }
+  LexRule { Pattern (Action | LineAction)? newline }
+  LineAction { atom+ }
+}
+
+@tokens {
+  "%lex" "/lex" "%%" "%{" "%}" "%prec" "->" ":" ";" "|" "(" ")" "[" "]" "{" "}"
+  RegExp { "/" (![/\\\r\n\[] | "\\" ![\r\n] | "[" (![\]\\\r\n] | "\\" ![\r\n])* "]")+ "/" $[dgimsuvy]* }
+  space { $[ \t\u{c}\u{feff}]+ }
+  newline { "\r\n" | $[\r\n] }
+  Comment { "//" ![\r\n]* | "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  id { $[a-zA-Z_] $[a-zA-Z_0-9.\-]* }
+  Directive { "%" id }
+  Type { "<" id ">" }
+  Quantifier { $[+*?] }
+  String { '"' (![\\\r\n"] | "\\" ![\r\n])* '"' | "'" (![\\\r\n'] | "\\" ![\r\n])* "'" }
+  Template { "`" (![\\`] | "\\" _)* "`" }
+  Number { @digit+ ("." @digit+)? }
+  Reference { $[$@] ("$" | "-"? @digit+ | $[a-zA-Z_] $[a-zA-Z_0-9]*) }
+  jsId { $[a-zA-Z_] $[a-zA-Z_0-9$]* }
+  Operator { $[=+*/%!<>&^|?:~\-] }
+  Punctuation { $[.,;()\[\]] }
+  Pattern { ( ![\u{c}\u{feff} \t\r\n"'\\\[] | "\\" ![\r\n] | String | "[" (![\]\\\r\n] | "\\" ![\r\n])* "]" )+ }
+  @precedence { "%lex", Directive }
+  @precedence { Comment, "%%", "/lex", Pattern }
+  @precedence { Comment, RegExp, "%}", "/lex", Operator }
+}
+@external propSource jisonHighlighting from "./highlight.ts"

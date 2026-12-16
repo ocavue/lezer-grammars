@@ -1,0 +1,45 @@
+1 │ %lex
+  │ └──┴─ "%lex" · keyword
+  │       in Document › LexSection
+2 │ %x STR
+  │ └┤ └─┴─ Name · variableName
+  │  └───── Directive · keyword
+  │         in Document › LexSection › LexDirective
+3 │ %%
+  │ └┴─ "%%" · meta
+  │     in Document › LexSection
+4 │ \"           this.begin('STR');
+  │ └┤           └──┤│└───┤│└───┤│└─ Punctuation · punctuation     in Document › LexSection › LexRule › LineAction
+  │  │              ││    ││    │└── Punctuation · punctuation     in Document › LexSection › LexRule › LineAction
+  │  │              ││    ││    └─── String · string               in Document › LexSection › LexRule › LineAction
+  │  │              ││    │└──────── Punctuation · punctuation     in Document › LexSection › LexRule › LineAction
+  │  │              ││    └───────── VariableName · variableName   in Document › LexSection › LexRule › LineAction
+  │  │              │└────────────── Punctuation · punctuation     in Document › LexSection › LexRule › LineAction
+  │  │              └─────────────── Keyword · keyword             in Document › LexSection › LexRule › LineAction
+  │  └────────────────────────────── Pattern · string2             in Document › LexSection › LexRule
+5 │ <STR>[^"]+   { return 'TEXT'; }
+  │ └────────┤   │ └────┤ └────┤│ └─ "}" · punctuation           in Document › LexSection › LexRule › Action › Block
+  │          │   │      │      │└─── Punctuation · punctuation   in Document › LexSection › LexRule › Action › Block
+  │          │   │      │      └──── String · string             in Document › LexSection › LexRule › Action › Block
+  │          │   │      └─────────── Keyword · keyword           in Document › LexSection › LexRule › Action › Block
+  │          │   └────────────────── "{" · punctuation           in Document › LexSection › LexRule › Action › Block
+  │          └────────────────────── Pattern · string2           in Document › LexSection › LexRule
+6 │ <STR>\"      this.popState();
+  │ └─────┤      └──┤│└──────┤││└─ Punctuation · punctuation     in Document › LexSection › LexRule › LineAction
+  │       │         ││       ││└── Punctuation · punctuation     in Document › LexSection › LexRule › LineAction
+  │       │         ││       │└─── Punctuation · punctuation     in Document › LexSection › LexRule › LineAction
+  │       │         ││       └──── VariableName · variableName   in Document › LexSection › LexRule › LineAction
+  │       │         │└──────────── Punctuation · punctuation     in Document › LexSection › LexRule › LineAction
+  │       │         └───────────── Keyword · keyword             in Document › LexSection › LexRule › LineAction
+  │       └─────────────────────── Pattern · string2             in Document › LexSection › LexRule
+7 │ /lex
+  │ └──┴─ "/lex" · keyword
+  │       in Document › LexSection
+8 │ %%
+  │ └┴─ "%%" · meta
+  │     in Document
+9 │ value : TEXT ;
+  │ └───┤ │ └──┤ └─ ";" · punctuation                      in Document › Production
+  │     │ │    └─── Name · variableName                    in Document › Production › Alternative
+  │     │ └──────── ":" · punctuation                      in Document › Production
+  │     └────────── Definition · variableName.definition   in Document › Production
