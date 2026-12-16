@@ -54,7 +54,8 @@ const highlightPlugin = createHighlightPlugin({
 
 ## Credits
 
-A re-export of [`@codemirror/lang-jinja`](https://www.npmjs.com/package/@codemirror/lang-jinja). MIT, © Marijn Haverbeke and others.
+- [@codemirror/lang-jinja](https://code.haverbeke.berlin/codemirror/lang-jinja) by Marijn Haverbeke (MIT): the grammar, the external tokenizers, the highlight tags, and the HTML overlay are copied or ported from it.
+- [@codemirror/lang-html](https://code.haverbeke.berlin/codemirror/lang-html) by Marijn Haverbeke (MIT): the default `<script>`, `<style>`, and event attribute nesting is copied from it.
 
 ## License
 
