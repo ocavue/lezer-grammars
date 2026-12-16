@@ -1,0 +1,714 @@
+@precedence {
+  member,
+  call,
+  prefix,
+  postfix,
+  opOther @left,
+  opMul @left,
+  opAdd @left,
+  opColon @left,
+  opCmp @left,
+  opEq @left,
+  opAnd @left,
+  opXor @left,
+  opOr @left,
+  opWord @left,
+  match @left,
+  ascribe,
+  assign @right,
+  ifBody,
+  else @left,
+  lambda,
+  control,
+  typeMember,
+  typeAnnot,
+  typeRefine,
+  typeWith @left,
+  typeAmp @left,
+  typeInfix @left,
+  typePipe @left,
+  typeMatch,
+  typeArrow @right,
+  typeLambda
+}
+
+@top CompilationUnit { sep* (topStatement sep+)* topStatement? }
+
+@context indentation from "./tokens.ts"
+
+sep { semi | ";" }
+
+topStatement { PackageClause | statement }
+
+PackageClause { packageKeyword QualifiedName PackageBody? }
+
+PackageBody { braceOpen blockContents braceClose | blockColon indent blockContents dedent }
+
+QualifiedName { identifier (!member "." identifier)* }
+
+statement[@isGroup=Statement] {
+  definition |
+  ImportDeclaration |
+  ExportDeclaration |
+  EndMarker |
+  expression
+}
+
+blockContents { sep* templateStatements }
+
+templateStatements { (templateStatement sep+)* templateStatement? }
+
+templateStatement { statement | EnumCase | PackageClause }
+
+EndMarker {
+  endKeyword (
+    EndLabel { identifier } | ifKeyword | whileKeyword | forKeyword | matchKeyword | tryKeyword |
+    newKeyword | thisKeyword | valKeyword | givenKeyword
+  )
+}
+
+ImportDeclaration { importKeyword importExpr (comma importExpr)* }
+
+ExportDeclaration { exportKeyword importExpr (comma importExpr)* }
+
+importExpr {
+  importName ("." importName)* ("." (Wildcard | star | ImportSelectors | GivenSelector) | asKeyword importName)?
+}
+
+importName[@name=PackageName] { identifier | operator | thisKeyword | enumKeyword | exportKeyword }
+
+ImportSelectors { braceOpen (importSelector (comma importSelector)* comma?)? braceClose }
+
+importSelector {
+  ImportSelector { importName ((arrow | asKeyword) (importName | Wildcard))? } |
+  Wildcard |
+  star |
+  GivenSelector
+}
+
+GivenSelector { givenKeyword infixType? }
+
+modifiers { (Annotation | modifier)+ }
+
+modifier { Modifier AccessQualifier? }
+
+AccessQualifier { bracketOpen (identifier | thisKeyword) bracketClose }
+
+Annotation {
+  at annotationName (!member "." annotationName)* (!member TypeArguments)? (annotParen arguments parenClose)*
+}
+
+annotationName[@name=TypeName] { identifier }
+
+definition {
+  ClassDefinition |
+  TraitDefinition |
+  ObjectDefinition |
+  EnumDefinition |
+  FunctionDefinition |
+  ValDefinition |
+  TypeDefinition |
+  GivenDefinition |
+  ExtensionDefinition
+}
+
+ClassDefinition {
+  modifiers? caseDef? classKeyword DefName TypeParameters? constructorModifiers?
+  ParameterClause* templateTail
+}
+
+constructorModifiers { (Annotation | modifier)+ }
+
+TraitDefinition {
+  modifiers? traitKeyword DefName TypeParameters? ParameterClause* templateTail
+}
+
+ObjectDefinition {
+  modifiers? (caseDef | packageKeyword)? objectKeyword DefName templateTail
+}
+
+EnumDefinition {
+  modifiers? enumKeyword DefName TypeParameters? ParameterClause* templateTail
+}
+
+templateTail { ExtendsClause? DerivesClause? TemplateBody? }
+
+ExtendsClause { extendsKeyword (parent | EarlyDefinitions) ((withKeyword | comma) parent)* }
+
+EarlyDefinitions { braceOpen templateContents braceClose }
+
+DerivesClause { derivesKeyword simpleType (comma simpleType)* }
+
+parent { simpleType (!call ArgumentList)* }
+
+TemplateBody {
+  withBody? braceOpen templateContents braceClose |
+  (blockColon | withBody) indent templateContents dedent
+}
+
+templateContents { sep* (SelfType sep*)? templateStatements }
+
+SelfType { selfName (colon selfTypePart ((withKeyword | amp) selfTypePart)*)? arrow }
+
+selfTypePart { simpleType (caret CaptureSet?)? }
+
+EnumCase {
+  modifiers? caseKeyword DefName ((TypeParameters | ParameterClause)+ ExtendsClause? | ExtendsClause | (comma DefName)*)
+}
+
+FunctionDefinition {
+  modifiers? defKeyword DefName (TypeParameters | ParameterClause)*
+  (colon type (eq functionBody)? | eq functionBody | Block)?
+}
+
+functionBody { body | MacroBody | indent MacroBody sep* dedent }
+
+MacroBody { macroKeyword expression }
+
+DefName { identifier | thisKeyword | operator | star | pipe | amp | prefixOp | question }
+
+ValDefinition {
+  modifiers? (valKeyword | varKeyword) valPattern (comma valPattern)* (colon type)? (eq body)?
+}
+
+valPattern { BoundName | pattern2 }
+
+TypeDefinition {
+  modifiers? typeKeyword DefName TypeParameters? typeBounds? (eq (type | IndentedType))?
+}
+
+IndentedType { indent type sep* dedent }
+
+GivenDefinition {
+  modifiers? givenKeyword givenHead? givenType (eq body | ArgumentList+ | TemplateBody)?
+}
+
+givenHead { GivenName (TypeParameters | usingClause)* colon | (TypeParameters | usingClause)+ colon }
+
+givenType {
+  annotatedSimpleType (infixTypeName annotatedSimpleType)? |
+  GivenFunctionType { (TypeParameters | annotatedSimpleType) arrow givenType }
+}
+
+annotatedSimpleType { simpleType (!typeAnnot Annotation)* }
+
+ExtensionDefinition {
+  extensionKeyword TypeParameters? ParameterClause+ ExtensionBody
+}
+
+ExtensionBody {
+  FunctionDefinition |
+  braceOpen blockContents braceClose |
+  blockColon? indent blockContents dedent
+}
+
+TypeParameters { bracketOpen TypeParameter (comma TypeParameter)* comma? bracketClose }
+
+TypeParameter { modifiers? variance? (typeParameterName | Wildcard) typeParameterTail }
+
+typeParameterName[@name=DefName] { identifier }
+
+typeParameterTail { TypeParameters? typeBounds? typeParameterBound* }
+
+typeParameterBound { viewBound type | colon contextBound }
+
+contextBound {
+  annotatedSimpleType (asKeyword identifier)? |
+  braceOpen contextBoundItem (comma contextBoundItem)* braceClose
+}
+
+contextBoundItem { annotatedSimpleType (asKeyword identifier)? }
+
+typeBounds { supertype type (!typeMember subtype type)? | subtype type }
+
+usingClause[@name=ParameterClause] {
+  parenOpen usingKeyword (parameter (comma parameter)* comma?)? parenClose
+}
+
+ParameterClause {
+  parenOpen usingKeyword? (parameter (comma parameter)* comma?)? parenClose
+}
+
+parameter { Parameter | type }
+
+Parameter {
+  modifiers? (valKeyword | varKeyword)? ParameterName colon parameterType (eq expression)?
+}
+
+ParameterName { identifier | underscore }
+
+parameterType { type star? }
+
+ByNameType { (arrow | pureArrow) type }
+
+CaptureSet { braceOpen (captureRef (comma captureRef)*)? braceClose }
+
+captureRef { (identifier | thisKeyword) ("." identifier)* caret? }
+
+body { expression | IndentedBlock }
+
+IndentedBlock { indent sep* (statement sep+)* statement? dedent }
+
+expression[@isGroup=Expression] {
+  Lambda |
+  PolyFunction { TypeParameters !lambda arrow expression } |
+  InlineExpression { inlineModifier !prefix expression } |
+  IfExpression |
+  WhileExpression |
+  ElseExpression |
+  CatchExpression |
+  FinallyExpression |
+  ForExpression |
+  TryExpression |
+  ThrowExpression { throwKeyword !control expression } |
+  ReturnExpression { returnKeyword (!control expression)? } |
+  Assignment { expression !assign eq (expression | IndentedBlock) } |
+  Ascription { expression !ascribe colon (type star? | Annotation+) } |
+  MatchExpression { expression !match (matchKeyword | "." matchKeyword) (Block | IndentedCases) } |
+  InfixExpression |
+  PrefixExpression { !prefix prefixOp expression } |
+  simpleExpression
+}
+
+simpleExpression {
+  VariableName |
+  operatorReference |
+  EtaExpansion { expression !postfix underscore } |
+  Number |
+  String |
+  InterpolatedString |
+  Character |
+  Symbol |
+  BooleanLiteral { trueKeyword | falseKeyword } |
+  NullLiteral { nullKeyword } |
+  Placeholder { underscore } |
+  ThisExpression { thisKeyword } |
+  SuperExpression { superKeyword } |
+  ParenthesizedExpression |
+  Block |
+  NewExpression |
+  QuotedExpression |
+  FieldExpression { expression !member "." (PropertyName | operatorProperty | thisKeyword | superKeyword | typeKeyword | matchKeyword) } |
+  CallExpression { expression !call (ArgumentList | Block | TypeArguments | ColonArgument) }
+}
+
+InfixExpression {
+  expression !opOther opOther expression |
+  expression !opMul opMul expression |
+  expression !opAdd opAdd expression |
+  expression !opColon opColon expression |
+  expression !opCmp opCmp expression |
+  expression !opEq opEq expression |
+  expression !opAnd opAnd expression |
+  expression !opXor opXor expression |
+  expression !opOr opOr expression |
+  expression !opWord infixName (expression | ColonArgument) |
+  expression !assign opAssign expression
+}
+
+infixName[@name=Operator] { identifier }
+
+operatorReference[@name=VariableName] { operator }
+
+operatorProperty[@name=PropertyName] { operator | star | pipe | amp | prefixOp | question | hash }
+
+operator[@name=Operator] {
+  opOther | opMul | opAdd | opColon | opCmp | opEq | opAnd | opXor | opOr | opAssign
+}
+
+Lambda {
+  (Modifier? lambdaParam (colon simpleType)? | LambdaParameters)
+  !lambda (arrow | ctxArrow) (expression | IndentedBlock)
+}
+
+LambdaParameters {
+  lambdaParen usingKeyword? (lambdaParameter (comma lambdaParameter)* comma?)? parenClose
+}
+
+lambdaParameter { Parameter | ParameterName }
+
+IfExpression { ifKeyword condition (!ifBody expression | IndentedBlock) }
+
+condition { ifOpen expression parenClose | expression thenKeyword }
+
+ElseExpression { expression !else elseKeyword body }
+
+WhileExpression {
+  whileKeyword (whileOpen expression parenClose body | expression doKeyword body)
+}
+
+
+ForExpression {
+  forKeyword (
+    forOpen enumerators parenClose forBody |
+    braceOpen enumerators braceClose forBody |
+    indent enumerators dedent (yieldKeyword | doKeyword) body |
+    enumerators (yieldKeyword | doKeyword) body
+  )
+}
+
+forBody { (yieldKeyword | doKeyword)? body }
+
+enumerators { sep* enumerator (Guard | sep+ enumerator)* sep* }
+
+enumerator {
+  Generator { caseKeyword? pattern1 leftArrow expression } |
+  ForBinding { pattern1 eq expression } |
+  Guard
+}
+
+Guard { guardIf expression }
+
+TryExpression { tryKeyword (!ifBody expression | IndentedBlock) }
+
+CatchExpression { expression !else catchKeyword (expression | IndentedCases | InlineCase) }
+
+FinallyExpression { expression !else finallyKeyword body }
+
+IndentedCases { indent sep* CaseClause+ dedent }
+
+CaseClause { caseKeyword pattern Guard? arrow caseBody }
+
+InlineCase[@name=CaseClause] { caseKeyword pattern Guard? arrow expression }
+
+caseBody { sep* (statement sep+)* statement? }
+
+ColonArgument { blockColon (IndentedBlock | IndentedCases | Lambda) }
+
+NewExpression {
+  newKeyword (
+    parent (withKeyword parent)* (!call TemplateBody)? |
+    TemplateBody (withKeyword parent (withKeyword parent)* (!call TemplateBody)?)?
+  )
+}
+
+ParenthesizedExpression { parenOpen arguments parenClose }
+
+ArgumentList { parenOpen usingKeyword? arguments parenClose }
+
+arguments { (argument (comma argument)* comma?)? }
+
+argument { expression | RepeatedArgument { expression !ascribe star } }
+
+Block { braceOpen sep* (CaseClause+ | (statement sep+)* statement?) braceClose }
+
+pattern { pattern1 (pipe pattern1)* }
+
+pattern1 {
+  TypedPattern { (PatternVariable | Wildcard) colon patternType star? } |
+  pattern2
+}
+
+patternType { annotatedSimpleType (withKeyword annotatedSimpleType)* }
+
+pattern2 {
+  BindPattern { (PatternVariable | Wildcard) at pattern3 } |
+  pattern3
+}
+
+pattern3 {
+  simplePattern |
+  InfixPattern { pattern3 !opOther patternOp pattern3 }
+}
+
+patternOp {
+  opOther | opMul | opAdd | opColon | opCmp | opEq | opAnd | opXor | opOr
+}
+
+simplePattern {
+  PatternVariable |
+  Wildcard |
+  RepeatedPattern { (Wildcard | PatternVariable) star } |
+  Number |
+  NegativeLiteral { prefixOp Number } |
+  String |
+  InterpolatedString |
+  Character |
+  Symbol |
+  BooleanLiteral { trueKeyword | falseKeyword } |
+  NullLiteral { nullKeyword } |
+  StableIdentifier |
+  ExtractorPattern { StableIdentifier TypeArguments? patternArguments } |
+  TuplePattern { patternArguments } |
+  GivenPattern { givenKeyword annotatedSimpleType } |
+  QuotedExpression
+}
+
+StableIdentifier { (identifier | thisKeyword) (!member "." (identifier | thisKeyword))* }
+
+patternArguments { parenOpen (patternArgument (comma patternArgument)* comma?)? parenClose }
+
+patternArgument { pattern | NamedPattern { (PatternVariable | identifier) eq pattern } }
+
+type {
+  simpleType |
+  FunctionType { type !typeArrow (arrow | ctxArrow | pureArrow) type } |
+  CapturingType { type !typeAnnot caret (!typeMember CaptureSet)? } |
+  InfixType {
+    type !typeInfix (typeOperator | infixTypeName) type |
+    type !typePipe pipe type |
+    type !typeAmp amp type
+  } |
+  CompoundType { type !typeWith withKeyword type } |
+  RefinedType { type !typeRefine Refinement } |
+  AnnotatedType { type !typeAnnot Annotation } |
+  MatchType { type !typeMatch matchKeyword (TypeCaseBlock | IndentedTypeCases) } |
+  ExistentialType { type !typeMatch forSomeKeyword Refinement } |
+  TypeLambda { TypeParameters !typeLambda (typeLambdaArrow | arrow | pureArrow) type } |
+  Refinement |
+  ByNameType
+}
+
+infixType { type }
+
+infixTypeName[@name=TypeName] { identifier }
+
+operatorTypeName[@name=TypeName] { operator }
+
+typeOperator[@name=Operator] {
+  opOther | opMul | opAdd | opColon | opCmp | opEq | opAnd | opXor | opOr | opAssign
+}
+
+simpleType {
+  TypeName |
+  TypePath { simpleType !typeMember "." (TypeName | operatorTypeName | typeKeyword | thisKeyword | superKeyword) } |
+  ThisType { thisKeyword | superKeyword } |
+  operatorTypeName |
+  ProjectedType { simpleType !typeMember hash TypeName } |
+  GenericType { simpleType !typeMember TypeArguments } |
+  TupleType { parenOpen (tupleTypeElement (comma tupleTypeElement)* comma?)? parenClose } |
+  WildcardType { (underscore | question | star) (!typeMember typeBounds)? } |
+  LiteralType { Number | String | Character | Symbol | trueKeyword | falseKeyword | nullKeyword | prefixOp Number } |
+  QuotedExpression
+}
+
+TypeArguments {
+  bracketOpen (typeArgument (comma typeArgument)* comma?)? bracketClose
+}
+
+typeArgument { type }
+
+tupleTypeElement { type | NamedType { identifier colon parameterType (eq expression)? } }
+
+Refinement { braceOpen sep* (refinementStatement sep+)* refinementStatement? braceClose }
+
+refinementStatement { FunctionDefinition | ValDefinition | TypeDefinition | GivenDefinition }
+
+TypeCaseBlock { braceOpen sep* TypeCaseClause+ braceClose }
+
+IndentedTypeCases { indent sep* TypeCaseClause+ dedent }
+
+TypeCaseClause { caseKeyword type arrow type sep* }
+
+variance[@name=Variance] { prefixOp }
+
+Wildcard { underscore }
+
+QuotedExpression { quote (Block | bracketOpen type bracketClose) }
+
+VariableName { identifier }
+PropertyName { identifier }
+TypeName { identifier }
+
+PatternVariable { patternVar }
+BoundName { boundName }
+GivenName { givenName }
+
+String {
+  stringStart (stringContent | Escape)* stringEnd |
+  tripleStart tripleContent* tripleEnd
+}
+
+InterpolatedString {
+  Interpolator (
+    iStringStart (stringContent | Escape | Interpolation)* iStringEnd |
+    iTripleStart (tripleContent | Escape | Interpolation)* iTripleEnd
+  )
+}
+
+Interpolation {
+  interpolationDollar interpolationName |
+  interpolationStart sep* (statement sep+)* statement? braceClose
+}
+
+caseKeyword[@name=case] { @specialize<identifier, "case"> }
+catchKeyword[@name=catch] { @specialize<identifier, "catch"> }
+classKeyword[@name=class] { @specialize<identifier, "class"> }
+defKeyword[@name=def] { @specialize<identifier, "def"> }
+doKeyword[@name=do] { @specialize<identifier, "do"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+enumKeyword[@name=enum] { @specialize<identifier, "enum"> }
+exportKeyword[@name=export] { @specialize<identifier, "export"> }
+extendsKeyword[@name=extends] { @specialize<identifier, "extends"> }
+falseKeyword[@name=false] { @specialize<identifier, "false"> }
+finallyKeyword[@name=finally] { @specialize<identifier, "finally"> }
+forKeyword[@name=for] { @specialize<identifier, "for"> }
+forSomeKeyword[@name=forSome] { @specialize<identifier, "forSome"> }
+givenKeyword[@name=given] { @specialize<identifier, "given"> }
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+importKeyword[@name=import] { @specialize<identifier, "import"> }
+matchKeyword[@name=match] { @specialize<identifier, "match"> }
+newKeyword[@name=new] { @specialize<identifier, "new"> }
+nullKeyword[@name=null] { @specialize<identifier, "null"> }
+objectKeyword[@name=object] { @specialize<identifier, "object"> }
+packageKeyword[@name=package] { @specialize<identifier, "package"> }
+returnKeyword[@name=return] { @specialize<identifier, "return"> }
+superKeyword[@name=super] { @specialize<identifier, "super"> }
+thenKeyword[@name=then] { @specialize<identifier, "then"> }
+thisKeyword[@name=this] { @specialize<identifier, "this"> }
+throwKeyword[@name=throw] { @specialize<identifier, "throw"> }
+traitKeyword[@name=trait] { @specialize<identifier, "trait"> }
+trueKeyword[@name=true] { @specialize<identifier, "true"> }
+tryKeyword[@name=try] { @specialize<identifier, "try"> }
+typeKeyword[@name=type] { @specialize<identifier, "type"> }
+valKeyword[@name=val] { @specialize<identifier, "val"> }
+varKeyword[@name=var] { @specialize<identifier, "var"> }
+whileKeyword[@name=while] { @specialize<identifier, "while"> }
+withKeyword[@name=with] { @specialize<identifier, "with"> }
+yieldKeyword[@name=yield] { @specialize<identifier, "yield"> }
+underscore[@name=_] { @specialize<identifier, "_"> }
+
+@external tokens stringTokens from "./tokens.ts" {
+  stringContent,
+  tripleContent,
+  Escape,
+  iStringStart[@name='"'],
+  iTripleStart[@name='"""'],
+  interpolationDollar[@name="$"],
+  interpolationStart[@name="${"],
+  interpolationName[@name=VariableName],
+  stringEnd[@name='"'],
+  tripleEnd[@name='"""'],
+  iStringEnd[@name='"'],
+  iTripleEnd[@name='"""']
+}
+
+@external tokens newlines from "./tokens.ts" { semi, indent, dedent }
+
+@external tokens comments from "./tokens.ts" { BlockComment, DocComment }
+
+
+
+@external tokens brackets from "./tokens.ts" {
+  ifOpen[@name="("],
+  whileOpen[@name="("],
+  forOpen[@name="("],
+  lambdaParen[@name="("],
+  annotParen[@name="("]
+}
+
+@external tokens operators from "./tokens.ts" {
+  eq[@name="="],
+  arrow[@name="=>"],
+  ctxArrow[@name="?=>"],
+  pureArrow[@name="->"],
+  caret[@name="^"],
+  typeLambdaArrow[@name="=>>"],
+  leftArrow[@name="<-"],
+  subtype[@name="<:"],
+  supertype[@name=">:"],
+  viewBound[@name="<%"],
+  hash[@name="#"],
+  at[@name="@"],
+  colon[@name=":"],
+  blockColon[@name=":"],
+  pipe[@name="|"],
+  amp[@name="&"],
+  star[@name="*"],
+  question[@name="?"],
+  prefixOp[@name=Operator],
+  opOther[@name=Operator],
+  opMul[@name=Operator],
+  opAdd[@name=Operator],
+  opColon[@name=Operator],
+  opCmp[@name=Operator],
+  opEq[@name=Operator],
+  opAnd[@name=Operator],
+  opXor[@name=Operator],
+  opOr[@name=Operator],
+  opAssign[@name=Operator]
+}
+
+@external tokens words from "./tokens.ts" {
+  Interpolator,
+  inlineModifier[@name=Modifier],
+  macroKeyword[@name=macro],
+  guardIf[@name=if],
+  withBody[@name=with],
+  Modifier,
+  caseDef[@name=case],
+  endKeyword[@name=end],
+  extensionKeyword[@name=extension],
+  usingKeyword[@name=using],
+  asKeyword[@name=as],
+  derivesKeyword[@name=derives],
+  selfName[@name=VariableName],
+  lambdaParam[@name=ParameterName],
+  givenName,
+  boundName,
+  patternVar
+}
+
+@skip { space | newline | LineComment | BlockComment | DocComment }
+
+@tokens {
+  space { $[ \t\u{c}]+ }
+
+  newline { "\n" | "\r\n" | "\r" }
+
+  LineComment { "//" ![\n\r]* }
+
+  idStart { $[a-zA-Z_$\u{80}-\u{2189}\u{2c00}-\u{fefe}\u{ff00}-\u{10ffff}] }
+
+  idChar { idStart | $[0-9] }
+
+  opChar { $[!#%&*+\-/:<=>?@\\^|~] }
+
+  identifier {
+    idStart idChar* |
+    $[a-zA-Z$] idChar* "_" opChar+ |
+    "`" ![`\n\r]+ "`"
+  }
+
+  digits { $[0-9] $[0-9_]* }
+
+  exponent { $[eE] $[+\-]? digits }
+
+  Number {
+    ("0x" | "0X") $[0-9a-fA-F_]+ $[lL]? |
+    ("0b" | "0B") $[01_]+ $[lL]? |
+    digits $[lL] |
+    digits ("." digits)? exponent? $[fFdD]? |
+    "." digits exponent? $[fFdD]?
+  }
+
+  charEscape { "\\" ("u"+ $[0-9a-fA-F]+ | ![\n\r]) }
+
+  Character { "'" (charEscape | ![\\'\n\r]) "'" }
+
+  Symbol { "'" $[a-zA-Z_] idChar* }
+
+  quote[@name="'"] { "'" }
+
+  stringStart[@name='"'] { '"' }
+  tripleStart[@name='"""'] { '"""' }
+
+  @precedence { tripleStart, stringStart }
+  @precedence { Character, Symbol, quote }
+
+  @precedence { Number, "." }
+
+  braceOpen[@name="{"] { "{" }
+  braceClose[@name="}"] { "}" }
+  parenOpen[@name="("] { "(" }
+  parenClose[@name=")"] { ")" }
+  bracketOpen[@name="["] { "[" }
+  bracketClose[@name="]"] { "]" }
+  comma[@name=","] { "," }
+
+  ";" "."
+}
+
+@external propSource scalaHighlighting from "./highlight.ts"
+
+@detectDelim
