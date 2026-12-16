@@ -4,7 +4,6 @@ import { join } from 'node:path'
 import * as stylex from '@stylexjs/stylex'
 
 import { parser as javascriptParser } from '../../../grammars/javascript/src/index.ts'
-import playgroundSource from '../client/playground.ts?raw'
 import { findLanguage, GRAMMARS_DIR, languages } from '../lib/languages.ts'
 import { measurePackageSize, measureReuse, renderRecovery } from '../lib/why.ts'
 import { focus, section } from '../styles/shared.ts'
@@ -27,10 +26,11 @@ const INTEGRATIONS = [
  *
  * Input
  * -----
- * The document is this website's own `src/client/playground.ts` (about
- * 10 kB), imported with `?raw`. It is real code, and it is large enough to
- * show what Lezer does on files of a realistic size. It is parsed with the
- * JavaScript grammar in its `ts` dialect.
+ * The document is this website's own `src/client/*.ts` files, imported with
+ * `?raw`, sorted by path and joined into one file (about 20 kB). It is real
+ * code, and it is large enough to show what Lezer does on files of a
+ * realistic size. It is parsed with the JavaScript grammar in its `ts`
+ * dialect.
  *
  * Steps (see `measureReuse` in `src/lib/why.ts`)
  * ----------------------------------------------
@@ -71,7 +71,16 @@ const INTEGRATIONS = [
  * - It is a single sample: one edit at one position in one file. A different
  *   edit position gives a somewhat different number.
  */
-const reuse = measureReuse(javascriptParser.configure({ dialect: 'ts' }), playgroundSource)
+const clientSources = import.meta.glob<string>('../client/*.ts', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+const clientSource = Object.keys(clientSources)
+  .sort()
+  .map((path) => clientSources[path])
+  .join('\n')
+const reuse = measureReuse(javascriptParser.configure({ dialect: 'ts' }), clientSource)
 const javascript = findLanguage('javascript')!
 const recovery = renderRecovery(javascript, BROKEN)
 const format = (count: number) => count.toLocaleString('en-US')
@@ -130,7 +139,7 @@ const formatKB = (bytes: number) => `${(bytes / 1000).toFixed(1)} kB`
       </div>
       <figure {...stylex.props(styles.artifact)}>
         <figcaption {...stylex.props(styles.artifactHead)}>
-          One space typed in the middle of this site's <code>playground.ts</code>(
+          One space typed in the middle of this site's joined <code>src/client/*.ts</code>(
           {format(reuse.length)} characters)
         </figcaption>
         <p {...stylex.props(styles.reuseValue)}>{reuse.percent}% of the old tree reused</p>
