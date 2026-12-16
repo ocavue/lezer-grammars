@@ -1,0 +1,291 @@
+ 1 │ (define-data-var balance uint u0)
+   │ │└─────────────┤ └─────┤ └──┤ └┤└─ ")" · punctuation
+   │ │              │       │    │  └── UInt · number
+   │ │              │       │    └───── TypeName · typeName
+   │ │              │       └────────── VariableDefinition · variableName.definition
+   │ │              └────────────────── DefineKeyword · keyword
+   │ └───────────────────────────────── "(" · punctuation
+   │                                    in Program › List
+ 2 │
+ 3 │ (define-public (withdraw (amount uint))
+   │ │└───────────┤ │└──────┤ │└────┤ └──┤│└─ ")" · punctuation                              in Program › List › Signature
+   │ │            │ │       │ │     │    │└── ")" · punctuation                              in Program › List › Signature › Parameter
+   │ │            │ │       │ │     │    └─── TypeName · typeName                            in Program › List › Signature › Parameter
+   │ │            │ │       │ │     └──────── VariableDefinition · variableName.definition   in Program › List › Signature › Parameter
+   │ │            │ │       │ └────────────── "(" · punctuation                              in Program › List › Signature › Parameter
+   │ │            │ │       └──────────────── FunctionName · variableName.definition         in Program › List › Signature
+   │ │            │ └──────────────────────── "(" · punctuation                              in Program › List › Signature
+   │ │            └────────────────────────── DefineKeyword · keyword                        in Program › List
+   │ └─────────────────────────────────────── "(" · punctuation                              in Program › List
+ 4 │   (let
+   │   │└─┴─ ControlKeyword · keyword
+   │   └──── "(" · punctuation
+   │         in Program › List › List
+ 5 │     (
+   │     └─ "(" · punctuation
+   │        in Program › List › List › LetBindings
+ 6 │       (current (var-get balance))
+   │       │└─────┤ │└─────┤ └─────┤│└─ ")" · punctuation                              in Program › List › List › LetBindings › Binding
+   │       │      │ │      │       │└── ")" · punctuation                              in Program › List › List › LetBindings › Binding › List
+   │       │      │ │      │       └─── Identifier · variableName                      in Program › List › List › LetBindings › Binding › List
+   │       │      │ │      └─────────── Builtin · variableName                         in Program › List › List › LetBindings › Binding › List
+   │       │      │ └────────────────── "(" · punctuation                              in Program › List › List › LetBindings › Binding › List
+   │       │      └──────────────────── VariableDefinition · variableName.definition   in Program › List › List › LetBindings › Binding
+   │       └─────────────────────────── "(" · punctuation                              in Program › List › List › LetBindings › Binding
+ 7 │       (sender tx-sender)
+   │       │└────┤ └───────┤└─ ")" · punctuation
+   │       │     │         └── Keyword · variableName2
+   │       │     └──────────── VariableDefinition · variableName.definition
+   │       └────────────────── "(" · punctuation
+   │                           in Program › List › List › LetBindings › Binding
+ 8 │     )
+   │     └─ ")" · punctuation
+   │        in Program › List › List › LetBindings
+ 9 │     (asserts! (>= current amount) (err u1))
+   │     │└──────┤ │└┤ └─────┤ └────┤│ │└─┤ └┤│└─ ")" · punctuation           in Program › List › List › List
+   │     │       │ │ │       │      ││ │  │  │└── ")" · punctuation           in Program › List › List › List › List
+   │     │       │ │ │       │      ││ │  │  └─── UInt · number               in Program › List › List › List › List
+   │     │       │ │ │       │      ││ │  └────── Constructor · keyword       in Program › List › List › List › List
+   │     │       │ │ │       │      ││ └───────── "(" · punctuation           in Program › List › List › List › List
+   │     │       │ │ │       │      │└─────────── ")" · punctuation           in Program › List › List › List › List
+   │     │       │ │ │       │      └──────────── Identifier · variableName   in Program › List › List › List › List
+   │     │       │ │ │       └─────────────────── Identifier · variableName   in Program › List › List › List › List
+   │     │       │ │ └─────────────────────────── Callee · variableName       in Program › List › List › List › List
+   │     │       │ └───────────────────────────── "(" · punctuation           in Program › List › List › List › List
+   │     │       └─────────────────────────────── ControlKeyword · keyword    in Program › List › List › List
+   │     └─────────────────────────────────────── "(" · punctuation           in Program › List › List › List
+10 │     (var-set balance (- current amount))
+   │     │└─────┤ └─────┤ ││ └─────┤ └────┤│└─ ")" · punctuation           in Program › List › List › List
+   │     │      │       │ ││       │      │└── ")" · punctuation           in Program › List › List › List › List
+   │     │      │       │ ││       │      └─── Identifier · variableName   in Program › List › List › List › List
+   │     │      │       │ ││       └────────── Identifier · variableName   in Program › List › List › List › List
+   │     │      │       │ │└────────────────── Callee · variableName       in Program › List › List › List › List
+   │     │      │       │ └─────────────────── "(" · punctuation           in Program › List › List › List › List
+   │     │      │       └───────────────────── Identifier · variableName   in Program › List › List › List
+   │     │      └───────────────────────────── Builtin · variableName      in Program › List › List › List
+   │     └──────────────────────────────────── "(" · punctuation           in Program › List › List › List
+11 │     (unwrap! (stx-transfer? amount (as-contract tx-sender) sender) (err u2))
+   │     │└─────┤ │└───────────┤ └────┤ │└─────────┤ └───────┤│ └────┤│ │└─┤ └┤│└─ ")" · punctuation           in Program › List › List › List
+   │     │      │ │            │      │ │          │         ││      ││ │  │  │└── ")" · punctuation           in Program › List › List › List › List
+   │     │      │ │            │      │ │          │         ││      ││ │  │  └─── UInt · number               in Program › List › List › List › List
+   │     │      │ │            │      │ │          │         ││      ││ │  └────── Constructor · keyword       in Program › List › List › List › List
+   │     │      │ │            │      │ │          │         ││      ││ └───────── "(" · punctuation           in Program › List › List › List › List
+   │     │      │ │            │      │ │          │         ││      │└─────────── ")" · punctuation           in Program › List › List › List › List
+   │     │      │ │            │      │ │          │         ││      └──────────── Identifier · variableName   in Program › List › List › List › List
+   │     │      │ │            │      │ │          │         │└─────────────────── ")" · punctuation           in Program › List › List › List › List › List
+   │     │      │ │            │      │ │          │         └──────────────────── Keyword · variableName2     in Program › List › List › List › List › List
+   │     │      │ │            │      │ │          └────────────────────────────── Builtin · variableName      in Program › List › List › List › List › List
+   │     │      │ │            │      │ └───────────────────────────────────────── "(" · punctuation           in Program › List › List › List › List › List
+   │     │      │ │            │      └─────────────────────────────────────────── Identifier · variableName   in Program › List › List › List › List
+   │     │      │ │            └────────────────────────────────────────────────── Builtin · variableName      in Program › List › List › List › List
+   │     │      │ └─────────────────────────────────────────────────────────────── "(" · punctuation           in Program › List › List › List › List
+   │     │      └───────────────────────────────────────────────────────────────── ControlKeyword · keyword    in Program › List › List › List
+   │     └──────────────────────────────────────────────────────────────────────── "(" · punctuation           in Program › List › List › List
+12 │     (ok amount)))
+   │     │└┤ └────┤││└─ ")" · punctuation           in Program › List
+   │     │ │      ││└── ")" · punctuation           in Program › List › List
+   │     │ │      │└─── ")" · punctuation           in Program › List › List › List
+   │     │ │      └──── Identifier · variableName   in Program › List › List › List
+   │     │ └─────────── Constructor · keyword       in Program › List › List › List
+   │     └───────────── "(" · punctuation           in Program › List › List › List
+13 │
+14 │ (define-read-only (pick (value (optional uint)))
+   │ │└──────────────┤ │└──┤ │└───┤ │└──────┤ └──┤││└─ ")" · punctuation                              in Program › List › Signature
+   │ │               │ │   │ │    │ │       │    ││└── ")" · punctuation                              in Program › List › Signature › Parameter
+   │ │               │ │   │ │    │ │       │    │└─── ")" · punctuation                              in Program › List › Signature › Parameter › TypeApplication
+   │ │               │ │   │ │    │ │       │    └──── TypeName · typeName                            in Program › List › Signature › Parameter › TypeApplication
+   │ │               │ │   │ │    │ │       └───────── TypeName · typeName                            in Program › List › Signature › Parameter › TypeApplication
+   │ │               │ │   │ │    │ └───────────────── "(" · punctuation                              in Program › List › Signature › Parameter › TypeApplication
+   │ │               │ │   │ │    └─────────────────── VariableDefinition · variableName.definition   in Program › List › Signature › Parameter
+   │ │               │ │   │ └──────────────────────── "(" · punctuation                              in Program › List › Signature › Parameter
+   │ │               │ │   └────────────────────────── FunctionName · variableName.definition         in Program › List › Signature
+   │ │               │ └────────────────────────────── "(" · punctuation                              in Program › List › Signature
+   │ │               └──────────────────────────────── DefineKeyword · keyword                        in Program › List
+   │ └──────────────────────────────────────────────── "(" · punctuation                              in Program › List
+15 │   (match value
+   │   │└───┤ └───┴─ Identifier · variableName
+   │   │    └─────── ControlKeyword · keyword
+   │   └──────────── "(" · punctuation
+   │                 in Program › List › List
+16 │     inner (some inner)
+   │     └───┤ │└──┤ └───┤└─ ")" · punctuation           in Program › List › List › List
+   │         │ │   │     └── Identifier · variableName   in Program › List › List › List
+   │         │ │   └──────── Constructor · keyword       in Program › List › List › List
+   │         │ └──────────── "(" · punctuation           in Program › List › List › List
+   │         └────────────── Identifier · variableName   in Program › List › List
+17 │     none))
+   │     └──┤│└─ ")" · punctuation   in Program › List
+   │        │└── ")" · punctuation   in Program › List › List
+   │        └─── None · keyword      in Program › List › List
+18 │
+19 │ (define-read-only (check (result (response uint uint)))
+   │ │└──────────────┤ │└───┤ │└────┤ │└──────┤ └──┤ └──┤││└─ ")" · punctuation                              in Program › List › Signature
+   │ │               │ │    │ │     │ │       │    │    ││└── ")" · punctuation                              in Program › List › Signature › Parameter
+   │ │               │ │    │ │     │ │       │    │    │└─── ")" · punctuation                              in Program › List › Signature › Parameter › TypeApplication
+   │ │               │ │    │ │     │ │       │    │    └──── TypeName · typeName                            in Program › List › Signature › Parameter › TypeApplication
+   │ │               │ │    │ │     │ │       │    └───────── TypeName · typeName                            in Program › List › Signature › Parameter › TypeApplication
+   │ │               │ │    │ │     │ │       └────────────── TypeName · typeName                            in Program › List › Signature › Parameter › TypeApplication
+   │ │               │ │    │ │     │ └────────────────────── "(" · punctuation                              in Program › List › Signature › Parameter › TypeApplication
+   │ │               │ │    │ │     └──────────────────────── VariableDefinition · variableName.definition   in Program › List › Signature › Parameter
+   │ │               │ │    │ └────────────────────────────── "(" · punctuation                              in Program › List › Signature › Parameter
+   │ │               │ │    └──────────────────────────────── FunctionName · variableName.definition         in Program › List › Signature
+   │ │               │ └───────────────────────────────────── "(" · punctuation                              in Program › List › Signature
+   │ │               └─────────────────────────────────────── DefineKeyword · keyword                        in Program › List
+   │ └─────────────────────────────────────────────────────── "(" · punctuation                              in Program › List
+20 │   (match result
+   │   │└───┤ └────┴─ Identifier · variableName
+   │   │    └──────── ControlKeyword · keyword
+   │   └───────────── "(" · punctuation
+   │                  in Program › List › List
+21 │     ok-value (ok ok-value)
+   │     └──────┤ │└┤ └──────┤└─ ")" · punctuation           in Program › List › List › List
+   │            │ │ │        └── Identifier · variableName   in Program › List › List › List
+   │            │ │ └─────────── Constructor · keyword       in Program › List › List › List
+   │            │ └───────────── "(" · punctuation           in Program › List › List › List
+   │            └─────────────── Identifier · variableName   in Program › List › List
+22 │     err-value (err err-value)))
+   │     └───────┤ │└─┤ └───────┤││└─ ")" · punctuation           in Program › List
+   │             │ │  │         ││└── ")" · punctuation           in Program › List › List
+   │             │ │  │         │└─── ")" · punctuation           in Program › List › List › List
+   │             │ │  │         └──── Identifier · variableName   in Program › List › List › List
+   │             │ │  └────────────── Constructor · keyword       in Program › List › List › List
+   │             │ └───────────────── "(" · punctuation           in Program › List › List › List
+   │             └─────────────────── Identifier · variableName   in Program › List › List
+23 │
+24 │ (define-read-only (safe (value (optional uint)))
+   │ │└──────────────┤ │└──┤ │└───┤ │└──────┤ └──┤││└─ ")" · punctuation                              in Program › List › Signature
+   │ │               │ │   │ │    │ │       │    ││└── ")" · punctuation                              in Program › List › Signature › Parameter
+   │ │               │ │   │ │    │ │       │    │└─── ")" · punctuation                              in Program › List › Signature › Parameter › TypeApplication
+   │ │               │ │   │ │    │ │       │    └──── TypeName · typeName                            in Program › List › Signature › Parameter › TypeApplication
+   │ │               │ │   │ │    │ │       └───────── TypeName · typeName                            in Program › List › Signature › Parameter › TypeApplication
+   │ │               │ │   │ │    │ └───────────────── "(" · punctuation                              in Program › List › Signature › Parameter › TypeApplication
+   │ │               │ │   │ │    └─────────────────── VariableDefinition · variableName.definition   in Program › List › Signature › Parameter
+   │ │               │ │   │ └──────────────────────── "(" · punctuation                              in Program › List › Signature › Parameter
+   │ │               │ │   └────────────────────────── FunctionName · variableName.definition         in Program › List › Signature
+   │ │               │ └────────────────────────────── "(" · punctuation                              in Program › List › Signature
+   │ │               └──────────────────────────────── DefineKeyword · keyword                        in Program › List
+   │ └──────────────────────────────────────────────── "(" · punctuation                              in Program › List
+25 │   (unwrap-panic value))
+   │   │└──────────┤ └───┤│└─ ")" · punctuation           in Program › List
+   │   │           │     │└── ")" · punctuation           in Program › List › List
+   │   │           │     └─── Identifier · variableName   in Program › List › List
+   │   │           └───────── ControlKeyword · keyword    in Program › List › List
+   │   └───────────────────── "(" · punctuation           in Program › List › List
+26 │
+27 │ (define-public (chain)
+   │ │└───────────┤ │└───┤└─ ")" · punctuation                        in Program › List › Signature
+   │ │            │ │    └── FunctionName · variableName.definition   in Program › List › Signature
+   │ │            │ └─────── "(" · punctuation                        in Program › List › Signature
+   │ │            └───────── DefineKeyword · keyword                  in Program › List
+   │ └────────────────────── "(" · punctuation                        in Program › List
+28 │   (begin
+   │   │└───┴─ ControlKeyword · keyword
+   │   └────── "(" · punctuation
+   │           in Program › List › List
+29 │     (try! (withdraw u1))
+   │     │└──┤ │└──────┤ └┤│└─ ")" · punctuation          in Program › List › List › List
+   │     │   │ │       │  │└── ")" · punctuation          in Program › List › List › List › List
+   │     │   │ │       │  └─── UInt · number              in Program › List › List › List › List
+   │     │   │ │       └────── Callee · variableName      in Program › List › List › List › List
+   │     │   │ └────────────── "(" · punctuation          in Program › List › List › List › List
+   │     │   └──────────────── ControlKeyword · keyword   in Program › List › List › List
+   │     └──────────────────── "(" · punctuation          in Program › List › List › List
+30 │     (if (and true (not false)) (ok u1) (err u0))))
+   │     │└┤ │└─┤ └──┤ │└─┤ └───┤││ │└┤ └┤│ │└─┤ └┤│││└─ ")" · punctuation          in Program › List
+   │     │ │ │  │    │ │  │     │││ │ │  ││ │  │  │││└── ")" · punctuation          in Program › List › List
+   │     │ │ │  │    │ │  │     │││ │ │  ││ │  │  ││└─── ")" · punctuation          in Program › List › List › List
+   │     │ │ │  │    │ │  │     │││ │ │  ││ │  │  │└──── ")" · punctuation          in Program › List › List › List › List
+   │     │ │ │  │    │ │  │     │││ │ │  ││ │  │  └───── UInt · number              in Program › List › List › List › List
+   │     │ │ │  │    │ │  │     │││ │ │  ││ │  └──────── Constructor · keyword      in Program › List › List › List › List
+   │     │ │ │  │    │ │  │     │││ │ │  ││ └─────────── "(" · punctuation          in Program › List › List › List › List
+   │     │ │ │  │    │ │  │     │││ │ │  │└───────────── ")" · punctuation          in Program › List › List › List › List
+   │     │ │ │  │    │ │  │     │││ │ │  └────────────── UInt · number              in Program › List › List › List › List
+   │     │ │ │  │    │ │  │     │││ │ └───────────────── Constructor · keyword      in Program › List › List › List › List
+   │     │ │ │  │    │ │  │     │││ └─────────────────── "(" · punctuation          in Program › List › List › List › List
+   │     │ │ │  │    │ │  │     ││└───────────────────── ")" · punctuation          in Program › List › List › List › List
+   │     │ │ │  │    │ │  │     │└────────────────────── ")" · punctuation          in Program › List › List › List › List › List
+   │     │ │ │  │    │ │  │     └─────────────────────── Boolean · bool             in Program › List › List › List › List › List
+   │     │ │ │  │    │ │  └───────────────────────────── Callee · variableName      in Program › List › List › List › List › List
+   │     │ │ │  │    │ └──────────────────────────────── "(" · punctuation          in Program › List › List › List › List › List
+   │     │ │ │  │    └────────────────────────────────── Boolean · bool             in Program › List › List › List › List
+   │     │ │ │  └─────────────────────────────────────── Callee · variableName      in Program › List › List › List › List
+   │     │ │ └────────────────────────────────────────── "(" · punctuation          in Program › List › List › List › List
+   │     │ └──────────────────────────────────────────── ControlKeyword · keyword   in Program › List › List › List
+   │     └────────────────────────────────────────────── "(" · punctuation          in Program › List › List › List
+31 │
+32 │ (define-read-only (math (x int))
+   │ │└──────────────┤ │└──┤ ││ └─┤│└─ ")" · punctuation                              in Program › List › Signature
+   │ │               │ │   │ ││   │└── ")" · punctuation                              in Program › List › Signature › Parameter
+   │ │               │ │   │ ││   └─── TypeName · typeName                            in Program › List › Signature › Parameter
+   │ │               │ │   │ │└─────── VariableDefinition · variableName.definition   in Program › List › Signature › Parameter
+   │ │               │ │   │ └──────── "(" · punctuation                              in Program › List › Signature › Parameter
+   │ │               │ │   └────────── FunctionName · variableName.definition         in Program › List › Signature
+   │ │               │ └────────────── "(" · punctuation                              in Program › List › Signature
+   │ │               └──────────────── DefineKeyword · keyword                        in Program › List
+   │ └──────────────────────────────── "(" · punctuation                              in Program › List
+33 │   (* (+ x 1) (- x 2) (/ x 3) (mod x 4) (pow x 2)))
+   │   ││ ││ │ ││ ││ │ ││ ││ │ ││ │└─┤ │ ││ │└─┤ │ │││└─ ")" · punctuation           in Program › List
+   │   ││ ││ │ ││ ││ │ ││ ││ │ ││ │  │ │ ││ │  │ │ ││└── ")" · punctuation           in Program › List › List
+   │   ││ ││ │ ││ ││ │ ││ ││ │ ││ │  │ │ ││ │  │ │ │└─── ")" · punctuation           in Program › List › List › List
+   │   ││ ││ │ ││ ││ │ ││ ││ │ ││ │  │ │ ││ │  │ │ └──── Integer · number            in Program › List › List › List
+   │   ││ ││ │ ││ ││ │ ││ ││ │ ││ │  │ │ ││ │  │ └────── Identifier · variableName   in Program › List › List › List
+   │   ││ ││ │ ││ ││ │ ││ ││ │ ││ │  │ │ ││ │  └──────── Callee · variableName       in Program › List › List › List
+   │   ││ ││ │ ││ ││ │ ││ ││ │ ││ │  │ │ ││ └─────────── "(" · punctuation           in Program › List › List › List
+   │   ││ ││ │ ││ ││ │ ││ ││ │ ││ │  │ │ │└───────────── ")" · punctuation           in Program › List › List › List
+   │   ││ ││ │ ││ ││ │ ││ ││ │ ││ │  │ │ └────────────── Integer · number            in Program › List › List › List
+   │   ││ ││ │ ││ ││ │ ││ ││ │ ││ │  │ └──────────────── Identifier · variableName   in Program › List › List › List
+   │   ││ ││ │ ││ ││ │ ││ ││ │ ││ │  └────────────────── Callee · variableName       in Program › List › List › List
+   │   ││ ││ │ ││ ││ │ ││ ││ │ ││ └───────────────────── "(" · punctuation           in Program › List › List › List
+   │   ││ ││ │ ││ ││ │ ││ ││ │ │└─────────────────────── ")" · punctuation           in Program › List › List › List
+   │   ││ ││ │ ││ ││ │ ││ ││ │ └──────────────────────── Integer · number            in Program › List › List › List
+   │   ││ ││ │ ││ ││ │ ││ ││ └────────────────────────── Identifier · variableName   in Program › List › List › List
+   │   ││ ││ │ ││ ││ │ ││ │└──────────────────────────── Callee · variableName       in Program › List › List › List
+   │   ││ ││ │ ││ ││ │ ││ └───────────────────────────── "(" · punctuation           in Program › List › List › List
+   │   ││ ││ │ ││ ││ │ │└─────────────────────────────── ")" · punctuation           in Program › List › List › List
+   │   ││ ││ │ ││ ││ │ └──────────────────────────────── Integer · number            in Program › List › List › List
+   │   ││ ││ │ ││ ││ └────────────────────────────────── Identifier · variableName   in Program › List › List › List
+   │   ││ ││ │ ││ │└──────────────────────────────────── Callee · variableName       in Program › List › List › List
+   │   ││ ││ │ ││ └───────────────────────────────────── "(" · punctuation           in Program › List › List › List
+   │   ││ ││ │ │└─────────────────────────────────────── ")" · punctuation           in Program › List › List › List
+   │   ││ ││ │ └──────────────────────────────────────── Integer · number            in Program › List › List › List
+   │   ││ ││ └────────────────────────────────────────── Identifier · variableName   in Program › List › List › List
+   │   ││ │└──────────────────────────────────────────── Callee · variableName       in Program › List › List › List
+   │   ││ └───────────────────────────────────────────── "(" · punctuation           in Program › List › List › List
+   │   │└─────────────────────────────────────────────── Callee · variableName       in Program › List › List
+   │   └──────────────────────────────────────────────── "(" · punctuation           in Program › List › List
+34 │
+35 │ (define-read-only (cmp (x uint))
+   │ │└──────────────┤ │└─┤ ││ └──┤│└─ ")" · punctuation                              in Program › List › Signature
+   │ │               │ │  │ ││    │└── ")" · punctuation                              in Program › List › Signature › Parameter
+   │ │               │ │  │ ││    └─── TypeName · typeName                            in Program › List › Signature › Parameter
+   │ │               │ │  │ │└──────── VariableDefinition · variableName.definition   in Program › List › Signature › Parameter
+   │ │               │ │  │ └───────── "(" · punctuation                              in Program › List › Signature › Parameter
+   │ │               │ │  └─────────── FunctionName · variableName.definition         in Program › List › Signature
+   │ │               │ └────────────── "(" · punctuation                              in Program › List › Signature
+   │ │               └──────────────── DefineKeyword · keyword                        in Program › List
+   │ └──────────────────────────────── "(" · punctuation                              in Program › List
+36 │   (or (< x u1) (<= x u2) (> x u3) (>= x u4)))
+   │   │└┤ ││ │ └┤│ │└┤ │ └┤│ ││ │ └┤│ │└┤ │ └┤││└─ ")" · punctuation           in Program › List
+   │   │ │ ││ │  ││ │ │ │  ││ ││ │  ││ │ │ │  ││└── ")" · punctuation           in Program › List › List
+   │   │ │ ││ │  ││ │ │ │  ││ ││ │  ││ │ │ │  │└─── ")" · punctuation           in Program › List › List › List
+   │   │ │ ││ │  ││ │ │ │  ││ ││ │  ││ │ │ │  └──── UInt · number               in Program › List › List › List
+   │   │ │ ││ │  ││ │ │ │  ││ ││ │  ││ │ │ └─────── Identifier · variableName   in Program › List › List › List
+   │   │ │ ││ │  ││ │ │ │  ││ ││ │  ││ │ └───────── Callee · variableName       in Program › List › List › List
+   │   │ │ ││ │  ││ │ │ │  ││ ││ │  ││ └─────────── "(" · punctuation           in Program › List › List › List
+   │   │ │ ││ │  ││ │ │ │  ││ ││ │  │└───────────── ")" · punctuation           in Program › List › List › List
+   │   │ │ ││ │  ││ │ │ │  ││ ││ │  └────────────── UInt · number               in Program › List › List › List
+   │   │ │ ││ │  ││ │ │ │  ││ ││ └───────────────── Identifier · variableName   in Program › List › List › List
+   │   │ │ ││ │  ││ │ │ │  ││ │└─────────────────── Callee · variableName       in Program › List › List › List
+   │   │ │ ││ │  ││ │ │ │  ││ └──────────────────── "(" · punctuation           in Program › List › List › List
+   │   │ │ ││ │  ││ │ │ │  │└────────────────────── ")" · punctuation           in Program › List › List › List
+   │   │ │ ││ │  ││ │ │ │  └─────────────────────── UInt · number               in Program › List › List › List
+   │   │ │ ││ │  ││ │ │ └────────────────────────── Identifier · variableName   in Program › List › List › List
+   │   │ │ ││ │  ││ │ └──────────────────────────── Callee · variableName       in Program › List › List › List
+   │   │ │ ││ │  ││ └────────────────────────────── "(" · punctuation           in Program › List › List › List
+   │   │ │ ││ │  │└──────────────────────────────── ")" · punctuation           in Program › List › List › List
+   │   │ │ ││ │  └───────────────────────────────── UInt · number               in Program › List › List › List
+   │   │ │ ││ └──────────────────────────────────── Identifier · variableName   in Program › List › List › List
+   │   │ │ │└────────────────────────────────────── Callee · variableName       in Program › List › List › List
+   │   │ │ └─────────────────────────────────────── "(" · punctuation           in Program › List › List › List
+   │   │ └───────────────────────────────────────── Callee · variableName       in Program › List › List
+   │   └─────────────────────────────────────────── "(" · punctuation           in Program › List › List
