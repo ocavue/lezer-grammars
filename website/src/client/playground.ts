@@ -10,6 +10,7 @@ import {
   renderLineNumbers,
   type ErrorRange,
 } from '../lib/highlight.ts'
+import { syntaxStyles, type TokenName } from '../lib/syntax.styles.ts'
 import {
   ACTIVE_ROW_CLASS,
   findPath,
@@ -18,7 +19,6 @@ import {
   ROW_CLASS,
   type TreeRow,
 } from '../lib/tree.ts'
-import { syntaxStyles, type TokenName } from '../lib/syntax.styles.ts'
 import { focus, getClassName } from '../styles/shared.ts'
 
 const HIGHLIGHTS = new Map<TokenName, Highlight>()
