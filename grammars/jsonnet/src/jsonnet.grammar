@@ -1,0 +1,128 @@
+@top Jsonnet { expr }
+
+@precedence {
+  postfix @left, unary, multiply @left, add @left, shift @left,
+  compare @left, equality @left, bitAnd @left, bitXor @left,
+  bitOr @left, and @left, or @left, alternate @right, body @right
+}
+
+@skip { space | Comment | BlockComment }
+
+expr {
+  Number | String | BlockString | VariableName | trueKeyword | falseKeyword | nullKeyword |
+  selfKeyword | Root | Object | Array | ParenthesizedExpression |
+  LocalExpression | IfExpression | FunctionExpression | AssertExpression |
+  ErrorExpression | ImportExpression | UnaryExpression | BinaryExpression |
+  MemberExpression | CallExpression | ObjectExtension
+}
+
+VariableName { identifier }
+VariableDefinition { identifier }
+PropertyName { identifier }
+ParenthesizedExpression { "(" expr ")" }
+LocalExpression { localKeyword Binding ("," Binding)* ";" expr !body }
+Binding { VariableDefinition ParamList? "=" expr }
+ParamList { "(" list<Parameter>? ")" }
+Parameter { VariableDefinition ("=" expr)? }
+FunctionExpression { functionKeyword ParamList expr !body }
+IfExpression { ifKeyword expr thenKeyword expr (!alternate elseKeyword expr)? !body }
+AssertExpression { Assertion ";" expr !body }
+Assertion { assertKeyword expr (":" expr)? }
+ErrorExpression { errorKeyword expr !body }
+ImportExpression { (importKeyword | importstrKeyword | importbinKeyword) String }
+
+list<item> { item ("," item)* ","? }
+Array { "[" (expr (("," expr)* ","? | ","? Comprehension))? "]" }
+Object { openBrace objectBody "}" }
+objectBody { (ObjectLocal ",")* (ObjectLocal | objectFields)? }
+objectFields {
+  (Assertion | plainProperty | hiddenProperty) ("," list<member>?)? |
+  computedProperty ("," ObjectLocal)* ("," nonLocal ("," list<member>?)? | ","? Comprehension?)
+}
+nonLocal { Assertion | Property }
+member { ObjectLocal | Assertion | Property }
+ObjectLocal { localKeyword Binding }
+Property { (PropertyName | String | BlockString | ComputedName) fieldValue }
+plainProperty[@name=Property] { (PropertyName | String | BlockString) fieldValue }
+computedProperty[@name=Property] { ComputedName (ParamList | "+")? visible expr }
+hiddenProperty[@name=Property] { ComputedName (ParamList | "+")? hidden expr }
+visible[@name=Visibility] { ":" }
+hidden[@name=Visibility] { ":" ":" ":"? }
+fieldValue { (ParamList | "+")? (visible | hidden) expr }
+ComputedName { "[" expr "]" }
+Comprehension { ForClause (ForClause | IfClause)* }
+ForClause { forKeyword VariableDefinition inKeyword expr }
+IfClause { ifKeyword expr }
+
+ObjectExtension { expr !postfix Object }
+CallExpression { expr !postfix ArgList tailstrictKeyword? }
+ArgList { "(" (expr ",")* (expr | list<NamedArgument>)? ")" }
+NamedArgument { VariableName "=" expr }
+MemberExpression {
+  expr !postfix ("." PropertyName | "[" (expr | Slice) "]") |
+  superKeyword ("." PropertyName | "[" expr "]")
+}
+Slice { expr? ":" expr? (":" expr?)? }
+
+UnaryExpression { ("!" | "~" | "-" | "+") !unary expr }
+BinaryExpression {
+  expr !multiply ("*" | "/" | "%") expr |
+  expr !add ("+" | "-") expr |
+  expr !shift ("<<" | ">>") expr |
+  expr !compare ("<" | "<=" | ">" | ">=") expr |
+  expr !compare inKeyword (expr | superKeyword) |
+  expr !equality ("==" | "!=") expr |
+  expr !bitAnd "&" expr |
+  expr !bitXor "^" expr |
+  expr !bitOr "|" expr |
+  expr !and "&&" expr |
+  expr !or "||" expr
+}
+
+@context objectDepth from "./tokens.ts"
+@external tokens blockText from "./tokens.ts" { blockContent }
+
+@skip {} {
+  BlockString { blockFence blockContent blockFence }
+}
+
+@tokens {
+  blockFence { "|||" }
+  @precedence { blockFence, "||", "|" }
+  space { $[ \t\r\n]+ }
+  Comment { ("#" | "//") ![\n\r]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  @precedence { Comment, BlockComment, "/" }
+  identifier { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  Root { "$" }
+  Number { ("0" | $[1-9] @digit*) ("." @digit+)? ($[eE] $[+\-]? @digit+)? }
+  String {
+    '"' (!["\\] | "\\" _)* '"' |
+    "'" (!['\\] | "\\" _)* "'" |
+    '@"' (!["] | '""')* '"' |
+    "@'" (!['] | "''")* "'"
+  }
+  "(" ")" "[" "]" openBrace[@name="{"] { "{" } "}" "." "," ";" ":" "="
+  "+" "-" "*" "/" "%" "!" "~" "<<" ">>" "<" "<=" ">" ">=" "==" "!=" "&" "|" "^" "&&" "||"
+}
+
+@external propSource jsonnetHighlighting from "./highlight.ts"
+@detectDelim
+assertKeyword[@name=assert] { @specialize<identifier, "assert"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+errorKeyword[@name=error] { @specialize<identifier, "error"> }
+falseKeyword[@name=false] { @specialize<identifier, "false"> }
+forKeyword[@name=for] { @specialize<identifier, "for"> }
+functionKeyword[@name=function] { @specialize<identifier, "function"> }
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+importKeyword[@name=import] { @specialize<identifier, "import"> }
+importbinKeyword[@name=importbin] { @specialize<identifier, "importbin"> }
+importstrKeyword[@name=importstr] { @specialize<identifier, "importstr"> }
+inKeyword[@name=in] { @specialize<identifier, "in"> }
+localKeyword[@name=local] { @specialize<identifier, "local"> }
+nullKeyword[@name=null] { @specialize<identifier, "null"> }
+selfKeyword[@name=self] { @specialize<identifier, "self"> }
+superKeyword[@name=super] { @specialize<identifier, "super"> }
+tailstrictKeyword[@name=tailstrict] { @specialize<identifier, "tailstrict"> }
+thenKeyword[@name=then] { @specialize<identifier, "then"> }
+trueKeyword[@name=true] { @specialize<identifier, "true"> }
