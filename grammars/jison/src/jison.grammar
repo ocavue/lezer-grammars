@@ -2,7 +2,7 @@
 @skip { space | newline | Comment }
 
 Declaration { Directive (symbol | Type | Number)* }
-Include { "%{" code* "%}" }
+Include { "%{" script<moduleName> "%}" }
 Production { Definition ":" Alternative ("|" Alternative)* ";" }
 Definition { id }
 Alternative { item* Precedence? (Action | ArrowAction)? }
@@ -13,25 +13,41 @@ Alias { "[" Name "]" }
 symbol { Name | String }
 Name { id }
 
-Action { Block | Include }
-Block { "{" code* "}" }
-ModuleCode { code* }
-code { atom | Block }
-atom { VariableName | Reference | Number | String | Template | RegExp | Operator | Punctuation | Keyword }
+Action { Block<actionName> | PercentAction }
+PercentAction { "%{" script<actionName> "%}" }
+Block<name> { "{" script<name> beforeProduction? "}" }
+ModuleCode { script<moduleName> }
+script<name> { RegExp? (atom<name> | Block<name>)* }
+atom<name> { value<name> | prefix RegExp? }
+value<name> { name | Number | String | Template | closePunctuation | Keyword | postfix }
+prefix { division | Operator | openPunctuation | prefixKeyword }
+prefixKeyword[@name=Keyword] { @specialize<jsId, "return" | "throw" | "typeof" | "void" | "case" | "yield" | "await"> }
+actionName { VariableName | Reference }
+moduleName { VariableName | dollarVariable }
 VariableName { jsId }
-Keyword { @specialize<jsId, "return" | "function" | "var" | "let" | "const" | "if" | "else" | "new" | "this" | "null" | "true" | "false" | "throw" | "while" | "for" | "typeof"> }
+dollarVariable[@name=VariableName] { dollarId }
+Reference { dollarId | location }
+Keyword { @specialize<jsId, "function" | "var" | "let" | "const" | "if" | "else" | "new" | "this" | "null" | "true" | "false" | "while" | "for" | "break" | "continue"> }
 
 @skip { space | Comment } {
-  ArrowAction { "->" (atom | Block)+ newline }
-  LexSection { "%lex" (newline | Macro | LexDirective | Include)* "%%" (newline | LexRule)* ("%%" (code | newline)*)? "/lex" }
+  lineAtom<name> { value<name> | prefix RegExp? }
+  ArrowAction { "->" (lineAtom<actionName> | Block<actionName> | RegExp) (lineAtom<actionName> | Block<actionName>)* newline }
+  LexSection {
+    "%lex" (newline | Macro | LexDirective | Include)*
+    "%%" (newline | LexRule newline)*
+    ("%%" (lineAtom<moduleName> | Block<moduleName> | newline)*)? lexEnd
+  }
   Macro { Definition Pattern newline }
   LexDirective { Directive Name+ newline }
-  LexRule { Pattern (Action | LineAction)? newline }
-  LineAction { atom+ }
+  LexRule { Pattern (Block<moduleName> | Include | LineAction)? }
+  LineAction { (lineAtom<moduleName> | RegExp) (lineAtom<moduleName> | Block<moduleName>)* }
 }
 
+@external tokens boundaries from "./tokens.ts" { division[@name=Operator], beforeProduction }
+
 @tokens {
-  "%lex" "/lex" "%%" "%{" "%}" "%prec" "->" ":" ";" "|" "(" ")" "[" "]" "{" "}"
+  lexEnd[@name="/lex"] { "/lex" }
+  "%lex" "%%" "%{" "%}" "%prec" "->" ":" ";" "|" "(" ")" "[" "]" "{" "}"
   RegExp { "/" (![/\\\r\n\[] | "\\" ![\r\n] | "[" (![\]\\\r\n] | "\\" ![\r\n])* "]")+ "/" $[dgimsuvy]* }
   space { $[ \t\u{c}\u{feff}]+ }
   newline { "\r\n" | $[\r\n] }
@@ -43,13 +59,18 @@ Keyword { @specialize<jsId, "return" | "function" | "var" | "let" | "const" | "i
   String { '"' (![\\\r\n"] | "\\" ![\r\n])* '"' | "'" (![\\\r\n'] | "\\" ![\r\n])* "'" }
   Template { "`" (![\\`] | "\\" _)* "`" }
   Number { @digit+ ("." @digit+)? }
-  Reference { $[$@] ("$" | "-"? @digit+ | $[a-zA-Z_] $[a-zA-Z_0-9]*) }
-  jsId { $[a-zA-Z_] $[a-zA-Z_0-9$]* }
+  letter { $[a-zA-Z_] | $[\u{a0}-\u{fefe}\u{ff00}-\u{ffff}] }
+  dollarId { "$" (letter | $[0-9$])* }
+  location { "@" ("$" | "-"? @digit+ | letter (letter | @digit)*) | "$-" @digit+ }
+  jsId { letter (letter | $[0-9$])* }
+  postfix[@name=Operator] { "++" | "--" }
   Operator { $[=+*/%!<>&^|?:~\-] }
-  Punctuation { $[.,;()\[\]] }
+  openPunctuation[@name=Punctuation] { $[,;(\[] }
+  closePunctuation[@name=Punctuation] { $[.)\]] }
   Pattern { ( ![\u{c}\u{feff} \t\r\n"'\\\[] | "\\" ![\r\n] | String | "[" (![\]\\\r\n] | "\\" ![\r\n])* "]" )+ }
+  @precedence { location, dollarId }
   @precedence { "%lex", Directive }
-  @precedence { Comment, "%%", "/lex", Pattern }
-  @precedence { Comment, RegExp, "%}", "/lex", Operator }
+  @precedence { Comment, "%%", lexEnd, Pattern }
+  @precedence { Comment, RegExp, "%}", lexEnd, postfix, Operator }
 }
 @external propSource jisonHighlighting from "./highlight.ts"
