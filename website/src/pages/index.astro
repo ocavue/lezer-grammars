@@ -1,14 +1,193 @@
+---
+import Icon from '../Icon.astro'
+import Tree from '../Tree.astro'
+import { classes as css, themes } from '../styles'
+import { languages } from '../languages'
+
+const repo = 'https://github.com/prosekit/lezer-grammars'
+const badges = {
+  css: ['#', 'purple'],
+  dockerfile: ['◇', 'blue'],
+  go: ['Go', 'blue'],
+  ini: ['[]', 'comment'],
+  javascript: ['JS', 'amber'],
+  json: ['{}', 'green'],
+  markdown: ['M↓', 'purple'],
+  toml: ['T_', 'red'],
+} as const
+---
+
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>lezer-grammars</title>
+    <title>Grammar playground · Lezer Grammars</title>
+    <meta
+      name="description"
+      content="Try Lezer parsers in your browser. Choose a language and edit a sample to see live syntax highlighting."
+    />
+    <link
+      rel="stylesheet"
+      href={import.meta.env.DEV ? '/virtual:stylex.css' : '/assets/stylex.css'}
+    />
   </head>
-  <body>
-    <h1>lezer-grammars</h1>
-    <p>A collection of Lezer grammars...</p>
-    <p>
-      <a href="https://github.com/prosekit/lezer-grammars">GitHub</a>
-    </p>
+  <body class={themes.light}>
+    <script is:inline define:vars={{ themes }}>
+      if (matchMedia('(prefers-color-scheme: dark)').matches) document.body.className = themes.dark
+      try {
+        document.body.className = themes[localStorage.getItem('theme')] || document.body.className
+      } catch {}
+    </script>
+    <header class={css('header')}>
+      <div class={css('container', 'between', 'nav')}>
+        <div class={css('brand')}>
+          <svg
+            class={css('accent')}
+            width="32"
+            height="32"
+            viewBox="0 0 32 32"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="4"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m2 10 14-7 14 7-14 7zM2 16l14 7 14-7M2 22l14 7 14-7" />
+          </svg>
+          Lezer Grammars
+        </div>
+        <div class={css('row')}>
+          <a class={css('control')} href={repo} aria-label="GitHub">
+            <Icon name="github" />
+            <span class={css('desktop')}>GitHub</span>
+          </a>
+          <div class={css('divider')}></div>
+          <button id="theme" class={css('control', 'square')} aria-label="Dark mode">
+            <span id="moon">
+              <Icon name="moon" />
+            </span>
+            <span id="sun" hidden>
+              <Icon name="sun" />
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class={css('container')}>
+      <div class={css('intro')}>
+        <div>
+          <h1 class={css('heading')}>
+            Grammar playground<span class={css('accent')}>.</span>
+          </h1>
+          <p class={css('description')}>
+            Pick a language and edit the code to see live syntax highlighting.
+          </p>
+        </div>
+        <Tree />
+      </div>
+      <div class={css('workspace')}>
+        <nav aria-label="Languages" class={css('sidebar', 'desktop')}>
+          <div class={css('toolbar')}>
+            <label class={css('search')}>
+              <Icon name="search" />
+              <input
+                class={css('input')}
+                type="search"
+                id="filter"
+                aria-label="Search languages"
+                placeholder="Search languages"
+              />
+            </label>
+          </div>
+          <h2 class={css('caption')}>
+            Languages <span id="count">{languages.length}</span>
+          </h2>
+          <div id="list" class={css('list')}>
+            {languages.map(({ id, name, file, text }) => {
+              const [symbol, color] = badges[id as keyof typeof badges] ?? ['<>', 'comment']
+              return (
+                <div data-language={id} data-file={file} data-text={text}>
+                  <a href={'#' + id} class={css('item')}>
+                    <span aria-hidden="true" class={css('badge', color)}>
+                      {symbol}
+                    </span>
+                    {name}
+                    <span class={css('end')} hidden>
+                      <Icon name="check" />
+                    </span>
+                  </a>
+                </div>
+              )
+            })}
+            <p id="empty" hidden>
+              No matching languages
+            </p>
+          </div>
+        </nav>
+        <section class={css('editor')} aria-label="Playground">
+          <div class={css('toolbar', 'between')}>
+            <div class={css('file', 'desktop')}>
+              <span class={css('accent')}>&lt;/&gt;</span>
+              <span id="file"></span>
+            </div>
+            <select id="language" class={css('mobile', 'select')} aria-label="Language">
+              {languages.map(({ id, name }) => (
+                <option value={id}>{name}</option>
+              ))}
+            </select>
+            <div class={css('row')}>
+              <button
+                id="reset"
+                class={css('control')}
+                aria-label="Reset sample"
+                title="Reset sample"
+              >
+                <Icon name="reset" />
+                <span class={css('desktop')}>Reset</span>
+              </button>
+              <div class={css('divider')}></div>
+              <button id="copy" class={css('control')} aria-label="Copy code" title="Copy code">
+                <Icon name="copy" />
+                <span class={css('desktop')}>Copy</span>
+              </button>
+            </div>
+          </div>
+          <div class={css('stage')}>
+            <pre id="lines" aria-hidden="true" class={css('numbers')}></pre>
+            <div class={css('area')}>
+              <pre class={css('highlight')} id="highlight" aria-hidden="true"></pre>
+              <textarea
+                class={css('textarea')}
+                id="code"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                wrap="off"
+                aria-label="Code"
+              ></textarea>
+            </div>
+          </div>
+          <div class={css('status')}>
+            <span class={css('row')} role="status">
+              <span class={css('dot')} id="live" hidden></span>
+              <span id="message">Loading…</span>
+            </span>
+            <span id="position"></span>
+          </div>
+        </section>
+      </div>
+      <footer class={css('footer')}>
+        <span>
+          Powered by{' '}
+          <a class={css('link')} href="https://lezer.codemirror.net/">
+            Lezer
+          </a>
+        </span>
+        <a id="source" class={css('control')} href={repo}>
+          View grammar <Icon name="arrow" />
+        </a>
+      </footer>
+    </main>
+    <script src="../playground.ts"></script>
   </body>
 </html>

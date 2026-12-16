@@ -1,0 +1,25 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import collection from '../../packages/lezer-grammars/package.json'
+
+const preferred: Record<string, string> = {
+  dockerfile: 'node-app.dockerfile',
+  ini: 'gitconfig.ini',
+  markdown: 'typical.md',
+  toml: 'Cargo.toml',
+}
+
+export const languages = Object.keys(collection.exports).map((entry) => {
+  const id = entry.slice(2)
+  const root = join(process.cwd(), '../grammars', id)
+  const { description } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+  const name = description.split(' grammar')[0]
+  const directory = join(root, 'test/samples')
+  const files = readdirSync(directory)
+    .filter((file) => !file.startsWith('.') && !/^(errors|crlf)\./.test(file))
+    .sort()
+  const file = preferred[id] ?? files.find((file) => file.startsWith('values.')) ?? files[0]
+  if (!file) throw new Error(`Add a sample in ${directory}`)
+  const text = readFileSync(join(directory, file), 'utf8').trimEnd()
+  return { id, name, file, text }
+})
