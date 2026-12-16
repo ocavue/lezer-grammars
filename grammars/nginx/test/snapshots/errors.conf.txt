@@ -1,0 +1,97 @@
+ 1 │ worker_processes auto
+   │ └──────────────┤ └──┴─ Word
+   │                └────── DirectiveName · keyword
+   │                        in Config › Directive
+ 2 │ events { worker_connections 1024; }
+   │ └────┤ │ └────────────────┤ └──┤│ └─ "}" · punctuation         in Config › Directive › Block
+   │      │ │                  │    │└─── ";" · punctuation         in Config › Directive › Block › Directive
+   │      │ │                  │    └──── Number · number           in Config › Directive › Block › Directive
+   │      │ │                  └───────── DirectiveName · keyword   in Config › Directive › Block › Directive
+   │      │ └──────────────────────────── "{" · punctuation         in Config › Directive › Block
+   │      └────────────────────────────── Word                      in Config › Directive
+ 3 │ location {
+   │ └──────┤ └─ "{" · punctuation         in Config › Directive › Block
+   │        └─── DirectiveName · keyword   in Config › Directive
+ 4 │     root /data;
+   │     └──┤ └───┤└─ ";" · punctuation
+   │        │     └── Word
+   │        └──────── DirectiveName · keyword
+   │                  in Config › Directive › Block › Directive
+ 5 │ }
+   │ └─ "}" · punctuation
+   │    in Config › Directive › Block
+ 6 │ server { listen 80; }
+   │ └────┤ │ └────┤ └┤│ └─ "}" · punctuation         in Config › Directive › Block
+   │      │ │      │  │└─── ";" · punctuation         in Config › Directive › Block › Directive
+   │      │ │      │  └──── Number · number           in Config › Directive › Block › Directive
+   │      │ │      └─────── DirectiveName · keyword   in Config › Directive › Block › Directive
+   │      │ └────────────── "{" · punctuation         in Config › Directive › Block
+   │      └──────────────── DirectiveName · keyword   in Config › Directive
+ 7 │ if $a = b {
+   │ └┤ └┤ │ │ └─ "{" · punctuation         in Config › Directive › Block
+   │  │ ││ │ └─── Word                      in Config › Directive
+   │  │ ││ └───── Word                      in Config › Directive
+   │  │ │└─────── DirectiveName · keyword   in Config › Directive
+   │  │ └──────── ⚠                         in Config › Directive
+   │  └────────── if · keyword              in Config › Directive
+ 8 │     return 403;
+   │     └────┤ └─┤└─ ";" · punctuation
+   │          │   └── Number · number
+   │          └────── DirectiveName · keyword
+   │                  in Config › Directive › Block › Directive
+ 9 │ }
+   │ └─ "}" · punctuation
+   │    in Config › Directive › Block
+10 │ gzip on;
+   │ └──┤ └┤└─ ";" · punctuation
+   │    │  └── Boolean · bool
+   │    └───── DirectiveName · keyword
+   │           in Config › Directive
+11 │ }
+   │ └─ "}" · punctuation
+   │    in Config › ⚠
+12 │ access_log off;
+   │ └────────┤ └─┤└─ ";" · punctuation
+   │          │   └── Boolean · bool
+   │          └────── DirectiveName · keyword
+   │                  in Config › Directive
+13 │ server { listen 80 }
+   │ └────┤ │ └────┤ └┤ └─ "}" · punctuation         in Config › Directive › Block
+   │      │ │      │  │ └─ "⚠"                       in Config › Directive › Block › Directive
+   │      │ │      │  └─── Number · number           in Config › Directive › Block › Directive
+   │      │ │      └────── DirectiveName · keyword   in Config › Directive › Block › Directive
+   │      │ └───────────── "{" · punctuation         in Config › Directive › Block
+   │      └─────────────── DirectiveName · keyword   in Config › Directive
+14 │ server { listen 81; }
+   │ └────┤ │ └────┤ └┤│ └─ "}" · punctuation         in Config › Directive › Block
+   │      │ │      │  │└─── ";" · punctuation         in Config › Directive › Block › Directive
+   │      │ │      │  └──── Number · number           in Config › Directive › Block › Directive
+   │      │ │      └─────── DirectiveName · keyword   in Config › Directive › Block › Directive
+   │      │ └────────────── "{" · punctuation         in Config › Directive › Block
+   │      └──────────────── DirectiveName · keyword   in Config › Directive
+15 │ rewrite ^/a{2}$ /b;
+   │ └─────┤ └─────┤ └┤└─ ";" · punctuation
+   │       │       │  └── Word
+   │       │       └───── Regex · string2
+   │       └───────────── DirectiveName · keyword
+   │                      in Config › Directive
+16 │ location ~ ^/x{ return 1; }
+   │ └──────┤ │ └─┤│ └────┤ ││ └─ "}" · punctuation         in Config › Directive › Block
+   │        │ │   ││      │ │└─── ";" · punctuation         in Config › Directive › Block › Directive
+   │        │ │   ││      │ └──── Number · number           in Config › Directive › Block › Directive
+   │        │ │   ││      └────── DirectiveName · keyword   in Config › Directive › Block › Directive
+   │        │ │   │└───────────── "{" · punctuation         in Config › Directive › Block
+   │        │ │   └────────────── Regex · string2           in Config › Directive
+   │        │ └────────────────── Operator · operator       in Config › Directive
+   │        └──────────────────── DirectiveName · keyword   in Config › Directive
+17 │ gzip off;
+   │ └──┤ └─┤└─ ";" · punctuation
+   │    │   └── Boolean · bool
+   │    └────── DirectiveName · keyword
+   │            in Config › Directive
+18 │ log_format main "unclosed;
+   │ └────────┤ └──┤ └────────┤└─ ⚠                         in Config › Directive
+   │          │    │          │└─ ⚠                         in Config › Directive › String
+   │          │    │          └── String · string           in Config › Directive
+   │          │    └───────────── Word                      in Config › Directive
+   │          └────────────────── DirectiveName · keyword   in Config › Directive
