@@ -100,6 +100,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/hlsl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/hlsl)
 - [`@lezer-grammars/html`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/html)
 - [`@lezer-grammars/http`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/http)
+- [`@lezer-grammars/hxml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/hxml)
 - [`@lezer-grammars/ini`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ini)
 - [`@lezer-grammars/java`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/java)
 - [`@lezer-grammars/javascript`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/javascript)
