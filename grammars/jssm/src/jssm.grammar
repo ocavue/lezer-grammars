@@ -1,0 +1,75 @@
+@top Machine { (statement ";")* }
+
+statement {
+  Transition | StateDeclaration | Configuration | GroupDeclaration |
+  PropertyDeclaration | Arrangement | Hook
+}
+
+Transition { endpoint Step+ }
+Step { decoration* Arrow decoration* endpoint }
+decoration { Action | Probability | Delay | Attributes }
+Delay { kw<"after"> Duration Unit? }
+Unit {
+  @extend<atom,
+    "ms" | "s" | "m" | "h" | "d" | "w" |
+    "second" | "seconds" | "minute" | "minutes" | "hour" | "hours" |
+    "day" | "days" | "week" | "weeks" | "millisecond" | "milliseconds" |
+    "sec" | "secs" | "min" | "mins" | "hr" | "hrs" | "wk" | "wks" | "msec" | "msecs"
+  >
+}
+endpoint { State | List | Group | Offset }
+State { atom | String }
+List { "[" (State | Group | Spread)* "]" }
+Group { GroupOp State }
+Spread { SpreadOp Group }
+
+StateDeclaration { kw<"state"> (State | Group) ":" Attributes }
+Configuration { PropertyName ":" (Attributes | List | URL | value+) }
+GroupDeclaration { Group ":" (List | State) }
+Arrangement { (kw<"arrange"> | kw<"oarrange"> | kw<"farrange"> | ArrangePosition) (List | State) }
+Hook { kw<"on"> (kw<"enter"> | kw<"exit">) (State | Group) kw<"do"> Action }
+PropertyDeclaration { kw<"property"> (PropertyName | String) (kw<"default"> value)? kw<"required">? }
+Attributes { "{" Property* "}" }
+Property { PropertyName ":" value+ ";" }
+PropertyName { atom | compound }
+value { Version | Number | Boolean | Identifier | String | Color | Action | Offset }
+Identifier { word }
+Boolean { @specialize<word, "true" | "false"> }
+kw<text> { @extend[@name=Keyword]<atom, text> }
+
+@skip { space | LineComment | BlockComment }
+
+@tokens {
+  SpreadOp { "..." }
+  GroupOp { "&" }
+  space { $[ \t\r\n\u{b}]+ }
+  LineComment { "//" ![\n\r\u{2028}\u{2029}]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  String { '"' (!["\\] | "\\" _)* '"' }
+  Action { "'" (!['\\] | "\\" _)* "'" }
+
+  letter { $[a-zA-Z0-9._!$^*?,\u{80}-\u{218f}\u{21ff}-\u{ffff}] }
+  word { letter (letter | $[+()&#@])* }
+  atom { word }
+  Version { @digit+ "." @digit+ "." @digit+ }
+  Number { decimal }
+
+  compound { @asciiLetter+ ("-" @asciiLetter+)+ }
+  ArrangePosition { "arrange-" ("start" | "end") }
+  URL { "http" "s"? "://" ![ \t\r\n;]+ }
+  Color { "#" $[0-9a-fA-F]+ }
+  Offset { $[+\-] "|"? @digit+ }
+  decimal { @digit+ ("." @digit+)? }
+  Probability { decimal "%" }
+  Duration { decimal @asciiLetter* }
+  Arrow {
+    $[=~\-] ">" | "<" $[=~\-] ($[=~\-]? ">")? |
+    "→" | "⇒" | "↛" | "↔" | "⇔" | "↮" |
+    ("←" | "⇐" | "↚") ("→" | "⇒" | "↛")?
+  }
+  @precedence { URL, Version, Number, word }
+  @precedence { SpreadOp, ArrangePosition, compound, URL, Probability, atom }
+}
+
+@external propSource jssmHighlighting from "./highlight.ts"
+@detectDelim

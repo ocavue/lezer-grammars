@@ -1,0 +1,25 @@
+1 │ /* Split incoming requests */
+  │ └───────────────────────────┴─ BlockComment · comment
+  │                                in Machine
+2 │ Queue 75% -> Fast;
+  │ └───┤ └─┤ └┤ └──┴─ State · variableName   in Machine › Transition › Step
+  │     │   │  └────── Arrow · operator       in Machine › Transition › Step
+  │     │   └───────── Probability · number   in Machine › Transition › Step
+  │     └───────────── State · variableName   in Machine › Transition
+3 │ Queue 25% -> Slow;
+  │ └───┤ └─┤ └┤ └──┴─ State · variableName   in Machine › Transition › Step
+  │     │   │  └────── Arrow · operator       in Machine › Transition › Step
+  │     │   └───────── Probability · number   in Machine › Transition › Step
+  │     └───────────── State · variableName   in Machine › Transition
+4 │ Fast { arc_label: "done"; } => Done;
+  │ └──┤   └───────┤  └────┤    └┤ └──┴─ State · variableName          in Machine › Transition › Step
+  │    │           │       │     └────── Arrow · operator              in Machine › Transition › Step
+  │    │           │       └──────────── String · string               in Machine › Transition › Step › Attributes › Property
+  │    │           └──────────────────── PropertyName · propertyName   in Machine › Transition › Step › Attributes › Property
+  │    └──────────────────────────────── State · variableName          in Machine › Transition
+5 │ Slow after 2.5s -> Done;
+  │ └──┤ └───┤ └──┤ └┤ └──┴─ State · variableName   in Machine › Transition › Step
+  │    │     │    │  └────── Arrow · operator       in Machine › Transition › Step
+  │    │     │    └───────── Duration · number      in Machine › Transition › Step › Delay
+  │    │     └────────────── Keyword · keyword      in Machine › Transition › Step › Delay
+  │    └──────────────────── State · variableName   in Machine › Transition

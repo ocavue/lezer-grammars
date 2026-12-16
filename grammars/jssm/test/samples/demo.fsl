@@ -1,0 +1,24 @@
+machine_name: "Parcel locker";
+machine_version: 1.2.0;
+start_states: [Empty];
+flow: right;
+
+state Empty: {
+  label: "Ready for delivery";
+  background-color: lightgreen;
+};
+state Reserved: {
+  shape: box;
+  border-color: #336699;
+};
+
+// The courier can release a reservation.
+Empty 'reserve' <=> 'release' Reserved;
+Reserved 'deliver' => Locked;
+Reserved after 10 minutes -> Empty;
+
+// Return parcels that nobody collects.
+Locked 'scan code' => Open;
+Open 'close' => Empty;
+Locked after 3 days ~> Expired;
+Expired 'collect return' -> Empty;
