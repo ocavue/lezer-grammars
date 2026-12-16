@@ -1,0 +1,163 @@
+ 1 │ -- users and orders
+   │ └─────────────────┴─ LineComment · comment
+   │                      in Script
+ 2 │ CREATE TABLE users (
+   │ └────┤ └───┤ └───┤ └─ "(" · punctuation   in Script › Statement › Parens
+   │      │     │     └─── Identifier          in Script › Statement
+   │      │     └───────── Keyword · keyword   in Script › Statement
+   │      └─────────────── Keyword · keyword   in Script › Statement
+ 3 │   id INTEGER PRIMARY KEY,
+   │   └┤ └─────┤ └─────┤ └─┤└─ Punctuation · punctuation
+   │    │       │       │   └── Keyword · keyword
+   │    │       │       └────── Keyword · keyword
+   │    │       └────────────── Type · typeName
+   │    └────────────────────── Identifier
+   │                            in Script › Statement › Parens
+ 4 │   name VARCHAR(100) NOT NULL,
+   │   └──┤ └─────┤│└─┤│ └─┤ └──┤└─ Punctuation · punctuation   in Script › Statement › Parens
+   │      │       ││  ││   │    └── Null · keyword              in Script › Statement › Parens
+   │      │       ││  ││   └─────── Keyword · keyword           in Script › Statement › Parens
+   │      │       ││  │└─────────── ")" · punctuation           in Script › Statement › Parens › Parens
+   │      │       ││  └──────────── Number · number             in Script › Statement › Parens › Parens
+   │      │       │└─────────────── "(" · punctuation           in Script › Statement › Parens › Parens
+   │      │       └──────────────── Type · typeName             in Script › Statement › Parens
+   │      └──────────────────────── Identifier                  in Script › Statement › Parens
+ 5 │   created_at TIMESTAMP
+   │   └────────┤ └───────┴─ Type · typeName
+   │            └─────────── Identifier
+   │                         in Script › Statement › Parens
+ 6 │ );
+   │ │└─ ";"                 in Script › Statement
+   │ └── ")" · punctuation   in Script › Statement › Parens
+ 7 │
+ 8 │ INSERT INTO users (id, name) VALUES (1, 'Alice'), (2, 'O''Brien');
+   │ └────┤ └──┤ └───┤ │└┤│ └──┤│ └────┤ │││ └─────┤││ │││ └─┤└─────┤│└─ ";"                         in Script › Statement
+   │      │    │     │ │ ││    ││      │ │││       │││ │││   │      │└── ")" · punctuation           in Script › Statement › Parens
+   │      │    │     │ │ ││    ││      │ │││       │││ │││   │      └─── String · string             in Script › Statement › Parens
+   │      │    │     │ │ ││    ││      │ │││       │││ │││   └────────── String · string             in Script › Statement › Parens
+   │      │    │     │ │ ││    ││      │ │││       │││ ││└────────────── Punctuation · punctuation   in Script › Statement › Parens
+   │      │    │     │ │ ││    ││      │ │││       │││ │└─────────────── Number · number             in Script › Statement › Parens
+   │      │    │     │ │ ││    ││      │ │││       │││ └──────────────── "(" · punctuation           in Script › Statement › Parens
+   │      │    │     │ │ ││    ││      │ │││       ││└────────────────── Punctuation · punctuation   in Script › Statement
+   │      │    │     │ │ ││    ││      │ │││       │└─────────────────── ")" · punctuation           in Script › Statement › Parens
+   │      │    │     │ │ ││    ││      │ │││       └──────────────────── String · string             in Script › Statement › Parens
+   │      │    │     │ │ ││    ││      │ ││└──────────────────────────── Punctuation · punctuation   in Script › Statement › Parens
+   │      │    │     │ │ ││    ││      │ │└───────────────────────────── Number · number             in Script › Statement › Parens
+   │      │    │     │ │ ││    ││      │ └────────────────────────────── "(" · punctuation           in Script › Statement › Parens
+   │      │    │     │ │ ││    ││      └──────────────────────────────── Keyword · keyword           in Script › Statement
+   │      │    │     │ │ ││    │└─────────────────────────────────────── ")" · punctuation           in Script › Statement › Parens
+   │      │    │     │ │ ││    └──────────────────────────────────────── Identifier                  in Script › Statement › Parens
+   │      │    │     │ │ │└───────────────────────────────────────────── Punctuation · punctuation   in Script › Statement › Parens
+   │      │    │     │ │ └────────────────────────────────────────────── Identifier                  in Script › Statement › Parens
+   │      │    │     │ └──────────────────────────────────────────────── "(" · punctuation           in Script › Statement › Parens
+   │      │    │     └────────────────────────────────────────────────── Identifier                  in Script › Statement
+   │      │    └──────────────────────────────────────────────────────── Keyword · keyword           in Script › Statement
+   │      └───────────────────────────────────────────────────────────── Keyword · keyword           in Script › Statement
+ 9 │
+10 │ /* join with aggregate */
+   │ └───────────────────────┴─ BlockComment · comment
+   │                            in Script
+11 │ SELECT u.id, u.name, COUNT(o.id) AS total
+   │ └────┤ ││└┤│ ││└──┤│ └───┤│││└┤│ └┤ └───┴─ Identifier                  in Script › Statement
+   │      │ ││ ││ ││   ││     ││││ ││  └─────── Keyword · keyword           in Script › Statement
+   │      │ ││ ││ ││   ││     ││││ │└────────── ")" · punctuation           in Script › Statement › Parens
+   │      │ ││ ││ ││   ││     ││││ └─────────── Identifier                  in Script › Statement › Parens › CompositeIdentifier
+   │      │ ││ ││ ││   ││     │││└───────────── "."                         in Script › Statement › Parens › CompositeIdentifier
+   │      │ ││ ││ ││   ││     ││└────────────── Identifier                  in Script › Statement › Parens › CompositeIdentifier
+   │      │ ││ ││ ││   ││     │└─────────────── "(" · punctuation           in Script › Statement › Parens
+   │      │ ││ ││ ││   ││     └──────────────── Keyword · keyword           in Script › Statement
+   │      │ ││ ││ ││   │└────────────────────── Punctuation · punctuation   in Script › Statement
+   │      │ ││ ││ ││   └─────────────────────── Identifier                  in Script › Statement › CompositeIdentifier
+   │      │ ││ ││ │└─────────────────────────── "."                         in Script › Statement › CompositeIdentifier
+   │      │ ││ ││ └──────────────────────────── Identifier                  in Script › Statement › CompositeIdentifier
+   │      │ ││ │└────────────────────────────── Punctuation · punctuation   in Script › Statement
+   │      │ ││ └─────────────────────────────── Identifier                  in Script › Statement › CompositeIdentifier
+   │      │ │└───────────────────────────────── "."                         in Script › Statement › CompositeIdentifier
+   │      │ └────────────────────────────────── Identifier                  in Script › Statement › CompositeIdentifier
+   │      └──────────────────────────────────── Keyword · keyword           in Script › Statement
+12 │ FROM users AS u
+   │ └──┤ └───┤ └┤ └─ Identifier
+   │    │     │  └─── Keyword · keyword
+   │    │     └────── Identifier
+   │    └──────────── Keyword · keyword
+   │                  in Script › Statement
+13 │ LEFT JOIN orders o ON o.user_id = u.id
+   │ └──┤ └──┤ └────┤ │ └┤ ││└─────┤ │ ││└┴─ Identifier            in Script › Statement › CompositeIdentifier
+   │    │    │      │ │  │ ││      │ │ │└─── "."                   in Script › Statement › CompositeIdentifier
+   │    │    │      │ │  │ ││      │ │ └──── Identifier            in Script › Statement › CompositeIdentifier
+   │    │    │      │ │  │ ││      │ └────── Operator · operator   in Script › Statement
+   │    │    │      │ │  │ ││      └──────── Identifier            in Script › Statement › CompositeIdentifier
+   │    │    │      │ │  │ │└─────────────── "."                   in Script › Statement › CompositeIdentifier
+   │    │    │      │ │  │ └──────────────── Identifier            in Script › Statement › CompositeIdentifier
+   │    │    │      │ │  └────────────────── Keyword · keyword     in Script › Statement
+   │    │    │      │ └───────────────────── Identifier            in Script › Statement
+   │    │    │      └─────────────────────── Identifier            in Script › Statement
+   │    │    └────────────────────────────── Keyword · keyword     in Script › Statement
+   │    └─────────────────────────────────── Keyword · keyword     in Script › Statement
+14 │ WHERE u.id > 0 AND u.name LIKE 'A%'
+   │ └───┤ ││└┤ │ │ └─┤ ││└──┤ └──┤ └──┴─ String · string       in Script › Statement
+   │     │ ││ │ │ │   │ ││   │    └────── Keyword · keyword     in Script › Statement
+   │     │ ││ │ │ │   │ ││   └─────────── Identifier            in Script › Statement › CompositeIdentifier
+   │     │ ││ │ │ │   │ │└─────────────── "."                   in Script › Statement › CompositeIdentifier
+   │     │ ││ │ │ │   │ └──────────────── Identifier            in Script › Statement › CompositeIdentifier
+   │     │ ││ │ │ │   └────────────────── Keyword · keyword     in Script › Statement
+   │     │ ││ │ │ └────────────────────── Number · number       in Script › Statement
+   │     │ ││ │ └──────────────────────── Operator · operator   in Script › Statement
+   │     │ ││ └────────────────────────── Identifier            in Script › Statement › CompositeIdentifier
+   │     │ │└──────────────────────────── "."                   in Script › Statement › CompositeIdentifier
+   │     │ └───────────────────────────── Identifier            in Script › Statement › CompositeIdentifier
+   │     └─────────────────────────────── Keyword · keyword     in Script › Statement
+15 │ GROUP BY u.id, u.name
+   │ └───┤ └┤ ││└┤│ ││└──┴─ Identifier                  in Script › Statement › CompositeIdentifier
+   │     │  │ ││ ││ │└───── "."                         in Script › Statement › CompositeIdentifier
+   │     │  │ ││ ││ └────── Identifier                  in Script › Statement › CompositeIdentifier
+   │     │  │ ││ │└──────── Punctuation · punctuation   in Script › Statement
+   │     │  │ ││ └───────── Identifier                  in Script › Statement › CompositeIdentifier
+   │     │  │ │└─────────── "."                         in Script › Statement › CompositeIdentifier
+   │     │  │ └──────────── Identifier                  in Script › Statement › CompositeIdentifier
+   │     │  └────────────── Keyword · keyword           in Script › Statement
+   │     └───────────────── Keyword · keyword           in Script › Statement
+16 │ HAVING COUNT(o.id) >= 1
+   │ └────┤ └───┤│││└┤│ └┤ └─ Number · number       in Script › Statement
+   │      │     ││││ ││  └─── Operator · operator   in Script › Statement
+   │      │     ││││ │└────── ")" · punctuation     in Script › Statement › Parens
+   │      │     ││││ └─────── Identifier            in Script › Statement › Parens › CompositeIdentifier
+   │      │     │││└───────── "."                   in Script › Statement › Parens › CompositeIdentifier
+   │      │     ││└────────── Identifier            in Script › Statement › Parens › CompositeIdentifier
+   │      │     │└─────────── "(" · punctuation     in Script › Statement › Parens
+   │      │     └──────────── Keyword · keyword     in Script › Statement
+   │      └────────────────── Keyword · keyword     in Script › Statement
+17 │ ORDER BY total DESC;
+   │ └───┤ └┤ └───┤ └──┤└─ ";"
+   │     │  │     │    └── Keyword · keyword
+   │     │  │     └─────── Identifier
+   │     │  └───────────── Keyword · keyword
+   │     └──────────────── Keyword · keyword
+   │                       in Script › Statement
+18 │
+19 │ UPDATE users SET name = 'Bob' WHERE id = 3.5;
+   │ └────┤ └───┤ └─┤ └──┤ │ └───┤ └───┤ └┤ │ └─┤└─ ";"
+   │      │     │   │    │ │     │     │  │ │   └── Number · number
+   │      │     │   │    │ │     │     │  │ └────── Operator · operator
+   │      │     │   │    │ │     │     │  └──────── Identifier
+   │      │     │   │    │ │     │     └─────────── Keyword · keyword
+   │      │     │   │    │ │     └───────────────── String · string
+   │      │     │   │    │ └─────────────────────── Operator · operator
+   │      │     │   │    └───────────────────────── Identifier
+   │      │     │   └────────────────────────────── Keyword · keyword
+   │      │     └────────────────────────────────── Identifier
+   │      └──────────────────────────────────────── Keyword · keyword
+   │                                                in Script › Statement
+20 │ DELETE FROM users WHERE id IN (1, 2);
+   │ └────┤ └──┤ └───┤ └───┤ └┤ └┤ │││ ││└─ ";"                         in Script › Statement
+   │      │    │     │     │  │  │ │││ │└── ")" · punctuation           in Script › Statement › Parens
+   │      │    │     │     │  │  │ │││ └─── Number · number             in Script › Statement › Parens
+   │      │    │     │     │  │  │ ││└───── Punctuation · punctuation   in Script › Statement › Parens
+   │      │    │     │     │  │  │ │└────── Number · number             in Script › Statement › Parens
+   │      │    │     │     │  │  │ └─────── "(" · punctuation           in Script › Statement › Parens
+   │      │    │     │     │  │  └───────── Keyword · keyword           in Script › Statement
+   │      │    │     │     │  └──────────── Identifier                  in Script › Statement
+   │      │    │     │     └─────────────── Keyword · keyword           in Script › Statement
+   │      │    │     └───────────────────── Identifier                  in Script › Statement
+   │      │    └─────────────────────────── Keyword · keyword           in Script › Statement
+   │      └──────────────────────────────── Keyword · keyword           in Script › Statement
