@@ -1,0 +1,69 @@
+@top Document { line? (newline line?)* }
+
+line { Host | Match | Option }
+
+Host { hostKeyword equals? Argument* }
+
+Match { matchKeyword equals? condition* }
+
+condition { criterionPair | flagCondition | Argument }
+
+criterionPair[@dynamicPrecedence=1] { Criterion Argument }
+
+flagCondition[@dynamicPrecedence=1] { flagCriterion }
+
+Option { Keyword equals? Argument* | commandKeyword equals? CommandText? }
+
+Argument { argumentPart (concat argumentPart)* }
+
+@skip {} {
+  String { '"' stringPart* '"' }
+}
+
+argumentPart { Text | Number | Boolean | Token | Variable | String | symbol }
+
+stringPart { StringContent | Escape | Token | Variable | symbol }
+
+@skip { space | Comment }
+
+@external tokens concatTokenizer from "./tokens.ts" { concat }
+
+@external tokens equalsTokenizer from "./tokens.ts" { equals[@name="="] }
+
+@external tokens commandTokenizer from "./tokens.ts" { CommandText }
+
+@external tokens commentTokenizer from "./tokens.ts" { Comment }
+
+@external specialize { Keyword } specializeKeyword from "./tokens.ts" {
+  hostKeyword[@name=Keyword],
+  matchKeyword[@name=Keyword],
+  commandKeyword[@name=Keyword]
+}
+
+@external specialize { Text } specializeValue from "./tokens.ts" { Number, Boolean }
+
+@external extend { Text } extendCriterion from "./tokens.ts" { Criterion, flagCriterion[@name=Criterion] }
+
+@tokens {
+  space { $[ \t]+ }
+
+  newline { "\r"? "\n" }
+
+  Keyword { $[a-zA-Z] $[a-zA-Z0-9]* }
+
+  Text { ![ \t\r\n"%$]+ }
+
+  Token { "%" ![ \t\r\n"] }
+
+  Variable { "${" ![}\r\n"]* "}" }
+
+  symbol { "%" | "$" }
+
+  StringContent { ![\r\n"%$\\]+ }
+
+  Escape { "\\" ![\r\n] }
+
+  '"'
+}
+
+@external propSource sshConfigHighlighting from "./highlight.ts"

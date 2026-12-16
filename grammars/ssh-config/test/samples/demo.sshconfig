@@ -1,0 +1,38 @@
+# Personal SSH client configuration
+
+Include ~/.ssh/config.d/*.conf
+
+Host github.com gitlab.com
+  User git
+  IdentityFile ~/.ssh/id_ed25519
+  IdentitiesOnly yes
+
+Host bastion
+  HostName bastion.example.com
+  Port 2222
+  User deploy
+  ForwardAgent no
+  ServerAliveInterval 30
+  ServerAliveCountMax 3
+
+Host internal-* !internal-legacy
+  ProxyJump bastion
+  User ${USER}
+  ControlMaster auto
+  ControlPath ~/.ssh/cm-%r@%h:%p
+  ControlPersist 10m
+
+Host legacy-box
+  HostName 10.0.4.17
+  ProxyCommand ssh -W %h:%p bastion # raw command, not a comment
+  HostKeyAlgorithms +ssh-rsa
+  PubkeyAcceptedAlgorithms=+ssh-rsa
+
+Match host *.corp.example.com exec "test -f ~/.ssh/vpn-up" !user root
+  SetEnv TEAM=platform LANG="en_US.UTF-8"
+  LocalForward 8080 localhost:80
+
+Match all
+  AddKeysToAgent yes
+  UseKeychain yes
+  Compression no
