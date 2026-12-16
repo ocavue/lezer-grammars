@@ -1,0 +1,16 @@
+[
+  (1 + 2 * 3 - 4 / 2)
+  (a ++ b ++ c)
+  (x // y // z)
+  (a -> b -> c)
+  (a || b && c)
+  (!a && !b)
+  (-1 + - x)
+  (a == b && c != d)
+  (a < b || a <= b || a > b || a >= b)
+  (s ? attr)
+  (s ? "quoted".x || false)
+  (f x y z)
+  (f -1)
+  (a-b - c)
+]
