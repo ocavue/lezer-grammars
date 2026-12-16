@@ -1,0 +1,23 @@
+flowchart TD
+    %% Process incoming orders
+    start([Order received]) --> check{In stock?}
+    check -->|No| wait[Reserve next batch]
+    wait --> notify[Email customer]
+    notify --> check
+    check -->|Yes| pay{Payment approved?}
+    pay -->|No| cancel([Cancel order])
+    pay -->|Yes| pick
+
+    subgraph Warehouse
+        pick[Pick items] --> scan[Scan barcodes]
+        scan --> match{All items present?}
+        match -->|No| pick
+        match -->|Yes| pack[Pack order]
+    end
+
+    pack --> label[Print shipping label]
+    label --> ship[Dispatch parcel]
+    ship --> finish([Send tracking link])
+
+    classDef success fill:#acf,stroke:#369
+    class finish success
