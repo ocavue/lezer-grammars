@@ -1,0 +1,384 @@
+ 1 │ ;; A small inventory module
+   │ └─────────────────────────┴─ Comment · comment
+   │                              in Program
+ 2 │ (local {: insert : concat} table)
+   │ │└───┤ ││ └────┤ │ └────┤│ └───┤└─ ")" · punctuation       in Program › List
+   │ │    │ ││      │ │      ││     └── Symbol · variableName   in Program › List
+   │ │    │ ││      │ │      │└──────── "}" · punctuation       in Program › List › Table
+   │ │    │ ││      │ │      └───────── Symbol · variableName   in Program › List › Table
+   │ │    │ ││      │ └──────────────── Symbol · variableName   in Program › List › Table
+   │ │    │ ││      └────────────────── Symbol · variableName   in Program › List › Table
+   │ │    │ │└───────────────────────── Symbol · variableName   in Program › List › Table
+   │ │    │ └────────────────────────── "{" · punctuation       in Program › List › Table
+   │ │    └──────────────────────────── DefKeyword · keyword    in Program › List
+   │ └───────────────────────────────── "(" · punctuation       in Program › List
+ 3 │
+ 4 │ (local inventory {:apples 3 :pears 0 :plums 12})
+   │ │└───┤ └───────┤ │└─────┤ │ └────┤ │ └────┤ └┤│└─ ")" · punctuation                   in Program › List
+   │ │    │         │ │      │ │      │ │      │  │└── "}" · punctuation                   in Program › List › Table
+   │ │    │         │ │      │ │      │ │      │  └─── Number · number                     in Program › List › Table
+   │ │    │         │ │      │ │      │ │      └────── Keyword · atom                      in Program › List › Table
+   │ │    │         │ │      │ │      │ └───────────── Number · number                     in Program › List › Table
+   │ │    │         │ │      │ │      └─────────────── Keyword · atom                      in Program › List › Table
+   │ │    │         │ │      │ └────────────────────── Number · number                     in Program › List › Table
+   │ │    │         │ │      └──────────────────────── Keyword · atom                      in Program › List › Table
+   │ │    │         │ └─────────────────────────────── "{" · punctuation                   in Program › List › Table
+   │ │    │         └───────────────────────────────── DefName · variableName.definition   in Program › List
+   │ │    └─────────────────────────────────────────── DefKeyword · keyword                in Program › List
+   │ └──────────────────────────────────────────────── "(" · punctuation                   in Program › List
+ 5 │ (var total-count 0)
+   │ │└─┤ └─────────┤ │└─ ")" · punctuation
+   │ │  │           │ └── Number · number
+   │ │  │           └──── DefName · variableName.definition
+   │ │  └──────────────── DefKeyword · keyword
+   │ └─────────────────── "(" · punctuation
+   │                      in Program › List
+ 6 │
+ 7 │ (fn stock [item]
+   │ │└┤ └───┤ │└──┤└─ "]" · punctuation                   in Program › List › SequentialTable
+   │ │ │     │ │   └── Symbol · variableName               in Program › List › SequentialTable
+   │ │ │     │ └────── "[" · punctuation                   in Program › List › SequentialTable
+   │ │ │     └──────── DefName · variableName.definition   in Program › List
+   │ │ └────────────── FnKeyword · keyword                 in Program › List
+   │ └──────────────── "(" · punctuation                   in Program › List
+ 8 │   "Return the stock count for ITEM, or 0."
+   │   │                                      └─ "\"" · string
+   │   └──────────────────────────────────────── "\"" · string
+   │                                             in Program › List › DocString
+ 9 │   (or (. inventory item) 0))
+   │   │└┤ ││ └───────┤ └──┤│ ││└─ ")" · punctuation          in Program › List
+   │   │ │ ││         │    ││ │└── ")" · punctuation          in Program › List › List
+   │   │ │ ││         │    ││ └─── Number · number            in Program › List › List
+   │   │ │ ││         │    │└───── ")" · punctuation          in Program › List › List › List
+   │   │ │ ││         │    └────── Symbol · variableName      in Program › List › List › List
+   │   │ │ ││         └─────────── Symbol · variableName      in Program › List › List › List
+   │   │ │ │└───────────────────── SpecialKeyword · keyword   in Program › List › List › List
+   │   │ │ └────────────────────── "(" · punctuation          in Program › List › List › List
+   │   │ └──────────────────────── SpecialKeyword · keyword   in Program › List › List
+   │   └────────────────────────── "(" · punctuation          in Program › List › List
+10 │
+11 │ (fn add! [item n]
+   │ │└┤ └──┤ │└──┤ │└─ "]" · punctuation                   in Program › List › SequentialTable
+   │ │ │    │ │   │ └── Symbol · variableName               in Program › List › SequentialTable
+   │ │ │    │ │   └──── Symbol · variableName               in Program › List › SequentialTable
+   │ │ │    │ └──────── "[" · punctuation                   in Program › List › SequentialTable
+   │ │ │    └────────── DefName · variableName.definition   in Program › List
+   │ │ └─────────────── FnKeyword · keyword                 in Program › List
+   │ └───────────────── "(" · punctuation                   in Program › List
+12 │   (tset inventory item (+ (stock item) n))
+   │   │└──┤ └───────┤ └──┤ ││ │└───┤ └──┤│ ││└─ ")" · punctuation          in Program › List › List
+   │   │   │         │    │ ││ │    │    ││ │└── ")" · punctuation          in Program › List › List › List
+   │   │   │         │    │ ││ │    │    ││ └─── Symbol · variableName      in Program › List › List › List
+   │   │   │         │    │ ││ │    │    │└───── ")" · punctuation          in Program › List › List › List › List
+   │   │   │         │    │ ││ │    │    └────── Symbol · variableName      in Program › List › List › List › List
+   │   │   │         │    │ ││ │    └─────────── Operator · variableName    in Program › List › List › List › List
+   │   │   │         │    │ ││ └──────────────── "(" · punctuation          in Program › List › List › List › List
+   │   │   │         │    │ │└────────────────── Operator · variableName    in Program › List › List › List
+   │   │   │         │    │ └─────────────────── "(" · punctuation          in Program › List › List › List
+   │   │   │         │    └───────────────────── Symbol · variableName      in Program › List › List
+   │   │   │         └────────────────────────── Symbol · variableName      in Program › List › List
+   │   │   └──────────────────────────────────── SpecialKeyword · keyword   in Program › List › List
+   │   └──────────────────────────────────────── "(" · punctuation          in Program › List › List
+13 │   (set total-count (+ total-count n)))
+   │   │└─┤ └─────────┤ ││ └─────────┤ │││└─ ")" · punctuation          in Program › List
+   │   │  │           │ ││           │ ││└── ")" · punctuation          in Program › List › List
+   │   │  │           │ ││           │ │└─── ")" · punctuation          in Program › List › List › List
+   │   │  │           │ ││           │ └──── Symbol · variableName      in Program › List › List › List
+   │   │  │           │ ││           └────── Symbol · variableName      in Program › List › List › List
+   │   │  │           │ │└────────────────── Operator · variableName    in Program › List › List › List
+   │   │  │           │ └─────────────────── "(" · punctuation          in Program › List › List › List
+   │   │  │           └───────────────────── Symbol · variableName      in Program › List › List
+   │   │  └───────────────────────────────── SpecialKeyword · keyword   in Program › List › List
+   │   └──────────────────────────────────── "(" · punctuation          in Program › List › List
+14 │
+15 │ (λ describe [item ?note]
+   │ ││ └──────┤ │└──┤ └───┤└─ "]" · punctuation                   in Program › List › SequentialTable
+   │ ││        │ │   │     └── Symbol · variableName               in Program › List › SequentialTable
+   │ ││        │ │   └──────── Symbol · variableName               in Program › List › SequentialTable
+   │ ││        │ └──────────── "[" · punctuation                   in Program › List › SequentialTable
+   │ ││        └────────────── DefName · variableName.definition   in Program › List
+   │ │└─────────────────────── FnKeyword · keyword                 in Program › List
+   │ └──────────────────────── "(" · punctuation                   in Program › List
+16 │   (.. item ": " (stock item) (if ?note (.. " (" ?note ")") "")))
+   │   │└┤ └──┤ │  │ │└───┤ └──┤│ │└┤ └───┤ │└┤ │  │ └───┤ │ ││ ││││└─ ")" · punctuation          in Program › List
+   │   │ │    │ │  │ │    │    ││ │ │     │ │ │ │  │     │ │ ││ │││└── ")" · punctuation          in Program › List › List
+   │   │ │    │ │  │ │    │    ││ │ │     │ │ │ │  │     │ │ ││ ││└─── ")" · punctuation          in Program › List › List › List
+   │   │ │    │ │  │ │    │    ││ │ │     │ │ │ │  │     │ │ ││ │└──── "\"" · string              in Program › List › List › List › String
+   │   │ │    │ │  │ │    │    ││ │ │     │ │ │ │  │     │ │ ││ └───── "\"" · string              in Program › List › List › List › String
+   │   │ │    │ │  │ │    │    ││ │ │     │ │ │ │  │     │ │ │└─────── ")" · punctuation          in Program › List › List › List › List
+   │   │ │    │ │  │ │    │    ││ │ │     │ │ │ │  │     │ │ └──────── "\"" · string              in Program › List › List › List › List › String
+   │   │ │    │ │  │ │    │    ││ │ │     │ │ │ │  │     │ └────────── "\"" · string              in Program › List › List › List › List › String
+   │   │ │    │ │  │ │    │    ││ │ │     │ │ │ │  │     └──────────── Symbol · variableName      in Program › List › List › List › List
+   │   │ │    │ │  │ │    │    ││ │ │     │ │ │ │  └────────────────── "\"" · string              in Program › List › List › List › List › String
+   │   │ │    │ │  │ │    │    ││ │ │     │ │ │ └───────────────────── "\"" · string              in Program › List › List › List › List › String
+   │   │ │    │ │  │ │    │    ││ │ │     │ │ └─────────────────────── SpecialKeyword · keyword   in Program › List › List › List › List
+   │   │ │    │ │  │ │    │    ││ │ │     │ └───────────────────────── "(" · punctuation          in Program › List › List › List › List
+   │   │ │    │ │  │ │    │    ││ │ │     └─────────────────────────── Symbol · variableName      in Program › List › List › List
+   │   │ │    │ │  │ │    │    ││ │ └───────────────────────────────── SpecialKeyword · keyword   in Program › List › List › List
+   │   │ │    │ │  │ │    │    ││ └─────────────────────────────────── "(" · punctuation          in Program › List › List › List
+   │   │ │    │ │  │ │    │    │└───────────────────────────────────── ")" · punctuation          in Program › List › List › List
+   │   │ │    │ │  │ │    │    └────────────────────────────────────── Symbol · variableName      in Program › List › List › List
+   │   │ │    │ │  │ │    └─────────────────────────────────────────── Operator · variableName    in Program › List › List › List
+   │   │ │    │ │  │ └──────────────────────────────────────────────── "(" · punctuation          in Program › List › List › List
+   │   │ │    │ │  └────────────────────────────────────────────────── "\"" · string              in Program › List › List › String
+   │   │ │    │ └───────────────────────────────────────────────────── "\"" · string              in Program › List › List › String
+   │   │ │    └─────────────────────────────────────────────────────── Symbol · variableName      in Program › List › List
+   │   │ └──────────────────────────────────────────────────────────── SpecialKeyword · keyword   in Program › List › List
+   │   └────────────────────────────────────────────────────────────── "(" · punctuation          in Program › List › List
+17 │
+18 │ (local in-stock
+   │ │└───┤ └──────┴─ DefName · variableName.definition
+   │ │    └────────── DefKeyword · keyword
+   │ └─────────────── "(" · punctuation
+   │                  in Program › List
+19 │   (icollect [name count (pairs inventory)]
+   │   │└──────┤ │└──┤ └───┤ │└───┤ └───────┤│└─ "]" · punctuation          in Program › List › List › SequentialTable
+   │   │       │ │   │     │ │    │         │└── ")" · punctuation          in Program › List › List › SequentialTable › List
+   │   │       │ │   │     │ │    │         └─── Symbol · variableName      in Program › List › List › SequentialTable › List
+   │   │       │ │   │     │ │    └───────────── Operator · variableName    in Program › List › List › SequentialTable › List
+   │   │       │ │   │     │ └────────────────── "(" · punctuation          in Program › List › List › SequentialTable › List
+   │   │       │ │   │     └──────────────────── Symbol · variableName      in Program › List › List › SequentialTable
+   │   │       │ │   └────────────────────────── Symbol · variableName      in Program › List › List › SequentialTable
+   │   │       │ └────────────────────────────── "[" · punctuation          in Program › List › List › SequentialTable
+   │   │       └──────────────────────────────── SpecialKeyword · keyword   in Program › List › List
+   │   └──────────────────────────────────────── "(" · punctuation          in Program › List › List
+20 │     (when (> count 0) name)))
+   │     │└──┤ ││ └───┤ ││ └──┤││└─ ")" · punctuation          in Program › List
+   │     │   │ ││     │ ││    ││└── ")" · punctuation          in Program › List › List
+   │     │   │ ││     │ ││    │└─── ")" · punctuation          in Program › List › List › List
+   │     │   │ ││     │ ││    └──── Symbol · variableName      in Program › List › List › List
+   │     │   │ ││     │ │└───────── ")" · punctuation          in Program › List › List › List › List
+   │     │   │ ││     │ └────────── Number · number            in Program › List › List › List › List
+   │     │   │ ││     └──────────── Symbol · variableName      in Program › List › List › List › List
+   │     │   │ │└────────────────── Operator · variableName    in Program › List › List › List › List
+   │     │   │ └─────────────────── "(" · punctuation          in Program › List › List › List › List
+   │     │   └───────────────────── SpecialKeyword · keyword   in Program › List › List › List
+   │     └───────────────────────── "(" · punctuation          in Program › List › List › List
+21 │
+22 │ (local doubled (collect [k v (pairs inventory)] k (* v 2)))
+   │ │└───┤ └─────┤ │└─────┤ ││ │ │└───┤ └───────┤││ │ ││ │ │││└─ ")" · punctuation                   in Program › List
+   │ │    │       │ │      │ ││ │ │    │         │││ │ ││ │ ││└── ")" · punctuation                   in Program › List › List
+   │ │    │       │ │      │ ││ │ │    │         │││ │ ││ │ │└─── ")" · punctuation                   in Program › List › List › List
+   │ │    │       │ │      │ ││ │ │    │         │││ │ ││ │ └──── Number · number                     in Program › List › List › List
+   │ │    │       │ │      │ ││ │ │    │         │││ │ ││ └────── Symbol · variableName               in Program › List › List › List
+   │ │    │       │ │      │ ││ │ │    │         │││ │ │└──────── Operator · variableName             in Program › List › List › List
+   │ │    │       │ │      │ ││ │ │    │         │││ │ └───────── "(" · punctuation                   in Program › List › List › List
+   │ │    │       │ │      │ ││ │ │    │         │││ └─────────── Symbol · variableName               in Program › List › List
+   │ │    │       │ │      │ ││ │ │    │         ││└───────────── "]" · punctuation                   in Program › List › List › SequentialTable
+   │ │    │       │ │      │ ││ │ │    │         │└────────────── ")" · punctuation                   in Program › List › List › SequentialTable › List
+   │ │    │       │ │      │ ││ │ │    │         └─────────────── Symbol · variableName               in Program › List › List › SequentialTable › List
+   │ │    │       │ │      │ ││ │ │    └───────────────────────── Operator · variableName             in Program › List › List › SequentialTable › List
+   │ │    │       │ │      │ ││ │ └────────────────────────────── "(" · punctuation                   in Program › List › List › SequentialTable › List
+   │ │    │       │ │      │ ││ └──────────────────────────────── Symbol · variableName               in Program › List › List › SequentialTable
+   │ │    │       │ │      │ │└────────────────────────────────── Symbol · variableName               in Program › List › List › SequentialTable
+   │ │    │       │ │      │ └─────────────────────────────────── "[" · punctuation                   in Program › List › List › SequentialTable
+   │ │    │       │ │      └───────────────────────────────────── SpecialKeyword · keyword            in Program › List › List
+   │ │    │       │ └──────────────────────────────────────────── "(" · punctuation                   in Program › List › List
+   │ │    │       └────────────────────────────────────────────── DefName · variableName.definition   in Program › List
+   │ │    └────────────────────────────────────────────────────── DefKeyword · keyword                in Program › List
+   │ └─────────────────────────────────────────────────────────── "(" · punctuation                   in Program › List
+23 │
+24 │ (fn sum [...]
+   │ │└┤ └─┤ │└─┤└─ "]" · punctuation                   in Program › List › SequentialTable
+   │ │ │   │ │  └── VarArgs · variableName2             in Program › List › SequentialTable
+   │ │ │   │ └───── "[" · punctuation                   in Program › List › SequentialTable
+   │ │ │   └─────── DefName · variableName.definition   in Program › List
+   │ │ └─────────── FnKeyword · keyword                 in Program › List
+   │ └───────────── "(" · punctuation                   in Program › List
+25 │   (accumulate [acc 0 _ n (ipairs [...])]
+   │   │└────────┤ │└─┤ │ │ │ │└────┤ │└─┤││└─ "]" · punctuation          in Program › List › List › SequentialTable
+   │   │         │ │  │ │ │ │ │     │ │  ││└── ")" · punctuation          in Program › List › List › SequentialTable › List
+   │   │         │ │  │ │ │ │ │     │ │  │└─── "]" · punctuation          in Program › List › List › SequentialTable › List › SequentialTable
+   │   │         │ │  │ │ │ │ │     │ │  └──── VarArgs · variableName2    in Program › List › List › SequentialTable › List › SequentialTable
+   │   │         │ │  │ │ │ │ │     │ └─────── "[" · punctuation          in Program › List › List › SequentialTable › List › SequentialTable
+   │   │         │ │  │ │ │ │ │     └───────── Operator · variableName    in Program › List › List › SequentialTable › List
+   │   │         │ │  │ │ │ │ └─────────────── "(" · punctuation          in Program › List › List › SequentialTable › List
+   │   │         │ │  │ │ │ └───────────────── Symbol · variableName      in Program › List › List › SequentialTable
+   │   │         │ │  │ │ └─────────────────── Symbol · variableName      in Program › List › List › SequentialTable
+   │   │         │ │  │ └───────────────────── Number · number            in Program › List › List › SequentialTable
+   │   │         │ │  └─────────────────────── Symbol · variableName      in Program › List › List › SequentialTable
+   │   │         │ └────────────────────────── "[" · punctuation          in Program › List › List › SequentialTable
+   │   │         └──────────────────────────── SpecialKeyword · keyword   in Program › List › List
+   │   └────────────────────────────────────── "(" · punctuation          in Program › List › List
+26 │     (+ acc n)))
+   │     ││ └─┤ │││└─ ")" · punctuation         in Program › List
+   │     ││   │ ││└── ")" · punctuation         in Program › List › List
+   │     ││   │ │└─── ")" · punctuation         in Program › List › List › List
+   │     ││   │ └──── Symbol · variableName     in Program › List › List › List
+   │     ││   └────── Symbol · variableName     in Program › List › List › List
+   │     │└────────── Operator · variableName   in Program › List › List › List
+   │     └─────────── "(" · punctuation         in Program › List › List › List
+27 │
+28 │ (let [names (doto [] (insert "kiwi") (insert "fig"))
+   │ │└─┤ │└───┤ │└──┤ ││ │└────┤ │    ││ │└────┤ │   ││└─ ")" · punctuation          in Program › List › SequentialTable › List
+   │ │  │ │    │ │   │ ││ │     │ │    ││ │     │ │   │└── ")" · punctuation          in Program › List › SequentialTable › List › List
+   │ │  │ │    │ │   │ ││ │     │ │    ││ │     │ │   └─── "\"" · string              in Program › List › SequentialTable › List › List › String
+   │ │  │ │    │ │   │ ││ │     │ │    ││ │     │ └─────── "\"" · string              in Program › List › SequentialTable › List › List › String
+   │ │  │ │    │ │   │ ││ │     │ │    ││ │     └───────── Operator · variableName    in Program › List › SequentialTable › List › List
+   │ │  │ │    │ │   │ ││ │     │ │    ││ └─────────────── "(" · punctuation          in Program › List › SequentialTable › List › List
+   │ │  │ │    │ │   │ ││ │     │ │    │└───────────────── ")" · punctuation          in Program › List › SequentialTable › List › List
+   │ │  │ │    │ │   │ ││ │     │ │    └────────────────── "\"" · string              in Program › List › SequentialTable › List › List › String
+   │ │  │ │    │ │   │ ││ │     │ └─────────────────────── "\"" · string              in Program › List › SequentialTable › List › List › String
+   │ │  │ │    │ │   │ ││ │     └───────────────────────── Operator · variableName    in Program › List › SequentialTable › List › List
+   │ │  │ │    │ │   │ ││ └─────────────────────────────── "(" · punctuation          in Program › List › SequentialTable › List › List
+   │ │  │ │    │ │   │ │└───────────────────────────────── "]" · punctuation          in Program › List › SequentialTable › List › SequentialTable
+   │ │  │ │    │ │   │ └────────────────────────────────── "[" · punctuation          in Program › List › SequentialTable › List › SequentialTable
+   │ │  │ │    │ │   └──────────────────────────────────── SpecialKeyword · keyword   in Program › List › SequentialTable › List
+   │ │  │ │    │ └──────────────────────────────────────── "(" · punctuation          in Program › List › SequentialTable › List
+   │ │  │ │    └────────────────────────────────────────── Symbol · variableName      in Program › List › SequentialTable
+   │ │  │ └─────────────────────────────────────────────── "[" · punctuation          in Program › List › SequentialTable
+   │ │  └───────────────────────────────────────────────── SpecialKeyword · keyword   in Program › List
+   │ └──────────────────────────────────────────────────── "(" · punctuation          in Program › List
+29 │       label (-> names (concat ", ") (string.upper))]
+   │       └───┤ │└┤ └───┤ │└────┤ │  ││ │└──────────┤││└─ "]" · punctuation          in Program › List › SequentialTable
+   │           │ │ │     │ │     │ │  ││ │           ││└── ")" · punctuation          in Program › List › SequentialTable › List
+   │           │ │ │     │ │     │ │  ││ │           │└─── ")" · punctuation          in Program › List › SequentialTable › List › List
+   │           │ │ │     │ │     │ │  ││ │           └──── Operator · variableName    in Program › List › SequentialTable › List › List
+   │           │ │ │     │ │     │ │  ││ └──────────────── "(" · punctuation          in Program › List › SequentialTable › List › List
+   │           │ │ │     │ │     │ │  │└────────────────── ")" · punctuation          in Program › List › SequentialTable › List › List
+   │           │ │ │     │ │     │ │  └─────────────────── "\"" · string              in Program › List › SequentialTable › List › List › String
+   │           │ │ │     │ │     │ └────────────────────── "\"" · string              in Program › List › SequentialTable › List › List › String
+   │           │ │ │     │ │     └──────────────────────── Operator · variableName    in Program › List › SequentialTable › List › List
+   │           │ │ │     │ └────────────────────────────── "(" · punctuation          in Program › List › SequentialTable › List › List
+   │           │ │ │     └──────────────────────────────── Symbol · variableName      in Program › List › SequentialTable › List
+   │           │ │ └────────────────────────────────────── SpecialKeyword · keyword   in Program › List › SequentialTable › List
+   │           │ └──────────────────────────────────────── "(" · punctuation          in Program › List › SequentialTable › List
+   │           └────────────────────────────────────────── Symbol · variableName      in Program › List › SequentialTable
+30 │   (print label (sum 1 2.5 -3 0xFF 1e3 1_000)))
+   │   │└───┤ └───┤ │└─┤ │ └─┤ └┤ └──┤ └─┤ └───┤││└─ ")" · punctuation         in Program › List
+   │   │    │     │ │  │ │   │  │    │   │     ││└── ")" · punctuation         in Program › List › List
+   │   │    │     │ │  │ │   │  │    │   │     │└─── ")" · punctuation         in Program › List › List › List
+   │   │    │     │ │  │ │   │  │    │   │     └──── Number · number           in Program › List › List › List
+   │   │    │     │ │  │ │   │  │    │   └────────── Number · number           in Program › List › List › List
+   │   │    │     │ │  │ │   │  │    └────────────── Number · number           in Program › List › List › List
+   │   │    │     │ │  │ │   │  └─────────────────── Number · number           in Program › List › List › List
+   │   │    │     │ │  │ │   └────────────────────── Number · number           in Program › List › List › List
+   │   │    │     │ │  │ └────────────────────────── Number · number           in Program › List › List › List
+   │   │    │     │ │  └──────────────────────────── Operator · variableName   in Program › List › List › List
+   │   │    │     │ └─────────────────────────────── "(" · punctuation         in Program › List › List › List
+   │   │    │     └───────────────────────────────── Symbol · variableName     in Program › List › List
+   │   │    └─────────────────────────────────────── Operator · variableName   in Program › List › List
+   │   └──────────────────────────────────────────── "(" · punctuation         in Program › List › List
+31 │
+32 │ (match (stock :pears)
+   │ │└───┤ │└───┤ └────┤└─ ")" · punctuation          in Program › List › List
+   │ │    │ │    │      └── Keyword · atom             in Program › List › List
+   │ │    │ │    └───────── Operator · variableName    in Program › List › List
+   │ │    │ └────────────── "(" · punctuation          in Program › List › List
+   │ │    └──────────────── SpecialKeyword · keyword   in Program › List
+   │ └───────────────────── "(" · punctuation          in Program › List
+33 │   0 (print "Out of pears!\n")
+   │   │ │└───┤ │             └┤│└─ ")" · punctuation         in Program › List › List
+   │   │ │    │ │              │└── "\"" · string             in Program › List › List › String
+   │   │ │    │ │              └─── Escape · string2          in Program › List › List › String
+   │   │ │    │ └────────────────── "\"" · string             in Program › List › List › String
+   │   │ │    └──────────────────── Operator · variableName   in Program › List › List
+   │   │ └───────────────────────── "(" · punctuation         in Program › List › List
+   │   └─────────────────────────── Number · number           in Program › List
+34 │   n (print (string.format "%d pears" n)))
+   │   │ │└───┤ │└───────────┤ │        │ │││└─ ")" · punctuation         in Program › List
+   │   │ │    │ │            │ │        │ ││└── ")" · punctuation         in Program › List › List
+   │   │ │    │ │            │ │        │ │└─── ")" · punctuation         in Program › List › List › List
+   │   │ │    │ │            │ │        │ └──── Symbol · variableName     in Program › List › List › List
+   │   │ │    │ │            │ │        └────── "\"" · string             in Program › List › List › List › String
+   │   │ │    │ │            │ └─────────────── "\"" · string             in Program › List › List › List › String
+   │   │ │    │ │            └───────────────── Operator · variableName   in Program › List › List › List
+   │   │ │    │ └────────────────────────────── "(" · punctuation         in Program › List › List › List
+   │   │ │    └──────────────────────────────── Operator · variableName   in Program › List › List
+   │   │ └───────────────────────────────────── "(" · punctuation         in Program › List › List
+   │   └─────────────────────────────────────── Symbol · variableName     in Program › List
+35 │
+36 │ (each [_ f (ipairs [#(+ $1 $2) #(* $ 2)])]
+   │ │└──┤ ││ │ │└────┤ ││││ └┤ └┤│ │││ │ ││││└─ "]" · punctuation          in Program › List › SequentialTable
+   │ │   │ ││ │ │     │ ││││  │  ││ │││ │ │││└── ")" · punctuation          in Program › List › SequentialTable › List
+   │ │   │ ││ │ │     │ ││││  │  ││ │││ │ ││└─── "]" · punctuation          in Program › List › SequentialTable › List › SequentialTable
+   │ │   │ ││ │ │     │ ││││  │  ││ │││ │ │└──── ")" · punctuation          in Program › List › SequentialTable › List › SequentialTable › HashFunction › List
+   │ │   │ ││ │ │     │ ││││  │  ││ │││ │ └───── Number · number            in Program › List › SequentialTable › List › SequentialTable › HashFunction › List
+   │ │   │ ││ │ │     │ ││││  │  ││ │││ └─────── HashArg · variableName2    in Program › List › SequentialTable › List › SequentialTable › HashFunction › List
+   │ │   │ ││ │ │     │ ││││  │  ││ ││└───────── Operator · variableName    in Program › List › SequentialTable › List › SequentialTable › HashFunction › List
+   │ │   │ ││ │ │     │ ││││  │  ││ │└────────── "(" · punctuation          in Program › List › SequentialTable › List › SequentialTable › HashFunction › List
+   │ │   │ ││ │ │     │ ││││  │  ││ └─────────── "#" · operator             in Program › List › SequentialTable › List › SequentialTable › HashFunction
+   │ │   │ ││ │ │     │ ││││  │  │└───────────── ")" · punctuation          in Program › List › SequentialTable › List › SequentialTable › HashFunction › List
+   │ │   │ ││ │ │     │ ││││  │  └────────────── HashArg · variableName2    in Program › List › SequentialTable › List › SequentialTable › HashFunction › List
+   │ │   │ ││ │ │     │ ││││  └───────────────── HashArg · variableName2    in Program › List › SequentialTable › List › SequentialTable › HashFunction › List
+   │ │   │ ││ │ │     │ │││└──────────────────── Operator · variableName    in Program › List › SequentialTable › List › SequentialTable › HashFunction › List
+   │ │   │ ││ │ │     │ ││└───────────────────── "(" · punctuation          in Program › List › SequentialTable › List › SequentialTable › HashFunction › List
+   │ │   │ ││ │ │     │ │└────────────────────── "#" · operator             in Program › List › SequentialTable › List › SequentialTable › HashFunction
+   │ │   │ ││ │ │     │ └─────────────────────── "[" · punctuation          in Program › List › SequentialTable › List › SequentialTable
+   │ │   │ ││ │ │     └───────────────────────── Operator · variableName    in Program › List › SequentialTable › List
+   │ │   │ ││ │ └─────────────────────────────── "(" · punctuation          in Program › List › SequentialTable › List
+   │ │   │ ││ └───────────────────────────────── Symbol · variableName      in Program › List › SequentialTable
+   │ │   │ │└─────────────────────────────────── Symbol · variableName      in Program › List › SequentialTable
+   │ │   │ └──────────────────────────────────── "[" · punctuation          in Program › List › SequentialTable
+   │ │   └────────────────────────────────────── SpecialKeyword · keyword   in Program › List
+   │ └────────────────────────────────────────── "(" · punctuation          in Program › List
+37 │   (print (f 2 3)))
+   │   │└───┤ ││ │ │││└─ ")" · punctuation         in Program › List
+   │   │    │ ││ │ ││└── ")" · punctuation         in Program › List › List
+   │   │    │ ││ │ │└─── ")" · punctuation         in Program › List › List › List
+   │   │    │ ││ │ └──── Number · number           in Program › List › List › List
+   │   │    │ ││ └────── Number · number           in Program › List › List › List
+   │   │    │ │└──────── Operator · variableName   in Program › List › List › List
+   │   │    │ └───────── "(" · punctuation         in Program › List › List › List
+   │   │    └─────────── Operator · variableName   in Program › List › List
+   │   └──────────────── "(" · punctuation         in Program › List › List
+38 │
+39 │ (macro unless [cond ...]
+   │ │└───┤ └────┤ │└──┤ └─┤└─ "]" · punctuation                   in Program › List › SequentialTable
+   │ │    │      │ │   │   └── VarArgs · variableName2             in Program › List › SequentialTable
+   │ │    │      │ │   └────── Symbol · variableName               in Program › List › SequentialTable
+   │ │    │      │ └────────── "[" · punctuation                   in Program › List › SequentialTable
+   │ │    │      └──────────── DefName · variableName.definition   in Program › List
+   │ │    └─────────────────── FnKeyword · keyword                 in Program › List
+   │ └──────────────────────── "(" · punctuation                   in Program › List
+40 │   `(when (not ,cond) ,...))
+   │   ││└──┤ │└─┤ │└──┤│ │└─┤│└─ ")" · punctuation          in Program › List
+   │   ││   │ │  │ │   ││ │  │└── ")" · punctuation          in Program › List › Quasiquote › List
+   │   ││   │ │  │ │   ││ │  └─── VarArgs · variableName2    in Program › List › Quasiquote › List › Unquote
+   │   ││   │ │  │ │   ││ └────── "," · operator             in Program › List › Quasiquote › List › Unquote
+   │   ││   │ │  │ │   │└──────── ")" · punctuation          in Program › List › Quasiquote › List › List
+   │   ││   │ │  │ │   └───────── Symbol · variableName      in Program › List › Quasiquote › List › List › Unquote
+   │   ││   │ │  │ └───────────── "," · operator             in Program › List › Quasiquote › List › List › Unquote
+   │   ││   │ │  └─────────────── SpecialKeyword · keyword   in Program › List › Quasiquote › List › List
+   │   ││   │ └────────────────── "(" · punctuation          in Program › List › Quasiquote › List › List
+   │   ││   └──────────────────── SpecialKeyword · keyword   in Program › List › Quasiquote › List
+   │   │└──────────────────────── "(" · punctuation          in Program › List › Quasiquote › List
+   │   └───────────────────────── "`" · operator             in Program › List › Quasiquote
+41 │
+42 │ (unless (= nil true) (io.write "done\t" (tostring false) "\n"))
+   │ │└────┤ ││ └─┤ └──┤│ │└──────┤ │    └┤│ │└──────┤ └───┤│ │└┤││└─ ")" · punctuation         in Program › List
+   │ │     │ ││   │    ││ │       │ │     ││ │       │     ││ │ ││└── ")" · punctuation         in Program › List › List
+   │ │     │ ││   │    ││ │       │ │     ││ │       │     ││ │ │└─── "\"" · string             in Program › List › List › String
+   │ │     │ ││   │    ││ │       │ │     ││ │       │     ││ │ └──── Escape · string2          in Program › List › List › String
+   │ │     │ ││   │    ││ │       │ │     ││ │       │     ││ └────── "\"" · string             in Program › List › List › String
+   │ │     │ ││   │    ││ │       │ │     ││ │       │     │└──────── ")" · punctuation         in Program › List › List › List
+   │ │     │ ││   │    ││ │       │ │     ││ │       │     └───────── Boolean · bool            in Program › List › List › List
+   │ │     │ ││   │    ││ │       │ │     ││ │       └─────────────── Operator · variableName   in Program › List › List › List
+   │ │     │ ││   │    ││ │       │ │     ││ └─────────────────────── "(" · punctuation         in Program › List › List › List
+   │ │     │ ││   │    ││ │       │ │     │└───────────────────────── "\"" · string             in Program › List › List › String
+   │ │     │ ││   │    ││ │       │ │     └────────────────────────── Escape · string2          in Program › List › List › String
+   │ │     │ ││   │    ││ │       │ └──────────────────────────────── "\"" · string             in Program › List › List › String
+   │ │     │ ││   │    ││ │       └────────────────────────────────── Operator · variableName   in Program › List › List
+   │ │     │ ││   │    ││ └────────────────────────────────────────── "(" · punctuation         in Program › List › List
+   │ │     │ ││   │    │└──────────────────────────────────────────── ")" · punctuation         in Program › List › List
+   │ │     │ ││   │    └───────────────────────────────────────────── Boolean · bool            in Program › List › List
+   │ │     │ ││   └────────────────────────────────────────────────── Nil · keyword             in Program › List › List
+   │ │     │ │└────────────────────────────────────────────────────── Operator · variableName   in Program › List › List
+   │ │     │ └─────────────────────────────────────────────────────── "(" · punctuation         in Program › List › List
+   │ │     └───────────────────────────────────────────────────────── Operator · variableName   in Program › List
+   │ └─────────────────────────────────────────────────────────────── "(" · punctuation         in Program › List
+43 │
+44 │ {: stock : add! : describe : in-stock : doubled}
+   │ ││ └───┤ │ └──┤ │ └──────┤ │ └──────┤ │ └─────┤└─ "}" · punctuation
+   │ ││     │ │    │ │        │ │        │ │       └── Symbol · variableName
+   │ ││     │ │    │ │        │ │        │ └────────── Symbol · variableName
+   │ ││     │ │    │ │        │ │        └──────────── Symbol · variableName
+   │ ││     │ │    │ │        │ └───────────────────── Symbol · variableName
+   │ ││     │ │    │ │        └─────────────────────── Symbol · variableName
+   │ ││     │ │    │ └──────────────────────────────── Symbol · variableName
+   │ ││     │ │    └────────────────────────────────── Symbol · variableName
+   │ ││     │ └─────────────────────────────────────── Symbol · variableName
+   │ ││     └───────────────────────────────────────── Symbol · variableName
+   │ │└─────────────────────────────────────────────── Symbol · variableName
+   │ └──────────────────────────────────────────────── "{" · punctuation
+   │                                                   in Program › Table

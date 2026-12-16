@@ -1,0 +1,153 @@
+ 1 │ #!/usr/bin/env fennel
+   │ └───────────────────┴─ Comment · comment
+   │                        in Program
+ 2 │ ;; Macros and quoting
+   │ └───────────────────┴─ Comment · comment
+   │                        in Program
+ 3 │ (import-macros {: defmodule} :my.macros)
+   │ │└───────────┤ ││ └───────┤│ └────────┤└─ ")" · punctuation          in Program › List
+   │ │            │ ││         ││          └── Keyword · atom             in Program › List
+   │ │            │ ││         │└───────────── "}" · punctuation          in Program › List › Table
+   │ │            │ ││         └────────────── Symbol · variableName      in Program › List › Table
+   │ │            │ │└──────────────────────── Symbol · variableName      in Program › List › Table
+   │ │            │ └───────────────────────── "{" · punctuation          in Program › List › Table
+   │ │            └─────────────────────────── SpecialKeyword · keyword   in Program › List
+   │ └──────────────────────────────────────── "(" · punctuation          in Program › List
+ 4 │ (require-macros :other.macros)
+   │ │└────────────┤ └───────────┤└─ ")" · punctuation
+   │ │             │             └── Keyword · atom
+   │ │             └──────────────── SpecialKeyword · keyword
+   │ └────────────────────────────── "(" · punctuation
+   │                                 in Program › List
+ 5 │ (include :inlined)
+   │ │└─────┤ └──────┤└─ ")" · punctuation
+   │ │      │        └── Keyword · atom
+   │ │      └─────────── SpecialKeyword · keyword
+   │ └────────────────── "(" · punctuation
+   │                     in Program › List
+ 6 │
+ 7 │ (macro swap! [a b]
+   │ │└───┤ └───┤ ││ │└─ "]" · punctuation                   in Program › List › SequentialTable
+   │ │    │     │ ││ └── Symbol · variableName               in Program › List › SequentialTable
+   │ │    │     │ │└──── Symbol · variableName               in Program › List › SequentialTable
+   │ │    │     │ └───── "[" · punctuation                   in Program › List › SequentialTable
+   │ │    │     └─────── DefName · variableName.definition   in Program › List
+   │ │    └───────────── FnKeyword · keyword                 in Program › List
+   │ └────────────────── "(" · punctuation                   in Program › List
+ 8 │   "Swap the values of A and B."
+   │   │                           └─ "\"" · string
+   │   └───────────────────────────── "\"" · string
+   │                                  in Program › List › DocString
+ 9 │   `(let [tmp# ,a]
+   │   ││└─┤ │└──┤ ││└─ "]" · punctuation          in Program › List › Quasiquote › List › SequentialTable
+   │   ││  │ │   │ │└── Symbol · variableName      in Program › List › Quasiquote › List › SequentialTable › Unquote
+   │   ││  │ │   │ └─── "," · operator             in Program › List › Quasiquote › List › SequentialTable › Unquote
+   │   ││  │ │   └───── Symbol · variableName      in Program › List › Quasiquote › List › SequentialTable
+   │   ││  │ └───────── "[" · punctuation          in Program › List › Quasiquote › List › SequentialTable
+   │   ││  └─────────── SpecialKeyword · keyword   in Program › List › Quasiquote › List
+   │   │└────────────── "(" · punctuation          in Program › List › Quasiquote › List
+   │   └─────────────── "`" · operator             in Program › List › Quasiquote
+10 │      (set ,a ,b)
+   │      │└─┤ ││ ││└─ ")" · punctuation          in Program › List › Quasiquote › List › List
+   │      │  │ ││ │└── Symbol · variableName      in Program › List › Quasiquote › List › List › Unquote
+   │      │  │ ││ └─── "," · operator             in Program › List › Quasiquote › List › List › Unquote
+   │      │  │ │└───── Symbol · variableName      in Program › List › Quasiquote › List › List › Unquote
+   │      │  │ └────── "," · operator             in Program › List › Quasiquote › List › List › Unquote
+   │      │  └──────── SpecialKeyword · keyword   in Program › List › Quasiquote › List › List
+   │      └─────────── "(" · punctuation          in Program › List › Quasiquote › List › List
+11 │      (set ,b tmp#)))
+   │      │└─┤ ││ └──┤││└─ ")" · punctuation          in Program › List
+   │      │  │ ││    ││└── ")" · punctuation          in Program › List › Quasiquote › List
+   │      │  │ ││    │└─── ")" · punctuation          in Program › List › Quasiquote › List › List
+   │      │  │ ││    └──── Symbol · variableName      in Program › List › Quasiquote › List › List
+   │      │  │ │└───────── Symbol · variableName      in Program › List › Quasiquote › List › List › Unquote
+   │      │  │ └────────── "," · operator             in Program › List › Quasiquote › List › List › Unquote
+   │      │  └──────────── SpecialKeyword · keyword   in Program › List › Quasiquote › List › List
+   │      └─────────────── "(" · punctuation          in Program › List › Quasiquote › List › List
+12 │
+13 │ (macros {:inc (fn [x] `(+ ,x 1))
+   │ │└────┤ │└──┤ │└┤ │││ │││ ││ ││└─ ")" · punctuation          in Program › List › Table › List
+   │ │     │ │   │ │ │ │││ │││ ││ │└── ")" · punctuation          in Program › List › Table › List › Quasiquote › List
+   │ │     │ │   │ │ │ │││ │││ ││ └─── Number · number            in Program › List › Table › List › Quasiquote › List
+   │ │     │ │   │ │ │ │││ │││ │└───── Symbol · variableName      in Program › List › Table › List › Quasiquote › List › Unquote
+   │ │     │ │   │ │ │ │││ │││ └────── "," · operator             in Program › List › Table › List › Quasiquote › List › Unquote
+   │ │     │ │   │ │ │ │││ ││└──────── Operator · variableName    in Program › List › Table › List › Quasiquote › List
+   │ │     │ │   │ │ │ │││ │└───────── "(" · punctuation          in Program › List › Table › List › Quasiquote › List
+   │ │     │ │   │ │ │ │││ └────────── "`" · operator             in Program › List › Table › List › Quasiquote
+   │ │     │ │   │ │ │ ││└──────────── "]" · punctuation          in Program › List › Table › List › SequentialTable
+   │ │     │ │   │ │ │ │└───────────── Symbol · variableName      in Program › List › Table › List › SequentialTable
+   │ │     │ │   │ │ │ └────────────── "[" · punctuation          in Program › List › Table › List › SequentialTable
+   │ │     │ │   │ │ └──────────────── FnKeyword · keyword        in Program › List › Table › List
+   │ │     │ │   │ └────────────────── "(" · punctuation          in Program › List › Table › List
+   │ │     │ │   └──────────────────── Keyword · atom             in Program › List › Table
+   │ │     │ └──────────────────────── "{" · punctuation          in Program › List › Table
+   │ │     └────────────────────────── SpecialKeyword · keyword   in Program › List
+   │ └──────────────────────────────── "(" · punctuation          in Program › List
+14 │          :dec (fn [x] `(- ,x 1))})
+   │          └──┤ │└┤ │││ │││ ││ ││││└─ ")" · punctuation         in Program › List
+   │             │ │ │ │││ │││ ││ │││└── "}" · punctuation         in Program › List › Table
+   │             │ │ │ │││ │││ ││ ││└─── ")" · punctuation         in Program › List › Table › List
+   │             │ │ │ │││ │││ ││ │└──── ")" · punctuation         in Program › List › Table › List › Quasiquote › List
+   │             │ │ │ │││ │││ ││ └───── Number · number           in Program › List › Table › List › Quasiquote › List
+   │             │ │ │ │││ │││ │└─────── Symbol · variableName     in Program › List › Table › List › Quasiquote › List › Unquote
+   │             │ │ │ │││ │││ └──────── "," · operator            in Program › List › Table › List › Quasiquote › List › Unquote
+   │             │ │ │ │││ ││└────────── Operator · variableName   in Program › List › Table › List › Quasiquote › List
+   │             │ │ │ │││ │└─────────── "(" · punctuation         in Program › List › Table › List › Quasiquote › List
+   │             │ │ │ │││ └──────────── "`" · operator            in Program › List › Table › List › Quasiquote
+   │             │ │ │ ││└────────────── "]" · punctuation         in Program › List › Table › List › SequentialTable
+   │             │ │ │ │└─────────────── Symbol · variableName     in Program › List › Table › List › SequentialTable
+   │             │ │ │ └──────────────── "[" · punctuation         in Program › List › Table › List › SequentialTable
+   │             │ │ └────────────────── FnKeyword · keyword       in Program › List › Table › List
+   │             │ └──────────────────── "(" · punctuation         in Program › List › Table › List
+   │             └────────────────────── Keyword · atom            in Program › List › Table
+15 │
+16 │ (macro with-logging [name ...]
+   │ │└───┤ └──────────┤ │└──┤ └─┤└─ "]" · punctuation                   in Program › List › SequentialTable
+   │ │    │            │ │   │   └── VarArgs · variableName2             in Program › List › SequentialTable
+   │ │    │            │ │   └────── Symbol · variableName               in Program › List › SequentialTable
+   │ │    │            │ └────────── "[" · punctuation                   in Program › List › SequentialTable
+   │ │    │            └──────────── DefName · variableName.definition   in Program › List
+   │ │    └───────────────────────── FnKeyword · keyword                 in Program › List
+   │ └────────────────────────────── "(" · punctuation                   in Program › List
+17 │   `(do (print ,(tostring name)) ,...))
+   │   ││└┤ │└───┤ ││└──────┤ └──┤││ │└─┤│└─ ")" · punctuation          in Program › List
+   │   ││ │ │    │ ││       │    │││ │  │└── ")" · punctuation          in Program › List › Quasiquote › List
+   │   ││ │ │    │ ││       │    │││ │  └─── VarArgs · variableName2    in Program › List › Quasiquote › List › Unquote
+   │   ││ │ │    │ ││       │    │││ └────── "," · operator             in Program › List › Quasiquote › List › Unquote
+   │   ││ │ │    │ ││       │    ││└──────── ")" · punctuation          in Program › List › Quasiquote › List › List
+   │   ││ │ │    │ ││       │    │└───────── ")" · punctuation          in Program › List › Quasiquote › List › List › Unquote › List
+   │   ││ │ │    │ ││       │    └────────── Symbol · variableName      in Program › List › Quasiquote › List › List › Unquote › List
+   │   ││ │ │    │ ││       └─────────────── Operator · variableName    in Program › List › Quasiquote › List › List › Unquote › List
+   │   ││ │ │    │ │└─────────────────────── "(" · punctuation          in Program › List › Quasiquote › List › List › Unquote › List
+   │   ││ │ │    │ └──────────────────────── "," · operator             in Program › List › Quasiquote › List › List › Unquote
+   │   ││ │ │    └────────────────────────── Operator · variableName    in Program › List › Quasiquote › List › List
+   │   ││ │ └─────────────────────────────── "(" · punctuation          in Program › List › Quasiquote › List › List
+   │   ││ └───────────────────────────────── SpecialKeyword · keyword   in Program › List › Quasiquote › List
+   │   │└─────────────────────────────────── "(" · punctuation          in Program › List › Quasiquote › List
+   │   └──────────────────────────────────── "`" · operator             in Program › List › Quasiquote
+18 │
+19 │ (quote (a b c))
+   │ │└───┤ ││ │ ││└─ ")" · punctuation          in Program › List
+   │ │    │ ││ │ │└── ")" · punctuation          in Program › List › List
+   │ │    │ ││ │ └─── Symbol · variableName      in Program › List › List
+   │ │    │ ││ └───── Symbol · variableName      in Program › List › List
+   │ │    │ │└─────── Operator · variableName    in Program › List › List
+   │ │    │ └──────── "(" · punctuation          in Program › List › List
+   │ │    └────────── SpecialKeyword · keyword   in Program › List
+   │ └─────────────── "(" · punctuation          in Program › List
+20 │ 'sym
+   │ │└─┴─ Symbol · variableName
+   │ └──── "'" · operator
+   │       in Program › Quote
+21 │ `(list ,x ,[1 2])
+   │ ││└──┤ ││ │││ ││└─ ")" · punctuation         in Program › Quasiquote › List
+   │ ││   │ ││ │││ │└── "]" · punctuation         in Program › Quasiquote › List › Unquote › SequentialTable
+   │ ││   │ ││ │││ └─── Number · number           in Program › Quasiquote › List › Unquote › SequentialTable
+   │ ││   │ ││ ││└───── Number · number           in Program › Quasiquote › List › Unquote › SequentialTable
+   │ ││   │ ││ │└────── "[" · punctuation         in Program › Quasiquote › List › Unquote › SequentialTable
+   │ ││   │ ││ └─────── "," · operator            in Program › Quasiquote › List › Unquote
+   │ ││   │ │└───────── Symbol · variableName     in Program › Quasiquote › List › Unquote
+   │ ││   │ └────────── "," · operator            in Program › Quasiquote › List › Unquote
+   │ ││   └──────────── Operator · variableName   in Program › Quasiquote › List
+   │ │└──────────────── "(" · punctuation         in Program › Quasiquote › List
+   │ └───────────────── "`" · operator            in Program › Quasiquote
