@@ -1,0 +1,108 @@
+ 1 │ import("//build/options.gni")
+   │ └────┤│└───────────────────┤└─ ")" · punctuation
+   │      ││                    └── String · string
+   │      │└─────────────────────── "(" · punctuation
+   │      └──────────────────────── FunctionName · variableName
+   │                                in File › CallExpression
+ 2 │
+ 3 │ declare_args() {
+   │ └──────────┤││ └─ "{" · punctuation             in File › CallExpression › Block
+   │            ││└─── ")" · punctuation             in File › CallExpression
+   │            │└──── "(" · punctuation             in File › CallExpression
+   │            └───── FunctionName · variableName   in File › CallExpression
+ 4 │   enable_preview = false
+   │   └────────────┤ │ └───┴─ Boolean · bool
+   │                │ └─────── "=" · operator
+   │                └───────── VariableName · variableName
+   │                           in File › CallExpression › Block › Assignment
+ 5 │ }
+   │ └─ "}" · punctuation
+   │    in File › CallExpression › Block
+ 6 │
+ 7 │ source_set("decoder") {
+   │ └────────┤│└───────┤│ └─ "{" · punctuation             in File › CallExpression › Block
+   │          ││        │└─── ")" · punctuation             in File › CallExpression
+   │          ││        └──── String · string               in File › CallExpression
+   │          │└───────────── "(" · punctuation             in File › CallExpression
+   │          └────────────── FunctionName · variableName   in File › CallExpression
+ 8 │   public = [ "decoder.h" ]
+   │   └────┤ │ │ └─────────┤ └─ "]" · punctuation             in File › CallExpression › Block › Assignment › List
+   │        │ │ │           └─── String · string               in File › CallExpression › Block › Assignment › List
+   │        │ │ └─────────────── "[" · punctuation             in File › CallExpression › Block › Assignment › List
+   │        │ └───────────────── "=" · operator                in File › CallExpression › Block › Assignment
+   │        └─────────────────── VariableName · variableName   in File › CallExpression › Block › Assignment
+ 9 │   sources = [ "decoder.cc" ]
+   │   └─────┤ │ │ └──────────┤ └─ "]" · punctuation             in File › CallExpression › Block › Assignment › List
+   │         │ │ │            └─── String · string               in File › CallExpression › Block › Assignment › List
+   │         │ │ └──────────────── "[" · punctuation             in File › CallExpression › Block › Assignment › List
+   │         │ └────────────────── "=" · operator                in File › CallExpression › Block › Assignment
+   │         └──────────────────── VariableName · variableName   in File › CallExpression › Block › Assignment
+10 │
+11 │   if (is_linux && enable_preview) {
+   │   └┤ │└──────┤ └┤ └────────────┤│ └─ "{" · punctuation             in File › CallExpression › Block › IfStatement › Block
+   │    │ │       │  │              │└─── ")" · punctuation             in File › CallExpression › Block › IfStatement
+   │    │ │       │  │              └──── VariableName · variableName   in File › CallExpression › Block › IfStatement › BinaryExpression
+   │    │ │       │  └─────────────────── "&&" · operator               in File › CallExpression › Block › IfStatement › BinaryExpression
+   │    │ │       └────────────────────── VariableName · variableName   in File › CallExpression › Block › IfStatement › BinaryExpression
+   │    │ └────────────────────────────── "(" · punctuation             in File › CallExpression › Block › IfStatement
+   │    └──────────────────────────────── if · keyword                  in File › CallExpression › Block › IfStatement
+12 │     sources += [ "preview_linux.cc" ]
+   │     └─────┤ └┤ │ └────────────────┤ └─ "]" · punctuation             in File › CallExpression › Block › IfStatement › Block › Assignment › List
+   │           │  │ │                  └─── String · string               in File › CallExpression › Block › IfStatement › Block › Assignment › List
+   │           │  │ └────────────────────── "[" · punctuation             in File › CallExpression › Block › IfStatement › Block › Assignment › List
+   │           │  └──────────────────────── "+=" · operator               in File › CallExpression › Block › IfStatement › Block › Assignment
+   │           └─────────────────────────── VariableName · variableName   in File › CallExpression › Block › IfStatement › Block › Assignment
+13 │     defines = [ "WITH_PREVIEW" ]
+   │     └─────┤ │ │ └────────────┤ └─ "]" · punctuation             in File › CallExpression › Block › IfStatement › Block › Assignment › List
+   │           │ │ │              └─── String · string               in File › CallExpression › Block › IfStatement › Block › Assignment › List
+   │           │ │ └────────────────── "[" · punctuation             in File › CallExpression › Block › IfStatement › Block › Assignment › List
+   │           │ └──────────────────── "=" · operator                in File › CallExpression › Block › IfStatement › Block › Assignment
+   │           └────────────────────── VariableName · variableName   in File › CallExpression › Block › IfStatement › Block › Assignment
+14 │   }
+   │   └─ "}" · punctuation
+   │      in File › CallExpression › Block › IfStatement › Block
+15 │ }
+   │ └─ "}" · punctuation
+   │    in File › CallExpression › Block
+16 │
+17 │ executable("viewer") {
+   │ └────────┤│└──────┤│ └─ "{" · punctuation             in File › CallExpression › Block
+   │          ││       │└─── ")" · punctuation             in File › CallExpression
+   │          ││       └──── String · string               in File › CallExpression
+   │          │└──────────── "(" · punctuation             in File › CallExpression
+   │          └───────────── FunctionName · variableName   in File › CallExpression
+18 │   sources = [ "main.cc" ]
+   │   └─────┤ │ │ └───────┤ └─ "]" · punctuation             in File › CallExpression › Block › Assignment › List
+   │         │ │ │         └─── String · string               in File › CallExpression › Block › Assignment › List
+   │         │ │ └───────────── "[" · punctuation             in File › CallExpression › Block › Assignment › List
+   │         │ └─────────────── "=" · operator                in File › CallExpression › Block › Assignment
+   │         └───────────────── VariableName · variableName   in File › CallExpression › Block › Assignment
+19 │   deps = [ ":decoder" ]
+   │   └──┤ │ │ └────────┤ └─ "]" · punctuation             in File › CallExpression › Block › Assignment › List
+   │      │ │ │          └─── String · string               in File › CallExpression › Block › Assignment › List
+   │      │ │ └────────────── "[" · punctuation             in File › CallExpression › Block › Assignment › List
+   │      │ └──────────────── "=" · operator                in File › CallExpression › Block › Assignment
+   │      └────────────────── VariableName · variableName   in File › CallExpression › Block › Assignment
+20 │
+21 │   # Keep debug symbols in local builds.
+   │   └───────────────────────────────────┴─ Comment · comment
+   │                                          in File › CallExpression › Block
+22 │   if (!is_debug) {
+   │   └┤ ││└──────┤│ └─ "{" · punctuation             in File › CallExpression › Block › IfStatement › Block
+   │    │ ││       │└─── ")" · punctuation             in File › CallExpression › Block › IfStatement
+   │    │ ││       └──── VariableName · variableName   in File › CallExpression › Block › IfStatement › UnaryExpression
+   │    │ │└──────────── "!" · operator                in File › CallExpression › Block › IfStatement › UnaryExpression
+   │    │ └───────────── "(" · punctuation             in File › CallExpression › Block › IfStatement
+   │    └─────────────── if · keyword                  in File › CallExpression › Block › IfStatement
+23 │     configs += [ "//build:strip" ]
+   │     └─────┤ └┤ │ └─────────────┤ └─ "]" · punctuation             in File › CallExpression › Block › IfStatement › Block › Assignment › List
+   │           │  │ │               └─── String · string               in File › CallExpression › Block › IfStatement › Block › Assignment › List
+   │           │  │ └─────────────────── "[" · punctuation             in File › CallExpression › Block › IfStatement › Block › Assignment › List
+   │           │  └───────────────────── "+=" · operator               in File › CallExpression › Block › IfStatement › Block › Assignment
+   │           └──────────────────────── VariableName · variableName   in File › CallExpression › Block › IfStatement › Block › Assignment
+24 │   }
+   │   └─ "}" · punctuation
+   │      in File › CallExpression › Block › IfStatement › Block
+25 │ }
+   │ └─ "}" · punctuation
+   │    in File › CallExpression › Block
