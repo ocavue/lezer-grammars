@@ -4,7 +4,7 @@ import * as stylex from '@stylexjs/stylex'
 import { colors } from '../tokens/colors.stylex.ts'
 import { typography } from '../tokens/typography.stylex.ts'
 
-const syntaxStyles = stylex.create({
+export const syntaxStyles = stylex.create({
   keyword: {
     color: colors.syntaxKeyword,
     fontWeight: typography.weightMedium,
@@ -89,6 +89,8 @@ const syntaxStyles = stylex.create({
   },
 })
 
+export type SyntaxStyleKey = keyof typeof syntaxStyles
+
 function cls(style: stylex.StyleXStyles): string {
   return stylex.props(style).className ?? ''
 }
@@ -131,8 +133,14 @@ export function createStylexHighlighter(): Highlighter {
       tag: [tags.comment, tags.lineComment, tags.blockComment, tags.docComment],
       class: cls(syntaxStyles.comment),
     },
-    { tag: [tags.variableName, tags.local(tags.variableName)], class: cls(syntaxStyles.variable) },
-    { tag: [tags.self, tags.special(tags.variableName)], class: cls(syntaxStyles.variableSpecial) },
+    {
+      tag: [tags.variableName, tags.local(tags.variableName)],
+      class: cls(syntaxStyles.variable),
+    },
+    {
+      tag: [tags.self, tags.special(tags.variableName)],
+      class: cls(syntaxStyles.variableSpecial),
+    },
     {
       tag: [tags.propertyName, tags.attributeValue, tags.labelName],
       class: cls(syntaxStyles.property),
@@ -195,6 +203,107 @@ export function createStylexHighlighter(): Highlighter {
     { tag: [tags.deleted], class: cls(syntaxStyles.deleted) },
   ])
 }
+
+export const styleKeyHighlighter: Highlighter = tagHighlighter([
+  {
+    tag: [
+      tags.keyword,
+      tags.definitionKeyword,
+      tags.modifier,
+      tags.moduleKeyword,
+      tags.operatorKeyword,
+    ],
+    class: 'keyword',
+  },
+  { tag: [tags.controlKeyword], class: 'control' },
+  {
+    tag: [
+      tags.operator,
+      tags.derefOperator,
+      tags.arithmeticOperator,
+      tags.logicOperator,
+      tags.bitwiseOperator,
+      tags.compareOperator,
+      tags.updateOperator,
+      tags.definitionOperator,
+      tags.typeOperator,
+      tags.controlOperator,
+    ],
+    class: 'operator',
+  },
+  {
+    tag: [tags.string, tags.docString, tags.character, tags.special(tags.string)],
+    class: 'string',
+  },
+  { tag: [tags.number, tags.integer, tags.float, tags.unit], class: 'number' },
+  { tag: [tags.bool, tags.null, tags.atom], class: 'bool' },
+  {
+    tag: [tags.comment, tags.lineComment, tags.blockComment, tags.docComment],
+    class: 'comment',
+  },
+  { tag: [tags.self, tags.special(tags.variableName)], class: 'variableSpecial' },
+  {
+    tag: [
+      tags.function(tags.variableName),
+      tags.function(tags.propertyName),
+      tags.definition(tags.variableName),
+    ],
+    class: 'functionName',
+  },
+  {
+    tag: [tags.propertyName, tags.attributeValue, tags.labelName],
+    class: 'property',
+  },
+  {
+    tag: [
+      tags.typeName,
+      tags.className,
+      tags.namespace,
+      tags.macroName,
+      tags.standard(tags.typeName),
+    ],
+    class: 'typeName',
+  },
+  { tag: [tags.tagName, tags.angleBracket], class: 'tagName' },
+  { tag: [tags.attributeName], class: 'attributeName' },
+  { tag: [tags.variableName, tags.local(tags.variableName)], class: 'variable' },
+  {
+    tag: [
+      tags.punctuation,
+      tags.separator,
+      tags.bracket,
+      tags.paren,
+      tags.squareBracket,
+      tags.brace,
+      tags.contentSeparator,
+    ],
+    class: 'punctuation',
+  },
+  { tag: [tags.regexp, tags.escape], class: 'regexp' },
+  {
+    tag: [
+      tags.heading,
+      tags.heading1,
+      tags.heading2,
+      tags.heading3,
+      tags.heading4,
+      tags.heading5,
+      tags.heading6,
+    ],
+    class: 'heading',
+  },
+  { tag: [tags.emphasis, tags.quote], class: 'emphasis' },
+  { tag: [tags.strong], class: 'strong' },
+  { tag: [tags.strikethrough], class: 'strikethrough' },
+  { tag: [tags.link, tags.url], class: 'link' },
+  {
+    tag: [tags.meta, tags.processingInstruction, tags.annotation, tags.monospace],
+    class: 'meta',
+  },
+  { tag: [tags.invalid], class: 'invalid' },
+  { tag: [tags.inserted], class: 'inserted' },
+  { tag: [tags.deleted], class: 'deleted' },
+])
 
 export const tagNameHighlighter: Highlighter = tagHighlighter([
   { tag: tags.controlKeyword, class: 'controlKeyword' },

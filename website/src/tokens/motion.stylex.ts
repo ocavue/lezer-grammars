@@ -11,4 +11,5 @@ export const motion = stylex.defineVars({
   easeStandard: 'ease',
 
   scalePress: 'scale(0.97)',
+  liftHover: 'translateY(-2px)',
 })

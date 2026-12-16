@@ -10,9 +10,15 @@ import {
 } from '../tokens/themes.stylex.ts'
 import { typography } from '../tokens/typography.stylex.ts'
 
+const REDUCED_MOTION = '@media (prefers-reduced-motion: reduce)'
+
 const pageStyles = stylex.create({
   html: {
     height: '100%',
+    scrollBehavior: {
+      default: 'smooth',
+      [REDUCED_MOTION]: 'auto',
+    },
     backgroundColor: colors.bgCanvas,
     color: colors.textPrimary,
     fontFamily: typography.fontSans,

@@ -266,25 +266,6 @@ export function ChevronDownIcon({ size = 'sm' }: IconProps) {
   )
 }
 
-export function MenuIcon({ size = 'md' }: IconProps) {
-  return (
-    <svg
-      {...stylex.props(iconStyles[size])}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M4 7h16" />
-      <path d="M4 12h16" />
-      <path d="M4 17h16" />
-    </svg>
-  )
-}
-
 export function CloseIcon({ size = 'md' }: IconProps) {
   return (
     <svg
@@ -318,6 +299,116 @@ export function ExternalLinkIcon({ size = 'sm' }: IconProps) {
       <path d="M14 5h5v5" />
       <path d="M10 14L19 5" />
       <path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4" />
+    </svg>
+  )
+}
+
+export function ArrowRightIcon({ size = 'sm' }: IconProps) {
+  return (
+    <svg
+      {...stylex.props(iconStyles[size])}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12h14" />
+      <path d="M13 6l6 6-6 6" />
+    </svg>
+  )
+}
+
+export function TerminalIcon({ size = 'sm' }: IconProps) {
+  return (
+    <svg
+      {...stylex.props(iconStyles[size])}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 17l6-5-6-5" />
+      <path d="M12 19h8" />
+    </svg>
+  )
+}
+
+export function BoltIcon({ size = 'md' }: IconProps) {
+  return (
+    <svg
+      {...stylex.props(iconStyles[size])}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8Z" />
+    </svg>
+  )
+}
+
+export function ShieldIcon({ size = 'md' }: IconProps) {
+  return (
+    <svg
+      {...stylex.props(iconStyles[size])}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3Z" />
+      <path d="M9.5 12l1.8 1.8 3.7-3.8" />
+    </svg>
+  )
+}
+
+export function PackageIcon({ size = 'md' }: IconProps) {
+  return (
+    <svg
+      {...stylex.props(iconStyles[size])}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+      <path d="M12 12l8-4.5" />
+      <path d="M12 12v9" />
+      <path d="M12 12L4 7.5" />
+    </svg>
+  )
+}
+
+export function LayersIcon({ size = 'md' }: IconProps) {
+  return (
+    <svg
+      {...stylex.props(iconStyles[size])}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 3l9 4.5-9 4.5-9-4.5L12 3Z" />
+      <path d="M3 12l9 4.5 9-4.5" />
+      <path d="M3 16.5L12 21l9-4.5" />
     </svg>
   )
 }
