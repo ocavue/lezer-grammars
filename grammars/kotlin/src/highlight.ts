@@ -1,0 +1,47 @@
+import type { NodePropSource } from '@lezer/common'
+import { styleTags, tags } from '@lezer/highlight'
+
+export const kotlinHighlighting: NodePropSource = styleTags({
+  'class interface fun val var object typealias constructor init get set by where dynamic package import':
+    tags.definitionKeyword,
+  'if else when for while do try catch finally return break continue throw': tags.controlKeyword,
+  'as is in': tags.operatorKeyword,
+  'this super': tags.self,
+  null: tags.null,
+  'true false': tags.bool,
+  Modifier: tags.modifier,
+  Number: tags.number,
+  String: tags.string,
+  '"\\"" "\\"\\"\\""': tags.string,
+  Character: tags.character,
+  Escape: tags.escape,
+  '"${" "$"': tags.special(tags.brace),
+  'Interpolation/"}"': tags.special(tags.brace),
+  LineComment: tags.lineComment,
+  BlockComment: tags.blockComment,
+  Annotation: tags.meta,
+  Label: tags.labelName,
+  VariableName: tags.variableName,
+  TypeName: tags.typeName,
+  PropertyName: tags.propertyName,
+  FunctionName: tags.function(tags.variableName),
+  'CallExpression/VariableName': tags.function(tags.variableName),
+  'CallExpression/MemberExpression/PropertyName': tags.function(tags.propertyName),
+  'FunctionDeclaration/FunctionName': tags.function(tags.definition(tags.variableName)),
+  'PropertyDeclaration/VariableName ClassParameter/VariableName Parameter/VariableName':
+    tags.definition(tags.variableName),
+  QualifiedName: tags.namespace,
+  '"+" "-" "*" "/" "%" "++" "--"': tags.arithmeticOperator,
+  '"==" "!=" "===" "!==" "<=" ">="': tags.compareOperator,
+  '"&&" "||" "!"': tags.logicOperator,
+  '"=" "+=" "-=" "*=" "/=" "%="': tags.definitionOperator,
+  '"!!" "?:" ".." "..<" "?" "->" ".*"': tags.operator,
+  '"." "?." "::"': tags.derefOperator,
+  '"," ";" ":"': tags.separator,
+  '"(" ")"': tags.paren,
+  '"[" "]" "@["': tags.squareBracket,
+  '"{" "}"': tags.brace,
+  'TypeArguments/"<" TypeArguments/">" TypeParameters/"<" TypeParameters/">" SuperExpression/"<" SuperExpression/">"':
+    tags.angleBracket,
+  'BinaryExpression/"<" BinaryExpression/">"': tags.compareOperator,
+})
