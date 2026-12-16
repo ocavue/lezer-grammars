@@ -1,0 +1,25 @@
+query Broken {
+  field(arg: )
+}
+query Fixed { field(arg: 1) }
+
+query Number { value(n: 01) }
+query Fixed { value(n: 1) }
+
+query Hex { value(n: 0x1F) }
+query Fixed { value(n: 31) }
+
+query BadFloat { value(n: 1.) }
+query Fixed { value(n: 1.0) }
+
+query Unclosed { value(s: "no end) }
+query Fixed { value(s: "end") }
+
+query BadEscape { value(s: "\x") }
+query Fixed { value(s: "\n") }
+
+type NoType { field: }
+type Fixed { field: Int }
+
+query Empty {}
+query Fixed { field }

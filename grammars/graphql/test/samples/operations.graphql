@@ -1,0 +1,53 @@
+# Anonymous query
+{
+  viewer {
+    login
+  }
+}
+
+query GetUser($id: ID!, $first: Int = 10, $tags: [String!]! = ["a", "b"]) {
+  user(id: $id) {
+    id
+    name, email
+    friends(first: $first) {
+      totalCount
+    }
+  }
+}
+
+mutation CreatePost($input: CreatePostInput!) {
+  createPost(input: $input) {
+    post { id title }
+  }
+}
+
+subscription OnComment($postId: ID!) {
+  commentAdded(postId: $postId) {
+    author: user {
+      name
+    }
+  }
+}
+
+query {
+  smallPic: profilePic(size: 64)
+  bigPic: profilePic(size: 1024)
+}
+
+query Keywords {
+  query
+  type
+  on
+  fragment
+  true
+  null
+  input: schema(enum: interface)
+}
+
+"Fetch one post"
+query Post(
+  "The post id"
+  $id: ID!
+) {
+  post(id: $id) { title }
+}

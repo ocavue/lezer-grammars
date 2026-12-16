@@ -1,0 +1,20 @@
+A = $(B) ${C} $D $@ $< $^ $* $$literal
+OBJS = $(SOURCES:.c=.o)
+DEPS = ${OBJS:%.o=%.d}
+NAME = $($(PREFIX)_NAME)
+FILES = $(wildcard src/*.c)
+LIST = $(subst a,b,$(TEXT))
+PATS = $(patsubst %.c,%.o,$(filter %.c,$(SRCS)))
+TRIM = $(strip   leading spaces )
+BRANCH = $(if $(DEBUG),debug,release,with comma)
+MSG = $(info first, second, third)
+OUT = $(shell printf "%s,%s" a b)
+NESTED = $(subst (,),(a,b))
+CALL = $(call map,$(1),x,y,z)
+LOOP = $(foreach d,$(DIRS),$(d)/*.c)
+NOTAFUNC = $(info)
+SPACED = $(origin  CC)
+BRACES = ${patsubst %,-I%,${INCLUDES}}
+$(eval $(call template,app))
+$(foreach t,$(TARGETS),$(eval $(t): ; @echo $(t)))
+X = $(shell echo a\#b)

@@ -1,0 +1,17 @@
+export const TAB = 9
+export const NEWLINE = 10
+export const FORM_FEED = 12
+export const CARRIAGE_RETURN = 13
+export const SPACE = 32
+export const EXCLAMATION = 33
+export const HASH = 35
+export const DIGIT_ZERO = 48
+export const DIGIT_NINE = 57
+export const COLON = 58
+export const EQUALS = 61
+export const UPPERCASE_A = 65
+export const UPPERCASE_F = 70
+export const BACKSLASH = 92
+export const LOWERCASE_A = 97
+export const LOWERCASE_F = 102
+export const LOWERCASE_U = 117

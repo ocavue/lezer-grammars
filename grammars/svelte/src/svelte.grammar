@@ -1,0 +1,304 @@
+@top Document { node* }
+
+node {
+  Text |
+  EntityReference |
+  CharacterReference |
+  InvalidEntity |
+  Comment |
+  DoctypeDecl |
+  Element |
+  IncompleteTag |
+  IncompleteCloseTag |
+  MismatchedCloseTag |
+  IfBlock |
+  EachBlock |
+  AwaitBlock |
+  KeyBlock |
+  SnippetBlock |
+  Interpolation |
+  HtmlTag |
+  RenderTag |
+  DebugTag |
+  AttachTag |
+  ConstTag |
+  DeclarationTag |
+  MismatchedBlockTag
+}
+
+Element {
+  OpenScriptTag ScriptText (CloseScriptTag | missingCloseTag) |
+  OpenStyleTag StyleText (CloseStyleTag | missingCloseTag) |
+  OpenTextareaTag (textareaText | EntityReference | CharacterReference | InvalidEntity | Interpolation)* (CloseTextareaTag | missingCloseTag) |
+  OpenTag node* (CloseTag | missingCloseTag | implicitCloseTag) |
+  SelfClosingTag
+}
+
+ScriptText { scriptText* }
+
+StyleText { styleText* }
+
+IfBlock { IfOpen (node | ElseBranch)* blockEnd }
+
+EachBlock { EachOpen (node | ElseBranch)* blockEnd }
+
+AwaitBlock { AwaitOpen (node | ThenBranch | CatchBranch)* blockEnd }
+
+KeyBlock { KeyOpen node* blockEnd }
+
+SnippetBlock { SnippetOpen node* blockEnd }
+
+blockEnd { BlockClose | missingBlockClose }
+
+kw<term> { @specialize[@name=BlockKeyword]<word, term> }
+
+@skip { space | LineComment | BlockComment } {
+  OpenTag[closedBy=CloseTag] {
+    StartTag tagName attribute* EndTag
+  }
+
+  SelfClosingTag {
+    StartSelfClosingTag tagName attribute* (EndTag | SelfClosingEndTag) |
+    (StartTag | StartScriptTag | StartStyleTag | StartTextareaTag) tagName attribute* SelfClosingEndTag
+  }
+
+  OpenScriptTag[@name=OpenTag,closedBy=CloseTag] {
+    StartScriptTag tagName attribute* EndTag
+  }
+
+  OpenStyleTag[@name=OpenTag,closedBy=CloseTag] {
+    StartStyleTag tagName attribute* EndTag
+  }
+
+  OpenTextareaTag[@name=OpenTag,closedBy=CloseTag] {
+    StartTextareaTag tagName attribute* EndTag
+  }
+
+  CloseTextareaTag[@name=CloseTag,openedBy=OpenTag] {
+    StartCloseTextareaTag tagName EndTag
+  }
+
+  CloseTag[openedBy=OpenTag] {
+    StartCloseTag tagName EndTag
+  }
+
+  CloseScriptTag[@name=CloseTag,openedBy=OpenTag] {
+    StartCloseScriptTag tagName EndTag
+  }
+
+  CloseStyleTag[@name=CloseTag,openedBy=OpenTag] {
+    StartCloseStyleTag tagName EndTag
+  }
+
+  MismatchedCloseTag {
+    MismatchedStartCloseTag tagName EndTag
+  }
+
+  attribute {
+    Attribute |
+    Directive |
+    ShorthandAttribute |
+    SpreadAttribute |
+    AttributeAttachTag
+  }
+
+  Attribute {
+    AttributeName (Is attributeValue)?
+  }
+
+  Directive {
+    DirectiveName ":" DirectiveTarget? ("|" DirectiveModifier?)* (Is attributeValue)?
+  }
+
+  ShorthandAttribute { attributeBrace Expression? "}" }
+
+  SpreadAttribute { spreadStart Expression? "}" }
+
+  AttributeAttachTag[@name=AttachTag] { attributeTagStart kw<"attach"> Expression? "}" }
+
+  attributeValue {
+    AttributeValue |
+    (UnquotedAttributeValue | AttributeInterpolation) (JoinedValue | JoinedInterpolation)*
+  }
+
+  AttributeInterpolation[@name=Interpolation] { attributeBrace Expression? "}" }
+
+  JoinedInterpolation[@name=Interpolation] { joinedBrace Expression? "}" }
+}
+
+tagName { TagName | ComponentName }
+
+AttributeValue {
+  "\"" (attributeContentDouble | attributeBraceText | EntityReference | CharacterReference | InvalidEntity | ValueInterpolation)* "\"" |
+  "'" (attributeContentSingle | attributeBraceText | EntityReference | CharacterReference | InvalidEntity | ValueInterpolation)* "'"
+}
+
+@skip { space } {
+  ValueInterpolation[@name=Interpolation] { valueBrace Expression? "}" }
+
+  Interpolation { braceOpen Expression? "}" }
+
+  IfOpen { blockStart kw<"if"> Expression? "}" }
+
+  EachOpen {
+    blockStart kw<"each"> EachExpression?
+    (kw<"as"> Pattern?)?
+    ("," VariableDefinition?)?
+    ("(" KeyExpression? ")")?
+    "}"
+  }
+
+  AwaitOpen { blockStart kw<"await"> AwaitExpression? ((kw<"then"> | kw<"catch">) Pattern?)? "}" }
+
+  KeyOpen { blockStart kw<"key"> Expression? "}" }
+
+  SnippetOpen { blockStart kw<"snippet"> SnippetSignature? "}" }
+
+  ElseBranch { branchStart kw<"else"> (kw<"if"> Expression?)? "}" }
+
+  ThenBranch { branchStart kw<"then"> Pattern? "}" }
+
+  CatchBranch { branchStart kw<"catch"> Pattern? "}" }
+
+  BlockClose { blockCloseStart blockName "}" }
+
+  HtmlTag { tagStart kw<"html"> Expression? "}" }
+
+  RenderTag { tagStart kw<"render"> Expression? "}" }
+
+  DebugTag { tagStart kw<"debug"> Expression? "}" }
+
+  AttachTag { tagStart kw<"attach"> Expression? "}" }
+
+  ConstTag { constTagStart Declaration? "}" }
+
+  DeclarationTag { declarationStart Declaration? "}" }
+}
+
+blockName {
+  kw<"if"> | kw<"each"> | kw<"await"> | kw<"key"> | kw<"snippet">
+}
+
+Comment { commentStart commentContent* commentEnd }
+
+@context elementContext from "./tokens.ts"
+
+@external tokens scriptTokens from "./tokens.ts" {
+  scriptText
+  StartCloseScriptTag[@name=StartCloseTag,closedBy=EndTag]
+}
+
+@external tokens styleTokens from "./tokens.ts" {
+  styleText
+  StartCloseStyleTag[@name=StartCloseTag,closedBy=EndTag]
+}
+
+@external tokens textareaTokens from "./tokens.ts" {
+  textareaText[@name=Text]
+  StartCloseTextareaTag[@name=StartCloseTag,closedBy=EndTag]
+}
+
+@external tokens contentTokens from "./tokens.ts" {
+  StartTag[closedBy="EndTag SelfClosingEndTag"],
+  StartScriptTag[@name=StartTag,closedBy=EndTag],
+  StartStyleTag[@name=StartTag,closedBy=EndTag],
+  StartTextareaTag[@name=StartTag,closedBy=EndTag],
+  StartSelfClosingTag[@name=StartTag,closedBy=EndTag],
+  StartCloseTag[closedBy=EndTag],
+  MismatchedStartCloseTag[@name=StartCloseTag,closedBy=EndTag],
+  missingCloseTag,
+  implicitCloseTag[@name=missingCloseTag],
+  IncompleteTag,
+  IncompleteCloseTag,
+  blockStart[@name="{#"],
+  branchStart[@name="{:"],
+  blockCloseStart[@name="{/"],
+  MismatchedBlockTag,
+  missingBlockClose,
+  tagStart[@name="{@"],
+  constTagStart[@name="{@"],
+  declarationStart[@name="{"],
+  braceOpen[@name="{"]
+}
+
+@external tokens tagTokens from "./tokens.ts" {
+  TagName,
+  ComponentName,
+  AttributeName,
+  DirectiveName,
+  DirectiveTarget,
+  DirectiveModifier,
+  UnquotedAttributeValue,
+  JoinedValue[@name=UnquotedAttributeValue],
+  joinedBrace[@name="{"],
+  attributeBrace[@name="{"],
+  valueBrace[@name="{"],
+  spreadStart[@name="{..."],
+  attributeTagStart[@name="{@"]
+}
+
+@external tokens expressionTokens from "./tokens.ts" {
+  Expression,
+  EachExpression[@name=Expression],
+  AwaitExpression[@name=Expression],
+  KeyExpression[@name=Expression],
+  Pattern,
+  SnippetSignature,
+  Declaration
+}
+
+@external tokens commentTokens from "./tokens.ts" {
+  commentContent
+}
+
+@tokens {
+  Text { ![<&{]+ }
+
+  EntityReference { "&" $[a-zA-Z0-9]+ ";" }
+
+  CharacterReference { "&#" ($[0-9]+ | $[xX] $[0-9a-fA-F]+) ";" }
+
+  InvalidEntity { "&" }
+
+  @precedence { CharacterReference, EntityReference, InvalidEntity }
+
+  attributeContentDouble { !["&{]+ }
+
+  attributeContentSingle { !['&{]+ }
+
+  attributeBraceText { "{" }
+
+  Is { "=" }
+
+  EndTag { ">" }
+
+  SelfClosingEndTag { "/>" }
+
+  LineComment { "//" ![\n]* }
+
+  BlockComment { "/*" blockCommentRest }
+
+  blockCommentRest { ![*] blockCommentRest | "*" blockCommentAfterStar }
+
+  blockCommentAfterStar { "/" | "*" blockCommentAfterStar | ![/*] blockCommentRest }
+
+  @precedence { LineComment, BlockComment, SelfClosingEndTag }
+
+  commentStart { "<!--" }
+
+  DoctypeDecl { "<!" ("doctype" | "DOCTYPE") ![>]* ">" }
+
+  @precedence { commentStart, DoctypeDecl }
+
+  commentEnd { "-->" }
+
+  word { $[a-zA-Z_$] $[a-zA-Z_$0-9]* }
+
+  VariableDefinition { word }
+
+  space { (" " | "\t" | "\r" | "\n")+ }
+
+  "}" ":" "|" "," "(" ")" "\"" "'"
+}
+
+@external propSource svelteHighlighting from "./highlight.ts"
