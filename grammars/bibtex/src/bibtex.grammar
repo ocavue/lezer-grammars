@@ -1,0 +1,107 @@
+@top Document { topItem* }
+
+topItem { Entry | StringEntry | PreambleEntry | CommentEntry }
+
+@skip { space | LineComment | Comment }
+
+Entry { EntryType EntryBody }
+
+StringEntry { stringType StringBody }
+
+PreambleEntry { preambleType PreambleBody }
+
+CommentEntry { commentType CommentBody? }
+
+@skip { space | LineComment } {
+  EntryBody { entryBody<entryContent> }
+
+  StringBody[@name=EntryBody] { entryBody<stringContent> }
+
+  PreambleBody[@name=EntryBody] { "{" Value? "}" | "(" Value? ")" }
+
+  Field { FieldName "=" Value }
+
+  Value { valuePart ("#" valuePart)* }
+
+  entryBody<content> { "{" content "}" | "(" content ")" }
+
+  entryContent { Key? ("," Field?)* }
+
+  stringContent { Field? ("," Field?)* }
+
+  valuePart { BracedString | QuotedString | Number | VariableName }
+
+  FieldName { identifier }
+
+  VariableName { identifier }
+}
+
+@skip {} {
+  BracedString { lbrace braced* "}" }
+
+  QuotedString { quote (quotedText | BraceGroup | Command | Math | dollar)* quote }
+
+  BraceGroup { lbrace braced* "}" }
+
+  CommentBody { commentBrace commentText* commentClose | commentParen parenText* commentParenClose }
+
+  commentGroup[@name=BraceGroup] { commentBrace commentText* commentClose }
+}
+
+braced { bracedText | BraceGroup | Command | Math | dollar }
+
+commentText { braceComment | commentGroup }
+
+quote { '"' }
+
+@external specialize { EntryType } specializeType from "./tokens.ts" {
+  stringType[@name=EntryType],
+  preambleType[@name=EntryType],
+  commentType[@name=EntryType]
+}
+
+@tokens {
+  space { $[ \t\r\n]+ }
+
+  LineComment { "%" ![\n]* }
+
+  Comment { ![@%{( \t\r\n] ![@%\n]* }
+
+  EntryType { "@" $[a-zA-Z_] $[a-zA-Z0-9_\-]* }
+
+  Key { ![ \t\r\n,{}()"#%=]+ }
+
+  identifier { ![ \t\r\n,{}()"#%=0-9\\] ![ \t\r\n,{}()"#%=\\]* }
+
+  Number { $[0-9]+ }
+
+  bracedText { ![{}\\$]+ }
+
+  quotedText { ![{}\\$"]+ }
+
+  braceComment { ![{}]+ }
+
+  parenText { ![()]+ }
+
+  Command { "\\" ($[a-zA-Z@]+ | ![a-zA-Z@{}])? }
+
+  Math { "$" (![$\\{}\n] | "\\" ![{}\n])* "$" }
+
+  dollar[@name=Text] { "$" }
+
+  commentBrace[@name="{"] { "{" }
+
+  lbrace[@name="{"] { "{" }
+
+  commentClose[@name="}"] { "}" }
+
+  commentParen[@name="("] { "(" }
+
+  commentParenClose[@name=")"] { ")" }
+
+  "{" "}" "(" ")" "," "=" "#" '"'
+
+  @precedence { Math, dollar }
+}
+
+@external propSource bibtexHighlighting from "./highlight.ts"

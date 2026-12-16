@@ -1,0 +1,32 @@
+import type { NodePropSource } from '@lezer/common'
+import { styleTags, tags } from '@lezer/highlight'
+
+export const justHighlighting: NodePropSource = styleTags({
+  Keyword: tags.keyword,
+  'if else': tags.controlKeyword,
+  Comment: tags.lineComment,
+  String: tags.string,
+  Command: tags.special(tags.string),
+  'true false': tags.bool,
+  RecipeName: tags.function(tags.definition(tags.variableName)),
+  'Dependency/RecipeName Alias/RecipeName': tags.function(tags.variableName),
+  ParameterName: tags.local(tags.definition(tags.variableName)),
+  VariableDefinition: tags.definition(tags.variableName),
+  VariableName: tags.variableName,
+  FunctionName: tags.function(tags.variableName),
+  SettingName: tags.propertyName,
+  ModuleName: tags.namespace,
+  AttributeName: tags.meta,
+  LinePrefix: tags.modifier,
+  '"{{" "}}"': tags.processingInstruction,
+  CompareOp: tags.compareOperator,
+  '"+" "++" "/"': tags.arithmeticOperator,
+  '"&&" "||" "!"': tags.logicOperator,
+  '":=" "="': tags.definitionOperator,
+  '"@" "$" "?" Variadic/"*" Variadic/"+" Dependency/"*"': tags.modifier,
+  '":" "::"': tags.punctuation,
+  '","': tags.separator,
+  '"(" ")"': tags.paren,
+  '"[" "]"': tags.squareBracket,
+  '"{" "}"': tags.brace,
+})

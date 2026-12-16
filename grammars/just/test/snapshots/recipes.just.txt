@@ -1,0 +1,174 @@
+ 1 │ default: build
+   │ └─────┤│ └───┴─ RecipeName · variableName              in Justfile › Recipe › Dependency
+   │       │└─────── ":" · punctuation                      in Justfile › Recipe
+   │       └──────── RecipeName · variableName.definition   in Justfile › Recipe
+ 2 │
+ 3 │ @quiet:
+   │ │└───┤└─ ":" · punctuation
+   │ │    └── RecipeName · variableName.definition
+   │ └─────── "@" · keyword
+   │          in Justfile › Recipe
+ 4 │     echo "the recipe line is not echoed"
+   │     └──────────────────────────────────┴─ Text
+   │                                           in Justfile › Recipe › RecipeBody › RecipeLine
+ 5 │
+ 6 │ build target='debug' +features='':
+   │ └───┤ └────┤│└─────┤ │└──────┤│└┤└─ ":" · punctuation                         in Justfile › Recipe
+   │     │      ││      │ │       ││ └── String · string                           in Justfile › Recipe › Variadic › Parameter
+   │     │      ││      │ │       │└──── "=" · operator                            in Justfile › Recipe › Variadic › Parameter
+   │     │      ││      │ │       └───── ParameterName · variableName.definition   in Justfile › Recipe › Variadic › Parameter
+   │     │      ││      │ └───────────── "+" · keyword                             in Justfile › Recipe › Variadic
+   │     │      ││      └─────────────── String · string                           in Justfile › Recipe › Parameter
+   │     │      │└────────────────────── "=" · operator                            in Justfile › Recipe › Parameter
+   │     │      └─────────────────────── ParameterName · variableName.definition   in Justfile › Recipe › Parameter
+   │     └────────────────────────────── RecipeName · variableName.definition      in Justfile › Recipe
+ 7 │     cargo build --profile {{ target }} --features "{{ features }}"
+   │     └────────────────────┤└┤ └────┤ └┤└───────────┤└┤ └──────┤ └┤└─ Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+   │                          │ │      │  │            │ │        │  └── "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                          │ │      │  │            │ │        └───── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                          │ │      │  │            │ └────────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                          │ │      │  │            └──────────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+   │                          │ │      │  └───────────────────────────── "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                          │ │      └──────────────────────────────── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                          │ └─────────────────────────────────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                          └───────────────────────────────────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+ 8 │
+ 9 │ serve port="8080" *args:
+   │ └───┤ └──┤│└────┤ │└──┤└─ ":" · punctuation                         in Justfile › Recipe
+   │     │    ││     │ │   └── ParameterName · variableName.definition   in Justfile › Recipe › Variadic › Parameter
+   │     │    ││     │ └────── "*" · keyword                             in Justfile › Recipe › Variadic
+   │     │    ││     └──────── String · string                           in Justfile › Recipe › Parameter
+   │     │    │└────────────── "=" · operator                            in Justfile › Recipe › Parameter
+   │     │    └─────────────── ParameterName · variableName.definition   in Justfile › Recipe › Parameter
+   │     └──────────────────── RecipeName · variableName.definition      in Justfile › Recipe
+10 │     python3 -m http.server {{ port }} {{ args }}
+   │     └─────────────────────┤└┤ └──┤ └┤│└┤ └──┤ └┴─ "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                           │ │    │  ││ │    └──── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                           │ │    │  ││ └───────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                           │ │    │  │└─────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+   │                           │ │    │  └──────────── "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                           │ │    └─────────────── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                           │ └──────────────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                           └────────────────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+11 │
+12 │ env-param $TOKEN:
+   │ └───────┤ │└───┤└─ ":" · punctuation                         in Justfile › Recipe
+   │         │ │    └── ParameterName · variableName.definition   in Justfile › Recipe › Parameter
+   │         │ └─────── "$" · keyword                             in Justfile › Recipe › Parameter
+   │         └───────── RecipeName · variableName.definition      in Justfile › Recipe
+13 │     echo "$TOKEN"
+   │     └───────────┴─ Text
+   │                    in Justfile › Recipe › RecipeBody › RecipeLine
+14 │
+15 │ deploy env: (build "release") (test "integration" "fast") && notify cleanup
+   │ └────┤ └─┤│ │└───┤ └───────┤│ │└──┤ └───────────┤ └────┤│ └┤ └────┤ └─────┴─ RecipeName · variableName                 in Justfile › Recipe › Dependency
+   │      │   ││ │    │         ││ │   │             │      ││  │      └───────── RecipeName · variableName                 in Justfile › Recipe › Dependency
+   │      │   ││ │    │         ││ │   │             │      ││  └──────────────── "&&" · operator                           in Justfile › Recipe
+   │      │   ││ │    │         ││ │   │             │      │└─────────────────── ")" · punctuation                         in Justfile › Recipe › Dependency
+   │      │   ││ │    │         ││ │   │             │      └──────────────────── String · string                           in Justfile › Recipe › Dependency
+   │      │   ││ │    │         ││ │   │             └─────────────────────────── String · string                           in Justfile › Recipe › Dependency
+   │      │   ││ │    │         ││ │   └───────────────────────────────────────── RecipeName · variableName                 in Justfile › Recipe › Dependency
+   │      │   ││ │    │         ││ └───────────────────────────────────────────── "(" · punctuation                         in Justfile › Recipe › Dependency
+   │      │   ││ │    │         │└─────────────────────────────────────────────── ")" · punctuation                         in Justfile › Recipe › Dependency
+   │      │   ││ │    │         └──────────────────────────────────────────────── String · string                           in Justfile › Recipe › Dependency
+   │      │   ││ │    └────────────────────────────────────────────────────────── RecipeName · variableName                 in Justfile › Recipe › Dependency
+   │      │   ││ └─────────────────────────────────────────────────────────────── "(" · punctuation                         in Justfile › Recipe › Dependency
+   │      │   │└───────────────────────────────────────────────────────────────── ":" · punctuation                         in Justfile › Recipe
+   │      │   └────────────────────────────────────────────────────────────────── ParameterName · variableName.definition   in Justfile › Recipe › Parameter
+   │      └────────────────────────────────────────────────────────────────────── RecipeName · variableName.definition      in Justfile › Recipe
+16 │     ./deploy.sh {{ env }}
+   │     └──────────┤└┤ └─┤ └┴─ "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                │ │   └──── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                │ └──────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                └────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+17 │
+18 │ test kind speed='slow':
+   │ └──┤ └──┤ └───┤│└────┤└─ ":" · punctuation                         in Justfile › Recipe
+   │    │    │     ││     └── String · string                           in Justfile › Recipe › Parameter
+   │    │    │     │└──────── "=" · operator                            in Justfile › Recipe › Parameter
+   │    │    │     └───────── ParameterName · variableName.definition   in Justfile › Recipe › Parameter
+   │    │    └─────────────── ParameterName · variableName.definition   in Justfile › Recipe › Parameter
+   │    └──────────────────── RecipeName · variableName.definition      in Justfile › Recipe
+19 │     echo {{ kind }} {{ speed }}
+   │     └───┤└┤ └──┤ └┤│└┤ └───┤ └┴─ "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │    │  ││ │     └──── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │    │  ││ └────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │    │  │└──────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+   │         │ │    │  └───────────── "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │    └──────────────── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ └───────────────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         └─────────────────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+20 │
+21 │ notify:
+   │ └────┤└─ ":" · punctuation
+   │      └── RecipeName · variableName.definition
+   │          in Justfile › Recipe
+22 │     @-notify-send done
+   │     └┤└──────────────┴─ Text
+   │      └───────────────── LinePrefix · keyword
+   │                         in Justfile › Recipe › RecipeBody › RecipeLine
+23 │     -@rm -f lock
+   │     └┤└────────┴─ Text
+   │      └─────────── LinePrefix · keyword
+   │                   in Justfile › Recipe › RecipeBody › RecipeLine
+24 │     -rm -f stale
+   │     │└─────────┴─ Text
+   │     └──────────── LinePrefix · keyword
+   │                   in Justfile › Recipe › RecipeBody › RecipeLine
+25 │
+26 │ cleanup:
+   │ └─────┤└─ ":" · punctuation
+   │       └── RecipeName · variableName.definition
+   │           in Justfile › Recipe
+27 │     rm -rf tmp
+   │     └────────┴─ Text
+   │                 in Justfile › Recipe › RecipeBody › RecipeLine
+28 │
+29 │ blank-lines:
+   │ └─────────┤└─ ":" · punctuation
+   │           └── RecipeName · variableName.definition
+   │               in Justfile › Recipe
+30 │     echo one
+   │     └──────┴─ Text
+   │               in Justfile › Recipe › RecipeBody › RecipeLine
+31 │
+32 │     echo two
+   │     └──────┴─ Text
+   │               in Justfile › Recipe › RecipeBody › RecipeLine
+33 │ →
+34 │     echo three
+   │     └────────┴─ Text
+   │                 in Justfile › Recipe › RecipeBody › RecipeLine
+35 │
+36 │ tabs:
+   │ └──┤└─ ":" · punctuation
+   │    └── RecipeName · variableName.definition
+   │        in Justfile › Recipe
+37 │ →echo "tab indented"
+   │  └─────────────────┴─ Text
+   │                       in Justfile › Recipe › RecipeBody › RecipeLine
+38 │ →echo "second"
+   │  └───────────┴─ Text
+   │                 in Justfile › Recipe › RecipeBody › RecipeLine
+39 │
+40 │ python:
+   │ └────┤└─ ":" · punctuation
+   │      └── RecipeName · variableName.definition
+   │          in Justfile › Recipe
+41 │     #!/usr/bin/env python3
+   │     └────────────────────┴─ Text
+   │                             in Justfile › Recipe › RecipeBody › RecipeLine
+42 │     import os
+   │     └───────┴─ Text
+   │                in Justfile › Recipe › RecipeBody › RecipeLine
+43 │     for name in os.listdir("."):
+   │     └──────────────────────────┴─ Text
+   │                                   in Justfile › Recipe › RecipeBody › RecipeLine
+44 │         print(name)
+   │         └─────────┴─ Text
+   │                      in Justfile › Recipe › RecipeBody › RecipeLine
+45 │
+46 │ all: build
+   │ └─┤│ └───┴─ RecipeName · variableName              in Justfile › Recipe › Dependency
+   │   │└─────── ":" · punctuation                      in Justfile › Recipe
+   │   └──────── RecipeName · variableName.definition   in Justfile › Recipe
