@@ -1,0 +1,406 @@
+@precedence {
+  macroArgs,
+  soupCall,
+  prefix,
+  mult @left,
+  add @left,
+  list @right,
+  compare @left,
+  andalso @left,
+  orelse @left,
+  assign @right,
+  catch,
+  range @left,
+  union @right
+}
+
+@top Module { Shebang? form* }
+
+form {
+  (
+    Attribute |
+    TypeAttribute |
+    SpecAttribute |
+    RecordAttribute |
+    DefineAttribute |
+    FunctionDeclaration |
+    Tuple |
+    List
+  ) formEnd
+}
+
+Attribute {
+  attributeName (attributeArguments | Atom | Number | stringLike | Concatenation | MacroCall | Tuple | List | Map)?
+}
+
+attributeArguments[@name=ArgList] { "(" commaSep<expression> ")" }
+
+TypeAttribute {
+  typeAttributeName ("(" typeDefinition ")" | "(" TypeName TypeParameters ")" "::" topType | typeDefinition)
+}
+
+typeDefinition { TypeName TypeParameters "::" topType }
+
+TypeParameters { "(" commaSep<Variable> ")" }
+
+SpecAttribute { specAttributeName ("(" specBody ")" | specBody) }
+
+specBody { ((ModuleName | MacroCall) ":")? FunctionName FunctionType (";" FunctionType)* }
+
+FunctionType {
+  "(" commaSep<topType> ")" "->" topType (whenKeyword topType ("," topType)*)?
+}
+
+RecordAttribute {
+  recordAttributeName "(" RecordName "," "{" commaSep<RecordFieldDeclaration> "}" ")"
+}
+
+RecordFieldDeclaration { FieldName ("=" expression)? ("::" topType)? }
+
+DefineAttribute {
+  defineAttributeName "(" MacroName MacroParameters? ("," soupItem*)? defineClose
+}
+
+MacroName { atom | variable }
+
+MacroParameters { "(" commaSep<Variable> ")" }
+
+soupItem {
+  Atom |
+  SoupCall { Atom !soupCall "(" } |
+  Variable | Number | Character | String | TripleString | sigil | MacroCall |
+  anyKeyword |
+  "(" | ")" | "[" | "]" | "{" | "}" | "<<" | ">>" |
+  "," | ";" | ":" | "::" | "#" | "|" | "||" | "->" | "=>" | ":=" | "<-" | "<=" | "<:-" | "<:=" |
+  "&&" | "=" | "?=" | "!" | "+" | "-" | "*" | "/" | "++" | "--" | "==" | "/=" | "=<" | "<" |
+  ">=" | ">" | "=:=" | "=/=" | "." | ".." | "..."
+}
+
+anyKeyword {
+  afterKeyword | andalsoKeyword | andKeyword | bandKeyword | beginKeyword | bnotKeyword | borKeyword |
+  bslKeyword | bsrKeyword | bxorKeyword | caseKeyword | catchKeyword | condKeyword | divKeyword |
+  elseKeyword | endKeyword | funKeyword | ifKeyword | letKeyword | maybeKeyword | notKeyword |
+  ofKeyword | orKeyword | orelseKeyword | receiveKeyword | remKeyword | tryKeyword | whenKeyword |
+  xorKeyword
+}
+
+FunctionDeclaration { FunctionClause (";" FunctionClause)* }
+
+FunctionClause { FunctionName ArgList Guard? "->" body }
+
+Guard { whenKeyword guardSequence }
+
+guardSequence { body (";" body)* }
+
+body { expression ("," expression)* }
+
+topType { AnnotatedType | type | UnionType }
+
+UnionType { type !union "|" topType }
+
+AnnotatedType { Variable "::" topType }
+
+type {
+  RangeType { type !range ".." type } |
+  BinaryType {
+    type !mult ("*" | "/" | divKeyword | remKeyword | bandKeyword) type |
+    type !add ("+" | "-" | borKeyword | bxorKeyword | bslKeyword | bsrKeyword) type
+  } |
+  UnaryType { !prefix ("+" | "-" | bnotKeyword) type } |
+  typeMax
+}
+
+typeMax {
+  Variable |
+  Atom |
+  Number |
+  Character |
+  MacroCall |
+  ParenthesizedType { "(" topType ")" } |
+  ListType { "[" (topType ("," "...")?)? "]" } |
+  TupleType { "{" commaSep<topType> "}" } |
+  MapType { "#" "{" commaSep<MapFieldType> "}" } |
+  RecordType { "#" RecordName "{" commaSep<FieldType> "}" } |
+  BitStringType { "<<" commaSep<BitStringTypeSegment> ">>" } |
+  FunType { funKeyword "(" ("(" ("..." | commaSep<topType>) ")" "->" topType)? ")" } |
+  UserType { TypeName TypeArguments } |
+  RemoteType { (ModuleName | MacroCall) ":" (TypeName TypeArguments | MacroCall) }
+}
+
+TypeArguments { "(" commaSep<topType> ")" }
+
+MapFieldType { topType ("=>" | ":=") topType }
+
+FieldType { FieldName "::" topType }
+
+BitStringTypeSegment { Variable ":" type }
+
+expression {
+  exprMax |
+  CallExpression |
+  RemoteExpression |
+  hashExpression |
+  UnaryExpression |
+  BinaryExpression |
+  MatchExpression |
+  SendExpression |
+  CatchExpression
+}
+
+exprMax {
+  Variable |
+  Atom |
+  Number |
+  Character |
+  stringLike |
+  MacroCall |
+  Concatenation |
+  List |
+  ListComprehension |
+  Bitstring |
+  BitstringComprehension |
+  Tuple |
+  ParenthesizedExpression |
+  BlockExpression |
+  IfExpression |
+  CaseExpression |
+  ReceiveExpression |
+  FunExpression |
+  TryExpression |
+  MaybeExpression
+}
+
+stringLike { String | TripleString | sigil }
+
+stringItem { stringLike | MacroCall }
+
+Concatenation { stringItem stringItem+ }
+
+sigil { SigilPrefix (String | TripleString) | SigilString }
+
+MacroCall { Macro (!macroArgs ArgList)? }
+
+CallExpression { (exprMax | RemoteExpression) ArgList }
+
+RemoteExpression { (ModuleName | remoteSide) ":" hashOperand }
+
+remoteSide {
+  Variable | MacroCall | ParenthesizedExpression | Number | Character | stringLike | List | Tuple |
+  Bitstring | BlockExpression | IfExpression | CaseExpression | ReceiveExpression | FunExpression |
+  TryExpression | MaybeExpression | ListComprehension | BitstringComprehension | Concatenation
+}
+
+hashExpression {
+  Map |
+  MapUpdate { hashOperand "#" mapBody } |
+  MapComprehension { "#" "{" MapField "||" qualifiers "}" } |
+  Record { "#" RecordName recordBody } |
+  RecordUpdate { hashOperand "#" RecordName recordBody } |
+  RecordIndex { "#" RecordName "." FieldName } |
+  RecordAccess { hashOperand "#" RecordName "." FieldName }
+}
+
+hashOperand { exprMax | hashExpression }
+
+Map { "#" mapBody }
+
+mapBody { "{" commaSep<MapField> "}" }
+
+MapField { expression ("=>" | ":=") expression }
+
+recordBody { "{" commaSep<RecordField> "}" }
+
+RecordField { (FieldName | Variable) "=" expression }
+
+UnaryExpression { !prefix ("+" | "-" | bnotKeyword | notKeyword) expression }
+
+BinaryExpression {
+  expression !mult ("*" | "/" | divKeyword | remKeyword | bandKeyword | andKeyword) expression |
+  expression !add ("+" | "-" | borKeyword | bxorKeyword | bslKeyword | bsrKeyword | orKeyword | xorKeyword) expression |
+  expression !list ("++" | "--") expression |
+  expression !compare ("==" | "/=" | "=<" | "<" | ">=" | ">" | "=:=" | "=/=") expression |
+  expression !andalso andalsoKeyword expression |
+  expression !orelse orelseKeyword expression
+}
+
+MatchExpression { expression !assign ("=" | "?=") expression }
+
+SendExpression { expression !assign "!" expression }
+
+CatchExpression { !catch catchKeyword expression }
+
+ArgList { "(" commaSep<expression> ")" }
+
+List { "[" (expression ("," expression)* ("|" expression)?)? "]" }
+
+ListComprehension { "[" expression "||" qualifiers "]" }
+
+qualifiers { qualifier (("," | "&&") qualifier)* }
+
+qualifier {
+  expression |
+  Generator { (expression | expression ":=" expression) ("<-" | "<:-" | "<=" | "<:=") expression }
+}
+
+Bitstring { "<<" commaSep<BitstringElement> ">>" }
+
+BitstringComprehension { "<<" exprMax "||" qualifiers ">>" }
+
+BitstringElement { bitValue (":" exprMax)? ("/" BitTypeList)? }
+
+bitValue { exprMax | bitUnary }
+
+bitUnary[@name=UnaryExpression] { ("+" | "-" | bnotKeyword | notKeyword) exprMax }
+
+BitTypeList { BitType ("-" BitType)* }
+
+BitType { atom (":" Number)? }
+
+Tuple { "{" commaSep<expression> "}" }
+
+ParenthesizedExpression { "(" expression ")" }
+
+BlockExpression { beginKeyword body endKeyword }
+
+IfExpression { ifKeyword IfClause (";" IfClause)* endKeyword }
+
+IfClause { guardSequence "->" body }
+
+CaseExpression { caseKeyword expression ofKeyword clauses endKeyword }
+
+clauses { Clause (";" Clause)* }
+
+Clause { expression Guard? "->" body }
+
+ReceiveExpression {
+  receiveKeyword clauses? AfterClause? endKeyword
+}
+
+AfterClause { afterKeyword expression "->" body }
+
+TryExpression {
+  tryKeyword body
+  (ofKeyword clauses)?
+  (catchKeyword CatchClause (";" CatchClause)*)?
+  (afterKeyword body)?
+  endKeyword
+}
+
+CatchClause { (expression | RemoteExpression ":" Variable) Guard? "->" body }
+
+MaybeExpression { maybeKeyword body (elseKeyword clauses)? endKeyword }
+
+FunExpression {
+  funKeyword (FunctionReference | FunClause (";" FunClause)* endKeyword)
+}
+
+FunctionReference {
+  ((ModuleName | Variable | MacroCall) ":")? (Atom | Variable | MacroCall) "/" (Number | Variable | MacroCall)
+}
+
+FunClause { Variable? ArgList Guard? "->" body }
+
+Atom { atom }
+
+FunctionName { atom }
+
+ModuleName { atom }
+
+RecordName { atom | Macro }
+
+FieldName { atom }
+
+TypeName { atom }
+
+Variable { variable }
+
+atom { atomName | quotedAtom }
+
+commaSep<item> { (item ("," item)*)? }
+
+afterKeyword[@name=after] { @specialize<atomName, "after"> }
+andalsoKeyword[@name=andalso] { @specialize<atomName, "andalso"> }
+andKeyword[@name=and] { @specialize<atomName, "and"> }
+bandKeyword[@name=band] { @specialize<atomName, "band"> }
+beginKeyword[@name=begin] { @specialize<atomName, "begin"> }
+bnotKeyword[@name=bnot] { @specialize<atomName, "bnot"> }
+borKeyword[@name=bor] { @specialize<atomName, "bor"> }
+bslKeyword[@name=bsl] { @specialize<atomName, "bsl"> }
+bsrKeyword[@name=bsr] { @specialize<atomName, "bsr"> }
+bxorKeyword[@name=bxor] { @specialize<atomName, "bxor"> }
+caseKeyword[@name=case] { @specialize<atomName, "case"> }
+catchKeyword[@name=catch] { @specialize<atomName, "catch"> }
+condKeyword[@name=cond] { @specialize<atomName, "cond"> }
+divKeyword[@name=div] { @specialize<atomName, "div"> }
+elseKeyword[@name=else] { @specialize<atomName, "else"> }
+endKeyword[@name=end] { @specialize<atomName, "end"> }
+funKeyword[@name=fun] { @specialize<atomName, "fun"> }
+ifKeyword[@name=if] { @specialize<atomName, "if"> }
+letKeyword[@name=let] { @specialize<atomName, "let"> }
+maybeKeyword[@name=maybe] { @specialize<atomName, "maybe"> }
+notKeyword[@name=not] { @specialize<atomName, "not"> }
+ofKeyword[@name=of] { @specialize<atomName, "of"> }
+orKeyword[@name=or] { @specialize<atomName, "or"> }
+orelseKeyword[@name=orelse] { @specialize<atomName, "orelse"> }
+receiveKeyword[@name=receive] { @specialize<atomName, "receive"> }
+remKeyword[@name=rem] { @specialize<atomName, "rem"> }
+tryKeyword[@name=try] { @specialize<atomName, "try"> }
+whenKeyword[@name=when] { @specialize<atomName, "when"> }
+xorKeyword[@name=xor] { @specialize<atomName, "xor"> }
+
+@skip { space | Comment }
+
+@skip {} {
+  String { '"' (stringContent | Escape)* '"' }
+}
+
+@external tokens formEndTokenizer from "./tokens.ts" { formEnd[@name="."], defineClose[@name=")"] }
+
+@external tokens attributeTokenizer from "./tokens.ts" {
+  attributeName[@name=AttributeName],
+  typeAttributeName[@name=AttributeName],
+  specAttributeName[@name=AttributeName],
+  recordAttributeName[@name=AttributeName],
+  defineAttributeName[@name=AttributeName]
+}
+
+@external tokens tripleStringTokenizer from "./tokens.ts" { TripleString }
+
+@tokens {
+  space { @whitespace+ }
+  Comment { "%" ![\n]* }
+  Shebang { "#!" ![\n]* }
+  nameChar { $[a-zA-Z0-9_@\u{c0}-\u{d6}\u{d8}-\u{f6}\u{f8}-\u{ff}] }
+  atomName { $[a-z\u{df}-\u{f6}\u{f8}-\u{ff}] nameChar* }
+  variable { $[A-Z_\u{c0}-\u{d6}\u{d8}-\u{de}] nameChar* }
+  quotedAtom { "'" (!['\\] | "\\" _)* "'" }
+  Macro { "?" "?"? $[ \t]* (atomName | variable | quotedAtom) }
+  hex { $[0-9a-fA-F] }
+  escapeBody { $[0-7] $[0-7]? $[0-7]? | "x" hex hex | "x{" hex+ "}" | "^" _ | _ }
+  Escape { "\\" escapeBody }
+  stringContent { ![\\"\n]+ | "\n" }
+  Character { "$" ("\\" escapeBody | _) }
+  digits { $[0-9] ("_"? $[0-9])* }
+  Number {
+    digits ("#" $[0-9a-zA-Z] ("_"? $[0-9a-zA-Z])* | "." digits ($[eE] $[+-]? digits)?)?
+  }
+  SigilPrefix { "~" $[a-zA-Z]? }
+  SigilString {
+    "~" $[A-Z] '"' ![\n"]+ '"' |
+    "~" $[a-zA-Z]? (
+      "(" ![)]* ")" | "[" ![\]]* "]" | "{" ![}]* "}" | "<" ![>]* ">" |
+      "/" ![/]* "/" | "|" ![|]* "|" | "'" ![']* "'" | "`" ![`]* "`" | "#" ![#]* "#"
+    )
+  }
+  '"'
+  "(" ")" "[" "]" "{" "}" "<<" ">>"
+  "," ";" ":" "::" "#" "|" "||" "->" "=>" ":=" "<-" "<=" "<:-" "<:=" "&&"
+  "=" "?=" "!" "+" "-" "*" "/" "++" "--"
+  "==" "/=" "=<" "<" ">=" ">" "=:=" "=/="
+  "." ".." "..."
+  @precedence { Shebang, "#" }
+}
+
+@external propSource erlangHighlighting from "./highlight.ts"
+
+@detectDelim

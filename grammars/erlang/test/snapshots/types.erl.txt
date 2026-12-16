@@ -1,0 +1,535 @@
+ 1 │ -module(types).
+   │ └─────┤│└───┤│└─ "." · punctuation         in Module
+   │       ││    │└── ")" · punctuation         in Module › Attribute › ArgList
+   │       ││    └─── Atom · atom               in Module › Attribute › ArgList
+   │       │└──────── "(" · punctuation         in Module › Attribute › ArgList
+   │       └───────── AttributeName · keyword   in Module › Attribute
+ 2 │ -export([f/1, g/2, h/0]).
+   │ └─────┤││││││ ││││ │││││└─ "." · punctuation         in Module
+   │       │││││││ ││││ ││││└── ")" · punctuation         in Module › Attribute › ArgList
+   │       │││││││ ││││ │││└─── "]" · punctuation         in Module › Attribute › ArgList › List
+   │       │││││││ ││││ ││└──── Number · number           in Module › Attribute › ArgList › List › BinaryExpression
+   │       │││││││ ││││ │└───── "/" · operator            in Module › Attribute › ArgList › List › BinaryExpression
+   │       │││││││ ││││ └────── Atom · atom               in Module › Attribute › ArgList › List › BinaryExpression
+   │       │││││││ │││└──────── "," · punctuation         in Module › Attribute › ArgList › List
+   │       │││││││ ││└───────── Number · number           in Module › Attribute › ArgList › List › BinaryExpression
+   │       │││││││ │└────────── "/" · operator            in Module › Attribute › ArgList › List › BinaryExpression
+   │       │││││││ └─────────── Atom · atom               in Module › Attribute › ArgList › List › BinaryExpression
+   │       ││││││└───────────── "," · punctuation         in Module › Attribute › ArgList › List
+   │       │││││└────────────── Number · number           in Module › Attribute › ArgList › List › BinaryExpression
+   │       ││││└─────────────── "/" · operator            in Module › Attribute › ArgList › List › BinaryExpression
+   │       │││└──────────────── Atom · atom               in Module › Attribute › ArgList › List › BinaryExpression
+   │       ││└───────────────── "[" · punctuation         in Module › Attribute › ArgList › List
+   │       │└────────────────── "(" · punctuation         in Module › Attribute › ArgList
+   │       └─────────────────── AttributeName · keyword   in Module › Attribute
+ 3 │ -export_type([t/0, tree/1]).
+   │ └──────────┤││││││ └──┤││││└─ "." · punctuation         in Module
+   │            │││││││    ││││└── ")" · punctuation         in Module › Attribute › ArgList
+   │            │││││││    │││└─── "]" · punctuation         in Module › Attribute › ArgList › List
+   │            │││││││    ││└──── Number · number           in Module › Attribute › ArgList › List › BinaryExpression
+   │            │││││││    │└───── "/" · operator            in Module › Attribute › ArgList › List › BinaryExpression
+   │            │││││││    └────── Atom · atom               in Module › Attribute › ArgList › List › BinaryExpression
+   │            ││││││└─────────── "," · punctuation         in Module › Attribute › ArgList › List
+   │            │││││└──────────── Number · number           in Module › Attribute › ArgList › List › BinaryExpression
+   │            ││││└───────────── "/" · operator            in Module › Attribute › ArgList › List › BinaryExpression
+   │            │││└────────────── Atom · atom               in Module › Attribute › ArgList › List › BinaryExpression
+   │            ││└─────────────── "[" · punctuation         in Module › Attribute › ArgList › List
+   │            │└──────────────── "(" · punctuation         in Module › Attribute › ArgList
+   │            └───────────────── AttributeName · keyword   in Module › Attribute
+ 4 │
+ 5 │ -type t() :: atom() | {ok, term()} | {error, Reason :: string()}.
+   │ └───┤ │││ └┤ └──┤││ │ │└┤│ └──┤│││ │ │└───┤│ └────┤ └┤ └────┤│││└─ "." · punctuation         in Module
+   │     │ │││  │    │││ │ │ ││    ││││ │ │    ││      │  │      │││└── "}" · punctuation         in Module › TypeAttribute › UnionType › UnionType › TupleType
+   │     │ │││  │    │││ │ │ ││    ││││ │ │    ││      │  │      ││└─── ")" · punctuation         in Module › TypeAttribute › UnionType › UnionType › TupleType › AnnotatedType › UserType › TypeArguments
+   │     │ │││  │    │││ │ │ ││    ││││ │ │    ││      │  │      │└──── "(" · punctuation         in Module › TypeAttribute › UnionType › UnionType › TupleType › AnnotatedType › UserType › TypeArguments
+   │     │ │││  │    │││ │ │ ││    ││││ │ │    ││      │  │      └───── TypeName · typeName       in Module › TypeAttribute › UnionType › UnionType › TupleType › AnnotatedType › UserType
+   │     │ │││  │    │││ │ │ ││    ││││ │ │    ││      │  └──────────── "::" · operator           in Module › TypeAttribute › UnionType › UnionType › TupleType › AnnotatedType
+   │     │ │││  │    │││ │ │ ││    ││││ │ │    ││      └─────────────── Variable · variableName   in Module › TypeAttribute › UnionType › UnionType › TupleType › AnnotatedType
+   │     │ │││  │    │││ │ │ ││    ││││ │ │    │└────────────────────── "," · punctuation         in Module › TypeAttribute › UnionType › UnionType › TupleType
+   │     │ │││  │    │││ │ │ ││    ││││ │ │    └─────────────────────── Atom · atom               in Module › TypeAttribute › UnionType › UnionType › TupleType
+   │     │ │││  │    │││ │ │ ││    ││││ │ └──────────────────────────── "{" · punctuation         in Module › TypeAttribute › UnionType › UnionType › TupleType
+   │     │ │││  │    │││ │ │ ││    ││││ └────────────────────────────── "|" · operator            in Module › TypeAttribute › UnionType › UnionType
+   │     │ │││  │    │││ │ │ ││    │││└──────────────────────────────── "}" · punctuation         in Module › TypeAttribute › UnionType › UnionType › TupleType
+   │     │ │││  │    │││ │ │ ││    ││└───────────────────────────────── ")" · punctuation         in Module › TypeAttribute › UnionType › UnionType › TupleType › UserType › TypeArguments
+   │     │ │││  │    │││ │ │ ││    │└────────────────────────────────── "(" · punctuation         in Module › TypeAttribute › UnionType › UnionType › TupleType › UserType › TypeArguments
+   │     │ │││  │    │││ │ │ ││    └─────────────────────────────────── TypeName · typeName       in Module › TypeAttribute › UnionType › UnionType › TupleType › UserType
+   │     │ │││  │    │││ │ │ │└──────────────────────────────────────── "," · punctuation         in Module › TypeAttribute › UnionType › UnionType › TupleType
+   │     │ │││  │    │││ │ │ └───────────────────────────────────────── Atom · atom               in Module › TypeAttribute › UnionType › UnionType › TupleType
+   │     │ │││  │    │││ │ └─────────────────────────────────────────── "{" · punctuation         in Module › TypeAttribute › UnionType › UnionType › TupleType
+   │     │ │││  │    │││ └───────────────────────────────────────────── "|" · operator            in Module › TypeAttribute › UnionType
+   │     │ │││  │    ││└─────────────────────────────────────────────── ")" · punctuation         in Module › TypeAttribute › UnionType › UserType › TypeArguments
+   │     │ │││  │    │└──────────────────────────────────────────────── "(" · punctuation         in Module › TypeAttribute › UnionType › UserType › TypeArguments
+   │     │ │││  │    └───────────────────────────────────────────────── TypeName · typeName       in Module › TypeAttribute › UnionType › UserType
+   │     │ │││  └────────────────────────────────────────────────────── "::" · operator           in Module › TypeAttribute
+   │     │ ││└───────────────────────────────────────────────────────── ")" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │ │└────────────────────────────────────────────────────────── "(" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │ └─────────────────────────────────────────────────────────── TypeName · typeName       in Module › TypeAttribute
+   │     └───────────────────────────────────────────────────────────── AttributeName · keyword   in Module › TypeAttribute
+ 6 │ -type tree(T) :: leaf | {node, tree(T), T, tree(T)}.
+   │ └───┤ └──┤│││ └┤ └──┤ │ │└──┤│ └──┤││││ ││ └──┤││││└─ "." · punctuation         in Module
+   │     │    ││││  │    │ │ │   ││    │││││ ││    ││││└── "}" · punctuation         in Module › TypeAttribute › UnionType › TupleType
+   │     │    ││││  │    │ │ │   ││    │││││ ││    │││└─── ")" · punctuation         in Module › TypeAttribute › UnionType › TupleType › UserType › TypeArguments
+   │     │    ││││  │    │ │ │   ││    │││││ ││    ││└──── Variable · variableName   in Module › TypeAttribute › UnionType › TupleType › UserType › TypeArguments
+   │     │    ││││  │    │ │ │   ││    │││││ ││    │└───── "(" · punctuation         in Module › TypeAttribute › UnionType › TupleType › UserType › TypeArguments
+   │     │    ││││  │    │ │ │   ││    │││││ ││    └────── TypeName · typeName       in Module › TypeAttribute › UnionType › TupleType › UserType
+   │     │    ││││  │    │ │ │   ││    │││││ │└─────────── "," · punctuation         in Module › TypeAttribute › UnionType › TupleType
+   │     │    ││││  │    │ │ │   ││    │││││ └──────────── Variable · variableName   in Module › TypeAttribute › UnionType › TupleType
+   │     │    ││││  │    │ │ │   ││    ││││└────────────── "," · punctuation         in Module › TypeAttribute › UnionType › TupleType
+   │     │    ││││  │    │ │ │   ││    │││└─────────────── ")" · punctuation         in Module › TypeAttribute › UnionType › TupleType › UserType › TypeArguments
+   │     │    ││││  │    │ │ │   ││    ││└──────────────── Variable · variableName   in Module › TypeAttribute › UnionType › TupleType › UserType › TypeArguments
+   │     │    ││││  │    │ │ │   ││    │└───────────────── "(" · punctuation         in Module › TypeAttribute › UnionType › TupleType › UserType › TypeArguments
+   │     │    ││││  │    │ │ │   ││    └────────────────── TypeName · typeName       in Module › TypeAttribute › UnionType › TupleType › UserType
+   │     │    ││││  │    │ │ │   │└─────────────────────── "," · punctuation         in Module › TypeAttribute › UnionType › TupleType
+   │     │    ││││  │    │ │ │   └──────────────────────── Atom · atom               in Module › TypeAttribute › UnionType › TupleType
+   │     │    ││││  │    │ │ └──────────────────────────── "{" · punctuation         in Module › TypeAttribute › UnionType › TupleType
+   │     │    ││││  │    │ └────────────────────────────── "|" · operator            in Module › TypeAttribute › UnionType
+   │     │    ││││  │    └──────────────────────────────── Atom · atom               in Module › TypeAttribute › UnionType
+   │     │    ││││  └───────────────────────────────────── "::" · operator           in Module › TypeAttribute
+   │     │    │││└──────────────────────────────────────── ")" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │    ││└───────────────────────────────────────── Variable · variableName   in Module › TypeAttribute › TypeParameters
+   │     │    │└────────────────────────────────────────── "(" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │    └─────────────────────────────────────────── TypeName · typeName       in Module › TypeAttribute
+   │     └──────────────────────────────────────────────── AttributeName · keyword   in Module › TypeAttribute
+ 7 │ -type byte_range() :: 0..255.
+   │ └───┤ └────────┤││ └┤ │└┤└─┤└─ "." · punctuation         in Module
+   │     │          │││  │ │ │  └── Number · number           in Module › TypeAttribute › RangeType
+   │     │          │││  │ │ └───── ".." · operator           in Module › TypeAttribute › RangeType
+   │     │          │││  │ └─────── Number · number           in Module › TypeAttribute › RangeType
+   │     │          │││  └───────── "::" · operator           in Module › TypeAttribute
+   │     │          ││└──────────── ")" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │          │└───────────── "(" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │          └────────────── TypeName · typeName       in Module › TypeAttribute
+   │     └───────────────────────── AttributeName · keyword   in Module › TypeAttribute
+ 8 │ -type neg() :: -1 | -10..-1.
+   │ └───┤ └─┤││ └┤ ││ │ │└┤└┤││└─ "." · punctuation         in Module
+   │     │   │││  │ ││ │ │ │ ││└── Number · number           in Module › TypeAttribute › UnionType › RangeType › UnaryType
+   │     │   │││  │ ││ │ │ │ │└─── "-" · operator            in Module › TypeAttribute › UnionType › RangeType › UnaryType
+   │     │   │││  │ ││ │ │ │ └──── ".." · operator           in Module › TypeAttribute › UnionType › RangeType
+   │     │   │││  │ ││ │ │ └────── Number · number           in Module › TypeAttribute › UnionType › RangeType › UnaryType
+   │     │   │││  │ ││ │ └──────── "-" · operator            in Module › TypeAttribute › UnionType › RangeType › UnaryType
+   │     │   │││  │ ││ └────────── "|" · operator            in Module › TypeAttribute › UnionType
+   │     │   │││  │ │└──────────── Number · number           in Module › TypeAttribute › UnionType › UnaryType
+   │     │   │││  │ └───────────── "-" · operator            in Module › TypeAttribute › UnionType › UnaryType
+   │     │   │││  └─────────────── "::" · operator           in Module › TypeAttribute
+   │     │   ││└────────────────── ")" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │   │└─────────────────── "(" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │   └──────────────────── TypeName · typeName       in Module › TypeAttribute
+   │     └──────────────────────── AttributeName · keyword   in Module › TypeAttribute
+ 9 │ -type bits() :: <<>> | <<_:8>> | <<_:_*16>> | <<_:4, _:_*8>>.
+   │ └───┤ └──┤││ └┤ └┤└┤ │ └┤│││└┤ │ └┤││││└┤└┤ │ └┤││││ │││││└┤└─ "." · punctuation         in Module
+   │     │    │││  │  │ │ │  ││││ │ │  │││││ │ │ │  │││││ │││││ └── ">>" · punctuation        in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType
+   │     │    │││  │  │ │ │  ││││ │ │  │││││ │ │ │  │││││ ││││└──── Number · number           in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType › BitStringTypeSegment › BinaryType
+   │     │    │││  │  │ │ │  ││││ │ │  │││││ │ │ │  │││││ │││└───── "*" · operator            in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType › BitStringTypeSegment › BinaryType
+   │     │    │││  │  │ │ │  ││││ │ │  │││││ │ │ │  │││││ ││└────── Variable · variableName   in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType › BitStringTypeSegment › BinaryType
+   │     │    │││  │  │ │ │  ││││ │ │  │││││ │ │ │  │││││ │└─────── ":" · punctuation         in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType › BitStringTypeSegment
+   │     │    │││  │  │ │ │  ││││ │ │  │││││ │ │ │  │││││ └──────── Variable · variableName   in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType › BitStringTypeSegment
+   │     │    │││  │  │ │ │  ││││ │ │  │││││ │ │ │  ││││└────────── "," · punctuation         in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType
+   │     │    │││  │  │ │ │  ││││ │ │  │││││ │ │ │  │││└─────────── Number · number           in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType › BitStringTypeSegment
+   │     │    │││  │  │ │ │  ││││ │ │  │││││ │ │ │  ││└──────────── ":" · punctuation         in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType › BitStringTypeSegment
+   │     │    │││  │  │ │ │  ││││ │ │  │││││ │ │ │  │└───────────── Variable · variableName   in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType › BitStringTypeSegment
+   │     │    │││  │  │ │ │  ││││ │ │  │││││ │ │ │  └────────────── "<<" · punctuation        in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType
+   │     │    │││  │  │ │ │  ││││ │ │  │││││ │ │ └───────────────── "|" · operator            in Module › TypeAttribute › UnionType › UnionType › UnionType
+   │     │    │││  │  │ │ │  ││││ │ │  │││││ │ └─────────────────── ">>" · punctuation        in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType
+   │     │    │││  │  │ │ │  ││││ │ │  │││││ └───────────────────── Number · number           in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType › BitStringTypeSegment › BinaryType
+   │     │    │││  │  │ │ │  ││││ │ │  ││││└─────────────────────── "*" · operator            in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType › BitStringTypeSegment › BinaryType
+   │     │    │││  │  │ │ │  ││││ │ │  │││└──────────────────────── Variable · variableName   in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType › BitStringTypeSegment › BinaryType
+   │     │    │││  │  │ │ │  ││││ │ │  ││└───────────────────────── ":" · punctuation         in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType › BitStringTypeSegment
+   │     │    │││  │  │ │ │  ││││ │ │  │└────────────────────────── Variable · variableName   in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType › BitStringTypeSegment
+   │     │    │││  │  │ │ │  ││││ │ │  └─────────────────────────── "<<" · punctuation        in Module › TypeAttribute › UnionType › UnionType › UnionType › BitStringType
+   │     │    │││  │  │ │ │  ││││ │ └────────────────────────────── "|" · operator            in Module › TypeAttribute › UnionType › UnionType
+   │     │    │││  │  │ │ │  ││││ └──────────────────────────────── ">>" · punctuation        in Module › TypeAttribute › UnionType › UnionType › BitStringType
+   │     │    │││  │  │ │ │  │││└────────────────────────────────── Number · number           in Module › TypeAttribute › UnionType › UnionType › BitStringType › BitStringTypeSegment
+   │     │    │││  │  │ │ │  ││└─────────────────────────────────── ":" · punctuation         in Module › TypeAttribute › UnionType › UnionType › BitStringType › BitStringTypeSegment
+   │     │    │││  │  │ │ │  │└──────────────────────────────────── Variable · variableName   in Module › TypeAttribute › UnionType › UnionType › BitStringType › BitStringTypeSegment
+   │     │    │││  │  │ │ │  └───────────────────────────────────── "<<" · punctuation        in Module › TypeAttribute › UnionType › UnionType › BitStringType
+   │     │    │││  │  │ │ └──────────────────────────────────────── "|" · operator            in Module › TypeAttribute › UnionType
+   │     │    │││  │  │ └────────────────────────────────────────── ">>" · punctuation        in Module › TypeAttribute › UnionType › BitStringType
+   │     │    │││  │  └──────────────────────────────────────────── "<<" · punctuation        in Module › TypeAttribute › UnionType › BitStringType
+   │     │    │││  └─────────────────────────────────────────────── "::" · operator           in Module › TypeAttribute
+   │     │    ││└────────────────────────────────────────────────── ")" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │    │└─────────────────────────────────────────────────── "(" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │    └──────────────────────────────────────────────────── TypeName · typeName       in Module › TypeAttribute
+   │     └───────────────────────────────────────────────────────── AttributeName · keyword   in Module › TypeAttribute
+10 │ -type fun1() :: fun() | fun((...) -> ok) | fun((integer(), atom()) -> [term()]).
+   │ └───┤ └──┤││ └┤ └─┤││ │ └─┤││└─┤│ └┤ └┤│ │ └─┤││└─────┤│││ └──┤│││ └┤ │└──┤││││└─ "." · punctuation         in Module
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   │││      ││││    ││││  │ │   ││││└── ")" · punctuation         in Module › TypeAttribute › UnionType › UnionType › FunType
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   │││      ││││    ││││  │ │   │││└─── "]" · punctuation         in Module › TypeAttribute › UnionType › UnionType › FunType › ListType
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   │││      ││││    ││││  │ │   ││└──── ")" · punctuation         in Module › TypeAttribute › UnionType › UnionType › FunType › ListType › UserType › TypeArguments
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   │││      ││││    ││││  │ │   │└───── "(" · punctuation         in Module › TypeAttribute › UnionType › UnionType › FunType › ListType › UserType › TypeArguments
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   │││      ││││    ││││  │ │   └────── TypeName · typeName       in Module › TypeAttribute › UnionType › UnionType › FunType › ListType › UserType
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   │││      ││││    ││││  │ └────────── "[" · punctuation         in Module › TypeAttribute › UnionType › UnionType › FunType › ListType
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   │││      ││││    ││││  └──────────── "->" · operator           in Module › TypeAttribute › UnionType › UnionType › FunType
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   │││      ││││    │││└─────────────── ")" · punctuation         in Module › TypeAttribute › UnionType › UnionType › FunType
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   │││      ││││    ││└──────────────── ")" · punctuation         in Module › TypeAttribute › UnionType › UnionType › FunType › UserType › TypeArguments
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   │││      ││││    │└───────────────── "(" · punctuation         in Module › TypeAttribute › UnionType › UnionType › FunType › UserType › TypeArguments
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   │││      ││││    └────────────────── TypeName · typeName       in Module › TypeAttribute › UnionType › UnionType › FunType › UserType
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   │││      │││└─────────────────────── "," · punctuation         in Module › TypeAttribute › UnionType › UnionType › FunType
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   │││      ││└──────────────────────── ")" · punctuation         in Module › TypeAttribute › UnionType › UnionType › FunType › UserType › TypeArguments
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   │││      │└───────────────────────── "(" · punctuation         in Module › TypeAttribute › UnionType › UnionType › FunType › UserType › TypeArguments
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   │││      └────────────────────────── TypeName · typeName       in Module › TypeAttribute › UnionType › UnionType › FunType › UserType
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   ││└───────────────────────────────── "(" · punctuation         in Module › TypeAttribute › UnionType › UnionType › FunType
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   │└────────────────────────────────── "(" · punctuation         in Module › TypeAttribute › UnionType › UnionType › FunType
+   │     │    │││  │   │││ │   │││  ││  │  ││ │   └─────────────────────────────────── fun · keyword             in Module › TypeAttribute › UnionType › UnionType › FunType
+   │     │    │││  │   │││ │   │││  ││  │  ││ └─────────────────────────────────────── "|" · operator            in Module › TypeAttribute › UnionType › UnionType
+   │     │    │││  │   │││ │   │││  ││  │  │└───────────────────────────────────────── ")" · punctuation         in Module › TypeAttribute › UnionType › UnionType › FunType
+   │     │    │││  │   │││ │   │││  ││  │  └────────────────────────────────────────── Atom · atom               in Module › TypeAttribute › UnionType › UnionType › FunType
+   │     │    │││  │   │││ │   │││  ││  └───────────────────────────────────────────── "->" · operator           in Module › TypeAttribute › UnionType › UnionType › FunType
+   │     │    │││  │   │││ │   │││  │└──────────────────────────────────────────────── ")" · punctuation         in Module › TypeAttribute › UnionType › UnionType › FunType
+   │     │    │││  │   │││ │   │││  └───────────────────────────────────────────────── "..." · operator          in Module › TypeAttribute › UnionType › UnionType › FunType
+   │     │    │││  │   │││ │   ││└──────────────────────────────────────────────────── "(" · punctuation         in Module › TypeAttribute › UnionType › UnionType › FunType
+   │     │    │││  │   │││ │   │└───────────────────────────────────────────────────── "(" · punctuation         in Module › TypeAttribute › UnionType › UnionType › FunType
+   │     │    │││  │   │││ │   └────────────────────────────────────────────────────── fun · keyword             in Module › TypeAttribute › UnionType › UnionType › FunType
+   │     │    │││  │   │││ └────────────────────────────────────────────────────────── "|" · operator            in Module › TypeAttribute › UnionType
+   │     │    │││  │   ││└──────────────────────────────────────────────────────────── ")" · punctuation         in Module › TypeAttribute › UnionType › FunType
+   │     │    │││  │   │└───────────────────────────────────────────────────────────── "(" · punctuation         in Module › TypeAttribute › UnionType › FunType
+   │     │    │││  │   └────────────────────────────────────────────────────────────── fun · keyword             in Module › TypeAttribute › UnionType › FunType
+   │     │    │││  └────────────────────────────────────────────────────────────────── "::" · operator           in Module › TypeAttribute
+   │     │    ││└───────────────────────────────────────────────────────────────────── ")" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │    │└────────────────────────────────────────────────────────────────────── "(" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │    └─────────────────────────────────────────────────────────────────────── TypeName · typeName       in Module › TypeAttribute
+   │     └──────────────────────────────────────────────────────────────────────────── AttributeName · keyword   in Module › TypeAttribute
+11 │ -type map1() :: #{atom() => integer(), required := binary(), _ => any()}.
+   │ └───┤ └──┤││ └┤ ││└──┤││ └┤ └─────┤│││ └──────┤ └┤ └────┤│││ │ └┤ └─┤│││└─ "." · punctuation         in Module
+   │     │    │││  │ ││   │││  │       ││││        │  │      ││││ │  │   │││└── "}" · punctuation         in Module › TypeAttribute › MapType
+   │     │    │││  │ ││   │││  │       ││││        │  │      ││││ │  │   ││└─── ")" · punctuation         in Module › TypeAttribute › MapType › MapFieldType › UserType › TypeArguments
+   │     │    │││  │ ││   │││  │       ││││        │  │      ││││ │  │   │└──── "(" · punctuation         in Module › TypeAttribute › MapType › MapFieldType › UserType › TypeArguments
+   │     │    │││  │ ││   │││  │       ││││        │  │      ││││ │  │   └───── TypeName · typeName       in Module › TypeAttribute › MapType › MapFieldType › UserType
+   │     │    │││  │ ││   │││  │       ││││        │  │      ││││ │  └───────── "=>" · operator           in Module › TypeAttribute › MapType › MapFieldType
+   │     │    │││  │ ││   │││  │       ││││        │  │      ││││ └──────────── Variable · variableName   in Module › TypeAttribute › MapType › MapFieldType
+   │     │    │││  │ ││   │││  │       ││││        │  │      │││└────────────── "," · punctuation         in Module › TypeAttribute › MapType
+   │     │    │││  │ ││   │││  │       ││││        │  │      ││└─────────────── ")" · punctuation         in Module › TypeAttribute › MapType › MapFieldType › UserType › TypeArguments
+   │     │    │││  │ ││   │││  │       ││││        │  │      │└──────────────── "(" · punctuation         in Module › TypeAttribute › MapType › MapFieldType › UserType › TypeArguments
+   │     │    │││  │ ││   │││  │       ││││        │  │      └───────────────── TypeName · typeName       in Module › TypeAttribute › MapType › MapFieldType › UserType
+   │     │    │││  │ ││   │││  │       ││││        │  └──────────────────────── ":=" · operator           in Module › TypeAttribute › MapType › MapFieldType
+   │     │    │││  │ ││   │││  │       ││││        └─────────────────────────── Atom · atom               in Module › TypeAttribute › MapType › MapFieldType
+   │     │    │││  │ ││   │││  │       │││└──────────────────────────────────── "," · punctuation         in Module › TypeAttribute › MapType
+   │     │    │││  │ ││   │││  │       ││└───────────────────────────────────── ")" · punctuation         in Module › TypeAttribute › MapType › MapFieldType › UserType › TypeArguments
+   │     │    │││  │ ││   │││  │       │└────────────────────────────────────── "(" · punctuation         in Module › TypeAttribute › MapType › MapFieldType › UserType › TypeArguments
+   │     │    │││  │ ││   │││  │       └─────────────────────────────────────── TypeName · typeName       in Module › TypeAttribute › MapType › MapFieldType › UserType
+   │     │    │││  │ ││   │││  └─────────────────────────────────────────────── "=>" · operator           in Module › TypeAttribute › MapType › MapFieldType
+   │     │    │││  │ ││   ││└────────────────────────────────────────────────── ")" · punctuation         in Module › TypeAttribute › MapType › MapFieldType › UserType › TypeArguments
+   │     │    │││  │ ││   │└─────────────────────────────────────────────────── "(" · punctuation         in Module › TypeAttribute › MapType › MapFieldType › UserType › TypeArguments
+   │     │    │││  │ ││   └──────────────────────────────────────────────────── TypeName · typeName       in Module › TypeAttribute › MapType › MapFieldType › UserType
+   │     │    │││  │ │└──────────────────────────────────────────────────────── "{" · punctuation         in Module › TypeAttribute › MapType
+   │     │    │││  │ └───────────────────────────────────────────────────────── "#" · operator            in Module › TypeAttribute › MapType
+   │     │    │││  └─────────────────────────────────────────────────────────── "::" · operator           in Module › TypeAttribute
+   │     │    ││└────────────────────────────────────────────────────────────── ")" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │    │└─────────────────────────────────────────────────────────────── "(" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │    └──────────────────────────────────────────────────────────────── TypeName · typeName       in Module › TypeAttribute
+   │     └───────────────────────────────────────────────────────────────────── AttributeName · keyword   in Module › TypeAttribute
+12 │ -type rec() :: #point{x :: integer()}.
+   │ └───┤ └─┤││ └┤ │└───┤││ └┤ └─────┤│││└─ "." · punctuation          in Module
+   │     │   │││  │ │    │││  │       │││└── "}" · punctuation          in Module › TypeAttribute › RecordType
+   │     │   │││  │ │    │││  │       ││└─── ")" · punctuation          in Module › TypeAttribute › RecordType › FieldType › UserType › TypeArguments
+   │     │   │││  │ │    │││  │       │└──── "(" · punctuation          in Module › TypeAttribute › RecordType › FieldType › UserType › TypeArguments
+   │     │   │││  │ │    │││  │       └───── TypeName · typeName        in Module › TypeAttribute › RecordType › FieldType › UserType
+   │     │   │││  │ │    │││  └───────────── "::" · operator            in Module › TypeAttribute › RecordType › FieldType
+   │     │   │││  │ │    ││└──────────────── FieldName · propertyName   in Module › TypeAttribute › RecordType › FieldType
+   │     │   │││  │ │    │└───────────────── "{" · punctuation          in Module › TypeAttribute › RecordType
+   │     │   │││  │ │    └────────────────── RecordName · className     in Module › TypeAttribute › RecordType
+   │     │   │││  │ └─────────────────────── "#" · operator             in Module › TypeAttribute › RecordType
+   │     │   │││  └───────────────────────── "::" · operator            in Module › TypeAttribute
+   │     │   ││└──────────────────────────── ")" · punctuation          in Module › TypeAttribute › TypeParameters
+   │     │   │└───────────────────────────── "(" · punctuation          in Module › TypeAttribute › TypeParameters
+   │     │   └────────────────────────────── TypeName · typeName        in Module › TypeAttribute
+   │     └────────────────────────────────── AttributeName · keyword    in Module › TypeAttribute
+13 │ -type lists() :: [] | [integer()] | [atom(), ...] | nonempty_list(t()).
+   │ └───┤ └───┤││ └┤ ││ │ │└─────┤│││ │ │└──┤│││ └─┤│ │ └───────────┤│││││└─ "." · punctuation         in Module
+   │     │     │││  │ ││ │ │      ││││ │ │   ││││   ││ │             │││││└── ")" · punctuation         in Module › TypeAttribute › UnionType › UnionType › UnionType › UserType › TypeArguments
+   │     │     │││  │ ││ │ │      ││││ │ │   ││││   ││ │             ││││└─── ")" · punctuation         in Module › TypeAttribute › UnionType › UnionType › UnionType › UserType › TypeArguments › UserType › TypeArguments
+   │     │     │││  │ ││ │ │      ││││ │ │   ││││   ││ │             │││└──── "(" · punctuation         in Module › TypeAttribute › UnionType › UnionType › UnionType › UserType › TypeArguments › UserType › TypeArguments
+   │     │     │││  │ ││ │ │      ││││ │ │   ││││   ││ │             ││└───── TypeName · typeName       in Module › TypeAttribute › UnionType › UnionType › UnionType › UserType › TypeArguments › UserType
+   │     │     │││  │ ││ │ │      ││││ │ │   ││││   ││ │             │└────── "(" · punctuation         in Module › TypeAttribute › UnionType › UnionType › UnionType › UserType › TypeArguments
+   │     │     │││  │ ││ │ │      ││││ │ │   ││││   ││ │             └─────── TypeName · typeName       in Module › TypeAttribute › UnionType › UnionType › UnionType › UserType
+   │     │     │││  │ ││ │ │      ││││ │ │   ││││   ││ └───────────────────── "|" · operator            in Module › TypeAttribute › UnionType › UnionType › UnionType
+   │     │     │││  │ ││ │ │      ││││ │ │   ││││   │└─────────────────────── "]" · punctuation         in Module › TypeAttribute › UnionType › UnionType › UnionType › ListType
+   │     │     │││  │ ││ │ │      ││││ │ │   ││││   └──────────────────────── "..." · operator          in Module › TypeAttribute › UnionType › UnionType › UnionType › ListType
+   │     │     │││  │ ││ │ │      ││││ │ │   │││└──────────────────────────── "," · punctuation         in Module › TypeAttribute › UnionType › UnionType › UnionType › ListType
+   │     │     │││  │ ││ │ │      ││││ │ │   ││└───────────────────────────── ")" · punctuation         in Module › TypeAttribute › UnionType › UnionType › UnionType › ListType › UserType › TypeArguments
+   │     │     │││  │ ││ │ │      ││││ │ │   │└────────────────────────────── "(" · punctuation         in Module › TypeAttribute › UnionType › UnionType › UnionType › ListType › UserType › TypeArguments
+   │     │     │││  │ ││ │ │      ││││ │ │   └─────────────────────────────── TypeName · typeName       in Module › TypeAttribute › UnionType › UnionType › UnionType › ListType › UserType
+   │     │     │││  │ ││ │ │      ││││ │ └─────────────────────────────────── "[" · punctuation         in Module › TypeAttribute › UnionType › UnionType › UnionType › ListType
+   │     │     │││  │ ││ │ │      ││││ └───────────────────────────────────── "|" · operator            in Module › TypeAttribute › UnionType › UnionType
+   │     │     │││  │ ││ │ │      │││└─────────────────────────────────────── "]" · punctuation         in Module › TypeAttribute › UnionType › UnionType › ListType
+   │     │     │││  │ ││ │ │      ││└──────────────────────────────────────── ")" · punctuation         in Module › TypeAttribute › UnionType › UnionType › ListType › UserType › TypeArguments
+   │     │     │││  │ ││ │ │      │└───────────────────────────────────────── "(" · punctuation         in Module › TypeAttribute › UnionType › UnionType › ListType › UserType › TypeArguments
+   │     │     │││  │ ││ │ │      └────────────────────────────────────────── TypeName · typeName       in Module › TypeAttribute › UnionType › UnionType › ListType › UserType
+   │     │     │││  │ ││ │ └───────────────────────────────────────────────── "[" · punctuation         in Module › TypeAttribute › UnionType › UnionType › ListType
+   │     │     │││  │ ││ └─────────────────────────────────────────────────── "|" · operator            in Module › TypeAttribute › UnionType
+   │     │     │││  │ │└───────────────────────────────────────────────────── "]" · punctuation         in Module › TypeAttribute › UnionType › ListType
+   │     │     │││  │ └────────────────────────────────────────────────────── "[" · punctuation         in Module › TypeAttribute › UnionType › ListType
+   │     │     │││  └──────────────────────────────────────────────────────── "::" · operator           in Module › TypeAttribute
+   │     │     ││└─────────────────────────────────────────────────────────── ")" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │     │└──────────────────────────────────────────────────────────── "(" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │     └───────────────────────────────────────────────────────────── TypeName · typeName       in Module › TypeAttribute
+   │     └─────────────────────────────────────────────────────────────────── AttributeName · keyword   in Module › TypeAttribute
+14 │ -type remote() :: gen_server:server_ref() | ?MODULE:t().
+   │ └───┤ └────┤││ └┤ └────────┤│└────────┤││ │ └─────┤││││└─ "." · punctuation         in Module
+   │     │      │││  │          ││         │││ │       ││││└── ")" · punctuation         in Module › TypeAttribute › UnionType › RemoteType › TypeArguments
+   │     │      │││  │          ││         │││ │       │││└─── "(" · punctuation         in Module › TypeAttribute › UnionType › RemoteType › TypeArguments
+   │     │      │││  │          ││         │││ │       ││└──── TypeName · typeName       in Module › TypeAttribute › UnionType › RemoteType
+   │     │      │││  │          ││         │││ │       │└───── ":" · punctuation         in Module › TypeAttribute › UnionType › RemoteType
+   │     │      │││  │          ││         │││ │       └────── Macro · macroName         in Module › TypeAttribute › UnionType › RemoteType › MacroCall
+   │     │      │││  │          ││         │││ └────────────── "|" · operator            in Module › TypeAttribute › UnionType
+   │     │      │││  │          ││         ││└──────────────── ")" · punctuation         in Module › TypeAttribute › UnionType › RemoteType › TypeArguments
+   │     │      │││  │          ││         │└───────────────── "(" · punctuation         in Module › TypeAttribute › UnionType › RemoteType › TypeArguments
+   │     │      │││  │          ││         └────────────────── TypeName · typeName       in Module › TypeAttribute › UnionType › RemoteType
+   │     │      │││  │          │└──────────────────────────── ":" · punctuation         in Module › TypeAttribute › UnionType › RemoteType
+   │     │      │││  │          └───────────────────────────── ModuleName · namespace    in Module › TypeAttribute › UnionType › RemoteType
+   │     │      │││  └──────────────────────────────────────── "::" · operator           in Module › TypeAttribute
+   │     │      ││└─────────────────────────────────────────── ")" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │      │└──────────────────────────────────────────── "(" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │      └───────────────────────────────────────────── TypeName · typeName       in Module › TypeAttribute
+   │     └──────────────────────────────────────────────────── AttributeName · keyword   in Module › TypeAttribute
+15 │ -type big() :: 1 bsl 64.
+   │ └───┤ └─┤││ └┤ │ └─┤ └┤└─ "." · punctuation         in Module
+   │     │   │││  │ │   │  └── Number · number           in Module › TypeAttribute › BinaryType
+   │     │   │││  │ │   └───── bsl · keyword             in Module › TypeAttribute › BinaryType
+   │     │   │││  │ └───────── Number · number           in Module › TypeAttribute › BinaryType
+   │     │   │││  └─────────── "::" · operator           in Module › TypeAttribute
+   │     │   ││└────────────── ")" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │   │└─────────────── "(" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     │   └──────────────── TypeName · typeName       in Module › TypeAttribute
+   │     └──────────────────── AttributeName · keyword   in Module › TypeAttribute
+16 │ -opaque handle() :: reference().
+   │ └─────┤ └────┤││ └┤ └───────┤││└─ "." · punctuation         in Module
+   │       │      │││  │         ││└── ")" · punctuation         in Module › TypeAttribute › UserType › TypeArguments
+   │       │      │││  │         │└─── "(" · punctuation         in Module › TypeAttribute › UserType › TypeArguments
+   │       │      │││  │         └──── TypeName · typeName       in Module › TypeAttribute › UserType
+   │       │      │││  └────────────── "::" · operator           in Module › TypeAttribute
+   │       │      ││└───────────────── ")" · punctuation         in Module › TypeAttribute › TypeParameters
+   │       │      │└────────────────── "(" · punctuation         in Module › TypeAttribute › TypeParameters
+   │       │      └─────────────────── TypeName · typeName       in Module › TypeAttribute
+   │       └────────────────────────── AttributeName · keyword   in Module › TypeAttribute
+17 │ -nominal meter() :: float().
+   │ └──────┤ └───┤││ └┤ └───┤││└─ "." · punctuation         in Module
+   │        │     │││  │     ││└── ")" · punctuation         in Module › TypeAttribute › UserType › TypeArguments
+   │        │     │││  │     │└─── "(" · punctuation         in Module › TypeAttribute › UserType › TypeArguments
+   │        │     │││  │     └──── TypeName · typeName       in Module › TypeAttribute › UserType
+   │        │     │││  └────────── "::" · operator           in Module › TypeAttribute
+   │        │     ││└───────────── ")" · punctuation         in Module › TypeAttribute › TypeParameters
+   │        │     │└────────────── "(" · punctuation         in Module › TypeAttribute › TypeParameters
+   │        │     └─────────────── TypeName · typeName       in Module › TypeAttribute
+   │        └───────────────────── AttributeName · keyword   in Module › TypeAttribute
+18 │ -type(old_style() :: ok).
+   │ └───┤│└───────┤││ └┤ └┤│└─ "." · punctuation         in Module
+   │     ││        │││  │  │└── ")" · punctuation         in Module › TypeAttribute
+   │     ││        │││  │  └─── Atom · atom               in Module › TypeAttribute
+   │     ││        │││  └────── "::" · operator           in Module › TypeAttribute
+   │     ││        ││└───────── ")" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     ││        │└────────── "(" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     ││        └─────────── TypeName · typeName       in Module › TypeAttribute
+   │     │└──────────────────── "(" · punctuation         in Module › TypeAttribute
+   │     └───────────────────── AttributeName · keyword   in Module › TypeAttribute
+19 │ -type(api_result()) :: {ok | x, iolist()}.
+   │ └───┤│└────────┤│││ └┤ │└┤ │ ││ └────┤│││└─ "." · punctuation         in Module
+   │     ││         ││││  │ │ │ │ ││      │││└── "}" · punctuation         in Module › TypeAttribute › TupleType
+   │     ││         ││││  │ │ │ │ ││      ││└─── ")" · punctuation         in Module › TypeAttribute › TupleType › UserType › TypeArguments
+   │     ││         ││││  │ │ │ │ ││      │└──── "(" · punctuation         in Module › TypeAttribute › TupleType › UserType › TypeArguments
+   │     ││         ││││  │ │ │ │ ││      └───── TypeName · typeName       in Module › TypeAttribute › TupleType › UserType
+   │     ││         ││││  │ │ │ │ │└──────────── "," · punctuation         in Module › TypeAttribute › TupleType
+   │     ││         ││││  │ │ │ │ └───────────── Atom · atom               in Module › TypeAttribute › TupleType › UnionType
+   │     ││         ││││  │ │ │ └─────────────── "|" · operator            in Module › TypeAttribute › TupleType › UnionType
+   │     ││         ││││  │ │ └───────────────── Atom · atom               in Module › TypeAttribute › TupleType › UnionType
+   │     ││         ││││  │ └─────────────────── "{" · punctuation         in Module › TypeAttribute › TupleType
+   │     ││         ││││  └───────────────────── "::" · operator           in Module › TypeAttribute
+   │     ││         │││└──────────────────────── ")" · punctuation         in Module › TypeAttribute
+   │     ││         ││└───────────────────────── ")" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     ││         │└────────────────────────── "(" · punctuation         in Module › TypeAttribute › TypeParameters
+   │     ││         └─────────────────────────── TypeName · typeName       in Module › TypeAttribute
+   │     │└───────────────────────────────────── "(" · punctuation         in Module › TypeAttribute
+   │     └────────────────────────────────────── AttributeName · keyword   in Module › TypeAttribute
+20 │
+21 │ -callback init(Args :: term()) -> {ok, State :: term()} | {stop, Reason :: term()}.
+   │ └───────┤ └──┤│└──┤ └┤ └──┤│││ └┤ │└┤│ └───┤ └┤ └──┤│││ │ │└──┤│ └────┤ └┤ └──┤│││└─ "." · punctuation                        in Module
+   │         │    ││   │  │    ││││  │ │ ││     │  │    ││││ │ │   ││      │  │    │││└── "}" · punctuation                        in Module › SpecAttribute › FunctionType › UnionType › TupleType
+   │         │    ││   │  │    ││││  │ │ ││     │  │    ││││ │ │   ││      │  │    ││└─── ")" · punctuation                        in Module › SpecAttribute › FunctionType › UnionType › TupleType › AnnotatedType › UserType › TypeArguments
+   │         │    ││   │  │    ││││  │ │ ││     │  │    ││││ │ │   ││      │  │    │└──── "(" · punctuation                        in Module › SpecAttribute › FunctionType › UnionType › TupleType › AnnotatedType › UserType › TypeArguments
+   │         │    ││   │  │    ││││  │ │ ││     │  │    ││││ │ │   ││      │  │    └───── TypeName · typeName                      in Module › SpecAttribute › FunctionType › UnionType › TupleType › AnnotatedType › UserType
+   │         │    ││   │  │    ││││  │ │ ││     │  │    ││││ │ │   ││      │  └────────── "::" · operator                          in Module › SpecAttribute › FunctionType › UnionType › TupleType › AnnotatedType
+   │         │    ││   │  │    ││││  │ │ ││     │  │    ││││ │ │   ││      └───────────── Variable · variableName                  in Module › SpecAttribute › FunctionType › UnionType › TupleType › AnnotatedType
+   │         │    ││   │  │    ││││  │ │ ││     │  │    ││││ │ │   │└──────────────────── "," · punctuation                        in Module › SpecAttribute › FunctionType › UnionType › TupleType
+   │         │    ││   │  │    ││││  │ │ ││     │  │    ││││ │ │   └───────────────────── Atom · atom                              in Module › SpecAttribute › FunctionType › UnionType › TupleType
+   │         │    ││   │  │    ││││  │ │ ││     │  │    ││││ │ └───────────────────────── "{" · punctuation                        in Module › SpecAttribute › FunctionType › UnionType › TupleType
+   │         │    ││   │  │    ││││  │ │ ││     │  │    ││││ └─────────────────────────── "|" · operator                           in Module › SpecAttribute › FunctionType › UnionType
+   │         │    ││   │  │    ││││  │ │ ││     │  │    │││└───────────────────────────── "}" · punctuation                        in Module › SpecAttribute › FunctionType › UnionType › TupleType
+   │         │    ││   │  │    ││││  │ │ ││     │  │    ││└────────────────────────────── ")" · punctuation                        in Module › SpecAttribute › FunctionType › UnionType › TupleType › AnnotatedType › UserType › TypeArguments
+   │         │    ││   │  │    ││││  │ │ ││     │  │    │└─────────────────────────────── "(" · punctuation                        in Module › SpecAttribute › FunctionType › UnionType › TupleType › AnnotatedType › UserType › TypeArguments
+   │         │    ││   │  │    ││││  │ │ ││     │  │    └──────────────────────────────── TypeName · typeName                      in Module › SpecAttribute › FunctionType › UnionType › TupleType › AnnotatedType › UserType
+   │         │    ││   │  │    ││││  │ │ ││     │  └───────────────────────────────────── "::" · operator                          in Module › SpecAttribute › FunctionType › UnionType › TupleType › AnnotatedType
+   │         │    ││   │  │    ││││  │ │ ││     └──────────────────────────────────────── Variable · variableName                  in Module › SpecAttribute › FunctionType › UnionType › TupleType › AnnotatedType
+   │         │    ││   │  │    ││││  │ │ │└────────────────────────────────────────────── "," · punctuation                        in Module › SpecAttribute › FunctionType › UnionType › TupleType
+   │         │    ││   │  │    ││││  │ │ └─────────────────────────────────────────────── Atom · atom                              in Module › SpecAttribute › FunctionType › UnionType › TupleType
+   │         │    ││   │  │    ││││  │ └───────────────────────────────────────────────── "{" · punctuation                        in Module › SpecAttribute › FunctionType › UnionType › TupleType
+   │         │    ││   │  │    ││││  └─────────────────────────────────────────────────── "->" · operator                          in Module › SpecAttribute › FunctionType
+   │         │    ││   │  │    │││└────────────────────────────────────────────────────── ")" · punctuation                        in Module › SpecAttribute › FunctionType
+   │         │    ││   │  │    ││└─────────────────────────────────────────────────────── ")" · punctuation                        in Module › SpecAttribute › FunctionType › AnnotatedType › UserType › TypeArguments
+   │         │    ││   │  │    │└──────────────────────────────────────────────────────── "(" · punctuation                        in Module › SpecAttribute › FunctionType › AnnotatedType › UserType › TypeArguments
+   │         │    ││   │  │    └───────────────────────────────────────────────────────── TypeName · typeName                      in Module › SpecAttribute › FunctionType › AnnotatedType › UserType
+   │         │    ││   │  └────────────────────────────────────────────────────────────── "::" · operator                          in Module › SpecAttribute › FunctionType › AnnotatedType
+   │         │    ││   └───────────────────────────────────────────────────────────────── Variable · variableName                  in Module › SpecAttribute › FunctionType › AnnotatedType
+   │         │    │└───────────────────────────────────────────────────────────────────── "(" · punctuation                        in Module › SpecAttribute › FunctionType
+   │         │    └────────────────────────────────────────────────────────────────────── FunctionName · variableName.definition   in Module › SpecAttribute
+   │         └─────────────────────────────────────────────────────────────────────────── AttributeName · keyword                  in Module › SpecAttribute
+22 │ -callback handle(term()) -> ok.
+   │ └───────┤ └────┤│└──┤│││ └┤ └┤└─ "." · punctuation                        in Module
+   │         │      ││   ││││  │  └── Atom · atom                              in Module › SpecAttribute › FunctionType
+   │         │      ││   ││││  └───── "->" · operator                          in Module › SpecAttribute › FunctionType
+   │         │      ││   │││└──────── ")" · punctuation                        in Module › SpecAttribute › FunctionType
+   │         │      ││   ││└───────── ")" · punctuation                        in Module › SpecAttribute › FunctionType › UserType › TypeArguments
+   │         │      ││   │└────────── "(" · punctuation                        in Module › SpecAttribute › FunctionType › UserType › TypeArguments
+   │         │      ││   └─────────── TypeName · typeName                      in Module › SpecAttribute › FunctionType › UserType
+   │         │      │└─────────────── "(" · punctuation                        in Module › SpecAttribute › FunctionType
+   │         │      └──────────────── FunctionName · variableName.definition   in Module › SpecAttribute
+   │         └─────────────────────── AttributeName · keyword                  in Module › SpecAttribute
+23 │
+24 │ -spec f(T) -> T when T :: integer().
+   │ └───┤ ││││ └┤ │ └──┤ │ └┤ └─────┤││└─ "." · punctuation                        in Module
+   │     │ ││││  │ │    │ │  │       ││└── ")" · punctuation                        in Module › SpecAttribute › FunctionType › AnnotatedType › UserType › TypeArguments
+   │     │ ││││  │ │    │ │  │       │└─── "(" · punctuation                        in Module › SpecAttribute › FunctionType › AnnotatedType › UserType › TypeArguments
+   │     │ ││││  │ │    │ │  │       └──── TypeName · typeName                      in Module › SpecAttribute › FunctionType › AnnotatedType › UserType
+   │     │ ││││  │ │    │ │  └──────────── "::" · operator                          in Module › SpecAttribute › FunctionType › AnnotatedType
+   │     │ ││││  │ │    │ └─────────────── Variable · variableName                  in Module › SpecAttribute › FunctionType › AnnotatedType
+   │     │ ││││  │ │    └───────────────── when · keyword                           in Module › SpecAttribute › FunctionType
+   │     │ ││││  │ └────────────────────── Variable · variableName                  in Module › SpecAttribute › FunctionType
+   │     │ ││││  └──────────────────────── "->" · operator                          in Module › SpecAttribute › FunctionType
+   │     │ │││└─────────────────────────── ")" · punctuation                        in Module › SpecAttribute › FunctionType
+   │     │ ││└──────────────────────────── Variable · variableName                  in Module › SpecAttribute › FunctionType
+   │     │ │└───────────────────────────── "(" · punctuation                        in Module › SpecAttribute › FunctionType
+   │     │ └────────────────────────────── FunctionName · variableName.definition   in Module › SpecAttribute
+   │     └──────────────────────────────── AttributeName · keyword                  in Module › SpecAttribute
+25 │ f(X) -> X.
+   │ ││││ └┤ │└─ "." · punctuation                        in Module
+   │ ││││  │ └── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause
+   │ ││││  └──── "->" · operator                          in Module › FunctionDeclaration › FunctionClause
+   │ │││└─────── ")" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │ ││└──────── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › ArgList
+   │ │└───────── "(" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │ └────────── FunctionName · variableName.definition   in Module › FunctionDeclaration › FunctionClause
+26 │
+27 │ -spec g(A, B) -> {A, B} when A :: atom(), B :: term();
+   │ └───┤ ││││ ││ └┤ │││ ││ └──┤ │ └┤ └──┤│││ │ └┤ └──┤││└─ ";" · punctuation                        in Module › SpecAttribute
+   │     │ ││││ ││  │ │││ ││    │ │  │    ││││ │  │    ││└── ")" · punctuation                        in Module › SpecAttribute › FunctionType › AnnotatedType › UserType › TypeArguments
+   │     │ ││││ ││  │ │││ ││    │ │  │    ││││ │  │    │└─── "(" · punctuation                        in Module › SpecAttribute › FunctionType › AnnotatedType › UserType › TypeArguments
+   │     │ ││││ ││  │ │││ ││    │ │  │    ││││ │  │    └──── TypeName · typeName                      in Module › SpecAttribute › FunctionType › AnnotatedType › UserType
+   │     │ ││││ ││  │ │││ ││    │ │  │    ││││ │  └───────── "::" · operator                          in Module › SpecAttribute › FunctionType › AnnotatedType
+   │     │ ││││ ││  │ │││ ││    │ │  │    ││││ └──────────── Variable · variableName                  in Module › SpecAttribute › FunctionType › AnnotatedType
+   │     │ ││││ ││  │ │││ ││    │ │  │    │││└────────────── "," · punctuation                        in Module › SpecAttribute › FunctionType
+   │     │ ││││ ││  │ │││ ││    │ │  │    ││└─────────────── ")" · punctuation                        in Module › SpecAttribute › FunctionType › AnnotatedType › UserType › TypeArguments
+   │     │ ││││ ││  │ │││ ││    │ │  │    │└──────────────── "(" · punctuation                        in Module › SpecAttribute › FunctionType › AnnotatedType › UserType › TypeArguments
+   │     │ ││││ ││  │ │││ ││    │ │  │    └───────────────── TypeName · typeName                      in Module › SpecAttribute › FunctionType › AnnotatedType › UserType
+   │     │ ││││ ││  │ │││ ││    │ │  └────────────────────── "::" · operator                          in Module › SpecAttribute › FunctionType › AnnotatedType
+   │     │ ││││ ││  │ │││ ││    │ └───────────────────────── Variable · variableName                  in Module › SpecAttribute › FunctionType › AnnotatedType
+   │     │ ││││ ││  │ │││ ││    └─────────────────────────── when · keyword                           in Module › SpecAttribute › FunctionType
+   │     │ ││││ ││  │ │││ │└──────────────────────────────── "}" · punctuation                        in Module › SpecAttribute › FunctionType › TupleType
+   │     │ ││││ ││  │ │││ └───────────────────────────────── Variable · variableName                  in Module › SpecAttribute › FunctionType › TupleType
+   │     │ ││││ ││  │ ││└─────────────────────────────────── "," · punctuation                        in Module › SpecAttribute › FunctionType › TupleType
+   │     │ ││││ ││  │ │└──────────────────────────────────── Variable · variableName                  in Module › SpecAttribute › FunctionType › TupleType
+   │     │ ││││ ││  │ └───────────────────────────────────── "{" · punctuation                        in Module › SpecAttribute › FunctionType › TupleType
+   │     │ ││││ ││  └─────────────────────────────────────── "->" · operator                          in Module › SpecAttribute › FunctionType
+   │     │ ││││ │└────────────────────────────────────────── ")" · punctuation                        in Module › SpecAttribute › FunctionType
+   │     │ ││││ └─────────────────────────────────────────── Variable · variableName                  in Module › SpecAttribute › FunctionType
+   │     │ │││└───────────────────────────────────────────── "," · punctuation                        in Module › SpecAttribute › FunctionType
+   │     │ ││└────────────────────────────────────────────── Variable · variableName                  in Module › SpecAttribute › FunctionType
+   │     │ │└─────────────────────────────────────────────── "(" · punctuation                        in Module › SpecAttribute › FunctionType
+   │     │ └──────────────────────────────────────────────── FunctionName · variableName.definition   in Module › SpecAttribute
+   │     └────────────────────────────────────────────────── AttributeName · keyword                  in Module › SpecAttribute
+28 │        (integer(), integer()) -> integer().
+   │        │└─────┤│││ └─────┤│││ └┤ └─────┤││└─ "." · punctuation     in Module
+   │        │      ││││       ││││  │       ││└── ")" · punctuation     in Module › SpecAttribute › FunctionType › UserType › TypeArguments
+   │        │      ││││       ││││  │       │└─── "(" · punctuation     in Module › SpecAttribute › FunctionType › UserType › TypeArguments
+   │        │      ││││       ││││  │       └──── TypeName · typeName   in Module › SpecAttribute › FunctionType › UserType
+   │        │      ││││       ││││  └──────────── "->" · operator       in Module › SpecAttribute › FunctionType
+   │        │      ││││       │││└─────────────── ")" · punctuation     in Module › SpecAttribute › FunctionType
+   │        │      ││││       ││└──────────────── ")" · punctuation     in Module › SpecAttribute › FunctionType › UserType › TypeArguments
+   │        │      ││││       │└───────────────── "(" · punctuation     in Module › SpecAttribute › FunctionType › UserType › TypeArguments
+   │        │      ││││       └────────────────── TypeName · typeName   in Module › SpecAttribute › FunctionType › UserType
+   │        │      │││└────────────────────────── "," · punctuation     in Module › SpecAttribute › FunctionType
+   │        │      ││└─────────────────────────── ")" · punctuation     in Module › SpecAttribute › FunctionType › UserType › TypeArguments
+   │        │      │└──────────────────────────── "(" · punctuation     in Module › SpecAttribute › FunctionType › UserType › TypeArguments
+   │        │      └───────────────────────────── TypeName · typeName   in Module › SpecAttribute › FunctionType › UserType
+   │        └──────────────────────────────────── "(" · punctuation     in Module › SpecAttribute › FunctionType
+29 │ g(A, B) when is_integer(A) -> A + B;
+   │ ││││ ││ └──┤ └────────┤│││ └┤ │ │ │└─ ";" · punctuation                        in Module › FunctionDeclaration
+   │ ││││ ││    │          ││││  │ │ │ └── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › BinaryExpression
+   │ ││││ ││    │          ││││  │ │ └──── "+" · operator                           in Module › FunctionDeclaration › FunctionClause › BinaryExpression
+   │ ││││ ││    │          ││││  │ └────── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › BinaryExpression
+   │ ││││ ││    │          ││││  └──────── "->" · operator                          in Module › FunctionDeclaration › FunctionClause
+   │ ││││ ││    │          │││└─────────── ")" · punctuation                        in Module › FunctionDeclaration › FunctionClause › Guard › CallExpression › ArgList
+   │ ││││ ││    │          ││└──────────── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › Guard › CallExpression › ArgList
+   │ ││││ ││    │          │└───────────── "(" · punctuation                        in Module › FunctionDeclaration › FunctionClause › Guard › CallExpression › ArgList
+   │ ││││ ││    │          └────────────── Atom · variableName                      in Module › FunctionDeclaration › FunctionClause › Guard › CallExpression
+   │ ││││ ││    └───────────────────────── when · keyword                           in Module › FunctionDeclaration › FunctionClause › Guard
+   │ ││││ │└────────────────────────────── ")" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │ ││││ └─────────────────────────────── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › ArgList
+   │ │││└───────────────────────────────── "," · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │ ││└────────────────────────────────── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › ArgList
+   │ │└─────────────────────────────────── "(" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │ └──────────────────────────────────── FunctionName · variableName.definition   in Module › FunctionDeclaration › FunctionClause
+30 │ g(A, B) -> {A, B}.
+   │ ││││ ││ └┤ │││ ││└─ "." · punctuation                        in Module
+   │ ││││ ││  │ │││ │└── "}" · punctuation                        in Module › FunctionDeclaration › FunctionClause › Tuple
+   │ ││││ ││  │ │││ └─── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › Tuple
+   │ ││││ ││  │ ││└───── "," · punctuation                        in Module › FunctionDeclaration › FunctionClause › Tuple
+   │ ││││ ││  │ │└────── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › Tuple
+   │ ││││ ││  │ └─────── "{" · punctuation                        in Module › FunctionDeclaration › FunctionClause › Tuple
+   │ ││││ ││  └───────── "->" · operator                          in Module › FunctionDeclaration › FunctionClause
+   │ ││││ │└──────────── ")" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │ ││││ └───────────── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › ArgList
+   │ │││└─────────────── "," · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │ ││└──────────────── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › ArgList
+   │ │└───────────────── "(" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │ └────────────────── FunctionName · variableName.definition   in Module › FunctionDeclaration › FunctionClause
+31 │
+32 │ -spec types:h() -> ok.
+   │ └───┤ └───┤││││ └┤ └┤└─ "." · punctuation                        in Module
+   │     │     │││││  │  └── Atom · atom                              in Module › SpecAttribute › FunctionType
+   │     │     │││││  └───── "->" · operator                          in Module › SpecAttribute › FunctionType
+   │     │     ││││└──────── ")" · punctuation                        in Module › SpecAttribute › FunctionType
+   │     │     │││└───────── "(" · punctuation                        in Module › SpecAttribute › FunctionType
+   │     │     ││└────────── FunctionName · variableName.definition   in Module › SpecAttribute
+   │     │     │└─────────── ":" · punctuation                        in Module › SpecAttribute
+   │     │     └──────────── ModuleName · namespace                   in Module › SpecAttribute
+   │     └────────────────── AttributeName · keyword                  in Module › SpecAttribute
+33 │ h() -> ok.
+   │ │││ └┤ └┤└─ "." · punctuation                        in Module
+   │ │││  │  └── Atom · atom                              in Module › FunctionDeclaration › FunctionClause
+   │ │││  └───── "->" · operator                          in Module › FunctionDeclaration › FunctionClause
+   │ ││└──────── ")" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │ │└───────── "(" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │ └────────── FunctionName · variableName.definition   in Module › FunctionDeclaration › FunctionClause
+34 │
+35 │ -spec(old() -> ok).
+   │ └───┤│└─┤││ └┤ └┤│└─ "." · punctuation                        in Module
+   │     ││  │││  │  │└── ")" · punctuation                        in Module › SpecAttribute
+   │     ││  │││  │  └─── Atom · atom                              in Module › SpecAttribute › FunctionType
+   │     ││  │││  └────── "->" · operator                          in Module › SpecAttribute › FunctionType
+   │     ││  ││└───────── ")" · punctuation                        in Module › SpecAttribute › FunctionType
+   │     ││  │└────────── "(" · punctuation                        in Module › SpecAttribute › FunctionType
+   │     ││  └─────────── FunctionName · variableName.definition   in Module › SpecAttribute
+   │     │└────────────── "(" · punctuation                        in Module › SpecAttribute
+   │     └─────────────── AttributeName · keyword                  in Module › SpecAttribute
+36 │ -spec ?MODULE:macro_name() -> ok.
+   │ └───┤ └─────┤│└────────┤││ └┤ └┤└─ "." · punctuation                        in Module
+   │     │       ││         │││  │  └── Atom · atom                              in Module › SpecAttribute › FunctionType
+   │     │       ││         │││  └───── "->" · operator                          in Module › SpecAttribute › FunctionType
+   │     │       ││         ││└──────── ")" · punctuation                        in Module › SpecAttribute › FunctionType
+   │     │       ││         │└───────── "(" · punctuation                        in Module › SpecAttribute › FunctionType
+   │     │       ││         └────────── FunctionName · variableName.definition   in Module › SpecAttribute
+   │     │       │└──────────────────── ":" · punctuation                        in Module › SpecAttribute
+   │     │       └───────────────────── Macro · macroName                        in Module › SpecAttribute › MacroCall
+   │     └───────────────────────────── AttributeName · keyword                  in Module › SpecAttribute
+37 │ old() -> ok.
+   │ └─┤││ └┤ └┤└─ "." · punctuation                        in Module
+   │   │││  │  └── Atom · atom                              in Module › FunctionDeclaration › FunctionClause
+   │   │││  └───── "->" · operator                          in Module › FunctionDeclaration › FunctionClause
+   │   ││└──────── ")" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │   │└───────── "(" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │   └────────── FunctionName · variableName.definition   in Module › FunctionDeclaration › FunctionClause
+38 │ macro_name() -> ok.
+   │ └────────┤││ └┤ └┤└─ "." · punctuation                        in Module
+   │          │││  │  └── Atom · atom                              in Module › FunctionDeclaration › FunctionClause
+   │          │││  └───── "->" · operator                          in Module › FunctionDeclaration › FunctionClause
+   │          ││└──────── ")" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │          │└───────── "(" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │          └────────── FunctionName · variableName.definition   in Module › FunctionDeclaration › FunctionClause
