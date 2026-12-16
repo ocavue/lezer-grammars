@@ -1,54 +1,65 @@
 import type { Tree } from '@lezer/common'
-import { highlightTree, tagHighlighter, tags as t } from '@lezer/highlight'
-import * as stylex from '@stylexjs/stylex'
+import { highlightTree, tagHighlighter, tags } from '@lezer/highlight'
 
-import { syntaxStyles as s } from './syntax.styles.ts'
+import { getClassName } from '../styles/shared.ts'
 
-const cls = (style: stylex.StyleXStyles): string => stylex.props(style).className ?? ''
+import { syntaxStyles as styles } from './syntax.styles.ts'
 
 const highlighter = tagHighlighter([
-  { tag: t.comment, class: cls(s.comment) },
-  { tag: [t.keyword, t.self, t.null], class: cls(s.keyword) },
-  { tag: [t.string, t.docString, t.character, t.attributeValue], class: cls(s.string) },
-  { tag: [t.regexp, t.escape, t.special(t.string)], class: cls(s.escape) },
-  { tag: [t.number, t.unit], class: cls(s.number) },
-  { tag: [t.bool, t.atom, t.literal, t.color, t.constant(t.variableName)], class: cls(s.atom) },
-  { tag: [t.propertyName, t.attributeName], class: cls(s.property) },
+  { tag: tags.comment, class: getClassName(styles.comment) },
+  { tag: [tags.keyword, tags.self, tags.null], class: getClassName(styles.keyword) },
+  {
+    tag: [tags.string, tags.docString, tags.character, tags.attributeValue],
+    class: getClassName(styles.string),
+  },
+  {
+    tag: [tags.regexp, tags.escape, tags.special(tags.string)],
+    class: getClassName(styles.escape),
+  },
+  { tag: [tags.number, tags.unit], class: getClassName(styles.number) },
+  {
+    tag: [tags.bool, tags.atom, tags.literal, tags.color, tags.constant(tags.variableName)],
+    class: getClassName(styles.atom),
+  },
+  { tag: [tags.propertyName, tags.attributeName], class: getClassName(styles.property) },
   {
     tag: [
-      t.function(t.variableName),
-      t.function(t.propertyName),
-      t.function(t.definition(t.variableName)),
-      t.macroName,
+      tags.function(tags.variableName),
+      tags.function(tags.propertyName),
+      tags.function(tags.definition(tags.variableName)),
+      tags.macroName,
     ],
-    class: cls(s.func),
+    class: getClassName(styles.func),
   },
-  { tag: [t.typeName, t.className, t.namespace], class: cls(s.type) },
-  { tag: [t.tagName, t.labelName], class: cls(s.tag) },
+  { tag: [tags.typeName, tags.className, tags.namespace], class: getClassName(styles.type) },
+  { tag: [tags.tagName, tags.labelName], class: getClassName(styles.tag) },
   {
     tag: [
-      t.meta,
-      t.annotation,
-      t.modifier,
-      t.documentMeta,
-      t.processingInstruction,
-      t.special(t.variableName),
+      tags.meta,
+      tags.annotation,
+      tags.modifier,
+      tags.documentMeta,
+      tags.processingInstruction,
+      tags.special(tags.variableName),
     ],
-    class: cls(s.meta),
+    class: getClassName(styles.meta),
   },
-  { tag: [t.link, t.url], class: cls(s.link) },
-  { tag: t.operator, class: cls(s.operator) },
-  { tag: [t.punctuation, t.contentSeparator, t.quote], class: cls(s.punctuation) },
-  { tag: t.heading, class: cls(s.heading) },
-  { tag: t.strong, class: cls(s.strong) },
-  { tag: t.emphasis, class: cls(s.emphasis) },
-  { tag: t.strikethrough, class: cls(s.strikethrough) },
-  { tag: t.monospace, class: cls(s.string) },
-  { tag: t.invalid, class: cls(s.invalid) },
+  { tag: [tags.link, tags.url], class: getClassName(styles.link) },
+  { tag: tags.operator, class: getClassName(styles.operator) },
+  {
+    tag: [tags.punctuation, tags.contentSeparator, tags.quote],
+    class: getClassName(styles.punctuation),
+  },
+  { tag: tags.heading, class: getClassName(styles.heading) },
+  { tag: tags.strong, class: getClassName(styles.strong) },
+  { tag: tags.emphasis, class: getClassName(styles.emphasis) },
+  { tag: tags.strikethrough, class: getClassName(styles.strikethrough) },
+  { tag: tags.monospace, class: getClassName(styles.string) },
+  { tag: tags.invalid, class: getClassName(styles.invalid) },
 ])
 
-const ERROR_CLASS = cls(s.error)
-const ERROR_MARK = `<span class="${cls(s.errorMark)}"></span>`
+const ERROR_CLASS = getClassName(styles.error)
+const ERROR_MARK = `<span class="${getClassName(styles.errorMark)}"></span>`
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
 
@@ -73,16 +84,18 @@ export function collectErrors(tree: Tree): ErrorRange[] {
   return errors
 }
 
-export function renderHighlight(
-  text: string,
-  tree: Tree,
-  errors: ErrorRange[] = [],
-  end: number = text.length,
-): string {
+export function renderHighlight(text: string, tree: Tree, errors: ErrorRange[] = []): string {
+  const end = text.length
   const spans: { from: number; to: number; className: string }[] = []
-  highlightTree(tree, highlighter, (from, to, className) => {
-    spans.push({ from, to, className })
-  })
+  highlightTree(
+    tree,
+    highlighter,
+    (from, to, className) => {
+      spans.push({ from, to, className })
+    },
+    0,
+    end,
+  )
 
   const cuts = new Set([0, end])
   for (const span of spans) {

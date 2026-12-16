@@ -1,3 +1,5 @@
+import { basename, extname } from 'node:path'
+
 import type { Parser } from '@lezer/common'
 
 interface PackageJSON {
@@ -52,29 +54,24 @@ function getId(path: string): string {
   return id
 }
 
-function findEntry<T>(entries: Record<string, T>, id: string): [string, T] | undefined {
-  return Object.entries(entries).find(([path]) => getId(path) === id)
-}
-
-function getFileName(path: string): string {
-  return path.slice(path.lastIndexOf('/') + 1)
-}
-
 function pickSample(id: string): [string, string] | undefined {
   const candidates = Object.entries(samples).filter(
-    ([path]) => getId(path) === id && !getFileName(path).startsWith('errors.'),
+    ([path]) => getId(path) === id && !basename(path).startsWith('errors.'),
   )
   return (
-    candidates.find(([path]) => getFileName(path).startsWith('demo.')) ??
+    candidates.find(([path]) => basename(path).startsWith('demo.')) ??
     candidates.toSorted((a, b) => b[1].length - a[1].length)[0]
   )
 }
 
 const MARKDOWN_LINK = /\[([^\]]+)\]\([^)]+\)/g
-const FENCE = /^```\w*\n([\s\S]*?)\n```$/gm
+const FENCE = /^```.*\n([\s\S]*?)\n```$/gm
 
 function extractUsage(readme: string): UsageExample[] {
-  const section = readme.split(/^## /m).find((part) => part.startsWith('Usage\n'))
+  const section = readme
+    .replaceAll('\r\n', '\n')
+    .split(/^## /m)
+    .find((part) => part.startsWith('Usage\n'))
   if (!section) {
     return []
   }
@@ -94,8 +91,8 @@ function loadLanguage(packagePath: string, pkg: PackageJSON): Language {
   if (!sample) {
     throw new Error(`grammars/${id} needs a sample for the website: add test/samples/demo.<ext>`)
   }
-  const sampleFile = getFileName(sample[0])
-  const parser = findEntry(parsers, id)?.[1]
+  const sampleFile = basename(sample[0])
+  const parser = parsers[`../../../grammars/${id}/src/index.ts`]
   if (!parser) {
     throw new Error(`grammars/${id}/src/index.ts must export a parser`)
   }
@@ -105,10 +102,10 @@ function loadLanguage(packagePath: string, pkg: PackageJSON): Language {
     packageName: pkg.name,
     version: pkg.version,
     sampleFile,
-    extension: sampleFile.slice(sampleFile.lastIndexOf('.')),
+    extension: extname(sampleFile),
     sample: sample[1],
     parser,
-    usage: extractUsage(findEntry(readmes, id)?.[1] ?? ''),
+    usage: extractUsage(readmes[`../../../grammars/${id}/README.md`] ?? ''),
   }
 }
 

@@ -4,7 +4,7 @@ import * as stylex from '@stylexjs/stylex'
 import { languages } from '../lib/languages.ts'
 import { a11y, focus } from '../styles/shared.ts'
 import Icon from './Icon.astro'
-import { languageNavStyles as s } from './LanguageNav.styles.ts'
+import { languageNavStyles as styles } from './LanguageNav.styles.ts'
 
 interface Props {
   current: string
@@ -13,9 +13,9 @@ interface Props {
 const { current } = Astro.props
 ---
 
-<nav id="language-picker" popover aria-label="Languages" data-filter {...stylex.props(s.nav)}>
-  <div {...stylex.props(s.head)}>
-    <div {...stylex.props(s.searchBox)}>
+<nav id="language-picker" popover aria-label="Languages" data-filter {...stylex.props(styles.nav)}>
+  <div {...stylex.props(styles.head)}>
+    <div {...stylex.props(styles.searchBox)}>
       <Icon name="search" size="sm" />
       <label for="language-filter" {...stylex.props(a11y.visuallyHidden)}>
         Filter languages
@@ -27,9 +27,9 @@ const { current } = Astro.props
         autocomplete="off"
         spellcheck="false"
         data-filter-input
-        {...stylex.props(s.searchInput)}
+        {...stylex.props(styles.searchInput)}
       />
-      <kbd {...stylex.props(s.kbd)} aria-hidden="true">
+      <kbd {...stylex.props(styles.kbd)} aria-hidden="true">
         /
       </kbd>
     </div>
@@ -38,12 +38,12 @@ const { current } = Astro.props
       popovertarget="language-picker"
       popovertargetaction="hide"
       aria-label="Close languages"
-      {...stylex.props(s.close, focus.inset)}
+      {...stylex.props(styles.close, focus.inset)}
     >
       <Icon name="close" />
     </button>
   </div>
-  <ul {...stylex.props(s.list)}>
+  <ul {...stylex.props(styles.list)}>
     {languages.map((language) => (
       <li
         data-filter-item
@@ -52,15 +52,15 @@ const { current } = Astro.props
         <a
           href={`/${language.id}/`}
           aria-current={language.id === current ? 'page' : undefined}
-          {...stylex.props(s.item, language.id === current && s.itemCurrent, focus.inset)}
+          {...stylex.props(styles.item, language.id === current && styles.itemCurrent, focus.inset)}
         >
           <span>{language.name}</span>
-          <span {...stylex.props(s.ext)}>{language.extension}</span>
+          <span {...stylex.props(styles.ext)}>{language.extension}</span>
         </a>
       </li>
     ))}
   </ul>
-  <p data-filter-empty hidden {...stylex.props(s.empty)}>
+  <p data-filter-empty hidden {...stylex.props(styles.empty)}>
     No languages match.
   </p>
 </nav>

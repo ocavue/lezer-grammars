@@ -1,7 +1,6 @@
 import { TreeFragment, type Parser, type Tree } from '@lezer/common'
-import * as stylex from '@stylexjs/stylex'
 
-import { playgroundStyles as s } from '../components/Playground.styles.ts'
+import { playgroundStyles as styles } from '../components/Playground.styles.ts'
 import {
   collectErrors,
   describeErrors,
@@ -18,13 +17,13 @@ import {
   ROW_CLASS,
   type TreeRow,
 } from '../lib/tree.ts'
-import { focus } from '../styles/shared.ts'
+import { focus, getClassName } from '../styles/shared.ts'
 
 const parsers = import.meta.glob<Parser>('../../../grammars/*/src/index.ts', { import: 'parser' })
 
-const PATH_ITEM_CLASS = stylex.props(s.pathItem).className ?? ''
-const PATH_SEPARATOR = `<span aria-hidden="true" class="${stylex.props(s.pathSeparator).className ?? ''}">›</span>`
-const PATH_BUTTON_CLASS = stylex.props(s.pathButton, focus.inset).className ?? ''
+const PATH_ITEM_CLASS = getClassName(styles.pathItem)
+const PATH_SEPARATOR = `<span aria-hidden="true" class="${getClassName(styles.pathSeparator)}">›</span>`
+const PATH_BUTTON_CLASS = getClassName(styles.pathButton, focus.inset)
 
 function query<T extends Element>(root: Element, selector: string): T {
   const element = root.querySelector<T>(selector)

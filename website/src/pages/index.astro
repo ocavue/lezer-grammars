@@ -7,22 +7,11 @@ import Layout from '../layouts/Layout.astro'
 import { renderHighlight } from '../lib/highlight.ts'
 import { findLanguage, languages } from '../lib/languages.ts'
 import { flattenTree, renderTreeRows, TREE_LIST_CLASS } from '../lib/tree.ts'
-import { homeStyles as s } from '../styles/pages/home.styles.ts'
+import { homeStyles as styles } from '../styles/pages/home.styles.ts'
 import { a11y, focus } from '../styles/shared.ts'
 
 const PREVIEW_LINES = 9
 const HERO_SAMPLE = '[server]\nhost = "127.0.0.1"\nport = 8080\n'
-
-function previewEnd(text: string): number {
-  let end = -1
-  for (let line = 0; line < PREVIEW_LINES; line++) {
-    end = text.indexOf('\n', end + 1)
-    if (end === -1) {
-      return text.length
-    }
-  }
-  return end
-}
 
 const heroLanguage = findLanguage('toml') ?? languages[0]!
 const heroTree = heroLanguage.parser.parse(HERO_SAMPLE)
@@ -30,7 +19,8 @@ const firstLanguage = findLanguage('javascript') ?? languages[0]!
 
 const cards = languages.map((language) => {
   const tree = language.parser.parse(language.sample)
-  return { language, html: renderHighlight(language.sample, tree, [], previewEnd(language.sample)) }
+  const preview = language.sample.split('\n', PREVIEW_LINES).join('\n')
+  return { language, html: renderHighlight(preview, tree) }
 })
 ---
 
@@ -39,43 +29,43 @@ const cards = languages.map((language) => {
   description={`A growing collection of Lezer grammars: fast, incremental parsers for syntax highlighting in ${languages.length} languages.`}
 >
   <main id="main">
-    <section {...stylex.props(s.hero)}>
-      <div {...stylex.props(s.heroInner)}>
-        <div {...stylex.props(s.heroText)}>
-          <p {...stylex.props(s.badge)}>
-            <span {...stylex.props(s.badgeDot)} aria-hidden="true"></span>
+    <section {...stylex.props(styles.hero)}>
+      <div {...stylex.props(styles.heroInner)}>
+        <div {...stylex.props(styles.heroText)}>
+          <p {...stylex.props(styles.badge)}>
+            <span {...stylex.props(styles.badgeDot)} aria-hidden="true"></span>
             {languages.length} languages and growing
           </p>
-          <h1 {...stylex.props(s.title)}>
-            Lezer grammars for <span {...stylex.props(s.titleAccent)}>every language</span>
+          <h1 {...stylex.props(styles.title)}>
+            Lezer grammars for <span {...stylex.props(styles.titleAccent)}>every language</span>
           </h1>
-          <p {...stylex.props(s.lead)}>
+          <p {...stylex.props(styles.lead)}>
             Fast, incremental, error-tolerant parsers for syntax highlighting. One small npm package
             per language, ready for CodeMirror, ProseMirror, or your own editor.
           </p>
-          <div {...stylex.props(s.actions)}>
-            <a href={`/${firstLanguage.id}/`} {...stylex.props(s.primary, focus.outer)}>
+          <div {...stylex.props(styles.actions)}>
+            <a href={`/${firstLanguage.id}/`} {...stylex.props(styles.primary, focus.outer)}>
               Open the playground
               <Icon name="arrow" size="sm" />
             </a>
-            <div {...stylex.props(s.install)}>
+            <div {...stylex.props(styles.install)}>
               <CopyButton text="npm install lezer-grammars" />
             </div>
           </div>
         </div>
 
-        <figure {...stylex.props(s.figure)} aria-label="A TOML file and its syntax tree">
-          <div {...stylex.props(s.figurePane)}>
-            <p {...stylex.props(s.figureLabel)}>config.toml</p>
+        <figure {...stylex.props(styles.figure)} aria-label="A TOML file and its syntax tree">
+          <div {...stylex.props(styles.figurePane)}>
+            <p {...stylex.props(styles.figureLabel)}>config.toml</p>
             <pre
-              {...stylex.props(s.figureCode)}
+              {...stylex.props(styles.figureCode)}
             ><code set:html={renderHighlight(HERO_SAMPLE, heroTree)} /></pre>
           </div>
-          <div {...stylex.props(s.figureArrow)} aria-hidden="true">
+          <div {...stylex.props(styles.figureArrow)} aria-hidden="true">
             <Icon name="arrow" />
           </div>
-          <div {...stylex.props(s.figurePane)}>
-            <p {...stylex.props(s.figureLabel)}>Syntax tree</p>
+          <div {...stylex.props(styles.figurePane)}>
+            <p {...stylex.props(styles.figureLabel)}>Syntax tree</p>
             <ol
               class={TREE_LIST_CLASS}
               set:html={renderTreeRows(flattenTree(heroTree), HERO_SAMPLE, false)}
@@ -85,22 +75,22 @@ const cards = languages.map((language) => {
       </div>
     </section>
 
-    <section {...stylex.props(s.features)} aria-label="Features">
-      <div {...stylex.props(s.feature)}>
-        <h2 {...stylex.props(s.featureTitle)}>Incremental</h2>
-        <p {...stylex.props(s.featureText)}>
+    <section {...stylex.props(styles.features)} aria-label="Features">
+      <div {...stylex.props(styles.feature)}>
+        <h2 {...stylex.props(styles.featureTitle)}>Incremental</h2>
+        <p {...stylex.props(styles.featureText)}>
           After an edit, Lezer re-parses only the changed region and reuses the rest of the tree.
         </p>
       </div>
-      <div {...stylex.props(s.feature)}>
-        <h2 {...stylex.props(s.featureTitle)}>Error-tolerant</h2>
-        <p {...stylex.props(s.featureText)}>
+      <div {...stylex.props(styles.feature)}>
+        <h2 {...stylex.props(styles.featureTitle)}>Error-tolerant</h2>
+        <p {...stylex.props(styles.featureText)}>
           Broken code still gets a full tree, so the highlighting stays stable while you type.
         </p>
       </div>
-      <div {...stylex.props(s.feature)}>
-        <h2 {...stylex.props(s.featureTitle)}>Tested</h2>
-        <p {...stylex.props(s.featureText)}>
+      <div {...stylex.props(styles.feature)}>
+        <h2 {...stylex.props(styles.featureTitle)}>Tested</h2>
+        <p {...stylex.props(styles.featureText)}>
           Every grammar has snapshot tests, and every package is tree-shakable.
         </p>
       </div>
@@ -110,13 +100,13 @@ const cards = languages.map((language) => {
       id="languages"
       aria-labelledby="languages-heading"
       data-filter
-      {...stylex.props(s.languages)}
+      {...stylex.props(styles.languages)}
     >
-      <div {...stylex.props(s.languagesHead)}>
-        <h2 id="languages-heading" {...stylex.props(s.sectionTitle)}>
-          Languages <span {...stylex.props(s.count)}>{languages.length}</span>
+      <div {...stylex.props(styles.languagesHead)}>
+        <h2 id="languages-heading" {...stylex.props(styles.sectionTitle)}>
+          Languages <span {...stylex.props(styles.count)}>{languages.length}</span>
         </h2>
-        <div {...stylex.props(s.searchBox)}>
+        <div {...stylex.props(styles.searchBox)}>
           <Icon name="search" size="sm" />
           <label for="home-filter" {...stylex.props(a11y.visuallyHidden)}>
             Filter languages
@@ -128,35 +118,38 @@ const cards = languages.map((language) => {
             autocomplete="off"
             spellcheck="false"
             data-filter-input
-            {...stylex.props(s.searchInput)}
+            {...stylex.props(styles.searchInput)}
           />
-          <kbd {...stylex.props(s.kbd)} aria-hidden="true">
+          <kbd {...stylex.props(styles.kbd)} aria-hidden="true">
             /
           </kbd>
         </div>
       </div>
-      <ul {...stylex.props(s.grid)}>
+      <ul {...stylex.props(styles.grid)}>
         {cards.map(({ language, html }) => (
           <li
             data-filter-item
             data-filter-text={`${language.name} ${language.id} ${language.packageName}`.toLowerCase()}
-            {...stylex.props(s.cardItem)}
+            {...stylex.props(styles.cardItem)}
           >
-            <a href={`/${language.id}/`} {...stylex.props(s.card, focus.outer)}>
-              <span {...stylex.props(s.cardHead)}>
-                <span {...stylex.props(s.cardName)}>{language.name}</span>
-                <span {...stylex.props(s.cardExtension)}>{language.extension}</span>
+            <a href={`/${language.id}/`} {...stylex.props(styles.card, focus.outer)}>
+              <span {...stylex.props(styles.cardHead)}>
+                <span {...stylex.props(styles.cardName)}>{language.name}</span>
+                <span {...stylex.props(styles.cardExtension)}>{language.extension}</span>
               </span>
-              <pre {...stylex.props(s.cardCode)} aria-hidden="true"><code set:html={html} /></pre>
+              <pre
+                {...stylex.props(styles.cardCode)}
+                aria-hidden="true"
+              ><code set:html={html} /></pre>
             </a>
           </li>
         ))}
       </ul>
-      <p data-filter-empty hidden {...stylex.props(s.empty)}>
+      <p data-filter-empty hidden {...stylex.props(styles.empty)}>
         No languages match. Missing one?
         <a
           href="https://github.com/prosekit/lezer-grammars/issues"
-          {...stylex.props(s.emptyLink, focus.outer)}
+          {...stylex.props(styles.emptyLink, focus.outer)}
         >
           Open an issue
         </a>

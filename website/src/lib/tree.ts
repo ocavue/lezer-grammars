@@ -1,8 +1,10 @@
 import type { SyntaxNode, Tree } from '@lezer/common'
 import * as stylex from '@stylexjs/stylex'
 
+import { getClassName } from '../styles/shared.ts'
+
 import { escapeHTML } from './highlight.ts'
-import { treeStyles as s } from './tree.styles.ts'
+import { treeStyles as styles } from './tree.styles.ts'
 
 export interface TreeRow {
   name: string
@@ -17,10 +19,8 @@ const VISIBLE_NAME = /^[\p{L}⚠]/u
 const MAX_ROWS = 3000
 const MAX_TEXT = 28
 
-const cls = (...styles: stylex.StyleXStyles[]): string => stylex.props(...styles).className ?? ''
-
-export const ROW_CLASS: string = cls(s.row)
-export const ACTIVE_ROW_CLASS: string = cls(s.row, s.active)
+export const ROW_CLASS: string = getClassName(styles.row)
+export const ACTIVE_ROW_CLASS: string = getClassName(styles.row, styles.active)
 
 function isVisible(name: string): boolean {
   return VISIBLE_NAME.test(name)
@@ -28,34 +28,31 @@ function isVisible(name: string): boolean {
 
 export function flattenTree(tree: Tree): TreeRow[] {
   const rows: TreeRow[] = []
-  const open: (TreeRow | null)[] = []
+  let depth = 0
   tree.iterate({
     enter(node) {
-      const name = node.type.name
-      if (!isVisible(name)) {
+      if (rows.length >= MAX_ROWS) {
+        return false
+      }
+      if (!isVisible(node.type.name)) {
         return
       }
-      const parent = open[open.length - 1]
-      if (parent) {
-        parent.isLeaf = false
+      const previous = rows.at(-1)
+      if (previous && previous.depth < depth) {
+        previous.isLeaf = false
       }
-      let row: TreeRow | null = null
-      if (rows.length < MAX_ROWS) {
-        row = {
-          name,
-          from: node.from,
-          to: node.to,
-          depth: open.length,
-          isError: node.type.isError,
-          isLeaf: true,
-        }
-        rows.push(row)
-      }
-      open.push(row)
+      rows.push({
+        name: node.type.name,
+        from: node.from,
+        to: node.to,
+        depth: depth++,
+        isError: node.type.isError,
+        isLeaf: true,
+      })
     },
     leave(node) {
       if (isVisible(node.type.name)) {
-        open.pop()
+        depth--
       }
     },
   })
@@ -64,7 +61,7 @@ export function flattenTree(tree: Tree): TreeRow[] {
 
 export function findPath(tree: Tree, pos: number): SyntaxNode[] {
   const path: SyntaxNode[] = []
-  for (let node: SyntaxNode | null = tree.resolveInner(pos, 1); node; node = node.parent) {
+  for (let node: SyntaxNode | null = tree.resolve(pos, 1); node; node = node.parent) {
     if (isVisible(node.type.name)) {
       path.unshift(node)
     }
@@ -85,7 +82,7 @@ function renderIndent(depth: number): string {
   if (depth === 0) {
     return ''
   }
-  const { className = '', style = {} } = stylex.props(s.indent(depth))
+  const { className = '', style = {} } = stylex.props(styles.indent(depth))
   const css = Object.entries(style)
     .map(([key, value]) => `${key}:${String(value)}`)
     .join(';')
@@ -97,13 +94,15 @@ export function renderTreeRows(rows: TreeRow[], text: string, interactive: boole
   let html = ''
   for (const [index, row] of rows.entries()) {
     const attrs = interactive ? ` type="button" data-index="${index}"` : ''
-    const name = `<span class="${cls(s.name, row.isError && s.errorName)}">${escapeHTML(row.name)}</span>`
+    const name = `<span class="${getClassName(styles.name, row.isError && styles.errorName)}">${escapeHTML(row.name)}</span>`
     const value = snippet(text, row)
-    const quoted = value ? `<span class="${cls(s.text)}">${escapeHTML(value)}</span>` : ''
-    const range = `<span class="${cls(s.range)}">${row.from}–${row.to}</span>`
+    const quoted = value
+      ? `<span class="${getClassName(styles.text)}">${escapeHTML(value)}</span>`
+      : ''
+    const range = `<span class="${getClassName(styles.range)}">${row.from}–${row.to}</span>`
     html += `<li><${tag} class="${ROW_CLASS}"${attrs}>${renderIndent(row.depth)}${name}${quoted}${range}</${tag}></li>`
   }
   return html
 }
 
-export const TREE_LIST_CLASS: string = cls(s.list)
+export const TREE_LIST_CLASS: string = getClassName(styles.list)

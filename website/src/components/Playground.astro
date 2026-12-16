@@ -6,7 +6,7 @@ import type { Language } from '../lib/languages.ts'
 import { findPath, flattenTree, renderTreeRows, TREE_LIST_CLASS } from '../lib/tree.ts'
 import { focus } from '../styles/shared.ts'
 import Icon from './Icon.astro'
-import { playgroundStyles as s } from './Playground.styles.ts'
+import { playgroundStyles as styles } from './Playground.styles.ts'
 
 interface Props {
   language: Language
@@ -24,20 +24,20 @@ const lineCount = text.split('\n').length
 <section
   aria-label={`${language.name} playground`}
   data-playground={language.id}
-  {...stylex.props(s.workbench)}
+  {...stylex.props(styles.workbench)}
 >
-  <div {...stylex.props(s.editorCard)}>
-    <div {...stylex.props(s.toolbar)}>
-      <span {...stylex.props(s.fileName)}>{language.sampleFile}</span>
-      <span {...stylex.props(s.stats)}>
-        <span data-parse-info {...stylex.props(s.stat)}>
+  <div {...stylex.props(styles.editorCard)}>
+    <div {...stylex.props(styles.toolbar)}>
+      <span {...stylex.props(styles.fileName)}>{language.sampleFile}</span>
+      <span {...stylex.props(styles.stats)}>
+        <span data-parse-info {...stylex.props(styles.stat)}>
           Parsed at build
         </span>
         <button
           type="button"
           data-error-button
           disabled={errors.length === 0}
-          {...stylex.props(s.errorButton, focus.inset)}
+          {...stylex.props(styles.errorButton, focus.inset)}
         >
           <span data-error-count>{describeErrors(errors.length)}</span>
         </button>
@@ -47,23 +47,28 @@ const lineCount = text.split('\n').length
         data-reset
         disabled
         aria-label="Reset code"
-        {...stylex.props(s.toolButton, focus.inset)}
+        {...stylex.props(styles.toolButton, focus.inset)}
       >
         <Icon name="reset" size="sm" />
-        <span {...stylex.props(s.resetLabel)}>Reset</span>
+        <span {...stylex.props(styles.resetLabel)}>Reset</span>
       </button>
     </div>
-    <div data-scroller {...stylex.props(s.scroller)}>
-      <div {...stylex.props(s.code)}>
-        <div aria-hidden="true" data-gutter {...stylex.props(s.gutter)}>
+    <div data-scroller {...stylex.props(styles.scroller)}>
+      <div {...stylex.props(styles.code)}>
+        <div aria-hidden="true" data-gutter {...stylex.props(styles.gutter)}>
           {renderLineNumbers(lineCount)}
         </div>
-        <div {...stylex.props(s.layers)}>
-          <div aria-hidden="true" data-active-line hidden {...stylex.props(s.activeLine)}></div>
+        <div {...stylex.props(styles.layers)}>
+          <div
+            aria-hidden="true"
+            data-active-line
+            hidden
+            {...stylex.props(styles.activeLine)}
+          ></div>
           <pre
             aria-hidden="true"
             data-highlight
-            {...stylex.props(s.layer, s.highlight)}
+            {...stylex.props(styles.layer, styles.highlight)}
           ><code set:html={renderEditor(text, tree, errors)} /></pre>
           <textarea
             data-input
@@ -76,25 +81,25 @@ const lineCount = text.split('\n').length
             autocomplete="off"
             autocorrect="off"
             aria-label={`${language.name} code`}
-            {...stylex.props(s.layer, s.input)}
+            {...stylex.props(styles.layer, styles.input)}
             >{text}</textarea>
         </div>
       </div>
     </div>
   </div>
 
-  <aside aria-labelledby={`${language.id}-tree-heading`} {...stylex.props(s.inspector)}>
-    <div {...stylex.props(s.inspectorHead)}>
-      <h2 id={`${language.id}-tree-heading`} {...stylex.props(s.inspectorTitle)}>
+  <aside aria-labelledby={`${language.id}-tree-heading`} {...stylex.props(styles.inspector)}>
+    <div {...stylex.props(styles.inspectorHead)}>
+      <h2 id={`${language.id}-tree-heading`} {...stylex.props(styles.inspectorTitle)}>
         <Icon name="tree" size="sm" />
         Syntax tree
       </h2>
     </div>
-    <ol aria-label="Node at cursor" data-path {...stylex.props(s.path)}>
+    <ol aria-label="Node at cursor" data-path {...stylex.props(styles.path)}>
       {path.map((node, index) => (
-        <li {...stylex.props(s.pathItem)}>
+        <li {...stylex.props(styles.pathItem)}>
           {index > 0 && (
-            <span aria-hidden="true" {...stylex.props(s.pathSeparator)}>
+            <span aria-hidden="true" {...stylex.props(styles.pathSeparator)}>
               ›
             </span>
           )}
@@ -102,7 +107,7 @@ const lineCount = text.split('\n').length
         </li>
       ))}
     </ol>
-    <div data-tree-scroller {...stylex.props(s.treeScroller)}>
+    <div data-tree-scroller {...stylex.props(styles.treeScroller)}>
       <ol class={TREE_LIST_CLASS} data-tree set:html={renderTreeRows(rows, text, true)} />
     </div>
   </aside>

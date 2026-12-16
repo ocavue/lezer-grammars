@@ -2,6 +2,10 @@ import * as stylex from '@stylexjs/stylex'
 
 import { colors, sizes } from './tokens.stylex.ts'
 
+export function getClassName(...styles: stylex.StyleXStyles[]): string {
+  return stylex.props(...styles).className ?? ''
+}
+
 export const focus = stylex.create({
   outer: {
     outlineStyle: {
