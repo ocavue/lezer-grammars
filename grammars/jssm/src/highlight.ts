@@ -7,7 +7,7 @@ export const jssmHighlighting: NodePropSource = styleTags({
   'Keyword ArrangePosition': tags.keyword,
   'State Identifier': tags.variableName,
   PropertyName: tags.propertyName,
-  'String Action': tags.string,
+  'String Action License': tags.string,
   'Version Number Probability Duration Unit Offset': tags.number,
   Boolean: tags.bool,
   Color: tags.color,

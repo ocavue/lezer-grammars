@@ -6,7 +6,7 @@ statement {
 }
 
 Transition { endpoint Step+ }
-Step { decoration* Arrow decoration* endpoint }
+Step { decoration* (Arrow | unicodeArrow) decoration* endpoint }
 decoration { Action | Probability | Delay | Attributes }
 Delay { kw<"after"> Duration Unit? }
 Unit {
@@ -21,10 +21,10 @@ endpoint { State | List | Group | Offset }
 State { atom | String }
 List { "[" (State | Group | Spread)* "]" }
 Group { GroupOp State }
-Spread { SpreadOp Group }
+Spread[@dynamicPrecedence=1] { (SpreadOp | @extend[@name=SpreadOp]<atom, "...">) Group }
 
 StateDeclaration { kw<"state"> (State | Group) ":" Attributes }
-Configuration { PropertyName ":" (Attributes | List | URL | value+) }
+Configuration { PropertyName ":" (Attributes | List | License | URL | value+) }
 GroupDeclaration { Group ":" (List | State) }
 Arrangement { (kw<"arrange"> | kw<"oarrange"> | kw<"farrange"> | ArrangePosition) (List | State) }
 Hook { kw<"on"> (kw<"enter"> | kw<"exit">) (State | Group) kw<"do"> Action }
@@ -39,8 +39,9 @@ kw<text> { @extend[@name=Keyword]<atom, text> }
 
 @skip { space | LineComment | BlockComment }
 
+@external tokens operators from "./tokens.ts" { SpreadOp, unicodeArrow[@name=Arrow] }
+
 @tokens {
-  SpreadOp { "..." }
   GroupOp { "&" }
   space { $[ \t\r\n\u{b}]+ }
   LineComment { "//" ![\n\r\u{2028}\u{2029}]* }
@@ -48,11 +49,17 @@ kw<text> { @extend[@name=Keyword]<atom, text> }
   String { '"' (!["\\] | "\\" _)* '"' }
   Action { "'" (!['\\] | "\\" _)* "'" }
 
-  letter { $[a-zA-Z0-9._!$^*?,\u{80}-\u{218f}\u{21ff}-\u{ffff}] }
+  letter { $[a-zA-Z0-9._!$^*?,\u{80}-\u{10ffff}] }
   word { letter (letter | $[+()&#@])* }
   atom { word }
   Version { @digit+ "." @digit+ "." @digit+ }
-  Number { decimal }
+  License { "BSD" $[ \t]+ $[23] "-clause" }
+  Number {
+    "0" $[xX] $[0-9a-fA-F]+ |
+    "0" $[bB] $[01]+ |
+    "0" $[oO] $[0-7]+ |
+    (@digit+ ("." @digit*)? | "." @digit+) ($[eE] $[+\-]? @digit+)?
+  }
 
   compound { @asciiLetter+ ("-" @asciiLetter+)+ }
   ArrangePosition { "arrange-" ("start" | "end") }
@@ -62,13 +69,9 @@ kw<text> { @extend[@name=Keyword]<atom, text> }
   decimal { @digit+ ("." @digit+)? }
   Probability { decimal "%" }
   Duration { decimal @asciiLetter* }
-  Arrow {
-    $[=~\-] ">" | "<" $[=~\-] ($[=~\-]? ">")? |
-    "→" | "⇒" | "↛" | "↔" | "⇔" | "↮" |
-    ("←" | "⇐" | "↚") ("→" | "⇒" | "↛")?
-  }
-  @precedence { URL, Version, Number, word }
-  @precedence { SpreadOp, ArrangePosition, compound, URL, Probability, atom }
+  Arrow { $[=~\-] ">" | "<" $[=~\-] ($[=~\-]? ">")? }
+  @precedence { License, URL, Version, Number, word }
+  @precedence { ArrangePosition, compound, URL, Probability, atom }
 }
 
 @external propSource jssmHighlighting from "./highlight.ts"
