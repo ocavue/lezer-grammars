@@ -1,0 +1,9 @@
+datatable(x:int)[1]
+| where x in (datatable(y:int)[1] | project y)
+| project x;
+print dynamic({"x":[1,2]}).x[0];
+print toscalar(datatable(x:int)[1] | count);
+let t=datatable(x:int)[1];
+let b=materialize(t | project x);
+b | count;
+totable(t | project x) | extend n = abs(toscalar(b | count))

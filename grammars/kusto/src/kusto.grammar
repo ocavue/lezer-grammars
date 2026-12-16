@@ -1,0 +1,133 @@
+@top Script { (statement (";" statement)* ";"?)? }
+
+statement { LetStatement | Query }
+LetStatement { kw<"let"> Definition AssignOp (FunctionDefinition | MaterializeExpression | Query) }
+MaterializeExpression { reserved<"materialize"> "(" Query ")" }
+FunctionDefinition { "(" list<Column>? ")" "{" (LetStatement ";")* Query ";"? "}" }
+Column { Definition ":" TypeName }
+TypeName { identifier | dynamicWord }
+Definition { name | QuotedName }
+QuotedName { "[" String "]" }
+
+Query { (Print | Range | Union | expression) (Pipe operator)* }
+Print { reserved<"print"> list<item> }
+Range { kw<"range"> Definition kw<"from"> expression kw<"to"> expression kw<"step"> expression }
+Union { kw<"union"> list<expression> }
+Pipe { "|" }
+operator {
+  Filter | Project | Summarize | Sort | Top | Take | Count | Join | Union |
+  Distinct | Expand | Render
+}
+Filter { (kw<"where"> | kw<"filter">) expression }
+Project { (kw<"project"> | kw<"extend"> | ProjectVariant) list<item> }
+Summarize { kw<"summarize"> (list<item> GroupBy? | GroupBy) }
+GroupBy { kw<"by"> list<item> }
+Sort { (kw<"order"> | kw<"sort">) kw<"by"> list<SortKey> }
+SortKey { expression (kw<"asc"> | kw<"desc">)? (kw<"nulls"> (kw<"first"> | kw<"last">))? }
+Top { kw<"top"> expression kw<"by"> SortKey }
+Take { (kw<"take"> | kw<"limit"> | kw<"sample">) expression }
+Count { kw<"count"> (kw<"as"> Definition)? }
+Join { (kw<"join"> | kw<"lookup">) JoinKind? expression kw<"on"> list<expression> }
+JoinKind[@dynamicPrecedence=1] { kw<"kind"> AssignOp JoinType }
+JoinType { identifier }
+Distinct { kw<"distinct"> (Star | list<expression>) }
+Expand { ExpandKeyword list<item> }
+Render { kw<"render"> VariableName }
+item { Assignment | expression }
+Assignment { Definition AssignOp expression }
+list<x> { x ("," x)* }
+
+expression { conjunction | orExpression }
+orExpression[@name=BinaryExpression] { expression kw<"or"> conjunction }
+conjunction { equality | andExpression }
+andExpression[@name=BinaryExpression] { conjunction kw<"and"> equality }
+equality { relation | EqualExpression | BetweenExpression | InExpression }
+EqualExpression[@name=BinaryExpression] { relation EqualOp relation }
+BetweenExpression { relation (kw<"between"> | NotBetween) "(" expression ".." expression ")" }
+InExpression { relation (kw<"in"> | InOp | kw<"has_any"> | kw<"has_all">) "(" (Query | expression "," list<expression>) ")" }
+relation { sum | Comparison }
+Comparison[@name=BinaryExpression] { sum CompareOp sum }
+sum { product | Addition }
+Addition[@name=BinaryExpression] { sum AddOp product }
+product { stringTest | Multiplication }
+Multiplication[@name=BinaryExpression] { product (Star | ProductOp) stringTest }
+stringTest { unary | StringComparison }
+StringComparison[@name=BinaryExpression] { unary StringOp unary }
+unary { primary | UnaryExpression }
+UnaryExpression { AddOp primary }
+primary {
+  VariableName | QuotedName | Number | Duration | typed | String | Boolean |
+  ToScalarExpression | ToTableExpression |
+  Dynamic | DataTable | ParenthesizedExpression | CallExpression | MemberExpression
+}
+ToScalarExpression { reserved<"toscalar"> queryArgument }
+ToTableExpression { reserved<"totable"> queryArgument }
+queryArgument { (kw<"kind"> AssignOp VariableName)? "(" Query ")" }
+name { identifier | digitName }
+VariableName { name | Side }
+ParenthesizedExpression { "(" Query ")" }
+CallExpression { primary "(" (Star | list<item>)? ")" }
+MemberExpression { primary ("." PropertyName | "[" expression "]") }
+PropertyName { name }
+StringOp {
+  TildeOp | kw<"has"> | kw<"contains"> | kw<"startswith"> | kw<"endswith"> |
+  kw<"has_cs"> | kw<"contains_cs"> | kw<"startswith_cs"> | kw<"endswith_cs"> | kw<"matches"> kw<"regex"> | NegativeOp
+}
+Boolean { @specialize<identifier,"true" | "false"> }
+DataTable { kw<"datatable"> "(" list<Column> ")" "[" (cell ("," cell)* ","?)? "]" }
+cell { Number | Duration | SignedLiteral | typed | String | Boolean | Dynamic }
+@skip {} {
+  SignedLiteral { AddOp (Number | Duration) }
+}
+typed { TypedLiteral | typedNumber | typedInt }
+dynamicWord { @specialize<identifier,"dynamic"> }
+Dynamic { dynamicKeyword "(" value ")" }
+dynamicKeyword[@name=Keyword] { dynamicWord }
+value { Object | Array | String | Number | Boolean | Null | TypedLiteral | typedNumber | Duration | NegativeValue | Dynamic }
+NegativeValue { Minus (Number | typedNumber) }
+Null { @specialize<identifier,"null"> }
+Object { "{" list<Property>? "}" }
+Property { String ":" value }
+Array { "[" list<value>? "]" }
+reserved<x> { @specialize[@name=Keyword]<identifier,x> }
+kw<x> { @extend[@name=Keyword]<identifier,x> }
+
+@skip { space | Comment }
+@external tokens numericTokens from "./tokens.ts" { Number, Duration, digitName }
+
+@tokens {
+  "(" ")" "[" "]" "{" "}" "," ";" ":" "." ".."
+  Minus { "-" }
+  space { @whitespace+ }
+  Comment { "//" ![\n\r]* }
+  identifier { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  Side { "$left" | "$right" }
+  ProjectVariant { "project-" ("away" | "keep" | "rename" | "reorder") }
+  ExpandKeyword { "mv-expand" }
+  AssignOp { "=" }
+  Star { "*" }
+  ProductOp { "/" | "%" }
+  AddOp { "+" | "-" }
+  EqualOp { "==" | "!=" }
+  CompareOp { "<" | ">" | "<=" | ">=" }
+  TildeOp { "=~" | "!~" }
+  InOp { "!in" | "in~" | "!in~" }
+  NotBetween { "!between" }
+  NegativeOp { "!" ("has" | "contains" | "startswith" | "endswith") "_cs"? }
+  typedNumber[@name=TypedLiteral] { ("real" | "double" | "long") "(" ![)\n\r]* ")" }
+  typedInt[@name=TypedLiteral] { "int" "(" ![)\n\r]* ")" }
+  TypedLiteral { ("datetime" | "time" | "timespan" | "guid" | "decimal" | "bool") "(" ![)\n\r]* ")" }
+  escape { "\\" ![\n\r] }
+  String { $[hH]? (
+    '"' (![\\\n\r"] | escape)* '"' |
+    "'" (![\\\n\r'] | escape)* "'" |
+    '@"' (!["\n\r] | '""')* '"' |
+    "@'" (!['\n\r] | "''")* "'" |
+    "~~~" (![~] | "~" ![~] | "~~" ![~])* "~~~" |
+    "\u{60}\u{60}\u{60}" (![\u{60}] | "\u{60}" ![\u{60}] | "\u{60}\u{60}" ![\u{60}])* "\u{60}\u{60}\u{60}"
+  ) }
+  @precedence { Comment, ProductOp }
+  @precedence { ProjectVariant, ExpandKeyword, typedInt, typedNumber, TypedLiteral, String, InOp, identifier }
+}
+@detectDelim
+@external propSource kustoHighlighting from "./highlight.ts"
