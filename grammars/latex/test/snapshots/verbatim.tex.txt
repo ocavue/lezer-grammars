@@ -1,0 +1,102 @@
+ 1 │ \verb|\textbf{not parsed}| and \verb*+a b+ and \verb!%!
+   │ └───┤└───────────────────┤ └─┤ └────┤└───┤ └─┤ └───┤└─┴─ VerbatimText · string   in Document › InlineVerbatim
+   │     │                    │   │      │    │   │     └──── VerbKeyword · keyword   in Document › InlineVerbatim
+   │     │                    │   │      │    │   └────────── Text                    in Document
+   │     │                    │   │      │    └────────────── VerbatimText · string   in Document › InlineVerbatim
+   │     │                    │   │      └─────────────────── VerbKeyword · keyword   in Document › InlineVerbatim
+   │     │                    │   └────────────────────────── Text                    in Document
+   │     │                    └────────────────────────────── VerbatimText · string   in Document › InlineVerbatim
+   │     └─────────────────────────────────────────────────── VerbKeyword · keyword   in Document › InlineVerbatim
+ 2 │ \begin{verbatim}
+   │ └────┤│└──────┤└─ "}" · punctuation        in Document › VerbatimEnvironment › EnvNameGroup
+   │      ││       └── EnvName · className      in Document › VerbatimEnvironment › EnvNameGroup
+   │      │└────────── "{" · punctuation        in Document › VerbatimEnvironment › EnvNameGroup
+   │      └─────────── BeginKeyword · keyword   in Document › VerbatimEnvironment
+ 3 │ \begin{itemize} { $ % not parsed
+   │ └──────────────────────────────┴─ VerbatimContent · string
+   │                                   in Document › VerbatimEnvironment
+ 4 │ \end{verbatim}
+   │ └──┤│└──────┤└─ "}" · punctuation      in Document › VerbatimEnvironment › EndEnvironment › EnvNameGroup
+   │    ││       └── EnvName · className    in Document › VerbatimEnvironment › EndEnvironment › EnvNameGroup
+   │    │└────────── "{" · punctuation      in Document › VerbatimEnvironment › EndEnvironment › EnvNameGroup
+   │    └─────────── EndKeyword · keyword   in Document › VerbatimEnvironment › EndEnvironment
+ 5 │ \begin{verbatim*}
+   │ └────┤│└───────┤└─ "}" · punctuation        in Document › VerbatimEnvironment › EnvNameGroup
+   │      ││        └── EnvName · className      in Document › VerbatimEnvironment › EnvNameGroup
+   │      │└─────────── "{" · punctuation        in Document › VerbatimEnvironment › EnvNameGroup
+   │      └──────────── BeginKeyword · keyword   in Document › VerbatimEnvironment
+ 6 │ x  y
+   │ └──┴─ VerbatimContent · string
+   │       in Document › VerbatimEnvironment
+ 7 │ \end{verbatim*}
+   │ └──┤│└───────┤└─ "}" · punctuation      in Document › VerbatimEnvironment › EndEnvironment › EnvNameGroup
+   │    ││        └── EnvName · className    in Document › VerbatimEnvironment › EndEnvironment › EnvNameGroup
+   │    │└─────────── "{" · punctuation      in Document › VerbatimEnvironment › EndEnvironment › EnvNameGroup
+   │    └──────────── EndKeyword · keyword   in Document › VerbatimEnvironment › EndEnvironment
+ 8 │ \begin{minted}{python}
+   │ └────┤│└────┤││└────┤└─ "}" · punctuation        in Document › VerbatimEnvironment › Group
+   │      ││     │││     └── Text                     in Document › VerbatimEnvironment › Group
+   │      ││     ││└──────── "{" · punctuation        in Document › VerbatimEnvironment › Group
+   │      ││     │└───────── "}" · punctuation        in Document › VerbatimEnvironment › EnvNameGroup
+   │      ││     └────────── EnvName · className      in Document › VerbatimEnvironment › EnvNameGroup
+   │      │└──────────────── "{" · punctuation        in Document › VerbatimEnvironment › EnvNameGroup
+   │      └───────────────── BeginKeyword · keyword   in Document › VerbatimEnvironment
+ 9 │ def f(x): return {x: 1}  # $
+   │ └──────────────────────────┴─ VerbatimContent · string
+   │                               in Document › VerbatimEnvironment
+10 │ \end{minted}
+   │ └──┤│└────┤└─ "}" · punctuation      in Document › VerbatimEnvironment › EndEnvironment › EnvNameGroup
+   │    ││     └── EnvName · className    in Document › VerbatimEnvironment › EndEnvironment › EnvNameGroup
+   │    │└──────── "{" · punctuation      in Document › VerbatimEnvironment › EndEnvironment › EnvNameGroup
+   │    └───────── EndKeyword · keyword   in Document › VerbatimEnvironment › EndEnvironment
+11 │ \begin{comment}
+   │ └────┤│└─────┤└─ "}" · punctuation        in Document › CommentEnvironment › EnvNameGroup
+   │      ││      └── EnvName · className      in Document › CommentEnvironment › EnvNameGroup
+   │      │└───────── "{" · punctuation        in Document › CommentEnvironment › EnvNameGroup
+   │      └────────── BeginKeyword · keyword   in Document › CommentEnvironment
+12 │ This is \textbf{commented out} $ {
+   │ └────────────────────────────────┴─ VerbatimContent · comment
+   │                                     in Document › CommentEnvironment
+13 │ \end{comment}
+   │ └──┤│└─────┤└─ "}" · punctuation      in Document › CommentEnvironment › EndEnvironment › EnvNameGroup
+   │    ││      └── EnvName · className    in Document › CommentEnvironment › EndEnvironment › EnvNameGroup
+   │    │└───────── "{" · punctuation      in Document › CommentEnvironment › EndEnvironment › EnvNameGroup
+   │    └────────── EndKeyword · keyword   in Document › CommentEnvironment › EndEnvironment
+14 │ \begin{Verbatim}[frame=single]
+   │ └────┤│└──────┤││└──────────┤└─ "]" · punctuation        in Document › VerbatimEnvironment › OptionalArgument
+   │      ││       │││           └── Text                     in Document › VerbatimEnvironment › OptionalArgument
+   │      ││       ││└────────────── "[" · punctuation        in Document › VerbatimEnvironment › OptionalArgument
+   │      ││       │└─────────────── "}" · punctuation        in Document › VerbatimEnvironment › EnvNameGroup
+   │      ││       └──────────────── EnvName · className      in Document › VerbatimEnvironment › EnvNameGroup
+   │      │└──────────────────────── "{" · punctuation        in Document › VerbatimEnvironment › EnvNameGroup
+   │      └───────────────────────── BeginKeyword · keyword   in Document › VerbatimEnvironment
+15 │ raw }
+   │ └───┴─ VerbatimContent · string
+   │        in Document › VerbatimEnvironment
+16 │ \end{Verbatim}
+   │ └──┤│└──────┤└─ "}" · punctuation      in Document › VerbatimEnvironment › EndEnvironment › EnvNameGroup
+   │    ││       └── EnvName · className    in Document › VerbatimEnvironment › EndEnvironment › EnvNameGroup
+   │    │└────────── "{" · punctuation      in Document › VerbatimEnvironment › EndEnvironment › EnvNameGroup
+   │    └─────────── EndKeyword · keyword   in Document › VerbatimEnvironment › EndEnvironment
+17 │ after
+   │ └───┴─ Text
+   │        in Document
+18 │ \begin{lstlisting}
+   │ └────┤│└────────┤└─ "}" · punctuation        in Document › VerbatimEnvironment › EnvNameGroup
+   │      ││         └── EnvName · className      in Document › VerbatimEnvironment › EnvNameGroup
+   │      │└──────────── "{" · punctuation        in Document › VerbatimEnvironment › EnvNameGroup
+   │      └───────────── BeginKeyword · keyword   in Document › VerbatimEnvironment
+19 │ a
+   │ └─ VerbatimContent · string
+   │    in Document › VerbatimEnvironment
+20 │ \end{verbatim}
+   │ └────────────┴─ VerbatimContent · string
+   │                 in Document › VerbatimEnvironment
+21 │ b
+   │ └─ VerbatimContent · string
+   │    in Document › VerbatimEnvironment
+22 │ \end{lstlisting}
+   │ └──┤│└────────┤└─ "}" · punctuation      in Document › VerbatimEnvironment › EndEnvironment › EnvNameGroup
+   │    ││         └── EnvName · className    in Document › VerbatimEnvironment › EndEnvironment › EnvNameGroup
+   │    │└──────────── "{" · punctuation      in Document › VerbatimEnvironment › EndEnvironment › EnvNameGroup
+   │    └───────────── EndKeyword · keyword   in Document › VerbatimEnvironment › EndEnvironment
