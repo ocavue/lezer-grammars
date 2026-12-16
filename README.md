@@ -58,6 +58,7 @@ To get every language from one package, install `lezer-grammars` and import from
 
 - [`lezer-grammars`](https://github.com/prosekit/lezer-grammars/tree/master/packages/lezer-grammars)
 - [`@lezer-grammars/angular`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/angular)
+- [`@lezer-grammars/astro`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/astro)
 - [`@lezer-grammars/bash`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/bash)
 - [`@lezer-grammars/cpp`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/cpp)
 - [`@lezer-grammars/css`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/css)
@@ -76,6 +77,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/jinja`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/jinja)
 - [`@lezer-grammars/json5`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/json5)
 - [`@lezer-grammars/json`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/json)
+- [`@lezer-grammars/kotlin`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/kotlin)
 - [`@lezer-grammars/less`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/less)
 - [`@lezer-grammars/liquid`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/liquid)
 - [`@lezer-grammars/lua`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/lua)
@@ -99,6 +101,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/wast`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/wast)
 - [`@lezer-grammars/xml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/xml)
 - [`@lezer-grammars/yaml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/yaml)
+- [`@lezer-grammars/zig`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/zig)
 
 ## Development
 

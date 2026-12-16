@@ -1,0 +1,239 @@
+ 1 │ const a: ?u8 = null;
+   │ └───┤ ││ │└┤ │ └──┤└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ ││ │ │ │    └── null · keyword                         in SourceFile › VariableDeclaration
+   │     │ ││ │ │ └─────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ ││ │ └───────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › OptionalType
+   │     │ ││ └─────────── "?" · operator                         in SourceFile › VariableDeclaration › OptionalType
+   │     │ │└───────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ └────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └──────────────── const · keyword                        in SourceFile › VariableDeclaration
+ 2 │ const b: *const u8 = &x;
+   │ └───┤ ││ │└───┤ └┤ │ ││└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ ││ │    │  │ │ │└── Identifier · variableName              in SourceFile › VariableDeclaration › UnaryExpression
+   │     │ ││ │    │  │ │ └─── "&" · operator                         in SourceFile › VariableDeclaration › UnaryExpression
+   │     │ ││ │    │  │ └───── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ ││ │    │  └─────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ │    └────────── const · keyword                        in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ └─────────────── "*" · operator                         in SourceFile › VariableDeclaration › PointerType
+   │     │ │└───────────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ └────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └──────────────────── const · keyword                        in SourceFile › VariableDeclaration
+ 3 │ const c: [*]u8 = buf.ptr;
+   │ └───┤ ││ │││└┤ │ └─┤│└─┤└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ ││ │││ │ │   ││  └── Identifier · propertyName              in SourceFile › VariableDeclaration › MemberExpression
+   │     │ ││ │││ │ │   │└───── "." · operator                         in SourceFile › VariableDeclaration › MemberExpression
+   │     │ ││ │││ │ │   └────── Identifier · propertyName              in SourceFile › VariableDeclaration › MemberExpression
+   │     │ ││ │││ │ └────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ ││ │││ └──────────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ ││└────────────── "]" · punctuation                      in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ │└─────────────── "*" · operator                         in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ └──────────────── "[" · punctuation                      in SourceFile › VariableDeclaration › PointerType
+   │     │ │└────────────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ └─────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └───────────────────── const · keyword                        in SourceFile › VariableDeclaration
+ 4 │ const d: [*:0]const u8 = "hi";
+   │ └───┤ ││ │││││└───┤ └┤ │ │  │└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ ││ │││││    │  │ │ │  └── "\"" · string                          in SourceFile › VariableDeclaration › String
+   │     │ ││ │││││    │  │ │ └───── "\"" · string                          in SourceFile › VariableDeclaration › String
+   │     │ ││ │││││    │  │ └─────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ ││ │││││    │  └───────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ │││││    └──────────── const · keyword                        in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ ││││└───────────────── "]" · punctuation                      in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ │││└────────────────── Number · number                        in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ ││└─────────────────── ":" · punctuation                      in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ │└──────────────────── "*" · operator                         in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ └───────────────────── "[" · punctuation                      in SourceFile › VariableDeclaration › PointerType
+   │     │ │└─────────────────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ └──────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └────────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+ 5 │ const e: []align(4) u8 = aligned;
+   │ └───┤ ││ ││└───┤│││ └┤ │ └─────┤└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ ││ ││    ││││  │ │       └── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     │ ││ ││    ││││  │ └────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ ││ ││    ││││  └──────────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ ││    │││└─────────────── ")" · punctuation                      in SourceFile › VariableDeclaration › PointerType › ByteAlign
+   │     │ ││ ││    ││└──────────────── Number · number                        in SourceFile › VariableDeclaration › PointerType › ByteAlign
+   │     │ ││ ││    │└───────────────── "(" · punctuation                      in SourceFile › VariableDeclaration › PointerType › ByteAlign
+   │     │ ││ ││    └────────────────── align · keyword                        in SourceFile › VariableDeclaration › PointerType › ByteAlign
+   │     │ ││ │└─────────────────────── "]" · punctuation                      in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ └──────────────────────── "[" · punctuation                      in SourceFile › VariableDeclaration › PointerType
+   │     │ │└────────────────────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ └─────────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └───────────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+ 6 │ const f: [:0]const u8 = "sentinel";
+   │ └───┤ ││ ││││└───┤ └┤ │ │        │└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ ││ ││││    │  │ │ │        └── "\"" · string                          in SourceFile › VariableDeclaration › String
+   │     │ ││ ││││    │  │ │ └─────────── "\"" · string                          in SourceFile › VariableDeclaration › String
+   │     │ ││ ││││    │  │ └───────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ ││ ││││    │  └─────────────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ ││││    └────────────────── const · keyword                        in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ │││└─────────────────────── "]" · punctuation                      in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ ││└──────────────────────── Number · number                        in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ │└───────────────────────── ":" · punctuation                      in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ └────────────────────────── "[" · punctuation                      in SourceFile › VariableDeclaration › PointerType
+   │     │ │└──────────────────────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ └───────────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └─────────────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+ 7 │ const g: [4]i32 = .{ 1, 2, 3, 4 };
+   │ └───┤ ││ │││└─┤ │ ││ ││ ││ ││ │ │└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ ││ │││  │ │ ││ ││ ││ ││ │ └── "}" · punctuation                      in SourceFile › VariableDeclaration › AnonymousInit › InitList
+   │     │ ││ │││  │ │ ││ ││ ││ ││ └──── Number · number                        in SourceFile › VariableDeclaration › AnonymousInit › InitList
+   │     │ ││ │││  │ │ ││ ││ ││ │└────── "," · punctuation                      in SourceFile › VariableDeclaration › AnonymousInit › InitList
+   │     │ ││ │││  │ │ ││ ││ ││ └─────── Number · number                        in SourceFile › VariableDeclaration › AnonymousInit › InitList
+   │     │ ││ │││  │ │ ││ ││ │└───────── "," · punctuation                      in SourceFile › VariableDeclaration › AnonymousInit › InitList
+   │     │ ││ │││  │ │ ││ ││ └────────── Number · number                        in SourceFile › VariableDeclaration › AnonymousInit › InitList
+   │     │ ││ │││  │ │ ││ │└──────────── "," · punctuation                      in SourceFile › VariableDeclaration › AnonymousInit › InitList
+   │     │ ││ │││  │ │ ││ └───────────── Number · number                        in SourceFile › VariableDeclaration › AnonymousInit › InitList
+   │     │ ││ │││  │ │ │└─────────────── "{" · punctuation                      in SourceFile › VariableDeclaration › AnonymousInit › InitList
+   │     │ ││ │││  │ │ └──────────────── "." · operator                         in SourceFile › VariableDeclaration › AnonymousInit
+   │     │ ││ │││  │ └────────────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ ││ │││  └──────────────────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › ArrayType
+   │     │ ││ ││└─────────────────────── "]" · punctuation                      in SourceFile › VariableDeclaration › ArrayType
+   │     │ ││ │└──────────────────────── Number · number                        in SourceFile › VariableDeclaration › ArrayType
+   │     │ ││ └───────────────────────── "[" · punctuation                      in SourceFile › VariableDeclaration › ArrayType
+   │     │ │└─────────────────────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ └──────────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └────────────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+ 8 │ const h: [2:0]u8 = .{ 'a', 'b' };
+   │ └───┤ ││ │││││└┤ │ ││ └─┤│ └─┤ │└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ ││ │││││ │ │ ││   ││   │ └── "}" · punctuation                      in SourceFile › VariableDeclaration › AnonymousInit › InitList
+   │     │ ││ │││││ │ │ ││   ││   └──── Char · string                          in SourceFile › VariableDeclaration › AnonymousInit › InitList
+   │     │ ││ │││││ │ │ ││   │└──────── "," · punctuation                      in SourceFile › VariableDeclaration › AnonymousInit › InitList
+   │     │ ││ │││││ │ │ ││   └───────── Char · string                          in SourceFile › VariableDeclaration › AnonymousInit › InitList
+   │     │ ││ │││││ │ │ │└───────────── "{" · punctuation                      in SourceFile › VariableDeclaration › AnonymousInit › InitList
+   │     │ ││ │││││ │ │ └────────────── "." · operator                         in SourceFile › VariableDeclaration › AnonymousInit
+   │     │ ││ │││││ │ └──────────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ ││ │││││ └────────────────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › ArrayType
+   │     │ ││ ││││└──────────────────── "]" · punctuation                      in SourceFile › VariableDeclaration › ArrayType
+   │     │ ││ │││└───────────────────── Number · number                        in SourceFile › VariableDeclaration › ArrayType
+   │     │ ││ ││└────────────────────── ":" · punctuation                      in SourceFile › VariableDeclaration › ArrayType
+   │     │ ││ │└─────────────────────── Number · number                        in SourceFile › VariableDeclaration › ArrayType
+   │     │ ││ └──────────────────────── "[" · punctuation                      in SourceFile › VariableDeclaration › ArrayType
+   │     │ │└────────────────────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ └─────────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └───────────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+ 9 │ const i: [*c]u8 = null;
+   │ └───┤ ││ └──┤└┤ │ └──┤└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ ││    │ │ │    └── null · keyword                         in SourceFile › VariableDeclaration
+   │     │ ││    │ │ └─────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ ││    │ └───────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › PointerType
+   │     │ ││    └─────────── "[*c]" · operator                      in SourceFile › VariableDeclaration › PointerType
+   │     │ │└──────────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ └───────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └─────────────────── const · keyword                        in SourceFile › VariableDeclaration
+10 │ const j: anyerror!void = {};
+   │ └───┤ ││ └──────┤│└──┤ │ ││└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ ││        ││   │ │ │└── "}" · punctuation                      in SourceFile › VariableDeclaration › Block
+   │     │ ││        ││   │ │ └─── "{" · punctuation                      in SourceFile › VariableDeclaration › Block
+   │     │ ││        ││   │ └───── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ ││        ││   └─────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › ErrorUnionType
+   │     │ ││        │└─────────── "!" · operator                         in SourceFile › VariableDeclaration › ErrorUnionType
+   │     │ ││        └──────────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › ErrorUnionType
+   │     │ │└───────────────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ └────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └──────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+11 │ const k: ?*const fn (u8) callconv(.C) void = null;
+   │ └───┤ ││ ││└───┤ └┤ │└┤│ └──────┤││││ └──┤ │ └──┤└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ ││ ││    │  │ │ ││        │││││    │ │    └── null · keyword                         in SourceFile › VariableDeclaration
+   │     │ ││ ││    │  │ │ ││        │││││    │ └─────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ ││ ││    │  │ │ ││        │││││    └───────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › OptionalType › PointerType › FunctionType
+   │     │ ││ ││    │  │ │ ││        ││││└────────────── ")" · punctuation                      in SourceFile › VariableDeclaration › OptionalType › PointerType › FunctionType
+   │     │ ││ ││    │  │ │ ││        │││└─────────────── Identifier · propertyName              in SourceFile › VariableDeclaration › OptionalType › PointerType › FunctionType › EnumLiteral
+   │     │ ││ ││    │  │ │ ││        ││└──────────────── "." · operator                         in SourceFile › VariableDeclaration › OptionalType › PointerType › FunctionType › EnumLiteral
+   │     │ ││ ││    │  │ │ ││        │└───────────────── "(" · punctuation                      in SourceFile › VariableDeclaration › OptionalType › PointerType › FunctionType
+   │     │ ││ ││    │  │ │ ││        └────────────────── callconv · keyword                     in SourceFile › VariableDeclaration › OptionalType › PointerType › FunctionType
+   │     │ ││ ││    │  │ │ │└─────────────────────────── ")" · punctuation                      in SourceFile › VariableDeclaration › OptionalType › PointerType › FunctionType › ParamList
+   │     │ ││ ││    │  │ │ └──────────────────────────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › OptionalType › PointerType › FunctionType › ParamList › Param
+   │     │ ││ ││    │  │ └────────────────────────────── "(" · punctuation                      in SourceFile › VariableDeclaration › OptionalType › PointerType › FunctionType › ParamList
+   │     │ ││ ││    │  └──────────────────────────────── fn · keyword                           in SourceFile › VariableDeclaration › OptionalType › PointerType › FunctionType
+   │     │ ││ ││    └─────────────────────────────────── const · keyword                        in SourceFile › VariableDeclaration › OptionalType › PointerType
+   │     │ ││ │└──────────────────────────────────────── "*" · operator                         in SourceFile › VariableDeclaration › OptionalType › PointerType
+   │     │ ││ └───────────────────────────────────────── "?" · operator                         in SourceFile › VariableDeclaration › OptionalType
+   │     │ │└─────────────────────────────────────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ └──────────────────────────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └────────────────────────────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+12 │ const l: **volatile u32 = &p;
+   │ └───┤ ││ └┤└──────┤ └─┤ │ ││└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ ││  │       │   │ │ │└── Identifier · variableName              in SourceFile › VariableDeclaration › UnaryExpression
+   │     │ ││  │       │   │ │ └─── "&" · operator                         in SourceFile › VariableDeclaration › UnaryExpression
+   │     │ ││  │       │   │ └───── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ ││  │       │   └─────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › PointerType
+   │     │ ││  │       └─────────── volatile · keyword                     in SourceFile › VariableDeclaration › PointerType
+   │     │ ││  └─────────────────── "**" · operator                        in SourceFile › VariableDeclaration › PointerType
+   │     │ │└────────────────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ └─────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └───────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+13 │ const m: *allowzero align(8) u64 = undefined;
+   │ └───┤ ││ │└───────┤ └───┤│││ └─┤ │ └───────┤└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ ││ │        │     ││││   │ │         └── undefined · keyword                    in SourceFile › VariableDeclaration
+   │     │ ││ │        │     ││││   │ └──────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ ││ │        │     ││││   └────────────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ │        │     │││└────────────────── ")" · punctuation                      in SourceFile › VariableDeclaration › PointerType › ByteAlign
+   │     │ ││ │        │     ││└─────────────────── Number · number                        in SourceFile › VariableDeclaration › PointerType › ByteAlign
+   │     │ ││ │        │     │└──────────────────── "(" · punctuation                      in SourceFile › VariableDeclaration › PointerType › ByteAlign
+   │     │ ││ │        │     └───────────────────── align · keyword                        in SourceFile › VariableDeclaration › PointerType › ByteAlign
+   │     │ ││ │        └─────────────────────────── allowzero · keyword                    in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ └──────────────────────────────────── "*" · operator                         in SourceFile › VariableDeclaration › PointerType
+   │     │ │└────────────────────────────────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ └─────────────────────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └───────────────────────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+14 │ const n: []const []const u8 = &.{};
+   │ └───┤ ││ ││└───┤ ││└───┤ └┤ │ ││││└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ ││ ││    │ ││    │  │ │ │││└── "}" · punctuation                      in SourceFile › VariableDeclaration › UnaryExpression › AnonymousInit › InitList
+   │     │ ││ ││    │ ││    │  │ │ ││└─── "{" · punctuation                      in SourceFile › VariableDeclaration › UnaryExpression › AnonymousInit › InitList
+   │     │ ││ ││    │ ││    │  │ │ │└──── "." · operator                         in SourceFile › VariableDeclaration › UnaryExpression › AnonymousInit
+   │     │ ││ ││    │ ││    │  │ │ └───── "&" · operator                         in SourceFile › VariableDeclaration › UnaryExpression
+   │     │ ││ ││    │ ││    │  │ └─────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ ││ ││    │ ││    │  └───────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › PointerType › PointerType
+   │     │ ││ ││    │ ││    └──────────── const · keyword                        in SourceFile › VariableDeclaration › PointerType › PointerType
+   │     │ ││ ││    │ │└───────────────── "]" · punctuation                      in SourceFile › VariableDeclaration › PointerType › PointerType
+   │     │ ││ ││    │ └────────────────── "[" · punctuation                      in SourceFile › VariableDeclaration › PointerType › PointerType
+   │     │ ││ ││    └──────────────────── const · keyword                        in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ │└───────────────────────── "]" · punctuation                      in SourceFile › VariableDeclaration › PointerType
+   │     │ ││ └────────────────────────── "[" · punctuation                      in SourceFile › VariableDeclaration › PointerType
+   │     │ │└──────────────────────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ └───────────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └─────────────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+15 │ const o: anyframe->u8 = undefined;
+   │ └───┤ ││ └──────┤└┤└┤ │ └───────┤└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ ││        │ │ │ │         └── undefined · keyword                    in SourceFile › VariableDeclaration
+   │     │ ││        │ │ │ └──────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ ││        │ │ └────────────── PrimitiveType · typeName               in SourceFile › VariableDeclaration › AnyframeType
+   │     │ ││        │ └──────────────── "->" · operator                        in SourceFile › VariableDeclaration › AnyframeType
+   │     │ ││        └────────────────── anyframe · keyword                     in SourceFile › VariableDeclaration › AnyframeType
+   │     │ │└─────────────────────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ └──────────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └────────────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+16 │ const P = @TypeOf(x);
+   │ └───┤ │ │ └─────┤│││└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ │ │       │││└── ")" · punctuation                      in SourceFile › VariableDeclaration › BuiltinCall › ArgList
+   │     │ │ │       ││└─── Identifier · variableName              in SourceFile › VariableDeclaration › BuiltinCall › ArgList
+   │     │ │ │       │└──── "(" · punctuation                      in SourceFile › VariableDeclaration › BuiltinCall › ArgList
+   │     │ │ │       └───── Builtin · macroName                    in SourceFile › VariableDeclaration › BuiltinCall
+   │     │ │ └───────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ └─────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └───────────────── const · keyword                        in SourceFile › VariableDeclaration
+17 │ const Q = std.ArrayList(u8);
+   │ └───┤ │ │ └─┤│└───────┤│└┤│└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ │ │   ││        ││ │└── ")" · punctuation                      in SourceFile › VariableDeclaration › CallExpression › ArgList
+   │     │ │ │   ││        ││ └─── PrimitiveType · typeName               in SourceFile › VariableDeclaration › CallExpression › ArgList
+   │     │ │ │   ││        │└───── "(" · punctuation                      in SourceFile › VariableDeclaration › CallExpression › ArgList
+   │     │ │ │   ││        └────── Identifier · propertyName              in SourceFile › VariableDeclaration › CallExpression › MemberExpression
+   │     │ │ │   │└─────────────── "." · operator                         in SourceFile › VariableDeclaration › CallExpression › MemberExpression
+   │     │ │ │   └──────────────── Identifier · propertyName              in SourceFile › VariableDeclaration › CallExpression › MemberExpression
+   │     │ │ └──────────────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ └────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └──────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+18 │ const R = error{ A, B }!u32;
+   │ └───┤ │ │ └───┤│ ││ │ ││└─┤└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ │ │     ││ ││ │ ││  └── PrimitiveType · typeName               in SourceFile › VariableDeclaration › ErrorUnionType
+   │     │ │ │     ││ ││ │ │└───── "!" · operator                         in SourceFile › VariableDeclaration › ErrorUnionType
+   │     │ │ │     ││ ││ │ └────── "}" · punctuation                      in SourceFile › VariableDeclaration › ErrorUnionType › ErrorSetDeclaration
+   │     │ │ │     ││ ││ └──────── Identifier · variableName              in SourceFile › VariableDeclaration › ErrorUnionType › ErrorSetDeclaration
+   │     │ │ │     ││ │└────────── "," · punctuation                      in SourceFile › VariableDeclaration › ErrorUnionType › ErrorSetDeclaration
+   │     │ │ │     ││ └─────────── Identifier · variableName              in SourceFile › VariableDeclaration › ErrorUnionType › ErrorSetDeclaration
+   │     │ │ │     │└───────────── "{" · punctuation                      in SourceFile › VariableDeclaration › ErrorUnionType › ErrorSetDeclaration
+   │     │ │ │     └────────────── error · keyword                        in SourceFile › VariableDeclaration › ErrorUnionType › ErrorSetDeclaration
+   │     │ │ └──────────────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ └────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └──────────────────────── const · keyword                        in SourceFile › VariableDeclaration
