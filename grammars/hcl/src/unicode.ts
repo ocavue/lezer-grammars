@@ -19,3 +19,6 @@ export const BRACE_OPEN = 123
 export const TILDE = 126
 export const LOWERCASE_U = 117
 export const UPPERCASE_U = 85
+export const LOWERCASE_F = 102
+export const UPPERCASE_F = 70
+export const NO_BREAK_SPACE = 0xa0

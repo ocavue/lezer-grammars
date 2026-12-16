@@ -3,9 +3,9 @@ import { styleTags, tags } from '@lezer/highlight'
 
 export const hclHighlighting: NodePropSource = styleTags({
   'for in if else endif endfor': tags.controlKeyword,
-  BlockType: tags.keyword,
+  'BlockType BlockType/for BlockType/in BlockType/if': tags.keyword,
   LabelName: tags.labelName,
-  PropertyName: tags.propertyName,
+  'PropertyName PropertyName/for PropertyName/in PropertyName/if': tags.propertyName,
   VariableName: tags.variableName,
   FunctionName: tags.function(tags.variableName),
   Number: tags.number,

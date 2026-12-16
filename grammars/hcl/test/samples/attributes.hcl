@@ -7,3 +7,6 @@ enabled = true
 missing = null
 off     = false
 with-dash = var.foo-bar
+for = 1
+in  = 2
+if "x" {}

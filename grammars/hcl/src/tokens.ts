@@ -13,15 +13,18 @@ import {
   DOUBLE_QUOTE,
   LESS_THAN,
   LOWERCASE_A,
+  LOWERCASE_F,
   LOWERCASE_U,
   LOWERCASE_Z,
   NEWLINE,
+  NO_BREAK_SPACE,
   PERCENT,
   SPACE,
   TAB,
   TILDE,
   UNDERSCORE,
   UPPERCASE_A,
+  UPPERCASE_F,
   UPPERCASE_U,
   UPPERCASE_Z,
 } from './unicode.ts'
@@ -49,7 +52,7 @@ function isIdentifierStart(char: number): boolean {
     (char >= LOWERCASE_A && char <= LOWERCASE_Z) ||
     (char >= UPPERCASE_A && char <= UPPERCASE_Z) ||
     char === UNDERSCORE ||
-    char > 0xa0
+    char >= NO_BREAK_SPACE
   )
 }
 
@@ -74,8 +77,11 @@ function readHeredocName(input: InputStream): string {
 export const trackTemplate: ContextTracker<Frame | null> = new ContextTracker<Frame | null>({
   start: null,
   shift: (context, term, _stack, input) => {
-    if (term === terms.stringStart) return push(context, null)
-    if (term === terms.HeredocStart) return push(context, readHeredocName(input))
+    if (term === terms.stringStart)
+      return push(context, peek(input, 0) === DOUBLE_QUOTE ? null : '')
+    if (term === terms.HeredocStart) {
+      return push(context, heredocStartLength(input) > 0 ? readHeredocName(input) : '')
+    }
     return context
   },
   reduce: (context, term) => {
@@ -94,20 +100,26 @@ export const newlineTokenizer: ExternalTokenizer = new ExternalTokenizer((input,
   if (length && stack.canShift(terms.newline)) input.acceptToken(terms.newline, length)
 }, contextual)
 
+function heredocStartLength(input: InputStream): number {
+  if (peek(input, 0) !== LESS_THAN || peek(input, 1) !== LESS_THAN) return 0
+  let offset = 2
+  if (peek(input, offset) === DASH) offset++
+  if (!isIdentifierStart(peek(input, offset))) return 0
+  while (isIdentifierPart(peek(input, offset))) offset++
+  while (isInlineSpace(peek(input, offset))) offset++
+  if (peek(input, offset) === CARRIAGE_RETURN && peek(input, offset + 1) === NEWLINE) offset++
+  if (peek(input, offset) === NEWLINE) return offset + 1
+  while (!isBreak(peek(input, offset))) offset++
+  return -offset
+}
+
 export const startTokenizer: ExternalTokenizer = new ExternalTokenizer((input, stack) => {
   if (input.next === DOUBLE_QUOTE && stack.canShift(terms.stringStart)) {
     return input.acceptToken(terms.stringStart, 1)
   }
-  if (input.next !== LESS_THAN || peek(input, 1) !== LESS_THAN) return
   if (!stack.canShift(terms.HeredocStart)) return
-  let offset = 2
-  if (peek(input, offset) === DASH) offset++
-  if (!isIdentifierStart(peek(input, offset))) return
-  while (isIdentifierPart(peek(input, offset))) offset++
-  while (isInlineSpace(peek(input, offset))) offset++
-  if (peek(input, offset) === CARRIAGE_RETURN) offset++
-  if (peek(input, offset) !== NEWLINE) return
-  input.acceptToken(terms.HeredocStart, offset + 1)
+  const length = Math.abs(heredocStartLength(input))
+  if (length > 0) input.acceptToken(terms.HeredocStart, length)
 }, contextual)
 
 function heredocEndLength(input: InputStream, offset: number, name: string): number {
@@ -142,8 +154,8 @@ function readDirective(input: InputStream): number {
 function isHex(char: number): boolean {
   return (
     (char >= DIGIT_ZERO && char <= DIGIT_NINE) ||
-    (char >= LOWERCASE_A && char <= LOWERCASE_A + 5) ||
-    (char >= UPPERCASE_A && char <= UPPERCASE_A + 5)
+    (char >= LOWERCASE_A && char <= LOWERCASE_F) ||
+    (char >= UPPERCASE_A && char <= UPPERCASE_F)
   )
 }
 
@@ -173,6 +185,7 @@ export const templateTokenizer: ExternalTokenizer = new ExternalTokenizer((input
   const frame = stack.context as Frame | null
   if (!frame || !stack.canShift(terms.TemplateContent)) return
   const name = frame.heredoc
+  if (name === '') return
   const quoted = name === null
   if (input.next < 0) return
   if (quoted && input.next === DOUBLE_QUOTE) return input.acceptToken(terms.stringEnd, 1)
