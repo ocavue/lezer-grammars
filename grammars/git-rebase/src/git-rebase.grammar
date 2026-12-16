@@ -1,0 +1,47 @@
+@top Todo { line (newline line)* }
+
+line { space? (Comment | Instruction)? }
+
+Instruction {
+  (commitCommand | fixupCommand (space Option)?) space Commit (space Subject? space?)? |
+  execCommand space ShellCommand space? |
+  stopCommand space? |
+  labelCommand space Label space? |
+  resetCommand space (Label | NewRoot) (space Comment?)? |
+  mergeCommand space (firstLabel | Option space? Commit space mergeLabel) (space mergeLabel)* (space Comment?)? |
+  updateCommand space Ref space?
+}
+
+Subject { text }
+ShellCommand { text }
+
+commitCommand { @specialize[@name=Command]<word, "pick" | "p" | "reword" | "r" | "edit" | "e" | "squash" | "s" | "drop" | "d"> }
+fixupCommand { @specialize[@name=Command]<word, "fixup" | "f"> }
+execCommand { @specialize[@name=Command]<word, "exec" | "x"> }
+stopCommand { @specialize[@name=Command]<word, "break" | "b" | "noop"> }
+labelCommand { @specialize[@name=Command]<word, "label" | "l"> }
+resetCommand { @specialize[@name=Command]<word, "reset" | "t"> }
+mergeCommand { @specialize[@name=Command]<word, "merge" | "m"> }
+updateCommand { @specialize[@name=Command]<word, "update-ref" | "u"> }
+
+@tokens {
+  word { $[a-z\-]+ }
+  space { $[ \t]+ }
+  newline { "\r"? "\n" }
+  Comment { $[#;] ![\r\n]* }
+  text { ![ \t\r\n] (![\r\n]* ![ \t\r\n])? }
+
+  Option { "-C" | "-c" }
+  Commit { ![ \t\r\n\-] ![ \t\r\n]* }
+  Ref { ![ \t\r\n]+ }
+  Label { ![ \t\r\n[] ![ \t\r\n]* }
+  target { (![ \t\r\n#;[\-] | $[#;] ![ \t\r\n]) ![ \t\r\n]* }
+  firstLabel[@name=Label] { target | "-" (![ \t\r\ncC] ![ \t\r\n]*)? }
+  mergeLabel[@name=Label] { target | "-" ![ \t\r\n]* }
+  NewRoot { "[new root]" }
+
+  @precedence { Option, firstLabel }
+  @precedence { mergeLabel, Comment }
+}
+
+@external propSource gitRebaseHighlighting from "./highlight.ts"

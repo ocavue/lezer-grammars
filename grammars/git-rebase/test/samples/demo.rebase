@@ -1,0 +1,22 @@
+# Rebuild the search branch on main
+label onto
+reset onto
+pick 9cf17da Add query parser
+fixup 7ab43cb Handle empty queries
+exec pnpm test parser
+label parser
+
+# Build the index in parallel
+reset onto
+pick 42d0eca Index document titles
+reword 02ba8fc Update docs
+squash a56dc11 Explain ranking
+label index
+
+reset parser
+merge -C ce9dd12 index # Combine parser and index
+edit 1ea44dc Connect search field
+drop 9c0dbf1 Log query timing
+exec pnpm test
+update-ref refs/heads/search-preview
+break
