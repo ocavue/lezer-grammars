@@ -54,7 +54,7 @@ const highlightPlugin = createHighlightPlugin({
 
 ## Credits
 
-A re-export of [`@codemirror/lang-sql`](https://www.npmjs.com/package/@codemirror/lang-sql). MIT, © Marijn Haverbeke and others. It exports the `StandardSQL` dialect only.
+- [@codemirror/lang-sql](https://code.haverbeke.berlin/codemirror/lang-sql) by Marijn Haverbeke (MIT): the grammar, the external tokenizer with the `StandardSQL` dialect settings, and the highlight tags are copied or ported from it. Only the `StandardSQL` dialect is included.
 
 ## License
 
