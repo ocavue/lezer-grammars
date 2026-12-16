@@ -1,0 +1,141 @@
+ 1 │ package deploy
+   │ └─────┤ └────┴─ Identifier · variableName
+   │       └──────── Keyword · keyword
+   │                 in SourceFile › PackageClause
+ 2 │
+ 3 │ import "strings"
+   │ └────┤ │└─────┤└─ CloseQuote · string   in SourceFile › ImportDeclaration › ImportSpec › String › QuotedString
+   │      │ │      └── Text · string         in SourceFile › ImportDeclaration › ImportSpec › String › QuotedString
+   │      │ └───────── "\"" · string         in SourceFile › ImportDeclaration › ImportSpec › String › QuotedString
+   │      └─────────── Keyword · keyword     in SourceFile › ImportDeclaration
+ 4 │
+ 5 │ // All services share the same port range.
+   │ └────────────────────────────────────────┴─ Comment · comment
+   │                                             in SourceFile
+ 6 │ #Service: {
+   │ └──────┤│ └─ "{" · punctuation           in SourceFile › Field › Struct
+   │        │└─── ":" · punctuation           in SourceFile › Field
+   │        └──── Identifier · propertyName   in SourceFile › Field › Label
+ 7 │ →name: string
+   │  └──┤│ └────┴─ Identifier · variableName   in SourceFile › Field › Struct › Field
+   │     │└──────── ":" · punctuation           in SourceFile › Field › Struct › Field
+   │     └───────── Identifier · propertyName   in SourceFile › Field › Struct › Field › Label
+ 8 │ →port: int & >=1024 & <65536
+   │  └──┤│ └─┤ │ └┤└──┤ │ │└───┴─ Number · number             in SourceFile › Field › Struct › Field › BinaryExpression › UnaryExpression
+   │     ││   │ │  │   │ │ └────── "<" · operator              in SourceFile › Field › Struct › Field › BinaryExpression › UnaryExpression
+   │     ││   │ │  │   │ └──────── "&" · operator              in SourceFile › Field › Struct › Field › BinaryExpression
+   │     ││   │ │  │   └────────── Number · number             in SourceFile › Field › Struct › Field › BinaryExpression › BinaryExpression › UnaryExpression
+   │     ││   │ │  └────────────── ">=" · operator             in SourceFile › Field › Struct › Field › BinaryExpression › BinaryExpression › UnaryExpression
+   │     ││   │ └───────────────── "&" · operator              in SourceFile › Field › Struct › Field › BinaryExpression › BinaryExpression
+   │     ││   └─────────────────── Identifier · variableName   in SourceFile › Field › Struct › Field › BinaryExpression › BinaryExpression
+   │     │└─────────────────────── ":" · punctuation           in SourceFile › Field › Struct › Field
+   │     └──────────────────────── Identifier · propertyName   in SourceFile › Field › Struct › Field › Label
+ 9 │ →replicas: *2 | int
+   │  └──────┤│ ││ │ └─┴─ Identifier · variableName   in SourceFile › Field › Struct › Field › BinaryExpression
+   │         ││ ││ └───── "|" · operator              in SourceFile › Field › Struct › Field › BinaryExpression
+   │         ││ │└─────── Number · number             in SourceFile › Field › Struct › Field › BinaryExpression › UnaryExpression
+   │         ││ └──────── "*" · operator              in SourceFile › Field › Struct › Field › BinaryExpression › UnaryExpression
+   │         │└────────── ":" · punctuation           in SourceFile › Field › Struct › Field
+   │         └─────────── Identifier · propertyName   in SourceFile › Field › Struct › Field › Label
+10 │ →public?: bool
+   │  └────┤││ └──┴─ Identifier · variableName   in SourceFile › Field › Struct › Field
+   │       ││└────── ":" · punctuation           in SourceFile › Field › Struct › Field
+   │       │└─────── "?" · operator              in SourceFile › Field › Struct › Field › Label › PostfixExpression
+   │       └──────── Identifier · propertyName   in SourceFile › Field › Struct › Field › Label › PostfixExpression
+11 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › Field › Struct
+12 │
+13 │ services: [...#Service] & [
+   │ └──────┤│ │└─┤└──────┤│ │ └─ "[" · punctuation           in SourceFile › Field › BinaryExpression › List
+   │        ││ │  │       ││ └─── "&" · operator              in SourceFile › Field › BinaryExpression
+   │        ││ │  │       │└───── "]" · punctuation           in SourceFile › Field › BinaryExpression › List
+   │        ││ │  │       └────── Identifier · variableName   in SourceFile › Field › BinaryExpression › List › Ellipsis
+   │        ││ │  └────────────── "..." · operator            in SourceFile › Field › BinaryExpression › List › Ellipsis
+   │        ││ └───────────────── "[" · punctuation           in SourceFile › Field › BinaryExpression › List
+   │        │└─────────────────── ":" · punctuation           in SourceFile › Field
+   │        └──────────────────── Identifier · propertyName   in SourceFile › Field › Label
+14 │ →{name: "api", port: 8080, public: true},
+   │  │└──┤│ │└─┤││ └──┤│ └──┤│ └────┤│ └──┤│└─ "," · punctuation           in SourceFile › Field › BinaryExpression › List
+   │  │   ││ │  │││    ││    ││      ││    │└── "}" · punctuation           in SourceFile › Field › BinaryExpression › List › Struct
+   │  │   ││ │  │││    ││    ││      ││    └─── Boolean · bool              in SourceFile › Field › BinaryExpression › List › Struct › Field
+   │  │   ││ │  │││    ││    ││      │└──────── ":" · punctuation           in SourceFile › Field › BinaryExpression › List › Struct › Field
+   │  │   ││ │  │││    ││    ││      └───────── Identifier · propertyName   in SourceFile › Field › BinaryExpression › List › Struct › Field › Label
+   │  │   ││ │  │││    ││    │└──────────────── "," · punctuation           in SourceFile › Field › BinaryExpression › List › Struct
+   │  │   ││ │  │││    ││    └───────────────── Number · number             in SourceFile › Field › BinaryExpression › List › Struct › Field
+   │  │   ││ │  │││    │└────────────────────── ":" · punctuation           in SourceFile › Field › BinaryExpression › List › Struct › Field
+   │  │   ││ │  │││    └─────────────────────── Identifier · propertyName   in SourceFile › Field › BinaryExpression › List › Struct › Field › Label
+   │  │   ││ │  ││└──────────────────────────── "," · punctuation           in SourceFile › Field › BinaryExpression › List › Struct
+   │  │   ││ │  │└───────────────────────────── CloseQuote · string         in SourceFile › Field › BinaryExpression › List › Struct › Field › String › QuotedString
+   │  │   ││ │  └────────────────────────────── Text · string               in SourceFile › Field › BinaryExpression › List › Struct › Field › String › QuotedString
+   │  │   ││ └───────────────────────────────── "\"" · string               in SourceFile › Field › BinaryExpression › List › Struct › Field › String › QuotedString
+   │  │   │└─────────────────────────────────── ":" · punctuation           in SourceFile › Field › BinaryExpression › List › Struct › Field
+   │  │   └──────────────────────────────────── Identifier · propertyName   in SourceFile › Field › BinaryExpression › List › Struct › Field › Label
+   │  └──────────────────────────────────────── "{" · punctuation           in SourceFile › Field › BinaryExpression › List › Struct
+15 │ →{name: "worker", port: 9000},
+   │  │└──┤│ │└────┤││ └──┤│ └──┤│└─ "," · punctuation           in SourceFile › Field › BinaryExpression › List
+   │  │   ││ │     │││    ││    │└── "}" · punctuation           in SourceFile › Field › BinaryExpression › List › Struct
+   │  │   ││ │     │││    ││    └─── Number · number             in SourceFile › Field › BinaryExpression › List › Struct › Field
+   │  │   ││ │     │││    │└──────── ":" · punctuation           in SourceFile › Field › BinaryExpression › List › Struct › Field
+   │  │   ││ │     │││    └───────── Identifier · propertyName   in SourceFile › Field › BinaryExpression › List › Struct › Field › Label
+   │  │   ││ │     ││└────────────── "," · punctuation           in SourceFile › Field › BinaryExpression › List › Struct
+   │  │   ││ │     │└─────────────── CloseQuote · string         in SourceFile › Field › BinaryExpression › List › Struct › Field › String › QuotedString
+   │  │   ││ │     └──────────────── Text · string               in SourceFile › Field › BinaryExpression › List › Struct › Field › String › QuotedString
+   │  │   ││ └────────────────────── "\"" · string               in SourceFile › Field › BinaryExpression › List › Struct › Field › String › QuotedString
+   │  │   │└──────────────────────── ":" · punctuation           in SourceFile › Field › BinaryExpression › List › Struct › Field
+   │  │   └───────────────────────── Identifier · propertyName   in SourceFile › Field › BinaryExpression › List › Struct › Field › Label
+   │  └───────────────────────────── "{" · punctuation           in SourceFile › Field › BinaryExpression › List › Struct
+16 │ ]
+   │ └─ "]" · punctuation
+   │    in SourceFile › Field › BinaryExpression › List
+17 │
+18 │ routes: {
+   │ └────┤│ └─ "{" · punctuation           in SourceFile › Field › Struct
+   │      │└─── ":" · punctuation           in SourceFile › Field
+   │      └──── Identifier · propertyName   in SourceFile › Field › Label
+19 │ →for svc in services if svc.public == true {
+   │  └─┤ └─┤ └┤ └──────┤ └┤ └─┤│└────┤ └┤ └──┤ └─ "{" · punctuation             in SourceFile › Field › Struct › Comprehension › ComprehensionBody
+   │    │   │  │        │  │   ││     │  │    └─── Boolean · bool                in SourceFile › Field › Struct › Comprehension › IfClause › BinaryExpression
+   │    │   │  │        │  │   ││     │  └──────── "==" · operator               in SourceFile › Field › Struct › Comprehension › IfClause › BinaryExpression
+   │    │   │  │        │  │   ││     └─────────── PropertyName · propertyName   in SourceFile › Field › Struct › Comprehension › IfClause › BinaryExpression › Selector
+   │    │   │  │        │  │   │└───────────────── "." · punctuation             in SourceFile › Field › Struct › Comprehension › IfClause › BinaryExpression › Selector
+   │    │   │  │        │  │   └────────────────── Identifier · variableName     in SourceFile › Field › Struct › Comprehension › IfClause › BinaryExpression › Selector
+   │    │   │  │        │  └────────────────────── Keyword · keyword             in SourceFile › Field › Struct › Comprehension › IfClause
+   │    │   │  │        └───────────────────────── Identifier · variableName     in SourceFile › Field › Struct › Comprehension › ForClause
+   │    │   │  └────────────────────────────────── Keyword · keyword             in SourceFile › Field › Struct › Comprehension › ForClause
+   │    │   └───────────────────────────────────── Identifier · variableName     in SourceFile › Field › Struct › Comprehension › ForClause
+   │    └───────────────────────────────────────── Keyword · keyword             in SourceFile › Field › Struct › Comprehension › ForClause
+20 │ →→let host = strings.ToLower(svc.name)
+   │   └─┤ └──┤ │ └─────┤│└─────┤│└─┤│└──┤└─ ")" · punctuation             in SourceFile › Field › Struct › Comprehension › ComprehensionBody › LetClause › CallExpression
+   │     │    │ │       ││      ││  ││   └── PropertyName · propertyName   in SourceFile › Field › Struct › Comprehension › ComprehensionBody › LetClause › CallExpression › Selector
+   │     │    │ │       ││      ││  │└────── "." · punctuation             in SourceFile › Field › Struct › Comprehension › ComprehensionBody › LetClause › CallExpression › Selector
+   │     │    │ │       ││      ││  └─────── Identifier · variableName     in SourceFile › Field › Struct › Comprehension › ComprehensionBody › LetClause › CallExpression › Selector
+   │     │    │ │       ││      │└────────── "(" · punctuation             in SourceFile › Field › Struct › Comprehension › ComprehensionBody › LetClause › CallExpression
+   │     │    │ │       ││      └─────────── PropertyName · propertyName   in SourceFile › Field › Struct › Comprehension › ComprehensionBody › LetClause › CallExpression › Selector
+   │     │    │ │       │└────────────────── "." · punctuation             in SourceFile › Field › Struct › Comprehension › ComprehensionBody › LetClause › CallExpression › Selector
+   │     │    │ │       └─────────────────── Identifier · variableName     in SourceFile › Field › Struct › Comprehension › ComprehensionBody › LetClause › CallExpression › Selector
+   │     │    │ └─────────────────────────── "=" · operator                in SourceFile › Field › Struct › Comprehension › ComprehensionBody › LetClause
+   │     │    └───────────────────────────── Identifier · variableName     in SourceFile › Field › Struct › Comprehension › ComprehensionBody › LetClause
+   │     └────────────────────────────────── Keyword · keyword             in SourceFile › Field › Struct › Comprehension › ComprehensionBody › LetClause
+21 │ →→"\(host).example.org": "localhost:\(svc.port)"
+   │   │└┤└──┤│└──────────┤││ │└────────┤└┤└─┤│└──┤│└─ CloseQuote · string                in SourceFile › Field › Struct › Comprehension › ComprehensionBody › Field › String › QuotedString
+   │   │ │   ││           │││ │         │ │  ││   │└── ")" · punctuation                  in SourceFile › Field › Struct › Comprehension › ComprehensionBody › Field › String › QuotedString › Interpolation
+   │   │ │   ││           │││ │         │ │  ││   └─── PropertyName · propertyName        in SourceFile › Field › Struct › Comprehension › ComprehensionBody › Field › String › QuotedString › Interpolation › Selector
+   │   │ │   ││           │││ │         │ │  │└─────── "." · punctuation                  in SourceFile › Field › Struct › Comprehension › ComprehensionBody › Field › String › QuotedString › Interpolation › Selector
+   │   │ │   ││           │││ │         │ │  └──────── Identifier · variableName          in SourceFile › Field › Struct › Comprehension › ComprehensionBody › Field › String › QuotedString › Interpolation › Selector
+   │   │ │   ││           │││ │         │ └─────────── InterpolationStart · punctuation   in SourceFile › Field › Struct › Comprehension › ComprehensionBody › Field › String › QuotedString › Interpolation
+   │   │ │   ││           │││ │         └───────────── Text · string                      in SourceFile › Field › Struct › Comprehension › ComprehensionBody › Field › String › QuotedString
+   │   │ │   ││           │││ └─────────────────────── "\"" · string                      in SourceFile › Field › Struct › Comprehension › ComprehensionBody › Field › String › QuotedString
+   │   │ │   ││           ││└───────────────────────── ":" · punctuation                  in SourceFile › Field › Struct › Comprehension › ComprehensionBody › Field
+   │   │ │   ││           │└────────────────────────── CloseQuote · string                in SourceFile › Field › Struct › Comprehension › ComprehensionBody › Field › Label › String › QuotedString
+   │   │ │   ││           └─────────────────────────── Text · string                      in SourceFile › Field › Struct › Comprehension › ComprehensionBody › Field › Label › String › QuotedString
+   │   │ │   │└─────────────────────────────────────── ")" · punctuation                  in SourceFile › Field › Struct › Comprehension › ComprehensionBody › Field › Label › String › QuotedString › Interpolation
+   │   │ │   └──────────────────────────────────────── Identifier · variableName          in SourceFile › Field › Struct › Comprehension › ComprehensionBody › Field › Label › String › QuotedString › Interpolation
+   │   │ └──────────────────────────────────────────── InterpolationStart · punctuation   in SourceFile › Field › Struct › Comprehension › ComprehensionBody › Field › Label › String › QuotedString › Interpolation
+   │   └────────────────────────────────────────────── "\"" · string                      in SourceFile › Field › Struct › Comprehension › ComprehensionBody › Field › Label › String › QuotedString
+22 │ →}
+   │  └─ "}" · punctuation
+   │     in SourceFile › Field › Struct › Comprehension › ComprehensionBody
+23 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › Field › Struct

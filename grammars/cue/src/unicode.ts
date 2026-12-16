@@ -1,0 +1,15 @@
+export const LF = 10
+export const QUOTE = 34
+export const HASH = 35
+export const APOSTROPHE = 39
+export const OPEN = 40
+export const CLOSE = 41
+export const AT = 64
+export const BACKSLASH = 92
+export const SLASH = 47
+export const COLON = 58
+export const CR = 13
+export const ZERO = 48
+export const NINE = 57
+export const UNDERSCORE = 95
+export const DOT = 46

@@ -79,6 +79,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/csharp`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/csharp)
 - [`@lezer-grammars/css`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/css)
 - [`@lezer-grammars/csv`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/csv)
+- [`@lezer-grammars/cue`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/cue)
 - [`@lezer-grammars/dart`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/dart)
 - [`@lezer-grammars/diff`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/diff)
 - [`@lezer-grammars/dockerfile`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/dockerfile)
