@@ -1,0 +1,46 @@
+@top Program { form* }
+@skip { space | Comment | Discard }
+
+form {
+  Expression | List | Dict | Tuple | Set |
+  Quote | Quasiquote | Unquote | UnquoteSplice |
+  Annotation | UnpackIterable | UnpackMapping | ReaderMacro |
+  Symbol | Number | Keyword | Boolean | None | String | BracketString
+}
+
+Expression { "(" (Operator | SpecialKeyword | definition)? form* ")" }
+@precedence { prefix }
+definition { DefKeyword (!prefix Keyword | !prefix List)* (DefName | !prefix annotatedName)? }
+annotatedName[@name=Annotation] { annotationPrefix form (DefName | form) }
+List { "[" form* "]" }
+Dict { "{" form* "}" }
+Tuple { "#(" form* ")" }
+Set { "#{" form* "}" }
+Quote { "'" form }
+Quasiquote { "`" form }
+Unquote { "~" form }
+UnquoteSplice { "~@" form }
+Discard { @specialize[@name="#_"]<ReaderMacro, "#_"> form }
+annotationPrefix { @specialize[@name="#^"]<ReaderMacro, "#^"> }
+Annotation { annotationPrefix form form }
+UnpackIterable { @specialize[@name="#*"]<ReaderMacro, "#*"> form }
+UnpackMapping { @specialize[@name="#**"]<ReaderMacro, "#**"> form }
+Symbol { identifier }
+
+@external tokens strings from "./tokens.ts" { String, BracketString }
+@external specialize { identifier } classify from "./tokens.ts" {
+  Number, Boolean, None, Operator, SpecialKeyword, DefKeyword, DefName
+}
+
+@tokens {
+  space { $[ \t\n\r\u{B}\u{C}]+ }
+  Comment { (";" | "#!") ![\n\r]* }
+  char { ![ \t\n\r\u{B}\u{C}()[\]{};"'`~] }
+  identifier { ![ \t\n\r\u{B}\u{C}()[\]{};"'`~#:] char* }
+  Keyword { ":" char* }
+  ReaderMacro { "#" char+ }
+  "(" ")" "[" "]" "{" "}" "#(" "#{" "'" "`" "~" "~@"
+  @precedence { Comment, ReaderMacro }
+}
+@external propSource hyHighlighting from "./highlight.ts"
+@detectDelim
