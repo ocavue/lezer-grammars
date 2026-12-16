@@ -1,0 +1,76 @@
+ 1 │ no-value =
+   │ └──────┤ │└─ ⚠                        in Document › Pair
+   │        │ └── "=" · operator           in Document › Pair
+   │        └──── BareKey · propertyName   in Document › Pair › Key
+ 2 │ ok = 1
+   │ └┤ │ └─ Integer · number         in Document › Pair
+   │  │ └─── "=" · operator           in Document › Pair
+   │  └───── BareKey · propertyName   in Document › Pair › Key
+ 3 │ no-equals
+   │ └───────┤└─ ⚠                        in Document › Pair
+   │         └── BareKey · propertyName   in Document › Pair › Key
+ 4 │ ok = 2
+   │ └┤ │ └─ Integer · number         in Document › Pair
+   │  │ └─── "=" · operator           in Document › Pair
+   │  └───── BareKey · propertyName   in Document › Pair › Key
+ 5 │ unclosed = "string
+   │ └──────┤ │ └─────┤└─ ⚠                        in Document › Pair › String
+   │        │ │       └── String · string          in Document › Pair
+   │        │ └────────── "=" · operator           in Document › Pair
+   │        └──────────── BareKey · propertyName   in Document › Pair › Key
+ 6 │ ok = 3
+   │ └┤ │ └─ Integer · number         in Document › Pair
+   │  │ └─── "=" · operator           in Document › Pair
+   │  └───── BareKey · propertyName   in Document › Pair › Key
+ 7 │ escape = "bad \q escape"
+   │ └────┤ │ └───┤│└───────┴─ String · string          in Document › Pair
+   │      │ │     │└────────── ⚠                        in Document › Pair › String
+   │      │ │     └─────────── String · string          in Document › Pair
+   │      │ └───────────────── "=" · operator           in Document › Pair
+   │      └─────────────────── BareKey · propertyName   in Document › Pair › Key
+ 8 │ ok = 4
+   │ └┤ │ └─ Integer · number         in Document › Pair
+   │  │ └─── "=" · operator           in Document › Pair
+   │  └───── BareKey · propertyName   in Document › Pair › Key
+ 9 │ two = 1 2
+   │ └─┤ │ │ └─ BareKey · propertyName   in Document › ⚠
+   │   │ │ └─── Integer · number         in Document › Pair
+   │   │ └───── "=" · operator           in Document › Pair
+   │   └─────── BareKey · propertyName   in Document › Pair › Key
+10 │ ok = 5
+   │ └┤ │ └─ Integer · number         in Document › Pair
+   │  │ └─── "=" · operator           in Document › Pair
+   │  └───── BareKey · propertyName   in Document › Pair › Key
+11 │ = "no key"
+   │ │ └──────┤└─ ⚠                          in Document › Pair
+   │ │        └── QuotedKey · propertyName   in Document › Pair › Key
+   │ └─────────── "=" · operator             in Document › ⚠
+12 │ ok = 6
+   │ └┤ │ └─ Integer · number         in Document › Pair
+   │  │ └─── "=" · operator           in Document › Pair
+   │  └───── BareKey · propertyName   in Document › Pair › Key
+13 │ [unclosed
+   │ │└──────┤└─ ⚠                   in Document › Table › TableHeader
+   │ │       └── BareKey · heading   in Document › Table › TableHeader › Key
+   │ └────────── "[" · punctuation   in Document › Table › TableHeader
+14 │ ok = 7
+   │ └┤ │ └─ Integer · number         in Document › Table › Pair
+   │  │ └─── "=" · operator           in Document › Table › Pair
+   │  └───── BareKey · propertyName   in Document › Table › Pair › Key
+15 │ [a]]
+   │ │││└─ "]" · punctuation   in Document › Table › ⚠
+   │ ││└── "]" · punctuation   in Document › Table › TableHeader
+   │ │└─── BareKey · heading   in Document › Table › TableHeader › Key
+   │ └──── "[" · punctuation   in Document › Table › TableHeader
+16 │ ok = 8
+   │ └┤ │ └─ Integer · number         in Document › Table › Pair
+   │  │ └─── "=" · operator           in Document › Table › Pair
+   │  └───── BareKey · propertyName   in Document › Table › Pair › Key
+17 │ unclosed = [1, 2
+   │ └──────┤ │ │││ │└─ ⚠                        in Document › Table › Pair › Array
+   │        │ │ │││ └── Integer · number         in Document › Table › Pair › Array
+   │        │ │ ││└──── "," · punctuation        in Document › Table › Pair › Array
+   │        │ │ │└───── Integer · number         in Document › Table › Pair › Array
+   │        │ │ └────── "[" · punctuation        in Document › Table › Pair › Array
+   │        │ └──────── "=" · operator           in Document › Table › Pair
+   │        └────────── BareKey · propertyName   in Document › Table › Pair › Key

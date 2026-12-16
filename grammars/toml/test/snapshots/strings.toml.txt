@@ -1,0 +1,64 @@
+ 1 │ empty = ""
+   │ └───┤ │ └┴─ String · string          in Document › Pair
+   │     │ └──── "=" · operator           in Document › Pair
+   │     └────── BareKey · propertyName   in Document › Pair › Key
+ 2 │ basic = "tab \t quote \" unicode \u00E9 \U0001F600"
+   │ └───┤ │ └───┤└┤└─────┤└┤└───────┤└────┤│└────────┤└─ String · string          in Document › Pair
+   │     │ │     │ │      │ │        │     ││         └── Escape · string2         in Document › Pair › String
+   │     │ │     │ │      │ │        │     │└──────────── String · string          in Document › Pair
+   │     │ │     │ │      │ │        │     └───────────── Escape · string2         in Document › Pair › String
+   │     │ │     │ │      │ │        └─────────────────── String · string          in Document › Pair
+   │     │ │     │ │      │ └──────────────────────────── Escape · string2         in Document › Pair › String
+   │     │ │     │ │      └────────────────────────────── String · string          in Document › Pair
+   │     │ │     │ └───────────────────────────────────── Escape · string2         in Document › Pair › String
+   │     │ │     └─────────────────────────────────────── String · string          in Document › Pair
+   │     │ └───────────────────────────────────────────── "=" · operator           in Document › Pair
+   │     └─────────────────────────────────────────────── BareKey · propertyName   in Document › Pair › Key
+ 3 │ toml11 = "escape \e byte \xE9"
+   │ └────┤ │ └──────┤└┤└────┤└──┤└─ String · string          in Document › Pair
+   │      │ │        │ │     │   └── Escape · string2         in Document › Pair › String
+   │      │ │        │ │     └────── String · string          in Document › Pair
+   │      │ │        │ └──────────── Escape · string2         in Document › Pair › String
+   │      │ │        └────────────── String · string          in Document › Pair
+   │      │ └─────────────────────── "=" · operator           in Document › Pair
+   │      └───────────────────────── BareKey · propertyName   in Document › Pair › Key
+ 4 │ literal = 'C:\Users\name'
+   │ └─────┤ │ └─────────────┴─ String · string          in Document › Pair
+   │       │ └───────────────── "=" · operator           in Document › Pair
+   │       └─────────────────── BareKey · propertyName   in Document › Pair › Key
+ 5 │ hash = "not # a comment" # a comment
+   │ └──┤ │ └───────────────┤ └─────────┴─ Comment · comment        in Document
+   │    │ │                 └───────────── String · string          in Document › Pair
+   │    │ └─────────────────────────────── "=" · operator           in Document › Pair
+   │    └───────────────────────────────── BareKey · propertyName   in Document › Pair › Key
+ 6 │ multiline = """
+   │ └───────┤ │ └─┴─ String · string          in Document › Pair
+   │         │ └───── "=" · operator           in Document › Pair
+   │         └─────── BareKey · propertyName   in Document › Pair › Key
+ 7 │ first "quoted" line
+   │ └─────────────────┴─ String · string
+   │                      in Document › Pair
+ 8 │ trimmed \
+   │ └──────┤└─ Escape · string2   in Document › Pair › String
+   │        └── String · string    in Document › Pair
+ 9 │     line"""
+   │ └──┤└─────┴─ String · string    in Document › Pair
+   │    └──────── Escape · string2   in Document › Pair › String
+10 │ multiline-literal = '''
+   │ └───────────────┤ │ └─┴─ String · string          in Document › Pair
+   │                 │ └───── "=" · operator           in Document › Pair
+   │                 └─────── BareKey · propertyName   in Document › Pair › Key
+11 │ no \escape here
+   │ └─────────────┴─ String · string
+   │                  in Document › Pair
+12 │ it's fine'''
+   │ └──────────┴─ String · string
+   │               in Document › Pair
+13 │ quotes-at-end = """two quotes"""""
+   │ └───────────┤ │ └────────────────┴─ String · string          in Document › Pair
+   │             │ └──────────────────── "=" · operator           in Document › Pair
+   │             └────────────────────── BareKey · propertyName   in Document › Pair › Key
+14 │ literal-quotes-at-end = '''one quote''''
+   │ └───────────────────┤ │ └──────────────┴─ String · string          in Document › Pair
+   │                     │ └────────────────── "=" · operator           in Document › Pair
+   │                     └──────────────────── BareKey · propertyName   in Document › Pair › Key
