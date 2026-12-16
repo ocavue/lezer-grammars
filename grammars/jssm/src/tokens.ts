@@ -3,7 +3,7 @@ import { ExternalTokenizer } from '@lezer/lr'
 import * as terms from './parser.gen.terms.ts'
 import { AMPERSAND, BOTH, DOT, LEFT, RIGHT } from './unicode.ts'
 
-export const operators: ExternalTokenizer = new ExternalTokenizer(
+export const spread: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     if (
       input.next === DOT &&
@@ -14,8 +14,13 @@ export const operators: ExternalTokenizer = new ExternalTokenizer(
     ) {
       input.advance(3)
       input.acceptToken(terms.SpreadOp)
-      return
     }
+  },
+  { contextual: true, extend: true },
+)
+
+export const arrows: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
     const first = String.fromCharCode(input.next)
     if (!(LEFT + RIGHT + BOTH).includes(first) || !stack.canShift(terms.unicodeArrow)) return
     input.advance(

@@ -19,13 +19,15 @@ Unit {
 }
 endpoint { State | List | Group | Offset }
 State { atom | String }
-List { "[" (State | Group | Spread)* "]" }
+List { "[" State* "]" }
+memberList[@name=List] { "[" (plainMember | Group | Spread)* "]" }
+plainMember[@dynamicPrecedence=-1] { State }
 Group { GroupOp State }
 Spread[@dynamicPrecedence=1] { (SpreadOp | @extend[@name=SpreadOp]<atom, "...">) Group }
 
 StateDeclaration { kw<"state"> (State | Group) ":" Attributes }
 Configuration { PropertyName ":" (Attributes | List | License | URL | value+) }
-GroupDeclaration { Group ":" (List | State) }
+GroupDeclaration { Group ":" (memberList | State) }
 Arrangement { (kw<"arrange"> | kw<"oarrange"> | kw<"farrange"> | ArrangePosition) (List | State) }
 Hook { kw<"on"> (kw<"enter"> | kw<"exit">) (State | Group) kw<"do"> Action }
 PropertyDeclaration { kw<"property"> (PropertyName | String) (kw<"default"> value)? kw<"required">? }
@@ -39,7 +41,8 @@ kw<text> { @extend[@name=Keyword]<atom, text> }
 
 @skip { space | LineComment | BlockComment }
 
-@external tokens operators from "./tokens.ts" { SpreadOp, unicodeArrow[@name=Arrow] }
+@external tokens spread from "./tokens.ts" { SpreadOp }
+@external tokens arrows from "./tokens.ts" { unicodeArrow[@name=Arrow] }
 
 @tokens {
   GroupOp { "&" }
