@@ -1,0 +1,109 @@
+@precedence { doc }
+
+@top Program { form* }
+
+@skip { space | Comment }
+
+form {
+  Symbol |
+  Keyword |
+  Number |
+  String |
+  Nil |
+  trueKeyword |
+  falseKeyword |
+  VarArgs |
+  HashArg |
+  List |
+  SequentialTable |
+  Table |
+  Quote |
+  Quasiquote |
+  Unquote |
+  HashFunction
+}
+
+listBody {
+  FnKeyword DefName? (form fnBody)? |
+  DefKeyword DefName? form* |
+  (SpecialKeyword | Operator)? form*
+}
+
+fnBody { DocString form+ | form* }
+
+List { "(" listBody ")" }
+
+SequentialTable { "[" form* "]" }
+
+Table { "{" form* "}" }
+
+Quote { "'" form }
+
+Quasiquote { "`" form }
+
+Unquote { "," form }
+
+HashFunction { hashPrefix form }
+
+@skip {} {
+  String { stringStart stringPart* stringEnd }
+
+  DocString { !doc stringStart stringPart* stringEnd }
+
+  stringPart { stringContent | Escape }
+}
+
+@local tokens {
+  stringEnd[@name='"'] { '"' }
+  Escape {
+    "\\" (
+      @digit @digit? @digit? |
+      "x" $[0-9a-fA-F] $[0-9a-fA-F] |
+      "u{" $[0-9a-fA-F]+ "}" |
+      _
+    )
+  }
+  stringContent { !["\\\n]+ | "\n" }
+}
+
+@external tokens hashToken from "./tokens.ts" { hashPrefix[@name="#"] }
+
+@external specialize { symbol } specializeSymbol from "./tokens.ts" {
+  Nil,
+  trueKeyword[@name=Boolean],
+  falseKeyword[@name=Boolean],
+  VarArgs,
+  HashArg,
+  FnKeyword,
+  DefKeyword,
+  SpecialKeyword,
+  DefName,
+  Operator
+}
+
+Symbol { symbol }
+
+@tokens {
+  space { $[ \t\n\r\f\u{B}]+ }
+
+  Comment { ";" ![\n]* | "#!" ![\n]* }
+
+  symbolChar { ![ \t\n\r\f\u{B}()[\]{}"'`,;~@\u{feff}] }
+
+  symbol { symbolChar+ | "~=" }
+
+  Keyword { ":" symbolChar+ }
+
+  Number {
+    $[+\-]? (@digit | "." @digit) ($[0-9a-zA-Z_.] | $[eEpP] $[+\-])* |
+    $[+\-]? (".inf" | ".nan")
+  }
+
+  stringStart[@name='"'] { '"' }
+
+  "(" ")" "[" "]" "{" "}" "'" "`" ","
+
+  @precedence { Comment, Number, Keyword, symbol }
+}
+
+@external propSource fennelHighlighting from "./highlight.ts"
