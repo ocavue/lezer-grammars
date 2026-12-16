@@ -1,0 +1,20 @@
+---
+import * as stylex from '@stylexjs/stylex'
+
+import { parser } from '../../../grammars/javascript/src/index.ts'
+import { renderHighlight } from '../lib/highlight.ts'
+import { focus } from '../styles/shared.ts'
+import { codeBlockStyles as styles } from './CodeBlock.styles.ts'
+
+interface Props {
+  code: string
+}
+
+const { code } = Astro.props
+const tree = parser.configure({ dialect: 'ts' }).parse(code)
+---
+
+<pre
+  tabindex="0"
+  {...stylex.props(styles.pre, focus.outer)}
+><code set:html={renderHighlight(code, tree)} /></pre>
