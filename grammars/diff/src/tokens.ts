@@ -66,7 +66,8 @@ function isMetaLine(text: string): boolean {
 function isCommand(text: string, next: string): boolean {
   if (text.startsWith('diff --git ')) {
     const renamed = /^(?:rename|copy|similarity|dissimilarity) /.test(next)
-    if (!renamed && !hasGitNames(text.slice(11))) return false
+    const header = isMetaLine(next) || next.startsWith('--- ')
+    if (!renamed && !header && !hasGitNames(text.slice(11))) return false
   } else if (!/^diff -[^-]/.test(text) && !text.startsWith('diff --unified')) {
     return false
   }
