@@ -1,0 +1,424 @@
+@precedence {
+  postfix @left
+  prefix @right
+  cast @right
+  mult @left
+  add @left
+  shift @left
+  rel @left
+  equal @left
+  bitAnd @left
+  bitXor @left
+  bitOr @left
+  and @left
+  or @left
+  ternary @right
+  assign @right
+  comma @left
+  else @right
+}
+
+@top Program { topItem* }
+
+topItem { item }
+
+item {
+  FunctionDefinition |
+  TemplateDeclaration |
+  CBufferDeclaration |
+  NamespaceDefinition |
+  TechniqueDeclaration |
+  UsingDeclaration |
+  statement
+}
+
+@skip { ppSpace } {
+  ppEnd { (PreprocArg | BlockComment)* LineComment? ppNewline }
+
+  PreprocDirective {
+    ppDefine MacroName ppEnd |
+    ppMacro MacroName ppEnd |
+    ppInclude (String | HeaderName) ppEnd |
+    PreprocDirectiveName ppEnd
+  }
+}
+
+FunctionDefinition {
+  qualifier* TypeSpecifier FunctionName ParameterList semantic? (CompoundStatement | ";")
+}
+
+Attribute { "[" AttributeItem "]" | "[" "[" commaSep1<AttributeItem> "]" "]" }
+
+AttributeItem { AttributeName ArgumentList? }
+
+AttributeName { Scope* identifier }
+
+FunctionName { Scope* (identifier | operatorKeyword OverloadedOperator) }
+
+OverloadedOperator {
+  "+" | "-" | "*" | "/" | "%" | "==" | "!=" | "<" | ">" | "<=" | ">=" | "&&" | "||" | "!" |
+  "&" | "|" | "^" | "~" | "<<" | ">>" | "=" | AssignOp | UpdateOp | "(" ")" | "[" "]"
+}
+
+Scope { ScopeName "::" }
+
+ScopeName { identifier }
+
+ParameterList { "(" commaSep<ParameterDeclaration> ")" }
+
+ParameterDeclaration {
+  Attribute* qualifier* TypeSpecifier (VariableName ArraySpecifier* semantic*)? ("=" assignmentExpression)?
+}
+
+qualifier { Qualifier | softQualifier }
+
+semantic { ":" (Semantic | Register | PackOffset) }
+
+Semantic { identifier ("(" commaSep<RegisterName> ")")? }
+
+Register { registerKeyword "(" commaSep1<RegisterName> ")" }
+
+PackOffset { packoffsetKeyword "(" RegisterName ("." FieldIdentifier)? ")" }
+
+RegisterName { identifier ("[" Number "]")? }
+
+TypeSpecifier {
+  PrimitiveType TemplateArguments? |
+  TypeIdentifier ~type TemplateArguments? |
+  StructSpecifier |
+  EnumSpecifier
+}
+
+TemplateArguments { "<" ~tmpl commaSep1<templateArgument> templateEnd }
+
+templateArgument { qualifier* TypeSpecifier ArraySpecifier* | Number ~num | TemplateExpression }
+
+TemplateExpression[@name=BinaryExpression] {
+  templateOperand (("|" | "+" | "-" | "*") templateOperand)+
+}
+
+templateOperand { Identifier ~type | Number ~num }
+
+TypeIdentifier { Scope* identifier ~type }
+
+StructSpecifier {
+  (structKeyword | classKeyword | interfaceKeyword) Attribute* TypeIdentifier? (":" TypeIdentifier)? FieldDeclarationList
+}
+
+FieldDeclarationList { "{" (FieldDeclaration | FunctionDefinition | TemplateDeclaration | ";")* "}" }
+
+FieldDeclaration {
+  Attribute* qualifier* TypeSpecifier commaSep<FieldDeclarator> ";"
+}
+
+FieldDeclarator { FieldIdentifier ArraySpecifier* (semantic | ":" Number)* ("=" initializer)? }
+
+ArraySpecifier { "[" expression? "]" }
+
+CBufferDeclaration { (cbufferKeyword | tbufferKeyword) BlockName semantic* FieldDeclarationList }
+
+BlockName { identifier }
+
+EnumSpecifier {
+  enumKeyword classKeyword? TypeIdentifier? (":" TypeSpecifier)? EnumeratorList
+}
+
+EnumeratorList { "{" (Enumerator ("," Enumerator?)*)? "}" }
+
+Enumerator { EnumeratorName ("=" assignmentExpression)? }
+
+EnumeratorName { identifier }
+
+UsingDeclaration { usingKeyword (namespaceKeyword? Identifier | (TypeIdentifier | PrimitiveType) "=" qualifier* TypeSpecifier) ";" }
+
+NamespaceDefinition { namespaceKeyword NamespaceName "{" item* "}" }
+
+NamespaceName { identifier }
+
+TemplateDeclaration {
+  templateKeyword "<" commaSep<TemplateParameter> templateEnd (FunctionDefinition | Declaration)
+}
+
+TemplateParameter {
+  (typenameKeyword | classKeyword) TypeIdentifier ("=" TypeSpecifier)? |
+  qualifier* TypeSpecifier VariableName ("=" assignmentExpression)?
+}
+
+TypeDefinition { typedefKeyword qualifier* TypeSpecifier commaSep1<TypeIdentifier ArraySpecifier*> ";" }
+
+Declaration {
+  qualifier* TypeSpecifier commaSep1<Declarator> ";" |
+  qualifier* (StructSpecifier | EnumSpecifier) ";"
+}
+
+Declarator { declaratorName ArraySpecifier* semantic* ("=" initializer | StateBlock)? }
+
+VariableName { identifier }
+
+declaratorName { VariableName | ScopedVariableName { Scope+ identifier } }
+
+initializer { assignmentExpression | InitializerList | SamplerStateExpression }
+
+InitializerList { "{" initializerItems? "}" }
+
+initializerItems { initializer ("," initializerItems?)? }
+
+SamplerStateExpression { samplerStateKeyword StateBlock }
+
+StateBlock { "{" StateAssignment* "}" }
+
+StateAssignment { StateName ArraySpecifier? "=" (initializer | "<" Identifier ">") ";" }
+
+StateName { identifier | PrimitiveType }
+
+TechniqueDeclaration { techniqueKeyword TechniqueName? "{" Pass* "}" }
+
+TechniqueName { identifier }
+
+Pass { passKeyword PassName? "{" (StateAssignment | passCall ";")* "}" }
+
+PassName { identifier }
+
+passCall[@name=CallExpression] { Identifier ArgumentList }
+
+statement {
+  Attribute |
+  Declaration |
+  TypeDefinition |
+  ExpressionStatement |
+  CompoundStatement |
+  IfStatement |
+  SwitchStatement |
+  CaseLabel |
+  WhileStatement |
+  DoStatement |
+  ForStatement |
+  BreakStatement |
+  ContinueStatement |
+  ReturnStatement |
+  DiscardStatement |
+  ";"
+}
+
+CompoundStatement { "{" statement* "}" }
+
+ExpressionStatement { expression ";" }
+
+IfStatement { ifKeyword ParenthesizedExpression statement (!else elseKeyword statement)? }
+
+SwitchStatement { switchKeyword ParenthesizedExpression CompoundStatement }
+
+CaseLabel { (caseKeyword expression | defaultKeyword) ":" }
+
+WhileStatement { whileKeyword ParenthesizedExpression statement }
+
+DoStatement { doKeyword statement whileKeyword ParenthesizedExpression ";" }
+
+ForStatement {
+  forKeyword "(" (Declaration | ExpressionStatement | ";") expression? ";" expression? ")" statement
+}
+
+BreakStatement { breakKeyword ";" }
+
+ContinueStatement { continueKeyword ";" }
+
+ReturnStatement { returnKeyword expression? ";" }
+
+DiscardStatement { discardKeyword ";" }
+
+expression { assignmentExpression | CommaExpression }
+
+CommaExpression { expression !comma "," assignmentExpression }
+
+assignmentExpression {
+  Identifier ~type |
+  Number ~num |
+  String |
+  True |
+  False |
+  ParenthesizedExpression |
+  CastExpression |
+  CallExpression |
+  CompileExpression |
+  FieldExpression |
+  SubscriptExpression |
+  UpdateExpression |
+  UnaryExpression |
+  BinaryExpression |
+  ConditionalExpression |
+  AssignmentExpression
+}
+
+Identifier { Scope* identifier ~type }
+
+True { trueKeyword }
+
+False { falseKeyword }
+
+ParenthesizedExpression { "(" expression ")" }
+
+CastExpression { "(" TypeSpecifier ArraySpecifier* ")" !cast assignmentExpression }
+
+CallExpression {
+  (assignmentExpression TemplateArguments? | PrimitiveType TemplateArguments?) !postfix ArgumentList
+}
+
+CompileExpression { compileKeyword ShaderProfile passCall }
+
+ShaderProfile { identifier }
+
+ArgumentList { "(" commaSep<assignmentExpression> ")" }
+
+FieldExpression { assignmentExpression !postfix "." FieldIdentifier }
+
+FieldIdentifier { identifier }
+
+SubscriptExpression { assignmentExpression !postfix "[" expression "]" }
+
+UpdateExpression {
+  assignmentExpression !postfix UpdateOp |
+  UpdateOp !prefix assignmentExpression
+}
+
+UnaryExpression { ("+" | "-" | "!" | "~") !prefix assignmentExpression }
+
+BinaryExpression {
+  assignmentExpression !mult ("*" | "/" | "%") assignmentExpression |
+  assignmentExpression !add ("+" | "-") assignmentExpression |
+  assignmentExpression !shift ("<<" | ">>") assignmentExpression |
+  assignmentExpression !rel ("<" ~tmpl | ">" | "<=" | ">=") assignmentExpression |
+  assignmentExpression !equal ("==" | "!=") assignmentExpression |
+  assignmentExpression !bitAnd "&" assignmentExpression |
+  assignmentExpression !bitXor "^" assignmentExpression |
+  assignmentExpression !bitOr "|" assignmentExpression |
+  assignmentExpression !and "&&" assignmentExpression |
+  assignmentExpression !or "||" assignmentExpression
+}
+
+ConditionalExpression {
+  assignmentExpression !ternary "?" expression ":" assignmentExpression
+}
+
+AssignmentExpression {
+  assignmentExpression !assign (AssignOp | "=") assignmentExpression
+}
+
+commaSep<x> { (x ("," x)*)? }
+
+commaSep1<x> { x ("," x)* }
+
+breakKeyword[@name=break] { @specialize<identifier, "break"> }
+caseKeyword[@name=case] { @specialize<identifier, "case"> }
+cbufferKeyword[@name=cbuffer] { @specialize<identifier, "cbuffer"> }
+classKeyword[@name=class] { @specialize<identifier, "class"> }
+compileKeyword[@name=compile] { @specialize<identifier, "compile"> }
+continueKeyword[@name=continue] { @specialize<identifier, "continue"> }
+defaultKeyword[@name=default] { @specialize<identifier, "default"> }
+discardKeyword[@name=discard] { @specialize<identifier, "discard"> }
+doKeyword[@name=do] { @specialize<identifier, "do"> }
+enumKeyword[@name=enum] { @specialize<identifier, "enum"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+falseKeyword[@name=false] { @specialize<identifier, "false"> }
+forKeyword[@name=for] { @specialize<identifier, "for"> }
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+operatorKeyword[@name=operator] { @specialize<identifier, "operator"> }
+interfaceKeyword[@name=interface] { @specialize<identifier, "interface"> }
+namespaceKeyword[@name=namespace] { @specialize<identifier, "namespace"> }
+packoffsetKeyword[@name=packoffset] { @specialize<identifier, "packoffset"> }
+registerKeyword[@name=register] { @specialize<identifier, "register"> }
+returnKeyword[@name=return] { @specialize<identifier, "return"> }
+samplerStateKeyword[@name=sampler_state] { @specialize<identifier, "sampler_state"> }
+structKeyword[@name=struct] { @specialize<identifier, "struct"> }
+switchKeyword[@name=switch] { @specialize<identifier, "switch"> }
+tbufferKeyword[@name=tbuffer] { @specialize<identifier, "tbuffer"> }
+techniqueKeyword[@name=technique] { @specialize<identifier, "technique" | "technique10" | "technique11"> }
+templateKeyword[@name=template] { @specialize<identifier, "template"> }
+trueKeyword[@name=true] { @specialize<identifier, "true"> }
+typedefKeyword[@name=typedef] { @specialize<identifier, "typedef"> }
+typenameKeyword[@name=typename] { @specialize<identifier, "typename"> }
+usingKeyword[@name=using] { @specialize<identifier, "using"> }
+whileKeyword[@name=while] { @specialize<identifier, "while"> }
+
+@external specialize { identifier } specializeIdentifier from "./tokens.ts" {
+  PrimitiveType,
+  Qualifier
+}
+
+@external extend { identifier } extendIdentifier from "./tokens.ts" {
+  softQualifier[@name=Qualifier],
+  passKeyword[@name=pass]
+}
+
+@external tokens templateEndToken from "./tokens.ts" { templateEnd[@name=">"] }
+
+@skip { space | LineComment | BlockComment | PreprocDirective }
+
+@tokens {
+  space { ($[ \t\n\r\u{b}\u{c}\u{feff}] | "\\" "\r"? "\n")+ }
+
+  ppSpace { ($[ \t\r] | "\\" "\r"? "\n")+ }
+
+  ppNewline { "\n" | @eof }
+
+  LineComment { "//" (![\n\\] | "\\" _)* }
+
+  BlockComment { "/*" blockCommentRest }
+
+  blockCommentRest { ![*] blockCommentRest | "*" blockCommentAfterStar }
+
+  blockCommentAfterStar { "/" | "*" blockCommentAfterStar | ![/*] blockCommentRest }
+
+  directiveStart { "#" $[ \t]* }
+
+  ppDefine[@name=PreprocDirectiveName] { directiveStart "define" }
+
+  ppMacro[@name=PreprocDirectiveName] { directiveStart ("undef" | "ifdef" | "ifndef") }
+
+  ppInclude[@name=PreprocDirectiveName] { directiveStart "include" }
+
+  PreprocDirectiveName { directiveStart $[a-zA-Z_] $[a-zA-Z0-9_]* | "#" }
+
+  @precedence { ppDefine, ppMacro, ppInclude, PreprocDirectiveName }
+
+  MacroName { $[a-zA-Z_] $[a-zA-Z0-9_]* }
+
+  PreprocArg { (![/\n \t\r\\] | "/" ![/*\n]) (![/\n] | "/" ![/*\n] | "\\" "\r"? "\n")* }
+
+  @precedence { MacroName, PreprocArg }
+
+  String { "\"" (![\n"\\] | "\\" _)* "\"" }
+
+  HeaderName { "<" ![\n>]* ">" }
+
+  identifier { $[a-zA-Z_] $[a-zA-Z0-9_]* }
+
+  digit { $[0-9] }
+
+  exponent { $[eE] $[+\-]? digit+ }
+
+  floatSuffix { $[fFhHlL] }
+
+  Number {
+    ("0" $[xX] $[0-9a-fA-F]+ | digit+) $[uUlL]* |
+    (digit+ "." digit* | "." digit+) exponent? floatSuffix? |
+    digit+ exponent floatSuffix?
+  }
+
+  AssignOp { "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "|=" | "^=" | "<<=" | ">>=" }
+
+  UpdateOp { "++" | "--" }
+
+  "=" ";" "," "." ":" "::" "?"
+  "(" ")" "[" "]" "{" "}"
+  "+" "-" "*" "/" "%"
+  "&" "|" "^" "~" "<<" ">>"
+  "!" "&&" "||"
+  "==" "!=" "<" ">" "<=" ">="
+
+  @precedence { Number, "." }
+  @precedence { LineComment, BlockComment, AssignOp, "/" }
+}
+
+@external propSource hlslHighlighting from "./highlight.ts"
+
+@detectDelim
