@@ -3,16 +3,16 @@ import {LRParser} from "@lezer/lr"
 import {iniHighlighting} from "./highlight.ts"
 export const parser = LRParser.deserialize({
   version: 14,
-  states: "#`QVQPOOOeQPO'#C^OOQO'#Cn'#CnOOQO'#Ci'#CiQVQPOOO|QQO'#CeO!UQPO'#CdOOQO'#Cj'#CjQ!gQPOOOOQO'#Co'#CoO!lQSO,58xOOQO-E6g-E6gOOQO,59P,59PO#QQQO,59PO#VQPO,59OOOQO-E6h-E6hOOQO1G.d1G.dOOQO1G.k1G.k",
-  stateData: "#m~OaOS~ORPOVQOYTOdQO~OSXOTXORQXVQXYQX_QXdQX~OZ]O[[O~ORPOVQOdQOYWX_WX~OYTO~OU`ORQaVQaYQa_QadQa~O[aO~ORPOVQOdQOYWa_Wa~OURVY~",
-  goto: "!adPPePPPPPkpPPPu!PPPP!W!^XQOSU^VVOSWVUOSWQSOSZS^R^USWOSR_WXROSU^RYP",
+  states: "$UOVQPOOOOQO'#Cp'#CpOnQPO'#C^O!PQQO'#C^OOQO'#Co'#CoO!_QPO'#CiO!vQPO'#CnO!vQPO'#CnQ#RQPOOO#WQQO,58xOOQO,58x,58xOOQO,59T,59TOOQO-E6g-E6gO#fQPO,59YO#qQSO'#CeO#yQPO'#CdOOQO'#Cj'#CjQ#RQPOOOOQO1G.d1G.dOOQO,59P,59PO$UQSO,59PO$ZQPO,59OOOQO-E6h-E6hOOQO1G.k1G.k",
+  stateData: "$k~OaOS~ORQOSPOTPOVSOeTOYbP_bP~OSPOTPOYQX_QXeQX~OUYOYQX_QXeQX~ORQOSPOTPOVSOY]X_]Xe]X~OeTOYbX_bX~OY^O~OUbOYQa_QaeQa~OeTOYba_ba~OZdO[cO~OeTOYWX_WX~O[gO~OeTOYWa_Wa~OURVY~",
+  goto: "!hePPfPPPPPjnPPPr!QPPP!W!Z!aTSOTT`WaT_WaQUOU[U]eQ]VRe_QaWRfaRWOQVORZTSROTRXQ",
   nodeNames: "⚠ Document Property Key = : Value Comment Section SectionHeader [ SectionName ]",
-  maxTerm: 20,
+  maxTerm: 21,
   propSources: [iniHighlighting],
   skippedNodes: [0],
   repeatNodeCount: 2,
-  tokenData: "0r~ReOX!dXY)jYZ)uZ]!d]^)z^p!dpq)jqs!dst*Qt![!d![!]-Y!]!^*Q!^!_!d!_!`.R!`!}!d!}#O.z#O#P!d#P#Q/s#Q;'S!d;'S;=`)d<%lO!dV!m^ZQUSRTOX!dXY#iZ]!d^p!dpq#iq![!d![!]$h!]!_!d!_!`$h!`#P!d#P#Q'h#Q;'S!d;'S;=`)d<%lO!dV#l^OX!dXY#iZ]!d^p!dpq#iq![!d![!]$h!]!_!d!_!`$h!`#P!d#P#Q'h#Q;'S!d;'S;=`)d<%lO!dU$oYZQUSOX$hXY%_Z]$h^p$hpq%_q#P$h#P#Q&Q#Q;'S$h;'S;=`'b<%lO$hU%bYOX$hXY%_Z]$h^p$hpq%_q#P$h#P#Q&Q#Q;'S$h;'S;=`'b<%lO$hS&VWUSOX&QXY&oZ]&Q^p&Qpq&oq;'S&Q;'S;=`'[<%lO&QS&rWOX&QXY&oZ]&Q^p&Qpq&oq;'S&Q;'S;=`'[<%lO&QS'_P;=`<%l&QU'eP;=`<%l$hT'o[USRTOX'hXY(eZ]'h^p'hpq(eq!['h![!]&Q!]!_'h!_!`&Q!`;'S'h;'S;=`)^<%lO'hT(h[OX'hXY(eZ]'h^p'hpq(eq!['h![!]&Q!]!_'h!_!`&Q!`;'S'h;'S;=`)^<%lO'hT)aP;=`<%l'hV)gP;=`<%l!d~)oQa~XY)jpq)j~)zOd~~)}PYZ)uV*ZYZQUSVTOX*QXY*yZ]*Q^p*Qpq*yq#P*Q#P#Q+n#Q;'S*Q;'S;=`-S<%lO*QV+OYVTOX*QXY*yZ]*Q^p*Qpq*yq#P*Q#P#Q+n#Q;'S*Q;'S;=`-S<%lO*QT+uWUSVTOX+nXY,_Z]+n^p+npq,_q;'S+n;'S;=`,|<%lO+nT,dWVTOX+nXY,_Z]+n^p+npq,_q;'S+n;'S;=`,|<%lO+nT-PP;=`<%l+nV-VP;=`<%l*QV-cYTPZQUSOX$hXY%_Z]$h^p$hpq%_q#P$h#P#Q&Q#Q;'S$h;'S;=`'b<%lO$hV.[YSPZQUSOX$hXY%_Z]$h^p$hpq%_q#P$h#P#Q&Q#Q;'S$h;'S;=`'b<%lO$hV/TYZQUSYTOX$hXY%_Z]$h^p$hpq%_q#P$h#P#Q&Q#Q;'S$h;'S;=`'b<%lO$hV/|[[QUSRTOX'hXY(eZ]'h^p'hpq(eq!['h![!]&Q!]!_'h!_!`&Q!`;'S'h;'S;=`)^<%lO'h",
+  tokenData: "0r~ReOX!dXY)jYZ)uZ]!d]^)z^p!dpq)jqs!dst*Qt![!d![!]-Y!]!^*Q!^!_!d!_!`.R!`!}!d!}#O.z#O#P!d#P#Q/s#Q;'S!d;'S;=`)d<%lO!dV!m^ZSUQRPOX!dXY#iZ]!d^p!dpq#iq![!d![!]$h!]!_!d!_!`$h!`#P!d#P#Q'h#Q;'S!d;'S;=`)d<%lO!dV#l^OX!dXY#iZ]!d^p!dpq#iq![!d![!]$h!]!_!d!_!`$h!`#P!d#P#Q'h#Q;'S!d;'S;=`)d<%lO!dU$oYZSUQOX$hXY%_Z]$h^p$hpq%_q#P$h#P#Q&Q#Q;'S$h;'S;=`'b<%lO$hU%bYOX$hXY%_Z]$h^p$hpq%_q#P$h#P#Q&Q#Q;'S$h;'S;=`'b<%lO$hQ&VWUQOX&QXY&oZ]&Q^p&Qpq&oq;'S&Q;'S;=`'[<%lO&QQ&rWOX&QXY&oZ]&Q^p&Qpq&oq;'S&Q;'S;=`'[<%lO&QQ'_P;=`<%l&QU'eP;=`<%l$hR'o[UQRPOX'hXY(eZ]'h^p'hpq(eq!['h![!]&Q!]!_'h!_!`&Q!`;'S'h;'S;=`)^<%lO'hR(h[OX'hXY(eZ]'h^p'hpq(eq!['h![!]&Q!]!_'h!_!`&Q!`;'S'h;'S;=`)^<%lO'hR)aP;=`<%l'hV)gP;=`<%l!d~)oQa~XY)jpq)j~)zOe~~)}PYZ)uV*ZYZSUQVPOX*QXY*yZ]*Q^p*Qpq*yq#P*Q#P#Q+n#Q;'S*Q;'S;=`-S<%lO*QV+OYVPOX*QXY*yZ]*Q^p*Qpq*yq#P*Q#P#Q+n#Q;'S*Q;'S;=`-S<%lO*QR+uWUQVPOX+nXY,_Z]+n^p+npq,_q;'S+n;'S;=`,|<%lO+nR,dWVPOX+nXY,_Z]+n^p+npq,_q;'S+n;'S;=`,|<%lO+nR-PP;=`<%l+nV-VP;=`<%l*QV-cYTPZSUQOX$hXY%_Z]$h^p$hpq%_q#P$h#P#Q&Q#Q;'S$h;'S;=`'b<%lO$hV.[YSPZSUQOX$hXY%_Z]$h^p$hpq%_q#P$h#P#Q&Q#Q;'S$h;'S;=`'b<%lO$hV/TYZSUQYROX$hXY%_Z]$h^p$hpq%_q#P$h#P#Q&Q#Q;'S$h;'S;=`'b<%lO$hV/|[[SUQRPOX'hXY(eZ]'h^p'hpq(eq!['h![!]&Q!]!_'h!_!`&Q!`;'S'h;'S;=`)^<%lO'h",
   tokenizers: [0, 1, 2],
   topRules: {"Document":[0,1]},
-  tokenPrec: 116
+  tokenPrec: 160
 })

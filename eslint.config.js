@@ -3,7 +3,7 @@ import { defineESLintConfig } from '@ocavue/eslint-config'
 export default defineESLintConfig(
   {},
   {
-    files: ['**/*.test.ts'],
+    files: ['**/*.test.ts', 'packages/test-utils/src/**/*.ts'],
     rules: {
       '@typescript-eslint/no-floating-promises': [
         'error',

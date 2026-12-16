@@ -1,0 +1,11 @@
+export const ERROR_NODE = '\u{26A0}' // ⚠
+export const PATH_SEPARATOR = '\u{203A}' // ›
+export const LABEL_SEPARATOR = '\u{00B7}' // ·
+export const TAB = '\u{2192}' // →
+export const CARRIAGE_RETURN = '\u{240D}' // ␍
+export const TRAILING_SPACE = '\u{2420}' // ␠
+export const VERTICAL = '\u{2502}' // │
+export const HORIZONTAL = '\u{2500}' // ─
+export const UP_AND_RIGHT = '\u{2514}' // └
+export const UP_AND_HORIZONTAL = '\u{2534}' // ┴
+export const VERTICAL_AND_LEFT = '\u{2524}' // ┤
