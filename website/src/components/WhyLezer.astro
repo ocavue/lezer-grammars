@@ -1,10 +1,12 @@
 ---
+import { resolve } from 'node:path'
+
 import * as stylex from '@stylexjs/stylex'
 
 import { parser as javascriptParser } from '../../../grammars/javascript/src/index.ts'
 import playgroundSource from '../client/playground.ts?raw'
 import { findLanguage, languages } from '../lib/languages.ts'
-import { measureReuse, renderRecovery } from '../lib/why.ts'
+import { measurePackageSize, measureReuse, renderRecovery } from '../lib/why.ts'
 import { focus, section } from '../styles/shared.ts'
 import Icon from './Icon.astro'
 import { whyLezerStyles as styles } from './WhyLezer.styles.ts'
@@ -73,9 +75,33 @@ const reuse = measureReuse(javascriptParser.configure({ dialect: 'ts' }), playgr
 const javascript = findLanguage('javascript')!
 const recovery = renderRecovery(javascript, BROKEN)
 const format = (count: number) => count.toLocaleString('en-US')
-const packageExamples = ['json', 'python', 'rust']
-  .map((id) => findLanguage(id))
-  .filter((language) => language !== undefined)
+/*
+ * How the package sizes in "One small package per language" are measured
+ * =======================================================================
+ *
+ * Measured at build time for each example package; nothing is hard-coded.
+ *
+ * 1. Bundle `grammars/<id>/src/index.ts` with rolldown (the bundler inside
+ *    Vite 8), as an ES module, minified. Its own dependencies are bundled in:
+ *    for a package that re-exports an official parser, such as `json`, that
+ *    is `@lezer/json`.
+ * 2. Keep `@lezer/common`, `@lezer/lr` and `@lezer/highlight` external. Every
+ *    language shares this runtime, so an app pays for it once, not once per
+ *    language. The number is what one more language adds to a bundle.
+ * 3. Compress the result with Brotli at its highest quality (11), which is
+ *    what CDNs such as Cloudflare serve to current browsers.
+ * 4. Show the compressed byte count, in kB (1 kB = 1000 bytes).
+ */
+const packageExamples = await Promise.all(
+  ['json', 'python', 'rust'].map(async (id) => {
+    const language = findLanguage(id)!
+    return {
+      language,
+      bytes: await measurePackageSize(resolve(`../grammars/${id}/src/index.ts`)),
+    }
+  }),
+)
+const formatKB = (bytes: number) => `${(bytes / 1000).toFixed(1)} kB`
 ---
 
 <section id="why-lezer" aria-labelledby="why-lezer-heading" {...stylex.props(section.container)}>
@@ -166,13 +192,16 @@ const packageExamples = ['json', 'python', 'rust']
       </div>
       <figure {...stylex.props(styles.artifact)}>
         <ul {...stylex.props(styles.packages)}>
-          {packageExamples.map((language) => (
+          {packageExamples.map(({ language, bytes }) => (
             <li {...stylex.props(styles.packageRow)}>
               <code>{language.packageName}</code>
-              <code {...stylex.props(styles.packageAlt)}>lezer-grammars/{language.id}</code>
+              <span {...stylex.props(styles.packageSize)}>{formatKB(bytes)}</span>
             </li>
           ))}
         </ul>
+        <figcaption {...stylex.props(styles.artifactHead)}>
+          Minified and Brotli-compressed, without the shared @lezer runtime.
+        </figcaption>
       </figure>
     </article>
 

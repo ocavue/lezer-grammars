@@ -1,5 +1,8 @@
+import { brotliCompressSync, constants } from 'node:zlib'
+
 import type { TreeBuffer } from '@lezer/common'
 import { Tree, TreeFragment, type Parser, type SyntaxNode } from '@lezer/common'
+import { rolldown } from 'rolldown'
 
 import { diff } from './editor.ts'
 import { renderHighlight } from './highlight.ts'
@@ -78,4 +81,20 @@ export function renderRecovery(language: Language, text: string): RecoveryRow[] 
     })
   }
   return rows
+}
+
+const SHARED_RUNTIME = new Set(['@lezer/common', '@lezer/lr', '@lezer/highlight'])
+
+export async function measurePackageSize(entry: string): Promise<number> {
+  const bundle = await rolldown({
+    input: entry,
+    external: (id) => SHARED_RUNTIME.has(id),
+    logLevel: 'silent',
+  })
+  const { output } = await bundle.generate({ format: 'esm', minify: true })
+  await bundle.close()
+  const code = output.map((chunk) => (chunk.type === 'chunk' ? chunk.code : '')).join('')
+  return brotliCompressSync(code, {
+    params: { [constants.BROTLI_PARAM_QUALITY]: constants.BROTLI_MAX_QUALITY },
+  }).length
 }

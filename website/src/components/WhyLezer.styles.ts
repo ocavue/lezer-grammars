@@ -168,8 +168,10 @@ export const whyLezerStyles = stylex.create({
     justifyContent: 'space-between',
     gap: space.sm,
   },
-  packageAlt: {
-    color: colors.textFaint,
+  packageSize: {
+    color: colors.accent,
+    fontWeight: fontWeights.semibold,
+    fontVariantNumeric: 'tabular-nums',
   },
   chips: {
     display: 'flex',
