@@ -1,0 +1,353 @@
+@precedence {
+  head,
+  typeArgs,
+  range,
+  pow @right,
+  mul @left,
+  add @left,
+  shift @left,
+  compare @left,
+  not,
+  bitAnd @left,
+  bitXor @left,
+  bitOr @left,
+  and @left,
+  xor @left,
+  or @left
+}
+
+@top Program { sep* (topStatement sep+)* topStatement? }
+
+@skip { space | ignoredNewline | Comment }
+
+topStatement { statement }
+
+sep { newline | ";" }
+
+body { sep* (statement sep+)* statement? }
+
+parenBody { ";"* (statement ";"+)* statement? }
+
+statement {
+  LetStatement |
+  DefStatement |
+  ExternStatement |
+  AliasStatement |
+  ModuleStatement |
+  UseStatement |
+  ExportEnv |
+  ForStatement |
+  WhileStatement |
+  LoopStatement |
+  ReturnStatement |
+  BreakStatement |
+  ContinueStatement |
+  Attribute |
+  Assignment |
+  pipeline
+}
+
+pipeline { element | Pipeline }
+
+Pipeline { element (pipeOperator element)+ }
+
+pipeOperator { "|" | PipeRedirect }
+
+element { Command | expression Redirection? }
+
+Command {
+  caret (CommandName | String | InterpolatedString | Variable CellPath? | SpecialVariable CellPath? | Subexpression) argument* |
+  CommandName argument* |
+  backtickString !head argument+
+}
+
+argument {
+  value |
+  Flag (equals value)? |
+  CompareOp |
+  andOp |
+  orOp |
+  xorOp |
+  notOp |
+  Redirection |
+  Spread
+}
+
+Redirection { RedirectOp value }
+
+Spread { spread value }
+
+expression {
+  value |
+  BinaryExpression |
+  UnaryExpression |
+  IfExpression |
+  MatchExpression |
+  TryExpression
+}
+
+BinaryExpression {
+  expression !pow powOp expression |
+  expression !mul mulOp expression |
+  expression !add addOp expression |
+  expression !shift shiftOp expression |
+  expression !compare CompareOp expression |
+  expression !bitAnd bitAndOp expression |
+  expression !bitXor bitXorOp expression |
+  expression !bitOr bitOrOp expression |
+  expression !and andOp expression |
+  expression !xor xorOp expression |
+  expression !or orOp expression
+}
+
+UnaryExpression { notOp expression !not }
+
+value {
+  Number |
+  DateTime |
+  Binary |
+  Boolean |
+  Null |
+  BareWord |
+  Glob |
+  String |
+  backtickString |
+  rawString |
+  InterpolatedString |
+  Variable CellPath? |
+  SpecialVariable CellPath? |
+  Subexpression CellPath? |
+  List CellPath? |
+  Record CellPath? |
+  Closure |
+  Block |
+  Range
+}
+
+rangeOperand { Number | Variable CellPath? | SpecialVariable CellPath? | Subexpression CellPath? }
+
+Range {
+  rangeOperand !range (infixRange rangeOperand (infixRange rangeOperand)? | postfixRange) |
+  prefixRange rangeOperand
+}
+
+CellPath { (pathDot pathMember)+ }
+
+pathMember { (PropertyName | String | Variable | Subexpression) (optionalMark | bangMark)* }
+
+Subexpression { "(" parenBody ")" }
+
+List { "[" listItem* (pipeOperator Command)* "]" }
+
+listItem { value | Spread | comma | ";" }
+
+Record { recordOpen recordItem* "}" }
+
+recordItem { RecordEntry | Spread | comma }
+
+RecordEntry { (recordKey | String | InterpolatedString | Variable CellPath? | SpecialVariable CellPath? | Subexpression) colon value }
+
+Block { blockOpen body "}" }
+
+Closure { closureOpen ClosureParameters body "}" }
+
+ClosureParameters { "|" (Parameter | comma)* "|" }
+
+LetStatement { exportKeyword? (letKeyword | mutKeyword | constKeyword) VariableName (colon Type)? equals pipeline }
+
+Assignment { (Variable | SpecialVariable) CellPath? (equals | UpdateOp) pipeline }
+
+DefStatement { exportKeyword? defKeyword Flag* defName Flag* Signature Block }
+
+ExternStatement { exportKeyword? externKeyword defName Signature Block? }
+
+defName { FunctionName | String | backtickString }
+
+AliasStatement { exportKeyword? aliasKeyword (FunctionName | String | backtickString) equals pipeline }
+
+ModuleStatement { exportKeyword? moduleKeyword (moduleName | String) Block? }
+
+UseStatement {
+  exportKeyword? (useKeyword | hideKeyword | hideEnvKeyword | sourceKeyword | sourceEnvKeyword) argument*
+}
+
+ExportEnv { exportEnvKeyword Block }
+
+Attribute { AttributeName argument* }
+
+Signature { "[" (Parameter | comma)* "]" (colon ioTypes)? }
+
+Parameter {
+  (ParameterName optionalMark? | spread ParameterName | Flag) parameterTail*
+}
+
+parameterTail { colon Type | equals value | "(" Flag ")" | Completer }
+
+ioTypes { InputOutput (comma InputOutput)* | "[" (InputOutput | comma)* "]" }
+
+InputOutput { Type arrow Type }
+
+Type {
+  TypeName (typeArgsOpen (typeArg | comma)* typeArgsClose | !typeArgs "(" (Type | comma)* ")")?
+}
+
+typeArg { Type | PropertyName colon Type }
+
+Completer { completerAt (FunctionName | String | Variable | List) }
+
+IfExpression { ifKeyword expression Block (elseKeyword (IfExpression | value))? }
+
+MatchExpression { matchKeyword expression MatchBlock }
+
+MatchBlock { blockOpen (MatchArm | comma)* "}" }
+
+MatchArm { pattern (guardIf expression)? fatArrow value }
+
+pattern { value ("|" value)* }
+
+TryExpression { tryKeyword Block (catchKeyword (Closure | Block))? (finallyKeyword Block)? }
+
+ForStatement { forKeyword VariableName forIn expression Block }
+
+WhileStatement { whileKeyword expression Block }
+
+LoopStatement { loopKeyword Block }
+
+ReturnStatement { returnKeyword pipeline? }
+
+BreakStatement { breakKeyword }
+
+ContinueStatement { continueKeyword }
+
+@skip {} {
+  doubleQuoted { stringStart (stringContent | Escape)* stringEnd }
+
+  singleQuoted { singleStart singleContent* singleEnd }
+
+  InterpolatedString {
+    interpolationStart (interpolationContent | Escape | Subexpression)* stringEnd |
+    singleInterpolationStart (singleInterpolationContent | Subexpression)* singleEnd
+  }
+}
+
+@external tokens lineTokenizer from "./tokens.ts" {
+  newline
+  ignoredNewline
+  Comment
+}
+
+@external tokens stringTokenizer from "./tokens.ts" {
+  stringContent
+  singleContent
+  interpolationContent
+  singleInterpolationContent
+  Escape
+}
+
+@external tokens mainTokenizer from "./tokens.ts" {
+  letKeyword[@name=let]
+  mutKeyword[@name=mut]
+  constKeyword[@name=const]
+  defKeyword[@name=def]
+  externKeyword[@name=extern]
+  aliasKeyword[@name=alias]
+  moduleKeyword[@name=module]
+  useKeyword[@name=use]
+  hideKeyword[@name=hide]
+  hideEnvKeyword[@name=hide-env]
+  sourceKeyword[@name=source]
+  sourceEnvKeyword[@name=source-env]
+  exportKeyword[@name=export]
+  exportEnvKeyword[@name=export-env]
+  ifKeyword[@name=if]
+  guardIf[@name=if]
+  elseKeyword[@name=else]
+  matchKeyword[@name=match]
+  tryKeyword[@name=try]
+  catchKeyword[@name=catch]
+  finallyKeyword[@name=finally]
+  forKeyword[@name=for]
+  forIn[@name=in]
+  whileKeyword[@name=while]
+  loopKeyword[@name=loop]
+  returnKeyword[@name=return]
+  breakKeyword[@name=break]
+  continueKeyword[@name=continue]
+  CompareOp
+  powOp[@name=ArithOp]
+  mulOp[@name=ArithOp]
+  addOp[@name=ArithOp]
+  shiftOp[@name=BitOp]
+  bitAndOp[@name=BitOp]
+  bitXorOp[@name=BitOp]
+  bitOrOp[@name=BitOp]
+  andOp[@name=LogicOp]
+  orOp[@name=LogicOp]
+  xorOp[@name=LogicOp]
+  notOp[@name=LogicOp]
+  equals[@name="="]
+  UpdateOp
+  fatArrow[@name="=>"]
+  arrow[@name="->"]
+  colon[@name=":"]
+  comma[@name=","]
+  caret[@name="^"]
+  completerAt[@name="@"]
+  typeArgsOpen[@name="<"]
+  typeArgsClose[@name=">"]
+  recordOpen[@name="{"]
+  closureOpen[@name="{"]
+  blockOpen[@name="{"]
+  spread[@name="..."]
+  infixRange[@name=RangeOp]
+  prefixRange[@name=RangeOp]
+  postfixRange[@name=RangeOp]
+  pathDot[@name="."]
+  optionalMark[@name="?"]
+  bangMark[@name="!"]
+  RedirectOp
+  PipeRedirect
+  Flag
+  CommandName
+  FunctionName
+  VariableName
+  ParameterName
+  moduleName[@name=BareWord]
+  recordKey[@name=PropertyName]
+  PropertyName
+  TypeName
+  AttributeName
+  Number
+  DateTime
+  Binary
+  Boolean
+  Null
+  Glob
+  BareWord
+  rawString[@name=String]
+}
+
+@tokens {
+  space { $[ \t\r\u{B}\u{C}\u{FEFF}]+ }
+
+  Variable { "$" $[a-zA-Z0-9_\-\u{80}-\u{FEFE}\u{FF00}-\u{10FFFF}]* }
+
+  stringStart[@name='"'] { '"' }
+  stringEnd[@name='"'] { '"' }
+  singleStart[@name="'"] { "'" }
+  singleEnd[@name="'"] { "'" }
+  interpolationStart[@name='$"'] { '$"' }
+  singleInterpolationStart[@name="$'"] { "$'" }
+
+  backtickString[@name=String] { "`" ![`]* "`" }
+
+  @precedence { interpolationStart, singleInterpolationStart, Variable }
+
+  "(" ")" "[" "]" "}" ";" "|"
+}
+
+String { doubleQuoted | singleQuoted }
+
+SpecialVariable { @specialize<Variable, "$env"> }
+
+@external propSource nushellHighlighting from "./highlight.ts"
