@@ -1,0 +1,138 @@
+@top Document { sep* (FrontMatter sep+)? (Flowchart | SequenceDiagram | ClassDiagram | StateDiagram | ERDiagram | Gantt | OtherDiagram)? }
+
+@skip { space | Comment }
+sep { newline | ";" }
+lines<item> { sep* (item sep+)* item? }
+FrontMatter { "---" newline (ConfigLine? newline)* "---" }
+
+Flowchart { flow Direction? (sep lines<flowItem>)? }
+flowItem { Directive | Subgraph<flowItem> | Path }
+Subgraph<item> { subgraph Text sep lines<item> End }
+Path { Vertex ("&" Vertex | Edge Vertex)* }
+Vertex { Identifier Shape? Properties? StyleClass? }
+StyleClass { ":::" Identifier }
+Shape { Square | Round | Diamond | Asymmetric }
+Properties { "@{" Property ("," Property)* "}" }
+Property { (PropertyName | String) ":" (String | Value) }
+Edge { EdgeId? (Arrow | LinkStart EdgeText Arrow) EdgeLabel? }
+
+SequenceDiagram { sequence (sep lines<sequenceItem>)? }
+sequenceItem { Participant | Message | Block | Branch | Directive | Note }
+Participant { create? participant Identifier Properties? (alias Text)? }
+Message { Sender MessageArrow Activation? Identifier ":" Text? }
+Block { control Text? sep lines<sequenceItem> End }
+Branch { branch Text? }
+Note { note Text }
+
+ClassDiagram { classes (sep lines<classItem>)? }
+classItem { ClassDeclaration | Relationship | Directive | Annotation Text? | Namespace }
+Namespace { namespace TypeName ("." TypeName)* Square? "{" lines<classItem> "}" }
+ClassDeclaration { classKey TypeName Square? StyleClass? Annotation? ClassBody? }
+ClassBody { "{" sep* (Member sep+)* Member? "}" }
+Member { Visibility? MemberText }
+Relationship { TypeName (String? Relation String? TypeName)? (":" Text)? }
+TypeName { Identifier | QuotedName }
+
+StateDiagram { states (sep lines<stateItem>)? }
+stateItem { StateDeclaration | Transition | Directive | StateNote | Divider }
+StateDeclaration { state (String alias)? Identifier (Annotation | "{" lines<stateItem> "}")? }
+StateNote { note Position Identifier (":" Text | newline (Content? newline)* NoteEnd) }
+Transition { State (Arrow State)* (":" Text)? }
+State { (Identifier | Boundary) StyleClass? }
+
+ERDiagram { er (sep lines<erItem>)? }
+erItem { EntityStatement | Directive | Subgraph<erItem> }
+EntityStatement { Entity (Cardinality Entity ":" Text | EntityBody)? }
+Entity { (Identifier | String) Square? StyleClass? }
+Cardinality { Quantity Join Quantity | Symbols }
+EntityBody { "{" sep* (Attribute sep*)* "}" }
+Attribute { AttributeType PrimaryKey? Identifier (Key ("," Key)*)? String? }
+
+Gantt { gantt (sep lines<ganttItem>)? }
+ganttItem { Directive | Section | Task }
+Section { section Text }
+Task { TaskName ":" Field ("," Field)* }
+Field { Status | Date | Duration | Dependency | Value }
+
+Directive { directive Text? }
+End { endKey }
+OtherDiagram { other Text? (sep lines<Content>)? }
+
+@external tokens keywordsTokenizer from "./tokens.ts" {
+  flow[@name=Keyword], sequence[@name=Keyword], classes[@name=Keyword], states[@name=Keyword],
+  er[@name=Keyword], gantt[@name=Keyword], other[@name=Keyword],
+  subgraph[@name=Keyword], endKey[@name=Keyword], directive[@name=Keyword],
+  create[@name=Keyword], participant[@name=Keyword], alias[@name=Keyword],
+  control[@name=Keyword], branch[@name=Keyword], note[@name=Keyword], classKey[@name=Keyword],
+  namespace[@name=Keyword], state[@name=Keyword], section[@name=Keyword]
+}
+
+@external tokens labels from "./tokens.ts" { Text, TaskName }
+@external specialize { Content } specializeContent from "./tokens.ts" {
+  NoteEnd[@name=Keyword]
+}
+
+@tokens {
+  space { $[ \t\r]+ }
+  newline { "\n" }
+  Comment { "%%" ![\n]* }
+  ConfigLine { ![ \t\r\n] ![\r\n]* }
+  @precedence { "---", Comment, ConfigLine }
+  Content { ![ \t\r\n;] ![\r\n;]* }
+  @precedence { Arrow, LinkStart }
+  @precedence { Comment, EdgeText }
+  @precedence { Comment, Value }
+  @precedence { Comment, Content }
+  Direction { "TD" | "TB" | "BT" | "RL" | "LR" }
+  word { $[a-zA-Z0-9_\u0080-\uFFFF] }
+  name { word+ ("-" word+)* }
+  Identifier { name ("~" ![~\n]+ "~")? }
+  QuotedName { "\x60" ![\x60\n]+ "\x60" }
+  String { '"' !["\n]* '"' }
+  quoted { '"' !["]* '"' }
+  Square { "[" (quoted | ![\]"\n])* "]"+ }
+  Round { "(" (quoted | ![)"\n])* ")"+ }
+  Diamond { "{" (quoted | ![}"\n])* "}"+ }
+  Asymmetric { ">" ![\]\n]* "]" }
+  PropertyName { word+ }
+  Value { ![ \t\r\n,}";] ($[ \t]* ![ \t\r\n,}";])* }
+  EdgeId { word+ "@" }
+  Arrow { $[<ox]? ("--" "-"+ | "--" "-"* $[>ox] | "-"? "." "."* "-" ">"? | "==" "="+ | "==" "="* ">" | "~~~") }
+  LinkStart { "--" | "==" | "-." }
+  EdgeText { ![ \t\r\n;] ($[ \t]* ($[.\-]? ![ \t\r\n;=\-.]))* }
+  EdgeLabel { "|" ![|\n]* "|" }
+  Sender[@name=Identifier] { word+ ("-" $[a-wy-zA-WY-Z0-9_\u0080-\uFFFF] word*)* }
+  shaft { "-" "-"? }
+  sticks { "//" | "\\\\" }
+  MessageArrow {
+    "()"? (
+      shaft (">" ">"? | $[xX] | ")" | sticks | "|/" | "|\\") |
+      "<<" shaft ">>" |
+      (sticks | "/|" | "\\|") shaft
+    ) "()"?
+  }
+  Activation { "+" | "-" }
+  Visibility { $[+#~\-] }
+  MemberText { ![ \t\r\n;}] ($[ \t]* ![ \t\r\n;}])* }
+  @precedence { Comment, Visibility, MemberText }
+  Annotation { "<<" ![>\n]+ ">>" }
+  Relation { ("<|" | "<" | "*" | "o" | "()")? ("--" | "..") ("|>" | ">" | "*" | "o" | "()")? }
+  Boundary { "[*]" }
+  Position { ("left" | "right") " of" }
+  Divider { "--" }
+  Join { "optionally "? "to" }
+  Symbols { $[|o{}] $[|o{}] ("--" | "..") $[|o{}] $[|o{}] }
+  Quantity { "only one" | "one or more" | "zero or more" | "zero or one" | "many(0)" | "many(1)" | "many" | "one" | "1" | "0+" | "1+" }
+  PrimaryKey { "*" }
+  AttributeType { name ("[]" | "?" | "(" @digit+ ")")? }
+  Key { "PK" | "FK" | "UK" }
+  @precedence { Key, AttributeType }
+  Status { "done" | "crit" | "active" | "milestone" | "vert" }
+  Date { @digit+ "-" @digit+ "-" @digit+ (" " @digit+ ":" @digit+ (":" @digit+)?)? }
+  Duration { @digit+ ("." @digit+)? ("ms" | $[smhdwMy]) }
+  Dependency { ("after" | "until") " " ![,\n;]+ }
+  @precedence { Status, Date, Duration, Dependency, Value }
+  "." "@{" ":" "," ";" "{" "}" "&" ":::"
+}
+
+@external propSource mermaidHighlighting from "./highlight.ts"
