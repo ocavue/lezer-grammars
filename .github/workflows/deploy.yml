@@ -29,14 +29,13 @@ jobs:
         with:
           cache: 'false'
 
-
       - name: Build
         run: pnpm run build
 
       - name: Deploy to production
         if: github.event_name == 'push' && env.CLOUDFLARE_API_TOKEN != ''
-        run: pnpm exec cf deploy ./dist
+        run: pnpm run deploy:prod
 
       - name: Deploy preview
         if: github.event_name == 'pull_request' && env.CLOUDFLARE_API_TOKEN != ''
-        run: pnpm exec cf previews deploy ./dist
+        run: pnpm run deploy:preview
