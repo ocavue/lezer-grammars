@@ -1,8 +1,7 @@
 @top Document { PackageHeader? (PackageDeclaration | item)* }
 
 PackageHeader[@name=PackageDeclaration] { packageName ";" }
-PackageDeclaration { packageName "{" nestedItem* "}" }
-nestedItem { PackageDeclaration | item }
+PackageDeclaration { packageName "{" item* "}" }
 packageName { kw<"package"> Name (":" Name)+ ("/" Name)* version? }
 
 item { TopLevelUse | Gate* (World | Interface) }
@@ -25,8 +24,14 @@ World { kw<"world"> Name "{" (Gate* worldItem)* "}" }
 worldItem { Include | (ExternalId attribute*)? (Import | Export | Use | definition) }
 Import { kw<"import"> external }
 Export { kw<"export"> external }
-external { ExternalPath ";" | Name ":" (Signature ";" | kw<"interface"> InterfaceBody) }
-ExternalPath { Name ((":" Name)+ (("/" Name)+ version?)?)? }
+external {
+  ExternalPath ";" |
+  Name labelColon Path ";" |
+  Name colon kw<"interface"> InterfaceBody |
+  FunctionName functionColon Signature ";"
+}
+colon { ":" | labelColon }
+ExternalPath { Name ((":" Name)+ ("/" Name)+ version?)? }
 Include { kw<"include"> Path (";" | kw<"with"> "{" commaSep<Rename> "}") }
 Rename { Name alias }
 
@@ -93,6 +98,9 @@ Property { id }
   @else content
 }
 
+@external specialize { id } reserved from "./tokens.ts" { fromKeyword }
+@external tokens separator from "./tokens.ts" { labelColon[@name=":"], functionColon[@name=":"] }
+
 @tokens {
   commentStart { "/*" }
   space { $[ \t\r\n\u{feff}]+ }
@@ -102,7 +110,9 @@ Property { id }
   Number { @digit+ }
   segment { $[a-zA-Z0-9\-]+ }
   Version { @digit+ "." @digit+ "." @digit+ ("-" segment ("." segment)*)? ("+" segment ("." segment)*)? }
-  String { '"' (!["\\\r\n] | "\\" ![\r\n])* '"' }
+  hex { $[0-9a-fA-F] }
+  escape { "\\" ($[tnr"'\\] | hex hex | "u{" hex ("_"? hex)* "}") }
+  String { '"' (!["\\\u{0}-\u{1f}\u{7f}] | escape)* '"' }
   "{" "}" "(" ")" "<" ">" ":" ";" "," "." "/" "@" "=" "->" "_"
   @precedence { LineComment, commentStart, "/" }
 }
