@@ -72,7 +72,6 @@ class Playground {
   private readonly errorButton: HTMLButtonElement
   private readonly errorCount: HTMLElement
   private readonly resetButton: HTMLButtonElement
-  private readonly nodeCount: HTMLElement
   private readonly path: HTMLElement
   private readonly treeList: HTMLElement
   private readonly treeScroller: HTMLElement
@@ -101,7 +100,6 @@ class Playground {
     this.errorButton = query(root, '[data-error-button]')
     this.errorCount = query(root, '[data-error-count]')
     this.resetButton = query(root, '[data-reset]')
-    this.nodeCount = query(root, '[data-node-count]')
     this.path = query(root, '[data-path]')
     this.treeList = query(root, '[data-tree]')
     this.treeScroller = query(root, '[data-tree-scroller]')
@@ -110,7 +108,7 @@ class Playground {
     this.text = this.input.value
     const start = performance.now()
     this.tree = parser.parse(this.text)
-    this.showParseTime('Parsed in', performance.now() - start)
+    this.showParseTime(performance.now() - start)
     this.fragments = TreeFragment.addTree(this.tree)
 
     this.renderCode()
@@ -166,14 +164,14 @@ class Playground {
     this.fragments = TreeFragment.applyChanges(this.fragments, [change])
     const start = performance.now()
     this.tree = this.parser.parse(next, this.fragments)
-    this.showParseTime('Re-parsed in', performance.now() - start)
+    this.showParseTime(performance.now() - start)
     this.fragments = TreeFragment.addTree(this.tree, this.fragments)
     this.renderCode()
     this.revealCaret()
   }
 
-  private showParseTime(label: string, ms: number): void {
-    this.parseInfo.textContent = `${label} ${formatDuration(ms)}`
+  private showParseTime(ms: number): void {
+    this.parseInfo.textContent = `Parsed in ${formatDuration(ms)}`
   }
 
   private renderCode(): void {
@@ -214,7 +212,6 @@ class Playground {
   private renderTree(): void {
     this.rows = flattenTree(this.tree)
     this.treeList.innerHTML = renderTreeRows(this.rows, this.text, true)
-    this.nodeCount.textContent = plural(this.rows.length, 'node')
     this.activeRow = null
   }
 

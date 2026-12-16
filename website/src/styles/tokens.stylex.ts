@@ -103,7 +103,6 @@ export const sizes = stylex.defineVars({
   sidebar: '15rem',
   inspector: '22rem',
   content: '76rem',
-  prose: '38rem',
   editorMin: '18rem',
   inspectorTreeMax: 'calc(100dvh - 12rem)',
   treeMax: '24rem',

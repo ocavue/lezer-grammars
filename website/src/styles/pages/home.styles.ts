@@ -53,29 +53,6 @@ export const homeStyles = stylex.create({
     alignItems: 'flex-start',
     gap: space.xl,
   },
-  badge: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: space.sm,
-    margin: space.none,
-    paddingBlock: space.xs,
-    paddingInline: space.md,
-    borderWidth: sizes.hairline,
-    borderStyle: 'solid',
-    borderColor: colors.border,
-    borderRadius: radii.full,
-    backgroundColor: colors.surface,
-    color: colors.textMuted,
-    fontSize: fontSizes.sm,
-    fontWeight: fontWeights.medium,
-  },
-  badgeDot: {
-    width: space.sm,
-    height: space.sm,
-    borderRadius: radii.full,
-    backgroundColor: colors.accent,
-    boxShadow: `0 0 0 ${space.xs} ${colors.accentSoft}`,
-  },
   title: {
     margin: space.none,
     fontSize: fontSizes.display,
@@ -86,44 +63,6 @@ export const homeStyles = stylex.create({
   },
   titleAccent: {
     color: colors.accent,
-  },
-  lead: {
-    maxWidth: sizes.prose,
-    margin: space.none,
-    color: colors.textMuted,
-    fontSize: fontSizes.lg,
-    textWrap: 'pretty',
-  },
-  actions: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: space.md,
-  },
-  primary: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: space.sm,
-    height: sizes.controlLarge,
-    paddingInline: space.xl,
-    borderRadius: radii.full,
-    backgroundColor: {
-      default: colors.accent,
-      ':hover': colors.accentHover,
-    },
-    color: colors.accentText,
-    fontWeight: fontWeights.semibold,
-    textDecorationLine: 'none',
-    boxShadow: shadows.md,
-    transitionProperty: 'background-color, transform',
-    transitionDuration: motion.fast,
-    transform: {
-      default: 'none',
-      ':hover': effects.lift,
-    },
-  },
-  install: {
-    minWidth: 0,
   },
   figure: {
     display: 'grid',
@@ -176,35 +115,6 @@ export const homeStyles = stylex.create({
       default: 'rotate(90deg)',
       [media.md]: 'none',
     },
-  },
-  features: {
-    ...section,
-    display: 'grid',
-    gridTemplateColumns: {
-      default: 'minmax(0, 1fr)',
-      [media.md]: 'repeat(3, minmax(0, 1fr))',
-    },
-    gap: space.xl,
-    paddingBlock: space.xxl,
-  },
-  feature: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: space.xs,
-    paddingInlineStart: space.lg,
-    borderInlineStartWidth: sizes.ring,
-    borderInlineStartStyle: 'solid',
-    borderInlineStartColor: colors.accent,
-  },
-  featureTitle: {
-    margin: space.none,
-    fontSize: fontSizes.md,
-    fontWeight: fontWeights.semibold,
-  },
-  featureText: {
-    margin: space.none,
-    color: colors.textMuted,
-    fontSize: fontSizes.sm,
   },
   languages: {
     ...section,
@@ -347,7 +257,7 @@ export const homeStyles = stylex.create({
   cardName: {
     fontWeight: fontWeights.semibold,
   },
-  cardPackage: {
+  cardExtension: {
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
@@ -369,9 +279,5 @@ export const homeStyles = stylex.create({
   empty: {
     margin: space.none,
     color: colors.textMuted,
-  },
-  emptyLink: {
-    borderRadius: radii.sm,
-    color: colors.accent,
   },
 })

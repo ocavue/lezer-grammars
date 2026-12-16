@@ -84,12 +84,6 @@ export const headerStyles = stylex.create({
     transitionProperty: 'color, background-color',
     transitionDuration: motion.fast,
   },
-  hideSmall: {
-    display: {
-      default: 'none',
-      [media.md]: 'inline-flex',
-    },
-  },
   iconButton: {
     display: 'inline-grid',
     placeItems: 'center',

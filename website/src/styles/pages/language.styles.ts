@@ -58,15 +58,6 @@ export const languagePageStyles = stylex.create({
     flexDirection: 'column',
     gap: space.xs,
   },
-  eyebrow: {
-    margin: space.none,
-    color: colors.accent,
-    fontFamily: fonts.mono,
-    fontSize: fontSizes.xs,
-    fontWeight: fontWeights.semibold,
-    letterSpacing: letterSpacings.wide,
-    textTransform: 'uppercase',
-  },
   title: {
     margin: space.none,
     fontSize: fontSizes.xxl,
@@ -123,12 +114,6 @@ export const languagePageStyles = stylex.create({
     boxShadow: shadows.sm,
     cursor: 'pointer',
   },
-  lead: {
-    maxWidth: sizes.prose,
-    margin: space.none,
-    color: colors.textMuted,
-    fontSize: fontSizes.md,
-  },
   usage: {
     display: 'flex',
     flexDirection: 'column',
@@ -152,19 +137,6 @@ export const languagePageStyles = stylex.create({
   caption: {
     color: colors.textMuted,
     fontSize: fontSizes.sm,
-  },
-  textLink: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: space.xs,
-    borderRadius: radii.sm,
-    color: {
-      default: colors.accent,
-      ':hover': colors.accentHover,
-    },
-    fontSize: fontSizes.sm,
-    fontWeight: fontWeights.medium,
-    textDecorationLine: 'none',
   },
   pager: {
     display: 'grid',
@@ -196,10 +168,6 @@ export const languagePageStyles = stylex.create({
   pagerNext: {
     alignItems: 'flex-end',
     textAlign: 'end',
-  },
-  pagerLabel: {
-    color: colors.textMuted,
-    fontSize: fontSizes.xs,
   },
   pagerName: {
     display: 'inline-flex',
