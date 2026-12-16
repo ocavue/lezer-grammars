@@ -1,0 +1,17 @@
+a = b .* c ./ d .\ e .^ 2;
+f = g * h / k \ m ^ -2;
+n = -2^2;
+p = ~q & r | s && t || u;
+v = w ~= x;
+y = 1:0.5:10;
+z = a < b <= c > d >= e == f;
+sq = @(x) x.^2;
+h = @sin;
+m = @obj.method;
+k = @() disp('none');
+mc = ?matlab.mixin.Copyable;
+s.a.b = 1;
+s.(name) = 2;
+v = s.(['field' num2str(1)]).value;
+plot(x, y, LineWidth=2, Color="r");
+counter += 1;

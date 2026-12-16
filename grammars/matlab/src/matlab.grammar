@@ -1,0 +1,365 @@
+@precedence {
+  dotted,
+  postfix @left,
+  power @left,
+  prefix,
+  times @left,
+  plus @left,
+  range @left,
+  compare @left,
+  and @left,
+  or @left,
+  andand @left,
+  oror @left,
+  anonymous @right
+}
+
+@top Script {
+  body
+  FunctionDefinition*
+}
+
+@skip { space | Comment | BlockComment | SectionHeader | LineContinuation | parenNewline }
+
+sep { newline | ";" | "," }
+
+body { sep* (statement sep+)* statement? }
+
+statement[@isGroup=Statement] {
+  ExpressionStatement { expression } |
+  Assignment |
+  CommandStatement { CommandName CommandArgument* } |
+  ShellEscape |
+  IfStatement |
+  ForStatement |
+  WhileStatement |
+  SwitchStatement |
+  TryStatement |
+  SpmdStatement |
+  GlobalStatement { globalKeyword declaredVariable* } |
+  PersistentStatement { persistentKeyword declaredVariable* } |
+  BreakStatement { breakKeyword } |
+  ContinueStatement { continueKeyword } |
+  ReturnStatement { returnKeyword } |
+  NestedFunction |
+  ClassDefinition |
+  ArgumentsBlock
+}
+
+Assignment { expression !anonymous assignOp (expression | Assignment) }
+
+assignOp { "=" | UpdateOp }
+
+declaredVariable { VariableName ("=" expression)? }
+
+FunctionDefinition {
+  topFunction FunctionSignature (sep body (endKeyword sep*)?)?
+}
+
+NestedFunction[@name=FunctionDefinition] {
+  nestedFunction FunctionSignature sep body endKeyword
+}
+
+classFunction[@name=FunctionDefinition] {
+  (topFunction | nestedFunction) FunctionSignature sep body endKeyword
+}
+
+MethodSignature { signatureFunction? FunctionSignature }
+
+FunctionSignature {
+  (OutputList "=")? FunctionName ParamList?
+}
+
+OutputList {
+  VariableName |
+  bracketOpen (outputName (("," | elementSep) outputName)*)? bracketClose
+}
+
+outputName { VariableName | Tilde }
+
+FunctionName { definedName ("." definedName)* }
+
+definedName[@name=VariableName] { identifier }
+
+ParamList {
+  parenOpen (param ("," param)*)? parenClose
+}
+
+param { VariableName ("=" expression)? | Tilde }
+
+ArgumentsBlock {
+  argumentsKeyword AttributeList? sep (ArgumentDefinition? sep)* endKeyword
+}
+
+ArgumentDefinition {
+  VariableName ("." PropertyName)? declarationTail
+}
+
+declarationTail {
+  Dimensions? TypeName? Validators? ("=" expression)?
+}
+
+Dimensions { parenOpen dimension ("," dimension)* parenClose }
+
+dimension { Number | ":" }
+
+TypeName { identifier (!dotted "." identifier)* }
+
+Validators { cellOpen (expression ("," expression)*)? braceClose }
+
+ClassDefinition {
+  classdefKeyword AttributeList? ClassName { identifier }
+  ("<" SuperclassList)? sep
+  (classBlock? sep)*
+  endKeyword
+}
+
+SuperclassList { TypeName ("&" TypeName)* }
+
+classBlock {
+  PropertiesBlock |
+  MethodsBlock |
+  EventsBlock |
+  EnumerationBlock
+}
+
+AttributeList {
+  parenOpen (Attribute ("," Attribute)*)? parenClose
+}
+
+Attribute { "~"? AttributeName { identifier } ("=" expression)? }
+
+PropertiesBlock {
+  propertiesKeyword AttributeList? sep (PropertyDefinition? sep)* endKeyword
+}
+
+PropertyDefinition { PropertyName declarationTail }
+
+MethodsBlock {
+  methodsKeyword AttributeList? sep ((classFunction | MethodSignature)? sep)* endKeyword
+}
+
+EventsBlock {
+  eventsKeyword AttributeList? sep (VariableName? sep)* endKeyword
+}
+
+EnumerationBlock {
+  enumerationKeyword AttributeList? sep (EnumerationMember? sep)* endKeyword
+}
+
+EnumerationMember { VariableName ArgList? }
+
+IfStatement {
+  ifKeyword expression sep body
+  ElseifClause*
+  ElseClause?
+  endKeyword
+}
+
+ElseifClause { elseifKeyword expression sep body }
+
+ElseClause { elseKeyword body }
+
+ForStatement {
+  (forKeyword | parforKeyword)
+  (
+    VariableName "=" expression |
+    parenOpen VariableName "=" expression ("," expression)? parenClose
+  )
+  sep body endKeyword
+}
+
+WhileStatement { whileKeyword expression sep body endKeyword }
+
+SwitchStatement {
+  switchKeyword expression sep+
+  CaseClause*
+  OtherwiseClause?
+  endKeyword
+}
+
+CaseClause { caseKeyword expression sep body }
+
+OtherwiseClause { otherwiseKeyword body }
+
+TryStatement { tryKeyword body CatchClause? endKeyword }
+
+CatchClause { catchKeyword VariableName? sep body }
+
+SpmdStatement { spmdKeyword ArgList? sep body endKeyword }
+
+expression[@isGroup=Expression] {
+  VariableName |
+  Number |
+  String |
+  charString |
+  End |
+  Matrix |
+  Cell |
+  ParenthesizedExpression { parenOpen expression parenClose } |
+  CallExpression |
+  CellIndexExpression |
+  FieldExpression |
+  DynamicFieldExpression |
+  TransposeExpression |
+  UnaryExpression |
+  BinaryExpression |
+  RangeExpression |
+  FunctionHandle |
+  AnonymousFunction |
+  Metaclass |
+  SuperclassCall
+}
+
+CallExpression { expression !postfix ArgList }
+
+CellIndexExpression { expression !postfix braceIndexOpen arguments braceClose }
+
+ArgList { parenOpen arguments parenClose }
+
+arguments { (argument ("," argument)*)? }
+
+argument { expression | ":" | NamedArgument { PropertyName "=" expression } }
+
+FieldExpression { expression !postfix "." PropertyName }
+
+DynamicFieldExpression { expression !postfix "." parenOpen expression parenClose }
+
+TransposeExpression { expression !postfix (transpose | ".'") }
+
+UnaryExpression { !prefix ("-" | "+" | "~" | "!") expression }
+
+BinaryExpression {
+  expression !power ("^" | ".^") expression |
+  expression !times ("*" | "/" | "\\" | ".*" | "./" | ".\\") expression |
+  expression !plus ("+" | "-") expression |
+  expression !compare ("==" | "~=" | "!=" | "<" | "<=" | ">" | ">=") expression |
+  expression !and "&" expression |
+  expression !or "|" expression |
+  expression !andand "&&" expression |
+  expression !oror "||" expression
+}
+
+RangeExpression { expression !range ":" expression }
+
+FunctionHandle { "@" handleName }
+
+handleName { VariableName (!dotted "." PropertyName)* }
+
+AnonymousFunction { "@" ParamList expression !anonymous }
+
+Metaclass { "?" TypeName }
+
+SuperclassCall { VariableName "@" TypeName }
+
+Matrix { bracketOpen matrixBody bracketClose }
+
+Cell { cellOpen matrixBody braceClose }
+
+matrixBody { rowSep* (row (rowSep+ row)* rowSep*)? }
+
+row { element (elementSeparator element)* "," ? }
+
+elementSeparator { "," | elementSep }
+
+rowSep { ";" | rowNewline }
+
+element { expression | Tilde }
+
+Tilde { "~" }
+
+VariableName { identifier }
+
+PropertyName { identifier }
+
+@context trackBrackets from "./tokens.ts"
+
+@external tokens commentTokenizer from "./tokens.ts" {
+  Comment,
+  BlockComment,
+  SectionHeader,
+  LineContinuation
+}
+
+@external tokens newlineTokenizer from "./tokens.ts" {
+  newline,
+  rowNewline,
+  parenNewline
+}
+
+@external tokens separatorTokenizer from "./tokens.ts" {
+  elementSep
+}
+
+@external tokens wordTokenizer from "./tokens.ts" {
+  CommandName,
+  CommandArgument,
+  ShellEscape,
+  topFunction[@name=function],
+  nestedFunction[@name=function],
+  signatureFunction[@name=function],
+  argumentsKeyword[@name=arguments],
+  propertiesKeyword[@name=properties],
+  methodsKeyword[@name=methods],
+  eventsKeyword[@name=events],
+  enumerationKeyword[@name=enumeration]
+}
+
+@external tokens quoteTokenizer from "./tokens.ts" {
+  transpose[@name="'"],
+  charString[@name=String]
+}
+
+@external tokens numberTokenizer from "./tokens.ts" {
+  Number
+}
+
+@external tokens bracketTokenizer from "./tokens.ts" {
+  parenOpen[@name="("],
+  parenClose[@name=")"],
+  bracketOpen[@name="["],
+  bracketClose[@name="]"],
+  cellOpen[@name="{"],
+  braceIndexOpen[@name="{"],
+  braceClose[@name="}"]
+}
+
+@external specialize { identifier } keywords from "./tokens.ts" {
+  ifKeyword[@name=if],
+  elseifKeyword[@name=elseif],
+  elseKeyword[@name=else],
+  forKeyword[@name=for],
+  parforKeyword[@name=parfor],
+  whileKeyword[@name=while],
+  switchKeyword[@name=switch],
+  caseKeyword[@name=case],
+  otherwiseKeyword[@name=otherwise],
+  tryKeyword[@name=try],
+  catchKeyword[@name=catch],
+  breakKeyword[@name=break],
+  continueKeyword[@name=continue],
+  returnKeyword[@name=return],
+  globalKeyword[@name=global],
+  persistentKeyword[@name=persistent],
+  spmdKeyword[@name=spmd],
+  classdefKeyword[@name=classdef],
+  endKeyword[@name=end],
+  End
+}
+
+@tokens {
+  space { $[ \t\r\u{B}\u{C}]+ }
+
+  identifier { $[a-zA-Z_] $[a-zA-Z0-9_]* }
+
+  String { '"' (!["\n] | '""')* '"' }
+
+  UpdateOp { "+=" | "-=" | "*=" | "/=" | "^=" | ".*=" | "./=" | ".^=" | "|=" | "&=" }
+
+  "=" "==" "~=" "!=" "<" "<=" ">" ">="
+  "+" "-" "*" "/" "\\" "^" ".*" "./" ".\\" ".^" ".'"
+  "&" "|" "&&" "||" "~" "!"
+  ":" "." "," ";" "@" "?"
+}
+
+@external propSource matlabHighlighting from "./highlight.ts"
