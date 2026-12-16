@@ -55,7 +55,8 @@ export function specializeKeyword(value: unknown, _stack: unknown): number {
 
 export function specializeValue(value: unknown, _stack: unknown): number {
   if (typeof value !== 'string') return -1
-  if (value === 'yes' || value === 'no') return terms.Boolean
+  const lower = value.toLowerCase()
+  if (lower === 'yes' || lower === 'no') return terms.Boolean
   return /^\d+(?:[smhdw]\d+)*[smhdw]?$/i.test(value) ? terms.Number : -1
 }
 

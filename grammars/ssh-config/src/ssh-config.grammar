@@ -20,7 +20,9 @@ Argument { argumentPart (concat argumentPart)* }
   String { '"' stringPart* '"' }
 }
 
-argumentPart { Text | Number | Boolean | Token | Variable | String | symbol }
+argumentPart { Text | Number | Boolean | Token | Variable | String | textSymbol }
+
+textSymbol[@name=Text] { symbol }
 
 stringPart { StringContent | Escape | Token | Variable | symbol }
 
@@ -51,19 +53,21 @@ stringPart { StringContent | Escape | Token | Variable | symbol }
 
   Keyword { $[a-zA-Z] $[a-zA-Z0-9]* }
 
-  Text { ![ \t\r\n"%$]+ }
+  Text { (![ \t\r\n"%$] | "$" ![{ \t\r\n"%$])+ | "$" }
 
   Token { "%" ![ \t\r\n"] }
 
   Variable { "${" ![}\r\n"]* "}" }
 
-  symbol { "%" | "$" }
+  symbol { "%" }
 
-  StringContent { ![\r\n"%$\\]+ }
+  StringContent { (![\r\n"%$\\] | "$" ![{\r\n"%\\])+ | "$" }
 
   Escape { "\\" ![\r\n] }
 
   '"'
+
+  @precedence { Variable, Text, StringContent }
 }
 
 @external propSource sshConfigHighlighting from "./highlight.ts"
