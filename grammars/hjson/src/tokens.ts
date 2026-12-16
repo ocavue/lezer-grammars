@@ -1,7 +1,23 @@
 import { ExternalTokenizer, type InputStream } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { LF, CR, SLASH, STAR, HASH, COLON, COMMA, CLOSE_BRACE, CLOSE_BRACKET } from './unicode.ts'
+import {
+  SPACE,
+  TAB,
+  LF,
+  CR,
+  SLASH,
+  STAR,
+  HASH,
+  COLON,
+  COMMA,
+  CLOSE_BRACE,
+  CLOSE_BRACKET,
+} from './unicode.ts'
+
+function whitespace(ch: number): boolean {
+  return ch === SPACE || ch === TAB || ch === CR || ch === LF
+}
 
 function comment(input: InputStream, offset: number): boolean {
   const ch = input.peek(offset)
@@ -23,17 +39,22 @@ export const bare: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     if (
       input.next < 0 ||
-      /[\s"'{}[\],:]/.test(String.fromCharCode(input.next)) ||
+      whitespace(input.next) ||
+      /["'{}[\],:]/.test(String.fromCharCode(input.next)) ||
       comment(input, 0)
     )
       return
     const value = stack.canShift(terms.bareString)
     if (stack.canShift(terms.bareKey)) {
       let end = 1
-      while (input.peek(end) >= 0 && !/[\s{}[\],:]/.test(String.fromCharCode(input.peek(end))))
+      while (
+        input.peek(end) >= 0 &&
+        !whitespace(input.peek(end)) &&
+        !/[{}[\],:]/.test(String.fromCharCode(input.peek(end)))
+      )
         end++
       let i = end
-      while (input.peek(i) >= 0 && /\s/.test(String.fromCharCode(input.peek(i)))) i++
+      while (whitespace(input.peek(i))) i++
       if (!value || input.peek(i) === COLON) {
         input.acceptToken(terms.bareKey, end)
         return
@@ -41,6 +62,7 @@ export const bare: ExternalTokenizer = new ExternalTokenizer(
     }
     if (!value) return
     let text = ''
+    let end = 0
     let candidate = true
     for (let i = 0; ; i++) {
       const ch = input.peek(i)
@@ -49,19 +71,19 @@ export const bare: ExternalTokenizer = new ExternalTokenizer(
         candidate &&
         (done || ch === COMMA || ch === CLOSE_BRACE || ch === CLOSE_BRACKET || comment(input, i))
       ) {
-        const word = text.trimEnd()
-        const term = literal(word)
+        const term = literal(text.slice(0, end))
         if (term !== undefined) {
-          input.acceptToken(term, word.length)
+          input.acceptToken(term, end)
           return
         }
         candidate = false
       }
       if (done) {
-        input.acceptToken(terms.bareString, text.trimEnd().length)
+        input.acceptToken(terms.bareString, end)
         return
       }
-      text += String.fromCharCode(ch)
+      if (ch !== SPACE && ch !== TAB) end = i + 1
+      if (candidate) text += String.fromCharCode(ch)
     }
   },
   { contextual: true },
