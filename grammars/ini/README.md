@@ -1,0 +1,26 @@
+# @lezer-grammars/ini
+
+An INI grammar for [Lezer](https://lezer.codemirror.net/).
+
+## Install
+
+```sh
+npm install @lezer-grammars/ini
+```
+
+## Usage
+
+```ts
+import { parser } from '@lezer-grammars/ini'
+
+const tree = parser.parse('port = 3306')
+```
+
+With CodeMirror 6:
+
+```ts
+import { LanguageSupport, LRLanguage } from '@codemirror/language'
+import { parser } from '@lezer-grammars/ini'
+
+const ini = new LanguageSupport(LRLanguage.define({ parser }))
+```
