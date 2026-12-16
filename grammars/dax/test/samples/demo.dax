@@ -1,0 +1,21 @@
+DEFINE
+    MEASURE Orders[Revenue] =
+        SUMX(Orders, Orders[Units] * Orders[Price])
+    MEASURE Orders[Net] =
+        [Revenue] - SUM(Orders[Refund])
+    MEASURE Orders[Return rate] =
+        DIVIDE(SUM(Orders[Refund]), [Revenue])
+    VAR Cutoff = dt"2025-01-01"
+
+EVALUATE
+    VAR ByStore =
+        SUMMARIZECOLUMNS(
+            'Store directory'[Region],
+            'Store directory'[Store],
+            FILTER('Calendar', 'Calendar'[Day] >= Cutoff),
+            "Sales", [Net],
+            "Returns", [Return rate]
+        )
+    RETURN
+        TOPN(10, ByStore, [Sales], DESC)
+ORDER BY [Sales] DESC, 'Store directory'[Store] ASC

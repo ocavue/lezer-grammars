@@ -1,0 +1,122 @@
+ 1 │ DEFINE
+   │ └────┴─ Define · keyword
+   │         in Document › Query
+ 2 │     MEASURE Orders[Revenue] =
+   │     └─────┤ └────┤└───────┤ └─ "=" · operator                in Document › Query › MeasureDefinition
+   │           │      │        └─── Property · propertyName       in Document › Query › MeasureDefinition › MemberExpression
+   │           │      └──────────── VariableName · variableName   in Document › Query › MeasureDefinition › MemberExpression
+   │           └─────────────────── Measure · keyword             in Document › Query › MeasureDefinition
+ 3 │         SUMX(Orders, Orders[Units] * Orders[Price])
+   │         └──┤│└────┤│ └────┤└─────┤ │ └────┤└─────┤└─ ")" · punctuation             in Document › Query › MeasureDefinition › CallExpression › ArgList
+   │            ││     ││      │      │ │      │      └── Property · propertyName       in Document › Query › MeasureDefinition › CallExpression › ArgList › BinaryExpression › MemberExpression
+   │            ││     ││      │      │ │      └───────── VariableName · variableName   in Document › Query › MeasureDefinition › CallExpression › ArgList › BinaryExpression › MemberExpression
+   │            ││     ││      │      │ └──────────────── "*" · operator                in Document › Query › MeasureDefinition › CallExpression › ArgList › BinaryExpression
+   │            ││     ││      │      └────────────────── Property · propertyName       in Document › Query › MeasureDefinition › CallExpression › ArgList › BinaryExpression › MemberExpression
+   │            ││     ││      └───────────────────────── VariableName · variableName   in Document › Query › MeasureDefinition › CallExpression › ArgList › BinaryExpression › MemberExpression
+   │            ││     │└──────────────────────────────── "," · punctuation             in Document › Query › MeasureDefinition › CallExpression › ArgList
+   │            ││     └───────────────────────────────── VariableName · variableName   in Document › Query › MeasureDefinition › CallExpression › ArgList
+   │            │└─────────────────────────────────────── "(" · punctuation             in Document › Query › MeasureDefinition › CallExpression › ArgList
+   │            └──────────────────────────────────────── FunctionName · variableName   in Document › Query › MeasureDefinition › CallExpression
+ 4 │     MEASURE Orders[Net] =
+   │     └─────┤ └────┤└───┤ └─ "=" · operator                in Document › Query › MeasureDefinition
+   │           │      │    └─── Property · propertyName       in Document › Query › MeasureDefinition › MemberExpression
+   │           │      └──────── VariableName · variableName   in Document › Query › MeasureDefinition › MemberExpression
+   │           └─────────────── Measure · keyword             in Document › Query › MeasureDefinition
+ 5 │         [Revenue] - SUM(Orders[Refund])
+   │         └───────┤ │ └─┤│└────┤└──────┤└─ ")" · punctuation             in Document › Query › MeasureDefinition › BinaryExpression › CallExpression › ArgList
+   │                 │ │   ││     │       └── Property · propertyName       in Document › Query › MeasureDefinition › BinaryExpression › CallExpression › ArgList › MemberExpression
+   │                 │ │   ││     └────────── VariableName · variableName   in Document › Query › MeasureDefinition › BinaryExpression › CallExpression › ArgList › MemberExpression
+   │                 │ │   │└──────────────── "(" · punctuation             in Document › Query › MeasureDefinition › BinaryExpression › CallExpression › ArgList
+   │                 │ │   └───────────────── FunctionName · variableName   in Document › Query › MeasureDefinition › BinaryExpression › CallExpression
+   │                 │ └───────────────────── "-" · operator                in Document › Query › MeasureDefinition › BinaryExpression
+   │                 └─────────────────────── Property · propertyName       in Document › Query › MeasureDefinition › BinaryExpression
+ 6 │     MEASURE Orders[Return rate] =
+   │     └─────┤ └────┤└───────────┤ └─ "=" · operator                in Document › Query › MeasureDefinition
+   │           │      │            └─── Property · propertyName       in Document › Query › MeasureDefinition › MemberExpression
+   │           │      └──────────────── VariableName · variableName   in Document › Query › MeasureDefinition › MemberExpression
+   │           └─────────────────────── Measure · keyword             in Document › Query › MeasureDefinition
+ 7 │         DIVIDE(SUM(Orders[Refund]), [Revenue])
+   │         └────┤│└─┤│└────┤└──────┤││ └───────┤└─ ")" · punctuation             in Document › Query › MeasureDefinition › CallExpression › ArgList
+   │              ││  ││     │       │││         └── Property · propertyName       in Document › Query › MeasureDefinition › CallExpression › ArgList
+   │              ││  ││     │       ││└──────────── "," · punctuation             in Document › Query › MeasureDefinition › CallExpression › ArgList
+   │              ││  ││     │       │└───────────── ")" · punctuation             in Document › Query › MeasureDefinition › CallExpression › ArgList › CallExpression › ArgList
+   │              ││  ││     │       └────────────── Property · propertyName       in Document › Query › MeasureDefinition › CallExpression › ArgList › CallExpression › ArgList › MemberExpression
+   │              ││  ││     └────────────────────── VariableName · variableName   in Document › Query › MeasureDefinition › CallExpression › ArgList › CallExpression › ArgList › MemberExpression
+   │              ││  │└──────────────────────────── "(" · punctuation             in Document › Query › MeasureDefinition › CallExpression › ArgList › CallExpression › ArgList
+   │              ││  └───────────────────────────── FunctionName · variableName   in Document › Query › MeasureDefinition › CallExpression › ArgList › CallExpression
+   │              │└──────────────────────────────── "(" · punctuation             in Document › Query › MeasureDefinition › CallExpression › ArgList
+   │              └───────────────────────────────── FunctionName · variableName   in Document › Query › MeasureDefinition › CallExpression
+ 8 │     VAR Cutoff = dt"2025-01-01"
+   │     └─┤ └────┤ │ └────────────┴─ DateTime · literal
+   │       │      │ └──────────────── "=" · operator
+   │       │      └────────────────── VariableName · variableName
+   │       └───────────────────────── Var · keyword
+   │                                  in Document › Query › VariableDeclaration
+ 9 │
+10 │ EVALUATE
+   │ └──────┴─ Evaluate · keyword
+   │           in Document › Query › EvaluateStatement
+11 │     VAR ByStore =
+   │     └─┤ └─────┤ └─ "=" · operator
+   │       │       └─── VariableName · variableName
+   │       └─────────── Var · keyword
+   │                    in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration
+12 │         SUMMARIZECOLUMNS(
+   │         └──────────────┤└─ "(" · punctuation             in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList
+   │                        └── FunctionName · variableName   in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression
+13 │             'Store directory'[Region],
+   │             └───────────────┤└──────┤└─ "," · punctuation         in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList
+   │                             │       └── Property · propertyName   in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList › MemberExpression
+   │                             └────────── QuotedName · typeName     in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList › MemberExpression
+14 │             'Store directory'[Store],
+   │             └───────────────┤└─────┤└─ "," · punctuation         in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList
+   │                             │      └── Property · propertyName   in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList › MemberExpression
+   │                             └───────── QuotedName · typeName     in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList › MemberExpression
+15 │             FILTER('Calendar', 'Calendar'[Day] >= Cutoff),
+   │             └────┤│└────────┤│ └────────┤└───┤ └┤ └────┤│└─ "," · punctuation             in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList
+   │                  ││         ││          │    │  │      │└── ")" · punctuation             in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList › CallExpression › ArgList
+   │                  ││         ││          │    │  │      └─── VariableName · variableName   in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList › CallExpression › ArgList › BinaryExpression
+   │                  ││         ││          │    │  └────────── ">=" · operator               in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList › CallExpression › ArgList › BinaryExpression
+   │                  ││         ││          │    └───────────── Property · propertyName       in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList › CallExpression › ArgList › BinaryExpression › MemberExpression
+   │                  ││         ││          └────────────────── QuotedName · typeName         in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList › CallExpression › ArgList › BinaryExpression › MemberExpression
+   │                  ││         │└───────────────────────────── "," · punctuation             in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList › CallExpression › ArgList
+   │                  ││         └────────────────────────────── QuotedName · typeName         in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList › CallExpression › ArgList
+   │                  │└──────────────────────────────────────── "(" · punctuation             in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList › CallExpression › ArgList
+   │                  └───────────────────────────────────────── FunctionName · variableName   in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList › CallExpression
+16 │             "Sales", [Net],
+   │             └─────┤│ └───┤└─ "," · punctuation
+   │                   ││     └── Property · propertyName
+   │                   │└──────── "," · punctuation
+   │                   └───────── String · string
+   │                              in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList
+17 │             "Returns", [Return rate]
+   │             └───────┤│ └───────────┴─ Property · propertyName
+   │                     │└─────────────── "," · punctuation
+   │                     └──────────────── String · string
+   │                                       in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList
+18 │         )
+   │         └─ ")" · punctuation
+   │            in Document › Query › EvaluateStatement › VariableExpression › VariableDeclaration › CallExpression › ArgList
+19 │     RETURN
+   │     └────┴─ Return · keyword
+   │             in Document › Query › EvaluateStatement › VariableExpression
+20 │         TOPN(10, ByStore, [Sales], DESC)
+   │         └──┤│└┤│ └─────┤│ └─────┤│ └──┤└─ ")" · punctuation             in Document › Query › EvaluateStatement › VariableExpression › CallExpression › ArgList
+   │            ││ ││       ││       ││    └── Direction · keyword           in Document › Query › EvaluateStatement › VariableExpression › CallExpression › ArgList
+   │            ││ ││       ││       │└─────── "," · punctuation             in Document › Query › EvaluateStatement › VariableExpression › CallExpression › ArgList
+   │            ││ ││       ││       └──────── Property · propertyName       in Document › Query › EvaluateStatement › VariableExpression › CallExpression › ArgList
+   │            ││ ││       │└──────────────── "," · punctuation             in Document › Query › EvaluateStatement › VariableExpression › CallExpression › ArgList
+   │            ││ ││       └───────────────── VariableName · variableName   in Document › Query › EvaluateStatement › VariableExpression › CallExpression › ArgList
+   │            ││ │└───────────────────────── "," · punctuation             in Document › Query › EvaluateStatement › VariableExpression › CallExpression › ArgList
+   │            ││ └────────────────────────── Number · number               in Document › Query › EvaluateStatement › VariableExpression › CallExpression › ArgList
+   │            │└──────────────────────────── "(" · punctuation             in Document › Query › EvaluateStatement › VariableExpression › CallExpression › ArgList
+   │            └───────────────────────────── FunctionName · variableName   in Document › Query › EvaluateStatement › VariableExpression › CallExpression
+21 │ ORDER BY [Sales] DESC, 'Store directory'[Store] ASC
+   │ └───┤ └┤ └─────┤ └──┤│ └───────────────┤└─────┤ └─┴─ Direction · keyword       in Document › Query › EvaluateStatement › OrderBy › SortKey
+   │     │  │       │    ││                 │      └───── Property · propertyName   in Document › Query › EvaluateStatement › OrderBy › SortKey › MemberExpression
+   │     │  │       │    ││                 └──────────── QuotedName · typeName     in Document › Query › EvaluateStatement › OrderBy › SortKey › MemberExpression
+   │     │  │       │    │└────────────────────────────── "," · punctuation         in Document › Query › EvaluateStatement › OrderBy
+   │     │  │       │    └─────────────────────────────── Direction · keyword       in Document › Query › EvaluateStatement › OrderBy › SortKey
+   │     │  │       └──────────────────────────────────── Property · propertyName   in Document › Query › EvaluateStatement › OrderBy › SortKey
+   │     │  └──────────────────────────────────────────── By · keyword              in Document › Query › EvaluateStatement › OrderBy
+   │     └─────────────────────────────────────────────── Order · keyword           in Document › Query › EvaluateStatement › OrderBy
