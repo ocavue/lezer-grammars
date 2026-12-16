@@ -1,0 +1,215 @@
+ 1 │ puts "hello"
+   │ └──┤ └─────┴─ String · string
+   │    └───────── VariableName · variableName
+   │               in Program › Command
+ 2 │ puts("hello", name)
+   │ └──┤│└─────┤│ └──┤└─ ")" · punctuation             in Program › CallExpression › ArgList
+   │    ││      ││    └── VariableName · variableName   in Program › CallExpression › ArgList
+   │    ││      │└─────── "," · punctuation             in Program › CallExpression › ArgList
+   │    ││      └──────── String · string               in Program › CallExpression › ArgList
+   │    │└─────────────── "(" · punctuation             in Program › CallExpression › ArgList
+   │    └──────────────── VariableName · variableName   in Program › CallExpression
+ 3 │ user.save
+   │ └──┤│└──┴─ PropertyName · propertyName
+   │    │└───── "." · operator
+   │    └────── VariableName · variableName
+   │            in Program › MemberExpression
+ 4 │ user&.profile&.name
+   │ └──┤└┤└─────┤└┤└──┴─ PropertyName · propertyName   in Program › MemberExpression
+   │    │ │      │ └───── "&." · operator               in Program › MemberExpression
+   │    │ │      └─────── PropertyName · propertyName   in Program › MemberExpression › MemberExpression
+   │    │ └────────────── "&." · operator               in Program › MemberExpression › MemberExpression
+   │    └──────────────── VariableName · variableName   in Program › MemberExpression › MemberExpression
+ 5 │ User.find(1).update(name: "x", **opts)
+   │ └──┤│└──┤││││└────┤│└───┤ └─┤│ └┤└──┤└─ ")" · punctuation             in Program › CallExpression › ArgList
+   │    ││   │││││     ││    │   ││  │   └── VariableName · variableName   in Program › CallExpression › ArgList › DoubleSplat
+   │    ││   │││││     ││    │   ││  └────── "**" · operator               in Program › CallExpression › ArgList › DoubleSplat
+   │    ││   │││││     ││    │   │└───────── "," · punctuation             in Program › CallExpression › ArgList
+   │    ││   │││││     ││    │   └────────── String · string               in Program › CallExpression › ArgList › Pair
+   │    ││   │││││     ││    └────────────── Label · atom                  in Program › CallExpression › ArgList › Pair
+   │    ││   │││││     │└─────────────────── "(" · punctuation             in Program › CallExpression › ArgList
+   │    ││   │││││     └──────────────────── PropertyName · propertyName   in Program › CallExpression › MemberExpression
+   │    ││   ││││└────────────────────────── "." · operator                in Program › CallExpression › MemberExpression
+   │    ││   │││└─────────────────────────── ")" · punctuation             in Program › CallExpression › MemberExpression › CallExpression › ArgList
+   │    ││   ││└──────────────────────────── Number · number               in Program › CallExpression › MemberExpression › CallExpression › ArgList
+   │    ││   │└───────────────────────────── "(" · punctuation             in Program › CallExpression › MemberExpression › CallExpression › ArgList
+   │    ││   └────────────────────────────── PropertyName · propertyName   in Program › CallExpression › MemberExpression › CallExpression › MemberExpression
+   │    │└────────────────────────────────── "." · operator                in Program › CallExpression › MemberExpression › CallExpression › MemberExpression
+   │    └─────────────────────────────────── Constant · typeName           in Program › CallExpression › MemberExpression › CallExpression › MemberExpression
+ 6 │ Foo::Bar.call(*args, &block)
+   │ └─┤└┤└─┤│└──┤││└──┤│ │└───┤└─ ")" · punctuation             in Program › CallExpression › ArgList
+   │   │ │  ││   │││   ││ │    └── VariableName · variableName   in Program › CallExpression › ArgList › BlockArgument
+   │   │ │  ││   │││   ││ └─────── "&" · operator                in Program › CallExpression › ArgList › BlockArgument
+   │   │ │  ││   │││   │└───────── "," · punctuation             in Program › CallExpression › ArgList
+   │   │ │  ││   │││   └────────── VariableName · variableName   in Program › CallExpression › ArgList › Splat
+   │   │ │  ││   ││└────────────── "*" · operator                in Program › CallExpression › ArgList › Splat
+   │   │ │  ││   │└─────────────── "(" · punctuation             in Program › CallExpression › ArgList
+   │   │ │  ││   └──────────────── PropertyName · propertyName   in Program › CallExpression › MemberExpression
+   │   │ │  │└──────────────────── "." · operator                in Program › CallExpression › MemberExpression
+   │   │ │  └───────────────────── Constant · typeName           in Program › CallExpression › MemberExpression › ScopeExpression
+   │   │ └──────────────────────── "::" · operator               in Program › CallExpression › MemberExpression › ScopeExpression
+   │   └────────────────────────── Constant · typeName           in Program › CallExpression › MemberExpression › ScopeExpression
+ 7 │ items.each { |item| puts item }
+   │ └───┤│└──┤ │ │└──┤│ └──┤ └──┤ └─ "}" · punctuation                        in Program › CallExpression › Block
+   │     ││   │ │ │   ││    │    └─── VariableName · variableName              in Program › CallExpression › Block › Command
+   │     ││   │ │ │   ││    └──────── VariableName · variableName              in Program › CallExpression › Block › Command
+   │     ││   │ │ │   │└───────────── "|" · punctuation                        in Program › CallExpression › Block › BlockParameters
+   │     ││   │ │ │   └────────────── VariableName · variableName.definition   in Program › CallExpression › Block › BlockParameters
+   │     ││   │ │ └────────────────── "|" · punctuation                        in Program › CallExpression › Block › BlockParameters
+   │     ││   │ └──────────────────── "{" · punctuation                        in Program › CallExpression › Block
+   │     ││   └────────────────────── PropertyName · propertyName              in Program › CallExpression › MemberExpression
+   │     │└────────────────────────── "." · operator                           in Program › CallExpression › MemberExpression
+   │     └─────────────────────────── VariableName · variableName              in Program › CallExpression › MemberExpression
+ 8 │ items.each_with_index do |item, index|
+   │ └───┤│└─────────────┤ └┤ │└──┤│ └───┤└─ "|" · punctuation                        in Program › CallExpression › DoBlock › BlockParameters
+   │     ││              │  │ │   ││     └── VariableName · variableName.definition   in Program › CallExpression › DoBlock › BlockParameters
+   │     ││              │  │ │   │└──────── "," · punctuation                        in Program › CallExpression › DoBlock › BlockParameters
+   │     ││              │  │ │   └───────── VariableName · variableName.definition   in Program › CallExpression › DoBlock › BlockParameters
+   │     ││              │  │ └───────────── "|" · punctuation                        in Program › CallExpression › DoBlock › BlockParameters
+   │     ││              │  └─────────────── do · keyword                             in Program › CallExpression › DoBlock
+   │     ││              └────────────────── PropertyName · propertyName              in Program › CallExpression › MemberExpression
+   │     │└───────────────────────────────── "." · operator                           in Program › CallExpression › MemberExpression
+   │     └────────────────────────────────── VariableName · variableName              in Program › CallExpression › MemberExpression
+ 9 │   puts index
+   │   └──┤ └───┴─ VariableName · variableName
+   │      └─────── VariableName · variableName
+   │               in Program › CallExpression › DoBlock › Command
+10 │ end
+   │ └─┴─ end · keyword
+   │      in Program › CallExpression › DoBlock
+11 │ items.map(&:to_s).select { _1.size > 2 }
+   │ └───┤│└─┤││└───┤││└────┤ │ └┤│└──┤ │ │ └─ "}" · punctuation             in Program › CallExpression › Block
+   │     ││  │││    │││     │ │  ││   │ │ └─── Number · number               in Program › CallExpression › Block › BinaryExpression
+   │     ││  │││    │││     │ │  ││   │ └───── ">" · operator                in Program › CallExpression › Block › BinaryExpression
+   │     ││  │││    │││     │ │  ││   └─────── PropertyName · propertyName   in Program › CallExpression › Block › BinaryExpression › MemberExpression
+   │     ││  │││    │││     │ │  │└─────────── "." · operator                in Program › CallExpression › Block › BinaryExpression › MemberExpression
+   │     ││  │││    │││     │ │  └──────────── VariableName · variableName   in Program › CallExpression › Block › BinaryExpression › MemberExpression
+   │     ││  │││    │││     │ └─────────────── "{" · punctuation             in Program › CallExpression › Block
+   │     ││  │││    │││     └───────────────── PropertyName · propertyName   in Program › CallExpression › MemberExpression
+   │     ││  │││    ││└─────────────────────── "." · operator                in Program › CallExpression › MemberExpression
+   │     ││  │││    │└──────────────────────── ")" · punctuation             in Program › CallExpression › MemberExpression › CallExpression › ArgList
+   │     ││  │││    └───────────────────────── Symbol · atom                 in Program › CallExpression › MemberExpression › CallExpression › ArgList › BlockArgument
+   │     ││  ││└────────────────────────────── "&" · operator                in Program › CallExpression › MemberExpression › CallExpression › ArgList › BlockArgument
+   │     ││  │└─────────────────────────────── "(" · punctuation             in Program › CallExpression › MemberExpression › CallExpression › ArgList
+   │     ││  └──────────────────────────────── PropertyName · propertyName   in Program › CallExpression › MemberExpression › CallExpression › MemberExpression
+   │     │└─────────────────────────────────── "." · operator                in Program › CallExpression › MemberExpression › CallExpression › MemberExpression
+   │     └──────────────────────────────────── VariableName · variableName   in Program › CallExpression › MemberExpression › CallExpression › MemberExpression
+12 │ render json: { ok: true }, status: 200
+   │ └────┤ └───┤ │ └─┤ └──┤ ││ └─────┤ └─┴─ Number · number               in Program › Command › Pair
+   │      │     │ │   │    │ ││       └───── Label · atom                  in Program › Command › Pair
+   │      │     │ │   │    │ │└───────────── "," · punctuation             in Program › Command
+   │      │     │ │   │    │ └────────────── "}" · punctuation             in Program › Command › Pair › Hash
+   │      │     │ │   │    └──────────────── true · bool                   in Program › Command › Pair › Hash › Pair › Boolean
+   │      │     │ │   └───────────────────── Label · atom                  in Program › Command › Pair › Hash › Pair
+   │      │     │ └───────────────────────── "{" · punctuation             in Program › Command › Pair › Hash
+   │      │     └─────────────────────────── Label · atom                  in Program › Command › Pair
+   │      └───────────────────────────────── VariableName · variableName   in Program › Command
+13 │ add 1, 2
+   │ └─┤ ││ └─ Number · number
+   │   │ │└─── "," · punctuation
+   │   │ └──── Number · number
+   │   └────── VariableName · variableName
+   │           in Program › Command
+14 │ add(1, 2) { |sum| sum * 2 }
+   │ └─┤│││ ││ │ │└─┤│ └─┤ │ │ └─ "}" · punctuation                        in Program › CallExpression › Block
+   │   ││││ ││ │ │  ││   │ │ └─── Number · number                          in Program › CallExpression › Block › BinaryExpression
+   │   ││││ ││ │ │  ││   │ └───── ArithOp · operator                       in Program › CallExpression › Block › BinaryExpression
+   │   ││││ ││ │ │  ││   └─────── VariableName · variableName              in Program › CallExpression › Block › BinaryExpression
+   │   ││││ ││ │ │  │└─────────── "|" · punctuation                        in Program › CallExpression › Block › BlockParameters
+   │   ││││ ││ │ │  └──────────── VariableName · variableName.definition   in Program › CallExpression › Block › BlockParameters
+   │   ││││ ││ │ └─────────────── "|" · punctuation                        in Program › CallExpression › Block › BlockParameters
+   │   ││││ ││ └───────────────── "{" · punctuation                        in Program › CallExpression › Block
+   │   ││││ │└─────────────────── ")" · punctuation                        in Program › CallExpression › ArgList
+   │   ││││ └──────────────────── Number · number                          in Program › CallExpression › ArgList
+   │   │││└────────────────────── "," · punctuation                        in Program › CallExpression › ArgList
+   │   ││└─────────────────────── Number · number                          in Program › CallExpression › ArgList
+   │   │└──────────────────────── "(" · punctuation                        in Program › CallExpression › ArgList
+   │   └───────────────────────── VariableName · variableName              in Program › CallExpression
+15 │ obj.method :name, key: value
+   │ └─┤│└────┤ └───┤│ └──┤ └───┴─ VariableName · variableName   in Program › Command › Pair
+   │   ││     │     ││    └─────── Label · atom                  in Program › Command › Pair
+   │   ││     │     │└──────────── "," · punctuation             in Program › Command
+   │   ││     │     └───────────── Symbol · atom                 in Program › Command
+   │   ││     └─────────────────── PropertyName · propertyName   in Program › Command › MemberExpression
+   │   │└───────────────────────── "." · operator                in Program › Command › MemberExpression
+   │   └────────────────────────── VariableName · variableName   in Program › Command › MemberExpression
+16 │ lambda { |x, y = 1, *rest, k:, **opts, &blk| x }
+   │ └────┤ │ │││ │ │ ││ │└──┤│ └┤│ └┤└──┤│ │└─┤│ │ └─ "}" · punctuation                        in Program › CallExpression › Block
+   │      │ │ │││ │ │ ││ │   ││  ││  │   ││ │  ││ └─── VariableName · variableName              in Program › CallExpression › Block
+   │      │ │ │││ │ │ ││ │   ││  ││  │   ││ │  │└───── "|" · punctuation                        in Program › CallExpression › Block › BlockParameters
+   │      │ │ │││ │ │ ││ │   ││  ││  │   ││ │  └────── VariableName · variableName.definition   in Program › CallExpression › Block › BlockParameters › BlockParameter
+   │      │ │ │││ │ │ ││ │   ││  ││  │   ││ └───────── "&" · operator                           in Program › CallExpression › Block › BlockParameters › BlockParameter
+   │      │ │ │││ │ │ ││ │   ││  ││  │   │└─────────── "," · punctuation                        in Program › CallExpression › Block › BlockParameters
+   │      │ │ │││ │ │ ││ │   ││  ││  │   └──────────── VariableName · variableName.definition   in Program › CallExpression › Block › BlockParameters › DoubleSplatParameter
+   │      │ │ │││ │ │ ││ │   ││  ││  └──────────────── "**" · operator                          in Program › CallExpression › Block › BlockParameters › DoubleSplatParameter
+   │      │ │ │││ │ │ ││ │   ││  │└─────────────────── "," · punctuation                        in Program › CallExpression › Block › BlockParameters
+   │      │ │ │││ │ │ ││ │   ││  └──────────────────── Label · variableName.definition          in Program › CallExpression › Block › BlockParameters › KeywordParameter
+   │      │ │ │││ │ │ ││ │   │└─────────────────────── "," · punctuation                        in Program › CallExpression › Block › BlockParameters
+   │      │ │ │││ │ │ ││ │   └──────────────────────── VariableName · variableName.definition   in Program › CallExpression › Block › BlockParameters › SplatParameter
+   │      │ │ │││ │ │ ││ └──────────────────────────── "*" · operator                           in Program › CallExpression › Block › BlockParameters › SplatParameter
+   │      │ │ │││ │ │ │└────────────────────────────── "," · punctuation                        in Program › CallExpression › Block › BlockParameters
+   │      │ │ │││ │ │ └─────────────────────────────── Number · number                          in Program › CallExpression › Block › BlockParameters › OptionalParameter
+   │      │ │ │││ │ └───────────────────────────────── "=" · operator                           in Program › CallExpression › Block › BlockParameters › OptionalParameter
+   │      │ │ │││ └─────────────────────────────────── VariableName · variableName.definition   in Program › CallExpression › Block › BlockParameters › OptionalParameter
+   │      │ │ ││└───────────────────────────────────── "," · punctuation                        in Program › CallExpression › Block › BlockParameters
+   │      │ │ │└────────────────────────────────────── VariableName · variableName.definition   in Program › CallExpression › Block › BlockParameters
+   │      │ │ └─────────────────────────────────────── "|" · punctuation                        in Program › CallExpression › Block › BlockParameters
+   │      │ └───────────────────────────────────────── "{" · punctuation                        in Program › CallExpression › Block
+   │      └─────────────────────────────────────────── VariableName · variableName              in Program › CallExpression
+17 │ square = ->(x) { x * x }
+   │ └────┤ │ └┤│││ │ │ │ │ └─ "}" · punctuation                        in Program › Assignment › Lambda › Block
+   │      │ │  ││││ │ │ │ └─── VariableName · variableName              in Program › Assignment › Lambda › Block › BinaryExpression
+   │      │ │  ││││ │ │ └───── ArithOp · operator                       in Program › Assignment › Lambda › Block › BinaryExpression
+   │      │ │  ││││ │ └─────── VariableName · variableName              in Program › Assignment › Lambda › Block › BinaryExpression
+   │      │ │  ││││ └───────── "{" · punctuation                        in Program › Assignment › Lambda › Block
+   │      │ │  │││└─────────── ")" · punctuation                        in Program › Assignment › Lambda › ParamList
+   │      │ │  ││└──────────── VariableName · variableName.definition   in Program › Assignment › Lambda › ParamList
+   │      │ │  │└───────────── "(" · punctuation                        in Program › Assignment › Lambda › ParamList
+   │      │ │  └────────────── "->" · operator                          in Program › Assignment › Lambda
+   │      │ └───────────────── "=" · operator                           in Program › Assignment
+   │      └─────────────────── VariableName · variableName              in Program › Assignment
+18 │ noop = -> {}
+   │ └──┤ │ └┤ │└─ "}" · punctuation             in Program › Assignment › Lambda › Block
+   │    │ │  │ └── "{" · punctuation             in Program › Assignment › Lambda › Block
+   │    │ │  └──── "->" · operator               in Program › Assignment › Lambda
+   │    │ └─────── "=" · operator                in Program › Assignment
+   │    └───────── VariableName · variableName   in Program › Assignment
+19 │ square.(3)
+   │ └────┤│││└─ ")" · punctuation             in Program › CallExpression › ArgList
+   │      │││└── Number · number               in Program › CallExpression › ArgList
+   │      ││└─── "(" · punctuation             in Program › CallExpression › ArgList
+   │      │└──── "." · operator                in Program › CallExpression
+   │      └───── VariableName · variableName   in Program › CallExpression
+20 │ square[4]
+   │ └────┤││└─ "]" · punctuation
+   │      ││└── Number · number
+   │      │└─── "[" · punctuation
+   │      └──── VariableName · variableName
+   │            in Program › IndexExpression
+21 │ defined?(foo)
+   │ └──────┤│└─┤└─ ")" · punctuation             in Program › DefinedExpression › ParenthesizedExpression
+   │        ││  └── VariableName · variableName   in Program › DefinedExpression › ParenthesizedExpression
+   │        │└───── "(" · punctuation             in Program › DefinedExpression › ParenthesizedExpression
+   │        └────── defined? · keyword            in Program › DefinedExpression
+22 │ super
+   │ └───┴─ super · keyword
+   │        in Program
+23 │ super(1, 2)
+   │ └───┤│││ │└─ ")" · punctuation   in Program › CallExpression › ArgList
+   │     ││││ └── Number · number     in Program › CallExpression › ArgList
+   │     │││└──── "," · punctuation   in Program › CallExpression › ArgList
+   │     ││└───── Number · number     in Program › CallExpression › ArgList
+   │     │└────── "(" · punctuation   in Program › CallExpression › ArgList
+   │     └─────── super · keyword     in Program › CallExpression
+24 │ def each = yield value
+   │ └─┤ └──┤ │ └───┤ └───┴─ VariableName · variableName            in Program › MethodDefinition › Command
+   │   │    │ │     └─────── yield · keyword                        in Program › MethodDefinition › Command
+   │   │    │ └───────────── "=" · operator                         in Program › MethodDefinition
+   │   │    └─────────────── MethodName · variableName.definition   in Program › MethodDefinition
+   │   └──────────────────── def · keyword                          in Program › MethodDefinition
+25 │ foo bar, baz
+   │ └─┤ └─┤│ └─┴─ VariableName · variableName
+   │   │   │└───── "," · punctuation
+   │   │   └────── VariableName · variableName
+   │   └────────── VariableName · variableName
+   │               in Program › Command

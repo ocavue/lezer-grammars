@@ -4,15 +4,55 @@ A collection of [Lezer](https://lezer.codemirror.net/) grammars, with syntax hig
 
 ## Usage
 
-Install `lezer-grammars` to get every language, and import the ones you need:
+Install the package of the language you need, such as `@lezer-grammars/javascript`:
 
-```ts
-import { parser } from 'lezer-grammars/ini'
-
-const tree = parser.parse('port = 3306')
+```sh
+npm install @lezer-grammars/javascript
 ```
 
-You can also install the package of a single language, such as `@lezer-grammars/ini`.
+Parse a string:
+
+```ts
+import { parser } from '@lezer-grammars/javascript'
+
+const tree = parser.parse('const port = 3306')
+```
+
+With [CodeMirror 6](https://codemirror.net/):
+
+```ts
+import { LanguageSupport, LRLanguage } from '@codemirror/language'
+import { parser } from '@lezer-grammars/javascript'
+
+const javascript = new LanguageSupport(LRLanguage.define({ parser }))
+```
+
+With [ProseMirror](https://prosemirror.net/) + [prosemirror-highlight](https://github.com/ocavue/prosemirror-highlight):
+
+```ts
+import { classHighlighter } from '@lezer/highlight'
+import { createHighlightPlugin } from 'prosemirror-highlight'
+import { createParser } from 'prosemirror-highlight/lezer'
+
+import { parser as javascript } from '@lezer-grammars/javascript'
+
+const parsers = new Map([
+  ['javascript', javascript],
+  // ... more languages
+])
+
+const highlightPlugin = createHighlightPlugin({
+  parser: createParser({
+    highlighter: classHighlighter,
+    parse: ({ content, language }) => {
+      const parser = language ? parsers.get(language) : null
+      return parser?.parse(content)
+    },
+  }),
+})
+```
+
+To get every language from one package, install `lezer-grammars` and import from a subpath, such as `lezer-grammars/javascript`.
 
 ## Packages
 
@@ -38,6 +78,7 @@ You can also install the package of a single language, such as `@lezer-grammars/
 - [`@lezer-grammars/json`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/json)
 - [`@lezer-grammars/less`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/less)
 - [`@lezer-grammars/liquid`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/liquid)
+- [`@lezer-grammars/lua`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/lua)
 - [`@lezer-grammars/makefile`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/makefile)
 - [`@lezer-grammars/markdown`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/markdown)
 - [`@lezer-grammars/nginx`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nginx)
@@ -45,6 +86,7 @@ You can also install the package of a single language, such as `@lezer-grammars/
 - [`@lezer-grammars/properties`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/properties)
 - [`@lezer-grammars/protobuf`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/protobuf)
 - [`@lezer-grammars/python`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/python)
+- [`@lezer-grammars/ruby`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ruby)
 - [`@lezer-grammars/rust`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/rust)
 - [`@lezer-grammars/sass`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/sass)
 - [`@lezer-grammars/shellsession`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/shellsession)
@@ -68,8 +110,6 @@ Each language is a package in `grammars/`:
 - `src/*.grammar` is the grammar.
 - `test/samples/` holds the tests. Each file is one test. To add a test, add a file and run `pnpm run test:update`. Then check the new file in `test/snapshots/`.
 - `test/samples/demo.<ext>` is the sample that the website shows. Without it, the website shows the largest sample that is not `errors.<ext>`.
-
-The website in `website/` finds every package in `grammars/` by itself. Run `pnpm -F @lezer-grammars/website dev` to start it.
 
 ## License
 

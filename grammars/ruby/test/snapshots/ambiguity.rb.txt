@@ -1,0 +1,135 @@
+ 1 │ a = b / c
+   │ │ │ │ │ └─ VariableName · variableName   in Program › Assignment › BinaryExpression
+   │ │ │ │ └─── ArithOp · operator            in Program › Assignment › BinaryExpression
+   │ │ │ └───── VariableName · variableName   in Program › Assignment › BinaryExpression
+   │ │ └─────── "=" · operator                in Program › Assignment
+   │ └───────── VariableName · variableName   in Program › Assignment
+ 2 │ a = b / c / d
+   │ │ │ │ │ │ │ └─ VariableName · variableName   in Program › Assignment › BinaryExpression
+   │ │ │ │ │ │ └─── ArithOp · operator            in Program › Assignment › BinaryExpression
+   │ │ │ │ │ └───── VariableName · variableName   in Program › Assignment › BinaryExpression › BinaryExpression
+   │ │ │ │ └─────── ArithOp · operator            in Program › Assignment › BinaryExpression › BinaryExpression
+   │ │ │ └───────── VariableName · variableName   in Program › Assignment › BinaryExpression › BinaryExpression
+   │ │ └─────────── "=" · operator                in Program › Assignment
+   │ └───────────── VariableName · variableName   in Program › Assignment
+ 3 │ x = foo /bar/
+   │ │ │ └─┤ └───┴─ Regex · string2               in Program › Assignment › Command
+   │ │ │   └─────── VariableName · variableName   in Program › Assignment › Command
+   │ │ └─────────── "=" · operator                in Program › Assignment
+   │ └───────────── VariableName · variableName   in Program › Assignment
+ 4 │ y = (10) / 2
+   │ │ │ │└┤│ │ └─ Number · number               in Program › Assignment › BinaryExpression
+   │ │ │ │ ││ └─── ArithOp · operator            in Program › Assignment › BinaryExpression
+   │ │ │ │ │└───── ")" · punctuation             in Program › Assignment › BinaryExpression › ParenthesizedExpression
+   │ │ │ │ └────── Number · number               in Program › Assignment › BinaryExpression › ParenthesizedExpression
+   │ │ │ └──────── "(" · punctuation             in Program › Assignment › BinaryExpression › ParenthesizedExpression
+   │ │ └────────── "=" · operator                in Program › Assignment
+   │ └──────────── VariableName · variableName   in Program › Assignment
+ 5 │ puts /regex/.match?(s)
+   │ └──┤ └─────┤│└────┤││└─ ")" · punctuation             in Program › Command › CallExpression › ArgList
+   │    │       ││     ││└── VariableName · variableName   in Program › Command › CallExpression › ArgList
+   │    │       ││     │└─── "(" · punctuation             in Program › Command › CallExpression › ArgList
+   │    │       ││     └──── PropertyName · propertyName   in Program › Command › CallExpression › MemberExpression
+   │    │       │└────────── "." · operator                in Program › Command › CallExpression › MemberExpression
+   │    │       └─────────── Regex · string2               in Program › Command › CallExpression › MemberExpression
+   │    └─────────────────── VariableName · variableName   in Program › Command
+ 6 │ foo -1
+   │ └─┤ │└─ Number · number               in Program › Command › UnaryExpression
+   │   │ └── ArithOp · operator            in Program › Command › UnaryExpression
+   │   └──── VariableName · variableName   in Program › Command
+ 7 │ foo - 1
+   │ └─┤ │ └─ Number · number
+   │   │ └─── ArithOp · operator
+   │   └───── VariableName · variableName
+   │          in Program › BinaryExpression
+ 8 │ foo-1
+   │ └─┤│└─ Number · number
+   │   │└── ArithOp · operator
+   │   └─── VariableName · variableName
+   │        in Program › BinaryExpression
+ 9 │ bar *args
+   │ └─┤ │└──┴─ VariableName · variableName   in Program › Command › Splat
+   │   │ └───── "*" · operator                in Program › Command › Splat
+   │   └─────── VariableName · variableName   in Program › Command
+10 │ bar * args
+   │ └─┤ │ └──┴─ VariableName · variableName
+   │   │ └────── ArithOp · operator
+   │   └──────── VariableName · variableName
+   │             in Program › BinaryExpression
+11 │ baz &block
+   │ └─┤ │└───┴─ VariableName · variableName   in Program › Command › BlockArgument
+   │   │ └────── "&" · operator                in Program › Command › BlockArgument
+   │   └──────── VariableName · variableName   in Program › Command
+12 │ baz & mask
+   │ └─┤ │ └──┴─ VariableName · variableName
+   │   │ └────── BitOp · operator
+   │   └──────── VariableName · variableName
+   │             in Program › BinaryExpression
+13 │ value = cond ? :yes : :no
+   │ └───┤ │ └──┤ │ └──┤ │ └─┴─ Symbol · atom                 in Program › Assignment › ConditionalExpression
+   │     │ │    │ │    │ └───── ":" · operator                in Program › Assignment › ConditionalExpression
+   │     │ │    │ │    └─────── Symbol · atom                 in Program › Assignment › ConditionalExpression
+   │     │ │    │ └──────────── "?" · operator                in Program › Assignment › ConditionalExpression
+   │     │ │    └────────────── VariableName · variableName   in Program › Assignment › ConditionalExpression
+   │     │ └─────────────────── "=" · operator                in Program › Assignment
+   │     └───────────────────── VariableName · variableName   in Program › Assignment
+14 │ value = cond ? a : b
+   │ └───┤ │ └──┤ │ │ │ └─ VariableName · variableName   in Program › Assignment › ConditionalExpression
+   │     │ │    │ │ │ └─── ":" · operator                in Program › Assignment › ConditionalExpression
+   │     │ │    │ │ └───── VariableName · variableName   in Program › Assignment › ConditionalExpression
+   │     │ │    │ └─────── "?" · operator                in Program › Assignment › ConditionalExpression
+   │     │ │    └───────── VariableName · variableName   in Program › Assignment › ConditionalExpression
+   │     │ └────────────── "=" · operator                in Program › Assignment
+   │     └──────────────── VariableName · variableName   in Program › Assignment
+15 │ call(?x)
+   │ └──┤│└┤└─ ")" · punctuation             in Program › CallExpression › ArgList
+   │    ││ └── Character · string            in Program › CallExpression › ArgList
+   │    │└──── "(" · punctuation             in Program › CallExpression › ArgList
+   │    └───── VariableName · variableName   in Program › CallExpression
+16 │ list = items [0]
+   │ └──┤ │ └───┤ ││└─ "]" · punctuation             in Program › Assignment › Command › Array
+   │    │ │     │ │└── Number · number               in Program › Assignment › Command › Array
+   │    │ │     │ └─── "[" · punctuation             in Program › Assignment › Command › Array
+   │    │ │     └───── VariableName · variableName   in Program › Assignment › Command
+   │    │ └─────────── "=" · operator                in Program › Assignment
+   │    └───────────── VariableName · variableName   in Program › Assignment
+17 │ first = items[0]
+   │ └───┤ │ └───┤││└─ "]" · punctuation             in Program › Assignment › IndexExpression
+   │     │ │     ││└── Number · number               in Program › Assignment › IndexExpression
+   │     │ │     │└─── "[" · punctuation             in Program › Assignment › IndexExpression
+   │     │ │     └──── VariableName · variableName   in Program › Assignment › IndexExpression
+   │     │ └────────── "=" · operator                in Program › Assignment
+   │     └──────────── VariableName · variableName   in Program › Assignment
+18 │ result = count % 3
+   │ └────┤ │ └───┤ │ └─ Number · number               in Program › Assignment › BinaryExpression
+   │      │ │     │ └─── ArithOp · operator            in Program › Assignment › BinaryExpression
+   │      │ │     └───── VariableName · variableName   in Program › Assignment › BinaryExpression
+   │      │ └─────────── "=" · operator                in Program › Assignment
+   │      └───────────── VariableName · variableName   in Program › Assignment
+19 │ fmt = format %w[a b]
+   │ └─┤ │ └────┤ └─────┴─ StringArray · string          in Program › Assignment › Command
+   │   │ │      └───────── VariableName · variableName   in Program › Assignment › Command
+   │   │ └──────────────── "=" · operator                in Program › Assignment
+   │   └────────────────── VariableName · variableName   in Program › Assignment
+20 │ p ::Foo
+   │ │ └┤└─┴─ Constant · typeName           in Program › Command › ScopeExpression
+   │ │  └──── "::" · operator               in Program › Command › ScopeExpression
+   │ └─────── VariableName · variableName   in Program › Command
+21 │ Foo::Bar
+   │ └─┤└┤└─┴─ Constant · typeName
+   │   │ └──── "::" · operator
+   │   └────── Constant · typeName
+   │           in Program › ScopeExpression
+22 │ arr << item
+   │ └─┤ └┤ └──┴─ VariableName · variableName
+   │   │  └────── BitOp · operator
+   │   └───────── VariableName · variableName
+   │              in Program › BinaryExpression
+23 │ letter = flag ? ?a : ?b
+   │ └────┤ │ └──┤ │ └┤ │ └┴─ Character · string            in Program › Assignment › ConditionalExpression
+   │      │ │    │ │  │ └──── ":" · operator                in Program › Assignment › ConditionalExpression
+   │      │ │    │ │  └────── Character · string            in Program › Assignment › ConditionalExpression
+   │      │ │    │ └───────── "?" · operator                in Program › Assignment › ConditionalExpression
+   │      │ │    └─────────── VariableName · variableName   in Program › Assignment › ConditionalExpression
+   │      │ └──────────────── "=" · operator                in Program › Assignment
+   │      └────────────────── VariableName · variableName   in Program › Assignment

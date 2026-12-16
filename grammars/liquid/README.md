@@ -1,5 +1,7 @@
 # @lezer-grammars/liquid
 
+[![NPM version](https://img.shields.io/npm/v/@lezer-grammars/liquid)](https://www.npmjs.com/package/@lezer-grammars/liquid)
+
 A [Liquid](https://shopify.github.io/liquid/) template grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
@@ -25,9 +27,34 @@ import { parser } from '@lezer-grammars/liquid'
 const liquid = new LanguageSupport(LRLanguage.define({ parser }))
 ```
 
+With [ProseMirror](https://prosemirror.net/) + [prosemirror-highlight](https://github.com/ocavue/prosemirror-highlight):
+
+```ts
+import { classHighlighter } from '@lezer/highlight'
+import { createHighlightPlugin } from 'prosemirror-highlight'
+import { createParser } from 'prosemirror-highlight/lezer'
+
+import { parser as liquid } from '@lezer-grammars/liquid'
+
+const parsers = new Map([
+  ['liquid', liquid],
+  // ... more languages
+])
+
+const highlightPlugin = createHighlightPlugin({
+  parser: createParser({
+    highlighter: classHighlighter,
+    parse: ({ content, language }) => {
+      const parser = language ? parsers.get(language) : null
+      return parser?.parse(content)
+    },
+  }),
+})
+```
+
 ## Credits
 
-This package only re-exports the parser of the official [`@codemirror/lang-liquid`](https://www.npmjs.com/package/@codemirror/lang-liquid) (MIT), written by its authors.
+A re-export of [`@codemirror/lang-liquid`](https://www.npmjs.com/package/@codemirror/lang-liquid). MIT, © Marijn Haverbeke and others.
 
 ## License
 
