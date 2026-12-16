@@ -54,7 +54,7 @@ statement[@isGroup=Statement] {
 
 Comment { commentTagStart commentText* commentTagEnd }
 
-@skip { space } {
+@skip { space | LineComment } {
   forTag[@name=Tag] { tagStart tagName<"for"> Definition ("," Definition)? kw<"in"> expression (kw<"if"> expression)? tagEnd }
 
   blockTag[@name=Tag] { tagStart tagName<"block"> Definition kwx<"deferred">? tagEnd }
@@ -103,7 +103,7 @@ Comment { commentTagStart commentText* commentTagEnd }
 
   expression[@isGroup=Expression] {
     VariableName |
-    MemberExpression { expression !member ("." | "?.") (PropertyName | NumberLiteral) } |
+    MemberExpression { expression !member ("." | "?.") (PropertyName | NumberLiteral | "(" expression ")") } |
     SubscriptExpression { expression !member "[" (expression | expression? ":" expression?) "]" } |
     CallExpression { expression !call ArgumentList } |
     FilterExpression { expression !filter FilterOp filter } |
@@ -124,7 +124,7 @@ Comment { commentTagStart commentText* commentTagEnd }
       expression !or kw<"or"> expression |
       expression !coalesce (coalesceOp | elvisOp) expression
     } |
-    TestExpression { expression !is kw<"is"> kw<"not">? TestName (!call ArgumentList)? } |
+    TestExpression { expression !is kw<"is"> kw<"not">? TestName (!call (ArgumentList | testArg))? } |
     ConditionalExpression { expression !ternary "?" expression (":" expression)? } |
     ArrowFunction { (Definition | "(" commaSep<Definition> ")") !arrow "=>" expression } |
     ArrayExpression { "[" commaSepTrail<expression | SpreadElement> "]" } |
@@ -149,7 +149,9 @@ Comment { commentTagStart commentText* commentTagEnd }
 
   TestName { testWord (!call testWord)? }
 
-  testWord { identifier | kwx<"as"> | kwx<"by"> | NullLiteral }
+  testWord { identifier | kwx<"as"> | kwx<"by"> | NullLiteral | BooleanLiteral }
+
+  testArg { VariableName | NumberLiteral | StringLiteral | BooleanLiteral | NullLiteral }
 
   StringInterpolation { stringInterpolationStart expression "}" }
 
@@ -158,7 +160,7 @@ Comment { commentTagStart commentText* commentTagEnd }
     FilterCall { FilterName !call ArgumentList }
   }
 
-  Interpolation { interpolationStart expression interpolationEnd }
+  Interpolation { interpolationStart (expression | SpreadElement) interpolationEnd }
 
   Tag { tagStart TagName tagArg* tagEnd }
 
@@ -222,6 +224,8 @@ Comment { commentTagStart commentText* commentTagEnd }
   }
 
   space { (" " | "\t" | "\r" | "\n")+ }
+
+  LineComment { "#" ![\n]* }
 
   interpolationEnd[@name="}}", openedBy="{{"] { $[\-~]? "}}" }
   tagEnd[@name="%}", openedBy="{%"] { $[\-~]? "%}" }

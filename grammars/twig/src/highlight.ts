@@ -10,6 +10,7 @@ export const twigHighlighting: NodePropSource = styleTags({
   'if elseif else endif for endfor': tags.controlKeyword,
   'block endblock set endset macro endmacro': tags.definitionKeyword,
   'Comment/...': tags.blockComment,
+  LineComment: tags.lineComment,
   VariableName: tags.variableName,
   Definition: tags.definition(tags.variableName),
   PropertyName: tags.propertyName,
