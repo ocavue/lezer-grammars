@@ -17,3 +17,14 @@ init
 		1
 		+ 2
 	)
+	if true
+		print (1)
+	/* done */ print (2)
+	print (3)
+	if true
+/* gap
+   only */
+		/* start */ print (4)
+	/* across
+	   lines */ /* next */ print (5)
+	print (6)
