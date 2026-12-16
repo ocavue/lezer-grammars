@@ -68,6 +68,11 @@ export const playgroundStyles = stylex.create({
   editorCard: {
     display: 'flex',
     flexDirection: 'column',
+    position: {
+      default: 'static',
+      [media.wide]: 'sticky',
+    },
+    top: `min(calc(${sizes.header} + ${space.lg}), calc(100dvh - ${split.paneHeight} - ${space.lg}))`,
     minWidth: {
       default: 0,
       [media.wide]: sizes.editorPaneMin,
@@ -286,6 +291,11 @@ export const playgroundStyles = stylex.create({
   inspector: {
     display: 'flex',
     flexDirection: 'column',
+    position: {
+      default: 'static',
+      [media.wide]: 'sticky',
+    },
+    top: `min(calc(${sizes.header} + ${space.lg}), calc(100dvh - ${split.paneHeight} - ${space.lg}))`,
     minWidth: {
       default: 0,
       [media.wide]: sizes.inspectorMin,

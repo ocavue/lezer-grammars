@@ -149,4 +149,5 @@ export const layers = stylex.defineVars({
 
 export const split = stylex.defineVars({
   inspectorWidth: '22rem',
+  paneHeight: '0px',
 })

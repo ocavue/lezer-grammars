@@ -1,4 +1,8 @@
-import { INSPECTOR_WIDTH_KEY, INSPECTOR_WIDTH_PROPERTY } from '../styles/split.ts'
+import {
+  INSPECTOR_WIDTH_KEY,
+  INSPECTOR_WIDTH_PROPERTY,
+  PANE_HEIGHT_PROPERTY,
+} from '../styles/split.ts'
 
 const STEP_PX = 16
 const LARGE_STEP_PX = 64
@@ -84,6 +88,15 @@ function setupHandle(handle: HTMLElement): void {
   })
 
   new ResizeObserver(updateAria).observe(workbench)
+
+  const panes = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      const pane = entry.target as HTMLElement
+      pane.style.setProperty(PANE_HEIGHT_PROPERTY, `${pane.offsetHeight}px`)
+    }
+  })
+  panes.observe(editor)
+  panes.observe(inspector)
 }
 
 export function setupSplit(): void {
