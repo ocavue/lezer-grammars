@@ -1,0 +1,180 @@
+ 1 │ Get-ChildItem -Path C:\Windows -Filter *.dll -Recurse
+   │ └───────────┤ └───┤ └────────┤ └─────┤ └───┤ └──────┴─ Parameter · propertyName
+   │             │     │          │       │     └────────── Word
+   │             │     │          │       └──────────────── Parameter · propertyName
+   │             │     │          └──────────────────────── Word
+   │             │     └─────────────────────────────────── Parameter · propertyName
+   │             └───────────────────────────────────────── CommandName · variableName
+   │                                                        in Script › Command
+ 2 │ Get-Process | Where-Object CPU -gt 100 | Sort-Object -Property CPU -Descending
+   │ └─────────┤ │ └──────────┤ └─┤ └─┤ └─┤ │ └─────────┤ └───────┤ └─┤ └─────────┴─ Parameter · propertyName     in Script › Pipeline › Command
+   │           │ │            │   │   │   │ │           │         │   └───────────── Word                         in Script › Pipeline › Command
+   │           │ │            │   │   │   │ │           │         └───────────────── Parameter · propertyName     in Script › Pipeline › Command
+   │           │ │            │   │   │   │ │           └─────────────────────────── CommandName · variableName   in Script › Pipeline › Command
+   │           │ │            │   │   │   │ └─────────────────────────────────────── "|" · operator               in Script › Pipeline
+   │           │ │            │   │   │   └───────────────────────────────────────── Number · number              in Script › Pipeline › Command
+   │           │ │            │   │   └───────────────────────────────────────────── Parameter · propertyName     in Script › Pipeline › Command
+   │           │ │            │   └───────────────────────────────────────────────── Word                         in Script › Pipeline › Command
+   │           │ │            └───────────────────────────────────────────────────── CommandName · variableName   in Script › Pipeline › Command
+   │           │ └────────────────────────────────────────────────────────────────── "|" · operator               in Script › Pipeline
+   │           └──────────────────────────────────────────────────────────────────── CommandName · variableName   in Script › Pipeline › Command
+ 3 │ Write-Host "Done" -ForegroundColor Green -NoNewline:$false
+   │ └────────┤ │    │ └──────────────┤ └───┤ └─────────┤└────┴─ Boolean · bool               in Script › Command
+   │          │ │    │                │     │           └─────── Parameter · propertyName     in Script › Command
+   │          │ │    │                │     └─────────────────── Word                         in Script › Command
+   │          │ │    │                └───────────────────────── Parameter · propertyName     in Script › Command
+   │          │ │    └────────────────────────────────────────── "\"" · string                in Script › Command › String
+   │          │ └─────────────────────────────────────────────── "\"" · string                in Script › Command › String
+   │          └───────────────────────────────────────────────── CommandName · variableName   in Script › Command
+ 4 │ git commit -m 'fix: typo' --amend
+   │ └─┤ └────┤ └┤ │         │ └─────┴─ Word                         in Script › Command
+   │   │      │  │ │         └───────── "'" · string                 in Script › Command › String
+   │   │      │  │ └─────────────────── "'" · string                 in Script › Command › String
+   │   │      │  └───────────────────── Parameter · propertyName     in Script › Command
+   │   │      └──────────────────────── Word                         in Script › Command
+   │   └─────────────────────────────── CommandName · variableName   in Script › Command
+ 5 │ & $tool --version
+   │ │ └───┤ └───────┴─ Word
+   │ │     └─────────── Variable · variableName
+   │ └───────────────── CallOperator · operator
+   │                    in Script › Command
+ 6 │ & 'C:\Program Files\Tool\tool.exe' /quiet
+   │ │ │                              │ └────┴─ Word                      in Script › Command
+   │ │ │                              └──────── "'" · string              in Script › Command › String
+   │ │ └─────────────────────────────────────── "'" · string              in Script › Command › String
+   │ └───────────────────────────────────────── CallOperator · operator   in Script › Command
+ 7 │ . .\helpers.ps1
+   │ │ └───────────┴─ CommandName · variableName
+   │ └─────────────── CallOperator · operator
+   │                  in Script › Command
+ 8 │ . $PSScriptRoot/common.ps1
+   │ │ └───────────┤└─────────┴─ Word
+   │ │             └──────────── Variable · variableName
+   │ └────────────────────────── CallOperator · operator
+   │                             in Script › Command
+ 9 │ Copy-Item a.txt, b.txt -Destination ./backup/
+   │ └───────┤ └───┤│ └───┤ └──────────┤ └───────┴─ Word
+   │         │     ││     │            └─────────── Parameter · propertyName
+   │         │     ││     └──────────────────────── Word
+   │         │     │└────────────────────────────── "," · punctuation
+   │         │     └─────────────────────────────── Word
+   │         └───────────────────────────────────── CommandName · variableName
+   │                                                in Script › Command
+10 │ Invoke-Command -ScriptBlock { param($x) $x * 2 } -ArgumentList 21
+   │ └────────────┤ └──────────┤ │ └───┤│└┤│ └┤ │ │ │ └───────────┤ └┴─ Number · number                      in Script › Command
+   │              │            │ │     ││ ││  │ │ │ │             └──── Parameter · propertyName             in Script › Command
+   │              │            │ │     ││ ││  │ │ │ └────────────────── "}" · punctuation                    in Script › Command › ScriptBlock
+   │              │            │ │     ││ ││  │ │ └──────────────────── Number · number                      in Script › Command › ScriptBlock › BinaryExpression
+   │              │            │ │     ││ ││  │ └────────────────────── "*" · operator                       in Script › Command › ScriptBlock › BinaryExpression
+   │              │            │ │     ││ ││  └──────────────────────── Variable · variableName              in Script › Command › ScriptBlock › BinaryExpression
+   │              │            │ │     ││ │└─────────────────────────── ")" · punctuation                    in Script › Command › ScriptBlock › ParamBlock › ParamList
+   │              │            │ │     ││ └──────────────────────────── Variable · variableName.definition   in Script › Command › ScriptBlock › ParamBlock › ParamList › ParameterDeclaration
+   │              │            │ │     │└────────────────────────────── "(" · punctuation                    in Script › Command › ScriptBlock › ParamBlock › ParamList
+   │              │            │ │     └─────────────────────────────── param · keyword                      in Script › Command › ScriptBlock › ParamBlock
+   │              │            │ └───────────────────────────────────── "{" · punctuation                    in Script › Command › ScriptBlock
+   │              │            └─────────────────────────────────────── Parameter · propertyName             in Script › Command
+   │              └──────────────────────────────────────────────────── CommandName · variableName           in Script › Command
+11 │ Get-Content log.txt 2>&1 > out.txt
+   │ └─────────┤ └─────┤ └──┤ │ └─────┴─ Word                         in Script › Command › Redirection
+   │           │       │    │ └───────── RedirectOp · operator        in Script › Command › Redirection
+   │           │       │    └─────────── RedirectOp · operator        in Script › Command › Redirection
+   │           │       └──────────────── Word                         in Script › Command
+   │           └──────────────────────── CommandName · variableName   in Script › Command
+12 │ Remove-Item temp.txt *>$null
+   │ └─────────┤ └──────┤ └┤└───┴─ Null · keyword               in Script › Command › Redirection
+   │           │        │  └────── RedirectOp · operator        in Script › Command › Redirection
+   │           │        └───────── Word                         in Script › Command
+   │           └────────────────── CommandName · variableName   in Script › Command
+13 │ cmd /c dir >> listing.txt
+   │ └─┤ └┤ └─┤ └┤ └─────────┴─ Word                         in Script › Command › Redirection
+   │   │  │   │  └───────────── RedirectOp · operator        in Script › Command › Redirection
+   │   │  │   └──────────────── Word                         in Script › Command
+   │   │  └──────────────────── Word                         in Script › Command
+   │   └─────────────────────── CommandName · variableName   in Script › Command
+14 │ icacls.exe C:\data --% /grant Users:(OI)(CI)F
+   │ └────────┤ └─────┤ └─┤ └────────────────────┴─ VerbatimText · string        in Script › Command › StopParsing
+   │          │       │   └──────────────────────── "--%" · meta                 in Script › Command › StopParsing
+   │          │       └──────────────────────────── Word                         in Script › Command
+   │          └──────────────────────────────────── CommandName · variableName   in Script › Command
+15 │ Set-Location ~
+   │ └──────────┤ └─ Word
+   │            └─── CommandName · variableName
+   │                 in Script › Command
+16 │ New-Item -ItemType Directory `
+   │ └──────┤ └───────┤ └───────┤ └─ LineContinuation · string2
+   │        │         │         └─── Word
+   │        │         └───────────── Parameter · propertyName
+   │        └─────────────────────── CommandName · variableName
+   │                                 in Script › Command
+17 │   -Path ./build `
+   │   └───┤ └─────┤ └─ LineContinuation · string2
+   │       │       └─── Word
+   │       └─────────── Parameter · propertyName
+   │                    in Script › Command
+18 │   -Force
+   │   └────┴─ Parameter · propertyName
+   │           in Script › Command
+19 │ $params = @{ Path = '.'; Recurse = $true }
+   │ └─────┤ │ └┤ └──┤ │ │ ││ └─────┤ │ └───┤ └─ "}" · punctuation             in Script › Assignment › HashTable
+   │       │ │  │    │ │ │ ││       │ │     └─── Boolean · bool                in Script › Assignment › HashTable › HashEntry
+   │       │ │  │    │ │ │ ││       │ └───────── "=" · operator                in Script › Assignment › HashTable › HashEntry
+   │       │ │  │    │ │ │ ││       └─────────── PropertyName · propertyName   in Script › Assignment › HashTable › HashEntry
+   │       │ │  │    │ │ │ │└─────────────────── ";" · punctuation             in Script › Assignment › HashTable
+   │       │ │  │    │ │ │ └──────────────────── "'" · string                  in Script › Assignment › HashTable › HashEntry › String
+   │       │ │  │    │ │ └────────────────────── "'" · string                  in Script › Assignment › HashTable › HashEntry › String
+   │       │ │  │    │ └──────────────────────── "=" · operator                in Script › Assignment › HashTable › HashEntry
+   │       │ │  │    └────────────────────────── PropertyName · propertyName   in Script › Assignment › HashTable › HashEntry
+   │       │ │  └─────────────────────────────── "@{" · punctuation            in Script › Assignment › HashTable
+   │       │ └────────────────────────────────── "=" · operator                in Script › Assignment
+   │       └──────────────────────────────────── Variable · variableName       in Script › Assignment
+20 │ Get-ChildItem @params
+   │ └───────────┤ └─────┴─ Splat · variableName2
+   │             └───────── CommandName · variableName
+   │                        in Script › Command
+21 │ ls | % { $_.Name } | ? { $_ -like '*.ps1' }
+   │ └┤ │ │ │ └┤│└──┤ │ │ │ │ └┤ └───┤ │     │ └─ "}" · punctuation             in Script › Pipeline › Command › ScriptBlock
+   │  │ │ │ │  ││   │ │ │ │ │  │     │ │     └─── "'" · string                  in Script › Pipeline › Command › ScriptBlock › BinaryExpression › String
+   │  │ │ │ │  ││   │ │ │ │ │  │     │ └───────── "'" · string                  in Script › Pipeline › Command › ScriptBlock › BinaryExpression › String
+   │  │ │ │ │  ││   │ │ │ │ │  │     └─────────── CompareOp · operator          in Script › Pipeline › Command › ScriptBlock › BinaryExpression
+   │  │ │ │ │  ││   │ │ │ │ │  └───────────────── Variable · variableName       in Script › Pipeline › Command › ScriptBlock › BinaryExpression
+   │  │ │ │ │  ││   │ │ │ │ └──────────────────── "{" · punctuation             in Script › Pipeline › Command › ScriptBlock
+   │  │ │ │ │  ││   │ │ │ └────────────────────── CommandName · variableName    in Script › Pipeline › Command
+   │  │ │ │ │  ││   │ │ └──────────────────────── "|" · operator                in Script › Pipeline
+   │  │ │ │ │  ││   │ └────────────────────────── "}" · punctuation             in Script › Pipeline › Command › ScriptBlock
+   │  │ │ │ │  ││   └──────────────────────────── PropertyName · propertyName   in Script › Pipeline › Command › ScriptBlock › MemberExpression
+   │  │ │ │ │  │└──────────────────────────────── "." · operator                in Script › Pipeline › Command › ScriptBlock › MemberExpression
+   │  │ │ │ │  └───────────────────────────────── Variable · variableName       in Script › Pipeline › Command › ScriptBlock › MemberExpression
+   │  │ │ │ └──────────────────────────────────── "{" · punctuation             in Script › Pipeline › Command › ScriptBlock
+   │  │ │ └────────────────────────────────────── CommandName · variableName    in Script › Pipeline › Command
+   │  │ └──────────────────────────────────────── "|" · operator                in Script › Pipeline
+   │  └────────────────────────────────────────── CommandName · variableName    in Script › Pipeline › Command
+22 │ 7z a archive.zip .\src
+   │ └┤ │ └─────────┤ └───┴─ Word
+   │  │ │           └─────── Word
+   │  │ └─────────────────── Word
+   │  └───────────────────── CommandName · variableName
+   │                         in Script › Command
+23 │ Start-Job { Start-Sleep 1 } &
+   │ └───────┤ │ └─────────┤ │ │ └─ "&" · operator               in Script
+   │         │ │           │ │ └─── "}" · punctuation            in Script › Command › ScriptBlock
+   │         │ │           │ └───── Number · number              in Script › Command › ScriptBlock › Command
+   │         │ │           └─────── CommandName · variableName   in Script › Command › ScriptBlock › Command
+   │         │ └─────────────────── "{" · punctuation            in Script › Command › ScriptBlock
+   │         └───────────────────── CommandName · variableName   in Script › Command
+24 │ npm test && npm run build || Write-Error 'failed'
+   │ └─┤ └──┤ └┤ └─┤ └─┤ └───┤ └┤ └─────────┤ │      └─ "'" · string                 in Script › Command › String
+   │   │    │  │   │   │     │  │           │ └──────── "'" · string                 in Script › Command › String
+   │   │    │  │   │   │     │  │           └────────── CommandName · variableName   in Script › Command
+   │   │    │  │   │   │     │  └────────────────────── "||" · operator              in Script
+   │   │    │  │   │   │     └───────────────────────── Word                         in Script › Command
+   │   │    │  │   │   └─────────────────────────────── Word                         in Script › Command
+   │   │    │  │   └─────────────────────────────────── CommandName · variableName   in Script › Command
+   │   │    │  └─────────────────────────────────────── "&&" · operator              in Script
+   │   │    └────────────────────────────────────────── Word                         in Script › Command
+   │   └─────────────────────────────────────────────── CommandName · variableName   in Script › Command
+25 │ Get-Item -Path $env:TEMP\file.txt
+   │ └──────┤ └───┤ └───────┤└───────┴─ Word
+   │        │     │         └────────── Variable · variableName
+   │        │     └──────────────────── Parameter · propertyName
+   │        └────────────────────────── CommandName · variableName
+   │                                    in Script › Command
