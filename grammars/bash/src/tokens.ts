@@ -62,6 +62,7 @@ const keywords = new Map<string, number>([
   ['in', terms.inKeyword],
   ['function', terms.functionKeyword],
   ['time', terms.timeKeyword],
+  ['coproc', terms.coprocKeyword],
   ['{', terms.groupStart],
   ['}', terms.groupEnd],
   ['!', terms.bang],
@@ -460,6 +461,12 @@ function isCaseEnd(input: InputStream): boolean {
   )
 }
 
+function isCoprocName(input: InputStream, end: number): boolean {
+  while (isBlank(peek(input, end))) end++
+  const next = peek(input, end)
+  return next === BRACE_OPEN || next === PAREN_OPEN || readText(input, end, end + 2) === '[['
+}
+
 function isFunctionHead(input: InputStream, end: number): boolean {
   while (isBlank(peek(input, end))) end++
   if (peek(input, end) !== PAREN_OPEN) return false
@@ -645,7 +652,10 @@ export const wordTokenizer: ExternalTokenizer = new ExternalTokenizer((input, st
 
   if (!joined) {
     const word = end <= 8 ? readText(input, 0, end) : ''
-    const keyword = isBreak(peek(input, end)) ? keywords.get(word) : undefined
+    const keyword =
+      isBreak(peek(input, end)) || isBlank(peek(input, end + continuationLength(input, end)))
+        ? keywords.get(word)
+        : undefined
     if (keyword !== undefined && stack.canShift(keyword)) {
       const positional =
         keyword === terms.testEnd ||
@@ -659,12 +669,15 @@ export const wordTokenizer: ExternalTokenizer = new ExternalTokenizer((input, st
 
     if (
       (peek(input, end) === LESS_THAN || peek(input, end) === GREATER_THAN) &&
-      /^\d+$/.test(readText(input, 0, end)) &&
+      /^(?:\d+|\{[A-Z_]\w*\})$/i.test(readText(input, 0, end)) &&
       stack.canShift(terms.FileDescriptor)
     )
       return input.acceptToken(terms.FileDescriptor, end)
 
     if (stack.canShift(terms.ForVariable)) return input.acceptToken(terms.ForVariable, end)
+
+    if (stack.canShift(terms.coprocName) && isCoprocName(input, end))
+      return input.acceptToken(terms.coprocName, end)
 
     if (stack.canShift(terms.VariableName)) {
       const length = assignmentNameLength(input)

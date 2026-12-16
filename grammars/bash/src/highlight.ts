@@ -3,7 +3,7 @@ import { styleTags, tags } from '@lezer/highlight'
 
 export const bashHighlighting: NodePropSource = styleTags({
   'if then elif else fi for select while until do done case esac in': tags.controlKeyword,
-  'function time DeclarationKeyword': tags.definitionKeyword,
+  'function time coproc DeclarationKeyword': tags.definitionKeyword,
   Comment: tags.lineComment,
   Shebang: tags.meta,
   'CommandName/Word': tags.function(tags.variableName),

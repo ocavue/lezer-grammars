@@ -14,11 +14,12 @@ List { pipeline (("&&" | "||") pipeline)+ }
 
 pipeline { command | Pipeline }
 
-Pipeline { (bang | timeKeyword) command (("|" | "|&") command)* | command (("|" | "|&") command)+ }
+Pipeline { (bang | timeKeyword Option?) command (("|" | "|&") command)* | command (("|" | "|&") command)+ }
 
 command {
   Command |
   DeclarationCommand |
+  CoprocCommand |
   FunctionDefinition |
   compound redirect*
 }
@@ -38,6 +39,8 @@ Command {
   (Assignment | redirect)+ |
   (Assignment | redirect)* CommandName (argument | redirect)*
 }
+
+CoprocCommand { coprocKeyword (coprocName? compound redirect* | Command) }
 
 DeclarationCommand { DeclarationKeyword (Assignment | argument | redirect)* }
 
@@ -195,6 +198,8 @@ expansionValue {
   inKeyword[@name=in]
   functionKeyword[@name=function]
   timeKeyword[@name=time]
+  coprocKeyword[@name=coproc]
+  coprocName[@name=VariableName]
   groupStart[@name="{"]
   groupEnd[@name="}"]
   bang[@name="!"]
