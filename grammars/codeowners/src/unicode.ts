@@ -1,0 +1,9 @@
+export const TAB = 9
+export const NEWLINE = 10
+export const CARRIAGE_RETURN = 13
+export const SPACE = 32
+export const DIGIT_0 = 48
+export const DIGIT_9 = 57
+export const OPEN_BRACKET = 91
+export const CLOSE_BRACKET = 93
+export const CARET = 94
