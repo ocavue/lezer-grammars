@@ -1,0 +1,182 @@
+@top Program { sep* (topStatement sep+)* topStatement? }
+
+@skip { space | ignoredNewline | lineContinuation | Comment }
+
+topStatement { statement }
+
+body { sep* (statement sep+)* }
+
+openBody { sep* (statement sep+)* statement? }
+
+sep { ";" | "&" | newline }
+
+statement { pipeline | List }
+
+List { pipeline (("&&" | "||") pipeline)+ }
+
+pipeline { command | Pipeline }
+
+Pipeline { prefix+ command (pipeOperator command)* | command (pipeOperator command)+ }
+
+prefix { andKeyword | orKeyword | notKeyword | bang | timeKeyword }
+
+pipeOperator { "|" | "&|" | "|&" | fdPipe }
+
+command { Assignment* (Command | compound redirect*) }
+
+compound {
+  IfStatement |
+  WhileStatement |
+  ForStatement |
+  SwitchStatement |
+  FunctionDefinition |
+  BeginStatement |
+  BraceStatement
+}
+
+Command { decorator? CommandName (argument | Redirect)* }
+
+decorator { commandKeyword | builtinKeyword | execKeyword }
+
+CommandName {
+  (commandWord | returnKeyword | breakKeyword | continueKeyword | nonWordPart) (concat part)*
+}
+
+argument { (part | Option) (concat part)* }
+
+part { Word | nonWordPart }
+
+nonWordPart {
+  String |
+  RawString |
+  Escape |
+  Variable Index* |
+  CommandSubstitution Index* |
+  BraceExpansion
+}
+
+Assignment { assignName "=" (concat part)* }
+
+Index { indexOpen indexItem* "]" }
+
+indexItem { Number | ".." | "-" | "+" | Variable Index* | CommandSubstitution Index* | String | RawString }
+
+redirect { Redirect }
+
+Redirect { FileDescriptor? redirectOperator argument }
+
+redirectOperator { ">" | ">>" | "<" | ">?" | ">>?" | "<?" | "&>" | "&>>" | "&>?" | ">&" | "<&" }
+
+CommandSubstitution { ("(" | "$(") openBody ")" }
+
+IfStatement { ifKeyword statement sep body ElseIfClause* ElseClause? endKeyword }
+
+ElseIfClause { elseKeyword elseIfKeyword statement sep body }
+
+ElseClause { elseKeyword body }
+
+WhileStatement { whileKeyword statement sep body endKeyword }
+
+ForStatement { forKeyword (forVariable | argument) inKeyword argument* sep body endKeyword }
+
+SwitchStatement { switchKeyword argument* sep+ CaseClause* endKeyword }
+
+CaseClause { caseKeyword argument* sep body }
+
+FunctionDefinition { functionKeyword (FunctionName | argument) (argument | Redirect)* sep body endKeyword }
+
+BeginStatement { beginKeyword body endKeyword }
+
+BraceStatement { braceOpen openBody braceClose }
+
+@skip {} {
+  String { stringStart (stringContent | Escape | Variable quotedIndex* | CommandSubstitution quotedIndex*)* stringEnd }
+
+  quotedIndex[@name=Index] { indexOpen (Number | ".." | "-" | "+" | Variable quotedIndex* | CommandSubstitution quotedIndex* | quotedSpace)* "]" }
+
+  RawString { rawStart (rawContent | Escape)* rawEnd }
+
+  BraceExpansion { braceExpansionStart braceItem* braceExpansionEnd }
+
+  braceItem {
+    braceText |
+    Escape |
+    Variable quotedIndex* |
+    CommandSubstitution quotedIndex* |
+    String |
+    RawString |
+    BraceExpansion
+  }
+}
+
+@external tokens lineTokenizer from "./tokens.ts" {
+  newline
+  ignoredNewline
+  lineContinuation
+  Comment
+}
+
+@external tokens wordTokenizer from "./tokens.ts" {
+  concat
+  ifKeyword[@name=if]
+  elseKeyword[@name=else]
+  elseIfKeyword[@name=if]
+  endKeyword[@name=end]
+  forKeyword[@name=for]
+  inKeyword[@name=in]
+  whileKeyword[@name=while]
+  switchKeyword[@name=switch]
+  caseKeyword[@name=case]
+  functionKeyword[@name=function]
+  beginKeyword[@name=begin]
+  returnKeyword[@name=return]
+  breakKeyword[@name=break]
+  continueKeyword[@name=continue]
+  andKeyword[@name=and]
+  orKeyword[@name=or]
+  notKeyword[@name=not]
+  timeKeyword[@name=time]
+  commandKeyword[@name=command]
+  builtinKeyword[@name=builtin]
+  execKeyword[@name=exec]
+  bang[@name="!"]
+  braceOpen[@name="{"]
+  braceClose[@name="}"]
+  braceExpansionStart[@name="{"]
+  braceExpansionEnd[@name="}"]
+  braceText
+  indexOpen[@name="["]
+  commandWord[@name=Word]
+  Word
+  Option
+  Escape
+  Variable
+  assignName[@name=VariableName]
+  forVariable[@name=VariableName]
+  FunctionName
+  FileDescriptor
+  stringContent
+  rawContent
+}
+
+@tokens {
+  space { $[ \t\r\u000b\u000c﻿]+ }
+
+  stringStart[@name='"'] { '"' }
+  stringEnd[@name='"'] { '"' }
+
+  rawStart[@name="'"] { "'" }
+  rawEnd[@name="'"] { "'" }
+
+  quotedSpace { $[ \t]+ }
+
+  Number { @digit+ }
+
+  fdPipe[@name="|"] { @digit* ">|" }
+
+  "(" ")" "$(" "]" ".." "-" "+" "="
+  ";" "&" "&&" "||" "|" "&|" "|&"
+  ">" ">>" "<" ">?" ">>?" "<?" "&>" "&>>" "&>?" ">&" "<&"
+}
+
+@external propSource fishHighlighting from "./highlight.ts"

@@ -1,0 +1,90 @@
+ 1 │ echo 'single $quoted (text)'
+   │ └──┤ │                     └─ "'" · string          in Program › Command › RawString
+   │    │ └─────────────────────── "'" · string          in Program › Command › RawString
+   │    └───────────────────────── Word · variableName   in Program › Command › CommandName
+ 2 │ echo 'it\'s a \\ backslash'
+   │ └──┤ │  └┤└──┤└┤└─────────└─ "'" · string          in Program › Command › RawString
+   │    │ │   │   │ │          └─ RawString · string    in Program › Command
+   │    │ │   │   │ └──────────── Escape · string2      in Program › Command › RawString
+   │    │ │   │   └────────────── RawString · string    in Program › Command
+   │    │ │   └────────────────── Escape · string2      in Program › Command › RawString
+   │    │ └────────────────────── "'" · string          in Program › Command › RawString
+   │    └──────────────────────── Word · variableName   in Program › Command › CommandName
+ 3 │ echo "double $HOME"
+   │ └──┤ │       └───┤└─ "\"" · string             in Program › Command › String
+   │    │ │           └── Variable · variableName   in Program › Command › String
+   │    │ └────────────── "\"" · string             in Program › Command › String
+   │    └──────────────── Word · variableName       in Program › Command › CommandName
+ 4 │ echo "escapes \" \$ \\ and \n stays"
+   │ └──┤ │        └┤│└┤│└┤└────────────└─ "\"" · string         in Program › Command › String
+   │    │ │         ││ ││ │             └─ String · string       in Program › Command
+   │    │ │         ││ ││ └─────────────── Escape · string2      in Program › Command › String
+   │    │ │         ││ │└───────────────── String · string       in Program › Command
+   │    │ │         ││ └────────────────── Escape · string2      in Program › Command › String
+   │    │ │         │└──────────────────── String · string       in Program › Command
+   │    │ │         └───────────────────── Escape · string2      in Program › Command › String
+   │    │ └─────────────────────────────── "\"" · string         in Program › Command › String
+   │    └───────────────────────────────── Word · variableName   in Program › Command › CommandName
+ 5 │ echo "nested $(date +%s) substitution"
+   │ └──┤ │       └┤└──┤ └─┤│└────────────└─ "\"" · string         in Program › Command › String
+   │    │ │        │   │   ││             └─ String · string       in Program › Command
+   │    │ │        │   │   │└─────────────── ")" · punctuation     in Program › Command › String › CommandSubstitution
+   │    │ │        │   │   └──────────────── Word                  in Program › Command › String › CommandSubstitution › Command
+   │    │ │        │   └──────────────────── Word · variableName   in Program › Command › String › CommandSubstitution › Command › CommandName
+   │    │ │        └──────────────────────── "$(" · punctuation    in Program › Command › String › CommandSubstitution
+   │    │ └───────────────────────────────── "\"" · string         in Program › Command › String
+   │    └─────────────────────────────────── Word · variableName   in Program › Command › CommandName
+ 6 │ echo "index $argv[1] and $PATH[-1]"
+   │ └──┤ │      └───┤│││└───┤└───┤││││└─ "\"" · string             in Program › Command › String
+   │    │ │          ││││    │    ││││└── "]" · punctuation         in Program › Command › String › Index
+   │    │ │          ││││    │    │││└─── Number · number           in Program › Command › String › Index
+   │    │ │          ││││    │    ││└──── "-" · operator            in Program › Command › String › Index
+   │    │ │          ││││    │    │└───── "[" · punctuation         in Program › Command › String › Index
+   │    │ │          ││││    │    └────── Variable · variableName   in Program › Command › String
+   │    │ │          ││││    └─────────── String · string           in Program › Command
+   │    │ │          │││└──────────────── "]" · punctuation         in Program › Command › String › Index
+   │    │ │          ││└───────────────── Number · number           in Program › Command › String › Index
+   │    │ │          │└────────────────── "[" · punctuation         in Program › Command › String › Index
+   │    │ │          └─────────────────── Variable · variableName   in Program › Command › String
+   │    │ └────────────────────────────── "\"" · string             in Program › Command › String
+   │    └──────────────────────────────── Word · variableName       in Program › Command › CommandName
+ 7 │ echo unquoted\ space \x41 \u00e9 \n \t \$literal \e
+   │ └──┤ └──────┤└┤└───┤ └──┤ └────┤ └┤ └┤ └┤└─────┤ └┴─ Escape · string2      in Program › Command
+   │    │        │ │    │    │      │  │  │  │      └──── Word                  in Program › Command
+   │    │        │ │    │    │      │  │  │  └─────────── Escape · string2      in Program › Command
+   │    │        │ │    │    │      │  │  └────────────── Escape · string2      in Program › Command
+   │    │        │ │    │    │      │  └───────────────── Escape · string2      in Program › Command
+   │    │        │ │    │    │      └──────────────────── Escape · string2      in Program › Command
+   │    │        │ │    │    └─────────────────────────── Escape · string2      in Program › Command
+   │    │        │ │    └──────────────────────────────── Word                  in Program › Command
+   │    │        │ └───────────────────────────────────── Escape · string2      in Program › Command
+   │    │        └─────────────────────────────────────── Word                  in Program › Command
+   │    └──────────────────────────────────────────────── Word · variableName   in Program › Command › CommandName
+ 8 │ echo 'multi
+   │ └──┤ └─ "'" · string          in Program › Command › RawString
+   │    └─── Word · variableName   in Program › Command › CommandName
+ 9 │ line'
+   │     └─ "'" · string
+   │        in Program › Command › RawString
+10 │ echo "multi
+   │ └──┤ └─ "\"" · string         in Program › Command › String
+   │    └─── Word · variableName   in Program › Command › CommandName
+11 │ line $USER"
+   │      └───┤└─ "\"" · string
+   │          └── Variable · variableName
+   │              in Program › Command › String
+12 │ echo pre"mid"post'raw'end
+   │ └──┤ └─┤│   │└──┤│   │└─┴─ Word                  in Program › Command
+   │    │   ││   │   ││   └──── "'" · string          in Program › Command › RawString
+   │    │   ││   │   │└──────── "'" · string          in Program › Command › RawString
+   │    │   ││   │   └───────── Word                  in Program › Command
+   │    │   ││   └───────────── "\"" · string         in Program › Command › String
+   │    │   │└───────────────── "\"" · string         in Program › Command › String
+   │    │   └────────────────── Word                  in Program › Command
+   │    └────────────────────── Word · variableName   in Program › Command › CommandName
+13 │ echo a\
+   │ └──┤ └─ Word                  in Program › Command
+   │    └─── Word · variableName   in Program › Command › CommandName
+14 │     b
+   │     └─ Word
+   │        in Program › Command

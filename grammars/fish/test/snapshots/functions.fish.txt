@@ -1,0 +1,97 @@
+ 1 │ function greet --argument-names name --description 'Say hello'
+   │ └──────┤ └───┤ └──────────────┤ └──┤ └───────────┤ │         └─ "'" · string                             in Program › FunctionDefinition › RawString
+   │        │     │                │    │             │ └─────────── "'" · string                             in Program › FunctionDefinition › RawString
+   │        │     │                │    │             └───────────── Option · propertyName                    in Program › FunctionDefinition
+   │        │     │                │    └─────────────────────────── Word                                     in Program › FunctionDefinition
+   │        │     │                └──────────────────────────────── Option · propertyName                    in Program › FunctionDefinition
+   │        │     └───────────────────────────────────────────────── FunctionName · variableName.definition   in Program › FunctionDefinition
+   │        └─────────────────────────────────────────────────────── function · keyword                       in Program › FunctionDefinition
+ 2 │     echo "Hello, $name"
+   │     └──┤ │       └───┤└─ "\"" · string             in Program › FunctionDefinition › Command › String
+   │        │ │           └── Variable · variableName   in Program › FunctionDefinition › Command › String
+   │        │ └────────────── "\"" · string             in Program › FunctionDefinition › Command › String
+   │        └──────────────── Word · variableName       in Program › FunctionDefinition › Command › CommandName
+ 3 │ end
+   │ └─┴─ end · keyword
+   │      in Program › FunctionDefinition
+ 4 │
+ 5 │ function ll --wraps ls
+   │ └──────┤ └┤ └─────┤ └┴─ Word
+   │        │  │       └──── Option · propertyName
+   │        │  └──────────── FunctionName · variableName.definition
+   │        └─────────────── function · keyword
+   │                         in Program › FunctionDefinition
+ 6 │     ls -l $argv
+   │     └┤ └┤ └───┴─ Variable · variableName   in Program › FunctionDefinition › Command
+   │      │  └─────── Option · propertyName     in Program › FunctionDefinition › Command
+   │      └────────── Word · variableName       in Program › FunctionDefinition › Command › CommandName
+ 7 │ end
+   │ └─┴─ end · keyword
+   │      in Program › FunctionDefinition
+ 8 │
+ 9 │ function __on_pwd --on-variable PWD
+   │ └──────┤ └──────┤ └───────────┤ └─┴─ Word
+   │        │        │             └───── Option · propertyName
+   │        │        └─────────────────── FunctionName · variableName.definition
+   │        └──────────────────────────── function · keyword
+   │                                      in Program › FunctionDefinition
+10 │     echo moved to $PWD
+   │     └──┤ └───┤ └┤ └──┴─ Variable · variableName   in Program › FunctionDefinition › Command
+   │        │     │  └────── Word                      in Program › FunctionDefinition › Command
+   │        │     └───────── Word                      in Program › FunctionDefinition › Command
+   │        └─────────────── Word · variableName       in Program › FunctionDefinition › Command › CommandName
+11 │ end
+   │ └─┴─ end · keyword
+   │      in Program › FunctionDefinition
+12 │
+13 │ function fail
+   │ └──────┤ └──┴─ FunctionName · variableName.definition
+   │        └────── function · keyword
+   │                in Program › FunctionDefinition
+14 │     return 1
+   │     └────┤ └─ Word               in Program › FunctionDefinition › Command
+   │          └─── return · keyword   in Program › FunctionDefinition › Command › CommandName
+15 │ end
+   │ └─┴─ end · keyword
+   │      in Program › FunctionDefinition
+16 │
+17 │ function loop
+   │ └──────┤ └──┴─ FunctionName · variableName.definition
+   │        └────── function · keyword
+   │                in Program › FunctionDefinition
+18 │     for i in 1 2 3
+   │     └─┤ │ └┤ │ │ └─ Word
+   │       │ │  │ │ └─── Word
+   │       │ │  │ └───── Word
+   │       │ │  └─────── in · keyword
+   │       │ └────────── VariableName · variableName.definition
+   │       └──────────── for · keyword
+   │                     in Program › FunctionDefinition › ForStatement
+19 │         test $i -eq 2; and continue
+   │         └──┤ └┤ └─┤ ││ └─┤ └──────┴─ continue · keyword        in Program › FunctionDefinition › ForStatement › Pipeline › Command › CommandName
+   │            │  │   │ ││   └────────── and · keyword             in Program › FunctionDefinition › ForStatement › Pipeline
+   │            │  │   │ │└────────────── ";" · punctuation         in Program › FunctionDefinition › ForStatement
+   │            │  │   │ └─────────────── Word                      in Program › FunctionDefinition › ForStatement › Command
+   │            │  │   └───────────────── Option · propertyName     in Program › FunctionDefinition › ForStatement › Command
+   │            │  └───────────────────── Variable · variableName   in Program › FunctionDefinition › ForStatement › Command
+   │            └──────────────────────── Word · variableName       in Program › FunctionDefinition › ForStatement › Command › CommandName
+20 │         echo $i
+   │         └──┤ └┴─ Variable · variableName   in Program › FunctionDefinition › ForStatement › Command
+   │            └──── Word · variableName       in Program › FunctionDefinition › ForStatement › Command › CommandName
+21 │     end
+   │     └─┴─ end · keyword
+   │          in Program › FunctionDefinition › ForStatement
+22 │ end
+   │ └─┴─ end · keyword
+   │      in Program › FunctionDefinition
+23 │
+24 │ function $name; end
+   │ └──────┤ └───┤│ └─┴─ end · keyword
+   │        │     │└───── ";" · punctuation
+   │        │     └────── Variable · variableName
+   │        └──────────── function · keyword
+   │                      in Program › FunctionDefinition
+25 │
+26 │ funcsave greet
+   │ └──────┤ └───┴─ Word                  in Program › Command
+   │        └─────── Word · variableName   in Program › Command › CommandName
