@@ -13,7 +13,7 @@ interface UsageExample {
   code: string
 }
 
-export interface Sample {
+interface Sample {
   file: string
   text: string
 }
