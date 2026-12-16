@@ -1,0 +1,61 @@
+@top Document { (Extension | Attribute)* value }
+
+@skip { space | Comment | blockComment }
+
+Extension { "#" "!" "[" Enable "(" items<ExtensionName> ")" "]" }
+Attribute { "#" "!" "[" AttributeName "=" (String | RawString) "]" }
+AttributeName { @extend<identifier, "type" | "schema"> }
+Enable { @extend<identifier, "enable"> }
+ExtensionName { identifier }
+items<t> { t ("," t)* ","? }
+
+value {
+  Array | Map | Struct | Tuple | Unit | Boolean | String | RawString | Char | numeric | Range
+}
+
+Array { "[" items<value>? "]" }
+Map { "{" items<Entry>? "}" }
+Entry { value ":" value }
+Struct { TypeName? "(" items<Property> ")" }
+Property { PropertyName ":" value }
+PropertyName { name }
+Tuple { TypeName? "(" items<value>? ")" }
+Unit { TypeName }
+TypeName { identifier }
+name { identifier | booleanToken | specialToken }
+Boolean { booleanToken }
+booleanToken { @specialize<identifier, "true" | "false"> }
+special[@name=Number] { specialToken }
+specialToken { @specialize<identifier, "inf" | "NaN" | "inff32" | "inff64" | "NaNf32" | "NaNf64"> }
+numeric { rangeStart | Number | special | Byte }
+Range { (numeric adjacent)? (".." (adjacent numeric)? | "..=" adjacent numeric) }
+
+@external tokens adjacency from "./tokens.ts" { adjacent }
+
+@external tokens scan from "./tokens.ts" {
+  RawString, blockComment[@name=Comment], identifier, rangeStart[@name=Number]
+}
+
+@tokens {
+  "(" ")" "[" "]" "{" "}" "," ":" "#" "!" "=" ".." "..="
+  space { $[ \t\n\r\u{b}\u{c}\u{85}\u{200e}\u{200f}\u{2028}\u{2029}]+ }
+  Comment { "//" ![\n]* }
+  digits { @digit $[0-9_]* }
+  sign { $[+-] }
+  integer { digits | "0x" hex (hex | "_")* | "0b" $[01] $[01_]* | "0o" $[0-7] $[0-7_]* }
+  decimal { (digits ("." digits?)? | "." digits) ($[eE] sign? "_"* digits)? }
+  Number {
+    sign? integer ($[ui] ("8" | "16" | "32" | "64" | "128"))? |
+    (sign? decimal | sign ("inf" | "NaN")) ("f32" | "f64")?
+  }
+  hex { $[0-9a-fA-F] }
+  simple { $['"\\nrt0] }
+  unicode { "u{" hex hex? hex? hex? hex? hex? "}" }
+  escape { "\\" ("x" hex hex | unicode | simple) }
+  String { "b"? '"' (![\\"] | escape | "\\" "\r"? "\n")* '"' }
+  Char { "'" (!['\\] | $[\u{d800}-\u{dbff}] $[\u{dc00}-\u{dfff}] | "\\" (simple | "x" $[0-7] hex | unicode)) "'" }
+  Byte { "b'" ($[\u{0}-\u{26}\u{28}-\u{5b}\u{5d}-\u{7f}] | "\\" (simple | "x" hex hex)) "'" }
+}
+
+@detectDelim
+@external propSource ronHighlighting from "./highlight.ts"
