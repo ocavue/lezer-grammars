@@ -1,0 +1,213 @@
+ 1 │ # Sum an array of 64-bit integers (x86-64, AT&T syntax)
+   │ └─────────────────────────────────────────────────────┴─ Comment · comment
+   │                                                          in Program
+ 2 │         .section .rodata
+   │         └──────┤ └─────┴─ Identifier · variableName
+   │                └───────── Directive · meta
+   │                           in Program › DirectiveStatement
+ 3 │ message:
+   │ └──────┴─ Label · labelName
+   │           in Program
+ 4 │         .asciz  "sum = %ld\n"
+   │         └────┤  └───────────┴─ String · string
+   │              └──────────────── Directive · meta
+   │                                in Program › DirectiveStatement
+ 5 │ values:
+   │ └─────┴─ Label · labelName
+   │          in Program
+ 6 │         .quad   3, 5, 0x1F, -8
+   │         └───┤   ││ ││ └──┤│ │└─ Number · number
+   │             │   ││ ││    ││ └── Operator · operator
+   │             │   ││ ││    │└──── "," · punctuation
+   │             │   ││ ││    └───── Number · number
+   │             │   ││ │└────────── "," · punctuation
+   │             │   ││ └─────────── Number · number
+   │             │   │└───────────── "," · punctuation
+   │             │   └────────────── Number · number
+   │             └────────────────── Directive · meta
+   │                                 in Program › DirectiveStatement
+ 7 │
+ 8 │         .text
+   │         └───┴─ Directive · meta
+   │                in Program › DirectiveStatement
+ 9 │         .globl  main
+   │         └────┤  └──┴─ Identifier · variableName
+   │              └─────── Directive · meta
+   │                       in Program › DirectiveStatement
+10 │         .type   main, @function
+   │         └───┤   └──┤│ └───────┴─ Identifier · variableName
+   │             │      │└─────────── "," · punctuation
+   │             │      └──────────── Identifier · variableName
+   │             └─────────────────── Directive · meta
+   │                                  in Program › DirectiveStatement
+11 │ main:
+   │ └───┴─ Label · labelName
+   │        in Program
+12 │         pushq   %rbp
+   │         └───┤   └──┴─ Register · variableName2
+   │             └──────── Mnemonic · keyword
+   │                       in Program › Instruction
+13 │         movq    %rsp, %rbp
+   │         └──┤    └──┤│ └──┴─ Register · variableName2
+   │            │       │└────── "," · punctuation
+   │            │       └─────── Register · variableName2
+   │            └─────────────── Mnemonic · keyword
+   │                             in Program › Instruction
+14 │         subq    $16, %rsp               # local storage
+   │         └──┤    │└┤│ └──┤               └─────────────┴─ Comment · comment            in Program
+   │            │    │ ││    └─────────────────────────────── Register · variableName2     in Program › Instruction
+   │            │    │ │└──────────────────────────────────── "," · punctuation            in Program › Instruction
+   │            │    │ └───────────────────────────────────── Number · number              in Program › Instruction
+   │            │    └─────────────────────────────────────── ImmediatePrefix · operator   in Program › Instruction
+   │            └──────────────────────────────────────────── Mnemonic · keyword           in Program › Instruction
+15 │         leaq    values(%rip), %rsi
+   │         └──┤    └────┤│└──┤││ └──┴─ Register · variableName2    in Program › Instruction
+   │            │         ││   ││└────── "," · punctuation           in Program › Instruction
+   │            │         ││   │└─────── ")" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │            │         ││   └──────── Register · variableName2    in Program › Instruction › ParenthesizedExpression
+   │            │         │└──────────── "(" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │            │         └───────────── Identifier · variableName   in Program › Instruction
+   │            └─────────────────────── Mnemonic · keyword          in Program › Instruction
+16 │         xorl    %eax, %eax
+   │         └──┤    └──┤│ └──┴─ Register · variableName2
+   │            │       │└────── "," · punctuation
+   │            │       └─────── Register · variableName2
+   │            └─────────────── Mnemonic · keyword
+   │                             in Program › Instruction
+17 │         movl    $3, %ecx
+   │         └──┤    │││ └──┴─ Register · variableName2
+   │            │    ││└────── "," · punctuation
+   │            │    │└─────── Number · number
+   │            │    └──────── ImmediatePrefix · operator
+   │            └───────────── Mnemonic · keyword
+   │                           in Program › Instruction
+18 │ .Lloop:
+   │ └─────┴─ Label · labelName
+   │          in Program
+19 │         addq    (%rsi,%rcx,8), %rax     /* indexed load */
+   │         └──┤    │└──┤│└──┤││││ └──┤     └────────────────┴─ BlockComment · comment     in Program
+   │            │    │   ││   │││││    └──────────────────────── Register · variableName2   in Program › Instruction
+   │            │    │   ││   ││││└───────────────────────────── "," · punctuation          in Program › Instruction
+   │            │    │   ││   │││└────────────────────────────── ")" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │            │    │   ││   ││└─────────────────────────────── Number · number            in Program › Instruction › ParenthesizedExpression
+   │            │    │   ││   │└──────────────────────────────── "," · punctuation          in Program › Instruction › ParenthesizedExpression
+   │            │    │   ││   └───────────────────────────────── Register · variableName2   in Program › Instruction › ParenthesizedExpression
+   │            │    │   │└───────────────────────────────────── "," · punctuation          in Program › Instruction › ParenthesizedExpression
+   │            │    │   └────────────────────────────────────── Register · variableName2   in Program › Instruction › ParenthesizedExpression
+   │            │    └────────────────────────────────────────── "(" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │            └─────────────────────────────────────────────── Mnemonic · keyword         in Program › Instruction
+20 │         decl    %ecx
+   │         └──┤    └──┴─ Register · variableName2
+   │            └───────── Mnemonic · keyword
+   │                       in Program › Instruction
+21 │         jns     .Lloop
+   │         └─┤     └────┴─ Identifier · variableName
+   │           └──────────── Mnemonic · keyword
+   │                         in Program › Instruction
+22 │         movq    %rax, -8(%rbp)
+   │         └──┤    └──┤│ │││└──┤└─ ")" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │            │       ││ │││   └── Register · variableName2   in Program › Instruction › ParenthesizedExpression
+   │            │       ││ ││└────── "(" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │            │       ││ │└─────── Number · number            in Program › Instruction
+   │            │       ││ └──────── Operator · operator        in Program › Instruction
+   │            │       │└────────── "," · punctuation          in Program › Instruction
+   │            │       └─────────── Register · variableName2   in Program › Instruction
+   │            └─────────────────── Mnemonic · keyword         in Program › Instruction
+23 │         leaq    message(%rip), %rdi
+   │         └──┤    └─────┤│└──┤││ └──┴─ Register · variableName2    in Program › Instruction
+   │            │          ││   ││└────── "," · punctuation           in Program › Instruction
+   │            │          ││   │└─────── ")" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │            │          ││   └──────── Register · variableName2    in Program › Instruction › ParenthesizedExpression
+   │            │          │└──────────── "(" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │            │          └───────────── Identifier · variableName   in Program › Instruction
+   │            └──────────────────────── Mnemonic · keyword          in Program › Instruction
+24 │         movq    -8(%rbp), %rsi
+   │         └──┤    │││└──┤││ └──┴─ Register · variableName2   in Program › Instruction
+   │            │    │││   ││└────── "," · punctuation          in Program › Instruction
+   │            │    │││   │└─────── ")" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │            │    │││   └──────── Register · variableName2   in Program › Instruction › ParenthesizedExpression
+   │            │    ││└──────────── "(" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │            │    │└───────────── Number · number            in Program › Instruction
+   │            │    └────────────── Operator · operator        in Program › Instruction
+   │            └─────────────────── Mnemonic · keyword         in Program › Instruction
+25 │         xorl    %eax, %eax
+   │         └──┤    └──┤│ └──┴─ Register · variableName2
+   │            │       │└────── "," · punctuation
+   │            │       └─────── Register · variableName2
+   │            └─────────────── Mnemonic · keyword
+   │                             in Program › Instruction
+26 │         call    printf@PLT
+   │         └──┤    └────────┴─ Identifier · variableName
+   │            └─────────────── Mnemonic · keyword
+   │                             in Program › Instruction
+27 │         movl    $0, %eax
+   │         └──┤    │││ └──┴─ Register · variableName2
+   │            │    ││└────── "," · punctuation
+   │            │    │└─────── Number · number
+   │            │    └──────── ImmediatePrefix · operator
+   │            └───────────── Mnemonic · keyword
+   │                           in Program › Instruction
+28 │         leave
+   │         └───┴─ Mnemonic · keyword
+   │                in Program › Instruction
+29 │         ret
+   │         └─┴─ Mnemonic · keyword
+   │              in Program › Instruction
+30 │         .size   main, .-main
+   │         └───┤   └──┤│ ││└──┴─ Identifier · variableName
+   │             │      ││ │└───── Operator · operator
+   │             │      ││ └────── Identifier · variableName
+   │             │      │└──────── "," · punctuation
+   │             │      └───────── Identifier · variableName
+   │             └──────────────── Directive · meta
+   │                               in Program › DirectiveStatement
+31 │
+32 │ .macro  save_regs first, second
+   │ └────┤  └───────┤ └───┤│ └────┴─ Identifier · variableName
+   │      │          │     │└──────── "," · punctuation
+   │      │          │     └───────── Identifier · variableName
+   │      │          └─────────────── Identifier · variableName
+   │      └────────────────────────── Directive · meta
+   │                                  in Program › DirectiveStatement
+33 │         pushq   \first
+   │         └───┤   └────┴─ MacroParameter · variableName.local
+   │             └────────── Mnemonic · keyword
+   │                         in Program › Instruction
+34 │         pushq   \second
+   │         └───┤   └─────┴─ MacroParameter · variableName.local
+   │             └─────────── Mnemonic · keyword
+   │                          in Program › Instruction
+35 │ .endm
+   │ └───┴─ Directive · meta
+   │        in Program › DirectiveStatement
+36 │
+37 │         .data
+   │         └───┴─ Directive · meta
+   │                in Program › DirectiveStatement
+38 │ buffer: .fill   64, 1, 0
+   │ └─────┤ └───┤   └┤│ ││ └─ Number · number     in Program › DirectiveStatement
+   │       │     │    ││ │└─── "," · punctuation   in Program › DirectiveStatement
+   │       │     │    ││ └──── Number · number     in Program › DirectiveStatement
+   │       │     │    │└────── "," · punctuation   in Program › DirectiveStatement
+   │       │     │    └─────── Number · number     in Program › DirectiveStatement
+   │       │     └──────────── Directive · meta    in Program › DirectiveStatement
+   │       └────────────────── Label · labelName   in Program
+39 │ flags:  .byte   1, 2, 'a'
+   │ └────┤  └───┤   ││ ││ └─┴─ String · string     in Program › DirectiveStatement
+   │      │      │   ││ │└───── "," · punctuation   in Program › DirectiveStatement
+   │      │      │   ││ └────── Number · number     in Program › DirectiveStatement
+   │      │      │   │└──────── "," · punctuation   in Program › DirectiveStatement
+   │      │      │   └───────── Number · number     in Program › DirectiveStatement
+   │      │      └───────────── Directive · meta    in Program › DirectiveStatement
+   │      └──────────────────── Label · labelName   in Program
+40 │         .align  8
+   │         └────┤  └─ Number · number
+   │              └──── Directive · meta
+   │                    in Program › DirectiveStatement
+41 │ counter = 10 << 2
+   │ └─────┤ │ └┤ └┤ └─ Number · number
+   │       │ │  │  └─── Operator · operator
+   │       │ │  └────── Number · number
+   │       │ └───────── Operator · operator
+   │       └─────────── SymbolDefinition · variableName.definition
+   │                    in Program › Assignment
