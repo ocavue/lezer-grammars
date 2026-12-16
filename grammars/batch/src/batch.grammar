@@ -1,0 +1,138 @@
+@precedence { else @right }
+
+@top Document { topStatement? (newline topStatement?)* }
+
+topStatement { statement }
+
+statement { Label | pipeline }
+
+pipeline { command (pipeOperator command)* }
+
+pipeOperator { and | andAnd | or | pipe }
+
+command { at* Redirect* commandBody }
+
+commandBody {
+  SimpleCommand |
+  Block |
+  IfCommand |
+  ForCommand |
+  SetCommand |
+  GotoCommand |
+  CallCommand |
+  Comment
+}
+
+SimpleCommand { (CommandName | Keyword) arguments }
+
+arguments { (Argument | Flag | Redirect)* }
+
+Block { parenOpen statement? (newline statement?)* parenClose Redirect* }
+
+IfCommand {
+  ifKeyword Flag* notKeyword? Condition command (!else elseKeyword command)?
+}
+
+Condition {
+  (existKeyword | definedKeyword | errorlevelKeyword | cmdextversionKeyword) Argument |
+  ConditionArgument CompareOp ConditionArgument
+}
+
+ForCommand {
+  forKeyword (Flag | Argument)* LoopVariable inKeyword ForSet doKeyword command
+}
+
+ForSet { parenOpen (Argument | CommandString | newline)* parenClose }
+
+SetCommand { setKeyword (Flag | Assignment | QuotedAssignment | Argument | Redirect)* }
+
+Assignment { VariableName assign (concat Value)? }
+
+QuotedAssignment[@name=Assignment] {
+  setQuote VariableName assign QuotedValue? stringEnd
+}
+
+QuotedValue[@name=Value] { (stringText | Variable)+ }
+
+GotoCommand { gotoKeyword (LabelName | Argument | Redirect)* }
+
+CallCommand { callKeyword (LabelName arguments | command)? }
+
+CommandName { commandPart (concat part)* }
+
+Argument { part (concat part)* }
+
+ConditionArgument[@name=Argument] { conditionPart (concat conditionPart)* }
+
+Value { valuePart (concat valuePart)* }
+
+Redirect { RedirectOp Argument }
+
+commandPart { commandText | Variable | String | Escape }
+
+part { argumentText | Number | optionKeyword | Variable | String | Escape }
+
+valuePart { valueText | Variable | String | Escape }
+
+conditionPart { conditionText | Number | Variable | String | Escape }
+
+String { stringStart (stringText | Variable)* stringEnd }
+
+@context trackDepth from "./tokens.ts"
+
+@external tokens tokenizer from "./tokens.ts" {
+  newline
+  LineContinuation
+  concat
+  at[@name="@"]
+  and[@name="&"]
+  andAnd[@name="&&"]
+  or[@name="||"]
+  pipe[@name="|"]
+  RedirectOp
+  parenOpen[@name="("]
+  parenClose[@name=")"]
+  Label
+  Comment
+  LabelName
+  ifKeyword[@name=Keyword]
+  forKeyword[@name=Keyword]
+  setKeyword[@name=Keyword]
+  gotoKeyword[@name=Keyword]
+  callKeyword[@name=Keyword]
+  elseKeyword[@name=Keyword]
+  notKeyword[@name=Keyword]
+  existKeyword[@name=Keyword]
+  definedKeyword[@name=Keyword]
+  errorlevelKeyword[@name=Keyword]
+  cmdextversionKeyword[@name=Keyword]
+  inKeyword[@name=Keyword]
+  doKeyword[@name=Keyword]
+  Keyword
+  CompareOp
+  Flag
+  LoopVariable
+  VariableName
+  assign[@name="="]
+  setQuote[@name="\""]
+  stringStart[@name="\""]
+  stringEnd[@name="\""]
+  stringText
+  CommandString
+  Variable
+  Escape
+  commandText
+  argumentText
+  conditionText
+  valueText
+  Number
+  optionKeyword[@name=Keyword]
+}
+
+@skip { space | LineContinuation }
+
+@tokens {
+  space { $[ \t\r\u000b\u000c﻿]+ }
+}
+
+@external propSource batchHighlighting from "./highlight.ts"

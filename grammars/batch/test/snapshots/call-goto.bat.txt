@@ -1,0 +1,114 @@
+ 1 │ @echo off
+   │ │└──┤ └─┴─ Keyword · keyword   in Document › SimpleCommand › Argument
+   │ │   └───── Keyword · keyword   in Document › SimpleCommand
+   │ └───────── "@" · keyword       in Document
+ 2 │ call :sub arg1 "arg 2"
+   │ └──┤ └──┤ └──┤ │     └─ "\"" · string           in Document › CallCommand › Argument › String
+   │    │    │    │ └─────── "\"" · string           in Document › CallCommand › Argument › String
+   │    │    │    └───────── Argument                in Document › CallCommand
+   │    │    └────────────── LabelName · labelName   in Document › CallCommand
+   │    └─────────────────── Keyword · keyword       in Document › CallCommand
+ 3 │ call other.bat %*
+   │ └──┤ └───────┤ └┴─ Variable · variableName2     in Document › CallCommand › SimpleCommand › Argument
+   │    │         └──── CommandName · variableName   in Document › CallCommand › SimpleCommand
+   │    └────────────── Keyword · keyword            in Document › CallCommand
+ 4 │ call "%~dp0\helper.cmd" --flag
+   │ └──┤ │└───┤└──────────│ └────┴─ Argument                   in Document › CallCommand › SimpleCommand
+   │    │ │    │           └──────── "\"" · string              in Document › CallCommand › SimpleCommand › CommandName › String
+   │    │ │    │           └──────── String · string            in Document › CallCommand › SimpleCommand › CommandName
+   │    │ │    └──────────────────── Variable · variableName2   in Document › CallCommand › SimpleCommand › CommandName › String
+   │    │ └───────────────────────── "\"" · string              in Document › CallCommand › SimpleCommand › CommandName › String
+   │    └─────────────────────────── Keyword · keyword          in Document › CallCommand
+ 5 │ call set X=%%Y%%
+   │ └──┤ └─┤ ││└─┤└┴─ Escape · string2                         in Document › CallCommand › SetCommand › Assignment › Value
+   │    │   │ ││  └─── Variable · variableName2                 in Document › CallCommand › SetCommand › Assignment › Value
+   │    │   │ │└────── "=" · operator                           in Document › CallCommand › SetCommand › Assignment
+   │    │   │ └─────── VariableName · variableName.definition   in Document › CallCommand › SetCommand › Assignment
+   │    │   └───────── Keyword · keyword                        in Document › CallCommand › SetCommand
+   │    └───────────── Keyword · keyword                        in Document › CallCommand
+ 6 │ call echo %%PATH%%
+   │ └──┤ └──┤ └─┤   └┴─ Escape · string2           in Document › CallCommand › SimpleCommand › Argument
+   │    │    │   └────── Variable · variableName2   in Document › CallCommand › SimpleCommand › Argument
+   │    │    └────────── Keyword · keyword          in Document › CallCommand › SimpleCommand
+   │    └─────────────── Keyword · keyword          in Document › CallCommand
+ 7 │ goto :eof
+   │ └──┤ └──┴─ LabelName · labelName
+   │    └────── Keyword · keyword
+   │            in Document › GotoCommand
+ 8 │ goto end
+   │ └──┤ └─┴─ LabelName · labelName
+   │    └───── Keyword · keyword
+   │           in Document › GotoCommand
+ 9 │ goto:eof
+   │ └──┤└──┴─ LabelName · labelName
+   │    └───── Keyword · keyword
+   │           in Document › GotoCommand
+10 │ call:sub
+   │ └──┤└──┴─ LabelName · labelName
+   │    └───── Keyword · keyword
+   │           in Document › CallCommand
+11 │ goto %target%
+   │ └──┤ └──────┴─ Variable · variableName2   in Document › GotoCommand › Argument
+   │    └────────── Keyword · keyword          in Document › GotoCommand
+12 │ :sub
+   │ └──┴─ Label · labelName
+   │       in Document
+13 │ echo in sub %~1
+   │ └──┤ └┤ └─┤ └─┴─ Variable · variableName2   in Document › SimpleCommand › Argument
+   │    │  │   └───── Argument                   in Document › SimpleCommand
+   │    │  └───────── Argument                   in Document › SimpleCommand
+   │    └──────────── Keyword · keyword          in Document › SimpleCommand
+14 │ exit /b 0
+   │ └──┤ └┤ └─ Number · number       in Document › SimpleCommand › Argument
+   │    │  └─── Flag · propertyName   in Document › SimpleCommand
+   │    └────── Keyword · keyword     in Document › SimpleCommand
+15 │ :end
+   │ └──┴─ Label · labelName
+   │       in Document
+16 │ setlocal enabledelayedexpansion
+   │ └──────┤ └────────────────────┴─ Keyword · keyword   in Document › SimpleCommand › Argument
+   │        └──────────────────────── Keyword · keyword   in Document › SimpleCommand
+17 │ endlocal
+   │ └──────┴─ Keyword · keyword
+   │           in Document › SimpleCommand
+18 │ pushd C:\temp
+   │ └───┤ └─────┴─ Argument
+   │     └───────── Keyword · keyword
+   │                in Document › SimpleCommand
+19 │ popd
+   │ └──┴─ Keyword · keyword
+   │       in Document › SimpleCommand
+20 │ start "" "C:\Program Files\app.exe" /wait
+   │ └───┤ ││ │                        │ └───┴─ Flag · propertyName   in Document › SimpleCommand
+   │     │ ││ │                        └─────── "\"" · string         in Document › SimpleCommand › Argument › String
+   │     │ ││ └──────────────────────────────── "\"" · string         in Document › SimpleCommand › Argument › String
+   │     │ │└────────────────────────────────── "\"" · string         in Document › SimpleCommand › Argument › String
+   │     │ └─────────────────────────────────── "\"" · string         in Document › SimpleCommand › Argument › String
+   │     └───────────────────────────────────── Keyword · keyword     in Document › SimpleCommand
+21 │ cd /d "%~dp0"
+   │ └┤ └┤ │└───┤└─ "\"" · string              in Document › SimpleCommand › Argument › String
+   │  │  │ │    └── Variable · variableName2   in Document › SimpleCommand › Argument › String
+   │  │  │ └─────── "\"" · string              in Document › SimpleCommand › Argument › String
+   │  │  └───────── Flag · propertyName        in Document › SimpleCommand
+   │  └──────────── Keyword · keyword          in Document › SimpleCommand
+22 │ title My Script
+   │ └───┤ └┤ └────┴─ Argument
+   │     │  └──────── Argument
+   │     └─────────── Keyword · keyword
+   │                  in Document › SimpleCommand
+23 │ color 0a
+   │ └───┤ └┴─ Argument
+   │     └──── Keyword · keyword
+   │           in Document › SimpleCommand
+24 │ cls
+   │ └─┴─ Keyword · keyword
+   │      in Document › SimpleCommand
+25 │ shift
+   │ └───┴─ Keyword · keyword
+   │        in Document › SimpleCommand
+26 │ pause
+   │ └───┴─ Keyword · keyword
+   │        in Document › SimpleCommand
+27 │ exit 1
+   │ └──┤ └─ Number · number     in Document › SimpleCommand › Argument
+   │    └─── Keyword · keyword   in Document › SimpleCommand
