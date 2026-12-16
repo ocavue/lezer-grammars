@@ -14,8 +14,8 @@ Pattern { patternElement+ }
 
 patternElement { Text | blockBreak? Placeable }
 
-@skip { space | newline } {
-  Placeable { "{" (SelectExpression | inlineExpression) "}" }
+@skip { space | placeableBreak } {
+  Placeable { "{" (SelectExpression selectEnd | inlineExpression "}") }
 
   inlineExpression {
     StringLiteral |
@@ -31,9 +31,13 @@ patternElement { Text | blockBreak? Placeable }
 
   Variant { VariantKey variantPattern }
 
-  DefaultVariant { "*" VariantKey variantPattern }
+  DefaultVariant { defaultStar defaultVariantKey variantPattern }
 
-  VariantKey { "[" (NumberLiteral | Identifier) "]" }
+  VariantKey { variantBracket variantKeyName "]" }
+
+  defaultVariantKey[@name=VariantKey] { "[" variantKeyName "]" }
+
+  variantKeyName { NumberLiteral | Identifier }
 
   variantPattern[@name=Pattern] { variantElement+ }
 
@@ -41,23 +45,23 @@ patternElement { Text | blockBreak? Placeable }
 
   FunctionReference { FunctionName CallArguments }
 
-  FunctionName { identifier }
-
   MessageReference { Identifier AttributeAccessor? }
 
   TermReference { "-" Identifier AttributeAccessor? CallArguments? }
 
   AttributeAccessor { "." Identifier }
 
-  CallArguments { "(" (argument ("," argument)* ","?)? ")" }
+  CallArguments { "(" argumentList? ")" }
 
-  argument { NamedArgument | inlineExpression }
+  argumentList { inlineExpression ("," argumentList?)? | namedArgumentList }
+
+  namedArgumentList { NamedArgument ("," namedArgumentList?)? }
 
   NamedArgument { Identifier ":" (StringLiteral | NumberLiteral) }
 }
 
 @skip {} {
-  StringLiteral { stringQuote (stringContent | Escape)* stringQuote }
+  StringLiteral { stringQuote (stringContent | Escape)* stringEnd }
 }
 
 Identifier { identifier }
@@ -68,8 +72,15 @@ Identifier { identifier }
   attributeBreak,
   Comment,
   GroupComment,
-  ResourceComment
+  ResourceComment,
+  FunctionName,
+  variantBracket[@name="["],
+  defaultStar[@name="*"],
+  selectEnd[@name="}"],
+  stringEnd[@name=Quote]
 }
+
+@external tokens placeableBreaks from "./tokens.ts" { placeableBreak }
 
 @tokens {
   space { $[ \t\u{FEFF}]+ }
@@ -90,7 +101,7 @@ Identifier { identifier }
 
   hex { $[0-9a-fA-F] }
 
-  "{" "}" "[" "]" "(" ")" "=" "." "," ":" "*" "->" "-"
+  "{" "}" "[" "]" "(" ")" "=" "." "," ":" "->" "-"
 
   @precedence { NumberLiteral, "->", "-" }
 }

@@ -47,17 +47,110 @@
    │ │└──┤ │└┴─ Text                                   in Resource › Message › Pattern
    │ │   │ └─── "=" · operator                         in Resource › Message
    │ │   └───── Identifier · variableName.definition   in Resource › Message
-   │ └───────── "*" · operator                         in Resource › ⚠
+   │ └───────── ⚠                                      in Resource
 12 │ ok-5 = Five
    │ └──┤ │└───┴─ Text                                   in Resource › Message › Pattern
    │    │ └────── "=" · operator                         in Resource › Message
    │    └──────── Identifier · variableName.definition   in Resource › Message
 13 │ unclosed = { "string
-   │ └──────┤ │ │ └─ Quote · string                         in Resource › Message › Pattern › Placeable › StringLiteral
-   │        │ │ └─── "{" · punctuation                      in Resource › Message › Pattern › Placeable
-   │        │ └───── "=" · operator                         in Resource › Message
-   │        └─────── Identifier · variableName.definition   in Resource › Message
+   │ └──────┤ │ │ │      └─ ⚠                                      in Resource › Message › Pattern › Placeable
+   │        │ │ │ │      └─ Quote                                  in Resource › Message › Pattern › Placeable › StringLiteral
+   │        │ │ │ └──────── Quote · string                         in Resource › Message › Pattern › Placeable › StringLiteral
+   │        │ │ └────────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │        │ └──────────── "=" · operator                         in Resource › Message
+   │        └────────────── Identifier · variableName.definition   in Resource › Message
 14 │ ok-6 = Six
-   │ └────────┤└─ ⚠                        in Resource › Message › Pattern › Placeable
-   │          │└─ ⚠                        in Resource › Message › Pattern › Placeable › StringLiteral
-   │          └── StringLiteral · string   in Resource › Message › Pattern › Placeable
+   │ └──┤ │└──┴─ Text                                   in Resource › Message › Pattern
+   │    │ └───── "=" · operator                         in Resource › Message
+   │    └─────── Identifier · variableName.definition   in Resource › Message
+15 │ unclosed-in-placeable = { "abc }
+   │ └───────────────────┤ │ │ │     └─ ⚠                                      in Resource › Message › Pattern › Placeable
+   │                     │ │ │ │     └─ Quote                                  in Resource › Message › Pattern › Placeable › StringLiteral
+   │                     │ │ │ └─────── Quote · string                         in Resource › Message › Pattern › Placeable › StringLiteral
+   │                     │ │ └───────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │                     │ └─────────── "=" · operator                         in Resource › Message
+   │                     └───────────── Identifier · variableName.definition   in Resource › Message
+16 │ ok-7 = Seven
+   │ └──┤ │└────┴─ Text                                   in Resource › Message › Pattern
+   │    │ └─────── "=" · operator                         in Resource › Message
+   │    └───────── Identifier · variableName.definition   in Resource › Message
+17 │ unclosed-argument = { NUMBER($x, style: "percent }
+   │ └───────────────┤ │ │ └────┤│└┤│ └───┤│ │         └─ ⚠                                      in Resource › Message › Pattern › Placeable
+   │                 │ │ │      ││ ││     ││ │         └─ ⚠                                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │                 │ │ │      ││ ││     ││ │         └─ Quote                                  in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument › StringLiteral
+   │                 │ │ │      ││ ││     ││ └─────────── Quote · string                         in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument › StringLiteral
+   │                 │ │ │      ││ ││     │└───────────── ":" · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument
+   │                 │ │ │      ││ ││     └────────────── Identifier · propertyName              in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument
+   │                 │ │ │      ││ │└──────────────────── "," · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │                 │ │ │      ││ └───────────────────── VariableReference · variableName2      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │                 │ │ │      │└─────────────────────── "(" · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │                 │ │ │      └──────────────────────── FunctionName · variableName            in Resource › Message › Pattern › Placeable › FunctionReference
+   │                 │ │ └─────────────────────────────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │                 │ └───────────────────────────────── "=" · operator                         in Resource › Message
+   │                 └─────────────────────────────────── Identifier · variableName.definition   in Resource › Message
+18 │ ok-8 = Eight
+   │ └──┤ │└────┴─ Text                                   in Resource › Message › Pattern
+   │    │ └─────── "=" · operator                         in Resource › Message
+   │    └───────── Identifier · variableName.definition   in Resource › Message
+19 │ lowercase-function = { number($n) }
+   │ └────────────────┤ │ │ └────┤└───┤└─ "}" · punctuation                      in Resource › Message › Pattern › ⚠
+   │                  │ │ │      ││   └── Text                                   in Resource › Message › Pattern
+   │                  │ │ │      │└────── ⚠                                      in Resource › Message › Pattern › Placeable
+   │                  │ │ │      └─────── Identifier · variableName              in Resource › Message › Pattern › Placeable › MessageReference
+   │                  │ │ └────────────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │                  │ └──────────────── "=" · operator                         in Resource › Message
+   │                  └────────────────── Identifier · variableName.definition   in Resource › Message
+20 │ ok-9 = Nine
+   │ └──┤ │└───┴─ Text                                   in Resource › Message › Pattern
+   │    │ └────── "=" · operator                         in Resource › Message
+   │    └──────── Identifier · variableName.definition   in Resource › Message
+21 │ positional-after-named = { NUMBER(style: "percent", $x) }
+   │ └────────────────────┤ │ │ └────┤│└───┤│ │       ││ └┤│ └─ "}" · punctuation                      in Resource › Message › Pattern › Placeable
+   │                      │ │ │      ││    ││ │       ││  │└─── ")" · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │                      │ │ │      ││    ││ │       ││  └──── VariableReference · variableName2      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › ⚠
+   │                      │ │ │      ││    ││ │       │└─────── "," · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │                      │ │ │      ││    ││ │       └──────── Quote · string                         in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument › StringLiteral
+   │                      │ │ │      ││    ││ └──────────────── Quote · string                         in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument › StringLiteral
+   │                      │ │ │      ││    │└────────────────── ":" · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument
+   │                      │ │ │      ││    └─────────────────── Identifier · propertyName              in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments › NamedArgument
+   │                      │ │ │      │└──────────────────────── "(" · punctuation                      in Resource › Message › Pattern › Placeable › FunctionReference › CallArguments
+   │                      │ │ │      └───────────────────────── FunctionName · variableName            in Resource › Message › Pattern › Placeable › FunctionReference
+   │                      │ │ └──────────────────────────────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │                      │ └────────────────────────────────── "=" · operator                         in Resource › Message
+   │                      └──────────────────────────────────── Identifier · variableName.definition   in Resource › Message
+22 │ ok-10 = Ten
+   │ └───┤ │└──┴─ Text                                   in Resource › Message › Pattern
+   │     │ └───── "=" · operator                         in Resource › Message
+   │     └─────── Identifier · variableName.definition   in Resource › Message
+23 │ variant-on-same-line = { $x -> *[a] b }
+   │ └──────────────────┤ │ │ └┤ └┤ └─────┤└─ "}" · punctuation                      in Resource › Message › Pattern › ⚠
+   │                    │ │ │  │  │ │     └── Text                                   in Resource › Message › Pattern
+   │                    │ │ │  │  │ └──────── ⚠                                      in Resource › Message › Pattern › Placeable
+   │                    │ │ │  │  │ └──────── ⚠                                      in Resource › Message › Pattern › Placeable › SelectExpression
+   │                    │ │ │  │  └────────── "->" · operator                        in Resource › Message › Pattern › Placeable › SelectExpression
+   │                    │ │ │  └───────────── VariableReference · variableName2      in Resource › Message › Pattern › Placeable › SelectExpression
+   │                    │ │ └──────────────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │                    │ └────────────────── "=" · operator                         in Resource › Message
+   │                    └──────────────────── Identifier · variableName.definition   in Resource › Message
+24 │ ok-11 = Eleven
+   │ └───┤ │└─────┴─ Text                                   in Resource › Message › Pattern
+   │     │ └──────── "=" · operator                         in Resource › Message
+   │     └────────── Identifier · variableName.definition   in Resource › Message
+25 │ close-on-variant-line = { $x ->
+   │ └───────────────────┤ │ │ └┤ └┴─ "->" · operator                        in Resource › Message › Pattern › Placeable › SelectExpression
+   │                     │ │ │  └──── VariableReference · variableName2      in Resource › Message › Pattern › Placeable › SelectExpression
+   │                     │ │ └─────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │                     │ └───────── "=" · operator                         in Resource › Message
+   │                     └─────────── Identifier · variableName.definition   in Resource › Message
+26 │    *[a] b }
+   │    ││││└─┤│└─ ⚠                   in Resource › Message › Pattern › Placeable
+   │    ││││  │└── "}" · punctuation   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern › ⚠
+   │    ││││  └─── Text                in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern
+   │    │││└────── "]" · punctuation   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    ││└─────── Identifier · atom   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    │└──────── "[" · punctuation   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    └───────── "*" · operator      in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant
+27 │ ok-12 = Twelve
+   │ └───┤ │└─────┴─ Text                                   in Resource › Message › Pattern
+   │     │ └──────── "=" · operator                         in Resource › Message
+   │     └────────── Identifier · variableName.definition   in Resource › Message
