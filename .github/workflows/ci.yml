@@ -82,6 +82,19 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm run deploy:preview --preview-name pr-${{ github.event.pull_request.number }}
 
+      - name: Collect preview info
+        id: preview-info
+        if: github.event_name == 'pull_request' && steps.deploy-preview.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          commit_subject="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}" --jq '.commit.message | split("\n")[0]')"
+          {
+            echo "deployed-at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "commit-subject=${commit_subject}"
+          } >> "${GITHUB_OUTPUT}"
+
       - name: Comment preview URL
         if: github.event_name == 'pull_request' && steps.deploy-preview.outcome == 'success'
         uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
@@ -89,3 +102,7 @@ jobs:
           header: cloudflare-preview
           message: |
             Preview: https://pr-${{ github.event.pull_request.number }}-lezer-grammars.ocavue.workers.dev
+
+            Commit: ${{ github.event.pull_request.head.sha }} ${{ steps.preview-info.outputs.commit-subject }}
+
+            Deployed: <relative-time datetime="${{ steps.preview-info.outputs.deployed-at }}">${{ steps.preview-info.outputs.deployed-at }}</relative-time>
