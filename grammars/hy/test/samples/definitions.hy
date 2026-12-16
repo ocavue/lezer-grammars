@@ -1,0 +1,5 @@
+(defn :async fetch [] 1)
+(defn [decorator] hello [] 1)
+(defn #^ int count-items [xs] (len xs))
+(defn :async [trace] :tp [T] #^ T load [#^ T x] x)
+(defclass [register] Item [])

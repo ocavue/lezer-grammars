@@ -1,0 +1,60 @@
+1 │ /* A pointer declarator and a product share the same tokens. */
+  │ └─────────────────────────────────────────────────────────────┴─ BlockComment · comment
+  │                                                                  in Program
+2 │ typedef int Item;
+  │ └─────┤ └─┤ └──┤└─ ";" · punctuation
+  │       │   │    └── TypeName · typeName
+  │       │   └─────── TypeName · typeName
+  │       └─────────── Keyword · keyword
+  │                    in Program
+3 │ int mix(int a, int b, Item *items) {
+  │ └─┤ └─┤│└─┤ ││ └─┤ ││ └──┤ │└───┤│ └─ "{" · punctuation             in Program › FunctionDefinition › Block
+  │   │   ││  │ ││   │ ││    │ │    │└─── ")" · punctuation             in Program › FunctionDefinition › FunctionDeclarator › ParenthesizedExpression
+  │   │   ││  │ ││   │ ││    │ │    └──── VariableName · variableName   in Program › FunctionDefinition › FunctionDeclarator › ParenthesizedExpression › TypedDeclarator
+  │   │   ││  │ ││   │ ││    │ └───────── "*" · operator                in Program › FunctionDefinition › FunctionDeclarator › ParenthesizedExpression › TypedDeclarator › Pointer
+  │   │   ││  │ ││   │ ││    └─────────── TypeName · typeName           in Program › FunctionDefinition › FunctionDeclarator › ParenthesizedExpression › TypedDeclarator
+  │   │   ││  │ ││   │ │└──────────────── "," · punctuation             in Program › FunctionDefinition › FunctionDeclarator › ParenthesizedExpression
+  │   │   ││  │ ││   │ └───────────────── VariableName · variableName   in Program › FunctionDefinition › FunctionDeclarator › ParenthesizedExpression › TypedDeclarator
+  │   │   ││  │ ││   └─────────────────── TypeName · typeName           in Program › FunctionDefinition › FunctionDeclarator › ParenthesizedExpression › TypedDeclarator
+  │   │   ││  │ │└─────────────────────── "," · punctuation             in Program › FunctionDefinition › FunctionDeclarator › ParenthesizedExpression
+  │   │   ││  │ └──────────────────────── VariableName · variableName   in Program › FunctionDefinition › FunctionDeclarator › ParenthesizedExpression › TypedDeclarator
+  │   │   ││  └────────────────────────── TypeName · typeName           in Program › FunctionDefinition › FunctionDeclarator › ParenthesizedExpression › TypedDeclarator
+  │   │   │└───────────────────────────── "(" · punctuation             in Program › FunctionDefinition › FunctionDeclarator › ParenthesizedExpression
+  │   │   └────────────────────────────── VariableName · variableName   in Program › FunctionDefinition › FunctionDeclarator › TypedDeclarator
+  │   └────────────────────────────────── TypeName · typeName           in Program › FunctionDefinition › FunctionDeclarator › TypedDeclarator
+4 │   Item *first = &items[0];
+  │   └──┤ │└───┤ │ │└───┤│││└─ ";" · punctuation             in Program › FunctionDefinition › Block
+  │      │ │    │ │ │    │││└── "]" · punctuation             in Program › FunctionDefinition › Block › Subscript
+  │      │ │    │ │ │    ││└─── Number · number               in Program › FunctionDefinition › Block › Subscript
+  │      │ │    │ │ │    │└──── "[" · punctuation             in Program › FunctionDefinition › Block › Subscript
+  │      │ │    │ │ │    └───── VariableName · variableName   in Program › FunctionDefinition › Block
+  │      │ │    │ │ └────────── Operator · operator           in Program › FunctionDefinition › Block
+  │      │ │    │ └──────────── Operator · operator           in Program › FunctionDefinition › Block
+  │      │ │    └────────────── VariableName · variableName   in Program › FunctionDefinition › Block › TypedDeclarator
+  │      │ └─────────────────── "*" · operator                in Program › FunctionDefinition › Block › TypedDeclarator › Pointer
+  │      └───────────────────── TypeName · typeName           in Program › FunctionDefinition › Block › TypedDeclarator
+5 │   int product = a * b;
+  │   └─┤ └─────┤ │ │ │ │└─ ";" · punctuation             in Program › FunctionDefinition › Block
+  │     │       │ │ │ │ └── VariableName · variableName   in Program › FunctionDefinition › Block
+  │     │       │ │ │ └──── "*" · operator                in Program › FunctionDefinition › Block
+  │     │       │ │ └────── VariableName · variableName   in Program › FunctionDefinition › Block
+  │     │       │ └──────── Operator · operator           in Program › FunctionDefinition › Block
+  │     │       └────────── VariableName · variableName   in Program › FunctionDefinition › Block › TypedDeclarator
+  │     └────────────────── TypeName · typeName           in Program › FunctionDefinition › Block › TypedDeclarator
+6 │   return (Item)(product ^ first[b]);
+  │   └────┤ │└──┤││└─────┤ │ └───┤││││└─ ";" · punctuation             in Program › FunctionDefinition › Block
+  │        │ │   │││      │ │     ││││└── ")" · punctuation             in Program › FunctionDefinition › Block › ParenthesizedExpression
+  │        │ │   │││      │ │     │││└─── "]" · punctuation             in Program › FunctionDefinition › Block › ParenthesizedExpression › Subscript
+  │        │ │   │││      │ │     ││└──── VariableName · variableName   in Program › FunctionDefinition › Block › ParenthesizedExpression › Subscript
+  │        │ │   │││      │ │     │└───── "[" · punctuation             in Program › FunctionDefinition › Block › ParenthesizedExpression › Subscript
+  │        │ │   │││      │ │     └────── VariableName · variableName   in Program › FunctionDefinition › Block › ParenthesizedExpression
+  │        │ │   │││      │ └──────────── Caret · operator              in Program › FunctionDefinition › Block › ParenthesizedExpression
+  │        │ │   │││      └────────────── VariableName · variableName   in Program › FunctionDefinition › Block › ParenthesizedExpression
+  │        │ │   ││└───────────────────── "(" · punctuation             in Program › FunctionDefinition › Block › ParenthesizedExpression
+  │        │ │   │└────────────────────── ")" · punctuation             in Program › FunctionDefinition › Block › ParenthesizedExpression
+  │        │ │   └─────────────────────── TypeName · typeName           in Program › FunctionDefinition › Block › ParenthesizedExpression
+  │        │ └─────────────────────────── "(" · punctuation             in Program › FunctionDefinition › Block › ParenthesizedExpression
+  │        └───────────────────────────── Keyword · keyword             in Program › FunctionDefinition › Block
+7 │ }
+  │ └─ "}" · punctuation
+  │    in Program › FunctionDefinition › Block
