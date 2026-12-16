@@ -1,7 +1,7 @@
-import { ExternalTokenizer, type Stack } from '@lezer/lr'
+import { ExternalTokenizer, type InputStream, type Stack } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { COLON, CLOSE_BRACKET } from './unicode.ts'
+import { COLON, CLOSE_BRACKET, CR, LF, SLASH, STAR } from './unicode.ts'
 
 const words = new Map<string, number>()
 function define(term: number, names: string) {
@@ -30,6 +30,28 @@ export function classify(value: unknown, stack: unknown): number {
   return term && (stack as Stack).canShift(term) ? term : -1
 }
 
+function delimiterOffset(input: InputStream, offset: number): number {
+  while (true) {
+    while (/\s/.test(String.fromCharCode(input.peek(offset)))) offset++
+    if (input.peek(offset) !== SLASH) return offset
+    const kind = input.peek(offset + 1)
+    if (kind === SLASH) {
+      offset += 2
+      while (input.peek(offset) >= 0 && input.peek(offset) !== LF && input.peek(offset) !== CR)
+        offset++
+    } else if (kind === STAR) {
+      offset += 2
+      while (input.peek(offset) >= 0) {
+        if (input.peek(offset) === STAR && input.peek(offset + 1) === SLASH) {
+          offset += 2
+          break
+        }
+        offset++
+      }
+    } else return offset
+  }
+}
+
 export const selectors: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     if (!/[a-z_$]/i.test(String.fromCharCode(input.next))) return
@@ -38,8 +60,7 @@ export const selectors: ExternalTokenizer = new ExternalTokenizer(
     if (!unary && !label) return
     let end = 1
     while (/[\w$]/.test(String.fromCharCode(input.peek(end)))) end++
-    let next = end
-    while (/\s/.test(String.fromCharCode(input.peek(next)))) next++
+    const next = delimiterOffset(input, end)
     if (label && input.peek(next) === COLON && input.peek(next + 1) !== COLON)
       input.acceptToken(terms.ArgumentLabel, end)
     else if (unary && input.peek(next) === CLOSE_BRACKET)

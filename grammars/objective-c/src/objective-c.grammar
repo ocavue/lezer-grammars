@@ -23,21 +23,22 @@ Pointer { "*" }
 Block { "{" item* "}" }
 ParenthesizedExpression { "(" item* ")" }
 
-value { primary | Caret ~block | "*" | Operator | "," | ":" | "?" }
+value { primary | Caret ~block | "*" | UpdateOp | Operator | "," | ":" | "?" }
 primary {
   VariableName | TypeName ~decl | Builtin | Keyword | Boolean | Null | Self | Number | String | Character |
   ParenthesizedExpression | bracket | BlockExpression |
   ArrayExpression | DictionaryExpression | BoxedExpression | SelectorExpression |
-  ProtocolExpression | AtKeyword | Property | BoxedBoolean
+  ProtocolExpression | AtKeyword | property | BoxedBoolean
 }
-Property { ("." | "->") identifier }
+property { ("." | "->") Property }
+Property { identifier }
 bracket { Subscript ~lambda | MessageExpression | LambdaExpression }
 LambdaExpression { lambdaHead Block }
 lambdaHead[@dynamicPrecedence=2] { Subscript ~lambda ParenthesizedExpression? }
 Subscript { "[" operand* "]" }
 operand { value | PlusMinus | Block }
 MessageExpression { "[" operand* primary (UnarySelector | MessageArgument+) "]" }
-MessageArgument { ArgumentLabel ":" operand* (primary | Block) }
+MessageArgument { ArgumentLabel ":" operand* (primary | Block | UpdateOp) }
 SelectorExpression { "@selector" "(" (Selector ":"?)+ ")" }
 ProtocolExpression { "@protocol" "(" ClassName ")" }
 Selector { identifier }
@@ -64,15 +65,17 @@ VariableName { identifier }
   AtKeyword { "@" identifier }
   String { ("@" | "u8" | $[LuU])? '"' (!["\\\n\r] | "\\" "\r"? _)* '"' }
   Character { ("u8" | $[LuU])? "'" (!['\\\n\r] | "\\" _)+ "'" }
+  digits<d> { d ("'"? d)* }
   Number {
-    ("0" $[xX] $[0-9a-fA-F]+ ("." $[0-9a-fA-F]*)? ($[pP] $[+\-]? @digit+)? |
-     "0" $[bB] $[01]+ |
-     (@digit+ ("." @digit*)? | "." @digit+) ($[Ee] $[+\-]? @digit+)?) $[uUlLfF]*
+    ("0" $[xX] digits<$[0-9a-fA-F]> ("." digits<$[0-9a-fA-F]>?)? ($[pP] $[+\-]? digits<@digit>)? |
+     "0" $[bB] digits<$[01]> |
+     (digits<@digit> ("." digits<@digit>?)? | "." digits<@digit>) ($[Ee] $[+\-]? digits<@digit>)?) $[uUlLfF]*
   }
   PlusMinus { "+" | "-" }
   Caret { "^" }
-  Operator { $[/%&|!~=<>] | "++" | "--" | "&&" | "||" | "<<" | ">>" | "::" | "..." | ($[+\-*/%&|^!=<>] | "<<" | ">>") "=" }
-  @precedence { LineComment, BlockComment, "->", Operator, "*", Caret, PlusMinus, "." }
+  UpdateOp { "++" | "--" }
+  Operator { $[/%&|!~=<>] | "&&" | "||" | "<<" | ">>" | "::" | "..." | ($[+\-*/%&|^!=<>] | "<<" | ">>") "=" }
+  @precedence { LineComment, BlockComment, "->", Operator, UpdateOp, "*", Caret, PlusMinus, "." }
   @precedence { Number, "." }
   @precedence { String, Character, identifier }
   @precedence { "@interface", "@implementation", "@protocol", "@end", "@property", "@selector", BoxedBoolean, AtKeyword, "@" }

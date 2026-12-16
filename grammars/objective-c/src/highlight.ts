@@ -16,7 +16,7 @@ export const objectiveCHighlighting: NodePropSource = styleTags({
   Character: tags.character,
   'UnarySelector ArgumentLabel Selector': tags.function(tags.propertyName),
   Property: tags.propertyName,
-  'PlusMinus "*" Operator Caret "->" "?" "@"': tags.operator,
+  'PlusMinus "*" UpdateOp Operator Caret "->" "?" "@"': tags.operator,
   '"."': tags.derefOperator,
   '"," ":" ";"': tags.separator,
   '"(" ")"': tags.paren,
