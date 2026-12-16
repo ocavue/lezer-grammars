@@ -1,0 +1,91 @@
+@top Program { member* }
+
+member { Annotation* (Import | Module | Class | Newtype | Predicate | Field | Select) }
+Annotation {
+  kw<"private" | "abstract" | "override" | "final"
+    | "cached" | "external" | "query" | "signature" | "deprecated"
+    | "additional" | "extensible" | "transient" | "default">
+  | (kw<"pragma"> | kw<"bindingset" | "overlay" | "language">) "[" list<annotationArg> "]" }
+annotationArg { (VariableName | Self) "?"? }
+Import { kw<"import"> Path (kw<"as"> name)? }
+Path { name ("." name)* }
+Module {
+  kw<"module"> (";" | name ("<" list<Parameter> ">")?
+    (kw<"implements"> list<Reference>)? (Block | "=" Reference ";"))
+}
+Block { "{" member* "}" }
+Class { kw<"class"> TypeName (("=" Reference (kw<"or"> Reference)* ";") |
+  (kw<"extends"> list<Reference>)? (kw<"instanceof"> list<Reference>)? (Block | ";")) }
+Newtype { kw<"newtype"> TypeName "=" Constructor (kw<"or"> Constructor)* }
+Constructor { TypeName Parameters Body? }
+Predicate {
+  (kw<"predicate"> | Reference) Definition (Parameters (Body | ";" | "=" expr ";"?) | "=" Reference ";") |
+  TypeName Parameters Body
+}
+Field { Reference Definition ";" }
+Definition { id }
+Parameters { "(" list<Parameter>? ")" }
+Parameter { Reference name }
+Body { "{" expr "}" }
+
+Select {
+  (kw<"from"> list<Parameter>)? (kw<"where"> expr)?
+  kw<"select"> list<Column> OrderBy?
+}
+Column { expr (kw<"as"> VariableName)? ~close }
+OrderBy { kw<"order"> kw<"by"> list<OrderItem> }
+OrderItem { expr kw<"asc" | "desc">? }
+
+Reference { (kw<"module"> "::")? part ("::" part)* (~ref Arity)? ~ref }
+Arity[@dynamicPrecedence=-2] { "/" Integer }
+part { name (~ref TypeArguments)? ~ref }
+TypeArguments { "<" list<Reference> ">" }
+name { VariableName | TypeName ~cast }
+VariableName { id }
+TypeName { upper | kw<"int" | "float" | "string" | "boolean" | "date"> }
+Self { kw<"this" | "result" | "super"> }
+@precedence { dot @left, unary, mod @left, mul @left, add @left, compare @left, neg, and @left, or @left, implies @right, cond @right }
+expr { BinaryExpression | UnaryExpression | Conditional | Cast | Parenthesized | Call | MemberExpression ~close |
+  Quantifier | Set | Integer | Float | String | Boolean | Self | Reference ~cast ~close | "_" }
+BinaryExpression {
+  expr !mod "%" expr |
+  expr !mul ("*" | "/") ~close expr |
+  expr !add ("+" | "-") ~close expr |
+  expr !compare ("=" | "!=" | "<" | ">" | "<=" | ">=" | kw<"in"> | kw<"instanceof">) expr |
+  expr !and kw<"and"> expr | expr !or kw<"or"> expr | expr !implies kw<"implies"> expr
+}
+UnaryExpression { ("+" | "-") !unary expr | kw<"not"> !neg expr }
+Conditional { kw<"if"> expr kw<"then"> expr kw<"else"> expr !cond }
+Cast { "(" TypeName ~cast ")" !unary expr }
+Parenthesized { "(" expr ~close ")" }
+MemberExpression { expr !dot "." (VariableName | Self | "(" Reference ")") }
+Call { expr !dot Arguments | closureCall | kw<"pragma"> "[" VariableName "]" Arguments |
+  expr !dot "[" expr "]" Arguments }
+
+closureCall[@dynamicPrecedence=1] { (Reference | MemberExpression) ~close ("+" | "*") ~close Arguments }
+Quantifier { kw<"exists" | "forall" | "forex"> Arguments }
+Arguments {
+  "(" (list<Column> OrderBy? |
+    list<Parameter> ("|" expr? ("|" list<Column> OrderBy?)?)? |
+    "|" expr? "|" list<Column> OrderBy?)? ")"
+}
+Set { "[" expr (".." expr | ("," expr)* ","?) "]" }
+Boolean { kw<"true" | "false"> }
+kw<word> { @specialize[@name=Keyword]<id, word> }
+list<item> { item ("," item)* }
+@skip { space | LineComment | BlockComment }
+@tokens {
+  space { @whitespace+ }
+  LineComment { "//" ![\n\r]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  id { ($[a-z] | "_"+ $[a-zA-Z0-9]) $[a-zA-Z0-9_]* }
+  upper { ($[A-Z] | "@") $[a-zA-Z0-9_]* }
+  Integer { @digit+ }
+  Float { @digit+ "." @digit+ }
+  String { '"' (!["\\\n\r] | "\\" ![\n\r])* '"' }
+  @precedence { LineComment, BlockComment, "/" }
+  @precedence { id, "_" }
+  @precedence { Float, Integer }
+  "(" ")" "[" "]" "{" "}" "," ";" "." "::" "|" ".." "?" "_" "+" "-" "*" "/" "%" "=" "!=" "<" ">" "<=" ">="
+}
+@external propSource codeqlHighlighting from "./highlight.ts"
