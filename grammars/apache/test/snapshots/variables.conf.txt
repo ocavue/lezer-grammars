@@ -1,0 +1,113 @@
+ 1 │ Define DOCROOT /var/www
+   │ └────┤ └─────┤ └──────┴─ Text                      in Document › Directive › Argument
+   │      │       └────────── Text                      in Document › Directive › Argument
+   │      └────────────────── DirectiveName · keyword   in Document › Directive
+ 2 │ Define PORT 8080
+   │ └────┤ └──┤ └──┴─ Number · number           in Document › Directive › Argument
+   │      │    └────── Text                      in Document › Directive › Argument
+   │      └─────────── DirectiveName · keyword   in Document › Directive
+ 3 │ DocumentRoot ${DOCROOT}/html
+   │ └──────────┤ └────────┤└───┴─ Text                      in Document › Directive › Argument
+   │            │          └────── Variable · variableName   in Document › Directive › Argument
+   │            └───────────────── DirectiveName · keyword   in Document › Directive
+ 4 │ Listen ${PORT}
+   │ └────┤ └─────┴─ Variable · variableName   in Document › Directive › Argument
+   │      └───────── DirectiveName · keyword   in Document › Directive
+ 5 │ ErrorLog ${APACHE_LOG_DIR}/error.log
+   │ └──────┤ └───────────────┤└────────┴─ Text                      in Document › Directive › Argument
+   │        │                 └─────────── Variable · variableName   in Document › Directive › Argument
+   │        └───────────────────────────── DirectiveName · keyword   in Document › Directive
+ 6 │ CustomLog ${APACHE_LOG_DIR}/access.log combined env=!dontlog
+   │ └───────┤ └───────────────┤└─────────┤ └──────┤ └──────────┴─ Text                      in Document › Directive › Argument
+   │         │                 │          │        └────────────── Text                      in Document › Directive › Argument
+   │         │                 │          └─────────────────────── Text                      in Document › Directive › Argument
+   │         │                 └────────────────────────────────── Variable · variableName   in Document › Directive › Argument
+   │         └──────────────────────────────────────────────────── DirectiveName · keyword   in Document › Directive
+ 7 │ SetEnv APP_ENV production
+   │ └────┤ └─────┤ └────────┴─ Text                      in Document › Directive › Argument
+   │      │       └──────────── Text                      in Document › Directive › Argument
+   │      └──────────────────── DirectiveName · keyword   in Document › Directive
+ 8 │ Header set X-Host %{HTTP_HOST}e
+   │ └────┤ └─┤ └────┤ └──────────┤└─ Text                      in Document › Directive › Argument
+   │      │   │      │            └── Variable · variableName   in Document › Directive › Argument
+   │      │   │      └─────────────── Text                      in Document › Directive › Argument
+   │      │   └────────────────────── Text                      in Document › Directive › Argument
+   │      └────────────────────────── DirectiveName · keyword   in Document › Directive
+ 9 │ Header set X-Time "%D us"
+   │ └────┤ └─┤ └────┤ │└───┤└─ "\"" · string             in Document › Directive › Argument › String
+   │      │   │      │ │    └── StringContent · string    in Document › Directive › Argument › String
+   │      │   │      │ └─────── "\"" · string             in Document › Directive › Argument › String
+   │      │   │      └───────── Text                      in Document › Directive › Argument
+   │      │   └──────────────── Text                      in Document › Directive › Argument
+   │      └──────────────────── DirectiveName · keyword   in Document › Directive
+10 │ RewriteRule ^/(\w+)/(\d+)$ /index.php?page=$1&id=$2 [L]
+   │ └─────────┤ └───────────┤│ └──────────────┤└┤└──┤└┤ ││└─ "]" · punctuation         in Document › Directive › Flags
+   │           │             ││                │ │   │ │ │└── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │             ││                │ │   │ │ └─── "[" · punctuation         in Document › Directive › Flags
+   │           │             ││                │ │   │ └───── Variable · variableName   in Document › Directive › Argument
+   │           │             ││                │ │   └─────── Text                      in Document › Directive › Argument
+   │           │             ││                │ └─────────── Variable · variableName   in Document › Directive › Argument
+   │           │             ││                └───────────── Text                      in Document › Directive › Argument
+   │           │             │└────────────────────────────── Text · string2            in Document › Directive › Regex
+   │           │             └─────────────────────────────── Text · string2            in Document › Directive › Regex
+   │           └───────────────────────────────────────────── DirectiveName · keyword   in Document › Directive
+11 │ RewriteCond %{HTTP_REFERER} ^https?://([^/]+)/
+   │ └─────────┤ └─────────────┤ └────────────────┴─ Text · string2            in Document › Directive › Regex
+   │           │               └──────────────────── Variable · variableName   in Document › Directive › Argument
+   │           └──────────────────────────────────── DirectiveName · keyword   in Document › Directive
+12 │ RewriteRule ^ - [E=REF_HOST:%1]
+   │ └─────────┤ │ │ │││└───────┤└┤└─ "]" · punctuation         in Document › Directive › Flags
+   │           │ │ │ │││        │ └── Variable · variableName   in Document › Directive › Flags › Flag
+   │           │ │ │ │││        └──── FlagValue · string        in Document › Directive › Flags › Flag
+   │           │ │ │ ││└───────────── "=" · operator            in Document › Directive › Flags › Flag
+   │           │ │ │ │└────────────── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │ │ │ └─────────────── "[" · punctuation         in Document › Directive › Flags
+   │           │ │ └───────────────── Text                      in Document › Directive › Argument
+   │           │ └─────────────────── Text · string2            in Document › Directive › Regex
+   │           └───────────────────── DirectiveName · keyword   in Document › Directive
+13 │ RewriteCond %{ENV:REDIRECT_STATUS} ^$
+   │ └─────────┤ └────────────────────┤ │└─ Text · string2            in Document › Directive › Regex
+   │           │                      │ └── Text · string2            in Document › Directive › Regex
+   │           │                      └──── Variable · variableName   in Document › Directive › Argument
+   │           └─────────────────────────── DirectiveName · keyword   in Document › Directive
+14 │ RewriteCond %{HTTP:X-Forwarded-Proto} !https
+   │ └─────────┤ └───────────────────────┤ └────┴─ Text · string2            in Document › Directive › Regex
+   │           │                         └──────── Variable · variableName   in Document › Directive › Argument
+   │           └────────────────────────────────── DirectiveName · keyword   in Document › Directive
+15 │ RewriteCond %{SSL:SSL_PROTOCOL} TLSv1.3
+   │ └─────────┤ └─────────────────┤ └─────┴─ Text · string2            in Document › Directive › Regex
+   │           │                   └───────── Variable · variableName   in Document › Directive › Argument
+   │           └───────────────────────────── DirectiveName · keyword   in Document › Directive
+16 │ SetEnvIf Host ^(.*)$ HOST=$1
+   │ └──────┤ └──┤ └───┤│ └───┤└┴─ Variable · variableName   in Document › Directive › Argument
+   │        │    │     ││     └─── Text                      in Document › Directive › Argument
+   │        │    │     │└───────── Text                      in Document › Directive › Argument
+   │        │    │     └────────── Text                      in Document › Directive › Argument
+   │        │    └──────────────── Text                      in Document › Directive › Argument
+   │        └───────────────────── DirectiveName · keyword   in Document › Directive
+17 │ Alias /static ${DOCROOT}/static
+   │ └───┤ └─────┤ └────────┤└─────┴─ Text                      in Document › Directive › Argument
+   │     │       │          └──────── Variable · variableName   in Document › Directive › Argument
+   │     │       └─────────────────── Text                      in Document › Directive › Argument
+   │     └─────────────────────────── DirectiveName · keyword   in Document › Directive
+18 │ ProxyPass /app http://127.0.0.1:${PORT}/
+   │ └───────┤ └──┤ └───────────────┤└─────┤└─ Text                      in Document › Directive › Argument
+   │         │    │                 │      └── Variable · variableName   in Document › Directive › Argument
+   │         │    │                 └───────── Text                      in Document › Directive › Argument
+   │         │    └─────────────────────────── Text                      in Document › Directive › Argument
+   │         └──────────────────────────────── DirectiveName · keyword   in Document › Directive
+19 │ Header set Cost 100$ per $unit
+   │ └────┤ └─┤ └──┤ └─┤│ └─┤ └───┴─ Text                      in Document › Directive › Argument
+   │      │   │    │   ││   └─────── Text                      in Document › Directive › Argument
+   │      │   │    │   │└─────────── Text                      in Document › Directive › Argument
+   │      │   │    │   └──────────── Number · number           in Document › Directive › Argument
+   │      │   │    └──────────────── Text                      in Document › Directive › Argument
+   │      │   └───────────────────── Text                      in Document › Directive › Argument
+   │      └───────────────────────── DirectiveName · keyword   in Document › Directive
+20 │ Header set Percent 50% done
+   │ └────┤ └─┤ └─────┤ └┤│ └──┴─ Text                      in Document › Directive › Argument
+   │      │   │       │  │└────── Text                      in Document › Directive › Argument
+   │      │   │       │  └─────── Number · number           in Document › Directive › Argument
+   │      │   │       └────────── Text                      in Document › Directive › Argument
+   │      │   └────────────────── Text                      in Document › Directive › Argument
+   │      └────────────────────── DirectiveName · keyword   in Document › Directive

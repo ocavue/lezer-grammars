@@ -1,0 +1,146 @@
+ 1 │ ServerAdmin "admin@example.com"
+   │ └─────────┤ │└───────────────┤└─ "\"" · string             in Document › Directive › Argument › String
+   │           │ │                └── StringContent · string    in Document › Directive › Argument › String
+   │           │ └─────────────────── "\"" · string             in Document › Directive › Argument › String
+   │           └───────────────────── DirectiveName · keyword   in Document › Directive
+ 2 │ Header set Content-Security-Policy "default-src 'self'; img-src *"
+   │ └────┤ └─┤ └─────────────────────┤ │└───────────────────────────┤└─ "\"" · string             in Document › Directive › Argument › String
+   │      │   │                       │ │                            └── StringContent · string    in Document › Directive › Argument › String
+   │      │   │                       │ └─────────────────────────────── "\"" · string             in Document › Directive › Argument › String
+   │      │   │                       └───────────────────────────────── Text                      in Document › Directive › Argument
+   │      │   └───────────────────────────────────────────────────────── Text                      in Document › Directive › Argument
+   │      └───────────────────────────────────────────────────────────── DirectiveName · keyword   in Document › Directive
+ 3 │ Header set X-Quote "say \"hello\""
+   │ └────┤ └─┤ └─────┤ │└──┤└┤└───┤└┤└─ "\"" · string             in Document › Directive › Argument › String
+   │      │   │       │ │   │ │    │ └── Escape · string2          in Document › Directive › Argument › String
+   │      │   │       │ │   │ │    └──── StringContent · string    in Document › Directive › Argument › String
+   │      │   │       │ │   │ └───────── Escape · string2          in Document › Directive › Argument › String
+   │      │   │       │ │   └─────────── StringContent · string    in Document › Directive › Argument › String
+   │      │   │       │ └─────────────── "\"" · string             in Document › Directive › Argument › String
+   │      │   │       └───────────────── Text                      in Document › Directive › Argument
+   │      │   └───────────────────────── Text                      in Document › Directive › Argument
+   │      └───────────────────────────── DirectiveName · keyword   in Document › Directive
+ 4 │ Header set X-Single 'single "quoted" value'
+   │ └────┤ └─┤ └──────┤ │└───────────────────┤└─ "'" · string              in Document › Directive › Argument › String
+   │      │   │        │ │                    └── StringContent · string    in Document › Directive › Argument › String
+   │      │   │        │ └─────────────────────── "'" · string              in Document › Directive › Argument › String
+   │      │   │        └───────────────────────── Text                      in Document › Directive › Argument
+   │      │   └────────────────────────────────── Text                      in Document › Directive › Argument
+   │      └────────────────────────────────────── DirectiveName · keyword   in Document › Directive
+ 5 │ Header set X-Escaped 'it\'s'
+   │ └────┤ └─┤ └───────┤ │└┤└┤│└─ "'" · string              in Document › Directive › Argument › String
+   │      │   │         │ │ │ │└── StringContent · string    in Document › Directive › Argument › String
+   │      │   │         │ │ │ └─── Escape · string2          in Document › Directive › Argument › String
+   │      │   │         │ │ └───── StringContent · string    in Document › Directive › Argument › String
+   │      │   │         │ └─────── "'" · string              in Document › Directive › Argument › String
+   │      │   │         └───────── Text                      in Document › Directive › Argument
+   │      │   └─────────────────── Text                      in Document › Directive › Argument
+   │      └─────────────────────── DirectiveName · keyword   in Document › Directive
+ 6 │ Header set X-Backslash "C:\\path\\file"
+   │ └────┤ └─┤ └─────────┤ │└────────────┤└─ "\"" · string             in Document › Directive › Argument › String
+   │      │   │           │ │             └── StringContent · string    in Document › Directive › Argument › String
+   │      │   │           │ └──────────────── "\"" · string             in Document › Directive › Argument › String
+   │      │   │           └────────────────── Text                      in Document › Directive › Argument
+   │      │   └────────────────────────────── Text                      in Document › Directive › Argument
+   │      └────────────────────────────────── DirectiveName · keyword   in Document › Directive
+ 7 │ SetEnvIf Request_URI "\.(gif|jpe?g|png)$" no-log
+   │ └──────┤ └─────────┤ │└───────────────┤││ └────┴─ Text                      in Document › Directive › Argument
+   │        │           │ │                ││└──────── "\"" · string             in Document › Directive › Argument › String
+   │        │           │ │                │└───────── StringContent · string    in Document › Directive › Argument › String
+   │        │           │ │                └────────── StringContent · string    in Document › Directive › Argument › String
+   │        │           │ └─────────────────────────── "\"" · string             in Document › Directive › Argument › String
+   │        │           └───────────────────────────── Text                      in Document › Directive › Argument
+   │        └───────────────────────────────────────── DirectiveName · keyword   in Document › Directive
+ 8 │ Header always set X-Env "%{HTTP_HOST}e and ${SERVER_NAME}"
+   │ └────┤ └────┤ └─┤ └───┤ │└──────────┤└────┤└────────────┤└─ "\"" · string             in Document › Directive › Argument › String
+   │      │      │   │     │ │           │     │             └── Variable · variableName   in Document › Directive › Argument › String
+   │      │      │   │     │ │           │     └──────────────── StringContent · string    in Document › Directive › Argument › String
+   │      │      │   │     │ │           └────────────────────── Variable · variableName   in Document › Directive › Argument › String
+   │      │      │   │     │ └────────────────────────────────── "\"" · string             in Document › Directive › Argument › String
+   │      │      │   │     └──────────────────────────────────── Text                      in Document › Directive › Argument
+   │      │      │   └────────────────────────────────────────── Text                      in Document › Directive › Argument
+   │      │      └────────────────────────────────────────────── Text                      in Document › Directive › Argument
+   │      └───────────────────────────────────────────────────── DirectiveName · keyword   in Document › Directive
+ 9 │ LogFormat "%h %l %u %t \"%r\" %>s %b \"%{Referer}i\"" combined
+   │ └───────┤ │└──────────┤└┤└┤└┤└──────┤└┤└────────┤│└┤│ └──────┴─ Text                      in Document › Directive › Argument
+   │         │ │           │ │ │ │       │ │         ││ │└────────── "\"" · string             in Document › Directive › Argument › String
+   │         │ │           │ │ │ │       │ │         ││ └─────────── Escape · string2          in Document › Directive › Argument › String
+   │         │ │           │ │ │ │       │ │         │└───────────── StringContent · string    in Document › Directive › Argument › String
+   │         │ │           │ │ │ │       │ │         └────────────── Variable · variableName   in Document › Directive › Argument › String
+   │         │ │           │ │ │ │       │ └──────────────────────── Escape · string2          in Document › Directive › Argument › String
+   │         │ │           │ │ │ │       └────────────────────────── StringContent · string    in Document › Directive › Argument › String
+   │         │ │           │ │ │ └────────────────────────────────── Escape · string2          in Document › Directive › Argument › String
+   │         │ │           │ │ └──────────────────────────────────── StringContent · string    in Document › Directive › Argument › String
+   │         │ │           │ └────────────────────────────────────── Escape · string2          in Document › Directive › Argument › String
+   │         │ │           └──────────────────────────────────────── StringContent · string    in Document › Directive › Argument › String
+   │         │ └──────────────────────────────────────────────────── "\"" · string             in Document › Directive › Argument › String
+   │         └────────────────────────────────────────────────────── DirectiveName · keyword   in Document › Directive
+10 │ Define LOG_DIR "/var/log/apache2"
+   │ └────┤ └─────┤ │└──────────────┤└─ "\"" · string             in Document › Directive › Argument › String
+   │      │       │ │               └── StringContent · string    in Document › Directive › Argument › String
+   │      │       │ └────────────────── "\"" · string             in Document › Directive › Argument › String
+   │      │       └──────────────────── Text                      in Document › Directive › Argument
+   │      └──────────────────────────── DirectiveName · keyword   in Document › Directive
+11 │ ErrorDocument 403 "Access denied: %{REMOTE_ADDR}"
+   │ └───────────┤ └─┤ │└─────────────┤└────────────┤└─ "\"" · string             in Document › Directive › Argument › String
+   │             │   │ │              │             └── Variable · variableName   in Document › Directive › Argument › String
+   │             │   │ │              └──────────────── StringContent · string    in Document › Directive › Argument › String
+   │             │   │ └─────────────────────────────── "\"" · string             in Document › Directive › Argument › String
+   │             │   └───────────────────────────────── Number · number           in Document › Directive › Argument
+   │             └───────────────────────────────────── DirectiveName · keyword   in Document › Directive
+12 │ AuthName "Restricted Area"
+   │ └──────┤ │└─────────────┤└─ "\"" · string             in Document › Directive › Argument › String
+   │        │ │              └── StringContent · string    in Document › Directive › Argument › String
+   │        │ └───────────────── "\"" · string             in Document › Directive › Argument › String
+   │        └─────────────────── DirectiveName · keyword   in Document › Directive
+13 │ AuthUserFile "/etc/apache2/.htpasswd"
+   │ └──────────┤ │└────────────────────┤└─ "\"" · string             in Document › Directive › Argument › String
+   │            │ │                     └── StringContent · string    in Document › Directive › Argument › String
+   │            │ └──────────────────────── "\"" · string             in Document › Directive › Argument › String
+   │            └────────────────────────── DirectiveName · keyword   in Document › Directive
+14 │ SecRule ARGS "@rx <script" \
+   │ └─────┤ └──┤ │└─────────┤└─ "\"" · string             in Document › Directive › Argument › String
+   │       │    │ │          └── StringContent · string    in Document › Directive › Argument › String
+   │       │    │ └───────────── "\"" · string             in Document › Directive › Argument › String
+   │       │    └─────────────── Text                      in Document › Directive › Argument
+   │       └──────────────────── DirectiveName · keyword   in Document › Directive
+15 │     "id:1001,\
+   │     │└──────┤└─ Escape · string2
+   │     │       └── StringContent · string
+   │     └────────── "\"" · string
+   │                 in Document › Directive › Argument › String
+16 │     phase:2,\
+   │ └──────────┤└─ Escape · string2
+   │            └── StringContent · string
+   │                in Document › Directive › Argument › String
+17 │     deny,\
+   │ └───────┤└─ Escape · string2
+   │         └── StringContent · string
+   │             in Document › Directive › Argument › String
+18 │     msg:'XSS attempt'"
+   │ └───────────────────┤└─ "\"" · string
+   │                     └── StringContent · string
+   │                         in Document › Directive › Argument › String
+19 │ Header set Link "</style.css>; rel=preload"
+   │ └────┤ └─┤ └──┤ │└───────────────────────┤└─ "\"" · string             in Document › Directive › Argument › String
+   │      │   │    │ │                        └── StringContent · string    in Document › Directive › Argument › String
+   │      │   │    │ └─────────────────────────── "\"" · string             in Document › Directive › Argument › String
+   │      │   │    └───────────────────────────── Text                      in Document › Directive › Argument
+   │      │   └────────────────────────────────── Text                      in Document › Directive › Argument
+   │      └────────────────────────────────────── DirectiveName · keyword   in Document › Directive
+20 │ Header set X-Joined prefix"quoted"
+   │ └────┤ └─┤ └──────┤ └────────────┴─ Text                      in Document › Directive › Argument
+   │      │   │        └──────────────── Text                      in Document › Directive › Argument
+   │      │   └───────────────────────── Text                      in Document › Directive › Argument
+   │      └───────────────────────────── DirectiveName · keyword   in Document › Directive
+21 │ Header set X-Dont don't
+   │ └────┤ └─┤ └────┤ └───┴─ Text                      in Document › Directive › Argument
+   │      │   │      └─────── Text                      in Document › Directive › Argument
+   │      │   └────────────── Text                      in Document › Directive › Argument
+   │      └────────────────── DirectiveName · keyword   in Document › Directive
+22 │ Header set X-Empty ""
+   │ └────┤ └─┤ └─────┤ │└─ "\"" · string             in Document › Directive › Argument › String
+   │      │   │       │ └── "\"" · string             in Document › Directive › Argument › String
+   │      │   │       └──── Text                      in Document › Directive › Argument
+   │      │   └──────────── Text                      in Document › Directive › Argument
+   │      └──────────────── DirectiveName · keyword   in Document › Directive

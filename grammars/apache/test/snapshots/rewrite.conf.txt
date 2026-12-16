@@ -1,0 +1,192 @@
+ 1 │ RewriteEngine On
+   │ └───────────┤ └┴─ Boolean · bool            in Document › Directive › Argument
+   │             └──── DirectiveName · keyword   in Document › Directive
+ 2 │ RewriteBase /
+   │ └─────────┤ └─ Text                      in Document › Directive › Argument
+   │           └─── DirectiveName · keyword   in Document › Directive
+ 3 │ RewriteCond %{HTTPS} !=on
+   │ └─────────┤ └──────┤ └──┴─ Text · string2            in Document › Directive › Regex
+   │           │        └────── Variable · variableName   in Document › Directive › Argument
+   │           └─────────────── DirectiveName · keyword   in Document › Directive
+ 4 │ RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+   │ └─────────┤ └──────────┤ └────────┤│ │└┤└─ "]" · punctuation         in Document › Directive › Flags
+   │           │            │          ││ │ └── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │            │          ││ └──── "[" · punctuation         in Document › Directive › Flags
+   │           │            │          │└────── Text · string2            in Document › Directive › Regex
+   │           │            │          └─────── Text · string2            in Document › Directive › Regex
+   │           │            └────────────────── Variable · variableName   in Document › Directive › Argument
+   │           └─────────────────────────────── DirectiveName · keyword   in Document › Directive
+ 5 │ RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301,NE]
+   │ └─────────┤ │ └──────┤└┤└────────────┤ │││││└─┤│└┤└─ "]" · punctuation         in Document › Directive › Flags
+   │           │ │        │ │             │ │││││  ││ └── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │ │        │ │             │ │││││  │└──── "," · punctuation         in Document › Directive › Flags
+   │           │ │        │ │             │ │││││  └───── FlagValue · string        in Document › Directive › Flags › Flag
+   │           │ │        │ │             │ ││││└──────── "=" · operator            in Document › Directive › Flags › Flag
+   │           │ │        │ │             │ │││└───────── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │ │        │ │             │ ││└────────── "," · punctuation         in Document › Directive › Flags
+   │           │ │        │ │             │ │└─────────── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │ │        │ │             │ └──────────── "[" · punctuation         in Document › Directive › Flags
+   │           │ │        │ │             └────────────── Variable · variableName   in Document › Directive › Argument
+   │           │ │        │ └──────────────────────────── Variable · variableName   in Document › Directive › Argument
+   │           │ │        └────────────────────────────── Text                      in Document › Directive › Argument
+   │           │ └─────────────────────────────────────── Text · string2            in Document › Directive › Regex
+   │           └───────────────────────────────────────── DirectiveName · keyword   in Document › Directive
+ 6 │ RewriteCond %{REQUEST_FILENAME} !-f
+   │ └─────────┤ └─────────────────┤ └─┴─ TestOperator · operator   in Document › Directive
+   │           │                   └───── Variable · variableName   in Document › Directive › Argument
+   │           └───────────────────────── DirectiveName · keyword   in Document › Directive
+ 7 │ RewriteCond %{REQUEST_FILENAME} !-d
+   │ └─────────┤ └─────────────────┤ └─┴─ TestOperator · operator   in Document › Directive
+   │           │                   └───── Variable · variableName   in Document › Directive › Argument
+   │           └───────────────────────── DirectiveName · keyword   in Document › Directive
+ 8 │ RewriteCond %{REQUEST_FILENAME} -s [OR]
+   │ └─────────┤ └─────────────────┤ └┤ │└┤└─ "]" · punctuation         in Document › Directive › Flags
+   │           │                   │  │ │ └── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │                   │  │ └──── "[" · punctuation         in Document › Directive › Flags
+   │           │                   │  └────── TestOperator · operator   in Document › Directive
+   │           │                   └───────── Variable · variableName   in Document › Directive › Argument
+   │           └───────────────────────────── DirectiveName · keyword   in Document › Directive
+ 9 │ RewriteCond %{REQUEST_FILENAME} -l
+   │ └─────────┤ └─────────────────┤ └┴─ TestOperator · operator   in Document › Directive
+   │           │                   └──── Variable · variableName   in Document › Directive › Argument
+   │           └──────────────────────── DirectiveName · keyword   in Document › Directive
+10 │ RewriteRule ^(.*)$ index.php?q=$1 [L,QSA]
+   │ └─────────┤ └───┤│ └──────────┤└┤ │││└─┤└─ "]" · punctuation         in Document › Directive › Flags
+   │           │     ││            │ │ │││  └── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │     ││            │ │ ││└───── "," · punctuation         in Document › Directive › Flags
+   │           │     ││            │ │ │└────── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │     ││            │ │ └─────── "[" · punctuation         in Document › Directive › Flags
+   │           │     ││            │ └───────── Variable · variableName   in Document › Directive › Argument
+   │           │     ││            └─────────── Text                      in Document › Directive › Argument
+   │           │     │└──────────────────────── Text · string2            in Document › Directive › Regex
+   │           │     └───────────────────────── Text · string2            in Document › Directive › Regex
+   │           └─────────────────────────────── DirectiveName · keyword   in Document › Directive
+11 │ RewriteRule ^index\.php$ - [L]
+   │ └─────────┤ └─────────┤│ │ ││└─ "]" · punctuation         in Document › Directive › Flags
+   │           │           ││ │ │└── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │           ││ │ └─── "[" · punctuation         in Document › Directive › Flags
+   │           │           ││ └───── Text                      in Document › Directive › Argument
+   │           │           │└─────── Text · string2            in Document › Directive › Regex
+   │           │           └──────── Text · string2            in Document › Directive › Regex
+   │           └──────────────────── DirectiveName · keyword   in Document › Directive
+12 │ RewriteRule "^/old/(.*)" "/new/$1" [PT]
+   │ └─────────┤ │└────────┤│ │└───┤└┤│ │└┤└─ "]" · punctuation         in Document › Directive › Flags
+   │           │ │         ││ │    │ ││ │ └── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │ │         ││ │    │ ││ └──── "[" · punctuation         in Document › Directive › Flags
+   │           │ │         ││ │    │ │└────── "\"" · string             in Document › Directive › Argument › String
+   │           │ │         ││ │    │ └─────── Variable · variableName   in Document › Directive › Argument › String
+   │           │ │         ││ │    └───────── StringContent · string    in Document › Directive › Argument › String
+   │           │ │         ││ └────────────── "\"" · string             in Document › Directive › Argument › String
+   │           │ │         │└──────────────── "\"" · string             in Document › Directive › Regex › String
+   │           │ │         └───────────────── StringContent · string2   in Document › Directive › Regex › String
+   │           │ └─────────────────────────── "\"" · string             in Document › Directive › Regex › String
+   │           └───────────────────────────── DirectiveName · keyword   in Document › Directive
+13 │ RewriteCond %{QUERY_STRING} (^|&)id=([0-9]+)
+   │ └─────────┤ └─────────────┤ └──────────────┴─ Text · string2            in Document › Directive › Regex
+   │           │               └────────────────── Variable · variableName   in Document › Directive › Argument
+   │           └────────────────────────────────── DirectiveName · keyword   in Document › Directive
+14 │ RewriteRule ^item$ /items/%2? [R=302,L]
+   │ └─────────┤ └───┤│ └─────┤└┤│ │││└─┤││└─ "]" · punctuation         in Document › Directive › Flags
+   │           │     ││       │ ││ │││  ││└── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │     ││       │ ││ │││  │└─── "," · punctuation         in Document › Directive › Flags
+   │           │     ││       │ ││ │││  └──── FlagValue · string        in Document › Directive › Flags › Flag
+   │           │     ││       │ ││ ││└─────── "=" · operator            in Document › Directive › Flags › Flag
+   │           │     ││       │ ││ │└──────── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │     ││       │ ││ └───────── "[" · punctuation         in Document › Directive › Flags
+   │           │     ││       │ │└─────────── Text                      in Document › Directive › Argument
+   │           │     ││       │ └──────────── Variable · variableName   in Document › Directive › Argument
+   │           │     ││       └────────────── Text                      in Document › Directive › Argument
+   │           │     │└────────────────────── Text · string2            in Document › Directive › Regex
+   │           │     └─────────────────────── Text · string2            in Document › Directive › Regex
+   │           └───────────────────────────── DirectiveName · keyword   in Document › Directive
+15 │ RewriteCond expr "%{HTTP:Accept} =~ /webp/"
+   │ └─────────┤ └──┤ │└────────────┤└────────┤└─ "\"" · string             in Document › Directive › Regex › String
+   │           │    │ │             │         └── StringContent · string2   in Document › Directive › Regex › String
+   │           │    │ │             └──────────── Variable · variableName   in Document › Directive › Regex › String
+   │           │    │ └────────────────────────── "\"" · string             in Document › Directive › Regex › String
+   │           │    └──────────────────────────── Text                      in Document › Directive › Argument
+   │           └───────────────────────────────── DirectiveName · keyword   in Document › Directive
+16 │ RewriteRule (.+)\.(jpe?g|png)$ $1.webp [T=image/webp,E=REQUEST_image:1,L]
+   │ └─────────┤ └───────────────┤│ └┤└───┤ │││└────────┤│││└─────────────┤││└─ "]" · punctuation         in Document › Directive › Flags
+   │           │                 ││  │    │ │││         ││││              ││└── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │                 ││  │    │ │││         ││││              │└─── "," · punctuation         in Document › Directive › Flags
+   │           │                 ││  │    │ │││         ││││              └──── FlagValue · string        in Document › Directive › Flags › Flag
+   │           │                 ││  │    │ │││         │││└─────────────────── "=" · operator            in Document › Directive › Flags › Flag
+   │           │                 ││  │    │ │││         ││└──────────────────── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │                 ││  │    │ │││         │└───────────────────── "," · punctuation         in Document › Directive › Flags
+   │           │                 ││  │    │ │││         └────────────────────── FlagValue · string        in Document › Directive › Flags › Flag
+   │           │                 ││  │    │ ││└──────────────────────────────── "=" · operator            in Document › Directive › Flags › Flag
+   │           │                 ││  │    │ │└───────────────────────────────── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │                 ││  │    │ └────────────────────────────────── "[" · punctuation         in Document › Directive › Flags
+   │           │                 ││  │    └──────────────────────────────────── Text                      in Document › Directive › Argument
+   │           │                 ││  └───────────────────────────────────────── Variable · variableName   in Document › Directive › Argument
+   │           │                 │└──────────────────────────────────────────── Text · string2            in Document › Directive › Regex
+   │           │                 └───────────────────────────────────────────── Text · string2            in Document › Directive › Regex
+   │           └─────────────────────────────────────────────────────────────── DirectiveName · keyword   in Document › Directive
+17 │ RewriteCond %{REQUEST_URI} \.(gif|jpg)$ [NC,OR]
+   │ └─────────┤ └────────────┤ └─────────┤│ │└┤│└┤└─ "]" · punctuation         in Document › Directive › Flags
+   │           │              │           ││ │ ││ └── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │              │           ││ │ │└──── "," · punctuation         in Document › Directive › Flags
+   │           │              │           ││ │ └───── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │              │           ││ └─────── "[" · punctuation         in Document › Directive › Flags
+   │           │              │           │└───────── Text · string2            in Document › Directive › Regex
+   │           │              │           └────────── Text · string2            in Document › Directive › Regex
+   │           │              └────────────────────── Variable · variableName   in Document › Directive › Argument
+   │           └───────────────────────────────────── DirectiveName · keyword   in Document › Directive
+18 │ RewriteCond %{TIME_HOUR} >20
+   │ └─────────┤ └──────────┤ └─┴─ Text · string2            in Document › Directive › Regex
+   │           │            └───── Variable · variableName   in Document › Directive › Argument
+   │           └────────────────── DirectiveName · keyword   in Document › Directive
+19 │ RewriteRule .* - [F]
+   │ └─────────┤ └┤ │ ││└─ "]" · punctuation         in Document › Directive › Flags
+   │           │  │ │ │└── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │  │ │ └─── "[" · punctuation         in Document › Directive › Flags
+   │           │  │ └───── Text                      in Document › Directive › Argument
+   │           │  └─────── Text · string2            in Document › Directive › Regex
+   │           └────────── DirectiveName · keyword   in Document › Directive
+20 │ RewriteRule ^/api/(.*) http://backend:8080/$1 [P,L]
+   │ └─────────┤ └────────┤ └──────────────────┤└┤ ││││└─ "]" · punctuation         in Document › Directive › Flags
+   │           │          │                    │ │ │││└── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │          │                    │ │ ││└─── "," · punctuation         in Document › Directive › Flags
+   │           │          │                    │ │ │└──── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │          │                    │ │ └───── "[" · punctuation         in Document › Directive › Flags
+   │           │          │                    │ └─────── Variable · variableName   in Document › Directive › Argument
+   │           │          │                    └───────── Text                      in Document › Directive › Argument
+   │           │          └────────────────────────────── Text · string2            in Document › Directive › Regex
+   │           └───────────────────────────────────────── DirectiveName · keyword   in Document › Directive
+21 │ RewriteRule ^ - [CO=lang:en:.example.com:1440:/]
+   │ └─────────┤ │ │ │└┤│└─────────────────────────┤└─ "]" · punctuation         in Document › Directive › Flags
+   │           │ │ │ │ ││                          └── FlagValue · string        in Document › Directive › Flags › Flag
+   │           │ │ │ │ │└───────────────────────────── "=" · operator            in Document › Directive › Flags › Flag
+   │           │ │ │ │ └────────────────────────────── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │ │ │ └──────────────────────────────── "[" · punctuation         in Document › Directive › Flags
+   │           │ │ └────────────────────────────────── Text                      in Document › Directive › Argument
+   │           │ └──────────────────────────────────── Text · string2            in Document › Directive › Regex
+   │           └────────────────────────────────────── DirectiveName · keyword   in Document › Directive
+22 │ rewriterule ^x$ /y [nc,l]
+   │ └─────────┤ └┤│ └┤ │└┤││└─ "]" · punctuation         in Document › Directive › Flags
+   │           │  ││  │ │ ││└── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │  ││  │ │ │└─── "," · punctuation         in Document › Directive › Flags
+   │           │  ││  │ │ └──── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │  ││  │ └────── "[" · punctuation         in Document › Directive › Flags
+   │           │  ││  └──────── Text                      in Document › Directive › Argument
+   │           │  │└─────────── Text · string2            in Document › Directive › Regex
+   │           │  └──────────── Text · string2            in Document › Directive › Regex
+   │           └─────────────── DirectiveName · keyword   in Document › Directive
+23 │ RewriteMap lower int:tolower
+   │ └────────┤ └───┤ └─────────┴─ Text                      in Document › Directive › Argument
+   │          │     └───────────── Text                      in Document › Directive › Argument
+   │          └─────────────────── DirectiveName · keyword   in Document › Directive
+24 │ RewriteRule ^(.*)$ ${lower:$1} [R=301]
+   │ └─────────┤ └───┤│ └─────────┤ │││└─┤└─ "]" · punctuation         in Document › Directive › Flags
+   │           │     ││           │ │││  └── FlagValue · string        in Document › Directive › Flags › Flag
+   │           │     ││           │ ││└───── "=" · operator            in Document › Directive › Flags › Flag
+   │           │     ││           │ │└────── FlagName · propertyName   in Document › Directive › Flags › Flag
+   │           │     ││           │ └─────── "[" · punctuation         in Document › Directive › Flags
+   │           │     ││           └───────── Variable · variableName   in Document › Directive › Argument
+   │           │     │└───────────────────── Text · string2            in Document › Directive › Regex
+   │           │     └────────────────────── Text · string2            in Document › Directive › Regex
+   │           └──────────────────────────── DirectiveName · keyword   in Document › Directive
+25 │ RewriteOptions Inherit
+   │ └────────────┤ └─────┴─ Text                      in Document › Directive › Argument
+   │              └───────── DirectiveName · keyword   in Document › Directive

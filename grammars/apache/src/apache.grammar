@@ -1,0 +1,103 @@
+@top Document { line? (newline line?)* }
+
+line { Directive | Section }
+
+Section { OpenTag (newline line?)* newline CloseTag }
+
+OpenTag { "<" TagName tagArgument* tagEnd }
+
+CloseTag { "</" TagName tagEnd }
+
+Directive {
+  DirectiveName Argument* |
+  rewriteRuleName Regex Argument Flags? |
+  rewriteCondName Argument (TestOperator | Regex) Flags?
+}
+
+Argument { argumentPart (concat argumentPart)* }
+
+Regex { argumentPart (concat argumentPart)* }
+
+argumentPart { Text | Number | Boolean | Variable | String }
+
+tagArgument[@name=Argument] { tagPart (concat tagPart)* }
+
+tagPart { tagText | Variable | String }
+
+tagText[@name=Text] { tagTextToken }
+
+@skip {} {
+  String {
+    '"' (doubleContent | Escape | Variable)* '"' |
+    "'" (singleContent | Escape | Variable)* "'"
+  }
+
+  Flags { flagsOpen Flag ("," Flag)* "]" }
+
+  Flag { FlagName ("=" flagValue)? }
+
+  flagValue { (FlagValue | Variable)+ }
+}
+
+@skip { space | Comment }
+
+@external tokens commentTokenizer from "./tokens.ts" { Comment }
+
+@external tokens concatTokenizer from "./tokens.ts" { concat }
+
+@external tokens tagEndTokenizer from "./tokens.ts" { tagEnd[@name=">"] }
+
+@external tokens flagsTokenizer from "./tokens.ts" { flagsOpen[@name="["] }
+
+@external specialize { DirectiveName } specializeDirective from "./tokens.ts" {
+  rewriteRuleName[@name=DirectiveName],
+  rewriteCondName[@name=DirectiveName]
+}
+
+@external specialize { Text } specializeText from "./tokens.ts" { Number, Boolean, TestOperator }
+
+@tokens {
+  space { $[ \t]+ | "\\" "\r"? "\n" }
+
+  newline { "\r"? "\n" }
+
+  DirectiveName { ![ \t\r\n<>"'#\\] ![ \t\r\n<>"'\\]* }
+
+  TagName { ![ \t\r\n<>/"'\\] ![ \t\r\n<>"'\\]* }
+
+  textChar { ![ \t\r\n"'$%\\] | "\\" ![\r\n] | "$" ![{0-9 \t\r\n"'\\$%] | "%" ![{0-9 \t\r\n"'\\$%] }
+
+  Text { textChar (textChar | $["'])* | "$" | "%" }
+
+  tagChar { ![ \t\r\n"'$%\\>] | ">" ![ \t\r\n] | "\\" ![\r\n] | "$" ![{0-9 \t\r\n"'\\$%>] | "%" ![{0-9 \t\r\n"'\\$%>] }
+
+  tagTextToken { tagChar (tagChar | $["'])* | "$" | "%" | ">" }
+
+  Variable { $[$%] "{" ![}\r\n"']* "}" | $[$%] @digit }
+
+  doubleContent[@name=StringContent] { (![\r\n"\\$%] | "\\" ![\r\n"'] | $[$%] ![{0-9\r\n"\\])+ | $[$%] }
+
+  singleContent[@name=StringContent] { (![\r\n'\\$%] | "\\" ![\r\n"'] | $[$%] ![{0-9\r\n'\\])+ | $[$%] }
+
+  Escape { "\\" ($["'] | "\r"? "\n") }
+
+  FlagName { $[a-zA-Z_] $[a-zA-Z0-9_-]* }
+
+  FlagValue { ![,\] \t\r\n$%] ![,\] \t\r\n$%]* | $[$%] }
+
+  "<" "</" "," "]" "=" '"' "'"
+
+  @precedence { Variable, Text }
+
+  @precedence { Variable, tagTextToken }
+
+  @precedence { Variable, doubleContent }
+
+  @precedence { Variable, singleContent }
+
+  @precedence { Variable, FlagValue }
+
+  @precedence { "</", "<" }
+}
+
+@external propSource apacheHighlighting from "./highlight.ts"
