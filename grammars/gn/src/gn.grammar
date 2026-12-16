@@ -1,0 +1,71 @@
+@top File { statement* }
+
+@skip { space | Comment }
+
+@precedence { unary, add @left, compare @left, equal @left, and @left, or @left }
+
+statement { Assignment | CallExpression | IfStatement }
+
+Assignment { reference ("=" | "+=" | "-=") expression }
+
+IfStatement { kw<"if"> "(" expression ")" Block (kw<"else"> (IfStatement | Block))? }
+
+Block { "{" statement* "}" }
+
+CallExpression { FunctionName "(" arguments? ")" Block? }
+
+arguments { expression ("," expression)* }
+
+List { "[" (expression ("," expression)* ","?)? "]" }
+
+expression {
+  reference | CallExpression | Boolean | Integer | String | Block | List |
+  ParenthesizedExpression | UnaryExpression | BinaryExpression
+}
+
+ParenthesizedExpression { "(" expression ")" }
+
+UnaryExpression { !unary "!" expression }
+
+BinaryExpression {
+  expression !add ("+" | "-") expression |
+  expression !compare ("<" | "<=" | ">" | ">=") expression |
+  expression !equal ("==" | "!=") expression |
+  expression !and "&&" expression |
+  expression !or "||" expression
+}
+
+reference { VariableName | MemberExpression }
+
+MemberExpression { VariableName ("." Property | "[" expression "]") }
+
+VariableName { identifier }
+Property { identifier }
+FunctionName { identifier }
+Boolean { @specialize<identifier, "true" | "false"> }
+kw<term> { @specialize[@name={term}]<identifier, term> }
+
+Interpolation { "${" reference "}" }
+
+@skip {} {
+  String { '"' (content | Escape | Expansion | Interpolation)* '"' }
+  Expansion { "$" shortName }
+  shortName[@name=VariableName] { identifier }
+}
+
+@tokens {
+  "(" ")" "[" "]" "{" "}" "." "," "$" "${"
+  "=" "+=" "-=" "+" "-" "!" "&&" "||" "==" "!=" "<" ">" "<=" ">="
+
+  space { $[ \t\r\n]+ }
+  Comment { "#" ![\r\n]* }
+  identifier { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  Integer { "0" | "-"? $[1-9] @digit* }
+  content { !["$\\\r\n]+ | "\\" }
+  Escape { "\\" $["$\\] | "$0x" hex hex }
+  hex { $[a-fA-F0-9] }
+  @precedence { Escape, content }
+}
+
+@detectDelim
+@external propSource gnHighlighting from "./highlight.ts"
