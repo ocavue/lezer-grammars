@@ -1,0 +1,25 @@
+import("//build/options.gni")
+
+declare_args() {
+  enable_preview = false
+}
+
+source_set("decoder") {
+  public = [ "decoder.h" ]
+  sources = [ "decoder.cc" ]
+
+  if (is_linux && enable_preview) {
+    sources += [ "preview_linux.cc" ]
+    defines = [ "WITH_PREVIEW" ]
+  }
+}
+
+executable("viewer") {
+  sources = [ "main.cc" ]
+  deps = [ ":decoder" ]
+
+  # Keep debug symbols in local builds.
+  if (!is_debug) {
+    configs += [ "//build:strip" ]
+  }
+}
