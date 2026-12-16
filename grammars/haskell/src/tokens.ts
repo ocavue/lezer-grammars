@@ -28,6 +28,7 @@ interface Frame {
 interface Layout {
   frame: Frame | null
   lineStart: boolean
+  needsValue?: boolean
 }
 
 function lineBreak(c: number): boolean {
@@ -40,7 +41,7 @@ function column(input: InputStream): number {
   let n = 0
   for (; offset < 0; offset++) {
     if (input.peek(offset) === TAB) n += 8 - (n % 8)
-    else n++
+    else if (!/[\uDC00-\uDFFF]/u.test(String.fromCharCode(input.peek(offset)))) n++
   }
   return n + 1
 }
@@ -54,7 +55,7 @@ function shift(state: Layout, term: number, stack: Stack, input: InputStream): L
   } else if (term === terms.dedent || term === terms.CloseBrace) {
     return { frame: frame?.parent ?? null, lineStart: term === terms.dedent && lineStart }
   } else if (term === terms.newline) {
-    return { frame, lineStart: true }
+    return { ...state, lineStart: true }
   } else if (
     term === terms.emptyLayout ||
     term === terms.space ||
@@ -65,15 +66,25 @@ function shift(state: Layout, term: number, stack: Stack, input: InputStream): L
   } else if (term === terms.BlockComment || term === terms.Pragma) {
     for (let i = 0; !lineStart && i < stack.pos - input.pos; i++)
       lineStart = lineBreak(input.peek(i))
-    return { frame, lineStart }
+    return { ...state, lineStart }
   }
-  return { frame, lineStart: false }
+  return {
+    frame,
+    lineStart: false,
+    needsValue:
+      term === terms.Equals ||
+      term === terms.Arrow ||
+      term === terms.BindArrow ||
+      term === terms.TypeAnnotation,
+  }
 }
 
 export const layout: ContextTracker<Layout> = new ContextTracker<Layout>({
   start: { frame: null, lineStart: false },
   shift,
-  hash: ({ frame, lineStart }) => (frame?.hash ?? 0) * 2 + Number(lineStart),
+  hash({ frame, lineStart, needsValue }) {
+    return (frame?.hash ?? 0) * 4 + Number(lineStart) * 2 + (needsValue ? 1 : 0)
+  },
   reuse(state, node, stack, input) {
     const cursor = node.cursor()
     if (!cursor.lastChild()) return shift(state, node.type.id, stack, input)
@@ -125,8 +136,9 @@ const operators = new Map<string, number>([
   ['\\', terms.LambdaStart],
 ])
 
-function symbol(c: number): boolean {
-  return c >= 0 && /[!#%&*./?@\\^:\-\p{Sm}\p{So}\p{Sc}]/u.test(String.fromCharCode(c))
+function symbol(input: InputStream, offset: number): string {
+  const pair = String.fromCharCode(input.peek(offset), input.peek(offset + 1))
+  return /^(?:[!#$%&*+./<=>?@\\^|~:\-]|(?!\p{ASCII})[\p{P}\p{S}])/u.exec(pair)?.[0] ?? ''
 }
 
 function letter(c: number): boolean {
@@ -149,13 +161,16 @@ function scan(input: InputStream, stack: Stack): [number, number] {
         return [keyword, i]
       return [terms.VariableName, i]
     }
-    if (input.peek(i) !== DOT || !(letter(input.peek(i + 1)) || symbol(input.peek(i + 1))))
+    if (input.peek(i) !== DOT || !(letter(input.peek(i + 1)) || symbol(input, i + 1)))
       return [terms.Constructor, i]
     i++
   }
   const start = i
   let op = ''
-  while (symbol(input.peek(i))) op += String.fromCharCode(input.peek(i++))
+  for (let ch = symbol(input, i); ch; ch = symbol(input, i)) {
+    op += ch
+    i += ch.length
+  }
   return [
     operators.get(op) ?? (input.peek(start) === COLON ? terms.ConstructorOperator : terms.Operator),
     i,
@@ -166,7 +181,7 @@ function startsComment(input: InputStream, offset: number): boolean {
   if (input.peek(offset) !== DASH || input.peek(offset + 1) !== DASH) return false
   offset += 2
   while (input.peek(offset) === DASH) offset++
-  return !symbol(input.peek(offset))
+  return !symbol(input, offset)
 }
 
 function comment(input: InputStream): boolean {
@@ -185,7 +200,7 @@ function comment(input: InputStream): boolean {
         i++
       }
     }
-    input.acceptToken(pragma ? terms.Pragma : terms.BlockComment, i)
+    input.acceptToken(depth ? terms.unfinished : pragma ? terms.Pragma : terms.BlockComment, i)
     return true
   }
   const directive = c === HASH && (!input.pos || lineBreak(input.peek(-1))) && letter(input.peek(1))
@@ -207,7 +222,7 @@ export const tokens: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     const c = input.next
     if ((c >= 0 && (c <= SPACE || /\s/u.test(String.fromCharCode(c)))) || comment(input)) return
-    const { frame, lineStart } = stack.context as Layout
+    const { frame, lineStart, needsValue } = stack.context as Layout
     const [term, length] = scan(input, stack)
     if (c !== LEFT_BRACE && term !== terms.moduleKeyword && stack.canShift(terms.indent)) {
       input.acceptToken(frame && column(input) <= frame.column ? terms.emptyLayout : terms.indent)
@@ -221,7 +236,10 @@ export const tokens: ExternalTokenizer = new ExternalTokenizer(
         c === RIGHT_BRACKET ||
         c === RIGHT_BRACE ||
         (c === COMMA && !stack.canShift(terms.comma)) ||
-        ((term === terms.Equals ||
+        ((term === terms.Bar ||
+          term === terms.Range ||
+          term === terms.BindArrow ||
+          term === terms.Equals ||
           term === terms.Arrow ||
           term === terms.inKeyword ||
           term === terms.thenKeyword ||
@@ -229,11 +247,14 @@ export const tokens: ExternalTokenizer = new ExternalTokenizer(
           term === terms.ofKeyword ||
           term === terms.whereKeyword) &&
           !stack.canShift(term))
-      if ((col < frame.column || boundary) && stack.canShift(terms.dedent)) {
+      if (
+        (col < frame.column && needsValue) ||
+        ((col < frame.column || boundary) && stack.canShift(terms.dedent))
+      ) {
         input.acceptToken(terms.dedent)
         return
       }
-      if (col === frame.column && stack.canShift(terms.layoutSep)) {
+      if (col === frame.column && (needsValue || stack.canShift(terms.layoutSep))) {
         input.acceptToken(terms.layoutSep)
         return
       }

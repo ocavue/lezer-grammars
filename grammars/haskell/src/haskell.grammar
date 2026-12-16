@@ -3,7 +3,11 @@
 @context layout from "./tokens.ts"
 @external propSource haskellHighlighting from "./highlight.ts"
 
-@skip { space | newline | Comment | BlockComment | Pragma | Directive }
+@skip { space | newline | Comment | BlockComment | UnclosedComment | Pragma | Directive }
+
+@skip {} {
+  UnclosedComment[@name=BlockComment] { unfinished blockEnd }
+}
 
 ModuleHeader { moduleKeyword Constructor Exports? whereKeyword }
 Exports { "(" (Export (comma Export)* comma?)? ")" }
@@ -81,7 +85,7 @@ Record { OpenBrace (Field (comma Field)*)? CloseBrace }
 Field { VariableName (Equals Expression)? }
 
 @external tokens tokens from "./tokens.ts" {
-  emptyLayout, indent, dedent, layoutSep, Comment, BlockComment, Pragma, Directive,
+  emptyLayout, indent, dedent, layoutSep, Comment, BlockComment, Pragma, unfinished, Directive,
   VariableName, Constructor, Wildcard, Operator, ConstructorOperator,
   Arrow, Constraint, BindArrow, TypeAnnotation, Bar, Equals, Range, LambdaStart,
   OpenBrace[@name="{"], CloseBrace[@name="}"],
@@ -113,9 +117,10 @@ Field { VariableName (Equals Expression)? }
 }
 
 @tokens {
+  blockEnd { "-}" }
   comma[@name=","] { "," }
   "(" ")" "[" "]" ";" "`"
-  space[@export] { $[ \t\u000b\u00a0\ufeff]+ }
+  space[@export] { $[ \t\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+ }
   newline[@export] { $[\r\n\u000c]+ }
   digit { $[0-9] }
   Number { "0" $[xX] $[a-fA-F0-9]+ | "0" $[oO] $[0-7]+ | digit+ ("." digit+)? ($[eE] $[+\-]? digit+)? }

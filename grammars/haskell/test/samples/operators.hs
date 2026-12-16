@@ -5,3 +5,6 @@ x <+> y = x ++ "-" ++ y
 label (a :*: b) = a --> b
 step = map (+ 1) . filter (`mod` 2)
 first = (1 :)
+x = a --‽ b
+y = a ‽ b -- regular comment
+z = 1 + 2
