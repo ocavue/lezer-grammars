@@ -24,6 +24,7 @@ import {
   ZERO,
   NINE,
   UNDERSCORE,
+  BOM,
 } from './unicode.ts'
 
 const words = new Map<string, number>()
@@ -65,7 +66,14 @@ function indentation(input: InputStream) {
     start = ++end
     while (input.peek(end) === SPACE || input.peek(end) === TAB) end++
   } while (line(input.peek(end)))
-  return { end, column: end - start }
+  let code = end
+  while (blockStart(input, code)) {
+    const after = commentEnd(input, code)
+    for (let i = code; i < after; i++) if (line(input.peek(i))) start = i + 1
+    code = after
+    while (input.peek(code) === SPACE || input.peek(code) === TAB) code++
+  }
+  return { end, code, column: code - start }
 }
 
 interface Level {
@@ -127,18 +135,22 @@ export const contextual: ExternalTokenizer = new ExternalTokenizer(
       return
     }
     if (!line(input.next)) return
-    const { end, column } = indentation(input)
-    const next = input.peek(end)
-    const name = next === HASH ? directive(input, end) : null
-    if (commentLine(input, end)) input.acceptToken(t.commentBreak, end)
+    const { end, code, column } = indentation(input)
+    const next = input.peek(code)
+    const name = end === code && next === HASH ? directive(input, end) : null
+    if (
+      (code > end && (line(next) || next < 0)) ||
+      (next === SLASH && input.peek(code + 1) === SLASH)
+    )
+      input.acceptToken(t.commentBreak, end)
     else if (stack.canShift(t.innerBreak)) input.acceptToken(t.innerBreak, end)
-    else if ((name === 'else' || name === 'endif') && stack.canShift(t.branchBreak))
-      input.acceptToken(t.branchBreak, end)
+    else if (name && stack.canShift(t.branchBreak)) input.acceptToken(t.branchBreak, end)
     else if (name && stack.canShift(t.directiveBreak)) input.acceptToken(t.directiveBreak, end)
+    else if (name === 'if' || name === 'else' || name === 'endif') input.acceptToken(t.newline, end)
     else if (
       column === level.column &&
       next === BAR &&
-      !/[|>]/.test(String.fromCharCode(input.peek(end + 1))) &&
+      !/[|>]/.test(String.fromCharCode(input.peek(code + 1))) &&
       stack.canShift(t.caseBreak)
     )
       input.acceptToken(t.caseBreak, end)
@@ -192,20 +204,30 @@ function commentEnd(input: InputStream, start: number) {
     } else if (c === STAR && input.peek(i + 1) === CLOSE) {
       depth--
       i += 2
-    } else if (c === QUOTE || c === AT) i = Math.max(i + 1, stringEnd(input, i))
+    } else if (c === APOSTROPHE) i = Math.max(i + 1, characterEnd(input, i))
+    else if (c === QUOTE || c === AT) i = Math.max(i + 1, stringEnd(input, i))
     else i++
   }
   return i
 }
 
-function commentLine(input: InputStream, start: number) {
-  let i = start
-  while (blockStart(input, i)) {
-    i = commentEnd(input, i)
-    while (input.peek(i) === SPACE || input.peek(i) === TAB) i++
-    if (line(input.peek(i)) || input.peek(i) < 0) return true
+function atLineStart(input: InputStream) {
+  let i = -1
+  while (input.peek(i) === SPACE || input.peek(i) === TAB) i--
+  return input.peek(i) < 0 || line(input.peek(i)) || input.peek(i) === BOM
+}
+
+function characterEnd(input: InputStream, start: number) {
+  let end = start + 2
+  if (input.peek(start + 1) === ESCAPE) {
+    const escape = String.fromCharCode(input.peek(start + 2))
+    end =
+      start +
+      3 +
+      (escape === 'u' ? 4 : escape === 'U' ? 8 : escape === 'x' || /\d/.test(escape) ? 2 : 0)
   }
-  return input.peek(i) === SLASH && input.peek(i + 1) === SLASH
+  if (input.peek(end) !== APOSTROPHE) return start
+  return end + 1 + (input.peek(end + 1) === BYTE ? 1 : 0)
 }
 
 function digit(c: number) {
@@ -222,28 +244,33 @@ const operators = new Map([
 
 export const literals: ExternalTokenizer = new ExternalTokenizer((input) => {
   const c = input.next
-  if (c === HASH && directive(input, 0)) {
+  if (c === HASH && atLineStart(input) && directive(input, 0)) {
     while (input.peek(0) >= 0 && !line(input.peek(0))) input.advance()
     input.acceptToken(t.Directive)
   } else if (digit(c)) {
     let i = 1
     while (digit(input.peek(i)) || input.peek(i) === UNDERSCORE) i++
-    if (input.peek(i) === DOT && input.peek(i + 1) !== DOT && !digit(input.peek(i + 1)))
-      input.acceptToken(t.trailingFloat, i + 1)
+    if (input.peek(i) === DOT && input.peek(i + 1) !== DOT && !digit(input.peek(i + 1))) {
+      i++
+      if (/e/i.test(String.fromCharCode(input.peek(i)))) {
+        let exponent = i + 1
+        if (/[+-]/.test(String.fromCharCode(input.peek(exponent)))) exponent++
+        if (digit(input.peek(exponent))) {
+          i = exponent + 1
+          while (digit(input.peek(i)) || input.peek(i) === UNDERSCORE) i++
+        }
+      }
+      if (/[fm]/i.test(String.fromCharCode(input.peek(i)))) i++
+      input.acceptToken(t.trailingFloat, i)
+    }
   } else if (c === SLASH && input.peek(1) === SLASH) {
     while (input.peek(0) >= 0 && !line(input.peek(0))) input.advance()
     input.acceptToken(t.Comment)
   } else if (blockStart(input, 0)) {
     input.acceptToken(t.Comment, commentEnd(input, 0))
   } else if (c === APOSTROPHE) {
-    let end = 2
-    if (input.peek(1) === ESCAPE) {
-      const escape = String.fromCharCode(input.peek(2))
-      end =
-        3 + (escape === 'u' ? 4 : escape === 'U' ? 8 : escape === 'x' || /\d/.test(escape) ? 2 : 0)
-    }
-    if (input.peek(end) === APOSTROPHE)
-      input.acceptToken(t.Character, end + 1 + (input.peek(end + 1) === BYTE ? 1 : 0))
+    const end = characterEnd(input, 0)
+    if (end) input.acceptToken(t.Character, end)
   } else {
     if (c === QUOTE || c === AT || c === DOLLAR) {
       const end = stringEnd(input, 0)

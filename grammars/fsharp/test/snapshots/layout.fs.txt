@@ -57,13 +57,13 @@
    │        in Program › LetDeclaration › Binding › Conditional › Block › Expression
 18 │ #else
    │ └───┴─ Directive · meta
-   │        in Program › LetDeclaration › Binding › Conditional
+   │        in Program › LetDeclaration › Binding › Conditional › Block
 19 │     2
    │     └─ Number · number
    │        in Program › LetDeclaration › Binding › Conditional › Block › Expression
 20 │ #endif
    │ └────┴─ Directive · meta
-   │         in Program › LetDeclaration › Binding › Conditional
+   │         in Program › LetDeclaration › Binding › Conditional › Block
 21 │ let next = 3
    │ └─┤ └──┤ │ └─ Number · number               in Program › LetDeclaration › Binding › Expression
    │   │    │ └─── Equal · operator              in Program › LetDeclaration › Binding
@@ -82,3 +82,96 @@
 25 │     42
    │     └┴─ Number · number
    │         in Program › LetDeclaration › Binding › Block › Expression
+26 │
+27 │ (* let c = '"' *)
+   │ └───────────────┴─ Comment · comment
+   │                    in Program
+28 │ let preserved = 4
+   │ └─┤ └───────┤ │ └─ Number · number               in Program › LetDeclaration › Binding › Expression
+   │   │         │ └─── Equal · operator              in Program › LetDeclaration › Binding
+   │   │         └───── VariableName · variableName   in Program › LetDeclaration › Binding
+   │   └─────────────── LetKeyword · keyword          in Program › LetDeclaration
+29 │
+30 │ let leading =
+   │ └─┤ └─────┤ └─ Equal · operator              in Program › LetDeclaration › Binding
+   │   │       └─── VariableName · variableName   in Program › LetDeclaration › Binding
+   │   └─────────── LetKeyword · keyword          in Program › LetDeclaration
+31 │ (* note *) 1
+   │ └────────┤ └─ Number · number     in Program › LetDeclaration › Binding › Block › Expression
+   │          └─── Comment · comment   in Program › LetDeclaration › Binding › Block
+32 │ let following = 4
+   │ └─┤ └───────┤ │ └─ Number · number               in Program › LetDeclaration › Binding › Expression
+   │   │         │ └─── Equal · operator              in Program › LetDeclaration › Binding
+   │   │         └───── VariableName · variableName   in Program › LetDeclaration › Binding
+   │   └─────────────── LetKeyword · keyword          in Program › LetDeclaration
+33 │
+34 │ let update () =
+   │ └─┤ └────┤ ││ └─ Equal · operator              in Program › LetDeclaration › Binding
+   │   │      │ │└─── ")" · punctuation             in Program › LetDeclaration › Binding › Pattern › ParenthesizedExpression
+   │   │      │ └──── "(" · punctuation             in Program › LetDeclaration › Binding › Pattern › ParenthesizedExpression
+   │   │      └────── VariableName · variableName   in Program › LetDeclaration › Binding › Pattern
+   │   └───────────── LetKeyword · keyword          in Program › LetDeclaration
+35 │     let x = 1
+   │     └─┤ │ │ └─ Number · number               in Program › LetDeclaration › Binding › Block › LetDeclaration › Binding › Expression
+   │       │ │ └─── Equal · operator              in Program › LetDeclaration › Binding › Block › LetDeclaration › Binding
+   │       │ └───── VariableName · variableName   in Program › LetDeclaration › Binding › Block › LetDeclaration › Binding
+   │       └─────── LetKeyword · keyword          in Program › LetDeclaration › Binding › Block › LetDeclaration
+36 │ #if DEBUG
+   │ └───────┴─ Directive · meta
+   │            in Program › LetDeclaration › Binding › Block
+37 │     x + 1
+   │     │ │ └─ Number · number
+   │     │ └─── Operator · operator
+   │     └───── VariableName · variableName
+   │            in Program › LetDeclaration › Binding › Block › Expression › BinaryExpression
+38 │ #else
+   │ └───┴─ Directive · meta
+   │        in Program › LetDeclaration › Binding › Block
+39 │     x
+   │     └─ VariableName · variableName
+   │        in Program › LetDeclaration › Binding › Block › Expression
+40 │ #endif
+   │ └────┴─ Directive · meta
+   │         in Program › LetDeclaration › Binding › Block
+41 │ let outside = 4
+   │ └─┤ └─────┤ │ └─ Number · number               in Program › LetDeclaration › Binding › Expression
+   │   │       │ └─── Equal · operator              in Program › LetDeclaration › Binding
+   │   │       └───── VariableName · variableName   in Program › LetDeclaration › Binding
+   │   └───────────── LetKeyword · keyword          in Program › LetDeclaration
+42 │
+43 │ let nested =
+   │ └─┤ └────┤ └─ Equal · operator              in Program › LetDeclaration › Binding
+   │   │      └─── VariableName · variableName   in Program › LetDeclaration › Binding
+   │   └────────── LetKeyword · keyword          in Program › LetDeclaration
+44 │ #if A
+   │ └───┴─ Directive · meta
+   │        in Program › LetDeclaration › Binding › Conditional
+45 │ #if B
+   │ └───┴─ Directive · meta
+   │        in Program › LetDeclaration › Binding › Conditional
+46 │     1
+   │     └─ Number · number
+   │        in Program › LetDeclaration › Binding › Conditional › Block › Expression
+47 │ #else
+   │ └───┴─ Directive · meta
+   │        in Program › LetDeclaration › Binding › Conditional › Block
+48 │     2
+   │     └─ Number · number
+   │        in Program › LetDeclaration › Binding › Conditional › Block › Expression
+49 │ #endif
+   │ └────┴─ Directive · meta
+   │         in Program › LetDeclaration › Binding › Conditional › Block
+50 │ #else
+   │ └───┴─ Directive · meta
+   │        in Program › LetDeclaration › Binding › Conditional › Block
+51 │     3
+   │     └─ Number · number
+   │        in Program › LetDeclaration › Binding › Conditional › Block › Expression
+52 │ #endif
+   │ └────┴─ Directive · meta
+   │         in Program › LetDeclaration › Binding › Conditional › Block
+53 │ let finalValue = 4
+   │ └─┤ └────────┤ │ └─ Number · number               in Program › LetDeclaration › Binding › Expression
+   │   │          │ └─── Equal · operator              in Program › LetDeclaration › Binding
+   │   │          └───── VariableName · variableName   in Program › LetDeclaration › Binding
+   │   └──────────────── LetKeyword · keyword          in Program › LetDeclaration

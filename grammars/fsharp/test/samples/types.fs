@@ -16,3 +16,5 @@ module Constraints =
     let close (x: #IDisposable) = x
     let items (x: #IEnumerable<int>) = x
     let resultOf (x: #result) = x
+    let many (x: #I list) = x
+    let ok = 4
