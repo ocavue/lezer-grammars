@@ -11,3 +11,8 @@ define i32 @sum(i32 %a, i32 %b) {
     %b
   ret i32 %total
 }
+define i8 @offset(i8 %n) {
+  %result = add i8 %n,
+    trunc (i32 257 to i8)
+  ret i8 %result
+}

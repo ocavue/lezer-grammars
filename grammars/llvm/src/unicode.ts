@@ -6,3 +6,5 @@ export const PERCENT = 37
 export const AT = 64
 export const QUOTE = 34
 export const EQUALS = 61
+export const HASH = 35
+export const PAREN_OPEN = 40

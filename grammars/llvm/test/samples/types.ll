@@ -5,3 +5,10 @@
 define %Pair @identity(%Pair %value) {
   ret %Pair %value
 }
+%T = type { i32 }
+%U = type { %T, [2 x %T] }
+declare %T @g(%T)
+define %T @wrap(%T %T) {
+  %x = call %T @g(%T %T)
+  ret %T %x
+}

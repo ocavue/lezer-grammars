@@ -7,3 +7,13 @@ define i32 @recover() {
   %y = mul i32 3, 4
   ret i32 %y
 }
+define i32 @unnamed() {
+  %x = add i32 1,
+  mul i32 3, 4
+  ret i32 1
+}
+define i32 @record() {
+  %x = add i32 1,
+  #dbg_label(!1, !2)
+  ret i32 1
+}
