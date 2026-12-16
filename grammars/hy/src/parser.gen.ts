@@ -2,24 +2,24 @@
 import {LRParser} from "@lezer/lr"
 import {strings, classify} from "./tokens.ts"
 import {hyHighlighting} from "./highlight.ts"
-const spec_ReaderMacro = {__proto__:null,"#_":26, "#^":72, "#*":76, "#**":80}
+const spec_ReaderMacro = {__proto__:null,"#_":26, "#^":44, "#*":80, "#**":84}
 export const parser: LRParser = LRParser.deserialize({
   version: 14,
-  states: "(vQ]QROOP!mOQOOOOQP'#DY'#DYQ]QROOO!rQRO'#ClO#SQRO'#CoO#ZQRO'#CrO#bQRO'#CtO#iQRO'#CvO]QRO'#CwO]QRO'#CyO]QRO'#C{O]QRO'#C}O]QRO'#DPO]QRO'#DRO]QRO'#DTOOQP'#DV'#DVOOQP'#D^'#D^P#pQRO'#CgPOOO)C?Q)C?QOOQP-E7W-E7WO%QQRO,59WOOQP,59W,59WO%QQRO,59WO%XQRO,59WO%cQRO,59ZOOQP,59Z,59ZO%jQRO,59^OOQP,59^,59^O%qQRO,59`OOQP,59`,59`O%xQRO,59bOOQP,59b,59bOOQP,59c,59cOOQP,59e,59eOOQP,59g,59gOOQP,59i,59iO]QRO,59kOOQP,59m,59mOOQP,59o,59oPOOO,59R,59ROOQP1G.r1G.rO&PQRO1G.rO&PQRO1G.rOOQP1G.u1G.uOOQP1G.x1G.xOOQP1G.z1G.zOOQP1G.|1G.|OOQP1G/V1G/VOOQP7+$^7+$^O&WQRO7+$^OOQP<<Gx<<GxP#pQRO'#CwP#pQRO'#CyP#pQRO'#C{P#pQRO'#C}P#pQRO'#DRP#pQRO'#DTP#pQRO,59kP]QRO'#DP",
-  stateData: "&b~O!POSYOS]PQ~OPaOQaORaOSaOTaO[aO_SObTOeUOgVOiWOlXOnYOpZOr[Ot]Ov^Ox_OzaO!R`O~O]bO~OUgOVgOWhO^fO~P]OajO~P]OdlO~P]O^nO~P]OdpO~P]OPaOQaORaOSaOTaO[aO_SObTOeUOgVOiWOl!UOn!VOp!WOr!XOt!]Ov!YOx!ZOzaO!R`O~O^yO~P]OX{O^yO~P]Oa|O~P]Od}O~P]O^!OO~P]Od!PO~P]O^!RO~P]O^!TO~P]OY[~",
-  goto: "$z!RPPPPPPPPPPP!SPPPP!VPP!VPP!VP!VP!V!VP!VP!VP!VP!VP!VP!VP!VPP!{PPP#pRcP!gaORSTUVWXYZ[]^_beghikmouz{!S!U!V!W!X!Y!Z![!]QRO`dReikmoz!SQeSQiTQkUQmVQoWSzghR!S{rQORSTUVWeghikmoz{!SSqX!USrY!VSsZ!WSt[!XQu]Sv^!YSw_!ZQxbS!Qu![R![!]",
-  nodeNames: "⚠ String BracketString Number Boolean None Operator SpecialKeyword DefKeyword DefName Comment Discard ReaderMacro #_ ) ( Expression ] [ List } { Dict #( Tuple #{ Set Quote ' Quasiquote ` Unquote ~ UnquoteSplice ~@ Annotation #^ UnpackIterable #* UnpackMapping #** Symbol Keyword Program",
-  maxTerm: 49,
+  states: ")fQ]QROOP!mOQOOOOQP'#D['#D[Q]QROOO!rQRO'#CpO!yQRO'#ClO#ZQRO'#CuO#bQRO'#CwO#iQRO'#CyO]QRO'#CzO]QRO'#C|O]QRO'#DOO]QRO'#DQO]QRO'#DTO]QRO'#DVOOQP'#DX'#DXOOQP'#D`'#D`O]QRO'#DSP#pQRO'#CgPOOO)C?S)C?SOOQP-E7Y-E7YO%QQRO,59[OOQP,59[,59[O%XQRO,59WO%`QRO'#DaOOQP,59W,59WO%XQRO,59WO&vQRO,59aOOQP,59a,59aO&}QRO,59cOOQP,59c,59cO'UQRO,59eOOQP,59e,59eOOQP,59f,59fOOQP,59h,59hOOQP,59j,59jOOQP,59l,59lOOQP,59o,59oOOQP,59q,59qO]QRO,59nPOOO,59R,59ROOQP1G.v1G.vOOQP1G.r1G.rOOQP'#DZ'#DZO']QRO,59{OOQP,59{,59{O]QRO'#CqO(sQRO1G.rOOQP1G.{1G.{OOQP1G.}1G.}OOQP1G/P1G/POOQP1G/Y1G/YOOQP-E7X-E7XOOQP1G/g1G/gO(zQRO,59]OOQP7+$^7+$^OOQP1G.w1G.wP#pQRO'#CzP#pQRO'#C|P#pQRO'#DOP#pQRO'#DQP#pQRO'#DTP#pQRO'#DVP#pQRO,59nP]QRO'#DS",
+  stateData: ")U~O!ROSYOS]PQ~OP`OQ`OR`OS`OT`O[`O_TOa`OcSOfaOhUOjVOlWOoXOqYOsZOu[Ox]Oz^O!U_O~O]bO~ObfO~P]OUjOVjOWhO^iO~P]OglO~P]O^nO~P]OgpO~P]OP`OQ`OR`OS`OT`O[`O_TOa`OcSOf!bOhUOjVOlWOo!ZOq![Os!]Ou!^Ox!_Oz!`O!U_O~ObyO~P]O^zO~P]OX}Oa{OcSOf!OOP!TXQ!TXR!TXS!TXT!TX[!TX^!TX_!TXh!TXj!TXl!TXo!TXq!TXs!TXu!TXx!TXz!TX!U!TX~Og!QO~P]O^!RO~P]Og!SO~P]OX!VOa{OcSOf!OOP!TaQ!TaR!TaS!TaT!Ta[!Ta^!Ta_!Tah!Taj!Tal!Tao!Taq!Tas!Tau!Tax!Taz!Ta!U!Ta~O^!XO~P]OX!YO~P]OY[~",
+  goto: "&S!UPPPPPPPPPPP!VPPPP!YPPP!}#vPPP!YP!YP!Y!YP!YP!YP!YP!Y!YP!YP!YP#|$SPPP$r&PRcP!e`ORSTUVWXYZ[]^abegjkmow!O!P!W!Z![!]!^!_!`!a!b!d`ORSTUVWXYZ[]^abegjkmow!O!P!W!Z![!]!^!_!`!a!bT{h|Q}hR!V|Q|hR!U|QRO^dRegkmo!PQeSQgTQkUQmVQoWR!PjlQORSTUVWegjkmo!PSqX!ZSrY![SsZ!]St[!^Su]!_Sv^!`QwaQxbS!Tw!aQ!W!OQ!Y!WR!a!bRjT",
+  nodeNames: "⚠ String BracketString Number Boolean None Operator SpecialKeyword DefKeyword DefName Comment Discard ReaderMacro #_ ) ( Expression Keyword ] [ List Annotation #^ } { Dict #( Tuple #{ Set Quote ' Quasiquote ` Unquote ~ UnquoteSplice ~@ Annotation UnpackIterable #* UnpackMapping #** Symbol Program",
+  maxTerm: 52,
   nodeProps: [
-    ["openedBy", 14,"( #(",17,"[",20,"{ #{"],
-    ["closedBy", -2,15,23,")",18,"]",-2,21,25,"}"]
+    ["openedBy", 14,"( #(",18,"[",23,"{ #{"],
+    ["closedBy", -2,15,26,")",19,"]",-2,24,28,"}"]
   ],
   propSources: [hyHighlighting],
   skippedNodes: [0,10,11,13],
-  repeatNodeCount: 1,
-  tokenData: "+o~RoOX#SXY$WYZ$WZ[$W[]$W]^$W^p#Spq$Wqr#Sst$otw#Swx)dxy)iyz)nz![#S![!])s!]!^(h!^!}#S!}#O*w#O#P#S#P#Q*|#Q#S#S#S#T+R#T#o#S#o#p+W#p#q#S#q#r+]#r#s+b#s;'S#S;'S;=`$Q<%lO#S~#X]!R~OX#S^p#Sqr#Ssw#Sz!]#S!^!}#S#O#P#S#Q#S#S#T#o#S#p#q#S#s;'S#S;'S;=`$Q<%lO#S~$TP;=`<%l#S~$]U!P~XY$WYZ$WZ[$W[]$W]^$Wpq$W~$r_OX%q^p%qqr&usw%qxy)Yz!]%q!^!}%q#O#P%q#Q#S%q#T#o%q#o#p)_#p#q%q#s;'S%q;'S;=`&o<%lO%q~%v][~OX%q^p%qqr%qsw%qz!]%q!^!}%q#O#P%q#Q#S%q#T#o%q#p#q%q#s;'S%q;'S;=`&o<%lO%q~&rP;=`<%l%q~&|hY~[~OX&uXY(hZ](h^p&upq(hqr&urs(hsw&uwz(hz!]&u!]!^(h!^!}&u!}#O(h#O#P&u#P#Q(h#Q#S&u#S#T(h#T#o&u#o#p(h#p#q&u#q#s(h#s;'S&u;'S;=`)S<%lO&u~(mTY~OY(hZ](h^;'S(h;'S;=`(|<%lO(h~)PP;=`<%l(h~)VP;=`<%l&u~)_Og~~)dOi~~)iOl~~)nO_~~)sO^~~)x]z~OX)s^p)sqr)ssw)sz!])s!^!})s#O#P)s#Q#S)s#T#o)s#p#q)s#s;'S)s;'S;=`*q<%lO)s~*tP;=`<%l)s~*|Ob~~+ROa~~+WOn~~+]Oe~~+bOd~~+gPp~!b!c+j~+oOr~",
+  repeatNodeCount: 2,
+  tokenData: "+o~RoOX#SXY$WYZ$WZ[$W[]$W]^$W^p#Spq$Wqr#Sst$otw#Swx)dxy)iyz)nz![#S![!])s!]!^(h!^!}#S!}#O*w#O#P#S#P#Q*|#Q#S#S#S#T+R#T#o#S#o#p+W#p#q#S#q#r+]#r#s+b#s;'S#S;'S;=`$Q<%lO#S~#X]!U~OX#S^p#Sqr#Ssw#Sz!]#S!^!}#S#O#P#S#Q#S#S#T#o#S#p#q#S#s;'S#S;'S;=`$Q<%lO#S~$TP;=`<%l#S~$]U!R~XY$WYZ$WZ[$W[]$W]^$Wpq$W~$r_OX%q^p%qqr&usw%qxy)Yz!]%q!^!}%q#O#P%q#Q#S%q#T#o%q#o#p)_#p#q%q#s;'S%q;'S;=`&o<%lO%q~%v][~OX%q^p%qqr%qsw%qz!]%q!^!}%q#O#P%q#Q#S%q#T#o%q#p#q%q#s;'S%q;'S;=`&o<%lO%q~&rP;=`<%l%q~&|hY~[~OX&uXY(hZ](h^p&upq(hqr&urs(hsw&uwz(hz!]&u!]!^(h!^!}&u!}#O(h#O#P&u#P#Q(h#Q#S&u#S#T(h#T#o&u#o#p(h#p#q&u#q#s(h#s;'S&u;'S;=`)S<%lO&u~(mTY~OY(hZ](h^;'S(h;'S;=`(|<%lO(h~)PP;=`<%l(h~)VP;=`<%l&u~)_Oj~~)dOl~~)iOo~~)nO_~~)sO^~~)x]a~OX)s^p)sqr)ssw)sz!])s!^!})s#O#P)s#Q#S)s#T#o)s#p#q)s#s;'S)s;'S;=`*q<%lO)s~*tP;=`<%l)s~*|Oc~~+ROb~~+WOq~~+]Oh~~+bOg~~+gPs~!b!c+j~+oOu~",
   tokenizers: [strings, 0],
-  topRules: {"Program":[0,43]},
-  specialized: [{term: 49, get: (value: any, stack: any) => (classify(value, stack) << 1), external: classify},{term: 12, get: (value: keyof typeof spec_ReaderMacro) => spec_ReaderMacro[value] || -1}],
-  tokenPrec: 245
+  topRules: {"Program":[0,44]},
+  specialized: [{term: 52, get: (value: any, stack: any) => (classify(value, stack) << 1), external: classify},{term: 12, get: (value: keyof typeof spec_ReaderMacro) => spec_ReaderMacro[value] || -1}],
+  tokenPrec: 371
 })

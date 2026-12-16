@@ -5,3 +5,6 @@ export const QUOTE = 34
 export const BACKSLASH = 92
 export const LEFT_BRACE = 123
 export const RIGHT_BRACE = 125
+export const SEMICOLON = 59
+export const LF = 10
+export const CR = 13

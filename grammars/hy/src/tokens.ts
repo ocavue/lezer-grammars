@@ -1,7 +1,18 @@
-import { ExternalTokenizer, type Stack } from '@lezer/lr'
+import { ExternalTokenizer, type InputStream, type Stack } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { HASH, OPEN, CLOSE, QUOTE, BACKSLASH, LEFT_BRACE, RIGHT_BRACE } from './unicode.ts'
+import {
+  SEMICOLON,
+  LF,
+  CR,
+  HASH,
+  OPEN,
+  CLOSE,
+  QUOTE,
+  BACKSLASH,
+  LEFT_BRACE,
+  RIGHT_BRACE,
+} from './unicode.ts'
 
 const definitions = new Set(['defn', 'defmacro', 'defreader', 'defclass'])
 const special = new Set(
@@ -10,9 +21,20 @@ const special = new Set(
   ),
 )
 const decimal = /^(?:NaN|Inf|(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?)$/
+
+function asciiDigit(digit: string) {
+  const code = digit.codePointAt(0)!
+  let start = code
+  while (/\p{Nd}/u.test(String.fromCodePoint(start - 1))) start--
+  return String((code - start) % 10)
+}
+
 function numeric(text: string) {
   if (/^[+-]j$/i.test(text)) return true
-  const value = text.replaceAll(/(?!^)[_,]/g, '').replace(/^[+-]/, '')
+  const value = text
+    .replaceAll(/(?!\d)\p{Nd}/gu, asciiDigit)
+    .replaceAll(/(?!^)[_,]/g, '')
+    .replace(/^[+-]/, '')
   if (/^0(?:x[\da-f]+|o[0-7]+|b[01]+)$/i.test(value)) return true
   if (!/j$/i.test(value)) return decimal.test(value)
   const parts = value.slice(0, -1).split(/(?<!E)[+-]/i)
@@ -35,7 +57,7 @@ export function classify(value: unknown, stack: unknown): number {
   return special.has(word) ? terms.SpecialKeyword : terms.Operator
 }
 
-export const strings: ExternalTokenizer = new ExternalTokenizer((input) => {
+function openString(input: InputStream) {
   const next = () => input.next
   if (next() === HASH && input.peek(1) === OPEN) {
     input.advance(2)
@@ -46,45 +68,61 @@ export const strings: ExternalTokenizer = new ExternalTokenizer((input) => {
       input.advance()
     }
     input.advance()
-    const end = ']' + delimiter + ']'
-    let matched = 0
-    while (next() >= 0) {
-      const c = next()
-      input.advance()
-      if (c === end.charCodeAt(matched)) matched++
-      else matched = c === CLOSE ? 1 : 0
-      if (matched === end.length) {
-        input.acceptToken(terms.BracketString)
-        return
-      }
-    }
-    return
+    return { end: ']' + delimiter + ']', formatted: /^f(?:-|$)/.test(delimiter), depth: 0 }
   }
   let prefix = ''
-  while (prefix.length < 2 && 'brft'.includes(String.fromCharCode(next()))) {
-    prefix += String.fromCharCode(next())
-    input.advance()
+  while (prefix.length < 2 && 'brft'.includes(String.fromCharCode(input.peek(prefix.length)))) {
+    prefix += String.fromCharCode(input.peek(prefix.length))
   }
-  if (next() !== QUOTE || (prefix.length === 2 && !/^(?:r[bft]|[bft]r)$/.test(prefix))) return
-  input.advance()
-  const formatted = /[ft]/.test(prefix)
-  let depth = 0
-  let quoted = false
+  if (
+    input.peek(prefix.length) !== QUOTE ||
+    (prefix.length === 2 && !/^(?:r[bft]|[bft]r)$/.test(prefix))
+  )
+    return
+  input.advance(prefix.length + 1)
+  return { end: '"', formatted: /[ft]/.test(prefix), depth: 0 }
+}
+
+export const strings: ExternalTokenizer = new ExternalTokenizer((input) => {
+  const first = openString(input)
+  if (!first) return
+  const frames = [first]
+  const next = () => input.next
   while (next() >= 0) {
+    const frame = frames[frames.length - 1]
     const c = next()
-    input.advance()
-    if (c === BACKSLASH && next() >= 0) input.advance()
-    else if (c === QUOTE) {
-      if (!depth) {
-        input.acceptToken(terms.String)
-        return
+    if (frame.depth) {
+      if (c === SEMICOLON) {
+        while (next() >= 0 && next() !== LF && next() !== CR) input.advance()
+        continue
       }
-      quoted = !quoted
-    } else if (formatted && !quoted) {
-      if (c === LEFT_BRACE) {
-        if (!depth && next() === LEFT_BRACE) input.advance()
-        else depth++
-      } else if (c === RIGHT_BRACE && depth) depth--
+      const nested = openString(input)
+      if (nested) {
+        frames.push(nested)
+        continue
+      }
+      if (c === LEFT_BRACE) frame.depth++
+      if (c === RIGHT_BRACE) frame.depth--
+      input.advance()
+      continue
+    }
+    input.advance()
+    if (c === BACKSLASH && frame.end === '"' && next() >= 0) {
+      input.advance()
+    } else if (c === frame.end.charCodeAt(0)) {
+      let i = 1
+      while (i < frame.end.length && input.peek(i - 1) === frame.end.charCodeAt(i)) i++
+      if (i === frame.end.length) {
+        if (i > 1) input.advance(i - 1)
+        frames.pop()
+        if (frames.length === 0) {
+          input.acceptToken(first.end === '"' ? terms.String : terms.BracketString)
+          return
+        }
+      }
+    } else if (frame.formatted && c === LEFT_BRACE) {
+      if (next() === LEFT_BRACE) input.advance()
+      else frame.depth++
     }
   }
 })

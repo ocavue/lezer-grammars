@@ -8,7 +8,10 @@ form {
   Symbol | Number | Keyword | Boolean | None | String | BracketString
 }
 
-Expression { "(" (Operator | SpecialKeyword | DefKeyword DefName?)? form* ")" }
+Expression { "(" (Operator | SpecialKeyword | definition)? form* ")" }
+@precedence { prefix }
+definition { DefKeyword (!prefix Keyword | !prefix List)* (DefName | !prefix annotatedName)? }
+annotatedName[@name=Annotation] { annotationPrefix form (DefName | form) }
 List { "[" form* "]" }
 Dict { "{" form* "}" }
 Tuple { "#(" form* ")" }
@@ -18,7 +21,8 @@ Quasiquote { "`" form }
 Unquote { "~" form }
 UnquoteSplice { "~@" form }
 Discard { @specialize[@name="#_"]<ReaderMacro, "#_"> form }
-Annotation { @specialize[@name="#^"]<ReaderMacro, "#^"> form form }
+annotationPrefix { @specialize[@name="#^"]<ReaderMacro, "#^"> }
+Annotation { annotationPrefix form form }
 UnpackIterable { @specialize[@name="#*"]<ReaderMacro, "#*"> form }
 UnpackMapping { @specialize[@name="#**"]<ReaderMacro, "#**"> form }
 Symbol { identifier }
