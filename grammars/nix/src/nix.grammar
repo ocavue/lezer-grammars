@@ -123,7 +123,7 @@ InheritFrom { "(" expr ")" }
 
 AttrPath { attr ("." attr)* }
 
-attr { Identifier | Null | Boolean | String | Interpolation }
+attr { Identifier | Null | Boolean | orKw | String | Interpolation }
 
 Interpolation { "${" expr "}" }
 
@@ -151,7 +151,8 @@ inheritKw[@name=inherit] { @specialize<Identifier, "inherit"> }
   pathLiteral,
   pathStart,
   pathFragment,
-  SearchPath
+  SearchPath,
+  URI
 }
 
 @external tokens stringTokenizer from "./tokens.ts" {
@@ -169,8 +170,7 @@ inheritKw[@name=inherit] { @specialize<Identifier, "inherit"> }
 
   Identifier { $[a-zA-Z_] $[a-zA-Z0-9_'\-]* }
   Integer { @digit+ }
-  Float { @digit+ "." @digit* ($[eE] $[+\-]? @digit+)? }
-  URI { $[a-zA-Z] $[a-zA-Z0-9+\-.]* ":" $[a-zA-Z0-9%/?:@&=+$,\-_.!~*']+ }
+  Float { (@digit+ "." @digit* | "0"? "." @digit+) ($[eE] $[+\-]? @digit+)? }
   Ellipsis { "..." }
 
   quote[@name='"'] { '"' }
@@ -181,7 +181,8 @@ inheritKw[@name=inherit] { @specialize<Identifier, "inherit"> }
   "." "," ";" ":" "@" "=" "?"
   "->" "||" "&&" "==" "!=" "<" ">" "<=" ">=" "//" "+" "-" "*" "/" "++" "!"
 
-  @precedence { URI, Float, Integer, Identifier }
+  @precedence { Float, Integer, Identifier }
+  @precedence { Float, "." }
   @precedence { BlockComment, "/" }
   @precedence { Ellipsis, "." }
 }

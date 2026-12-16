@@ -16,7 +16,8 @@ export const nixHighlighting: NodePropSource = styleTags({
   'Path SearchPath': tags.special(tags.string),
   URI: tags.url,
   Identifier: tags.variableName,
-  'AttrPath/Identifier AttrPath/Null AttrPath/Boolean Inherit/Identifier': tags.propertyName,
+  'AttrPath/Identifier AttrPath/or AttrPath/Null AttrPath/Boolean Inherit/Identifier':
+    tags.propertyName,
   'Formal/Identifier Function/Identifier': tags.definition(tags.variableName),
   Ellipsis: tags.punctuation,
   'Interpolation/"${" Interpolation/"}"': tags.special(tags.brace),

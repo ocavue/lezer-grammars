@@ -66,7 +66,19 @@
    │         │ │└────────────── "{" · punctuation           in Document › RecAttrSet › Inherit › InheritFrom › AttrSet
    │         │ └─────────────── "(" · punctuation           in Document › RecAttrSet › Inherit › InheritFrom
    │         └───────────────── inherit · keyword           in Document › RecAttrSet › Inherit
-10 │   sel = b.c.d;
+10 │   or = 6;
+   │   └┤ │ │└─ ";" · punctuation   in Document › RecAttrSet › Binding
+   │    │ │ └── Integer · number    in Document › RecAttrSet › Binding
+   │    │ └──── "=" · operator      in Document › RecAttrSet › Binding
+   │    └────── or · propertyName   in Document › RecAttrSet › Binding › AttrPath
+11 │   selOr = b.or;
+   │   └───┤ │ ││└┤└─ ";" · punctuation           in Document › RecAttrSet › Binding
+   │       │ │ ││ └── or · propertyName           in Document › RecAttrSet › Binding › Select › AttrPath
+   │       │ │ │└──── "." · operator              in Document › RecAttrSet › Binding › Select
+   │       │ │ └───── Identifier · variableName   in Document › RecAttrSet › Binding › Select
+   │       │ └─────── "=" · operator              in Document › RecAttrSet › Binding
+   │       └───────── Identifier · propertyName   in Document › RecAttrSet › Binding › AttrPath
+12 │   sel = b.c.d;
    │   └─┤ │ │││││└─ ";" · punctuation           in Document › RecAttrSet › Binding
    │     │ │ ││││└── Identifier · propertyName   in Document › RecAttrSet › Binding › Select › AttrPath
    │     │ │ │││└─── "." · operator              in Document › RecAttrSet › Binding › Select › AttrPath
@@ -75,7 +87,7 @@
    │     │ │ └────── Identifier · variableName   in Document › RecAttrSet › Binding › Select
    │     │ └──────── "=" · operator              in Document › RecAttrSet › Binding
    │     └────────── Identifier · propertyName   in Document › RecAttrSet › Binding › AttrPath
-11 │   selDefault = b.c.missing or 5;
+13 │   selDefault = b.c.missing or 5;
    │   └────────┤ │ ││││└─────┤ └┤ │└─ ";" · punctuation           in Document › RecAttrSet › Binding
    │            │ │ ││││      │  │ └── Integer · number            in Document › RecAttrSet › Binding › Select
    │            │ │ ││││      │  └──── or · keyword                in Document › RecAttrSet › Binding › Select
@@ -86,7 +98,7 @@
    │            │ │ └───────────────── Identifier · variableName   in Document › RecAttrSet › Binding › Select
    │            │ └─────────────────── "=" · operator              in Document › RecAttrSet › Binding
    │            └───────────────────── Identifier · propertyName   in Document › RecAttrSet › Binding › AttrPath
-12 │   selString = b."c".${"d"};
+14 │   selString = b."c".${"d"};
    │   └───────┤ │ │││ ││└┤│ ││└─ ";" · punctuation           in Document › RecAttrSet › Binding
    │           │ │ │││ ││ ││ │└── "}" · punctuation           in Document › RecAttrSet › Binding › Select › AttrPath › Interpolation
    │           │ │ │││ ││ ││ └─── "\"" · string               in Document › RecAttrSet › Binding › Select › AttrPath › Interpolation › String
@@ -99,7 +111,7 @@
    │           │ │ └───────────── Identifier · variableName   in Document › RecAttrSet › Binding › Select
    │           │ └─────────────── "=" · operator              in Document › RecAttrSet › Binding
    │           └───────────────── Identifier · propertyName   in Document › RecAttrSet › Binding › AttrPath
-13 │   has = b ? c.d;
+15 │   has = b ? c.d;
    │   └─┤ │ │ │ │││└─ ";" · punctuation           in Document › RecAttrSet › Binding
    │     │ │ │ │ ││└── Identifier · propertyName   in Document › RecAttrSet › Binding › HasAttrExpr › AttrPath
    │     │ │ │ │ │└─── "." · operator              in Document › RecAttrSet › Binding › HasAttrExpr › AttrPath
@@ -108,7 +120,7 @@
    │     │ │ └──────── Identifier · variableName   in Document › RecAttrSet › Binding › HasAttrExpr
    │     │ └────────── "=" · operator              in Document › RecAttrSet › Binding
    │     └──────────── Identifier · propertyName   in Document › RecAttrSet › Binding › AttrPath
-14 │   nested = { inner = { deep = true; }; };
+16 │   nested = { inner = { deep = true; }; };
    │   └────┤ │ │ └───┤ │ │ └──┤ │ └──┤│ ││ │└─ ";" · punctuation           in Document › RecAttrSet › Binding
    │        │ │ │     │ │ │    │ │    ││ ││ └── "}" · punctuation           in Document › RecAttrSet › Binding › AttrSet
    │        │ │ │     │ │ │    │ │    ││ │└──── ";" · punctuation           in Document › RecAttrSet › Binding › AttrSet › Binding
@@ -123,30 +135,32 @@
    │        │ │ └────────────────────────────── "{" · punctuation           in Document › RecAttrSet › Binding › AttrSet
    │        │ └──────────────────────────────── "=" · operator              in Document › RecAttrSet › Binding
    │        └────────────────────────────────── Identifier · propertyName   in Document › RecAttrSet › Binding › AttrPath
-15 │   list = [ 1 2.5 1.0e3 "s" null true false (x: x) { } [ ] ];
-   │   └──┤ │ │ │ └─┤ └───┤ │ │ └──┤ └──┤ └───┤ │││ ││ │ │ │ │ │└─ ";" · punctuation                      in Document › RecAttrSet › Binding
-   │      │ │ │ │   │     │ │ │    │    │     │ │││ ││ │ │ │ │ └── "]" · punctuation                      in Document › RecAttrSet › Binding › List
-   │      │ │ │ │   │     │ │ │    │    │     │ │││ ││ │ │ │ └──── "]" · punctuation                      in Document › RecAttrSet › Binding › List › List
-   │      │ │ │ │   │     │ │ │    │    │     │ │││ ││ │ │ └────── "[" · punctuation                      in Document › RecAttrSet › Binding › List › List
-   │      │ │ │ │   │     │ │ │    │    │     │ │││ ││ │ └──────── "}" · punctuation                      in Document › RecAttrSet › Binding › List › AttrSet
-   │      │ │ │ │   │     │ │ │    │    │     │ │││ ││ └────────── "{" · punctuation                      in Document › RecAttrSet › Binding › List › AttrSet
-   │      │ │ │ │   │     │ │ │    │    │     │ │││ │└──────────── ")" · punctuation                      in Document › RecAttrSet › Binding › List › ParenthesizedExpr
-   │      │ │ │ │   │     │ │ │    │    │     │ │││ └───────────── Identifier · variableName.definition   in Document › RecAttrSet › Binding › List › ParenthesizedExpr › Function
-   │      │ │ │ │   │     │ │ │    │    │     │ ││└─────────────── ":" · punctuation                      in Document › RecAttrSet › Binding › List › ParenthesizedExpr › Function
-   │      │ │ │ │   │     │ │ │    │    │     │ │└──────────────── Identifier · variableName.definition   in Document › RecAttrSet › Binding › List › ParenthesizedExpr › Function
-   │      │ │ │ │   │     │ │ │    │    │     │ └───────────────── "(" · punctuation                      in Document › RecAttrSet › Binding › List › ParenthesizedExpr
-   │      │ │ │ │   │     │ │ │    │    │     └─────────────────── Boolean · bool                         in Document › RecAttrSet › Binding › List
-   │      │ │ │ │   │     │ │ │    │    └───────────────────────── Boolean · bool                         in Document › RecAttrSet › Binding › List
-   │      │ │ │ │   │     │ │ │    └────────────────────────────── Null · keyword                         in Document › RecAttrSet › Binding › List
-   │      │ │ │ │   │     │ │ └─────────────────────────────────── "\"" · string                          in Document › RecAttrSet › Binding › List › String
-   │      │ │ │ │   │     │ └───────────────────────────────────── "\"" · string                          in Document › RecAttrSet › Binding › List › String
-   │      │ │ │ │   │     └─────────────────────────────────────── Float · number                         in Document › RecAttrSet › Binding › List
-   │      │ │ │ │   └───────────────────────────────────────────── Float · number                         in Document › RecAttrSet › Binding › List
-   │      │ │ │ └───────────────────────────────────────────────── Integer · number                       in Document › RecAttrSet › Binding › List
-   │      │ │ └─────────────────────────────────────────────────── "[" · punctuation                      in Document › RecAttrSet › Binding › List
-   │      │ └───────────────────────────────────────────────────── "=" · operator                         in Document › RecAttrSet › Binding
-   │      └─────────────────────────────────────────────────────── Identifier · propertyName              in Document › RecAttrSet › Binding › AttrPath
-16 │   apply = builtins.map (x: x * 2) [ 1 2 3 ];
+17 │   list = [ 1 2.5 .5 0.25 1.0e3 "s" null true false (x: x) { } [ ] ];
+   │   └──┤ │ │ │ └─┤ └┤ └──┤ └───┤ │ │ └──┤ └──┤ └───┤ │││ ││ │ │ │ │ │└─ ";" · punctuation                      in Document › RecAttrSet › Binding
+   │      │ │ │ │   │  │    │     │ │ │    │    │     │ │││ ││ │ │ │ │ └── "]" · punctuation                      in Document › RecAttrSet › Binding › List
+   │      │ │ │ │   │  │    │     │ │ │    │    │     │ │││ ││ │ │ │ └──── "]" · punctuation                      in Document › RecAttrSet › Binding › List › List
+   │      │ │ │ │   │  │    │     │ │ │    │    │     │ │││ ││ │ │ └────── "[" · punctuation                      in Document › RecAttrSet › Binding › List › List
+   │      │ │ │ │   │  │    │     │ │ │    │    │     │ │││ ││ │ └──────── "}" · punctuation                      in Document › RecAttrSet › Binding › List › AttrSet
+   │      │ │ │ │   │  │    │     │ │ │    │    │     │ │││ ││ └────────── "{" · punctuation                      in Document › RecAttrSet › Binding › List › AttrSet
+   │      │ │ │ │   │  │    │     │ │ │    │    │     │ │││ │└──────────── ")" · punctuation                      in Document › RecAttrSet › Binding › List › ParenthesizedExpr
+   │      │ │ │ │   │  │    │     │ │ │    │    │     │ │││ └───────────── Identifier · variableName.definition   in Document › RecAttrSet › Binding › List › ParenthesizedExpr › Function
+   │      │ │ │ │   │  │    │     │ │ │    │    │     │ ││└─────────────── ":" · punctuation                      in Document › RecAttrSet › Binding › List › ParenthesizedExpr › Function
+   │      │ │ │ │   │  │    │     │ │ │    │    │     │ │└──────────────── Identifier · variableName.definition   in Document › RecAttrSet › Binding › List › ParenthesizedExpr › Function
+   │      │ │ │ │   │  │    │     │ │ │    │    │     │ └───────────────── "(" · punctuation                      in Document › RecAttrSet › Binding › List › ParenthesizedExpr
+   │      │ │ │ │   │  │    │     │ │ │    │    │     └─────────────────── Boolean · bool                         in Document › RecAttrSet › Binding › List
+   │      │ │ │ │   │  │    │     │ │ │    │    └───────────────────────── Boolean · bool                         in Document › RecAttrSet › Binding › List
+   │      │ │ │ │   │  │    │     │ │ │    └────────────────────────────── Null · keyword                         in Document › RecAttrSet › Binding › List
+   │      │ │ │ │   │  │    │     │ │ └─────────────────────────────────── "\"" · string                          in Document › RecAttrSet › Binding › List › String
+   │      │ │ │ │   │  │    │     │ └───────────────────────────────────── "\"" · string                          in Document › RecAttrSet › Binding › List › String
+   │      │ │ │ │   │  │    │     └─────────────────────────────────────── Float · number                         in Document › RecAttrSet › Binding › List
+   │      │ │ │ │   │  │    └───────────────────────────────────────────── Float · number                         in Document › RecAttrSet › Binding › List
+   │      │ │ │ │   │  └────────────────────────────────────────────────── Float · number                         in Document › RecAttrSet › Binding › List
+   │      │ │ │ │   └───────────────────────────────────────────────────── Float · number                         in Document › RecAttrSet › Binding › List
+   │      │ │ │ └───────────────────────────────────────────────────────── Integer · number                       in Document › RecAttrSet › Binding › List
+   │      │ │ └─────────────────────────────────────────────────────────── "[" · punctuation                      in Document › RecAttrSet › Binding › List
+   │      │ └───────────────────────────────────────────────────────────── "=" · operator                         in Document › RecAttrSet › Binding
+   │      └─────────────────────────────────────────────────────────────── Identifier · propertyName              in Document › RecAttrSet › Binding › AttrPath
+18 │   apply = builtins.map (x: x * 2) [ 1 2 3 ];
    │   └───┤ │ └──────┤│└─┤ │││ │ │ ││ │ │ │ │ │└─ ";" · punctuation                      in Document › RecAttrSet › Binding
    │       │ │        ││  │ │││ │ │ ││ │ │ │ │ └── "]" · punctuation                      in Document › RecAttrSet › Binding › Apply › List
    │       │ │        ││  │ │││ │ │ ││ │ │ │ └──── Integer · number                       in Document › RecAttrSet › Binding › Apply › List
@@ -165,6 +179,6 @@
    │       │ │        └─────────────────────────── Identifier · variableName              in Document › RecAttrSet › Binding › Apply › Select
    │       │ └──────────────────────────────────── "=" · operator                         in Document › RecAttrSet › Binding
    │       └────────────────────────────────────── Identifier · propertyName              in Document › RecAttrSet › Binding › AttrPath
-17 │ }
+19 │ }
    │ └─ "}" · punctuation
    │    in Document › RecAttrSet

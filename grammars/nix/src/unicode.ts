@@ -8,6 +8,7 @@ export const DOT = 46
 export const SLASH = 47
 export const DIGIT_ZERO = 48
 export const DIGIT_NINE = 57
+export const COLON = 58
 export const LESS_THAN = 60
 export const GREATER_THAN = 62
 export const UPPERCASE_A = 65

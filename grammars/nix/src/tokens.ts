@@ -6,6 +6,7 @@ import {
   BACKSLASH,
   BRACE_CLOSE,
   BRACE_OPEN,
+  COLON,
   DASH,
   DIGIT_NINE,
   DIGIT_ZERO,
@@ -42,6 +43,27 @@ function isPathChar(ch: number): boolean {
   )
 }
 
+function isLetter(ch: number): boolean {
+  return (ch >= LOWERCASE_A && ch <= LOWERCASE_Z) || (ch >= UPPERCASE_A && ch <= UPPERCASE_Z)
+}
+
+const uriChars = new Set("%/?:@&=+$,-_.!~*'")
+
+function isUriChar(ch: number): boolean {
+  return (
+    isLetter(ch) || (ch >= DIGIT_ZERO && ch <= DIGIT_NINE) || uriChars.has(String.fromCharCode(ch))
+  )
+}
+
+function readUri(input: InputStream, colon: number): number {
+  for (let i = 1; i < colon; i++) {
+    if (peek(input, i) === UNDERSCORE) return 0
+  }
+  let i = colon + 1
+  while (isUriChar(peek(input, i))) i++
+  return i > colon + 1 ? i : 0
+}
+
 function isInterpolationAt(input: InputStream, offset: number): boolean {
   return peek(input, offset) === DOLLAR && peek(input, offset + 1) === BRACE_OPEN
 }
@@ -67,7 +89,7 @@ export const pathTokenizer: ExternalTokenizer = new ExternalTokenizer(
       if (i > 0) input.acceptToken(terms.pathFragment, i)
       return
     }
-    if (!stack.canShift(terms.pathLiteral)) return
+    if (!stack.canShift(terms.pathLiteral) || isPathChar(peek(input, -1))) return
     if (first === LESS_THAN) {
       const end = readSearchPath(input)
       if (end > 0) input.acceptToken(terms.SearchPath, end)
@@ -79,6 +101,11 @@ export const pathTokenizer: ExternalTokenizer = new ExternalTokenizer(
       i = 1
     } else {
       while (isPathChar(peek(input, i))) i++
+      if (peek(input, i) === COLON && isLetter(first)) {
+        const end = readUri(input, i)
+        if (end > 0) input.acceptToken(terms.URI, end)
+        return
+      }
     }
     let segments = 0
     let openSegment = false
