@@ -10,11 +10,7 @@ import {
 } from '../lib/editor.ts'
 import { collectErrors, collectTokens, type ErrorRange } from '../lib/highlight.ts'
 import { flattenTree, renderPath, renderTreeRows, type TreeRow } from '../lib/tree.ts'
-import {
-  INSPECTOR_WIDTH_KEY,
-  INSPECTOR_WIDTH_PROPERTY,
-  PANE_HEIGHT_PROPERTY,
-} from '../styles/split.ts'
+import { INSPECTOR_WIDTH_KEY, INSPECTOR_WIDTH_PROPERTY } from '../styles/split.ts'
 import { syntaxStyles, type TokenName } from '../styles/syntax.styles.ts'
 
 const STEP_PX = 16
@@ -298,9 +294,6 @@ function setupSplit(handle: HTMLElement): void {
   })
 
   const observer = new ResizeObserver(() => {
-    for (const pane of [editor, inspector]) {
-      pane.style.setProperty(PANE_HEIGHT_PROPERTY, `${pane.offsetHeight}px`)
-    }
     const share = editor.offsetWidth / (editor.offsetWidth + inspector.offsetWidth)
     handle.setAttribute('aria-valuenow', String(Math.round(share * 100)))
   })
