@@ -144,6 +144,7 @@ export const effects = stylex.defineVars({
 
 export const layers = stylex.defineVars({
   raised: '1',
+  sticky: '2',
   header: '10',
 })
 

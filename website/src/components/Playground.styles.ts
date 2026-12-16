@@ -77,7 +77,7 @@ export const playgroundStyles = stylex.create({
       default: 0,
       [media.wide]: sizes.editorPaneMin,
     },
-    overflow: 'hidden',
+    overflow: 'clip',
     borderWidth: sizes.hairline,
     borderStyle: 'solid',
     borderColor: {
@@ -92,6 +92,9 @@ export const playgroundStyles = stylex.create({
   },
   toolbar: {
     display: 'flex',
+    position: 'sticky',
+    top: sizes.header,
+    zIndex: layers.sticky,
     alignItems: 'center',
     gap: space.sm,
     minHeight: sizes.controlLarge,
@@ -300,7 +303,7 @@ export const playgroundStyles = stylex.create({
       default: 0,
       [media.wide]: sizes.inspectorMin,
     },
-    overflow: 'hidden',
+    overflow: 'clip',
     borderWidth: sizes.hairline,
     borderStyle: 'solid',
     borderColor: colors.border,
@@ -310,6 +313,9 @@ export const playgroundStyles = stylex.create({
   },
   inspectorHead: {
     display: 'flex',
+    position: 'sticky',
+    top: sizes.header,
+    zIndex: layers.sticky,
     alignItems: 'center',
     gap: space.sm,
     minHeight: sizes.controlLarge,
