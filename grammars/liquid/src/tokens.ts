@@ -1,5 +1,6 @@
 // Ported from https://code.haverbeke.berlin/codemirror/lang-liquid/src/tag/6.3.4/src/tokens.ts#L1-L102
 
+import { createRawTokenizer } from '@lezer-grammars/html'
 import type { InputStream } from '@lezer/lr'
 import { ExternalTokenizer } from '@lezer/lr'
 
@@ -9,23 +10,13 @@ import {
   BRACE_OPEN,
   DASH,
   HASH,
-  LOWERCASE_A,
   LOWERCASE_D,
   LOWERCASE_E,
   LOWERCASE_N,
-  LOWERCASE_Z,
   NEWLINE,
   PERCENT,
   SPACE,
-  UPPERCASE_A,
-  UPPERCASE_Z,
 } from './unicode.ts'
-
-function isWordChar(code: number): boolean {
-  return (
-    (code >= UPPERCASE_A && code <= UPPERCASE_Z) || (code >= LOWERCASE_A && code <= LOWERCASE_Z)
-  )
-}
 
 function current(input: InputStream): number {
   return input.next
@@ -76,47 +67,29 @@ export const base: ExternalTokenizer = new ExternalTokenizer((input) => {
   if (input.pos > start) input.acceptToken(terms.text)
 })
 
-function rawTokenizer(endTag: string, text: number, tagStart: number): ExternalTokenizer {
-  return new ExternalTokenizer((input) => {
-    const start = input.pos
-    while (true) {
-      const next = input.next
-      if (next === BRACE_OPEN && input.peek(1) === PERCENT) {
-        let scan = 2
-        let size = 2
-        for (; ; scan++) {
-          const ch = input.peek(scan)
-          if (ch === DASH && scan === 2) size++
-          else if (ch !== SPACE && ch !== NEWLINE) break
-        }
-        let word = ''
-        for (; ; scan++) {
-          const ch = input.peek(scan)
-          if (!isWordChar(ch)) break
-          word += String.fromCharCode(ch)
-        }
-        if (word === endTag) {
-          if (input.pos > start) break
-          input.acceptToken(tagStart, size)
-          break
-        }
-      } else if (next < 0) {
-        break
-      }
-      input.advance()
-      if (next === NEWLINE) break
-    }
-    if (input.pos > start) input.acceptToken(text)
-  })
+function isTrim(char: number): boolean {
+  return char === DASH
 }
 
-export const comment: ExternalTokenizer = rawTokenizer(
+function isTagSpace(char: number): boolean {
+  return char === SPACE || char === NEWLINE
+}
+
+export const comment: ExternalTokenizer = createRawTokenizer(
   'endcomment',
   terms.commentText,
   terms.endcommentTagStart,
+  isTrim,
+  isTagSpace,
 )
 
-export const raw: ExternalTokenizer = rawTokenizer('endraw', terms.rawText, terms.endrawTagStart)
+export const raw: ExternalTokenizer = createRawTokenizer(
+  'endraw',
+  terms.rawText,
+  terms.endrawTagStart,
+  isTrim,
+  isTagSpace,
+)
 
 export const inlineComment: ExternalTokenizer = new ExternalTokenizer((input) => {
   if (input.next !== HASH) return
