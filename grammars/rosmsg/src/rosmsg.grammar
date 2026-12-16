@@ -5,11 +5,11 @@
 line { Annotation? declaration | Annotation | Separator }
 
 declaration {
-  Field<Type, scalar> | Constant<Type, scalar> |
-  Field<StringType, stringValue> | Constant<StringType, stringConstant>
+  Field<Type, scalar, scalar> | Constant<Type, scalar> |
+  Field<StringType, stringValue, stringElement> | Constant<StringType, stringConstant>
 }
 
-Field<type, value> { type ArraySize? Property (value | Array)? }
+Field<type, value, element> { type (Property value? | ArraySize Property Array<element>?) }
 Constant<type, value> { type ConstantName "=" value }
 
 Property { identifier }
@@ -21,9 +21,10 @@ StringType { StringName ("<=" Integer)? }
 StringName { @specialize<typeWord, "string" | "wstring"> }
 ArraySize { "[" ("<="? Integer)? "]" }
 
-Array { "[" ((scalar | String) ("," (scalar | String))* ","?)? "]" }
+Array<element> { "[" (element ("," element)* ","?)? "]" }
 scalar { Boolean | Number }
-stringConstant { (legacyString | stringValue)? }
+stringConstant { (legacyString | String | constantText)? }
+stringElement { String | elementText }
 stringValue { String | BareString }
 
 @skip { space | Comment }
@@ -37,22 +38,30 @@ stringValue { String | BareString }
   identifier { $[a-zA-Z] $[a-zA-Z0-9_]* }
   typeWord { identifier }
   Integer { @digit+ }
-  Boolean { "true" | "false" | "True" | "False" | "TRUE" | "FALSE" }
+  Boolean { $[tT] $[rR] $[uU] $[eE] | $[fF] $[aA] $[lL] $[sS] $[eE] }
   Number {
     $[+\-]? (
-      ("nan" | "NaN" | "inf" | "Inf" | "Infinity") |
+      $[nN] $[aA] $[nN] |
+      $[iI] $[nN] $[fF] ($[iI] $[nN] $[iI] $[tT] $[yY])? |
       "0" ($[xX] $[0-9a-fA-F]+ | $[bB] $[01]+ | $[oO] $[0-7]+) |
       (@digit+ ("." @digit*)? | "." @digit+) ($[eE] $[+\-]? @digit+)?
     )
   }
-  escape { "\\" ![\r\n] }
+  escape { "\\" ![#\r\n] }
   String {
-    '"' (![\\\r\n"] | escape)* '"' |
-    "'" (![\\\r\n'] | escape)* "'"
+    '"' (![#\\\r\n"] | escape)* '"' |
+    "'" (![#\\\r\n'] | escape)* "'"
   }
   legacyString[@dialect=ros1, @name=BareString] { ![\u{feff} \t\r\n] ![\r\n]* }
-  @precedence { legacyString, Comment, String, BareString }
-  BareString { ![\u{feff} \t\r\n#"'=\[] (![ \t\r\n#] | $[ \t]+ ![ \t\r\n#])* }
+  @precedence { legacyString, Comment, String, constantText }
+  @precedence { String, BareString }
+  @precedence { String, elementText }
+  constantText[@name=BareString] { ![\u{feff} \t\r\n#] textTail }
+  BareString { ![\u{feff} \t\r\n#=] textTail }
+  textTail { (![ \t\r\n#] | $[ \t]+ ![ \t\r\n#])* }
+  elementText[@name=BareString] {
+    ![\u{feff} \t\r\n#,\]] (![ \t\r\n#,\]] | $[ \t]+ ![ \t\r\n#,\]])*
+  }
 }
 
 @external propSource rosmsgHighlighting from "./highlight.ts"
