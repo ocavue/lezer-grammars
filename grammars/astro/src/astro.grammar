@@ -1,0 +1,225 @@
+@top Document { Frontmatter? node* }
+
+Frontmatter { frontmatterStart FrontmatterText? (frontmatterEnd | missingFrontmatterEnd) }
+
+node {
+  Text |
+  EntityReference |
+  CharacterReference |
+  InvalidEntity |
+  Comment |
+  DoctypeDecl |
+  Element |
+  IncompleteTag |
+  IncompleteCloseTag |
+  MismatchedCloseTag |
+  Interpolation
+}
+
+Element {
+  OpenScriptTag ScriptText (CloseScriptTag | missingCloseTag) |
+  OpenStyleTag StyleText (CloseStyleTag | missingCloseTag) |
+  OpenRawTag RawText (CloseRawTag | missingCloseTag) |
+  OpenTextareaTag (textareaText | EntityReference | CharacterReference | InvalidEntity | Interpolation)* (CloseTextareaTag | missingCloseTag) |
+  OpenTag node* (CloseTag | missingCloseTag | implicitCloseTag) |
+  SelfClosingTag
+}
+
+ScriptText { scriptText* }
+
+StyleText { styleText* }
+
+RawText { rawText* }
+
+@skip { space } {
+  OpenTag[closedBy=CloseTag] {
+    StartTag tagName? attribute* EndTag
+  }
+
+  SelfClosingTag {
+    StartSelfClosingTag tagName attribute* (EndTag | SelfClosingEndTag) |
+    (StartTag | StartScriptTag | StartStyleTag | StartRawTag | StartTextareaTag) tagName attribute* SelfClosingEndTag
+  }
+
+  OpenScriptTag[@name=OpenTag,closedBy=CloseTag] {
+    StartScriptTag tagName attribute* EndTag
+  }
+
+  OpenStyleTag[@name=OpenTag,closedBy=CloseTag] {
+    StartStyleTag tagName attribute* EndTag
+  }
+
+  OpenRawTag[@name=OpenTag,closedBy=CloseTag] {
+    StartRawTag tagName attribute* EndTag
+  }
+
+  OpenTextareaTag[@name=OpenTag,closedBy=CloseTag] {
+    StartTextareaTag tagName attribute* EndTag
+  }
+
+  CloseTextareaTag[@name=CloseTag,openedBy=OpenTag] {
+    StartCloseTextareaTag tagName EndTag
+  }
+
+  CloseTag[openedBy=OpenTag] {
+    StartCloseTag tagName? EndTag
+  }
+
+  CloseScriptTag[@name=CloseTag,openedBy=OpenTag] {
+    StartCloseScriptTag tagName EndTag
+  }
+
+  CloseStyleTag[@name=CloseTag,openedBy=OpenTag] {
+    StartCloseStyleTag tagName EndTag
+  }
+
+  CloseRawTag[@name=CloseTag,openedBy=OpenTag] {
+    StartCloseRawTag tagName EndTag
+  }
+
+  MismatchedCloseTag {
+    MismatchedStartCloseTag tagName? EndTag
+  }
+
+  attribute {
+    Attribute |
+    Directive |
+    ShorthandAttribute |
+    SpreadAttribute
+  }
+
+  Attribute {
+    AttributeName (Is attributeValue)?
+  }
+
+  Directive {
+    DirectiveName ":" DirectiveTarget? (Is attributeValue)?
+  }
+
+  ShorthandAttribute { attributeBrace Expression? "}" }
+
+  SpreadAttribute { spreadStart Expression? "}" }
+
+  attributeValue {
+    AttributeValue |
+    UnquotedAttributeValue |
+    AttributeInterpolation |
+    TemplateString
+  }
+
+  AttributeInterpolation[@name=Interpolation] { attributeBrace Expression? "}" }
+}
+
+tagName { TagName | ComponentName }
+
+AttributeValue {
+  "\"" (attributeContentDouble | EntityReference | CharacterReference | InvalidEntity)* "\"" |
+  "'" (attributeContentSingle | EntityReference | CharacterReference | InvalidEntity)* "'"
+}
+
+@skip { space } {
+  Interpolation { braceOpen Expression? "}" }
+}
+
+Comment { commentStart commentContent* commentEnd }
+
+@context elementContext from "./tokens.ts"
+
+@external tokens frontmatterTokens from "./tokens.ts" {
+  frontmatterStart[@name="---"],
+  FrontmatterText,
+  frontmatterEnd[@name="---"],
+  missingFrontmatterEnd
+}
+
+@external tokens scriptTokens from "./tokens.ts" {
+  scriptText
+  StartCloseScriptTag[@name=StartCloseTag,closedBy=EndTag]
+}
+
+@external tokens styleTokens from "./tokens.ts" {
+  styleText
+  StartCloseStyleTag[@name=StartCloseTag,closedBy=EndTag]
+}
+
+@external tokens rawTokens from "./tokens.ts" {
+  rawText
+  StartCloseRawTag[@name=StartCloseTag,closedBy=EndTag]
+}
+
+@external tokens textareaTokens from "./tokens.ts" {
+  textareaText[@name=Text]
+  StartCloseTextareaTag[@name=StartCloseTag,closedBy=EndTag]
+}
+
+@external tokens contentTokens from "./tokens.ts" {
+  StartTag[closedBy="EndTag SelfClosingEndTag"],
+  StartScriptTag[@name=StartTag,closedBy=EndTag],
+  StartStyleTag[@name=StartTag,closedBy=EndTag],
+  StartRawTag[@name=StartTag,closedBy=EndTag],
+  StartTextareaTag[@name=StartTag,closedBy=EndTag],
+  StartSelfClosingTag[@name=StartTag,closedBy=EndTag],
+  StartCloseTag[closedBy=EndTag],
+  MismatchedStartCloseTag[@name=StartCloseTag,closedBy=EndTag],
+  missingCloseTag,
+  implicitCloseTag[@name=missingCloseTag],
+  IncompleteTag,
+  IncompleteCloseTag,
+  braceOpen[@name="{"]
+}
+
+@external tokens tagTokens from "./tokens.ts" {
+  TagName,
+  ComponentName,
+  AttributeName,
+  DirectiveName,
+  DirectiveTarget,
+  UnquotedAttributeValue,
+  TemplateString[@name=Expression],
+  attributeBrace[@name="{"],
+  spreadStart[@name="{..."]
+}
+
+@external tokens expressionTokens from "./tokens.ts" {
+  Expression
+}
+
+@external tokens commentTokens from "./tokens.ts" {
+  commentContent
+}
+
+@tokens {
+  Text { ![<&{]+ }
+
+  EntityReference { "&" $[a-zA-Z0-9]+ ";" }
+
+  CharacterReference { "&#" ($[0-9]+ | $[xX] $[0-9a-fA-F]+) ";" }
+
+  InvalidEntity { "&" }
+
+  @precedence { CharacterReference, EntityReference, InvalidEntity }
+
+  attributeContentDouble { !["&]+ }
+
+  attributeContentSingle { !['&]+ }
+
+  Is { "=" }
+
+  EndTag { ">" }
+
+  SelfClosingEndTag { "/>" }
+
+  commentStart { "<!--" }
+
+  DoctypeDecl { "<!" ("doctype" | "DOCTYPE") ![>]* ">" }
+
+  @precedence { commentStart, DoctypeDecl }
+
+  commentEnd { "-->" }
+
+  space { (" " | "\t" | "\r" | "\n")+ }
+
+  "}" ":" "\"" "'"
+}
+
+@external propSource astroHighlighting from "./highlight.ts"
