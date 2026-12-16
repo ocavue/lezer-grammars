@@ -1,0 +1,111 @@
+@top Resource { (entry | newline)* }
+
+@skip { space }
+
+entry { Message | Term | Comment | GroupComment | ResourceComment }
+
+Message { Identifier "=" (Pattern Attribute* | Attribute+) }
+
+Term { "-" Identifier "=" Pattern Attribute* }
+
+Attribute { attributeBreak "." Identifier "=" Pattern }
+
+Pattern { patternElement+ }
+
+patternElement { Text | blockBreak? Placeable }
+
+@skip { space | placeableBreak } {
+  Placeable { "{" (SelectExpression selectEnd | inlineExpression "}") }
+
+  inlineExpression {
+    StringLiteral |
+    NumberLiteral |
+    FunctionReference |
+    MessageReference |
+    TermReference |
+    VariableReference |
+    Placeable
+  }
+
+  SelectExpression { inlineExpression "->" Variant* DefaultVariant Variant* }
+
+  Variant { VariantKey variantPattern }
+
+  DefaultVariant { defaultStar defaultVariantKey variantPattern }
+
+  VariantKey { variantBracket variantKeyName "]" }
+
+  defaultVariantKey[@name=VariantKey] { "[" variantKeyName "]" }
+
+  variantKeyName { NumberLiteral | Identifier }
+
+  variantPattern[@name=Pattern] { variantElement+ }
+
+  variantElement { Text | blockBreak? Placeable }
+
+  FunctionReference { FunctionName CallArguments }
+
+  MessageReference { Identifier AttributeAccessor? }
+
+  TermReference { "-" Identifier AttributeAccessor? CallArguments? }
+
+  AttributeAccessor { "." Identifier }
+
+  CallArguments { "(" argumentList? ")" }
+
+  argumentList { inlineExpression ("," argumentList?)? | namedArgumentList }
+
+  namedArgumentList { NamedArgument ("," namedArgumentList?)? }
+
+  NamedArgument { Identifier ":" (StringLiteral | NumberLiteral) }
+}
+
+@skip {} {
+  StringLiteral { stringQuote (stringContent | Escape)* stringEnd }
+}
+
+Identifier { identifier }
+
+@external tokens lineTokens from "./tokens.ts" {
+  Text,
+  blockBreak,
+  attributeBreak,
+  Comment,
+  GroupComment,
+  ResourceComment,
+  FunctionName,
+  variantBracket[@name="["],
+  defaultStar[@name="*"],
+  selectEnd[@name="}"],
+  stringEnd[@name=Quote]
+}
+
+@external tokens placeableBreaks from "./tokens.ts" { placeableBreak }
+
+@tokens {
+  space { $[ \t\u{FEFF}]+ }
+
+  newline { "\n" | "\r\n" }
+
+  identifier { @asciiLetter (@asciiLetter | @digit | $[_\-])* }
+
+  NumberLiteral { "-"? @digit+ ("." @digit+)? }
+
+  VariableReference { "$" identifier }
+
+  stringQuote[@name=Quote] { '"' }
+
+  stringContent { ![\\"\n\r]+ }
+
+  Escape { "\\" ($["\\] | "u" hex hex hex hex | "U" hex hex hex hex hex hex) }
+
+  hex { $[0-9a-fA-F] }
+
+  "{" "}" "[" "]" "(" ")" "=" "." "," ":" "->" "-"
+
+  @precedence { NumberLiteral, "->", "-" }
+}
+
+@external propSource fluentHighlighting from "./highlight.ts"
+
+@detectDelim

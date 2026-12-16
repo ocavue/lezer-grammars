@@ -1,0 +1,119 @@
+ 1 │ emails = { $count ->
+   │ └────┤ │ │ └────┤ └┴─ "->" · operator                        in Resource › Message › Pattern › Placeable › SelectExpression
+   │      │ │ │      └──── VariableReference · variableName2      in Resource › Message › Pattern › Placeable › SelectExpression
+   │      │ │ └─────────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │      │ └───────────── "=" · operator                         in Resource › Message
+   │      └─────────────── Identifier · variableName.definition   in Resource › Message
+ 2 │     [one] One email
+   │     │└─┤│└────────┴─ Text                in Resource › Message › Pattern › Placeable › SelectExpression › Variant › Pattern
+   │     │  │└─────────── "]" · punctuation   in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+   │     │  └──────────── Identifier · atom   in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+   │     └─────────────── "[" · punctuation   in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+ 3 │    *[other] { $count } emails
+   │    ││└───┤│ │ └────┤ │└─────┴─ Text                                in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern
+   │    ││    ││ │      │ └──────── "}" · punctuation                   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern › Placeable
+   │    ││    ││ │      └────────── VariableReference · variableName2   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern › Placeable
+   │    ││    ││ └───────────────── "{" · punctuation                   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern › Placeable
+   │    ││    │└─────────────────── "]" · punctuation                   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    ││    └──────────────────── Identifier · atom                   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    │└───────────────────────── "[" · punctuation                   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    └────────────────────────── "*" · operator                      in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant
+ 4 │ }
+   │ └─ "}" · punctuation
+   │    in Resource › Message › Pattern › Placeable
+ 5 │ numbered = { $n ->
+   │ └──────┤ │ │ └┤ └┴─ "->" · operator                        in Resource › Message › Pattern › Placeable › SelectExpression
+   │        │ │ │  └──── VariableReference · variableName2      in Resource › Message › Pattern › Placeable › SelectExpression
+   │        │ │ └─────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │        │ └───────── "=" · operator                         in Resource › Message
+   │        └─────────── Identifier · variableName.definition   in Resource › Message
+ 6 │     [0] zero
+   │     │││└───┴─ Text                     in Resource › Message › Pattern › Placeable › SelectExpression › Variant › Pattern
+   │     ││└────── "]" · punctuation        in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+   │     │└─────── NumberLiteral · number   in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+   │     └──────── "[" · punctuation        in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+ 7 │     [1.5] one and a half
+   │     │└─┤│└─────────────┴─ Text                     in Resource › Message › Pattern › Placeable › SelectExpression › Variant › Pattern
+   │     │  │└──────────────── "]" · punctuation        in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+   │     │  └───────────────── NumberLiteral · number   in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+   │     └──────────────────── "[" · punctuation        in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+ 8 │    *[-1] minus one
+   │    ││└┤│└────────┴─ Text                     in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern
+   │    ││ │└─────────── "]" · punctuation        in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    ││ └──────────── NumberLiteral · number   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    │└────────────── "[" · punctuation        in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    └─────────────── "*" · operator           in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant
+ 9 │ }
+   │ └─ "}" · punctuation
+   │    in Resource › Message › Pattern › Placeable
+10 │ block-variant = { $n ->
+   │ └───────────┤ │ │ └┤ └┴─ "->" · operator                        in Resource › Message › Pattern › Placeable › SelectExpression
+   │             │ │ │  └──── VariableReference · variableName2      in Resource › Message › Pattern › Placeable › SelectExpression
+   │             │ │ └─────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │             │ └───────── "=" · operator                         in Resource › Message
+   │             └─────────── Identifier · variableName.definition   in Resource › Message
+11 │    *[other]
+   │    ││└───┤└─ "]" · punctuation   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    ││    └── Identifier · atom   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    │└─────── "[" · punctuation   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    └──────── "*" · operator      in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant
+12 │         Text on the next line
+   │ └───────────────────────────┴─ Text
+   │                                in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern
+13 │         and another line
+   │ └──────────────────────┴─ Text
+   │                           in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern
+14 │ }
+   │ └─ "}" · punctuation
+   │    in Resource › Message › Pattern › Placeable
+15 │ nested-select = { $a ->
+   │ └───────────┤ │ │ └┤ └┴─ "->" · operator                        in Resource › Message › Pattern › Placeable › SelectExpression
+   │             │ │ │  └──── VariableReference · variableName2      in Resource › Message › Pattern › Placeable › SelectExpression
+   │             │ │ └─────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │             │ └───────── "=" · operator                         in Resource › Message
+   │             └─────────── Identifier · variableName.definition   in Resource › Message
+16 │    *[x] { $b ->
+   │    ││││ │ └┤ └┴─ "->" · operator                     in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern › Placeable › SelectExpression
+   │    ││││ │  └──── VariableReference · variableName2   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern › Placeable › SelectExpression
+   │    ││││ └─────── "{" · punctuation                   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern › Placeable
+   │    │││└───────── "]" · punctuation                   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    ││└────────── Identifier · atom                   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    │└─────────── "[" · punctuation                   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    └──────────── "*" · operator                      in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant
+17 │        *[y] deep
+   │        ││││└───┴─ Text                in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern
+   │        │││└────── "]" · punctuation   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │        ││└─────── Identifier · atom   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │        │└──────── "[" · punctuation   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │        └───────── "*" · operator      in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern › Placeable › SelectExpression › DefaultVariant
+18 │     }
+   │     └─ "}" · punctuation
+   │        in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern › Placeable
+19 │ }
+   │ └─ "}" · punctuation
+   │    in Resource › Message › Pattern › Placeable
+20 │ default-in-middle = { $k ->
+   │ └───────────────┤ │ │ └┤ └┴─ "->" · operator                        in Resource › Message › Pattern › Placeable › SelectExpression
+   │                 │ │ │  └──── VariableReference · variableName2      in Resource › Message › Pattern › Placeable › SelectExpression
+   │                 │ │ └─────── "{" · punctuation                      in Resource › Message › Pattern › Placeable
+   │                 │ └───────── "=" · operator                         in Resource › Message
+   │                 └─────────── Identifier · variableName.definition   in Resource › Message
+21 │     [a] A
+   │     │││└┴─ Text                in Resource › Message › Pattern › Placeable › SelectExpression › Variant › Pattern
+   │     ││└─── "]" · punctuation   in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+   │     │└──── Identifier · atom   in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+   │     └───── "[" · punctuation   in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+22 │    *[b] B
+   │    ││││└┴─ Text                in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › Pattern
+   │    │││└─── "]" · punctuation   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    ││└──── Identifier · atom   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    │└───── "[" · punctuation   in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant › VariantKey
+   │    └────── "*" · operator      in Resource › Message › Pattern › Placeable › SelectExpression › DefaultVariant
+23 │     [c] C
+   │     │││└┴─ Text                in Resource › Message › Pattern › Placeable › SelectExpression › Variant › Pattern
+   │     ││└─── "]" · punctuation   in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+   │     │└──── Identifier · atom   in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+   │     └───── "[" · punctuation   in Resource › Message › Pattern › Placeable › SelectExpression › Variant › VariantKey
+24 │ }
+   │ └─ "}" · punctuation
+   │    in Resource › Message › Pattern › Placeable
