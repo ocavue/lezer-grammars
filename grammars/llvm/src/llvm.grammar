@@ -1,0 +1,85 @@
+@top Module { item? (newline item?)* }
+
+item { FunctionDefinition | FunctionDeclaration | TypeDefinition | GlobalDefinition |
+  MetadataDefinition | AttributeDefinition | Directive | ComdatDefinition }
+
+FunctionDefinition { Define Signature newline* "{" newline* BasicBlock (newline+ BasicBlock)* newline* "}" }
+FunctionDeclaration { Declare Signature }
+Signature { (atom | Struct | LocalName)* GlobalName ParameterList atom* }
+ParameterList { "(" contents ")" }
+
+Label { label }
+BasicBlock { (Label newline*)? (Instruction newline+)* Terminator }
+Instruction { (LocalName "=")? TailKind? Opcode operands }
+Terminator[@name=Instruction] { (LocalName "=")? ControlOpcode operands }
+operands { Operand? ("," newline* Operand)* }
+
+TypeDefinition { LocalName "=" TypeKeyword operand+ }
+GlobalDefinition { GlobalName "=" operand+ }
+MetadataDefinition { Metadata "=" operand+ }
+AttributeDefinition { Attributes AttributeGroup "=" Struct }
+ComdatDefinition { Comdat "=" Keyword Keyword }
+Directive { Keyword ("=" | operand)* }
+
+Operand { value+ }
+operand { value | "," }
+value { atom | LocalName | GlobalName | Struct | Opcode | TailKind }
+atom { Keyword | TypeName | Constant | Number | String | AttributeGroup | Metadata |
+  Comdat | ArgumentList | Array | PackedStruct | Vector | "*" | "..." | "|" | "!" }
+contents { (operand | newline | Property | "=")* }
+Property { label }
+ArgumentList { "(" contents ")" }
+Array { "[" contents "]" }
+PackedStruct { "<" newline* Struct newline* ">" }
+Vector { "<" newline* (Number | Keyword | TypeName | LocalName) contents ">" }
+Struct { "{" contents "}" }
+
+Define { @specialize<word, "define"> }
+Declare { @specialize<word, "declare"> }
+TypeKeyword { @specialize<word, "type"> }
+Attributes { @specialize<word, "attributes"> }
+TypeName { integerType | @specialize<word, "void" | "half" | "bfloat" | "float" | "double" |
+  "fp128" | "x86_fp80" | "ppc_fp128" | "ptr" | "label" | "metadata" | "token" | "x86_amx" | "x86_mmx"> }
+Constant { @specialize<word, "null" | "true" | "false" | "undef" | "poison" | "zeroinitializer" | "none"> }
+TailKind { @specialize<word, "tail" | "musttail" | "notail"> }
+ControlOpcode[@name=Opcode] { @specialize<word,
+  "ret" | "br" | "switch" | "indirectbr" | "invoke" | "callbr" | "resume" | "unreachable" |
+  "catchswitch" | "catchret" | "cleanupret"
+> }
+Opcode { @specialize<word,
+  "fneg" | "add" | "sub" | "mul" | "udiv" |
+  "sdiv" | "urem" | "srem" | "fadd" | "fsub" | "fmul" | "fdiv" | "frem" | "shl" | "lshr" |
+  "ashr" | "and" | "or" | "xor" | "extractelement" | "insertelement" | "shufflevector" |
+  "extractvalue" | "insertvalue" | "alloca" | "load" | "store" | "fence" | "cmpxchg" |
+  "atomicrmw" | "getelementptr" | "trunc" | "zext" | "sext" | "fptrunc" | "fpext" |
+  "fptoui" | "fptosi" | "uitofp" | "sitofp" | "ptrtoint" | "inttoptr" | "bitcast" |
+  "addrspacecast" | "icmp" | "fcmp" | "phi" | "select" | "freeze" | "call" | "va_arg" |
+  "landingpad" | "catchpad" | "cleanuppad"
+> }
+Keyword { word }
+
+@skip { space | Comment }
+
+@tokens {
+  space { $[ \t\u{B}\u{C}\u{FEFF}]+ }
+  newline { "\r\n" | $[\r\n] }
+  Comment { ";" ![\n\r]* }
+  quoted { '"' !["\r\n]* '"' }
+  name { $[a-zA-Z0-9_.$\-]+ | quoted }
+  LocalName { "%" name }
+  GlobalName { "@" name }
+  Comdat { "$" name }
+  label { name ":" }
+  AttributeGroup { "#" @digit+ }
+  Metadata { "!" ($[a-zA-Z0-9_.$\-\\]+ | quoted) }
+  String { "c"? quoted }
+  word { $[a-zA-Z_] $[a-zA-Z0-9_.]* }
+  integerType { "i" @digit+ }
+  Number { $[+\-]? @digit+ ("." @digit* ($[eE] $[+\-]? @digit+)?)? |
+    $[us]? "0x" $[HKLMR]? $[0-9a-fA-F]+ }
+  "(" ")" "{" "}" "[" "]" "<" ">" "," "=" "*" "..." "|" "!"
+  @precedence { label, Comdat, String, Number, integerType, word }
+  @precedence { Metadata, "!" }
+}
+
+@external propSource llvmHighlighting from "./highlight.ts"
