@@ -8,7 +8,7 @@ Instruction {
   stopCommand space? |
   labelCommand space Label space? |
   resetCommand space (Label | NewRoot) (space Comment?)? |
-  mergeCommand space (Option space Commit space)? mergeLabel (space mergeLabel)* (space Comment?)? |
+  mergeCommand space (firstLabel | Option space? Commit space mergeLabel) (space mergeLabel)* (space Comment?)? |
   updateCommand space Ref space?
 }
 
@@ -35,8 +35,13 @@ updateCommand { @specialize[@name=Command]<word, "update-ref" | "u"> }
   Commit { ![ \t\r\n\-] ![ \t\r\n]* }
   Ref { ![ \t\r\n]+ }
   Label { ![ \t\r\n[] ![ \t\r\n]* }
-  mergeLabel[@name=Label] { ![ \t\r\n#;[\-] ![ \t\r\n]* }
+  target { (![ \t\r\n#;[\-] | $[#;] ![ \t\r\n]) ![ \t\r\n]* }
+  firstLabel[@name=Label] { target | "-" (![ \t\r\ncC] ![ \t\r\n]*)? }
+  mergeLabel[@name=Label] { target | "-" ![ \t\r\n]* }
   NewRoot { "[new root]" }
+
+  @precedence { Option, firstLabel }
+  @precedence { mergeLabel, Comment }
 }
 
 @external propSource gitRebaseHighlighting from "./highlight.ts"
