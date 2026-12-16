@@ -1,0 +1,14 @@
+export const HASH = 35
+export const PERCENT = 37
+export const PAREN_OPEN = 40
+export const DASH = 45
+export const PERIOD = 46
+export const DIGIT_0 = 48
+export const DIGIT_9 = 57
+export const COLON = 58
+export const UPPERCASE_A = 65
+export const UPPERCASE_Z = 90
+export const BRACKET_OPEN = 91
+export const UNDERSCORE = 95
+export const LOWERCASE_A = 97
+export const LOWERCASE_Z = 122
