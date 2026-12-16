@@ -1,4 +1,4 @@
-// Ported from https://code.haverbeke.berlin/codemirror/lang-liquid/src/commit/2afa0e21101505fdf5f433c14c5f757f90115179/src/tokens.ts#L1-L102
+// Ported from https://code.haverbeke.berlin/codemirror/lang-liquid/src/tag/6.3.4/src/tokens.ts#L1-L102
 
 import type { InputStream } from '@lezer/lr'
 import { ExternalTokenizer } from '@lezer/lr'

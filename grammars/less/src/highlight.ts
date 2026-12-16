@@ -1,4 +1,4 @@
-// Copied from https://github.com/codemirror/lang-less/blob/a07c8335e6094ec8ebf297c37d27f1fdbfacfc9c/src/highlight.ts#L1-L37
+// Copied from https://github.com/codemirror/lang-less/blob/6.0.2/src/highlight.ts#L1-L37
 
 import type { NodePropSource } from '@lezer/common'
 import { styleTags, tags as t } from '@lezer/highlight'
