@@ -1,0 +1,250 @@
+ 1 │ if x, do: 1, else: 2
+   │ └┤ ││ └─┤ ││ └───┤ └─ Number · number               in Program › Call › ArgList › Pair
+   │  │ ││   │ ││     └─── Keyword · atom                in Program › Call › ArgList › Pair
+   │  │ ││   │ │└───────── "," · punctuation             in Program › Call › ArgList
+   │  │ ││   │ └────────── Number · number               in Program › Call › ArgList › Pair
+   │  │ ││   └──────────── Keyword · atom                in Program › Call › ArgList › Pair
+   │  │ │└──────────────── "," · punctuation             in Program › Call › ArgList
+   │  │ └───────────────── VariableName · variableName   in Program › Call › ArgList
+   │  └─────────────────── ControlKeyword · keyword      in Program › Call
+ 2 │
+ 3 │ if x do
+   │ └┤ │ └┴─ do · keyword                  in Program › Call › DoBlock
+   │  │ └──── VariableName · variableName   in Program › Call › ArgList
+   │  └────── ControlKeyword · keyword      in Program › Call
+ 4 │   :yes
+   │   └──┴─ Atom · atom
+   │         in Program › Call › DoBlock
+ 5 │ else
+   │ └──┴─ else · keyword
+   │       in Program › Call › DoBlock
+ 6 │   :no
+   │   └─┴─ Atom · atom
+   │        in Program › Call › DoBlock
+ 7 │ end
+   │ └─┴─ end · keyword
+   │      in Program › Call › DoBlock
+ 8 │
+ 9 │ unless ok?, do: raise "boom"
+   │ └────┤ └─┤│ └─┤ └───┤ └────┴─ String · string               in Program › Call › ArgList › Pair › Call › ArgList
+   │      │   ││   │     └──────── ControlKeyword · keyword      in Program › Call › ArgList › Pair › Call
+   │      │   ││   └────────────── Keyword · atom                in Program › Call › ArgList › Pair
+   │      │   │└────────────────── "," · punctuation             in Program › Call › ArgList
+   │      │   └─────────────────── VariableName · variableName   in Program › Call › ArgList
+   │      └─────────────────────── ControlKeyword · keyword      in Program › Call
+10 │
+11 │ case value do
+   │ └──┤ └───┤ └┴─ do · keyword                  in Program › Call › DoBlock
+   │    │     └──── VariableName · variableName   in Program › Call › ArgList
+   │    └────────── ControlKeyword · keyword      in Program › Call
+12 │   {:ok, result} when is_list(result) -> result
+   │   │└─┤│ └────┤│ └──┤ └─────┤│└────┤│ └┤ └────┴─ VariableName · variableName   in Program › Call › DoBlock
+   │   │  ││      ││    │       ││     ││  └──────── "->" · operator               in Program › Call › DoBlock › StabClause
+   │   │  ││      ││    │       ││     │└─────────── ")" · punctuation             in Program › Call › DoBlock › StabClause › BinaryExpression › Call › ArgList
+   │   │  ││      ││    │       ││     └──────────── VariableName · variableName   in Program › Call › DoBlock › StabClause › BinaryExpression › Call › ArgList
+   │   │  ││      ││    │       │└────────────────── "(" · punctuation             in Program › Call › DoBlock › StabClause › BinaryExpression › Call › ArgList
+   │   │  ││      ││    │       └─────────────────── VariableName · variableName   in Program › Call › DoBlock › StabClause › BinaryExpression › Call
+   │   │  ││      ││    └─────────────────────────── when · keyword                in Program › Call › DoBlock › StabClause › BinaryExpression
+   │   │  ││      │└──────────────────────────────── "}" · punctuation             in Program › Call › DoBlock › StabClause › BinaryExpression › Tuple
+   │   │  ││      └───────────────────────────────── VariableName · variableName   in Program › Call › DoBlock › StabClause › BinaryExpression › Tuple
+   │   │  │└──────────────────────────────────────── "," · punctuation             in Program › Call › DoBlock › StabClause › BinaryExpression › Tuple
+   │   │  └───────────────────────────────────────── Atom · atom                   in Program › Call › DoBlock › StabClause › BinaryExpression › Tuple
+   │   └──────────────────────────────────────────── "{" · punctuation             in Program › Call › DoBlock › StabClause › BinaryExpression › Tuple
+13 │   {:error, _} = err ->
+   │   │└────┤│ ││ │ └─┤ └┴─ "->" · operator               in Program › Call › DoBlock › StabClause
+   │   │     ││ ││ │   └──── VariableName · variableName   in Program › Call › DoBlock › StabClause › BinaryExpression
+   │   │     ││ ││ └──────── "=" · operator                in Program › Call › DoBlock › StabClause › BinaryExpression
+   │   │     ││ │└────────── "}" · punctuation             in Program › Call › DoBlock › StabClause › BinaryExpression › Tuple
+   │   │     ││ └─────────── VariableName · variableName   in Program › Call › DoBlock › StabClause › BinaryExpression › Tuple
+   │   │     │└───────────── "," · punctuation             in Program › Call › DoBlock › StabClause › BinaryExpression › Tuple
+   │   │     └────────────── Atom · atom                   in Program › Call › DoBlock › StabClause › BinaryExpression › Tuple
+   │   └──────────────────── "{" · punctuation             in Program › Call › DoBlock › StabClause › BinaryExpression › Tuple
+14 │     Logger.error("failed")
+   │     └────┤│└───┤│└──────┤└─ ")" · punctuation             in Program › Call › DoBlock › Call › ArgList
+   │          ││    ││       └── String · string               in Program › Call › DoBlock › Call › ArgList
+   │          ││    │└────────── "(" · punctuation             in Program › Call › DoBlock › Call › ArgList
+   │          ││    └─────────── PropertyName · propertyName   in Program › Call › DoBlock › Call › MemberExpression
+   │          │└──────────────── "." · operator                in Program › Call › DoBlock › Call › MemberExpression
+   │          └───────────────── Alias · namespace             in Program › Call › DoBlock › Call › MemberExpression
+15 │     err
+   │     └─┴─ VariableName · variableName
+   │          in Program › Call › DoBlock
+16 │   _ -> nil
+   │   │ └┤ └─┴─ nil · keyword                 in Program › Call › DoBlock › Nil
+   │   │  └───── "->" · operator               in Program › Call › DoBlock › StabClause
+   │   └──────── VariableName · variableName   in Program › Call › DoBlock › StabClause
+17 │ end
+   │ └─┴─ end · keyword
+   │      in Program › Call › DoBlock
+18 │
+19 │ cond do
+   │ └──┤ └┴─ do · keyword               in Program › Call › DoBlock
+   │    └──── ControlKeyword · keyword   in Program › Call
+20 │   x > 10 -> :big
+   │   │ │ └┤ └┤ └──┴─ Atom · atom                   in Program › Call › DoBlock
+   │   │ │  │  └────── "->" · operator               in Program › Call › DoBlock › StabClause
+   │   │ │  └───────── Number · number               in Program › Call › DoBlock › StabClause › BinaryExpression
+   │   │ └──────────── ">" · operator                in Program › Call › DoBlock › StabClause › BinaryExpression
+   │   └────────────── VariableName · variableName   in Program › Call › DoBlock › StabClause › BinaryExpression
+21 │   true -> :small
+   │   └──┤ └┤ └────┴─ Atom · atom       in Program › Call › DoBlock
+   │      │  └──────── "->" · operator   in Program › Call › DoBlock › StabClause
+   │      └─────────── true · bool       in Program › Call › DoBlock › StabClause › Boolean
+22 │ end
+   │ └─┴─ end · keyword
+   │      in Program › Call › DoBlock
+23 │
+24 │ with {:ok, a} <- fetch(:a),
+   │ └──┤ │└─┤│ ││ └┤ └───┤│└┤│└─ "," · punctuation             in Program › Call › ArgList
+   │    │ │  ││ ││  │     ││ │└── ")" · punctuation             in Program › Call › ArgList › BinaryExpression › Call › ArgList
+   │    │ │  ││ ││  │     ││ └─── Atom · atom                   in Program › Call › ArgList › BinaryExpression › Call › ArgList
+   │    │ │  ││ ││  │     │└───── "(" · punctuation             in Program › Call › ArgList › BinaryExpression › Call › ArgList
+   │    │ │  ││ ││  │     └────── VariableName · variableName   in Program › Call › ArgList › BinaryExpression › Call
+   │    │ │  ││ ││  └──────────── "<-" · operator               in Program › Call › ArgList › BinaryExpression
+   │    │ │  ││ │└─────────────── "}" · punctuation             in Program › Call › ArgList › BinaryExpression › Tuple
+   │    │ │  ││ └──────────────── VariableName · variableName   in Program › Call › ArgList › BinaryExpression › Tuple
+   │    │ │  │└────────────────── "," · punctuation             in Program › Call › ArgList › BinaryExpression › Tuple
+   │    │ │  └─────────────────── Atom · atom                   in Program › Call › ArgList › BinaryExpression › Tuple
+   │    │ └────────────────────── "{" · punctuation             in Program › Call › ArgList › BinaryExpression › Tuple
+   │    └──────────────────────── ControlKeyword · keyword      in Program › Call
+25 │      {:ok, b} <- fetch(:b) do
+   │      │└─┤│ ││ └┤ └───┤│└┤│ └┴─ do · keyword                  in Program › Call › DoBlock
+   │      │  ││ ││  │     ││ │└──── ")" · punctuation             in Program › Call › ArgList › BinaryExpression › Call › ArgList
+   │      │  ││ ││  │     ││ └───── Atom · atom                   in Program › Call › ArgList › BinaryExpression › Call › ArgList
+   │      │  ││ ││  │     │└─────── "(" · punctuation             in Program › Call › ArgList › BinaryExpression › Call › ArgList
+   │      │  ││ ││  │     └──────── VariableName · variableName   in Program › Call › ArgList › BinaryExpression › Call
+   │      │  ││ ││  └────────────── "<-" · operator               in Program › Call › ArgList › BinaryExpression
+   │      │  ││ │└───────────────── "}" · punctuation             in Program › Call › ArgList › BinaryExpression › Tuple
+   │      │  ││ └────────────────── VariableName · variableName   in Program › Call › ArgList › BinaryExpression › Tuple
+   │      │  │└──────────────────── "," · punctuation             in Program › Call › ArgList › BinaryExpression › Tuple
+   │      │  └───────────────────── Atom · atom                   in Program › Call › ArgList › BinaryExpression › Tuple
+   │      └──────────────────────── "{" · punctuation             in Program › Call › ArgList › BinaryExpression › Tuple
+26 │   a + b
+   │   │ │ └─ VariableName · variableName
+   │   │ └─── ArithOp · operator
+   │   └───── VariableName · variableName
+   │          in Program › Call › DoBlock › BinaryExpression
+27 │ else
+   │ └──┴─ else · keyword
+   │       in Program › Call › DoBlock
+28 │   :error -> 0
+   │   └────┤ └┤ └─ Number · number   in Program › Call › DoBlock
+   │        │  └─── "->" · operator   in Program › Call › DoBlock › StabClause
+   │        └────── Atom · atom       in Program › Call › DoBlock › StabClause
+29 │ end
+   │ └─┴─ end · keyword
+   │      in Program › Call › DoBlock
+30 │
+31 │ receive do
+   │ └─────┤ └┴─ do · keyword               in Program › Call › DoBlock
+   │       └──── ControlKeyword · keyword   in Program › Call
+32 │   {:msg, body} -> body
+   │   │└──┤│ └──┤│ └┤ └──┴─ VariableName · variableName   in Program › Call › DoBlock
+   │   │   ││    ││  └────── "->" · operator               in Program › Call › DoBlock › StabClause
+   │   │   ││    │└───────── "}" · punctuation             in Program › Call › DoBlock › StabClause › Tuple
+   │   │   ││    └────────── VariableName · variableName   in Program › Call › DoBlock › StabClause › Tuple
+   │   │   │└─────────────── "," · punctuation             in Program › Call › DoBlock › StabClause › Tuple
+   │   │   └──────────────── Atom · atom                   in Program › Call › DoBlock › StabClause › Tuple
+   │   └──────────────────── "{" · punctuation             in Program › Call › DoBlock › StabClause › Tuple
+33 │ after
+   │ └───┴─ after · keyword
+   │        in Program › Call › DoBlock
+34 │   1_000 -> :timeout
+   │   └───┤ └┤ └──────┴─ Atom · atom       in Program › Call › DoBlock
+   │       │  └────────── "->" · operator   in Program › Call › DoBlock › StabClause
+   │       └───────────── Number · number   in Program › Call › DoBlock › StabClause
+35 │ end
+   │ └─┴─ end · keyword
+   │      in Program › Call › DoBlock
+36 │
+37 │ try do
+   │ └─┤ └┴─ do · keyword               in Program › Call › DoBlock
+   │   └──── ControlKeyword · keyword   in Program › Call
+38 │   risky()
+   │   └───┤│└─ ")" · punctuation             in Program › Call › DoBlock › Call › ArgList
+   │       │└── "(" · punctuation             in Program › Call › DoBlock › Call › ArgList
+   │       └─── VariableName · variableName   in Program › Call › DoBlock › Call
+39 │ rescue
+   │ └────┴─ rescue · keyword
+   │         in Program › Call › DoBlock
+40 │   e in RuntimeError -> e
+   │   │ └┤ └──────────┤ └┤ └─ VariableName · variableName   in Program › Call › DoBlock
+   │   │  │            │  └─── "->" · operator               in Program › Call › DoBlock › StabClause
+   │   │  │            └────── Alias · namespace             in Program › Call › DoBlock › StabClause › BinaryExpression
+   │   │  └─────────────────── in · keyword                  in Program › Call › DoBlock › StabClause › BinaryExpression
+   │   └────────────────────── VariableName · variableName   in Program › Call › DoBlock › StabClause › BinaryExpression
+41 │ catch
+   │ └───┴─ catch · keyword
+   │        in Program › Call › DoBlock
+42 │   :exit, _ -> :exited
+   │   └───┤│ │ └┤ └─────┴─ Atom · atom                   in Program › Call › DoBlock
+   │       ││ │  └───────── "->" · operator               in Program › Call › DoBlock › StabClause
+   │       ││ └──────────── VariableName · variableName   in Program › Call › DoBlock › StabClause
+   │       │└────────────── "," · punctuation             in Program › Call › DoBlock › StabClause
+   │       └─────────────── Atom · atom                   in Program › Call › DoBlock › StabClause
+43 │ after
+   │ └───┴─ after · keyword
+   │        in Program › Call › DoBlock
+44 │   cleanup()
+   │   └─────┤│└─ ")" · punctuation             in Program › Call › DoBlock › Call › ArgList
+   │         │└── "(" · punctuation             in Program › Call › DoBlock › Call › ArgList
+   │         └─── VariableName · variableName   in Program › Call › DoBlock › Call
+45 │ end
+   │ └─┴─ end · keyword
+   │      in Program › Call › DoBlock
+46 │
+47 │ for x <- 1..10, rem(x, 2) == 0, into: %{}, do: {x, x * x}
+   │ └─┤ │ └┤ │└┤└┤│ └─┤│││ ││ └┤ ││ └───┤ ││││ └─┤ │││ │ │ │└─ "}" · punctuation             in Program › Call › ArgList › Pair › Tuple
+   │   │ │  │ │ │ ││   ││││ ││  │ ││     │ ││││   │ │││ │ │ └── VariableName · variableName   in Program › Call › ArgList › Pair › Tuple › BinaryExpression
+   │   │ │  │ │ │ ││   ││││ ││  │ ││     │ ││││   │ │││ │ └──── "*" · operator                in Program › Call › ArgList › Pair › Tuple › BinaryExpression
+   │   │ │  │ │ │ ││   ││││ ││  │ ││     │ ││││   │ │││ └────── VariableName · variableName   in Program › Call › ArgList › Pair › Tuple › BinaryExpression
+   │   │ │  │ │ │ ││   ││││ ││  │ ││     │ ││││   │ ││└──────── "," · punctuation             in Program › Call › ArgList › Pair › Tuple
+   │   │ │  │ │ │ ││   ││││ ││  │ ││     │ ││││   │ │└───────── VariableName · variableName   in Program › Call › ArgList › Pair › Tuple
+   │   │ │  │ │ │ ││   ││││ ││  │ ││     │ ││││   │ └────────── "{" · punctuation             in Program › Call › ArgList › Pair › Tuple
+   │   │ │  │ │ │ ││   ││││ ││  │ ││     │ ││││   └──────────── Keyword · atom                in Program › Call › ArgList › Pair
+   │   │ │  │ │ │ ││   ││││ ││  │ ││     │ │││└──────────────── "," · punctuation             in Program › Call › ArgList
+   │   │ │  │ │ │ ││   ││││ ││  │ ││     │ ││└───────────────── "}" · punctuation             in Program › Call › ArgList › Pair › Map
+   │   │ │  │ │ │ ││   ││││ ││  │ ││     │ │└────────────────── "{" · punctuation             in Program › Call › ArgList › Pair › Map
+   │   │ │  │ │ │ ││   ││││ ││  │ ││     │ └─────────────────── "%" · punctuation             in Program › Call › ArgList › Pair › Map
+   │   │ │  │ │ │ ││   ││││ ││  │ ││     └───────────────────── Keyword · atom                in Program › Call › ArgList › Pair
+   │   │ │  │ │ │ ││   ││││ ││  │ │└─────────────────────────── "," · punctuation             in Program › Call › ArgList
+   │   │ │  │ │ │ ││   ││││ ││  │ └──────────────────────────── Number · number               in Program › Call › ArgList › BinaryExpression
+   │   │ │  │ │ │ ││   ││││ ││  └────────────────────────────── "==" · operator               in Program › Call › ArgList › BinaryExpression
+   │   │ │  │ │ │ ││   ││││ │└───────────────────────────────── ")" · punctuation             in Program › Call › ArgList › BinaryExpression › Call › ArgList
+   │   │ │  │ │ │ ││   ││││ └────────────────────────────────── Number · number               in Program › Call › ArgList › BinaryExpression › Call › ArgList
+   │   │ │  │ │ │ ││   │││└──────────────────────────────────── "," · punctuation             in Program › Call › ArgList › BinaryExpression › Call › ArgList
+   │   │ │  │ │ │ ││   ││└───────────────────────────────────── VariableName · variableName   in Program › Call › ArgList › BinaryExpression › Call › ArgList
+   │   │ │  │ │ │ ││   │└────────────────────────────────────── "(" · punctuation             in Program › Call › ArgList › BinaryExpression › Call › ArgList
+   │   │ │  │ │ │ ││   └─────────────────────────────────────── VariableName · variableName   in Program › Call › ArgList › BinaryExpression › Call
+   │   │ │  │ │ │ │└─────────────────────────────────────────── "," · punctuation             in Program › Call › ArgList
+   │   │ │  │ │ │ └──────────────────────────────────────────── Number · number               in Program › Call › ArgList › BinaryExpression › BinaryExpression
+   │   │ │  │ │ └────────────────────────────────────────────── ".." · operator               in Program › Call › ArgList › BinaryExpression › BinaryExpression
+   │   │ │  │ └──────────────────────────────────────────────── Number · number               in Program › Call › ArgList › BinaryExpression › BinaryExpression
+   │   │ │  └────────────────────────────────────────────────── "<-" · operator               in Program › Call › ArgList › BinaryExpression
+   │   │ └───────────────────────────────────────────────────── VariableName · variableName   in Program › Call › ArgList › BinaryExpression
+   │   └─────────────────────────────────────────────────────── ControlKeyword · keyword      in Program › Call
+48 │
+49 │ fn
+   │ └┴─ fn · keyword
+   │     in Program › AnonymousFunction
+50 │   0 -> :zero
+   │   │ └┤ └───┴─ Atom · atom       in Program › AnonymousFunction
+   │   │  └─────── "->" · operator   in Program › AnonymousFunction › StabClause
+   │   └────────── Number · number   in Program › AnonymousFunction › StabClause
+51 │   n when n > 0 -> :positive
+   │   │ └──┤ │ │ │ └┤ └───────┴─ Atom · atom                   in Program › AnonymousFunction
+   │   │    │ │ │ │  └─────────── "->" · operator               in Program › AnonymousFunction › StabClause
+   │   │    │ │ │ └────────────── Number · number               in Program › AnonymousFunction › StabClause › BinaryExpression › BinaryExpression
+   │   │    │ │ └──────────────── ">" · operator                in Program › AnonymousFunction › StabClause › BinaryExpression › BinaryExpression
+   │   │    │ └────────────────── VariableName · variableName   in Program › AnonymousFunction › StabClause › BinaryExpression › BinaryExpression
+   │   │    └──────────────────── when · keyword                in Program › AnonymousFunction › StabClause › BinaryExpression
+   │   └───────────────────────── VariableName · variableName   in Program › AnonymousFunction › StabClause › BinaryExpression
+52 │ end
+   │ └─┴─ end · keyword
+   │      in Program › AnonymousFunction
+53 │
+54 │ fn -> :ok end
+   │ └┤ └┤ └─┤ └─┴─ end · keyword     in Program › AnonymousFunction
+   │  │  │   └───── Atom · atom       in Program › AnonymousFunction
+   │  │  └───────── "->" · operator   in Program › AnonymousFunction › StabClause
+   │  └──────────── fn · keyword      in Program › AnonymousFunction

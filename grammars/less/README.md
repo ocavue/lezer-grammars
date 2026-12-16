@@ -54,7 +54,7 @@ const highlightPlugin = createHighlightPlugin({
 
 ## Credits
 
-A re-export of [`@codemirror/lang-less`](https://www.npmjs.com/package/@codemirror/lang-less). MIT, © Marijn Haverbeke and others.
+- [@codemirror/lang-less](https://github.com/codemirror/lang-less) by Marijn Haverbeke (MIT): the grammar, the external tokenizers, and the highlight tags are copied or ported from it.
 
 ## License
 
