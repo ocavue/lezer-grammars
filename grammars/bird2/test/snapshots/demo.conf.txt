@@ -1,0 +1,115 @@
+ 1 │ # Export only the documentation prefix.
+   │ └─────────────────────────────────────┴─ Comment · comment
+   │                                          in Configuration
+ 2 │ router id 192.0.2.1;
+   │ └────┤ └┤ └───────┤└─ ";" · punctuation
+   │      │  │         └── Address · literal
+   │      │  └──────────── Keyword · keyword
+   │      └─────────────── Keyword · keyword
+   │                       in Configuration › Statement
+ 3 │ define LOCAL_AS = 64512;
+   │ └────┤ └──────┤ │ └───┤└─ ";" · punctuation           in Configuration › Definition
+   │      │        │ │     └── Number · number             in Configuration › Definition
+   │      │        │ └──────── "=" · operator              in Configuration › Definition
+   │      │        └────────── Identifier · variableName   in Configuration › Definition › Name
+   │      └─────────────────── Define · keyword            in Configuration › Definition
+ 4 │ define ORIGIN = 198.51.100.0/24;
+   │ └────┤ └────┤ │ └─────────────┤└─ ";" · punctuation           in Configuration › Definition
+   │      │      │ │               └── Address · literal           in Configuration › Definition
+   │      │      │ └────────────────── "=" · operator              in Configuration › Definition
+   │      │      └──────────────────── Identifier · variableName   in Configuration › Definition › Name
+   │      └─────────────────────────── Define · keyword            in Configuration › Definition
+ 5 │
+ 6 │ protocol device {
+   │ └──────┤ └────┤ └─ "{" · punctuation    in Configuration › ProtocolDeclaration › Block
+   │        │      └─── Keyword · typeName   in Configuration › ProtocolDeclaration › ProtocolType
+   │        └────────── Protocol · keyword   in Configuration › ProtocolDeclaration
+ 7 │   scan time 15;
+   │   └──┤ └──┤ └┤└─ ";" · punctuation
+   │      │    │  └── Number · number
+   │      │    └───── Keyword · keyword
+   │      └────────── Keyword · keyword
+   │                  in Configuration › ProtocolDeclaration › Block › Statement
+ 8 │ }
+   │ └─ "}" · punctuation
+   │    in Configuration › ProtocolDeclaration › Block
+ 9 │
+10 │ protocol static origins {
+   │ └──────┤ └────┤ └─────┤ └─ "{" · punctuation           in Configuration › ProtocolDeclaration › Block
+   │        │      │       └─── Identifier · variableName   in Configuration › ProtocolDeclaration › Name
+   │        │      └─────────── Keyword · typeName          in Configuration › ProtocolDeclaration › ProtocolType
+   │        └────────────────── Protocol · keyword          in Configuration › ProtocolDeclaration
+11 │   ipv4;
+   │   └──┤└─ ";" · punctuation
+   │      └── Keyword · keyword
+   │          in Configuration › ProtocolDeclaration › Block › Statement
+12 │   route ORIGIN blackhole;
+   │   └───┤ └────┤ └───────┤└─ ";" · punctuation
+   │       │      │         └── Keyword · keyword
+   │       │      └──────────── Identifier · variableName
+   │       └─────────────────── Keyword · keyword
+   │                            in Configuration › ProtocolDeclaration › Block › Statement
+13 │ }
+   │ └─ "}" · punctuation
+   │    in Configuration › ProtocolDeclaration › Block
+14 │
+15 │ filter announce {
+   │ └────┤ └──────┤ └─ "{" · punctuation           in Configuration › FilterDeclaration › Block
+   │      │        └─── Identifier · variableName   in Configuration › FilterDeclaration › Name
+   │      └──────────── Filter · keyword            in Configuration › FilterDeclaration
+16 │   if net = ORIGIN then accept;
+   │   └┤ └─┤ │ └────┤ └──┤ └────┤└─ ";" · punctuation
+   │    │   │ │      │    │      └── Control · keyword
+   │    │   │ │      │    └───────── Control · keyword
+   │    │   │ │      └────────────── Identifier · variableName
+   │    │   │ └───────────────────── "=" · operator
+   │    │   └─────────────────────── Keyword · keyword
+   │    └─────────────────────────── Control · keyword
+   │                                 in Configuration › FilterDeclaration › Block › Statement
+17 │   reject;
+   │   └────┤└─ ";" · punctuation
+   │        └── Control · keyword
+   │            in Configuration › FilterDeclaration › Block › Statement
+18 │ }
+   │ └─ "}" · punctuation
+   │    in Configuration › FilterDeclaration › Block
+19 │
+20 │ protocol bgp upstream {
+   │ └──────┤ └─┤ └──────┤ └─ "{" · punctuation           in Configuration › ProtocolDeclaration › Block
+   │        │   │        └─── Identifier · variableName   in Configuration › ProtocolDeclaration › Name
+   │        │   └──────────── Keyword · typeName          in Configuration › ProtocolDeclaration › ProtocolType
+   │        └──────────────── Protocol · keyword          in Configuration › ProtocolDeclaration
+21 │   local 192.0.2.1 as LOCAL_AS;
+   │   └───┤ └───────┤ └┤ └──────┤└─ ";" · punctuation
+   │       │         │  │        └── Identifier · variableName
+   │       │         │  └─────────── Keyword · keyword
+   │       │         └────────────── Address · literal
+   │       └──────────────────────── Keyword · keyword
+   │                                 in Configuration › ProtocolDeclaration › Block › Statement
+22 │   neighbor 192.0.2.2 as 64513;
+   │   └──────┤ └───────┤ └┤ └───┤└─ ";" · punctuation
+   │          │         │  │     └── Number · number
+   │          │         │  └──────── Keyword · keyword
+   │          │         └─────────── Address · literal
+   │          └───────────────────── Keyword · keyword
+   │                                 in Configuration › ProtocolDeclaration › Block › Statement
+23 │   ipv4 {
+   │   └──┤ └─ "{" · punctuation   in Configuration › ProtocolDeclaration › Block › Statement › Block
+   │      └─── Keyword · keyword   in Configuration › ProtocolDeclaration › Block › Statement
+24 │     import none;
+   │     └────┤ └──┤└─ ";" · punctuation
+   │          │    └── Keyword · keyword
+   │          └─────── Keyword · keyword
+   │                   in Configuration › ProtocolDeclaration › Block › Statement › Block › Statement
+25 │     export filter announce;
+   │     └────┤ └────┤ └──────┤└─ ";" · punctuation
+   │          │      │        └── Identifier · variableName
+   │          │      └─────────── Filter · keyword
+   │          └────────────────── Keyword · keyword
+   │                              in Configuration › ProtocolDeclaration › Block › Statement › Block › Statement
+26 │   };
+   │   │└─ ";" · punctuation   in Configuration › ProtocolDeclaration › Block › Statement
+   │   └── "}" · punctuation   in Configuration › ProtocolDeclaration › Block › Statement › Block
+27 │ }
+   │ └─ "}" · punctuation
+   │    in Configuration › ProtocolDeclaration › Block
