@@ -15,6 +15,7 @@ interface UsageExample {
 
 export interface Language {
   id: string
+  href: string
   name: string
   packageName: string
   version: string
@@ -98,6 +99,7 @@ function loadLanguage(packagePath: string, pkg: PackageJSON): Language {
   }
   return {
     id,
+    href: `/langs/${id}/`,
     name: pkg.description.replace(/ grammar for Lezer$/, ''),
     packageName: pkg.name,
     version: pkg.version,
