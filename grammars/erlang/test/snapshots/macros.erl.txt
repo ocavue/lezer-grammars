@@ -1,0 +1,268 @@
+ 1 │ -module(macros).
+   │ └─────┤│└────┤│└─ "." · punctuation         in Module
+   │       ││     │└── ")" · punctuation         in Module › Attribute › ArgList
+   │       ││     └─── Atom · atom               in Module › Attribute › ArgList
+   │       │└───────── "(" · punctuation         in Module › Attribute › ArgList
+   │       └────────── AttributeName · keyword   in Module › Attribute
+ 2 │ -export([run/1]).
+   │ └─────┤││└─┤││││└─ "." · punctuation         in Module
+   │       │││  ││││└── ")" · punctuation         in Module › Attribute › ArgList
+   │       │││  │││└─── "]" · punctuation         in Module › Attribute › ArgList › List
+   │       │││  ││└──── Number · number           in Module › Attribute › ArgList › List › BinaryExpression
+   │       │││  │└───── "/" · operator            in Module › Attribute › ArgList › List › BinaryExpression
+   │       │││  └────── Atom · atom               in Module › Attribute › ArgList › List › BinaryExpression
+   │       ││└───────── "[" · punctuation         in Module › Attribute › ArgList › List
+   │       │└────────── "(" · punctuation         in Module › Attribute › ArgList
+   │       └─────────── AttributeName · keyword   in Module › Attribute
+ 3 │
+ 4 │ -define(TIMEOUT, 5000).
+   │ └─────┤│└─────┤│ └──┤│└─ "." · punctuation         in Module
+   │       ││      ││    │└── ")" · punctuation         in Module › DefineAttribute
+   │       ││      ││    └─── Number · number           in Module › DefineAttribute
+   │       ││      │└──────── "," · punctuation         in Module › DefineAttribute
+   │       ││      └───────── MacroName · macroName     in Module › DefineAttribute
+   │       │└──────────────── "(" · punctuation         in Module › DefineAttribute
+   │       └───────────────── AttributeName · keyword   in Module › DefineAttribute
+ 5 │ -define(SQUARE(X), (X) * (X)).
+   │ └─────┤│└────┤││││ │││ │ ││││└─ "." · punctuation         in Module
+   │       ││     │││││ │││ │ │││└── ")" · punctuation         in Module › DefineAttribute
+   │       ││     │││││ │││ │ ││└─── ")" · punctuation         in Module › DefineAttribute
+   │       ││     │││││ │││ │ │└──── Variable · variableName   in Module › DefineAttribute
+   │       ││     │││││ │││ │ └───── "(" · punctuation         in Module › DefineAttribute
+   │       ││     │││││ │││ └─────── "*" · operator            in Module › DefineAttribute
+   │       ││     │││││ ││└───────── ")" · punctuation         in Module › DefineAttribute
+   │       ││     │││││ │└────────── Variable · variableName   in Module › DefineAttribute
+   │       ││     │││││ └─────────── "(" · punctuation         in Module › DefineAttribute
+   │       ││     ││││└───────────── "," · punctuation         in Module › DefineAttribute
+   │       ││     │││└────────────── ")" · punctuation         in Module › DefineAttribute › MacroParameters
+   │       ││     ││└─────────────── Variable · variableName   in Module › DefineAttribute › MacroParameters
+   │       ││     │└──────────────── "(" · punctuation         in Module › DefineAttribute › MacroParameters
+   │       ││     └───────────────── MacroName · macroName     in Module › DefineAttribute
+   │       │└─────────────────────── "(" · punctuation         in Module › DefineAttribute
+   │       └──────────────────────── AttributeName · keyword   in Module › DefineAttribute
+ 6 │ -define(STR(X), ??X).
+   │ └─────┤│└─┤││││ └─┤│└─ "." · punctuation         in Module
+   │       ││  │││││   │└── ")" · punctuation         in Module › DefineAttribute
+   │       ││  │││││   └─── Macro · macroName         in Module › DefineAttribute › MacroCall
+   │       ││  ││││└─────── "," · punctuation         in Module › DefineAttribute
+   │       ││  │││└──────── ")" · punctuation         in Module › DefineAttribute › MacroParameters
+   │       ││  ││└───────── Variable · variableName   in Module › DefineAttribute › MacroParameters
+   │       ││  │└────────── "(" · punctuation         in Module › DefineAttribute › MacroParameters
+   │       ││  └─────────── MacroName · macroName     in Module › DefineAttribute
+   │       │└────────────── "(" · punctuation         in Module › DefineAttribute
+   │       └─────────────── AttributeName · keyword   in Module › DefineAttribute
+ 7 │ -define(IS_POS(X), is_integer(X) andalso X > 0).
+   │ └─────┤│└────┤││││ └────────┤│││ └─────┤ │ │ ││└─ "." · punctuation         in Module
+   │       ││     │││││          ││││       │ │ │ │└── ")" · punctuation         in Module › DefineAttribute
+   │       ││     │││││          ││││       │ │ │ └─── Number · number           in Module › DefineAttribute
+   │       ││     │││││          ││││       │ │ └───── ">" · operator            in Module › DefineAttribute
+   │       ││     │││││          ││││       │ └─────── Variable · variableName   in Module › DefineAttribute
+   │       ││     │││││          ││││       └───────── andalso · keyword         in Module › DefineAttribute
+   │       ││     │││││          │││└───────────────── ")" · punctuation         in Module › DefineAttribute
+   │       ││     │││││          ││└────────────────── Variable · variableName   in Module › DefineAttribute
+   │       ││     │││││          │└─────────────────── "(" · punctuation         in Module › DefineAttribute › SoupCall
+   │       ││     │││││          └──────────────────── Atom · variableName       in Module › DefineAttribute › SoupCall
+   │       ││     ││││└─────────────────────────────── "," · punctuation         in Module › DefineAttribute
+   │       ││     │││└──────────────────────────────── ")" · punctuation         in Module › DefineAttribute › MacroParameters
+   │       ││     ││└───────────────────────────────── Variable · variableName   in Module › DefineAttribute › MacroParameters
+   │       ││     │└────────────────────────────────── "(" · punctuation         in Module › DefineAttribute › MacroParameters
+   │       ││     └─────────────────────────────────── MacroName · macroName     in Module › DefineAttribute
+   │       │└───────────────────────────────────────── "(" · punctuation         in Module › DefineAttribute
+   │       └────────────────────────────────────────── AttributeName · keyword   in Module › DefineAttribute
+ 8 │ -define(TYPE, integer() | atom()).
+   │ └─────┤│└──┤│ └─────┤││ │ └──┤│││└─ "." · punctuation         in Module
+   │       ││   ││       │││ │    │││└── ")" · punctuation         in Module › DefineAttribute
+   │       ││   ││       │││ │    ││└─── ")" · punctuation         in Module › DefineAttribute
+   │       ││   ││       │││ │    │└──── "(" · punctuation         in Module › DefineAttribute › SoupCall
+   │       ││   ││       │││ │    └───── Atom · variableName       in Module › DefineAttribute › SoupCall
+   │       ││   ││       │││ └────────── "|" · operator            in Module › DefineAttribute
+   │       ││   ││       ││└──────────── ")" · punctuation         in Module › DefineAttribute
+   │       ││   ││       │└───────────── "(" · punctuation         in Module › DefineAttribute › SoupCall
+   │       ││   ││       └────────────── Atom · variableName       in Module › DefineAttribute › SoupCall
+   │       ││   │└────────────────────── "," · punctuation         in Module › DefineAttribute
+   │       ││   └─────────────────────── MacroName · macroName     in Module › DefineAttribute
+   │       │└─────────────────────────── "(" · punctuation         in Module › DefineAttribute
+   │       └──────────────────────────── AttributeName · keyword   in Module › DefineAttribute
+ 9 │ -define(CASE(V), case V of ok -> 1; _ -> 0 end).
+   │ └─────┤│└──┤││││ └──┤ │ └┤ └┤ └┤ ││ │ └┤ │ └─┤│└─ "." · punctuation         in Module
+   │       ││   │││││    │ │  │  │  │ ││ │  │ │   │└── ")" · punctuation         in Module › DefineAttribute
+   │       ││   │││││    │ │  │  │  │ ││ │  │ │   └─── end · keyword             in Module › DefineAttribute
+   │       ││   │││││    │ │  │  │  │ ││ │  │ └─────── Number · number           in Module › DefineAttribute
+   │       ││   │││││    │ │  │  │  │ ││ │  └───────── "->" · operator           in Module › DefineAttribute
+   │       ││   │││││    │ │  │  │  │ ││ └──────────── Variable · variableName   in Module › DefineAttribute
+   │       ││   │││││    │ │  │  │  │ │└────────────── ";" · punctuation         in Module › DefineAttribute
+   │       ││   │││││    │ │  │  │  │ └─────────────── Number · number           in Module › DefineAttribute
+   │       ││   │││││    │ │  │  │  └───────────────── "->" · operator           in Module › DefineAttribute
+   │       ││   │││││    │ │  │  └──────────────────── Atom · atom               in Module › DefineAttribute
+   │       ││   │││││    │ │  └─────────────────────── of · keyword              in Module › DefineAttribute
+   │       ││   │││││    │ └────────────────────────── Variable · variableName   in Module › DefineAttribute
+   │       ││   │││││    └──────────────────────────── case · keyword            in Module › DefineAttribute
+   │       ││   ││││└───────────────────────────────── "," · punctuation         in Module › DefineAttribute
+   │       ││   │││└────────────────────────────────── ")" · punctuation         in Module › DefineAttribute › MacroParameters
+   │       ││   ││└─────────────────────────────────── Variable · variableName   in Module › DefineAttribute › MacroParameters
+   │       ││   │└──────────────────────────────────── "(" · punctuation         in Module › DefineAttribute › MacroParameters
+   │       ││   └───────────────────────────────────── MacroName · macroName     in Module › DefineAttribute
+   │       │└───────────────────────────────────────── "(" · punctuation         in Module › DefineAttribute
+   │       └────────────────────────────────────────── AttributeName · keyword   in Module › DefineAttribute
+10 │ -define(SEP, ;).
+   │ └─────┤│└─┤│ ││└─ "." · punctuation         in Module
+   │       ││  ││ │└── ")" · punctuation         in Module › DefineAttribute
+   │       ││  ││ └─── ";" · punctuation         in Module › DefineAttribute
+   │       ││  │└───── "," · punctuation         in Module › DefineAttribute
+   │       ││  └────── MacroName · macroName     in Module › DefineAttribute
+   │       │└───────── "(" · punctuation         in Module › DefineAttribute
+   │       └────────── AttributeName · keyword   in Module › DefineAttribute
+11 │ -define(FIELD(R), R#rec.field).
+   │ └─────┤│└───┤││││ ││└─┤│└───┤│└─ "." · punctuation         in Module
+   │       ││    │││││ ││  ││    │└── ")" · punctuation         in Module › DefineAttribute
+   │       ││    │││││ ││  ││    └─── Atom · atom               in Module › DefineAttribute
+   │       ││    │││││ ││  │└──────── "." · punctuation         in Module › DefineAttribute
+   │       ││    │││││ ││  └───────── Atom · atom               in Module › DefineAttribute
+   │       ││    │││││ │└──────────── "#" · operator            in Module › DefineAttribute
+   │       ││    │││││ └───────────── Variable · variableName   in Module › DefineAttribute
+   │       ││    ││││└─────────────── "," · punctuation         in Module › DefineAttribute
+   │       ││    │││└──────────────── ")" · punctuation         in Module › DefineAttribute › MacroParameters
+   │       ││    ││└───────────────── Variable · variableName   in Module › DefineAttribute › MacroParameters
+   │       ││    │└────────────────── "(" · punctuation         in Module › DefineAttribute › MacroParameters
+   │       ││    └─────────────────── MacroName · macroName     in Module › DefineAttribute
+   │       │└──────────────────────── "(" · punctuation         in Module › DefineAttribute
+   │       └───────────────────────── AttributeName · keyword   in Module › DefineAttribute
+12 │ -define(EMPTY, ).
+   │ └─────┤│└───┤│ │└─ "." · punctuation         in Module
+   │       ││    ││ └── ")" · punctuation         in Module › DefineAttribute
+   │       ││    │└──── "," · punctuation         in Module › DefineAttribute
+   │       ││    └───── MacroName · macroName     in Module › DefineAttribute
+   │       │└────────── "(" · punctuation         in Module › DefineAttribute
+   │       └─────────── AttributeName · keyword   in Module › DefineAttribute
+13 │ -define('Quoted', 1).
+   │ └─────┤│└──────┤│ ││└─ "." · punctuation         in Module
+   │       ││       ││ │└── ")" · punctuation         in Module › DefineAttribute
+   │       ││       ││ └─── Number · number           in Module › DefineAttribute
+   │       ││       │└───── "," · punctuation         in Module › DefineAttribute
+   │       ││       └────── MacroName · macroName     in Module › DefineAttribute
+   │       │└────────────── "(" · punctuation         in Module › DefineAttribute
+   │       └─────────────── AttributeName · keyword   in Module › DefineAttribute
+14 │ -define(F(A, B), fun(A) -> {A, B} end).
+   │ └─────┤│││││ │││ └─┤│││ └┤ │││ ││ └─┤│└─ "." · punctuation         in Module
+   │       ││││││ │││   ││││  │ │││ ││   │└── ")" · punctuation         in Module › DefineAttribute
+   │       ││││││ │││   ││││  │ │││ ││   └─── end · keyword             in Module › DefineAttribute
+   │       ││││││ │││   ││││  │ │││ │└─────── "}" · punctuation         in Module › DefineAttribute
+   │       ││││││ │││   ││││  │ │││ └──────── Variable · variableName   in Module › DefineAttribute
+   │       ││││││ │││   ││││  │ ││└────────── "," · punctuation         in Module › DefineAttribute
+   │       ││││││ │││   ││││  │ │└─────────── Variable · variableName   in Module › DefineAttribute
+   │       ││││││ │││   ││││  │ └──────────── "{" · punctuation         in Module › DefineAttribute
+   │       ││││││ │││   ││││  └────────────── "->" · operator           in Module › DefineAttribute
+   │       ││││││ │││   │││└───────────────── ")" · punctuation         in Module › DefineAttribute
+   │       ││││││ │││   ││└────────────────── Variable · variableName   in Module › DefineAttribute
+   │       ││││││ │││   │└─────────────────── "(" · punctuation         in Module › DefineAttribute
+   │       ││││││ │││   └──────────────────── fun · keyword             in Module › DefineAttribute
+   │       ││││││ ││└──────────────────────── "," · punctuation         in Module › DefineAttribute
+   │       ││││││ │└───────────────────────── ")" · punctuation         in Module › DefineAttribute › MacroParameters
+   │       ││││││ └────────────────────────── Variable · variableName   in Module › DefineAttribute › MacroParameters
+   │       │││││└──────────────────────────── "," · punctuation         in Module › DefineAttribute › MacroParameters
+   │       ││││└───────────────────────────── Variable · variableName   in Module › DefineAttribute › MacroParameters
+   │       │││└────────────────────────────── "(" · punctuation         in Module › DefineAttribute › MacroParameters
+   │       ││└─────────────────────────────── MacroName · macroName     in Module › DefineAttribute
+   │       │└──────────────────────────────── "(" · punctuation         in Module › DefineAttribute
+   │       └───────────────────────────────── AttributeName · keyword   in Module › DefineAttribute
+15 │
+16 │ run(X) when ?IS_POS(X) ->
+   │ └─┤│││ └──┤ └─────┤│││ └┴─ "->" · operator                          in Module › FunctionDeclaration › FunctionClause
+   │   ││││    │       │││└──── ")" · punctuation                        in Module › FunctionDeclaration › FunctionClause › Guard › MacroCall › ArgList
+   │   ││││    │       ││└───── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › Guard › MacroCall › ArgList
+   │   ││││    │       │└────── "(" · punctuation                        in Module › FunctionDeclaration › FunctionClause › Guard › MacroCall › ArgList
+   │   ││││    │       └─────── Macro · macroName                        in Module › FunctionDeclaration › FunctionClause › Guard › MacroCall
+   │   ││││    └─────────────── when · keyword                           in Module › FunctionDeclaration › FunctionClause › Guard
+   │   │││└──────────────────── ")" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │   ││└───────────────────── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › ArgList
+   │   │└────────────────────── "(" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │   └─────────────────────── FunctionName · variableName.definition   in Module › FunctionDeclaration › FunctionClause
+17 │     Mod = ?MODULE,
+   │     └─┤ │ └─────┤└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │       │ │       └── Macro · macroName         in Module › FunctionDeclaration › FunctionClause › MatchExpression › MacroCall
+   │       │ └────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │       └──────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+18 │     Line = ?LINE,
+   │     └──┤ │ └───┤└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │        │ │     └── Macro · macroName         in Module › FunctionDeclaration › FunctionClause › MatchExpression › MacroCall
+   │        │ └──────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │        └────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+19 │     Name = ?FUNCTION_NAME,
+   │     └──┤ │ └────────────┤└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │        │ │              └── Macro · macroName         in Module › FunctionDeclaration › FunctionClause › MatchExpression › MacroCall
+   │        │ └───────────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │        └─────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+20 │     Arity = ?FUNCTION_ARITY,
+   │     └───┤ │ └─────────────┤└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │         │ │               └── Macro · macroName         in Module › FunctionDeclaration › FunctionClause › MatchExpression › MacroCall
+   │         │ └────────────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │         └──────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+21 │     Sq = ?SQUARE(X + 1),
+   │     └┤ │ └─────┤││ │ ││└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │      │ │       │││ │ │└── ")" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › MacroCall › ArgList
+   │      │ │       │││ │ └─── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › MacroCall › ArgList › BinaryExpression
+   │      │ │       │││ └───── "+" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression › MacroCall › ArgList › BinaryExpression
+   │      │ │       ││└─────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › MacroCall › ArgList › BinaryExpression
+   │      │ │       │└──────── "(" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › MacroCall › ArgList
+   │      │ │       └───────── Macro · macroName         in Module › FunctionDeclaration › FunctionClause › MatchExpression › MacroCall
+   │      │ └───────────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │      └─────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+22 │     S = ?STR(X + 1),
+   │     │ │ └──┤││ │ ││└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │     │ │    │││ │ │└── ")" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › MacroCall › ArgList
+   │     │ │    │││ │ └─── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › MacroCall › ArgList › BinaryExpression
+   │     │ │    │││ └───── "+" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression › MacroCall › ArgList › BinaryExpression
+   │     │ │    ││└─────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › MacroCall › ArgList › BinaryExpression
+   │     │ │    │└──────── "(" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › MacroCall › ArgList
+   │     │ │    └───────── Macro · macroName         in Module › FunctionDeclaration › FunctionClause › MatchExpression › MacroCall
+   │     │ └────────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │     └──────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+23 │     Msg = "prefix: " ?MODULE_STRING " suffix",
+   │     └─┤ │ │        │ └────────────┤ │       │└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │       │ │ │        │              │ │       └── "\"" · string             in Module › FunctionDeclaration › FunctionClause › MatchExpression › Concatenation › String
+   │       │ │ │        │              │ └────────── "\"" · string             in Module › FunctionDeclaration › FunctionClause › MatchExpression › Concatenation › String
+   │       │ │ │        │              └──────────── Macro · macroName         in Module › FunctionDeclaration › FunctionClause › MatchExpression › Concatenation › MacroCall
+   │       │ │ │        └─────────────────────────── "\"" · string             in Module › FunctionDeclaration › FunctionClause › MatchExpression › Concatenation › String
+   │       │ │ └──────────────────────────────────── "\"" · string             in Module › FunctionDeclaration › FunctionClause › MatchExpression › Concatenation › String
+   │       │ └────────────────────────────────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │       └──────────────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+24 │     R = ?MODULE:run(1),
+   │     │ │ └─────┤│└─┤│││└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │     │ │       ││  │││└── ")" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › CallExpression › ArgList
+   │     │ │       ││  ││└─── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › CallExpression › ArgList
+   │     │ │       ││  │└──── "(" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › CallExpression › ArgList
+   │     │ │       ││  └───── Atom · variableName       in Module › FunctionDeclaration › FunctionClause › MatchExpression › CallExpression › RemoteExpression
+   │     │ │       │└──────── ":" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › CallExpression › RemoteExpression
+   │     │ │       └───────── Macro · macroName         in Module › FunctionDeclaration › FunctionClause › MatchExpression › CallExpression › RemoteExpression › MacroCall
+   │     │ └───────────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │     └─────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+25 │     T = ?TIMEOUT * 2,
+   │     │ │ └──────┤ │ │└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │     │ │        │ │ └── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression
+   │     │ │        │ └──── "*" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression
+   │     │ │        └────── Macro · macroName         in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › MacroCall
+   │     │ └─────────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │     └───────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+26 │     {Mod, Line, Name, Arity, Sq, S, Msg, R, T, ?'Quoted'}.
+   │     │└─┤│ └──┤│ └──┤│ └───┤│ └┤│ ││ └─┤│ ││ ││ └───────┤│└─ "." · punctuation         in Module
+   │     │  ││    ││    ││     ││  ││ ││   ││ ││ ││         │└── "}" · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  ││    ││    ││     ││  ││ ││   ││ ││ ││         └─── Macro · macroName         in Module › FunctionDeclaration › FunctionClause › Tuple › MacroCall
+   │     │  ││    ││    ││     ││  ││ ││   ││ ││ │└───────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  ││    ││    ││     ││  ││ ││   ││ ││ └────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  ││    ││    ││     ││  ││ ││   ││ │└──────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  ││    ││    ││     ││  ││ ││   ││ └───────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  ││    ││    ││     ││  ││ ││   │└─────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  ││    ││    ││     ││  ││ ││   └──────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  ││    ││    ││     ││  ││ │└──────────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  ││    ││    ││     ││  ││ └───────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  ││    ││    ││     ││  │└─────────────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  ││    ││    ││     ││  └──────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  ││    ││    ││     │└─────────────────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  ││    ││    ││     └──────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  ││    ││    │└────────────────────────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  ││    ││    └─────────────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  ││    │└──────────────────────────────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  ││    └───────────────────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  │└────────────────────────────────────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │  └─────────────────────────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     └────────────────────────────────────────────────────── "{" · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
