@@ -13,3 +13,4 @@ continuation" "\z
 (obj:method 1 2)
 (: obj :method 1 2)
 (print (. t :a :b) (?. t :a) (length t) (# t))
+(print .infinity .inf.x .inf -.nan)

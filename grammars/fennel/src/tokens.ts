@@ -94,6 +94,8 @@ const specialKeywords = new Set([
   'with-open',
 ])
 
+const specialNumber = /^[+-]?\.(?:inf|nan)$/
+
 const hashArg = /^\$(?:[1-9]|\.\.\.)?$/
 
 export function specializeSymbol(value: unknown, stack: unknown): number {
@@ -102,6 +104,7 @@ export function specializeSymbol(value: unknown, stack: unknown): number {
   if (text === 'nil') return terms.Nil
   if (text === 'true') return terms.trueKeyword
   if (text === 'false') return terms.falseKeyword
+  if (specialNumber.test(text)) return terms.specialNumber
   if (text === '...') return terms.VarArgs
   if (hashArg.test(text)) return terms.HashArg
   if (shift(terms.DefName)) return terms.DefName
