@@ -1,0 +1,198 @@
+ 1 │ @echo off
+   │ │└──┤ └─┴─ Keyword · keyword   in Document › SimpleCommand › Argument
+   │ │   └───── Keyword · keyword   in Document › SimpleCommand
+   │ └───────── "@" · keyword       in Document
+ 2 │ :: Build the project and copy the output
+   │ └──────────────────────────────────────┴─ Comment · comment
+   │                                           in Document
+ 3 │ setlocal enabledelayedexpansion
+   │ └──────┤ └────────────────────┴─ Keyword · keyword   in Document › SimpleCommand › Argument
+   │        └──────────────────────── Keyword · keyword   in Document › SimpleCommand
+ 4 │
+ 5 │ set "ROOT=%~dp0"
+   │ └─┤ │└──┤│└───┤└─ "\"" · string                            in Document › SetCommand › Assignment
+   │   │ │   ││    └── Variable · variableName2                 in Document › SetCommand › Assignment › Value
+   │   │ │   │└─────── "=" · operator                           in Document › SetCommand › Assignment
+   │   │ │   └──────── VariableName · variableName.definition   in Document › SetCommand › Assignment
+   │   │ └──────────── "\"" · string                            in Document › SetCommand › Assignment
+   │   └────────────── Keyword · keyword                        in Document › SetCommand
+ 6 │ set CONFIG=Release
+   │ └─┤ └────┤│└─────┴─ Value · string                           in Document › SetCommand › Assignment
+   │   │      │└──────── "=" · operator                           in Document › SetCommand › Assignment
+   │   │      └───────── VariableName · variableName.definition   in Document › SetCommand › Assignment
+   │   └──────────────── Keyword · keyword                        in Document › SetCommand
+ 7 │ if /i "%~1"=="debug" set CONFIG=Debug
+   │ └┤ └┤ │└─┤│└┤│     │ └─┤ └────┤│└───┴─ Value · string                           in Document › IfCommand › SetCommand › Assignment
+   │  │  │ │  ││ ││     │   │      │└────── "=" · operator                           in Document › IfCommand › SetCommand › Assignment
+   │  │  │ │  ││ ││     │   │      └─────── VariableName · variableName.definition   in Document › IfCommand › SetCommand › Assignment
+   │  │  │ │  ││ ││     │   └────────────── Keyword · keyword                        in Document › IfCommand › SetCommand
+   │  │  │ │  ││ ││     └────────────────── "\"" · string                            in Document › IfCommand › Condition › Argument › String
+   │  │  │ │  ││ │└──────────────────────── "\"" · string                            in Document › IfCommand › Condition › Argument › String
+   │  │  │ │  ││ └───────────────────────── CompareOp · operator                     in Document › IfCommand › Condition
+   │  │  │ │  │└─────────────────────────── "\"" · string                            in Document › IfCommand › Condition › Argument › String
+   │  │  │ │  └──────────────────────────── Variable · variableName2                 in Document › IfCommand › Condition › Argument › String
+   │  │  │ └─────────────────────────────── "\"" · string                            in Document › IfCommand › Condition › Argument › String
+   │  │  └───────────────────────────────── Flag · propertyName                      in Document › IfCommand
+   │  └──────────────────────────────────── Keyword · keyword                        in Document › IfCommand
+ 8 │
+ 9 │ where cmake >nul 2>&1 || (
+   │ └───┤ └───┤ │└─┤ └─┤│ └┤ └─ "(" · punctuation            in Document › Block
+   │     │     │ │  │   ││  └─── "||" · operator              in Document
+   │     │     │ │  │   │└────── Argument                     in Document › SimpleCommand › Redirect
+   │     │     │ │  │   └─────── RedirectOp · operator        in Document › SimpleCommand › Redirect
+   │     │     │ │  └─────────── Argument                     in Document › SimpleCommand › Redirect
+   │     │     │ └────────────── RedirectOp · operator        in Document › SimpleCommand › Redirect
+   │     │     └──────────────── Argument                     in Document › SimpleCommand
+   │     └────────────────────── CommandName · variableName   in Document › SimpleCommand
+10 │     echo CMake is not installed. 1>&2
+   │     └──┤ └───┤ └┤ └─┤ └────────┤ └─┤└─ Argument                in Document › Block › SimpleCommand › Redirect
+   │        │     │  │   │          │   └── RedirectOp · operator   in Document › Block › SimpleCommand › Redirect
+   │        │     │  │   │          └────── Argument                in Document › Block › SimpleCommand
+   │        │     │  │   └───────────────── Argument                in Document › Block › SimpleCommand
+   │        │     │  └───────────────────── Argument                in Document › Block › SimpleCommand
+   │        │     └──────────────────────── Argument                in Document › Block › SimpleCommand
+   │        └────────────────────────────── Keyword · keyword       in Document › Block › SimpleCommand
+11 │     exit /b 1
+   │     └──┤ └┤ └─ Number · number       in Document › Block › SimpleCommand › Argument
+   │        │  └─── Flag · propertyName   in Document › Block › SimpleCommand
+   │        └────── Keyword · keyword     in Document › Block › SimpleCommand
+12 │ )
+   │ └─ ")" · punctuation
+   │    in Document › Block
+13 │
+14 │ pushd "%ROOT%"
+   │ └───┤ │└────┤└─ "\"" · string              in Document › SimpleCommand › Argument › String
+   │     │ │     └── Variable · variableName2   in Document › SimpleCommand › Argument › String
+   │     │ └──────── "\"" · string              in Document › SimpleCommand › Argument › String
+   │     └────────── Keyword · keyword          in Document › SimpleCommand
+15 │ if not exist build mkdir build
+   │ └┤ └─┤ └───┤ └───┤ └───┤ └───┴─ Argument            in Document › IfCommand › SimpleCommand
+   │  │   │     │     │     └─────── Keyword · keyword   in Document › IfCommand › SimpleCommand
+   │  │   │     │     └───────────── Argument            in Document › IfCommand › Condition
+   │  │   │     └─────────────────── Keyword · keyword   in Document › IfCommand › Condition
+   │  │   └───────────────────────── Keyword · keyword   in Document › IfCommand
+   │  └───────────────────────────── Keyword · keyword   in Document › IfCommand
+16 │
+17 │ set /a count=0
+   │ └─┤ └┤ └───┤│└─ Value · string                           in Document › SetCommand › Assignment
+   │   │  │     │└── "=" · operator                           in Document › SetCommand › Assignment
+   │   │  │     └─── VariableName · variableName.definition   in Document › SetCommand › Assignment
+   │   │  └───────── Flag · propertyName                      in Document › SetCommand
+   │   └──────────── Keyword · keyword                        in Document › SetCommand
+18 │ for %%f in (src\*.c) do (
+   │ └─┤ └─┤ └┤ │└─────┤│ └┤ └─ "(" · punctuation              in Document › ForCommand › Block
+   │   │   │  │ │      ││  └─── Keyword · keyword              in Document › ForCommand
+   │   │   │  │ │      │└────── ")" · punctuation              in Document › ForCommand › ForSet
+   │   │   │  │ │      └─────── Argument                       in Document › ForCommand › ForSet
+   │   │   │  │ └────────────── "(" · punctuation              in Document › ForCommand › ForSet
+   │   │   │  └──────────────── Keyword · keyword              in Document › ForCommand
+   │   │   └─────────────────── LoopVariable · variableName2   in Document › ForCommand
+   │   └─────────────────────── Keyword · keyword              in Document › ForCommand
+19 │     set /a count+=1
+   │     └─┤ └┤ └───┤└┤└─ Value · string                           in Document › ForCommand › Block › SetCommand › Assignment
+   │       │  │     │ └── "=" · operator                           in Document › ForCommand › Block › SetCommand › Assignment
+   │       │  │     └──── VariableName · variableName.definition   in Document › ForCommand › Block › SetCommand › Assignment
+   │       │  └────────── Flag · propertyName                      in Document › ForCommand › Block › SetCommand
+   │       └───────────── Keyword · keyword                        in Document › ForCommand › Block › SetCommand
+20 │     echo Found %%~nxf
+   │     └──┤ └───┤ └────┴─ Variable · variableName2   in Document › ForCommand › Block › SimpleCommand › Argument
+   │        │     └──────── Argument                   in Document › ForCommand › Block › SimpleCommand
+   │        └────────────── Keyword · keyword          in Document › ForCommand › Block › SimpleCommand
+21 │ )
+   │ └─ ")" · punctuation
+   │    in Document › ForCommand › Block
+22 │ echo !count! source files
+   │ └──┤ └─────┤ └────┤ └───┴─ Argument                   in Document › SimpleCommand
+   │    │       │      └─────── Argument                   in Document › SimpleCommand
+   │    │       └────────────── Variable · variableName2   in Document › SimpleCommand › Argument
+   │    └────────────────────── Keyword · keyword          in Document › SimpleCommand
+23 │
+24 │ for /f "tokens=1,2 delims==" %%a in ('type version.txt') do set %%a=%%b
+   │ └─┤ └┤ │                   │ └─┤ └┤ │└────────────────┤│ └┤ └─┤ └─┤│└─┴─ Variable · variableName2                 in Document › ForCommand › SetCommand › Assignment › Value
+   │   │  │ │                   │   │  │ │                 ││  │   │   │└──── "=" · operator                           in Document › ForCommand › SetCommand › Assignment
+   │   │  │ │                   │   │  │ │                 ││  │   │   └───── VariableName · variableName.definition   in Document › ForCommand › SetCommand › Assignment
+   │   │  │ │                   │   │  │ │                 ││  │   └───────── Keyword · keyword                        in Document › ForCommand › SetCommand
+   │   │  │ │                   │   │  │ │                 ││  └───────────── Keyword · keyword                        in Document › ForCommand
+   │   │  │ │                   │   │  │ │                 │└──────────────── ")" · punctuation                        in Document › ForCommand › ForSet
+   │   │  │ │                   │   │  │ │                 └───────────────── CommandString · string                   in Document › ForCommand › ForSet
+   │   │  │ │                   │   │  │ └─────────────────────────────────── "(" · punctuation                        in Document › ForCommand › ForSet
+   │   │  │ │                   │   │  └───────────────────────────────────── Keyword · keyword                        in Document › ForCommand
+   │   │  │ │                   │   └──────────────────────────────────────── LoopVariable · variableName2             in Document › ForCommand
+   │   │  │ │                   └──────────────────────────────────────────── "\"" · string                            in Document › ForCommand › Argument › String
+   │   │  │ └──────────────────────────────────────────────────────────────── "\"" · string                            in Document › ForCommand › Argument › String
+   │   │  └────────────────────────────────────────────────────────────────── Flag · propertyName                      in Document › ForCommand
+   │   └───────────────────────────────────────────────────────────────────── Keyword · keyword                        in Document › ForCommand
+25 │
+26 │ call :build "%CONFIG%" || goto :fail
+   │ └──┤ └────┤ │└──────┤│ └┤ └──┤ └───┴─ LabelName · labelName      in Document › GotoCommand
+   │    │      │ │       ││  │    └─────── Keyword · keyword          in Document › GotoCommand
+   │    │      │ │       ││  └──────────── "||" · operator            in Document
+   │    │      │ │       │└─────────────── "\"" · string              in Document › CallCommand › Argument › String
+   │    │      │ │       └──────────────── Variable · variableName2   in Document › CallCommand › Argument › String
+   │    │      │ └──────────────────────── "\"" · string              in Document › CallCommand › Argument › String
+   │    │      └────────────────────────── LabelName · labelName      in Document › CallCommand
+   │    └───────────────────────────────── Keyword · keyword          in Document › CallCommand
+27 │ echo Done ^& ready.
+   │ └──┤ └──┤ └┤ └────┴─ Argument            in Document › SimpleCommand
+   │    │    │  └──────── Escape · string2    in Document › SimpleCommand › Argument
+   │    │    └─────────── Argument            in Document › SimpleCommand
+   │    └──────────────── Keyword · keyword   in Document › SimpleCommand
+28 │ popd
+   │ └──┴─ Keyword · keyword
+   │       in Document › SimpleCommand
+29 │ goto :eof
+   │ └──┤ └──┴─ LabelName · labelName
+   │    └────── Keyword · keyword
+   │            in Document › GotoCommand
+30 │
+31 │ :build
+   │ └────┴─ Label · labelName
+   │         in Document
+32 │ cmake --build build --config %~1
+   │ └───┤ └─────┤ └───┤ └──────┤ └─┴─ Variable · variableName2     in Document › SimpleCommand › Argument
+   │     │       │     │        └───── Argument                     in Document › SimpleCommand
+   │     │       │     └────────────── Argument                     in Document › SimpleCommand
+   │     │       └──────────────────── Argument                     in Document › SimpleCommand
+   │     └──────────────────────────── CommandName · variableName   in Document › SimpleCommand
+33 │ if %errorlevel% NEQ 0 (
+   │ └┤ └──────────┤ └─┤ │ └─ "(" · punctuation          in Document › IfCommand › Block
+   │  │            │   │ └─── Number · number            in Document › IfCommand › Condition › Argument
+   │  │            │   └───── CompareOp · operator       in Document › IfCommand › Condition
+   │  │            └───────── Variable · variableName2   in Document › IfCommand › Condition › Argument
+   │  └────────────────────── Keyword · keyword          in Document › IfCommand
+34 │     echo Build failed with code %errorlevel%
+   │     └──┤ └───┤ └────┤ └──┤ └──┤ └──────────┴─ Variable · variableName2   in Document › IfCommand › Block › SimpleCommand › Argument
+   │        │     │      │    │    └────────────── Argument                   in Document › IfCommand › Block › SimpleCommand
+   │        │     │      │    └─────────────────── Argument                   in Document › IfCommand › Block › SimpleCommand
+   │        │     │      └──────────────────────── Argument                   in Document › IfCommand › Block › SimpleCommand
+   │        │     └─────────────────────────────── Argument                   in Document › IfCommand › Block › SimpleCommand
+   │        └───────────────────────────────────── Keyword · keyword          in Document › IfCommand › Block › SimpleCommand
+35 │ ) else (
+   │ │ └──┤ └─ "(" · punctuation   in Document › IfCommand › Block
+   │ │    └─── Keyword · keyword   in Document › IfCommand
+   │ └──────── ")" · punctuation   in Document › IfCommand › Block
+36 │     echo Build succeeded: %VERSION:~0,5%
+   │     └──┤ └───┤ └────────┤ └────────────┴─ Variable · variableName2   in Document › IfCommand › Block › SimpleCommand › Argument
+   │        │     │          └──────────────── Argument                   in Document › IfCommand › Block › SimpleCommand
+   │        │     └─────────────────────────── Argument                   in Document › IfCommand › Block › SimpleCommand
+   │        └───────────────────────────────── Keyword · keyword          in Document › IfCommand › Block › SimpleCommand
+37 │ )
+   │ └─ ")" · punctuation
+   │    in Document › IfCommand › Block
+38 │ exit /b %errorlevel%
+   │ └──┤ └┤ └──────────┴─ Variable · variableName2   in Document › SimpleCommand › Argument
+   │    │  └────────────── Flag · propertyName        in Document › SimpleCommand
+   │    └───────────────── Keyword · keyword          in Document › SimpleCommand
+39 │
+40 │ :fail
+   │ └───┴─ Label · labelName
+   │        in Document
+41 │ rem Restore the directory and stop
+   │ └────────────────────────────────┴─ Comment · comment
+   │                                     in Document
+42 │ popd & exit /b 1
+   │ └──┤ │ └──┤ └┤ └─ Number · number       in Document › SimpleCommand › Argument
+   │    │ │    │  └─── Flag · propertyName   in Document › SimpleCommand
+   │    │ │    └────── Keyword · keyword     in Document › SimpleCommand
+   │    │ └─────────── "&" · operator        in Document
+   │    └───────────── Keyword · keyword     in Document › SimpleCommand

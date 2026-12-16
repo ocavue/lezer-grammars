@@ -1,0 +1,122 @@
+ 1 │ echo a & echo b
+   │ └──┤ │ │ └──┤ └─ Argument            in Document › SimpleCommand
+   │    │ │ │    └─── Keyword · keyword   in Document › SimpleCommand
+   │    │ │ └──────── "&" · operator      in Document
+   │    │ └────────── Argument            in Document › SimpleCommand
+   │    └──────────── Keyword · keyword   in Document › SimpleCommand
+ 2 │ mkdir out && echo created
+   │ └───┤ └─┤ └┤ └──┤ └─────┴─ Argument            in Document › SimpleCommand
+   │     │   │  │    └───────── Keyword · keyword   in Document › SimpleCommand
+   │     │   │  └────────────── "&&" · operator     in Document
+   │     │   └───────────────── Argument            in Document › SimpleCommand
+   │     └───────────────────── Keyword · keyword   in Document › SimpleCommand
+ 3 │ mkdir out || echo failed
+   │ └───┤ └─┤ └┤ └──┤ └────┴─ Argument            in Document › SimpleCommand
+   │     │   │  │    └──────── Keyword · keyword   in Document › SimpleCommand
+   │     │   │  └───────────── "||" · operator     in Document
+   │     │   └──────────────── Argument            in Document › SimpleCommand
+   │     └──────────────────── Keyword · keyword   in Document › SimpleCommand
+ 4 │ dir | find "txt" | sort
+   │ └─┤ │ └──┤ │   │ │ └──┴─ CommandName · variableName   in Document › SimpleCommand
+   │   │ │    │ │   │ └────── "|" · operator               in Document
+   │   │ │    │ │   └──────── "\"" · string                in Document › SimpleCommand › Argument › String
+   │   │ │    │ └──────────── "\"" · string                in Document › SimpleCommand › Argument › String
+   │   │ │    └────────────── CommandName · variableName   in Document › SimpleCommand
+   │   │ └─────────────────── "|" · operator               in Document
+   │   └───────────────────── Keyword · keyword            in Document › SimpleCommand
+ 5 │ echo text > out.txt
+   │ └──┤ └──┤ │ └─────┴─ Argument                in Document › SimpleCommand › Redirect
+   │    │    │ └───────── RedirectOp · operator   in Document › SimpleCommand › Redirect
+   │    │    └─────────── Argument                in Document › SimpleCommand
+   │    └──────────────── Keyword · keyword       in Document › SimpleCommand
+ 6 │ echo more >> out.txt
+   │ └──┤ └──┤ └┤ └─────┴─ Argument                in Document › SimpleCommand › Redirect
+   │    │    │  └───────── RedirectOp · operator   in Document › SimpleCommand › Redirect
+   │    │    └──────────── Argument                in Document › SimpleCommand
+   │    └───────────────── Keyword · keyword       in Document › SimpleCommand
+ 7 │ sort < in.txt
+   │ └──┤ │ └────┴─ Argument                     in Document › SimpleCommand › Redirect
+   │    │ └──────── RedirectOp · operator        in Document › SimpleCommand › Redirect
+   │    └────────── CommandName · variableName   in Document › SimpleCommand
+ 8 │ command 2>&1
+   │ └─────┤ └─┤└─ Argument                     in Document › SimpleCommand › Redirect
+   │       │   └── RedirectOp · operator        in Document › SimpleCommand › Redirect
+   │       └────── CommandName · variableName   in Document › SimpleCommand
+ 9 │ command >nul 2>nul
+   │ └─────┤ │└─┤ └┤└─┴─ Argument                     in Document › SimpleCommand › Redirect
+   │       │ │  │  └──── RedirectOp · operator        in Document › SimpleCommand › Redirect
+   │       │ │  └─────── Argument                     in Document › SimpleCommand › Redirect
+   │       │ └────────── RedirectOp · operator        in Document › SimpleCommand › Redirect
+   │       └──────────── CommandName · variableName   in Document › SimpleCommand
+10 │ command 1>out.log 2>err.log
+   │ └─────┤ └┤└─────┤ └┤└─────┴─ Argument                     in Document › SimpleCommand › Redirect
+   │       │  │      │  └──────── RedirectOp · operator        in Document › SimpleCommand › Redirect
+   │       │  │      └─────────── Argument                     in Document › SimpleCommand › Redirect
+   │       │  └────────────────── RedirectOp · operator        in Document › SimpleCommand › Redirect
+   │       └───────────────────── CommandName · variableName   in Document › SimpleCommand
+11 │ echo ^<html^> ^& ^| ^^
+   │ └──┤ └┤    └┤ └┤ └┤ └┴─ Escape · string2    in Document › SimpleCommand › Argument
+   │    │  │     │  │  └──── Escape · string2    in Document › SimpleCommand › Argument
+   │    │  │     │  └─────── Escape · string2    in Document › SimpleCommand › Argument
+   │    │  │     └────────── Escape · string2    in Document › SimpleCommand › Argument
+   │    │  └──────────────── Escape · string2    in Document › SimpleCommand › Argument
+   │    └─────────────────── Keyword · keyword   in Document › SimpleCommand
+12 │ echo a long ^
+   │ └──┤ │ └──┤ └─ LineContinuation · string2
+   │    │ │    └─── Argument
+   │    │ └──────── Argument
+   │    └────────── Keyword · keyword
+   │                in Document › SimpleCommand
+13 │ line continued
+   │ └──┤ └───────┴─ Argument
+   │    └─────────── Argument
+   │                 in Document › SimpleCommand
+14 │ echo "quoted & not an operator"
+   │ └──┤ │                        └─ "\"" · string       in Document › SimpleCommand › Argument › String
+   │    │ └────────────────────────── "\"" · string       in Document › SimpleCommand › Argument › String
+   │    └──────────────────────────── Keyword · keyword   in Document › SimpleCommand
+15 │ echo "unclosed string
+   │ └──┤ │               └─ "\""                in Document › SimpleCommand › Argument › String
+   │    │ └───────────────── "\"" · string       in Document › SimpleCommand › Argument › String
+   │    └─────────────────── Keyword · keyword   in Document › SimpleCommand
+16 │ echo (parentheses) at top level
+   │ └──┤ └───────────┤ └┤ └─┤ └───┴─ Argument
+   │    │             │  │   └─────── Argument
+   │    │             │  └─────────── Argument
+   │    │             └────────────── Argument
+   │    └──────────────────────────── Keyword · keyword
+   │                                  in Document › SimpleCommand
+17 │ echo.
+   │ └──┤└─ Argument
+   │    └── Keyword · keyword
+   │        in Document › SimpleCommand
+18 │ echo:
+   │ └──┤└─ Argument
+   │    └── Keyword · keyword
+   │        in Document › SimpleCommand
+19 │ echo(
+   │ └──┤└─ Argument
+   │    └── Keyword · keyword
+   │        in Document › SimpleCommand
+20 │ echo off and on
+   │ └──┤ └─┤ └─┤ └┴─ Argument            in Document › SimpleCommand
+   │    │   │   └──── Argument            in Document › SimpleCommand
+   │    │   └──────── Keyword · keyword   in Document › SimpleCommand › Argument
+   │    └──────────── Keyword · keyword   in Document › SimpleCommand
+21 │ echo on
+   │ └──┤ └┴─ Keyword · keyword   in Document › SimpleCommand › Argument
+   │    └──── Keyword · keyword   in Document › SimpleCommand
+22 │ @echo off
+   │ │└──┤ └─┴─ Keyword · keyword   in Document › SimpleCommand › Argument
+   │ │   └───── Keyword · keyword   in Document › SimpleCommand
+   │ └───────── "@" · keyword       in Document
+23 │ verify off
+   │ └────┤ └─┴─ Keyword · keyword   in Document › SimpleCommand › Argument
+   │      └───── Keyword · keyword   in Document › SimpleCommand
+24 │ break on
+   │ └───┤ └┴─ Keyword · keyword   in Document › SimpleCommand › Argument
+   │     └──── Keyword · keyword   in Document › SimpleCommand
+25 │ start on
+   │ └───┤ └┴─ Argument
+   │     └──── Keyword · keyword
+   │           in Document › SimpleCommand

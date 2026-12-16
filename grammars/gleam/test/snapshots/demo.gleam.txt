@@ -1,0 +1,364 @@
+ 1 │ //// A small todo list service.
+   │ └─────────────────────────────┴─ ModuleComment · comment
+   │                                  in SourceFile
+ 2 │
+ 3 │ import gleam/int
+   │ └────┤ └────└──┤ "/" · namespace          in SourceFile › Import › ModulePath
+   │      │         └ ModulePath · namespace   in SourceFile › Import
+   │      └──────── import · keyword         in SourceFile › Import
+ 4 │ import gleam/io
+   │ └────┤ └────└─┤ "/" · namespace          in SourceFile › Import › ModulePath
+   │      │        └ ModulePath · namespace   in SourceFile › Import
+   │      └──────── import · keyword         in SourceFile › Import
+ 5 │ import gleam/list.{type List as L, map}
+   │ └────┤ └────│───┤││└──┤ └──┤ └┤ ││ └─┤└─ "}" · punctuation                              in SourceFile › Import › UnqualifiedImports
+   │      │      │   │││   │    │  │ ││   └── VariableDefinition · variableName.definition   in SourceFile › Import › UnqualifiedImports › UnqualifiedImport
+   │      │      │   │││   │    │  │ │└────── "," · punctuation                              in SourceFile › Import › UnqualifiedImports
+   │      │      │   │││   │    │  │ └─────── TypeName · typeName                            in SourceFile › Import › UnqualifiedImports › UnqualifiedImport
+   │      │      │   │││   │    │  └───────── as · keyword                                   in SourceFile › Import › UnqualifiedImports › UnqualifiedImport
+   │      │      │   │││   │    └──────────── TypeName · typeName                            in SourceFile › Import › UnqualifiedImports › UnqualifiedImport
+   │      │      │   │││   └───────────────── type · keyword                                 in SourceFile › Import › UnqualifiedImports › UnqualifiedImport
+   │      │      │   ││└───────────────────── "{" · punctuation                              in SourceFile › Import › UnqualifiedImports
+   │      │      │   │└────────────────────── "." · operator                                 in SourceFile › Import
+   │      │      └─────────────────────────── "/" · namespace                                in SourceFile › Import › ModulePath
+   │      │          └─────────────────────── ModulePath · namespace                         in SourceFile › Import
+   │      └────────────────────────────────── import · keyword                               in SourceFile › Import
+ 6 │ import gleam/string as str
+   │ └────┤ └────│─────┤ └┤ └─┴─ ModuleAlias · namespace   in SourceFile › Import
+   │      │      │     │  └───── as · keyword              in SourceFile › Import
+   │      │      └────────────── "/" · namespace           in SourceFile › Import › ModulePath
+   │      │            └──────── ModulePath · namespace    in SourceFile › Import
+   │      └───────────────────── import · keyword          in SourceFile › Import
+ 7 │
+ 8 │ /// A single task.
+   │ └────────────────┴─ DocComment · comment
+   │                     in SourceFile
+ 9 │ pub type Task {
+   │ └─┤ └──┤ └──┤ └─ "{" · punctuation     in SourceFile › TypeDefinition › ConstructorList
+   │   │    │    └─── TypeName · typeName   in SourceFile › TypeDefinition
+   │   │    └──────── type · keyword        in SourceFile › TypeDefinition
+   │   └───────────── pub · keyword         in SourceFile › TypeDefinition
+10 │   Task(id: Int, title: String, done: Bool)
+   │   └──┤│└┤│ └─┤│ └───┤│ └────┤│ └──┤│ └──┤└─ ")" · punctuation             in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields
+   │      ││ ││   ││     ││      ││    ││    └── TypeName · typeName           in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField › NamedType
+   │      ││ ││   ││     ││      ││    │└─────── ":" · punctuation             in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField
+   │      ││ ││   ││     ││      ││    └──────── Label · propertyName          in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField
+   │      ││ ││   ││     ││      │└───────────── "," · punctuation             in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields
+   │      ││ ││   ││     ││      └────────────── TypeName · typeName           in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField › NamedType
+   │      ││ ││   ││     │└───────────────────── ":" · punctuation             in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField
+   │      ││ ││   ││     └────────────────────── Label · propertyName          in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField
+   │      ││ ││   │└──────────────────────────── "," · punctuation             in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields
+   │      ││ ││   └───────────────────────────── TypeName · typeName           in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField › NamedType
+   │      ││ │└───────────────────────────────── ":" · punctuation             in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField
+   │      ││ └────────────────────────────────── Label · propertyName          in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField
+   │      │└──────────────────────────────────── "(" · punctuation             in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields
+   │      └───────────────────────────────────── ConstructorName · className   in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition
+11 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › TypeDefinition › ConstructorList
+12 │
+13 │ pub opaque type Store {
+   │ └─┤ └────┤ └──┤ └───┤ └─ "{" · punctuation     in SourceFile › TypeDefinition › ConstructorList
+   │   │      │    │     └─── TypeName · typeName   in SourceFile › TypeDefinition
+   │   │      │    └───────── type · keyword        in SourceFile › TypeDefinition
+   │   │      └────────────── opaque · keyword      in SourceFile › TypeDefinition
+   │   └───────────────────── pub · keyword         in SourceFile › TypeDefinition
+14 │   Store(tasks: List(Task), next_id: Int)
+   │   └───┤│└───┤│ └──┤│└──┤││ └─────┤│ └─┤└─ ")" · punctuation             in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields
+   │       ││    ││    ││   │││       ││   └── TypeName · typeName           in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField › NamedType
+   │       ││    ││    ││   │││       │└────── ":" · punctuation             in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField
+   │       ││    ││    ││   │││       └─────── Label · propertyName          in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField
+   │       ││    ││    ││   ││└─────────────── "," · punctuation             in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields
+   │       ││    ││    ││   │└──────────────── ")" · punctuation             in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField › NamedType › TypeArguments
+   │       ││    ││    ││   └───────────────── TypeName · typeName           in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField › NamedType › TypeArguments › NamedType
+   │       ││    ││    │└───────────────────── "(" · punctuation             in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField › NamedType › TypeArguments
+   │       ││    ││    └────────────────────── TypeName · typeName           in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField › NamedType
+   │       ││    │└─────────────────────────── ":" · punctuation             in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField
+   │       ││    └──────────────────────────── Label · propertyName          in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields › ConstructorField
+   │       │└───────────────────────────────── "(" · punctuation             in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition › ConstructorFields
+   │       └────────────────────────────────── ConstructorName · className   in SourceFile › TypeDefinition › ConstructorList › ConstructorDefinition
+15 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › TypeDefinition › ConstructorList
+16 │
+17 │ const greeting = "Hello, \u{1F600}!\n"
+   │ └───┤ └──────┤ │ │       └───────┤│└┤└─ "\"" · string                                  in SourceFile › ConstantDefinition › String
+   │     │        │ │ │               ││ └── Escape · string2                               in SourceFile › ConstantDefinition › String
+   │     │        │ │ │               │└──── String · string                                in SourceFile › ConstantDefinition
+   │     │        │ │ │               └───── Escape · string2                               in SourceFile › ConstantDefinition › String
+   │     │        │ │ └───────────────────── "\"" · string                                  in SourceFile › ConstantDefinition › String
+   │     │        │ └─────────────────────── "=" · operator                                 in SourceFile › ConstantDefinition
+   │     │        └───────────────────────── VariableDefinition · variableName.definition   in SourceFile › ConstantDefinition
+   │     └────────────────────────────────── const · keyword                                in SourceFile › ConstantDefinition
+18 │
+19 │ pub fn add(store: Store, titled title: String) -> Store {
+   │ └─┤ └┤ └─┤│└───┤│ └───┤│ └────┤ └───┤│ └────┤│ └┤ └───┤ └─ "{" · punctuation                              in SourceFile › FunctionDefinition › Block
+   │   │  │   ││    ││     ││      │     ││      ││  │     └─── TypeName · typeName                            in SourceFile › FunctionDefinition › NamedType
+   │   │  │   ││    ││     ││      │     ││      ││  └───────── "->" · operator                                in SourceFile › FunctionDefinition
+   │   │  │   ││    ││     ││      │     ││      │└──────────── ")" · punctuation                              in SourceFile › FunctionDefinition › ParamList
+   │   │  │   ││    ││     ││      │     ││      └───────────── TypeName · typeName                            in SourceFile › FunctionDefinition › ParamList › Param › NamedType
+   │   │  │   ││    ││     ││      │     │└──────────────────── ":" · punctuation                              in SourceFile › FunctionDefinition › ParamList › Param
+   │   │  │   ││    ││     ││      │     └───────────────────── VariableDefinition · variableName.definition   in SourceFile › FunctionDefinition › ParamList › Param
+   │   │  │   ││    ││     ││      └─────────────────────────── Label · propertyName                           in SourceFile › FunctionDefinition › ParamList › Param
+   │   │  │   ││    ││     │└────────────────────────────────── "," · punctuation                              in SourceFile › FunctionDefinition › ParamList
+   │   │  │   ││    ││     └─────────────────────────────────── TypeName · typeName                            in SourceFile › FunctionDefinition › ParamList › Param › NamedType
+   │   │  │   ││    │└───────────────────────────────────────── ":" · punctuation                              in SourceFile › FunctionDefinition › ParamList › Param
+   │   │  │   ││    └────────────────────────────────────────── VariableDefinition · variableName.definition   in SourceFile › FunctionDefinition › ParamList › Param
+   │   │  │   │└─────────────────────────────────────────────── "(" · punctuation                              in SourceFile › FunctionDefinition › ParamList
+   │   │  │   └──────────────────────────────────────────────── FunctionName · variableName.definition         in SourceFile › FunctionDefinition
+   │   │  └──────────────────────────────────────────────────── fn · keyword                                   in SourceFile › FunctionDefinition
+   │   └─────────────────────────────────────────────────────── pub · keyword                                  in SourceFile › FunctionDefinition
+20 │   let task = Task(id: store.next_id, title:, done: False)
+   │   └─┤ └──┤ │ └──┤│└┤│ └───┤│└─────┤│ └───┤││ └──┤│ └───┤└─ ")" · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments
+   │     │    │ │    ││ ││     ││      ││     │││    ││     └── Constructor · className                        in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments › Argument
+   │     │    │ │    ││ ││     ││      ││     │││    │└──────── ":" · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments › Argument
+   │     │    │ │    ││ ││     ││      ││     │││    └───────── Label · propertyName                           in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments › Argument
+   │     │    │ │    ││ ││     ││      ││     ││└────────────── "," · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments
+   │     │    │ │    ││ ││     ││      ││     │└─────────────── ":" · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments › Argument
+   │     │    │ │    ││ ││     ││      ││     └──────────────── Label · propertyName                           in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments › Argument
+   │     │    │ │    ││ ││     ││      │└────────────────────── "," · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments
+   │     │    │ │    ││ ││     ││      └─────────────────────── PropertyName · propertyName                    in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments › Argument › FieldExpression
+   │     │    │ │    ││ ││     │└────────────────────────────── "." · operator                                 in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments › Argument › FieldExpression
+   │     │    │ │    ││ ││     └─────────────────────────────── VariableName · variableName                    in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments › Argument › FieldExpression
+   │     │    │ │    ││ │└───────────────────────────────────── ":" · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments › Argument
+   │     │    │ │    ││ └────────────────────────────────────── Label · propertyName                           in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments › Argument
+   │     │    │ │    │└──────────────────────────────────────── "(" · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments
+   │     │    │ │    └───────────────────────────────────────── Constructor · className                        in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression
+   │     │    │ └────────────────────────────────────────────── "=" · operator                                 in SourceFile › FunctionDefinition › Block › LetStatement
+   │     │    └──────────────────────────────────────────────── VariableDefinition · variableName.definition   in SourceFile › FunctionDefinition › Block › LetStatement
+   │     └───────────────────────────────────────────────────── let · keyword                                  in SourceFile › FunctionDefinition › Block › LetStatement
+21 │   Store(tasks: [task, ..store.tasks], next_id: store.next_id + 1)
+   │   └───┤│└───┤│ │└──┤│ └┤└───┤│└───┤││ └─────┤│ └───┤│└─────┤ │ │└─ ")" · punctuation             in SourceFile › FunctionDefinition › Block › CallExpression › Arguments
+   │       ││    ││ │   ││  │    ││    │││       ││     ││      │ │ └── Number · number               in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › BinaryExpression
+   │       ││    ││ │   ││  │    ││    │││       ││     ││      │ └──── "+" · operator                in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › BinaryExpression
+   │       ││    ││ │   ││  │    ││    │││       ││     ││      └────── PropertyName · propertyName   in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › BinaryExpression › FieldExpression
+   │       ││    ││ │   ││  │    ││    │││       ││     │└───────────── "." · operator                in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › BinaryExpression › FieldExpression
+   │       ││    ││ │   ││  │    ││    │││       ││     └────────────── VariableName · variableName   in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › BinaryExpression › FieldExpression
+   │       ││    ││ │   ││  │    ││    │││       │└──────────────────── ":" · punctuation             in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument
+   │       ││    ││ │   ││  │    ││    │││       └───────────────────── Label · propertyName          in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument
+   │       ││    ││ │   ││  │    ││    ││└───────────────────────────── "," · punctuation             in SourceFile › FunctionDefinition › Block › CallExpression › Arguments
+   │       ││    ││ │   ││  │    ││    │└────────────────────────────── "]" · punctuation             in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › List
+   │       ││    ││ │   ││  │    ││    └─────────────────────────────── PropertyName · propertyName   in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › List › Spread › FieldExpression
+   │       ││    ││ │   ││  │    │└──────────────────────────────────── "." · operator                in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › List › Spread › FieldExpression
+   │       ││    ││ │   ││  │    └───────────────────────────────────── VariableName · variableName   in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › List › Spread › FieldExpression
+   │       ││    ││ │   ││  └────────────────────────────────────────── ".." · operator               in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › List › Spread
+   │       ││    ││ │   │└───────────────────────────────────────────── "," · punctuation             in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › List
+   │       ││    ││ │   └────────────────────────────────────────────── VariableName · variableName   in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › List
+   │       ││    ││ └────────────────────────────────────────────────── "[" · punctuation             in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › List
+   │       ││    │└──────────────────────────────────────────────────── ":" · punctuation             in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument
+   │       ││    └───────────────────────────────────────────────────── Label · propertyName          in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument
+   │       │└────────────────────────────────────────────────────────── "(" · punctuation             in SourceFile › FunctionDefinition › Block › CallExpression › Arguments
+   │       └─────────────────────────────────────────────────────────── Constructor · className       in SourceFile › FunctionDefinition › Block › CallExpression
+22 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › FunctionDefinition › Block
+23 │
+24 │ pub fn describe(task: Task) -> String {
+   │ └─┤ └┤ └──────┤│└──┤│ └──┤│ └┤ └────┤ └─ "{" · punctuation                              in SourceFile › FunctionDefinition › Block
+   │   │  │        ││   ││    ││  │      └─── TypeName · typeName                            in SourceFile › FunctionDefinition › NamedType
+   │   │  │        ││   ││    ││  └────────── "->" · operator                                in SourceFile › FunctionDefinition
+   │   │  │        ││   ││    │└───────────── ")" · punctuation                              in SourceFile › FunctionDefinition › ParamList
+   │   │  │        ││   ││    └────────────── TypeName · typeName                            in SourceFile › FunctionDefinition › ParamList › Param › NamedType
+   │   │  │        ││   │└─────────────────── ":" · punctuation                              in SourceFile › FunctionDefinition › ParamList › Param
+   │   │  │        ││   └──────────────────── VariableDefinition · variableName.definition   in SourceFile › FunctionDefinition › ParamList › Param
+   │   │  │        │└──────────────────────── "(" · punctuation                              in SourceFile › FunctionDefinition › ParamList
+   │   │  │        └───────────────────────── FunctionName · variableName.definition         in SourceFile › FunctionDefinition
+   │   │  └────────────────────────────────── fn · keyword                                   in SourceFile › FunctionDefinition
+   │   └───────────────────────────────────── pub · keyword                                  in SourceFile › FunctionDefinition
+25 │   case task {
+   │   └──┤ └──┤ └─ "{" · punctuation             in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses
+   │      │    └─── VariableName · variableName   in SourceFile › FunctionDefinition › Block › CaseExpression
+   │      └──────── case · keyword                in SourceFile › FunctionDefinition › Block › CaseExpression
+26 │     Task(done: True, ..) -> "[x] " <> task.title
+   │     └──┤│└──┤│ └──┤│ └┤│ └┤ │    │ └┤ └──┤│└───┴─ PropertyName · propertyName   in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression › FieldExpression
+   │        ││   ││    ││  ││  │ │    │  │    │└────── "." · operator                in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression › FieldExpression
+   │        ││   ││    ││  ││  │ │    │  │    └─────── VariableName · variableName   in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression › FieldExpression
+   │        ││   ││    ││  ││  │ │    │  └──────────── "<>" · operator               in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression
+   │        ││   ││    ││  ││  │ │    └─────────────── "\"" · string                 in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression › String
+   │        ││   ││    ││  ││  │ └──────────────────── "\"" · string                 in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression › String
+   │        ││   ││    ││  ││  └────────────────────── "->" · operator               in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause
+   │        ││   ││    ││  │└───────────────────────── ")" · punctuation             in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments
+   │        ││   ││    ││  └────────────────────────── ".." · operator               in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments
+   │        ││   ││    │└───────────────────────────── "," · punctuation             in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments
+   │        ││   ││    └────────────────────────────── Constructor · className       in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments › PatternArgument › ConstructorPattern
+   │        ││   │└─────────────────────────────────── ":" · punctuation             in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments › PatternArgument
+   │        ││   └──────────────────────────────────── Label · propertyName          in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments › PatternArgument
+   │        │└──────────────────────────────────────── "(" · punctuation             in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments
+   │        └───────────────────────────────────────── Constructor · className       in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern
+27 │     Task(id:, title: "urgent" <> rest, ..) if id > 10 -> "!" <> rest
+   │     └──┤│└┤││ └───┤│ │      │ └┤ └──┤│ └┤│ └┤ └┤ │ └┤ └┤ │ │ └┤ └──┴─ VariableName · variableName                    in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression
+   │        ││ │││     ││ │      │  │    ││  ││  │  │ │  │  │ │ │  └────── "<>" · operator                                in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression
+   │        ││ │││     ││ │      │  │    ││  ││  │  │ │  │  │ │ └───────── "\"" · string                                  in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression › String
+   │        ││ │││     ││ │      │  │    ││  ││  │  │ │  │  │ └─────────── "\"" · string                                  in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression › String
+   │        ││ │││     ││ │      │  │    ││  ││  │  │ │  │  └───────────── "->" · operator                                in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause
+   │        ││ │││     ││ │      │  │    ││  ││  │  │ │  └──────────────── Number · number                                in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › Guard › BinaryExpression
+   │        ││ │││     ││ │      │  │    ││  ││  │  │ └─────────────────── ">" · operator                                 in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › Guard › BinaryExpression
+   │        ││ │││     ││ │      │  │    ││  ││  │  └───────────────────── VariableName · variableName                    in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › Guard › BinaryExpression
+   │        ││ │││     ││ │      │  │    ││  ││  └──────────────────────── if · keyword                                   in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › Guard
+   │        ││ │││     ││ │      │  │    ││  │└─────────────────────────── ")" · punctuation                              in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments
+   │        ││ │││     ││ │      │  │    ││  └──────────────────────────── ".." · operator                                in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments
+   │        ││ │││     ││ │      │  │    │└─────────────────────────────── "," · punctuation                              in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments
+   │        ││ │││     ││ │      │  │    └──────────────────────────────── VariableDefinition · variableName.definition   in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments › PatternArgument › StringPrefixPattern
+   │        ││ │││     ││ │      │  └───────────────────────────────────── "<>" · operator                                in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments › PatternArgument › StringPrefixPattern
+   │        ││ │││     ││ │      └──────────────────────────────────────── "\"" · string                                  in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments › PatternArgument › StringPrefixPattern › String
+   │        ││ │││     ││ └─────────────────────────────────────────────── "\"" · string                                  in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments › PatternArgument › StringPrefixPattern › String
+   │        ││ │││     │└───────────────────────────────────────────────── ":" · punctuation                              in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments › PatternArgument
+   │        ││ │││     └────────────────────────────────────────────────── Label · propertyName                           in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments › PatternArgument
+   │        ││ ││└──────────────────────────────────────────────────────── "," · punctuation                              in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments
+   │        ││ │└───────────────────────────────────────────────────────── ":" · punctuation                              in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments › PatternArgument
+   │        ││ └────────────────────────────────────────────────────────── Label · propertyName                           in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments › PatternArgument
+   │        │└──────────────────────────────────────────────────────────── "(" · punctuation                              in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern › PatternArguments
+   │        └───────────────────────────────────────────────────────────── Constructor · className                        in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › ConstructorPattern
+28 │     _ -> "[ ] " <> str.trim(task.title)
+   │     │ └┤ │    │ └┤ └─┤│└──┤│└──┤│└───┤└─ ")" · punctuation                   in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression › CallExpression › Arguments
+   │     │  │ │    │  │   ││   ││   ││    └── PropertyName · propertyName         in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression › CallExpression › Arguments › Argument › FieldExpression
+   │     │  │ │    │  │   ││   ││   │└─────── "." · operator                      in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression › CallExpression › Arguments › Argument › FieldExpression
+   │     │  │ │    │  │   ││   ││   └──────── VariableName · variableName         in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression › CallExpression › Arguments › Argument › FieldExpression
+   │     │  │ │    │  │   ││   │└──────────── "(" · punctuation                   in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression › CallExpression › Arguments
+   │     │  │ │    │  │   ││   └───────────── PropertyName · propertyName         in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression › CallExpression › FieldExpression
+   │     │  │ │    │  │   │└───────────────── "." · operator                      in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression › CallExpression › FieldExpression
+   │     │  │ │    │  │   └────────────────── VariableName · variableName         in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression › CallExpression › FieldExpression
+   │     │  │ │    │  └────────────────────── "<>" · operator                     in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression
+   │     │  │ │    └───────────────────────── "\"" · string                       in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression › String
+   │     │  │ └────────────────────────────── "\"" · string                       in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause › BinaryExpression › String
+   │     │  └──────────────────────────────── "->" · operator                     in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause
+   │     └─────────────────────────────────── Discard · variableName.definition   in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses › CaseClause
+29 │   }
+   │   └─ "}" · punctuation
+   │      in SourceFile › FunctionDefinition › Block › CaseExpression › CaseClauses
+30 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › FunctionDefinition › Block
+31 │
+32 │ @external(erlang, "os", "timestamp")
+   │ │└──────┤│└────┤│ │  ││ │         │└─ ")" · punctuation             in SourceFile › Attribute › AttributeArguments
+   │ │       ││     ││ │  ││ │         └── "\"" · string                 in SourceFile › Attribute › AttributeArguments › String
+   │ │       ││     ││ │  ││ └──────────── "\"" · string                 in SourceFile › Attribute › AttributeArguments › String
+   │ │       ││     ││ │  │└────────────── "," · punctuation             in SourceFile › Attribute › AttributeArguments
+   │ │       ││     ││ │  └─────────────── "\"" · string                 in SourceFile › Attribute › AttributeArguments › String
+   │ │       ││     ││ └────────────────── "\"" · string                 in SourceFile › Attribute › AttributeArguments › String
+   │ │       ││     │└──────────────────── "," · punctuation             in SourceFile › Attribute › AttributeArguments
+   │ │       ││     └───────────────────── VariableName · variableName   in SourceFile › Attribute › AttributeArguments
+   │ │       │└─────────────────────────── "(" · punctuation             in SourceFile › Attribute › AttributeArguments
+   │ │       └──────────────────────────── AttributeName · meta          in SourceFile › Attribute
+   │ └──────────────────────────────────── "@" · meta                    in SourceFile › Attribute
+33 │ fn timestamp() -> #(Int, Int, Int)
+   │ └┤ └───────┤││ └┤ ││└─┤│ └─┤│ └─┤└─ ")" · punctuation                        in SourceFile › FunctionDefinition › TupleType
+   │  │         │││  │ ││  ││   ││   └── TypeName · typeName                      in SourceFile › FunctionDefinition › TupleType › NamedType
+   │  │         │││  │ ││  ││   │└────── "," · punctuation                        in SourceFile › FunctionDefinition › TupleType
+   │  │         │││  │ ││  ││   └─────── TypeName · typeName                      in SourceFile › FunctionDefinition › TupleType › NamedType
+   │  │         │││  │ ││  │└─────────── "," · punctuation                        in SourceFile › FunctionDefinition › TupleType
+   │  │         │││  │ ││  └──────────── TypeName · typeName                      in SourceFile › FunctionDefinition › TupleType › NamedType
+   │  │         │││  │ │└─────────────── "(" · punctuation                        in SourceFile › FunctionDefinition › TupleType
+   │  │         │││  │ └──────────────── "#" · punctuation                        in SourceFile › FunctionDefinition › TupleType
+   │  │         │││  └────────────────── "->" · operator                          in SourceFile › FunctionDefinition
+   │  │         ││└───────────────────── ")" · punctuation                        in SourceFile › FunctionDefinition › ParamList
+   │  │         │└────────────────────── "(" · punctuation                        in SourceFile › FunctionDefinition › ParamList
+   │  │         └─────────────────────── FunctionName · variableName.definition   in SourceFile › FunctionDefinition
+   │  └───────────────────────────────── fn · keyword                             in SourceFile › FunctionDefinition
+34 │
+35 │ pub fn main() {
+   │ └─┤ └┤ └──┤││ └─ "{" · punctuation                        in SourceFile › FunctionDefinition › Block
+   │   │  │    ││└─── ")" · punctuation                        in SourceFile › FunctionDefinition › ParamList
+   │   │  │    │└──── "(" · punctuation                        in SourceFile › FunctionDefinition › ParamList
+   │   │  │    └───── FunctionName · variableName.definition   in SourceFile › FunctionDefinition
+   │   │  └────────── fn · keyword                             in SourceFile › FunctionDefinition
+   │   └───────────── pub · keyword                            in SourceFile › FunctionDefinition
+36 │   let store = Store(tasks: [], next_id: 1)
+   │   └─┤ └───┤ │ └───┤│└───┤│ │││ └─────┤│ │└─ ")" · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments
+   │     │     │ │     ││    ││ │││       ││ └── Number · number                                in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments › Argument
+   │     │     │ │     ││    ││ │││       │└──── ":" · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments › Argument
+   │     │     │ │     ││    ││ │││       └───── Label · propertyName                           in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments › Argument
+   │     │     │ │     ││    ││ ││└───────────── "," · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments
+   │     │     │ │     ││    ││ │└────────────── "]" · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments › Argument › List
+   │     │     │ │     ││    ││ └─────────────── "[" · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments › Argument › List
+   │     │     │ │     ││    │└───────────────── ":" · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments › Argument
+   │     │     │ │     ││    └────────────────── Label · propertyName                           in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments › Argument
+   │     │     │ │     │└─────────────────────── "(" · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression › Arguments
+   │     │     │ │     └──────────────────────── Constructor · className                        in SourceFile › FunctionDefinition › Block › LetStatement › CallExpression
+   │     │     │ └────────────────────────────── "=" · operator                                 in SourceFile › FunctionDefinition › Block › LetStatement
+   │     │     └──────────────────────────────── VariableDefinition · variableName.definition   in SourceFile › FunctionDefinition › Block › LetStatement
+   │     └────────────────────────────────────── let · keyword                                  in SourceFile › FunctionDefinition › Block › LetStatement
+37 │   use title <- list.each(["Write code", "Test it"])
+   │   └─┤ └───┤ └┤ └──┤│└──┤│││          ││ │       ││└─ ")" · punctuation                              in SourceFile › FunctionDefinition › Block › UseStatement › CallExpression › Arguments
+   │     │     │  │    ││   ││││          ││ │       │└── "]" · punctuation                              in SourceFile › FunctionDefinition › Block › UseStatement › CallExpression › Arguments › Argument › List
+   │     │     │  │    ││   ││││          ││ │       └─── "\"" · string                                  in SourceFile › FunctionDefinition › Block › UseStatement › CallExpression › Arguments › Argument › List › String
+   │     │     │  │    ││   ││││          ││ └─────────── "\"" · string                                  in SourceFile › FunctionDefinition › Block › UseStatement › CallExpression › Arguments › Argument › List › String
+   │     │     │  │    ││   ││││          │└───────────── "," · punctuation                              in SourceFile › FunctionDefinition › Block › UseStatement › CallExpression › Arguments › Argument › List
+   │     │     │  │    ││   ││││          └────────────── "\"" · string                                  in SourceFile › FunctionDefinition › Block › UseStatement › CallExpression › Arguments › Argument › List › String
+   │     │     │  │    ││   │││└───────────────────────── "\"" · string                                  in SourceFile › FunctionDefinition › Block › UseStatement › CallExpression › Arguments › Argument › List › String
+   │     │     │  │    ││   ││└────────────────────────── "[" · punctuation                              in SourceFile › FunctionDefinition › Block › UseStatement › CallExpression › Arguments › Argument › List
+   │     │     │  │    ││   │└─────────────────────────── "(" · punctuation                              in SourceFile › FunctionDefinition › Block › UseStatement › CallExpression › Arguments
+   │     │     │  │    ││   └──────────────────────────── PropertyName · propertyName                    in SourceFile › FunctionDefinition › Block › UseStatement › CallExpression › FieldExpression
+   │     │     │  │    │└──────────────────────────────── "." · operator                                 in SourceFile › FunctionDefinition › Block › UseStatement › CallExpression › FieldExpression
+   │     │     │  │    └───────────────────────────────── VariableName · variableName                    in SourceFile › FunctionDefinition › Block › UseStatement › CallExpression › FieldExpression
+   │     │     │  └────────────────────────────────────── "<-" · operator                                in SourceFile › FunctionDefinition › Block › UseStatement
+   │     │     └───────────────────────────────────────── VariableDefinition · variableName.definition   in SourceFile › FunctionDefinition › Block › UseStatement › UsePattern
+   │     └─────────────────────────────────────────────── use · keyword                                  in SourceFile › FunctionDefinition › Block › UseStatement
+38 │   let pair = #(1, 2.5e3)
+   │   └─┤ └──┤ │ ││││ └───┤└─ ")" · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › Tuple
+   │     │    │ │ ││││     └── Number · number                                in SourceFile › FunctionDefinition › Block › LetStatement › Tuple
+   │     │    │ │ │││└──────── "," · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › Tuple
+   │     │    │ │ ││└───────── Number · number                                in SourceFile › FunctionDefinition › Block › LetStatement › Tuple
+   │     │    │ │ │└────────── "(" · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › Tuple
+   │     │    │ │ └─────────── "#" · punctuation                              in SourceFile › FunctionDefinition › Block › LetStatement › Tuple
+   │     │    │ └───────────── "=" · operator                                 in SourceFile › FunctionDefinition › Block › LetStatement
+   │     │    └─────────────── VariableDefinition · variableName.definition   in SourceFile › FunctionDefinition › Block › LetStatement
+   │     └──────────────────── let · keyword                                  in SourceFile › FunctionDefinition › Block › LetStatement
+39 │   store
+   │   └───┴─ VariableName · variableName
+   │          in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression › BinaryExpression
+40 │   |> add(titled: title)
+   │   └┤ └─┤│└────┤│ └───┤└─ ")" · punctuation             in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression › BinaryExpression › CallExpression › Arguments
+   │    │   ││     ││     └── VariableName · variableName   in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression › BinaryExpression › CallExpression › Arguments › Argument
+   │    │   ││     │└──────── ":" · punctuation             in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression › BinaryExpression › CallExpression › Arguments › Argument
+   │    │   ││     └───────── Label · propertyName          in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression › BinaryExpression › CallExpression › Arguments › Argument
+   │    │   │└─────────────── "(" · punctuation             in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression › BinaryExpression › CallExpression › Arguments
+   │    │   └──────────────── VariableName · variableName   in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression › BinaryExpression › CallExpression
+   │    └──────────────────── "|>" · operator               in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression › BinaryExpression
+41 │   |> fn(s) { s.tasks }
+   │   └┤ └┤│││ │ ││└───┤ └─ "}" · punctuation                              in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression › FunctionExpression › Block
+   │    │  ││││ │ ││    └─── PropertyName · propertyName                    in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression › FunctionExpression › Block › FieldExpression
+   │    │  ││││ │ │└──────── "." · operator                                 in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression › FunctionExpression › Block › FieldExpression
+   │    │  ││││ │ └───────── VariableName · variableName                    in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression › FunctionExpression › Block › FieldExpression
+   │    │  ││││ └─────────── "{" · punctuation                              in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression › FunctionExpression › Block
+   │    │  │││└───────────── ")" · punctuation                              in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression › FunctionExpression › ParamList
+   │    │  ││└────────────── VariableDefinition · variableName.definition   in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression › FunctionExpression › ParamList › Param
+   │    │  │└─────────────── "(" · punctuation                              in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression › FunctionExpression › ParamList
+   │    │  └──────────────── fn · keyword                                   in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression › FunctionExpression
+   │    └─────────────────── "|>" · operator                                in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › BinaryExpression
+42 │   |> map(describe)
+   │   └┤ └─┤│└──────┤└─ ")" · punctuation             in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › CallExpression › Arguments
+   │    │   ││       └── VariableName · variableName   in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › CallExpression › Arguments › Argument
+   │    │   │└────────── "(" · punctuation             in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › CallExpression › Arguments
+   │    │   └─────────── VariableName · variableName   in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression › CallExpression
+   │    └─────────────── "|>" · operator               in SourceFile › FunctionDefinition › Block › BinaryExpression › BinaryExpression
+43 │   |> list.each(io.println)
+   │   └┤ └──┤│└──┤│└┤│└─────┤└─ ")" · punctuation             in SourceFile › FunctionDefinition › Block › BinaryExpression › CallExpression › Arguments
+   │    │    ││   ││ ││      └── PropertyName · propertyName   in SourceFile › FunctionDefinition › Block › BinaryExpression › CallExpression › Arguments › Argument › FieldExpression
+   │    │    ││   ││ │└───────── "." · operator                in SourceFile › FunctionDefinition › Block › BinaryExpression › CallExpression › Arguments › Argument › FieldExpression
+   │    │    ││   ││ └────────── VariableName · variableName   in SourceFile › FunctionDefinition › Block › BinaryExpression › CallExpression › Arguments › Argument › FieldExpression
+   │    │    ││   │└──────────── "(" · punctuation             in SourceFile › FunctionDefinition › Block › BinaryExpression › CallExpression › Arguments
+   │    │    ││   └───────────── PropertyName · propertyName   in SourceFile › FunctionDefinition › Block › BinaryExpression › CallExpression › FieldExpression
+   │    │    │└───────────────── "." · operator                in SourceFile › FunctionDefinition › Block › BinaryExpression › CallExpression › FieldExpression
+   │    │    └────────────────── VariableName · variableName   in SourceFile › FunctionDefinition › Block › BinaryExpression › CallExpression › FieldExpression
+   │    └─────────────────────── "|>" · operator               in SourceFile › FunctionDefinition › Block › BinaryExpression
+44 │   io.println(greeting <> int.to_string(pair.0))
+   │   └┤│└─────┤│└──────┤ └┤ └─┤│└───────┤│└──┤│││└─ ")" · punctuation             in SourceFile › FunctionDefinition › Block › CallExpression › Arguments
+   │    ││      ││       │  │   ││        ││   │││└── ")" · punctuation             in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › BinaryExpression › CallExpression › Arguments
+   │    ││      ││       │  │   ││        ││   ││└─── Number · number               in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › BinaryExpression › CallExpression › Arguments › Argument › FieldExpression
+   │    ││      ││       │  │   ││        ││   │└──── "." · operator                in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › BinaryExpression › CallExpression › Arguments › Argument › FieldExpression
+   │    ││      ││       │  │   ││        ││   └───── VariableName · variableName   in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › BinaryExpression › CallExpression › Arguments › Argument › FieldExpression
+   │    ││      ││       │  │   ││        │└───────── "(" · punctuation             in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › BinaryExpression › CallExpression › Arguments
+   │    ││      ││       │  │   ││        └────────── PropertyName · propertyName   in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › BinaryExpression › CallExpression › FieldExpression
+   │    ││      ││       │  │   │└─────────────────── "." · operator                in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › BinaryExpression › CallExpression › FieldExpression
+   │    ││      ││       │  │   └──────────────────── VariableName · variableName   in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › BinaryExpression › CallExpression › FieldExpression
+   │    ││      ││       │  └──────────────────────── "<>" · operator               in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › BinaryExpression
+   │    ││      ││       └─────────────────────────── VariableName · variableName   in SourceFile › FunctionDefinition › Block › CallExpression › Arguments › Argument › BinaryExpression
+   │    ││      │└─────────────────────────────────── "(" · punctuation             in SourceFile › FunctionDefinition › Block › CallExpression › Arguments
+   │    ││      └──────────────────────────────────── PropertyName · propertyName   in SourceFile › FunctionDefinition › Block › CallExpression › FieldExpression
+   │    │└─────────────────────────────────────────── "." · operator                in SourceFile › FunctionDefinition › Block › CallExpression › FieldExpression
+   │    └──────────────────────────────────────────── VariableName · variableName   in SourceFile › FunctionDefinition › Block › CallExpression › FieldExpression
+45 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › FunctionDefinition › Block
