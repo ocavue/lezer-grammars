@@ -1,0 +1,119 @@
+ 1 │ feat(parser)!: read trailers from the last paragraph
+   │ └──┤│└────┤│││ └───────────────────────────────────┴─ SubjectText · heading
+   │    ││     │││└─────────────────────────────────────── ":" · punctuation
+   │    ││     ││└──────────────────────────────────────── Breaking · operator
+   │    ││     │└───────────────────────────────────────── ")" · punctuation
+   │    ││     └────────────────────────────────────────── Scope · namespace
+   │    │└──────────────────────────────────────────────── "(" · punctuation
+   │    └───────────────────────────────────────────────── Type · keyword
+   │                                                       in Message › Subject
+ 2 │
+ 3 │ The tokenizer now checks the whole paragraph before it marks a line
+   │ └─────────────────────────────────────────────────────────────────┴─ Text
+   │                                                                      in Message
+ 4 │ as a trailer. A line such as "Note: this is prose" in the middle of
+   │ └─────────────────────────────────────────────────────────────────┴─ Text
+   │                                                                      in Message
+ 5 │ the body stays plain text.
+   │ └────────────────────────┴─ Text
+   │                             in Message
+ 6 │
+ 7 │ BREAKING CHANGE: `Trailer` nodes replace `KeyValue` nodes.
+   │ └────────────────────────────────────────────────────────┴─ Text
+   │                                                             in Message
+ 8 │
+ 9 │ Fixes: #123
+   │ └───┤│ └──┴─ TrailerValue
+   │     │└────── Separator · punctuation
+   │     └─────── TrailerKey · propertyName
+   │              in Message › Trailers › Trailer
+10 │ Reviewed-by: Jane Doe <jane@example.com>
+   │ └─────────┤│ └─────────────────────────┴─ TrailerValue
+   │           │└───────────────────────────── Separator · punctuation
+   │           └────────────────────────────── TrailerKey · propertyName
+   │                                           in Message › Trailers › Trailer
+11 │ Signed-off-by: John Smith <john@example.com>
+   │ └───────────┤│ └───────────────────────────┴─ TrailerValue
+   │             │└─────────────────────────────── Separator · punctuation
+   │             └──────────────────────────────── TrailerKey · propertyName
+   │                                               in Message › Trailers › Trailer
+12 │ # Please enter the commit message for your changes. Lines starting
+   │ └────────────────────────────────────────────────────────────────┴─ Comment · comment
+   │                                                                     in Message
+13 │ # with '#' will be ignored, and an empty message aborts the commit.
+   │ └─────────────────────────────────────────────────────────────────┴─ Comment · comment
+   │                                                                      in Message
+14 │ #
+   │ └─ Comment · comment
+   │    in Message
+15 │ # On branch main
+   │ └──────────────┴─ Comment · comment
+   │                   in Message
+16 │ # Your branch is up to date with 'origin/main'.
+   │ └─────────────────────────────────────────────┴─ Comment · comment
+   │                                                  in Message
+17 │ #
+   │ └─ Comment · comment
+   │    in Message
+18 │ # Changes to be committed:
+   │ └────────────────────────┴─ Comment · comment
+   │                             in Message
+19 │ #→modified:   src/tokens.ts
+   │ └┤└───────┤   └───────────┴─ Path · comment
+   │  │        └───────────────── ChangedFile · atom
+   │  └────────────────────────── StatusMark · comment
+   │                              in Message › FileStatus
+20 │ #→new file:   src/trailers.ts
+   │ └┤└───────┤   └─────────────┴─ Path · comment
+   │  │        └─────────────────── NewFile · inserted
+   │  └──────────────────────────── StatusMark · comment
+   │                                in Message › FileStatus
+21 │ #→deleted:    src/legacy.ts
+   │ └┤└──────┤    └───────────┴─ Path · comment
+   │  │       └────────────────── DeletedFile · deleted
+   │  └────────────────────────── StatusMark · comment
+   │                              in Message › FileStatus
+22 │ #→renamed:    test/old.test.ts -> test/trailers.test.ts
+   │ └┤└──────┤    └───────────────────────────────────────┴─ Path · comment
+   │  │       └────────────────────────────────────────────── ChangedFile · atom
+   │  └────────────────────────────────────────────────────── StatusMark · comment
+   │                                                          in Message › FileStatus
+23 │ #
+   │ └─ Comment · comment
+   │    in Message
+24 │ # ------------------------ >8 ------------------------
+   │ └────────────────────────────────────────────────────┴─ Scissors · comment
+   │                                                         in Message › Verbose
+25 │ # Do not modify or remove the line above.
+   │ └───────────────────────────────────────┴─ Comment · comment
+   │                                            in Message › Verbose
+26 │ # Everything below it will be ignored.
+   │ └────────────────────────────────────┴─ Comment · comment
+   │                                         in Message › Verbose
+27 │ diff --git a/src/tokens.ts b/src/tokens.ts
+   │ └────────────────────────────────────────┴─ Command · heading
+   │                                             in Message › Verbose › Diff
+28 │ index 3b18e51..a9c4f02 100644
+   │ └───────────────────────────┴─ Meta · heading
+   │                                in Message › Verbose › Diff
+29 │ --- a/src/tokens.ts
+   │ └─────────────────┴─ OldFile · heading
+   │                      in Message › Verbose › Diff
+30 │ +++ b/src/tokens.ts
+   │ └─────────────────┴─ NewFile · heading
+   │                      in Message › Verbose › Diff
+31 │ @@ -1,3 +1,4 @@
+   │ └─────────────┴─ HunkHeader · meta
+   │                  in Message › Verbose › Diff › Hunk
+32 │  import { ExternalTokenizer } from '@lezer/lr'
+   │ └────────────────────────────────────────────┴─ Context
+   │                                                 in Message › Verbose › Diff › Hunk
+33 │ +import { isTrailerBlock } from './trailers.ts'
+   │ └─────────────────────────────────────────────┴─ Inserted · inserted
+   │                                                  in Message › Verbose › Diff › Hunk
+34 │ -const TRAILER = /^\w+:/
+   │ └──────────────────────┴─ Deleted · deleted
+   │                           in Message › Verbose › Diff › Hunk
+35 │  export const lineTokenizer = new ExternalTokenizer(() => {})
+   │ └───────────────────────────────────────────────────────────┴─ Context
+   │                                                                in Message › Verbose › Diff › Hunk

@@ -1,0 +1,93 @@
+ 1 │ let x = = 1
+   │ └─┤ │ │ │ └─ Number · number                                in SourceFile › PropertyDeclaration
+   │   │ │ │ └─── "=" · operator                                 in SourceFile › PropertyDeclaration › ⚠
+   │   │ │ └───── "=" · operator                                 in SourceFile › PropertyDeclaration
+   │   │ └─────── VariableDefinition · variableName.definition   in SourceFile › PropertyDeclaration
+   │   └───────── let · keyword                                  in SourceFile › PropertyDeclaration
+ 2 │ let fixed = 1
+   │ └─┤ └───┤ │ └─ Number · number
+   │   │     │ └─── "=" · operator
+   │   │     └───── VariableDefinition · variableName.definition
+   │   └─────────── let · keyword
+   │                in SourceFile › PropertyDeclaration
+ 3 │ func broken( {
+   │ └──┤ └────┤│ └─ "{" · punctuation                        in SourceFile › FunctionDeclaration › FunctionBody
+   │    │      ││ └─ ⚠                                        in SourceFile › FunctionDeclaration › ParameterClause
+   │    │      │└─── "(" · punctuation                        in SourceFile › FunctionDeclaration › ParameterClause
+   │    │      └──── FunctionName · variableName.definition   in SourceFile › FunctionDeclaration
+   │    └─────────── func · keyword                           in SourceFile › FunctionDeclaration
+ 4 │ func ok() {}
+   │ └──┤ └┤││ │└─ "}" · punctuation                        in SourceFile › FunctionDeclaration › FunctionBody › FunctionDeclaration › FunctionBody
+   │    │  │││ └── "{" · punctuation                        in SourceFile › FunctionDeclaration › FunctionBody › FunctionDeclaration › FunctionBody
+   │    │  ││└──── ")" · punctuation                        in SourceFile › FunctionDeclaration › FunctionBody › FunctionDeclaration › ParameterClause
+   │    │  │└───── "(" · punctuation                        in SourceFile › FunctionDeclaration › FunctionBody › FunctionDeclaration › ParameterClause
+   │    │  └────── FunctionName · variableName.definition   in SourceFile › FunctionDeclaration › FunctionBody › FunctionDeclaration
+   │    └───────── func · keyword                           in SourceFile › FunctionDeclaration › FunctionBody › FunctionDeclaration
+ 5 │ struct S { var }
+   │ └────┤ │ │ └─┤ └─ "}" · punctuation     in SourceFile › FunctionDeclaration › FunctionBody › ClassDeclaration › ClassBody
+   │      │ │ │   │ └─ ⚠                     in SourceFile › FunctionDeclaration › FunctionBody › ClassDeclaration › ClassBody › PropertyDeclaration
+   │      │ │ │   └─── var · keyword         in SourceFile › FunctionDeclaration › FunctionBody › ClassDeclaration › ClassBody › PropertyDeclaration
+   │      │ │ └─────── "{" · punctuation     in SourceFile › FunctionDeclaration › FunctionBody › ClassDeclaration › ClassBody
+   │      │ └───────── TypeName · typeName   in SourceFile › FunctionDeclaration › FunctionBody › ClassDeclaration
+   │      └─────────── struct · keyword      in SourceFile › FunctionDeclaration › FunctionBody › ClassDeclaration
+ 6 │ struct T { var a: Int }
+   │ └────┤ │ │ └─┤ ││ └─┤ └─ "}" · punctuation                              in SourceFile › FunctionDeclaration › FunctionBody › ClassDeclaration › ClassBody
+   │      │ │ │   │ ││   └─── TypeName · typeName                            in SourceFile › FunctionDeclaration › FunctionBody › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation › UserType
+   │      │ │ │   │ │└─────── ":" · punctuation                              in SourceFile › FunctionDeclaration › FunctionBody › ClassDeclaration › ClassBody › PropertyDeclaration › TypeAnnotation
+   │      │ │ │   │ └──────── VariableDefinition · variableName.definition   in SourceFile › FunctionDeclaration › FunctionBody › ClassDeclaration › ClassBody › PropertyDeclaration
+   │      │ │ │   └────────── var · keyword                                  in SourceFile › FunctionDeclaration › FunctionBody › ClassDeclaration › ClassBody › PropertyDeclaration
+   │      │ │ └────────────── "{" · punctuation                              in SourceFile › FunctionDeclaration › FunctionBody › ClassDeclaration › ClassBody
+   │      │ └──────────────── TypeName · typeName                            in SourceFile › FunctionDeclaration › FunctionBody › ClassDeclaration
+   │      └────────────────── struct · keyword                               in SourceFile › FunctionDeclaration › FunctionBody › ClassDeclaration
+ 7 │ let s = "unterminated
+   │ └─┤ │ │ │            └─ ⚠                                              in SourceFile › FunctionDeclaration › FunctionBody › PropertyDeclaration › String
+   │   │ │ │ └────────────── "\"" · string                                  in SourceFile › FunctionDeclaration › FunctionBody › PropertyDeclaration › String
+   │   │ │ └──────────────── "=" · operator                                 in SourceFile › FunctionDeclaration › FunctionBody › PropertyDeclaration
+   │   │ └────────────────── VariableDefinition · variableName.definition   in SourceFile › FunctionDeclaration › FunctionBody › PropertyDeclaration
+   │   └──────────────────── let · keyword                                  in SourceFile › FunctionDeclaration › FunctionBody › PropertyDeclaration
+ 8 │ let t = "fine"
+   │ └─┤ │ │ │    └─ "\"" · string                                  in SourceFile › FunctionDeclaration › FunctionBody › PropertyDeclaration › String
+   │   │ │ │ └────── "\"" · string                                  in SourceFile › FunctionDeclaration › FunctionBody › PropertyDeclaration › String
+   │   │ │ └──────── "=" · operator                                 in SourceFile › FunctionDeclaration › FunctionBody › PropertyDeclaration
+   │   │ └────────── VariableDefinition · variableName.definition   in SourceFile › FunctionDeclaration › FunctionBody › PropertyDeclaration
+   │   └──────────── let · keyword                                  in SourceFile › FunctionDeclaration › FunctionBody › PropertyDeclaration
+ 9 │ if x > {
+   │ └┤ │ │ └─ "{" · punctuation             in SourceFile › FunctionDeclaration › FunctionBody › IfExpression › BinaryExpression › BinaryExpression › ClosureExpression
+   │  │ │ └─── CompareOp · operator          in SourceFile › FunctionDeclaration › FunctionBody › IfExpression › BinaryExpression
+   │  │ └───── VariableName · variableName   in SourceFile › FunctionDeclaration › FunctionBody › IfExpression › BinaryExpression
+   │  └─────── if · keyword                  in SourceFile › FunctionDeclaration › FunctionBody › IfExpression
+10 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › FunctionDeclaration › FunctionBody › IfExpression › BinaryExpression › BinaryExpression › ClosureExpression
+11 │ if x > 0 {
+   │ └┤ │ │ │ └─ "{" · punctuation             in SourceFile › FunctionDeclaration › FunctionBody › IfExpression › BinaryExpression › BinaryExpression › IfExpression › ControlBlock
+   │ ││ │ │ └─── Number · number               in SourceFile › FunctionDeclaration › FunctionBody › IfExpression › BinaryExpression › BinaryExpression › IfExpression › BinaryExpression
+   │ ││ │ └───── CompareOp · operator          in SourceFile › FunctionDeclaration › FunctionBody › IfExpression › BinaryExpression › BinaryExpression › IfExpression › BinaryExpression
+   │ ││ └─────── VariableName · variableName   in SourceFile › FunctionDeclaration › FunctionBody › IfExpression › BinaryExpression › BinaryExpression › IfExpression › BinaryExpression
+   │ │└───────── if · keyword                  in SourceFile › FunctionDeclaration › FunctionBody › IfExpression › BinaryExpression › BinaryExpression › IfExpression
+   │ └────────── ⚠                             in SourceFile › FunctionDeclaration › FunctionBody › IfExpression › BinaryExpression › BinaryExpression
+12 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › FunctionDeclaration › FunctionBody › IfExpression › BinaryExpression › BinaryExpression › IfExpression › ControlBlock
+13 │ let arr = [1, 2
+   │ └─┤ └─┤ │ │││ └─ Number · number                                in SourceFile › PropertyDeclaration › ArrayExpression
+   │ │ │   │ │ ││└─── "," · punctuation                              in SourceFile › PropertyDeclaration › ArrayExpression
+   │ │ │   │ │ │└──── Number · number                                in SourceFile › PropertyDeclaration › ArrayExpression
+   │ │ │   │ │ └───── "[" · punctuation                              in SourceFile › PropertyDeclaration › ArrayExpression
+   │ │ │   │ └─────── "=" · operator                                 in SourceFile › PropertyDeclaration
+   │ │ │   └───────── VariableDefinition · variableName.definition   in SourceFile › PropertyDeclaration
+   │ │ └───────────── let · keyword                                  in SourceFile › PropertyDeclaration
+   │ └─────────────── ⚠                                              in SourceFile
+   │ └─────────────── ⚠                                              in SourceFile › FunctionDeclaration › FunctionBody
+   │ └─────────────── ⚠                                              in SourceFile › FunctionDeclaration › FunctionBody › IfExpression
+14 │ let arr2 = [1, 2]
+   │ └─┤ └──┤ │ │││ │└─ "]" · punctuation                              in SourceFile › PropertyDeclaration › ArrayExpression
+   │ │ │    │ │ │││ └── Number · number                                in SourceFile › PropertyDeclaration › ArrayExpression
+   │ │ │    │ │ ││└──── "," · punctuation                              in SourceFile › PropertyDeclaration › ArrayExpression
+   │ │ │    │ │ │└───── Number · number                                in SourceFile › PropertyDeclaration › ArrayExpression
+   │ │ │    │ │ └────── "[" · punctuation                              in SourceFile › PropertyDeclaration › ArrayExpression
+   │ │ │    │ └──────── "=" · operator                                 in SourceFile › PropertyDeclaration
+   │ │ │    └────────── VariableDefinition · variableName.definition   in SourceFile › PropertyDeclaration
+   │ │ └─────────────── let · keyword                                  in SourceFile › PropertyDeclaration
+   │ └───────────────── ⚠                                              in SourceFile
+   │ └───────────────── ⚠                                              in SourceFile › PropertyDeclaration › ArrayExpression

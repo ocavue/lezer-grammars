@@ -1,0 +1,37 @@
+@top Message { (preamble? (newline | paraBreak))* (start rest* | preamble)? }
+
+preamble { Comment | FileStatus }
+
+start { Subject | Verbose }
+
+rest { newline item? | paraBreak (item | Trailers)? }
+
+item { Text | Comment | FileStatus | Verbose }
+
+value<content> { space content? | content }
+
+Subject { value<SubjectText> | prefix value<SubjectText>? }
+
+prefix { Type (openParen Scope closeParen)? Breaking? colon }
+
+Trailers { (Trailer | blockText) (trailerBreak (Trailer | blockText | Comment | FileStatus))* }
+
+Trailer {
+  TrailerKey space? separator value<TrailerValue>? (continuationBreak value<TrailerValue>)*
+}
+
+FileStatus { statusMark (NewFile | DeletedFile | ChangedFile) value<Path>? }
+
+Verbose { Scissors (verboseBreak (Comment | Diff)?)* }
+
+@external tokens lineTokenizer from "./tokens.ts" {
+  Type, openParen[@name="("], Scope, closeParen[@name=")"], Breaking, colon[@name=":"], SubjectText,
+  Text, blockText[@name=Text], Comment, statusMark[@name=StatusMark], NewFile, DeletedFile,
+  ChangedFile, Path, TrailerKey, separator[@name=Separator], TrailerValue, Scissors, Diff, space
+}
+
+@external tokens breakTokenizer from "./tokens.ts" {
+  newline, paraBreak, trailerBreak, continuationBreak, verboseBreak
+}
+
+@external propSource gitCommitHighlighting from "./highlight.ts"
