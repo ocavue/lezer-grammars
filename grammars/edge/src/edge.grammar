@@ -1,0 +1,21 @@
+@top Template { Body }
+Body { (Text | Comment | EscapedInterpolation | Interpolation | RawInterpolation | Tag)* }
+Interpolation { Open Expression Close }
+RawInterpolation { RawOpen Expression RawClose }
+Tag { (TagName | CallName gap? Arguments) gap? (Trim gap?)? lineEnd }
+Arguments { ParenOpen Argument? ParenClose }
+
+@external tokens endOfLine from "./tokens.ts" { lineEnd }
+@external tokens content from "./tokens.ts" {
+  Text, Comment, EscapedInterpolation, Open, RawOpen, TagName, CallName[@name=TagName]
+}
+@external tokens code from "./tokens.ts" { Expression, Argument }
+@tokens {
+  gap { $[ \t]+ }
+  Trim { "~" }
+  Close { "}}" }
+  RawClose { "}}}" }
+  ParenOpen { "(" }
+  ParenClose { ")" }
+}
+@external propSource highlighting from "./highlight.ts"
