@@ -1,44 +1,53 @@
 @top Script { (statement | newline)* }
 @skip { space | Comment | BlockComment }
 @context indentation from "./tokens.ts"
-@external tokens layout from "./tokens.ts" { indent, dedent, eof }
+@external tokens layout from "./tokens.ts" { indent, dedent, eof, continuation }
 @external propSource genieHighlighting from "./highlight.ts"
 @precedence { attach, call, typed }
 
-statement { (FunctionDeclaration | TypeDeclaration | VariableDeclaration | PropertyDeclaration |
-  Init | IfStatement | LoopStatement | ReturnStatement | UsingStatement | ExpressionStatement | FieldDeclaration) }
+statement { common | LocalDeclaration }
+common { (FunctionDeclaration | TypeDeclaration | VariableDeclaration | PropertyDeclaration |
+  Init | IfStatement | LoopStatement | ReturnStatement | UsingStatement | ExpressionStatement | Finalizer) }
 end { newline (!attach newline)* | eof }
 Block { indent (statement | newline)+ dedent }
 
 kw<word> { @specialize[@name=Keyword]<identifier, word> }
 FunctionDeclaration { kw<"def" | "delegate" | "signal"> Modifier* FunctionName ParamList part* end Block? }
 FunctionName { identifier }
-ParamList { "(" inner* ")" }
-TypeDeclaration { kw<"class" | "interface" | "namespace" | "struct" | "enum" | "exception"> Modifier* TypeName part* end Block? }
+ParamList { "(" arguments ")" }
+TypeDeclaration { kw<"class" | "interface" | "struct" | "enum" | "exception"> Modifier* TypeName part* end TypeBlock? | kw<"namespace"> TypeName part* end Block? }
 VariableDeclaration { kw<"var" | "const"> VariableDefinition part* end Block? }
 VariableDefinition { identifier }
 PropertyDeclaration { kw<"prop"> Modifier* PropertyDefinition part* end Block? }
 PropertyDefinition { identifier }
 Init { kw<"init" | "construct"> part* end Block? }
-IfStatement { (kw<"if" | "case" | "when"> | kw<"else"> kw<"if">?) part* end Block? }
-LoopStatement { kw<"for" | "while" | "do"> declarationKeyword? part* end Block? }
+InlineBody { kw<"do"> statement }
+IfStatement { (kw<"if" | "case" | "when"> | kw<"else"> kw<"if">?) part* (InlineBody | end Block?) }
+LoopStatement { (kw<"for" | "while"> | kw<"do">) declarationKeyword? part* (InlineBody | end Block?) }
 ReturnStatement { kw<"return" | "yield" | "raise"> part* end Block? }
-UsingStatement { kw<"using"> part+ end Block? }
+UsingStatement { (kw<"using"> part+ | kw<"uses"> part*) end Block? }
+Finalizer { kw<"final"> end Block? }
 ExpressionStatement { part+ end Block? }
 
+arguments { breaks (argumentPart continuation* | ("," | Operator) breaks)* }
+breaks { (newline | continuation)* }
 inner { part | newline }
 declarationKeyword { kw<"var" | "const"> }
-part { VariableName | CallExpression | ParenthesizedExpression | ArrayExpression | Initializer |
+part { argumentPart | Operator | "," }
+argumentPart { VariableName | CallExpression | ParenthesizedExpression | ArrayExpression | Initializer |
   Member | Number | String | RawString | Character | Boolean | Null | BuiltinType |
-  Modifier | ControlKeyword | Operator | ":" | "," | ";" | Directive }
+  Modifier | ControlKeyword | ":" | ";" | Directive }
 CallExpression { (VariableName | Member) !call ArgList }
-ArgList { "(" inner* ")" }
-ParenthesizedExpression { "(" inner* ")" }
+ArgList { "(" arguments ")" }
+ParenthesizedExpression { "(" arguments ")" }
 ArrayExpression { "[" inner* "]" }
 Initializer { "{" inner* "}" }
 Member { "." Property }
 Property { identifier }
 VariableName { identifier }
+TypeBlock[@name=Block] { indent (common | FieldDeclaration | newline)+ dedent }
+LocalName[@name=VariableDefinition] { identifier !typed }
+LocalDeclaration[@name=VariableDeclaration] { LocalName ":" part+ end Block? }
 FieldName { identifier !typed }
 FieldDeclaration { FieldName ":" part+ end Block? }
 TypeName { identifier }
