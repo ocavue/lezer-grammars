@@ -121,5 +121,3 @@ export function renderTreeRows(rows: TreeRow[], text: string, interactive: boole
   }
   return html
 }
-
-export const TREE_LIST_CLASS: string = getClassName(styles.list)
