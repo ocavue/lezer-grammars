@@ -21,10 +21,12 @@ const VISIBLE_NAME = /^[\p{L}⚠]/u
 const MAX_ROWS = 3000
 const MAX_TEXT = 28
 
-export const ROW_CLASS: string = getClassName(styles.row, focus.inset)
+const ROW_CLASS = getClassName(styles.row, focus.inset)
 const BADGE_CLASS = getClassName(styles.badge)
 const MAIN_CLASS = getClassName(styles.main)
-export const ACTIVE_ROW_CLASS: string = getClassName(styles.row, styles.active, focus.inset)
+const PATH_ITEM_CLASS = getClassName(styles.pathItem)
+const PATH_SEPARATOR = `<span aria-hidden="true" class="${getClassName(styles.pathSeparator)}">›</span>`
+const PATH_BUTTON_CLASS = getClassName(styles.pathButton, focus.inset)
 
 function isVisible(name: string): boolean {
   return VISIBLE_NAME.test(name)
@@ -64,7 +66,7 @@ export function flattenTree(tree: Tree): TreeRow[] {
   return rows
 }
 
-export function findPath(tree: Tree, pos: number): SyntaxNode[] {
+export function renderPath(tree: Tree, pos: number): string {
   const path: SyntaxNode[] = []
   for (let node: SyntaxNode | null = tree.resolve(pos, 1); node; node = node.parent) {
     if (isVisible(node.type.name)) {
@@ -72,6 +74,10 @@ export function findPath(tree: Tree, pos: number): SyntaxNode[] {
     }
   }
   return path
+    .map((node, index) => {
+      return `<li class="${PATH_ITEM_CLASS}">${index > 0 ? PATH_SEPARATOR : ''}<button type="button" class="${PATH_BUTTON_CLASS}" data-from="${node.from}" data-to="${node.to}">${escapeHTML(node.type.name)}</button></li>`
+    })
+    .join('')
 }
 
 function snippet(text: string, row: TreeRow): string {

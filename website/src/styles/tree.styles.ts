@@ -36,19 +36,14 @@ export const treeStyles = stylex.create({
     color: colors.text,
     backgroundColor: {
       default: 'transparent',
-      ':hover': colors.surfaceHover,
+      ':hover:not([aria-current])': colors.surfaceHover,
+      ':is([aria-current])': colors.accentSoft,
     },
     font: 'inherit',
     textAlign: 'start',
     cursor: 'pointer',
     transitionProperty: 'background-color',
     transitionDuration: motion.fast,
-  },
-  active: {
-    backgroundColor: {
-      default: colors.accentSoft,
-      ':hover': colors.accentSoft,
-    },
   },
   main: {
     display: 'flex',
@@ -94,6 +89,29 @@ export const treeStyles = stylex.create({
     borderRadius: radii.sm,
     fontSize: fontSizes.xxs,
     backgroundColor: colors.surfaceSunken,
+  },
+  pathItem: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: space.xxs,
+    color: syntax.property,
+  },
+  pathSeparator: {
+    color: colors.textFaint,
+  },
+  pathButton: {
+    minHeight: { default: 'auto', [media.coarse]: sizes.touchTarget },
+    paddingBlock: space.xxs,
+    paddingInline: space.xs,
+    borderWidth: 0,
+    borderRadius: radii.sm,
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': colors.surfaceHover,
+    },
+    color: 'inherit',
+    font: 'inherit',
+    cursor: 'pointer',
   },
   truncated: {
     paddingBlock: space.xs,
