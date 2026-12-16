@@ -1,0 +1,38 @@
+@top Document { (Language? Feature)? }
+@context dialect from "./tokens.ts"
+@skip { space | Comment }
+
+Feature { Tags? FeatureKeyword Title? end Description* Background? Scenario* Rule* }
+Rule { Tags? RuleKeyword Title? end Description* Background? Scenario* ~tag }
+Background { BackgroundKeyword Title? end Description* Step* }
+Scenario { Tags? (ScenarioKeyword | OutlineKeyword) Title? end Description* Step* Examples* ~tag }
+Examples { Tags? ExamplesKeyword Title? end Description* DataTable? }
+Tags { ~tag Tag+ }
+Step { StepKeyword (Text | String | Parameter | Number)* end (DataTable DocString? | DocString DataTable?)? }
+DataTable { TableRow+ }
+TableRow { firstPipe (Cell? Pipe)* trailing? end }
+DocString {
+  quotes MediaType? end quotedLine* quoteEnd |
+  ticks MediaType? end tickLine* tickEnd
+}
+
+@external tokens lines from "./tokens.ts" {
+  space, Comment, Language, Tag, Description,
+  FeatureKeyword, RuleKeyword,
+  BackgroundKeyword, ScenarioKeyword,
+  OutlineKeyword, ExamplesKeyword,
+  StepKeyword, Title, end,
+  firstPipe[@name=Pipe], Pipe, Cell, trailing[@name=Comment],
+  quotes[@name=Fence], ticks[@name=Fence], MediaType,
+  quotedLine[@name=Content], tickLine[@name=Content],
+  quoteEnd[@name=Fence], tickEnd[@name=Fence]
+}
+@external propSource gherkinHighlighting from "./highlight.ts"
+
+@tokens {
+  String { '"' !["\n\r]* '"' }
+  Parameter { "<" ![<>\r\n]+ ">" }
+  Number { @digit+ ("." @digit+)? }
+  Text { ![0-9"< \t\r\n]+ | $["<] }
+  @precedence { String, Parameter, Text }
+}

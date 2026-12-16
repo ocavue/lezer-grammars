@@ -1,0 +1,127 @@
+ 1 │ @billing
+   │ └──────┴─ Tag · meta
+   │           in Document › Feature › Tags
+ 2 │ Feature: Monthly invoices
+   │ └──────┤ └──────────────┴─ Title · heading
+   │        └────────────────── FeatureKeyword · keyword
+   │                            in Document › Feature
+ 3 │   Customers can download invoices for closed months.
+   │   └────────────────────────────────────────────────┴─ Description
+   │                                                       in Document › Feature
+ 4 │
+ 5 │   Background:
+   │   └─────────┴─ BackgroundKeyword · keyword
+   │                in Document › Feature › Background
+ 6 │     Given I am signed in as "Sam"
+   │     └───┤ │ └┤ └────┤ └┤ └┤ └───┴─ String · string
+   │         │ │  │      │  │  └─────── Text
+   │         │ │  │      │  └────────── Text
+   │         │ │  │      └───────────── Text
+   │         │ │  └──────────────────── Text
+   │         │ └─────────────────────── Text
+   │         └───────────────────────── StepKeyword · keyword
+   │                                    in Document › Feature › Background › Step
+ 7 │     And I have the following invoices
+   │     └─┤ │ └──┤ └─┤ └───────┤ └──────┴─ Text
+   │       │ │    │   │         └────────── Text
+   │       │ │    │   └──────────────────── Text
+   │       │ │    └──────────────────────── Text
+   │       │ └───────────────────────────── Text
+   │       └─────────────────────────────── StepKeyword · keyword
+   │                                        in Document › Feature › Background › Step
+ 8 │       | month | total |
+   │       │ └───┤ │ └───┤ └─ Pipe · punctuation
+   │       │     │ │     └─── Cell · string
+   │       │     │ └───────── Pipe · punctuation
+   │       │     └─────────── Cell · string
+   │       └───────────────── Pipe · punctuation
+   │                          in Document › Feature › Background › Step › DataTable › TableRow
+ 9 │       | March | 42    |
+   │       │ └───┤ │ └┤    └─ Pipe · punctuation
+   │       │     │ │  └────── Cell · string
+   │       │     │ └───────── Pipe · punctuation
+   │       │     └─────────── Cell · string
+   │       └───────────────── Pipe · punctuation
+   │                          in Document › Feature › Background › Step › DataTable › TableRow
+10 │       | April | 15    |
+   │       │ └───┤ │ └┤    └─ Pipe · punctuation
+   │       │     │ │  └────── Cell · string
+   │       │     │ └───────── Pipe · punctuation
+   │       │     └─────────── Cell · string
+   │       └───────────────── Pipe · punctuation
+   │                          in Document › Feature › Background › Step › DataTable › TableRow
+11 │
+12 │   Rule: Closed months have a PDF
+   │   └───┤ └──────────────────────┴─ Title · heading
+   │       └────────────────────────── RuleKeyword · keyword
+   │                                   in Document › Feature › Rule
+13 │
+14 │     @download
+   │     └───────┴─ Tag · meta
+   │                in Document › Feature › Rule › Scenario › Tags
+15 │     Scenario Outline: Save an invoice
+   │     └───────────────┤ └─────────────┴─ Title · heading
+   │                     └───────────────── OutlineKeyword · keyword
+   │                                        in Document › Feature › Rule › Scenario
+16 │       When I download the invoice for <month>
+   │       └──┤ │ └──────┤ └─┤ └─────┤ └─┤ └─────┴─ Parameter · variableName
+   │          │ │        │   │       │   └───────── Text
+   │          │ │        │   │       └───────────── Text
+   │          │ │        │   └───────────────────── Text
+   │          │ │        └───────────────────────── Text
+   │          │ └────────────────────────────────── Text
+   │          └──────────────────────────────────── StepKeyword · keyword
+   │                                                in Document › Feature › Rule › Scenario › Step
+17 │       Then the PDF should show "<total> USD"
+   │       └──┤ └─┤ └─┤ └────┤ └──┤ └───────────┴─ String · string
+   │          │   │   │      │    └─────────────── Text
+   │          │   │   │      └──────────────────── Text
+   │          │   │   └─────────────────────────── Text
+   │          │   └─────────────────────────────── Text
+   │          └─────────────────────────────────── StepKeyword · keyword
+   │                                               in Document › Feature › Rule › Scenario › Step
+18 │
+19 │       Examples:
+   │       └───────┴─ ExamplesKeyword · keyword
+   │                  in Document › Feature › Rule › Scenario › Examples
+20 │         | month | total |
+   │         │ └───┤ │ └───┤ └─ Pipe · punctuation
+   │         │     │ │     └─── Cell · string
+   │         │     │ └───────── Pipe · punctuation
+   │         │     └─────────── Cell · string
+   │         └───────────────── Pipe · punctuation
+   │                            in Document › Feature › Rule › Scenario › Examples › DataTable › TableRow
+21 │         | March | 42    |
+   │         │ └───┤ │ └┤    └─ Pipe · punctuation
+   │         │     │ │  └────── Cell · string
+   │         │     │ └───────── Pipe · punctuation
+   │         │     └─────────── Cell · string
+   │         └───────────────── Pipe · punctuation
+   │                            in Document › Feature › Rule › Scenario › Examples › DataTable › TableRow
+22 │         | April | 15    |
+   │         │ └───┤ │ └┤    └─ Pipe · punctuation
+   │         │     │ │  └────── Cell · string
+   │         │     │ └───────── Pipe · punctuation
+   │         │     └─────────── Cell · string
+   │         └───────────────── Pipe · punctuation
+   │                            in Document › Feature › Rule › Scenario › Examples › DataTable › TableRow
+23 │
+24 │     Scenario: Request an open month
+   │     └───────┤ └───────────────────┴─ Title · heading
+   │             └─────────────────────── ScenarioKeyword · keyword
+   │                                      in Document › Feature › Rule › Scenario
+25 │       When I download the invoice for May
+   │       └──┤ │ └──────┤ └─┤ └─────┤ └─┤ └─┴─ Text
+   │          │ │        │   │       │   └───── Text
+   │          │ │        │   │       └───────── Text
+   │          │ │        │   └───────────────── Text
+   │          │ │        └───────────────────── Text
+   │          │ └────────────────────────────── Text
+   │          └──────────────────────────────── StepKeyword · keyword
+   │                                            in Document › Feature › Rule › Scenario › Step
+26 │       Then I see "Invoice pending"
+   │       └──┤ │ └─┤ └───────────────┴─ String · string
+   │          │ │   └─────────────────── Text
+   │          │ └─────────────────────── Text
+   │          └───────────────────────── StepKeyword · keyword
+   │                                     in Document › Feature › Rule › Scenario › Step
