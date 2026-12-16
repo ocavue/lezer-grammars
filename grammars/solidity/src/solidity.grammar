@@ -263,7 +263,7 @@ ReturnStatement { returnKeyword expression? ";" }
 
 EmitStatement { emitKeyword expression ";" }
 
-RevertStatement { revertKeyword VariableName ("." PropertyName)* ArgList ";" }
+RevertStatement { revertKeyword IdentifierPath ArgList ";" }
 
 UncheckedBlock { uncheckedKeyword Block }
 
@@ -505,7 +505,7 @@ transientKeyword[@name=transient] { @extend<identifier, "transient"> }
   digits { $[0-9] $[0-9_]* }
   Number {
     "0x" $[0-9a-fA-F_]+ |
-    (digits ("." digits?)? | "." digits) ($[eE] "-"? digits)?
+    (digits ("." digits)? | "." digits) ($[eE] "-"? digits)?
   }
   String {
     "unicode"? ('"' (![\\\n\r"] | "\\" _)* '"' | "'" (![\\\n\r'] | "\\" _)* "'")

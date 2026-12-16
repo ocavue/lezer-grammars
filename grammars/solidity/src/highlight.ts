@@ -19,7 +19,9 @@ export const solidityHighlighting: NodePropSource = styleTags({
   'String HexString': tags.string,
   ElementaryTypeName: tags.standard(tags.typeName),
   TypeName: tags.typeName,
-  'IdentifierPath ModifierInvocation/IdentifierPath': tags.typeName,
+  IdentifierPath: tags.typeName,
+  'ModifierInvocation/IdentifierPath UsingAlias/IdentifierPath RevertStatement/IdentifierPath':
+    tags.function(tags.variableName),
   VariableName: tags.variableName,
   PropertyName: tags.propertyName,
   Identifier: tags.definition(tags.variableName),

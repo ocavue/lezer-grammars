@@ -26,6 +26,10 @@ contract Expressions {
         super.run(x, data);
         f({a: 1, b: "two"});
         delete point.x;
+        f{ // gas
+            value: 1}(x);
+        f{/*v*/value: 1}(x);
+        bool z = 0.hasZeroByte();
         return x;
     }
 }

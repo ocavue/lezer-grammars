@@ -41,8 +41,26 @@ function isIdentifierChar(char: number): boolean {
 }
 
 function skipSpace(input: InputStream, offset: number): number {
-  while (isSpace(peek(input, offset))) offset++
-  return offset
+  while (true) {
+    const char = peek(input, offset)
+    if (isSpace(char)) {
+      offset++
+    } else if (char === SLASH && peek(input, offset + 1) === SLASH) {
+      offset += 2
+      while (peek(input, offset) !== NEWLINE && peek(input, offset) !== -1) offset++
+    } else if (char === SLASH && peek(input, offset + 1) === STAR) {
+      offset += 2
+      while (
+        peek(input, offset) !== -1 &&
+        !(peek(input, offset) === STAR && peek(input, offset + 1) === SLASH)
+      )
+        offset++
+      if (peek(input, offset) === -1) return offset
+      offset += 2
+    } else {
+      return offset
+    }
+  }
 }
 
 export const callOptionsTokenizer: ExternalTokenizer = new ExternalTokenizer(
