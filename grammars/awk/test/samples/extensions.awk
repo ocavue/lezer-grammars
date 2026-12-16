@@ -4,3 +4,4 @@ BEGINFILE { skip = @/debug/ }
     case "ok": print length ($0); break
     default: @handler($2)
 } }
+BEGIN { fn = "toupper"; print "x" @fn("y") }

@@ -67,7 +67,7 @@ export const delimiters: ExternalTokenizer = new ExternalTokenizer(
         return
       }
     }
-    if (!/[\w.$"(!]/.test(ch)) return
+    if (!/[\w.$"(!@]/.test(ch)) return
     const next = String.fromCharCode(input.peek(1))
     if (ch === '!' && (next === '=' || next === '~')) return
     if (ch === 'i' && next === 'n' && !/\w/.test(String.fromCharCode(input.peek(2)))) return

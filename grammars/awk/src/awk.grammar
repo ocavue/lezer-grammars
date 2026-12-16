@@ -3,7 +3,7 @@
 @precedence {
   call, field, update @left, power @right, unary, product @left, sum @left,
   concat @left, compare @left, match @left, member @left, and @left, or @left,
-  conditional @right, assign @right, otherwise, branch
+  assign @right, otherwise, branch
 }
 sep { newline | ";" }
 end { sep | implicitEnd }
@@ -58,12 +58,12 @@ BinaryExpression<op> {
   expression<op> !sum ("+" | "-") expression<op> |
   expression<op> !compare op expression<op> |
   expression<op> !match ("~" | "!~") expression<op> |
-  expression<op> !member inKeyword expression<op> |
+  expression<op> !member inKeyword VariableName |
   expression<op> !and "&&" newline* expression<op> |
   expression<op> !or "||" newline* expression<op>
 }
 Concatenation<op> { expression<op> !concat join expression<op> }
-ConditionalExpression<op> { expression<op> !conditional "?" newline* expr ":" newline* expression<op> }
+ConditionalExpression<op> { expression<op> !assign "?" newline* expr ":" newline* expression<op> }
 AssignmentExpression<op> { expression<op> !assign ("=" | "+=" | "-=" | "*=" | "/=" | "%=" | "^=" | "**=") expression<op> }
 kw<term> { @specialize[@name={term}]<identifier,term> }
 @external specialize {identifier} specialize from "./tokens.ts" { BuiltinName }
@@ -82,7 +82,13 @@ kw<term> { @specialize[@name={term}]<identifier,term> }
   Number { (@digit+ ("." @digit*)? | "." @digit+) ($[eE] $[+\-]? @digit+)? | "0" $[xX] $[a-fA-F0-9]+ }
   escape { "\\" (![\r\n] | newline) }
   String { '"' (![\r\n"\\] | escape)* '"' }
-  RegExp { "@"? "/" (![\r\n/\\\[] | escape | "[" (![\r\n\]\\] | escape | "[:" $[a-z]+ ":]")* "]")* "/" }
+  characterClass { "[:" $[a-z]+ ":]" }
+  initial { "]" | ![\r\n\]\\^] | escape | characterClass }
+  bracket {
+    "[" (initial | "^" (initial | "^"))
+    (![\r\n\]\\] | escape | characterClass)* "]"
+  }
+  RegExp { "@"? "/" (![\r\n/\\\[] | escape | bracket)* "/" }
 }
 @external propSource awkHighlighting from "./highlight.ts"
 
