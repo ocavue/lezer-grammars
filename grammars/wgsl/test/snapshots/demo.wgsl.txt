@@ -1,0 +1,362 @@
+ 1 │ // Instanced particles with a simple lighting pass
+   │ └────────────────────────────────────────────────┴─ LineComment · comment
+   │                                                     in SourceFile
+ 2 │ enable f16;
+   │ └────┤ └─┤└─ ";" · punctuation
+   │      │   └── Identifier · variableName
+   │      └────── enable · keyword
+   │              in SourceFile › EnableDirective
+ 3 │
+ 4 │ struct Camera {
+   │ └────┤ └────┤ └─ "{" · punctuation       in SourceFile › StructDeclaration › StructBody
+   │      │      └─── Identifier · typeName   in SourceFile › StructDeclaration
+   │      └────────── struct · keyword        in SourceFile › StructDeclaration
+ 5 │   view_proj: mat4x4<f32>,
+   │   └───────┤│ └────┤│└─┤│└─ "," · punctuation                      in SourceFile › StructDeclaration › StructBody
+   │           ││      ││  │└── ">" · punctuation                      in SourceFile › StructDeclaration › StructBody › StructMember › Type › TemplateArgList
+   │           ││      ││  └─── Identifier · typeName                  in SourceFile › StructDeclaration › StructBody › StructMember › Type › TemplateArgList
+   │           ││      │└────── "<" · punctuation                      in SourceFile › StructDeclaration › StructBody › StructMember › Type › TemplateArgList
+   │           ││      └─────── Identifier · typeName                  in SourceFile › StructDeclaration › StructBody › StructMember › Type
+   │           │└────────────── ":" · punctuation                      in SourceFile › StructDeclaration › StructBody › StructMember
+   │           └─────────────── Identifier · propertyName.definition   in SourceFile › StructDeclaration › StructBody › StructMember
+ 6 │   position: vec3f,
+   │   └──────┤│ └───┤└─ "," · punctuation                      in SourceFile › StructDeclaration › StructBody
+   │          ││     └── Identifier · typeName                  in SourceFile › StructDeclaration › StructBody › StructMember › Type
+   │          │└──────── ":" · punctuation                      in SourceFile › StructDeclaration › StructBody › StructMember
+   │          └───────── Identifier · propertyName.definition   in SourceFile › StructDeclaration › StructBody › StructMember
+ 7 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › StructDeclaration › StructBody
+ 8 │
+ 9 │ struct VertexOutput {
+   │ └────┤ └──────────┤ └─ "{" · punctuation       in SourceFile › StructDeclaration › StructBody
+   │      │            └─── Identifier · typeName   in SourceFile › StructDeclaration
+   │      └──────────────── struct · keyword        in SourceFile › StructDeclaration
+10 │   @builtin(position) clip_position: vec4<f32>,
+   │   └──────┤│└──────┤│ └───────────┤│ └──┤│└─┤│└─ "," · punctuation                      in SourceFile › StructDeclaration › StructBody
+   │          ││       ││             ││    ││  │└── ">" · punctuation                      in SourceFile › StructDeclaration › StructBody › StructMember › Type › TemplateArgList
+   │          ││       ││             ││    ││  └─── Identifier · typeName                  in SourceFile › StructDeclaration › StructBody › StructMember › Type › TemplateArgList
+   │          ││       ││             ││    │└────── "<" · punctuation                      in SourceFile › StructDeclaration › StructBody › StructMember › Type › TemplateArgList
+   │          ││       ││             ││    └─────── Identifier · typeName                  in SourceFile › StructDeclaration › StructBody › StructMember › Type
+   │          ││       ││             │└──────────── ":" · punctuation                      in SourceFile › StructDeclaration › StructBody › StructMember
+   │          ││       ││             └───────────── Identifier · propertyName.definition   in SourceFile › StructDeclaration › StructBody › StructMember
+   │          ││       │└─────────────────────────── ")" · punctuation                      in SourceFile › StructDeclaration › StructBody › StructMember › Attribute › ArgList
+   │          ││       └──────────────────────────── Identifier · variableName              in SourceFile › StructDeclaration › StructBody › StructMember › Attribute › ArgList
+   │          │└──────────────────────────────────── "(" · punctuation                      in SourceFile › StructDeclaration › StructBody › StructMember › Attribute › ArgList
+   │          └───────────────────────────────────── AttributeName · propertyName           in SourceFile › StructDeclaration › StructBody › StructMember › Attribute
+11 │   @location(0) color: vec4f,
+   │   └───────┤│││ └───┤│ └───┤└─ "," · punctuation                      in SourceFile › StructDeclaration › StructBody
+   │           ││││     ││     └── Identifier · typeName                  in SourceFile › StructDeclaration › StructBody › StructMember › Type
+   │           ││││     │└──────── ":" · punctuation                      in SourceFile › StructDeclaration › StructBody › StructMember
+   │           ││││     └───────── Identifier · propertyName.definition   in SourceFile › StructDeclaration › StructBody › StructMember
+   │           │││└─────────────── ")" · punctuation                      in SourceFile › StructDeclaration › StructBody › StructMember › Attribute › ArgList
+   │           ││└──────────────── Number · number                        in SourceFile › StructDeclaration › StructBody › StructMember › Attribute › ArgList
+   │           │└───────────────── "(" · punctuation                      in SourceFile › StructDeclaration › StructBody › StructMember › Attribute › ArgList
+   │           └────────────────── AttributeName · propertyName           in SourceFile › StructDeclaration › StructBody › StructMember › Attribute
+12 │   @location(1) @interpolate(flat) instance: u32,
+   │   └───────┤│││ └──────────┤│└──┤│ └──────┤│ └─┤└─ "," · punctuation                      in SourceFile › StructDeclaration › StructBody
+   │           ││││            ││   ││        ││   └── Identifier · typeName                  in SourceFile › StructDeclaration › StructBody › StructMember › Type
+   │           ││││            ││   ││        │└────── ":" · punctuation                      in SourceFile › StructDeclaration › StructBody › StructMember
+   │           ││││            ││   ││        └─────── Identifier · propertyName.definition   in SourceFile › StructDeclaration › StructBody › StructMember
+   │           ││││            ││   │└──────────────── ")" · punctuation                      in SourceFile › StructDeclaration › StructBody › StructMember › Attribute › ArgList
+   │           ││││            ││   └───────────────── Identifier · variableName              in SourceFile › StructDeclaration › StructBody › StructMember › Attribute › ArgList
+   │           ││││            │└───────────────────── "(" · punctuation                      in SourceFile › StructDeclaration › StructBody › StructMember › Attribute › ArgList
+   │           ││││            └────────────────────── AttributeName · propertyName           in SourceFile › StructDeclaration › StructBody › StructMember › Attribute
+   │           │││└─────────────────────────────────── ")" · punctuation                      in SourceFile › StructDeclaration › StructBody › StructMember › Attribute › ArgList
+   │           ││└──────────────────────────────────── Number · number                        in SourceFile › StructDeclaration › StructBody › StructMember › Attribute › ArgList
+   │           │└───────────────────────────────────── "(" · punctuation                      in SourceFile › StructDeclaration › StructBody › StructMember › Attribute › ArgList
+   │           └────────────────────────────────────── AttributeName · propertyName           in SourceFile › StructDeclaration › StructBody › StructMember › Attribute
+13 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › StructDeclaration › StructBody
+14 │
+15 │ @group(0) @binding(0) var<uniform> camera: Camera;
+   │ └────┤│││ └──────┤│││ └─┤│└─────┤│ └────┤│ └────┤└─ ";" · punctuation                      in SourceFile
+   │      ││││        ││││   ││      ││      ││      └── Identifier · typeName                  in SourceFile › VariableDeclaration › Type
+   │      ││││        ││││   ││      ││      │└───────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │      ││││        ││││   ││      ││      └────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │      ││││        ││││   ││      │└───────────────── ">" · punctuation                      in SourceFile › VariableDeclaration › TemplateArgList
+   │      ││││        ││││   ││      └────────────────── Identifier · typeName                  in SourceFile › VariableDeclaration › TemplateArgList
+   │      ││││        ││││   │└───────────────────────── "<" · punctuation                      in SourceFile › VariableDeclaration › TemplateArgList
+   │      ││││        ││││   └────────────────────────── var · keyword                          in SourceFile › VariableDeclaration
+   │      ││││        │││└────────────────────────────── ")" · punctuation                      in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      ││││        ││└─────────────────────────────── Number · number                        in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      ││││        │└──────────────────────────────── "(" · punctuation                      in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      ││││        └───────────────────────────────── AttributeName · propertyName           in SourceFile › VariableDeclaration › Attribute
+   │      │││└────────────────────────────────────────── ")" · punctuation                      in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      ││└─────────────────────────────────────────── Number · number                        in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      │└──────────────────────────────────────────── "(" · punctuation                      in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      └───────────────────────────────────────────── AttributeName · propertyName           in SourceFile › VariableDeclaration › Attribute
+16 │ @group(0) @binding(1) var<storage, read> offsets: array<vec4f>;
+   │ └────┤│││ └──────┤│││ └─┤│└─────┤│ └──┤│ └─────┤│ └───┤│└───┤│└─ ";" · punctuation                      in SourceFile
+   │      ││││        ││││   ││      ││    ││       ││     ││    │└── ">" · punctuation                      in SourceFile › VariableDeclaration › Type › TemplateArgList
+   │      ││││        ││││   ││      ││    ││       ││     ││    └─── Identifier · typeName                  in SourceFile › VariableDeclaration › Type › TemplateArgList
+   │      ││││        ││││   ││      ││    ││       ││     │└──────── "<" · punctuation                      in SourceFile › VariableDeclaration › Type › TemplateArgList
+   │      ││││        ││││   ││      ││    ││       ││     └───────── Identifier · typeName                  in SourceFile › VariableDeclaration › Type
+   │      ││││        ││││   ││      ││    ││       │└─────────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │      ││││        ││││   ││      ││    ││       └──────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │      ││││        ││││   ││      ││    │└──────────────────────── ">" · punctuation                      in SourceFile › VariableDeclaration › TemplateArgList
+   │      ││││        ││││   ││      ││    └───────────────────────── Identifier · typeName                  in SourceFile › VariableDeclaration › TemplateArgList
+   │      ││││        ││││   ││      │└────────────────────────────── "," · punctuation                      in SourceFile › VariableDeclaration › TemplateArgList
+   │      ││││        ││││   ││      └─────────────────────────────── Identifier · typeName                  in SourceFile › VariableDeclaration › TemplateArgList
+   │      ││││        ││││   │└────────────────────────────────────── "<" · punctuation                      in SourceFile › VariableDeclaration › TemplateArgList
+   │      ││││        ││││   └─────────────────────────────────────── var · keyword                          in SourceFile › VariableDeclaration
+   │      ││││        │││└─────────────────────────────────────────── ")" · punctuation                      in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      ││││        ││└──────────────────────────────────────────── Number · number                        in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      ││││        │└───────────────────────────────────────────── "(" · punctuation                      in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      ││││        └────────────────────────────────────────────── AttributeName · propertyName           in SourceFile › VariableDeclaration › Attribute
+   │      │││└─────────────────────────────────────────────────────── ")" · punctuation                      in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      ││└──────────────────────────────────────────────────────── Number · number                        in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      │└───────────────────────────────────────────────────────── "(" · punctuation                      in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      └────────────────────────────────────────────────────────── AttributeName · propertyName           in SourceFile › VariableDeclaration › Attribute
+17 │ @group(1) @binding(0) var color_texture: texture_2d<f32>;
+   │ └────┤│││ └──────┤│││ └─┤ └───────────┤│ └────────┤│└─┤│└─ ";" · punctuation                      in SourceFile
+   │      ││││        ││││   │             ││          ││  │└── ">" · punctuation                      in SourceFile › VariableDeclaration › Type › TemplateArgList
+   │      ││││        ││││   │             ││          ││  └─── Identifier · typeName                  in SourceFile › VariableDeclaration › Type › TemplateArgList
+   │      ││││        ││││   │             ││          │└────── "<" · punctuation                      in SourceFile › VariableDeclaration › Type › TemplateArgList
+   │      ││││        ││││   │             ││          └─────── Identifier · typeName                  in SourceFile › VariableDeclaration › Type
+   │      ││││        ││││   │             │└────────────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │      ││││        ││││   │             └─────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │      ││││        ││││   └───────────────────────────────── var · keyword                          in SourceFile › VariableDeclaration
+   │      ││││        │││└───────────────────────────────────── ")" · punctuation                      in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      ││││        ││└────────────────────────────────────── Number · number                        in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      ││││        │└─────────────────────────────────────── "(" · punctuation                      in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      ││││        └──────────────────────────────────────── AttributeName · propertyName           in SourceFile › VariableDeclaration › Attribute
+   │      │││└───────────────────────────────────────────────── ")" · punctuation                      in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      ││└────────────────────────────────────────────────── Number · number                        in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      │└─────────────────────────────────────────────────── "(" · punctuation                      in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      └──────────────────────────────────────────────────── AttributeName · propertyName           in SourceFile › VariableDeclaration › Attribute
+18 │ @group(1) @binding(1) var color_sampler: sampler;
+   │ └────┤│││ └──────┤│││ └─┤ └───────────┤│ └─────┤└─ ";" · punctuation                      in SourceFile
+   │      ││││        ││││   │             ││       └── Identifier · typeName                  in SourceFile › VariableDeclaration › Type
+   │      ││││        ││││   │             │└────────── ":" · punctuation                      in SourceFile › VariableDeclaration
+   │      ││││        ││││   │             └─────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │      ││││        ││││   └───────────────────────── var · keyword                          in SourceFile › VariableDeclaration
+   │      ││││        │││└───────────────────────────── ")" · punctuation                      in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      ││││        ││└────────────────────────────── Number · number                        in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      ││││        │└─────────────────────────────── "(" · punctuation                      in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      ││││        └──────────────────────────────── AttributeName · propertyName           in SourceFile › VariableDeclaration › Attribute
+   │      │││└───────────────────────────────────────── ")" · punctuation                      in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      ││└────────────────────────────────────────── Number · number                        in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      │└─────────────────────────────────────────── "(" · punctuation                      in SourceFile › VariableDeclaration › Attribute › ArgList
+   │      └──────────────────────────────────────────── AttributeName · propertyName           in SourceFile › VariableDeclaration › Attribute
+19 │
+20 │ const LIGHT_DIR = vec3f(0.5, 1.0, 0.25);
+   │ └───┤ └───────┤ │ └───┤│└─┤│ └─┤│ └──┤│└─ ";" · punctuation                      in SourceFile
+   │     │         │ │     ││  ││   ││    │└── ")" · punctuation                      in SourceFile › ConstDeclaration › CallExpression › ArgList
+   │     │         │ │     ││  ││   ││    └─── Number · number                        in SourceFile › ConstDeclaration › CallExpression › ArgList
+   │     │         │ │     ││  ││   │└──────── "," · punctuation                      in SourceFile › ConstDeclaration › CallExpression › ArgList
+   │     │         │ │     ││  ││   └───────── Number · number                        in SourceFile › ConstDeclaration › CallExpression › ArgList
+   │     │         │ │     ││  │└───────────── "," · punctuation                      in SourceFile › ConstDeclaration › CallExpression › ArgList
+   │     │         │ │     ││  └────────────── Number · number                        in SourceFile › ConstDeclaration › CallExpression › ArgList
+   │     │         │ │     │└───────────────── "(" · punctuation                      in SourceFile › ConstDeclaration › CallExpression › ArgList
+   │     │         │ │     └────────────────── Identifier · variableName              in SourceFile › ConstDeclaration › CallExpression
+   │     │         │ └──────────────────────── "=" · operator                         in SourceFile › ConstDeclaration
+   │     │         └────────────────────────── Identifier · variableName.definition   in SourceFile › ConstDeclaration
+   │     └──────────────────────────────────── const · keyword                        in SourceFile › ConstDeclaration
+21 │ override scale: f32 = 1.0;
+   │ └──────┤ └───┤│ └─┤ │ └─┤└─ ";" · punctuation                      in SourceFile
+   │        │     ││   │ │   └── Number · number                        in SourceFile › OverrideDeclaration
+   │        │     ││   │ └────── "=" · operator                         in SourceFile › OverrideDeclaration
+   │        │     ││   └──────── Identifier · typeName                  in SourceFile › OverrideDeclaration › Type
+   │        │     │└──────────── ":" · punctuation                      in SourceFile › OverrideDeclaration
+   │        │     └───────────── Identifier · variableName.definition   in SourceFile › OverrideDeclaration
+   │        └─────────────────── override · keyword                     in SourceFile › OverrideDeclaration
+22 │
+23 │ @vertex
+   │ └─────┴─ AttributeName · propertyName
+   │          in SourceFile › FunctionDeclaration › Attribute
+24 │ fn vs_main(@location(0) position: vec3f, @builtin(instance_index) index: u32) -> VertexOutput {
+   │ └┤ └─────┤│└───────┤│││ └──────┤│ └───┤│ └──────┤│└────────────┤│ └───┤│ └─┤│ └┤ └──────────┤ └─ "{" · punctuation                      in SourceFile › FunctionDeclaration › Block
+   │  │       ││        ││││        ││     ││        ││             ││     ││   ││  │            └─── Identifier · typeName                  in SourceFile › FunctionDeclaration › ReturnType › Type
+   │  │       ││        ││││        ││     ││        ││             ││     ││   ││  └──────────────── "->" · operator                        in SourceFile › FunctionDeclaration › ReturnType
+   │  │       ││        ││││        ││     ││        ││             ││     ││   │└─────────────────── ")" · punctuation                      in SourceFile › FunctionDeclaration › ParamList
+   │  │       ││        ││││        ││     ││        ││             ││     ││   └──────────────────── Identifier · typeName                  in SourceFile › FunctionDeclaration › ParamList › Param › Type
+   │  │       ││        ││││        ││     ││        ││             ││     │└──────────────────────── ":" · punctuation                      in SourceFile › FunctionDeclaration › ParamList › Param
+   │  │       ││        ││││        ││     ││        ││             ││     └───────────────────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration › ParamList › Param
+   │  │       ││        ││││        ││     ││        ││             │└─────────────────────────────── ")" · punctuation                      in SourceFile › FunctionDeclaration › ParamList › Param › Attribute › ArgList
+   │  │       ││        ││││        ││     ││        ││             └──────────────────────────────── Identifier · variableName              in SourceFile › FunctionDeclaration › ParamList › Param › Attribute › ArgList
+   │  │       ││        ││││        ││     ││        │└────────────────────────────────────────────── "(" · punctuation                      in SourceFile › FunctionDeclaration › ParamList › Param › Attribute › ArgList
+   │  │       ││        ││││        ││     ││        └─────────────────────────────────────────────── AttributeName · propertyName           in SourceFile › FunctionDeclaration › ParamList › Param › Attribute
+   │  │       ││        ││││        ││     │└──────────────────────────────────────────────────────── "," · punctuation                      in SourceFile › FunctionDeclaration › ParamList
+   │  │       ││        ││││        ││     └───────────────────────────────────────────────────────── Identifier · typeName                  in SourceFile › FunctionDeclaration › ParamList › Param › Type
+   │  │       ││        ││││        │└─────────────────────────────────────────────────────────────── ":" · punctuation                      in SourceFile › FunctionDeclaration › ParamList › Param
+   │  │       ││        ││││        └──────────────────────────────────────────────────────────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration › ParamList › Param
+   │  │       ││        │││└───────────────────────────────────────────────────────────────────────── ")" · punctuation                      in SourceFile › FunctionDeclaration › ParamList › Param › Attribute › ArgList
+   │  │       ││        ││└────────────────────────────────────────────────────────────────────────── Number · number                        in SourceFile › FunctionDeclaration › ParamList › Param › Attribute › ArgList
+   │  │       ││        │└─────────────────────────────────────────────────────────────────────────── "(" · punctuation                      in SourceFile › FunctionDeclaration › ParamList › Param › Attribute › ArgList
+   │  │       ││        └──────────────────────────────────────────────────────────────────────────── AttributeName · propertyName           in SourceFile › FunctionDeclaration › ParamList › Param › Attribute
+   │  │       │└───────────────────────────────────────────────────────────────────────────────────── "(" · punctuation                      in SourceFile › FunctionDeclaration › ParamList
+   │  │       └────────────────────────────────────────────────────────────────────────────────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration
+   │  └────────────────────────────────────────────────────────────────────────────────────────────── fn · keyword                           in SourceFile › FunctionDeclaration
+25 │   var out: VertexOutput;
+   │   └─┤ └─┤│ └──────────┤└─ ";" · punctuation                      in SourceFile › FunctionDeclaration › Block
+   │     │   ││            └── Identifier · typeName                  in SourceFile › FunctionDeclaration › Block › VariableDeclaration › Type
+   │     │   │└─────────────── ":" · punctuation                      in SourceFile › FunctionDeclaration › Block › VariableDeclaration
+   │     │   └──────────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration › Block › VariableDeclaration
+   │     └──────────────────── var · keyword                          in SourceFile › FunctionDeclaration › Block › VariableDeclaration
+26 │   let world = position * scale + offsets[index].xyz;
+   │   └─┤ └───┤ │ └──────┤ │ └───┤ │ └─────┤│└───┤││└─┤└─ ";" · punctuation                      in SourceFile › FunctionDeclaration › Block
+   │     │     │ │        │ │     │ │       ││    │││  └── PropertyName · propertyName            in SourceFile › FunctionDeclaration › Block › LetDeclaration › BinaryExpression › MemberExpression
+   │     │     │ │        │ │     │ │       ││    ││└───── "." · operator                         in SourceFile › FunctionDeclaration › Block › LetDeclaration › BinaryExpression › MemberExpression
+   │     │     │ │        │ │     │ │       ││    │└────── "]" · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › BinaryExpression › MemberExpression › IndexExpression
+   │     │     │ │        │ │     │ │       ││    └─────── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › LetDeclaration › BinaryExpression › MemberExpression › IndexExpression
+   │     │     │ │        │ │     │ │       │└──────────── "[" · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › BinaryExpression › MemberExpression › IndexExpression
+   │     │     │ │        │ │     │ │       └───────────── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › LetDeclaration › BinaryExpression › MemberExpression › IndexExpression
+   │     │     │ │        │ │     │ └───────────────────── "+" · operator                         in SourceFile › FunctionDeclaration › Block › LetDeclaration › BinaryExpression
+   │     │     │ │        │ │     └─────────────────────── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › LetDeclaration › BinaryExpression › BinaryExpression
+   │     │     │ │        │ └───────────────────────────── "*" · operator                         in SourceFile › FunctionDeclaration › Block › LetDeclaration › BinaryExpression › BinaryExpression
+   │     │     │ │        └─────────────────────────────── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › LetDeclaration › BinaryExpression › BinaryExpression
+   │     │     │ └──────────────────────────────────────── "=" · operator                         in SourceFile › FunctionDeclaration › Block › LetDeclaration
+   │     │     └────────────────────────────────────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration › Block › LetDeclaration
+   │     └──────────────────────────────────────────────── let · keyword                          in SourceFile › FunctionDeclaration › Block › LetDeclaration
+27 │   out.clip_position = camera.view_proj * vec4(world, 1.0);
+   │   └─┤│└───────────┤ │ └────┤│└───────┤ │ └──┤│└───┤│ └─┤│└─ ";" · punctuation             in SourceFile › FunctionDeclaration › Block
+   │     ││            │ │      ││        │ │    ││    ││   │└── ")" · punctuation             in SourceFile › FunctionDeclaration › Block › AssignmentStatement › BinaryExpression › CallExpression › ArgList
+   │     ││            │ │      ││        │ │    ││    ││   └─── Number · number               in SourceFile › FunctionDeclaration › Block › AssignmentStatement › BinaryExpression › CallExpression › ArgList
+   │     ││            │ │      ││        │ │    ││    │└─────── "," · punctuation             in SourceFile › FunctionDeclaration › Block › AssignmentStatement › BinaryExpression › CallExpression › ArgList
+   │     ││            │ │      ││        │ │    ││    └──────── Identifier · variableName     in SourceFile › FunctionDeclaration › Block › AssignmentStatement › BinaryExpression › CallExpression › ArgList
+   │     ││            │ │      ││        │ │    │└───────────── "(" · punctuation             in SourceFile › FunctionDeclaration › Block › AssignmentStatement › BinaryExpression › CallExpression › ArgList
+   │     ││            │ │      ││        │ │    └────────────── Identifier · variableName     in SourceFile › FunctionDeclaration › Block › AssignmentStatement › BinaryExpression › CallExpression
+   │     ││            │ │      ││        │ └─────────────────── "*" · operator                in SourceFile › FunctionDeclaration › Block › AssignmentStatement › BinaryExpression
+   │     ││            │ │      ││        └───────────────────── PropertyName · propertyName   in SourceFile › FunctionDeclaration › Block › AssignmentStatement › BinaryExpression › MemberExpression
+   │     ││            │ │      │└────────────────────────────── "." · operator                in SourceFile › FunctionDeclaration › Block › AssignmentStatement › BinaryExpression › MemberExpression
+   │     ││            │ │      └─────────────────────────────── Identifier · variableName     in SourceFile › FunctionDeclaration › Block › AssignmentStatement › BinaryExpression › MemberExpression
+   │     ││            │ └────────────────────────────────────── "=" · operator                in SourceFile › FunctionDeclaration › Block › AssignmentStatement
+   │     ││            └──────────────────────────────────────── PropertyName · propertyName   in SourceFile › FunctionDeclaration › Block › AssignmentStatement › MemberExpression
+   │     │└───────────────────────────────────────────────────── "." · operator                in SourceFile › FunctionDeclaration › Block › AssignmentStatement › MemberExpression
+   │     └────────────────────────────────────────────────────── Identifier · variableName     in SourceFile › FunctionDeclaration › Block › AssignmentStatement › MemberExpression
+28 │   out.color = vec4f(f32(index % 3u) / 2.0, 0.5, 1.0, 1.0);
+   │   └─┤│└───┤ │ └───┤│└─┤│└───┤ │ └┤│ │ └─┤│ └─┤│ └─┤│ └─┤│└─ ";" · punctuation             in SourceFile › FunctionDeclaration › Block
+   │     ││    │ │     ││  ││    │ │  ││ │   ││   ││   ││   │└── ")" · punctuation             in SourceFile › FunctionDeclaration › Block › AssignmentStatement › CallExpression › ArgList
+   │     ││    │ │     ││  ││    │ │  ││ │   ││   ││   ││   └─── Number · number               in SourceFile › FunctionDeclaration › Block › AssignmentStatement › CallExpression › ArgList
+   │     ││    │ │     ││  ││    │ │  ││ │   ││   ││   │└─────── "," · punctuation             in SourceFile › FunctionDeclaration › Block › AssignmentStatement › CallExpression › ArgList
+   │     ││    │ │     ││  ││    │ │  ││ │   ││   ││   └──────── Number · number               in SourceFile › FunctionDeclaration › Block › AssignmentStatement › CallExpression › ArgList
+   │     ││    │ │     ││  ││    │ │  ││ │   ││   │└──────────── "," · punctuation             in SourceFile › FunctionDeclaration › Block › AssignmentStatement › CallExpression › ArgList
+   │     ││    │ │     ││  ││    │ │  ││ │   ││   └───────────── Number · number               in SourceFile › FunctionDeclaration › Block › AssignmentStatement › CallExpression › ArgList
+   │     ││    │ │     ││  ││    │ │  ││ │   │└───────────────── "," · punctuation             in SourceFile › FunctionDeclaration › Block › AssignmentStatement › CallExpression › ArgList
+   │     ││    │ │     ││  ││    │ │  ││ │   └────────────────── Number · number               in SourceFile › FunctionDeclaration › Block › AssignmentStatement › CallExpression › ArgList › BinaryExpression
+   │     ││    │ │     ││  ││    │ │  ││ └────────────────────── "/" · operator                in SourceFile › FunctionDeclaration › Block › AssignmentStatement › CallExpression › ArgList › BinaryExpression
+   │     ││    │ │     ││  ││    │ │  │└──────────────────────── ")" · punctuation             in SourceFile › FunctionDeclaration › Block › AssignmentStatement › CallExpression › ArgList › BinaryExpression › CallExpression › ArgList
+   │     ││    │ │     ││  ││    │ │  └───────────────────────── Number · number               in SourceFile › FunctionDeclaration › Block › AssignmentStatement › CallExpression › ArgList › BinaryExpression › CallExpression › ArgList › BinaryExpression
+   │     ││    │ │     ││  ││    │ └──────────────────────────── "%" · operator                in SourceFile › FunctionDeclaration › Block › AssignmentStatement › CallExpression › ArgList › BinaryExpression › CallExpression › ArgList › BinaryExpression
+   │     ││    │ │     ││  ││    └────────────────────────────── Identifier · variableName     in SourceFile › FunctionDeclaration › Block › AssignmentStatement › CallExpression › ArgList › BinaryExpression › CallExpression › ArgList › BinaryExpression
+   │     ││    │ │     ││  │└─────────────────────────────────── "(" · punctuation             in SourceFile › FunctionDeclaration › Block › AssignmentStatement › CallExpression › ArgList › BinaryExpression › CallExpression › ArgList
+   │     ││    │ │     ││  └──────────────────────────────────── Identifier · variableName     in SourceFile › FunctionDeclaration › Block › AssignmentStatement › CallExpression › ArgList › BinaryExpression › CallExpression
+   │     ││    │ │     │└─────────────────────────────────────── "(" · punctuation             in SourceFile › FunctionDeclaration › Block › AssignmentStatement › CallExpression › ArgList
+   │     ││    │ │     └──────────────────────────────────────── Identifier · variableName     in SourceFile › FunctionDeclaration › Block › AssignmentStatement › CallExpression
+   │     ││    │ └────────────────────────────────────────────── "=" · operator                in SourceFile › FunctionDeclaration › Block › AssignmentStatement
+   │     ││    └──────────────────────────────────────────────── PropertyName · propertyName   in SourceFile › FunctionDeclaration › Block › AssignmentStatement › MemberExpression
+   │     │└───────────────────────────────────────────────────── "." · operator                in SourceFile › FunctionDeclaration › Block › AssignmentStatement › MemberExpression
+   │     └────────────────────────────────────────────────────── Identifier · variableName     in SourceFile › FunctionDeclaration › Block › AssignmentStatement › MemberExpression
+29 │   out.instance = index;
+   │   └─┤│└──────┤ │ └───┤└─ ";" · punctuation             in SourceFile › FunctionDeclaration › Block
+   │     ││       │ │     └── Identifier · variableName     in SourceFile › FunctionDeclaration › Block › AssignmentStatement
+   │     ││       │ └──────── "=" · operator                in SourceFile › FunctionDeclaration › Block › AssignmentStatement
+   │     ││       └────────── PropertyName · propertyName   in SourceFile › FunctionDeclaration › Block › AssignmentStatement › MemberExpression
+   │     │└────────────────── "." · operator                in SourceFile › FunctionDeclaration › Block › AssignmentStatement › MemberExpression
+   │     └─────────────────── Identifier · variableName     in SourceFile › FunctionDeclaration › Block › AssignmentStatement › MemberExpression
+30 │   return out;
+   │   └────┤ └─┤└─ ";" · punctuation
+   │        │   └── Identifier · variableName
+   │        └────── return · keyword
+   │                in SourceFile › FunctionDeclaration › Block › ReturnStatement
+31 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › FunctionDeclaration › Block
+32 │
+33 │ @fragment
+   │ └───────┴─ AttributeName · propertyName
+   │            in SourceFile › FunctionDeclaration › Attribute
+34 │ fn fs_main(in: VertexOutput) -> @location(0) vec4f {
+   │ └┤ └─────┤│└┤│ └──────────┤│ └┤ └───────┤│││ └───┤ └─ "{" · punctuation                      in SourceFile › FunctionDeclaration › Block
+   │  │       ││ ││            ││  │         ││││     └─── Identifier · typeName                  in SourceFile › FunctionDeclaration › ReturnType › Type
+   │  │       ││ ││            ││  │         │││└───────── ")" · punctuation                      in SourceFile › FunctionDeclaration › ReturnType › Attribute › ArgList
+   │  │       ││ ││            ││  │         ││└────────── Number · number                        in SourceFile › FunctionDeclaration › ReturnType › Attribute › ArgList
+   │  │       ││ ││            ││  │         │└─────────── "(" · punctuation                      in SourceFile › FunctionDeclaration › ReturnType › Attribute › ArgList
+   │  │       ││ ││            ││  │         └──────────── AttributeName · propertyName           in SourceFile › FunctionDeclaration › ReturnType › Attribute
+   │  │       ││ ││            ││  └────────────────────── "->" · operator                        in SourceFile › FunctionDeclaration › ReturnType
+   │  │       ││ ││            │└───────────────────────── ")" · punctuation                      in SourceFile › FunctionDeclaration › ParamList
+   │  │       ││ ││            └────────────────────────── Identifier · typeName                  in SourceFile › FunctionDeclaration › ParamList › Param › Type
+   │  │       ││ │└─────────────────────────────────────── ":" · punctuation                      in SourceFile › FunctionDeclaration › ParamList › Param
+   │  │       ││ └──────────────────────────────────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration › ParamList › Param
+   │  │       │└────────────────────────────────────────── "(" · punctuation                      in SourceFile › FunctionDeclaration › ParamList
+   │  │       └─────────────────────────────────────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration
+   │  └─────────────────────────────────────────────────── fn · keyword                           in SourceFile › FunctionDeclaration
+35 │   let base = textureSample(color_texture, color_sampler, in.clip_position.xy / 512.0);
+   │   └─┤ └──┤ │ └───────────┤│└───────────┤│ └───────────┤│ └┤│└───────────┤│└┤ │ └───┤│└─ ";" · punctuation                      in SourceFile › FunctionDeclaration › Block
+   │     │    │ │             ││            ││             ││  ││            ││ │ │     │└── ")" · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList
+   │     │    │ │             ││            ││             ││  ││            ││ │ │     └─── Number · number                        in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › BinaryExpression
+   │     │    │ │             ││            ││             ││  ││            ││ │ └───────── "/" · operator                         in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › BinaryExpression
+   │     │    │ │             ││            ││             ││  ││            ││ └─────────── PropertyName · propertyName            in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › BinaryExpression › MemberExpression
+   │     │    │ │             ││            ││             ││  ││            │└───────────── "." · operator                         in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › BinaryExpression › MemberExpression
+   │     │    │ │             ││            ││             ││  ││            └────────────── PropertyName · propertyName            in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › BinaryExpression › MemberExpression › MemberExpression
+   │     │    │ │             ││            ││             ││  │└─────────────────────────── "." · operator                         in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › BinaryExpression › MemberExpression › MemberExpression
+   │     │    │ │             ││            ││             ││  └──────────────────────────── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › BinaryExpression › MemberExpression › MemberExpression
+   │     │    │ │             ││            ││             │└─────────────────────────────── "," · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList
+   │     │    │ │             ││            ││             └──────────────────────────────── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList
+   │     │    │ │             ││            │└────────────────────────────────────────────── "," · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList
+   │     │    │ │             ││            └─────────────────────────────────────────────── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList
+   │     │    │ │             │└──────────────────────────────────────────────────────────── "(" · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList
+   │     │    │ │             └───────────────────────────────────────────────────────────── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression
+   │     │    │ └─────────────────────────────────────────────────────────────────────────── "=" · operator                         in SourceFile › FunctionDeclaration › Block › LetDeclaration
+   │     │    └───────────────────────────────────────────────────────────────────────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration › Block › LetDeclaration
+   │     └────────────────────────────────────────────────────────────────────────────────── let · keyword                          in SourceFile › FunctionDeclaration › Block › LetDeclaration
+36 │   let light = max(dot(normalize(LIGHT_DIR), vec3f(0.0, 0.0, 1.0)), 0.1);
+   │   └─┤ └───┤ │ └─┤│└─┤│└───────┤│└───────┤││ └───┤│└─┤│ └─┤│ └─┤│││ └─┤│└─ ";" · punctuation                      in SourceFile › FunctionDeclaration › Block
+   │     │     │ │   ││  ││        ││        │││     ││  ││   ││   ││││   │└── ")" · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList
+   │     │     │ │   ││  ││        ││        │││     ││  ││   ││   ││││   └─── Number · number                        in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList
+   │     │     │ │   ││  ││        ││        │││     ││  ││   ││   │││└─────── "," · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList
+   │     │     │ │   ││  ││        ││        │││     ││  ││   ││   ││└──────── ")" · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › CallExpression › ArgList
+   │     │     │ │   ││  ││        ││        │││     ││  ││   ││   │└───────── ")" · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › CallExpression › ArgList › CallExpression › ArgList
+   │     │     │ │   ││  ││        ││        │││     ││  ││   ││   └────────── Number · number                        in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › CallExpression › ArgList › CallExpression › ArgList
+   │     │     │ │   ││  ││        ││        │││     ││  ││   │└────────────── "," · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › CallExpression › ArgList › CallExpression › ArgList
+   │     │     │ │   ││  ││        ││        │││     ││  ││   └─────────────── Number · number                        in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › CallExpression › ArgList › CallExpression › ArgList
+   │     │     │ │   ││  ││        ││        │││     ││  │└─────────────────── "," · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › CallExpression › ArgList › CallExpression › ArgList
+   │     │     │ │   ││  ││        ││        │││     ││  └──────────────────── Number · number                        in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › CallExpression › ArgList › CallExpression › ArgList
+   │     │     │ │   ││  ││        ││        │││     │└─────────────────────── "(" · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › CallExpression › ArgList › CallExpression › ArgList
+   │     │     │ │   ││  ││        ││        │││     └──────────────────────── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › CallExpression › ArgList › CallExpression
+   │     │     │ │   ││  ││        ││        ││└────────────────────────────── "," · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › CallExpression › ArgList
+   │     │     │ │   ││  ││        ││        │└─────────────────────────────── ")" · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › CallExpression › ArgList › CallExpression › ArgList
+   │     │     │ │   ││  ││        ││        └──────────────────────────────── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › CallExpression › ArgList › CallExpression › ArgList
+   │     │     │ │   ││  ││        │└───────────────────────────────────────── "(" · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › CallExpression › ArgList › CallExpression › ArgList
+   │     │     │ │   ││  ││        └────────────────────────────────────────── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › CallExpression › ArgList › CallExpression
+   │     │     │ │   ││  │└─────────────────────────────────────────────────── "(" · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › CallExpression › ArgList
+   │     │     │ │   ││  └──────────────────────────────────────────────────── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList › CallExpression
+   │     │     │ │   │└─────────────────────────────────────────────────────── "(" · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList
+   │     │     │ │   └──────────────────────────────────────────────────────── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression
+   │     │     │ └──────────────────────────────────────────────────────────── "=" · operator                         in SourceFile › FunctionDeclaration › Block › LetDeclaration
+   │     │     └────────────────────────────────────────────────────────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration › Block › LetDeclaration
+   │     └──────────────────────────────────────────────────────────────────── let · keyword                          in SourceFile › FunctionDeclaration › Block › LetDeclaration
+37 │   if (in.instance & 1u) == 0u {
+   │   └┤ │└┤│└──────┤ │ └┤│ └┤ └┤ └─ "{" · punctuation             in SourceFile › FunctionDeclaration › Block › IfStatement › Block
+   │    │ │ ││       │ │  ││  │  └─── Number · number               in SourceFile › FunctionDeclaration › Block › IfStatement › BinaryExpression
+   │    │ │ ││       │ │  ││  └────── "==" · operator               in SourceFile › FunctionDeclaration › Block › IfStatement › BinaryExpression
+   │    │ │ ││       │ │  │└───────── ")" · punctuation             in SourceFile › FunctionDeclaration › Block › IfStatement › BinaryExpression › ParenthesizedExpression
+   │    │ │ ││       │ │  └────────── Number · number               in SourceFile › FunctionDeclaration › Block › IfStatement › BinaryExpression › ParenthesizedExpression › BinaryExpression
+   │    │ │ ││       │ └───────────── "&" · operator                in SourceFile › FunctionDeclaration › Block › IfStatement › BinaryExpression › ParenthesizedExpression › BinaryExpression
+   │    │ │ ││       └─────────────── PropertyName · propertyName   in SourceFile › FunctionDeclaration › Block › IfStatement › BinaryExpression › ParenthesizedExpression › BinaryExpression › MemberExpression
+   │    │ │ │└─────────────────────── "." · operator                in SourceFile › FunctionDeclaration › Block › IfStatement › BinaryExpression › ParenthesizedExpression › BinaryExpression › MemberExpression
+   │    │ │ └──────────────────────── Identifier · variableName     in SourceFile › FunctionDeclaration › Block › IfStatement › BinaryExpression › ParenthesizedExpression › BinaryExpression › MemberExpression
+   │    │ └────────────────────────── "(" · punctuation             in SourceFile › FunctionDeclaration › Block › IfStatement › BinaryExpression › ParenthesizedExpression
+   │    └──────────────────────────── if · keyword                  in SourceFile › FunctionDeclaration › Block › IfStatement
+38 │     discard;
+   │     └─────┤└─ ";" · punctuation
+   │           └── discard · keyword
+   │               in SourceFile › FunctionDeclaration › Block › IfStatement › Block › DiscardStatement
+39 │   }
+   │   └─ "}" · punctuation
+   │      in SourceFile › FunctionDeclaration › Block › IfStatement › Block
+40 │   return base * in.color * light;
+   │   └────┤ └──┤ │ └┤│└───┤ │ └───┤└─ ";" · punctuation             in SourceFile › FunctionDeclaration › Block › ReturnStatement
+   │        │    │ │  ││    │ │     └── Identifier · variableName     in SourceFile › FunctionDeclaration › Block › ReturnStatement › BinaryExpression
+   │        │    │ │  ││    │ └──────── "*" · operator                in SourceFile › FunctionDeclaration › Block › ReturnStatement › BinaryExpression
+   │        │    │ │  ││    └────────── PropertyName · propertyName   in SourceFile › FunctionDeclaration › Block › ReturnStatement › BinaryExpression › BinaryExpression › MemberExpression
+   │        │    │ │  │└─────────────── "." · operator                in SourceFile › FunctionDeclaration › Block › ReturnStatement › BinaryExpression › BinaryExpression › MemberExpression
+   │        │    │ │  └──────────────── Identifier · variableName     in SourceFile › FunctionDeclaration › Block › ReturnStatement › BinaryExpression › BinaryExpression › MemberExpression
+   │        │    │ └─────────────────── "*" · operator                in SourceFile › FunctionDeclaration › Block › ReturnStatement › BinaryExpression › BinaryExpression
+   │        │    └───────────────────── Identifier · variableName     in SourceFile › FunctionDeclaration › Block › ReturnStatement › BinaryExpression › BinaryExpression
+   │        └────────────────────────── return · keyword              in SourceFile › FunctionDeclaration › Block › ReturnStatement
+41 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › FunctionDeclaration › Block
