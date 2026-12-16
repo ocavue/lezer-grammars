@@ -124,6 +124,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/nginx`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nginx)
 - [`@lezer-grammars/nix`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nix)
 - [`@lezer-grammars/nushell`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nushell)
+- [`@lezer-grammars/objective-c`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/objective-c)
 - [`@lezer-grammars/perl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/perl)
 - [`@lezer-grammars/php`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/php)
 - [`@lezer-grammars/powershell`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/powershell)

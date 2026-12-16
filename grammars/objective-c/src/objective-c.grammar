@@ -1,0 +1,86 @@
+@precedence { forward, call, body }
+@top Program { (InterfaceDeclaration | ImplementationDeclaration | ProtocolDeclaration | item)* }
+
+@skip { space | LineComment | BlockComment | Directive }
+
+InterfaceDeclaration { "@interface" ClassName member* "@end" }
+ImplementationDeclaration { "@implementation" ClassName member* "@end" }
+ProtocolDeclaration { "@protocol" ClassName ("," !forward ClassName)* (";" | protocolMember* "@end") }
+protocolMember { memberValue | MethodDeclaration | PropertyDeclaration }
+member { protocolMember | ";" }
+memberValue { value | Block }
+ClassName { identifier }
+MethodSign { PlusMinus }
+MethodDeclaration { MethodSign ParenthesizedExpression? Selector methodPart* (";" | Block) }
+methodPart { value | ArgumentLabel ":" }
+PropertyDeclaration { "@property" value+ ";" }
+
+item { value | ";" | Block | PlusMinus | TypedDeclarator | FunctionDeclarator | FunctionDefinition }
+TypedDeclarator[@dynamicPrecedence=1] { TypeName ~decl Pointer* VariableName }
+FunctionDeclarator { TypedDeclarator !call ParenthesizedExpression }
+FunctionDefinition { FunctionDeclarator !body Block }
+Pointer { "*" }
+Block { "{" item* "}" }
+ParenthesizedExpression { "(" item* ")" }
+
+value { primary | Caret ~block | "*" | UpdateOp | Operator | "," | ":" | "?" }
+primary {
+  VariableName | TypeName ~decl | Builtin | Keyword | Boolean | Null | Self | Number | String | Character |
+  ParenthesizedExpression | bracket | BlockExpression |
+  ArrayExpression | DictionaryExpression | BoxedExpression | SelectorExpression |
+  ProtocolExpression | AtKeyword | property | BoxedBoolean
+}
+property { ("." | "->") Property }
+Property { identifier }
+bracket { Subscript ~lambda | MessageExpression | LambdaExpression }
+LambdaExpression { lambdaHead Block }
+lambdaHead[@dynamicPrecedence=2] { Subscript ~lambda ParenthesizedExpression? }
+Subscript { "[" operand* "]" }
+operand { value | PlusMinus | Block }
+MessageExpression { "[" operand* primary (UnarySelector | MessageArgument+) "]" }
+MessageArgument { ArgumentLabel ":" operand* (primary | Block | UpdateOp) }
+SelectorExpression { "@selector" "(" (Selector ":"?)+ ")" }
+ProtocolExpression { "@protocol" "(" ClassName ")" }
+Selector { identifier }
+
+BlockExpression { blockHead Block }
+blockHead[@dynamicPrecedence=2] { Caret ~block (TypeName | VariableName)? ParenthesizedExpression? }
+ArrayExpression { "@[" operand* "]" }
+DictionaryExpression { "@{" operand* "}" }
+BoxedExpression { "@" (ParenthesizedExpression | Number | Boolean | Character | PlusMinus Number) }
+
+@external tokens selectors from "./tokens.ts" { UnarySelector, ArgumentLabel }
+@external specialize {identifier} classify from "./tokens.ts" { Builtin, TypeName, Keyword, Boolean, Null, Self }
+VariableName { identifier }
+
+@tokens {
+  "@interface" "@implementation" "@protocol" "@end" "@property" "@selector" "@[" "@{" "@"
+  "(" ")" "[" "]" "{" "}" "," ":" "?" "." "->" ";" "*"
+  space { ($[ \t\r\n\u000b\u000c\uFEFF] | "\\" "\r"? "\n")+ }
+  LineComment { "//" ![\n\r]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"* "*/" }
+  Directive { "#" (![\n\r\\] | "\\" "\r"? _)* }
+  identifier { $[a-zA-Z_$\u0080-\uFEFE\uFF00-\uFFFF] ($[a-zA-Z_$\u0080-\uFEFE\uFF00-\uFFFF] | @digit)* }
+  BoxedBoolean { "@YES" | "@NO" | "@true" | "@false" }
+  AtKeyword { "@" identifier }
+  String { ("@" | "u8" | $[LuU])? '"' (!["\\\n\r] | "\\" "\r"? _)* '"' }
+  Character { ("u8" | $[LuU])? "'" (!['\\\n\r] | "\\" _)+ "'" }
+  digits<d> { d ("'"? d)* }
+  Number {
+    ("0" $[xX] digits<$[0-9a-fA-F]> ("." digits<$[0-9a-fA-F]>?)? ($[pP] $[+\-]? digits<@digit>)? |
+     "0" $[bB] digits<$[01]> |
+     (digits<@digit> ("." digits<@digit>?)? | "." digits<@digit>) ($[Ee] $[+\-]? digits<@digit>)?) $[uUlLfF]*
+  }
+  PlusMinus { "+" | "-" }
+  Caret { "^" }
+  UpdateOp { "++" | "--" }
+  Operator { $[/%&|!~=<>] | "&&" | "||" | "<<" | ">>" | "::" | "..." | ($[+\-*/%&|^!=<>] | "<<" | ">>") "=" }
+  @precedence { LineComment, BlockComment, "->", Operator, UpdateOp, "*", Caret, PlusMinus, "." }
+  @precedence { Number, "." }
+  @precedence { String, Character, identifier }
+  @precedence { "@interface", "@implementation", "@protocol", "@end", "@property", "@selector", BoxedBoolean, AtKeyword, "@" }
+  @precedence { "@[", "@{", "@" }
+}
+
+@detectDelim
+@external propSource objectiveCHighlighting from "./highlight.ts"
