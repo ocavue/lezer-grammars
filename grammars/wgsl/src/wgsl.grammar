@@ -1,0 +1,268 @@
+@precedence {
+  suffix @left
+  prefix @right
+  mult @left
+  add @left
+  shift @left
+  compare @left
+  bitAnd @left
+  bitXor @left
+  bitOr @left
+  and @left
+  or @left
+}
+
+@top SourceFile { (directive | globalDeclaration)* }
+
+directive {
+  EnableDirective |
+  RequiresDirective |
+  DiagnosticDirective
+}
+
+EnableDirective { enableKeyword commaSep1<Identifier> ";" }
+
+RequiresDirective { requiresKeyword commaSep1<Identifier> ";" }
+
+DiagnosticDirective { diagnosticKeyword ArgList ";" }
+
+globalDeclaration {
+  ";" |
+  VariableDeclaration ";" |
+  ConstDeclaration ";" |
+  OverrideDeclaration ";" |
+  TypeAliasDeclaration ";" |
+  StructDeclaration |
+  FunctionDeclaration |
+  ConstAssert ";"
+}
+
+Attribute { AttributeName ArgList? }
+
+VariableDeclaration {
+  Attribute* varKeyword TemplateArgList? typedName ("=" expression)?
+}
+
+ConstDeclaration { constKeyword typedName "=" expression }
+
+LetDeclaration { letKeyword typedName "=" expression }
+
+OverrideDeclaration { Attribute* overrideKeyword typedName ("=" expression)? }
+
+TypeAliasDeclaration { aliasKeyword Identifier "=" Type }
+
+StructDeclaration { structKeyword Identifier StructBody }
+
+StructBody { "{" commaSep<StructMember> "}" }
+
+StructMember { Attribute* Identifier ":" Type }
+
+FunctionDeclaration {
+  Attribute* fnKeyword Identifier ParamList ReturnType? Block
+}
+
+ParamList { "(" commaSep<Param> ")" }
+
+Param { Attribute* Identifier ":" Type }
+
+ReturnType { "->" Attribute* Type }
+
+ConstAssert { constAssertKeyword expression }
+
+typedName { Identifier (":" Type)? }
+
+Type { Identifier TemplateArgList? }
+
+TemplateArgList { templateOpen commaSep1<expression> templateClose }
+
+Block { Attribute* "{" statement* "}" }
+
+statement {
+  ";" |
+  ReturnStatement |
+  IfStatement |
+  SwitchStatement |
+  LoopStatement |
+  ForStatement |
+  WhileStatement |
+  BreakStatement |
+  ContinueStatement |
+  DiscardStatement |
+  Block |
+  VariableDeclaration ";" |
+  ConstDeclaration ";" |
+  LetDeclaration ";" |
+  ConstAssert ";" |
+  ExpressionStatement |
+  AssignmentStatement ";" |
+  UpdateStatement ";"
+}
+
+ReturnStatement { returnKeyword expression? ";" }
+
+IfStatement {
+  Attribute* ifKeyword expression Block
+  (elseKeyword ifKeyword expression Block)*
+  (elseKeyword Block)?
+}
+
+SwitchStatement { Attribute* switchKeyword expression SwitchBody }
+
+SwitchBody { Attribute* "{" (CaseClause | DefaultClause)* "}" }
+
+CaseClause { caseKeyword commaSep1<caseSelector> ":"? Block }
+
+caseSelector { defaultKeyword | expression }
+
+DefaultClause { defaultKeyword ":"? Block }
+
+LoopStatement { Attribute* loopKeyword LoopBody }
+
+LoopBody { Attribute* "{" statement* ContinuingStatement? "}" }
+
+ContinuingStatement { continuingKeyword ContinuingBody }
+
+ContinuingBody { Attribute* "{" statement* BreakIfStatement? "}" }
+
+BreakIfStatement { breakKeyword ifKeyword expression ";" }
+
+ForStatement {
+  Attribute* forKeyword "(" forInit? ";" expression? ";" forUpdate? ")" Block
+}
+
+forInit {
+  VariableDeclaration |
+  ConstDeclaration |
+  LetDeclaration |
+  AssignmentStatement |
+  UpdateStatement |
+  expression
+}
+
+forUpdate { AssignmentStatement | UpdateStatement | expression }
+
+WhileStatement { Attribute* whileKeyword expression Block }
+
+BreakStatement { breakKeyword ";" }
+
+ContinueStatement { continueKeyword ";" }
+
+DiscardStatement { discardKeyword ";" }
+
+ExpressionStatement { expression ";" }
+
+AssignmentStatement { expression (AssignOp | "=") expression }
+
+UpdateStatement { expression UpdateOp }
+
+expression {
+  Identifier |
+  TemplatedName |
+  Number |
+  Boolean |
+  ParenthesizedExpression |
+  CallExpression |
+  MemberExpression |
+  IndexExpression |
+  UnaryExpression |
+  BinaryExpression
+}
+
+TemplatedName { Identifier TemplateArgList }
+
+Boolean { trueKeyword | falseKeyword }
+
+ParenthesizedExpression { "(" expression ")" }
+
+CallExpression { (Identifier | TemplatedName) ArgList }
+
+ArgList { "(" commaSep<expression> ")" }
+
+MemberExpression { expression !suffix "." PropertyName }
+
+PropertyName { identifier }
+
+IndexExpression { expression !suffix "[" expression "]" }
+
+UnaryExpression { ("!" | "-" | "~" | "*" | "&") !prefix expression }
+
+BinaryExpression {
+  expression !mult ("*" | "/" | "%") expression |
+  expression !add ("+" | "-") expression |
+  expression !shift ("<<" | ">>") expression |
+  expression !compare ("<" | ">" | "<=" | ">=" | "==" | "!=") expression |
+  expression !bitAnd "&" expression |
+  expression !bitXor "^" expression |
+  expression !bitOr "|" expression |
+  expression !and "&&" expression |
+  expression !or "||" expression
+}
+
+Identifier { identifier }
+
+commaSep<x> { (x ("," x)* ","?)? }
+
+commaSep1<x> { x ("," x)* ","? }
+
+aliasKeyword[@name=alias] { @specialize<identifier, "alias"> }
+breakKeyword[@name=break] { @specialize<identifier, "break"> }
+caseKeyword[@name=case] { @specialize<identifier, "case"> }
+constKeyword[@name=const] { @specialize<identifier, "const"> }
+constAssertKeyword[@name=const_assert] { @specialize<identifier, "const_assert"> }
+continueKeyword[@name=continue] { @specialize<identifier, "continue"> }
+continuingKeyword[@name=continuing] { @specialize<identifier, "continuing"> }
+defaultKeyword[@name=default] { @specialize<identifier, "default"> }
+diagnosticKeyword[@name=diagnostic] { @specialize<identifier, "diagnostic"> }
+discardKeyword[@name=discard] { @specialize<identifier, "discard"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+enableKeyword[@name=enable] { @specialize<identifier, "enable"> }
+falseKeyword[@name=false] { @specialize<identifier, "false"> }
+fnKeyword[@name=fn] { @specialize<identifier, "fn"> }
+forKeyword[@name=for] { @specialize<identifier, "for"> }
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+letKeyword[@name=let] { @specialize<identifier, "let"> }
+loopKeyword[@name=loop] { @specialize<identifier, "loop"> }
+overrideKeyword[@name=override] { @specialize<identifier, "override"> }
+requiresKeyword[@name=requires] { @specialize<identifier, "requires"> }
+returnKeyword[@name=return] { @specialize<identifier, "return"> }
+structKeyword[@name=struct] { @specialize<identifier, "struct"> }
+switchKeyword[@name=switch] { @specialize<identifier, "switch"> }
+trueKeyword[@name=true] { @specialize<identifier, "true"> }
+varKeyword[@name=var] { @specialize<identifier, "var"> }
+whileKeyword[@name=while] { @specialize<identifier, "while"> }
+
+@skip { space | LineComment | BlockComment }
+
+@external tokens commentTokenizer from "./tokens.ts" { LineComment, BlockComment }
+
+@external tokens templateTokenizer from "./tokens.ts" {
+  templateOpen[@name="<"],
+  templateClose[@name=">"]
+}
+
+@tokens {
+  space { $[ \t\n\r\u{b}\u{c}\u{85}\u{200e}\u{200f}\u{2028}\u{2029}]+ }
+  identifier {
+    $[a-zA-Z_\u{a1}-\u{200d}\u{2010}-\u{2027}\u{202a}-\u{fefe}\u{ff00}-\u{10ffff}] $[a-zA-Z_0-9\u{a1}-\u{200d}\u{2010}-\u{2027}\u{202a}-\u{fefe}\u{ff00}-\u{10ffff}]*
+  }
+  AttributeName { "@" $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  digit { $[0-9] }
+  hex { $[0-9a-fA-F] }
+  Number {
+    "0" $[xX] (hex+ ("." hex*)? | "." hex+) ($[pP] $[+\-]? digit+ $[fh]?)? $[iu]? |
+    (digit+ ("." digit*)? | "." digit+) ($[eE] $[+\-]? digit+)? $[iufh]?
+  }
+  AssignOp { "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "|=" | "^=" | "<<=" | ">>=" }
+  UpdateOp { "++" | "--" }
+  "=" ";" "," "." ":" "->"
+  "(" ")" "[" "]" "{" "}"
+  "+" "-" "*" "/" "%"
+  "&" "|" "^" "<<" ">>" "!" "~"
+  "&&" "||"
+  "==" "!=" "<" ">" "<=" ">="
+  @precedence { Number, "." }
+}
+
+@external propSource wgslHighlighting from "./highlight.ts"
+
+@detectDelim

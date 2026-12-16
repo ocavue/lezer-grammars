@@ -114,6 +114,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/twig`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/twig)
 - [`@lezer-grammars/vue`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vue)
 - [`@lezer-grammars/wast`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/wast)
+- [`@lezer-grammars/wgsl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/wgsl)
 - [`@lezer-grammars/xml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/xml)
 - [`@lezer-grammars/yaml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/yaml)
 - [`@lezer-grammars/zig`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/zig)
