@@ -1,0 +1,128 @@
+ 1 │ "hello #{name}!"
+   │ └─────┤└┤└──┤│└┴─ String · string               in Program
+   │       │ │   │└─── "}" · punctuation             in Program › String › Interpolation
+   │       │ │   └──── VariableName · variableName   in Program › String › Interpolation
+   │       │ └──────── "#{" · punctuation            in Program › String › Interpolation
+   │       └────────── String · string               in Program
+ 2 │ "nested #{"inner #{x}"} done"
+   │ └──────┤└┤└─────┤└┤││││└────┴─ String · string               in Program
+   │        │ │      │ ││││└─────── "}" · punctuation             in Program › String › Interpolation
+   │        │ │      │ │││└──────── String · string               in Program › String › Interpolation
+   │        │ │      │ ││└───────── "}" · punctuation             in Program › String › Interpolation › String › Interpolation
+   │        │ │      │ │└────────── VariableName · variableName   in Program › String › Interpolation › String › Interpolation
+   │        │ │      │ └─────────── "#{" · punctuation            in Program › String › Interpolation › String › Interpolation
+   │        │ │      └───────────── String · string               in Program › String › Interpolation
+   │        │ └──────────────────── "#{" · punctuation            in Program › String › Interpolation
+   │        └────────────────────── String · string               in Program
+ 3 │ "multi
+   │ └────┴─ String · string
+   │         in Program
+ 4 │ line"
+   │ └───┴─ String · string
+   │        in Program
+ 5 │ """
+   │ └─┴─ String · string
+   │      in Program
+ 6 │ heredoc #{value}
+   │ └──────┤└┤└───┤└─ "}" · punctuation             in Program › String › Interpolation
+   │        │ │    └── VariableName · variableName   in Program › String › Interpolation
+   │        │ └─────── "#{" · punctuation            in Program › String › Interpolation
+   │        └───────── String · string               in Program
+ 7 │   indented "quotes" here
+   │ └──────────────────────┴─ String · string
+   │                           in Program
+ 8 │ """
+   │ └─┴─ String · string
+   │      in Program
+ 9 │ '''
+   │ └─┴─ Charlist · string
+   │      in Program
+10 │ charlist heredoc
+   │ └──────────────┴─ Charlist · string
+   │                   in Program
+11 │ '''
+   │ └─┴─ Charlist · string
+   │      in Program
+12 │ ~s(sigil #{x} with parens)
+   │ └───────┤└┤││└───────────┴─ Sigil · string2               in Program
+   │         │ ││└────────────── "}" · punctuation             in Program › Sigil › Interpolation
+   │         │ │└─────────────── VariableName · variableName   in Program › Sigil › Interpolation
+   │         │ └──────────────── "#{" · punctuation            in Program › Sigil › Interpolation
+   │         └────────────────── Sigil · string2               in Program
+13 │ ~S(raw #{x} \n)
+   │ └─────────────┴─ Sigil · string2
+   │                  in Program
+14 │ ~r/foo|bar/i
+   │ └──────────┴─ Regex · string2
+   │               in Program
+15 │ ~r{a+b}u
+   │ └──────┴─ Regex · string2
+   │           in Program
+16 │ ~w[one two three]a
+   │ └────────────────┴─ Sigil · string2
+   │                     in Program
+17 │ ~c"charlist"
+   │ └──────────┴─ Sigil · string2
+   │               in Program
+18 │ ~D[2024-01-01]
+   │ └────────────┴─ Sigil · string2
+   │                 in Program
+19 │ ~N[2024-01-01 12:00:00]
+   │ └─────────────────────┴─ Sigil · string2
+   │                          in Program
+20 │ ~s<angle>
+   │ └───────┴─ Sigil · string2
+   │            in Program
+21 │ ~s|pipe|
+   │ └──────┴─ Sigil · string2
+   │           in Program
+22 │ ~s'single'
+   │ └────────┴─ Sigil · string2
+   │             in Program
+23 │ ~r/a\/b/
+   │ └───└┴─┤ Escape · string2   in Program › Regex
+   │        └ Regex · string2    in Program
+24 │ ~S"""
+   │ └───┴─ Sigil · string2
+   │        in Program
+25 │ raw heredoc #{not interpolated}
+   │ └─────────────────────────────┴─ Sigil · string2
+   │                                  in Program
+26 │ """
+   │ └─┴─ Sigil · string2
+   │      in Program
+27 │ ~H"""
+   │ └───┴─ Sigil · string2
+   │        in Program
+28 │ <div>{@name}</div>
+   │ └────────────────┴─ Sigil · string2
+   │                     in Program
+29 │ """
+   │ └─┴─ Sigil · string2
+   │      in Program
+30 │ <<1, 2, 3>>
+   │ └┤││ ││ │└┴─ ">>" · punctuation
+   │  │││ ││ └─── Number · number
+   │  │││ │└───── "," · punctuation
+   │  │││ └────── Number · number
+   │  ││└──────── "," · punctuation
+   │  │└───────── Number · number
+   │  └────────── "<<" · punctuation
+   │              in Program › Bitstring
+31 │ <<a::8, rest::binary>>
+   │ └┤│└┤││ └──┤└┤└────┤└┴─ ">>" · punctuation            in Program › Bitstring
+   │  ││ │││    │ │     └─── VariableName · variableName   in Program › Bitstring › BinaryExpression
+   │  ││ │││    │ └───────── "::" · operator               in Program › Bitstring › BinaryExpression
+   │  ││ │││    └─────────── VariableName · variableName   in Program › Bitstring › BinaryExpression
+   │  ││ ││└──────────────── "," · punctuation             in Program › Bitstring
+   │  ││ │└───────────────── Number · number               in Program › Bitstring › BinaryExpression
+   │  ││ └────────────────── "::" · operator               in Program › Bitstring › BinaryExpression
+   │  │└──────────────────── VariableName · variableName   in Program › Bitstring › BinaryExpression
+   │  └───────────────────── "<<" · punctuation            in Program › Bitstring
+32 │ <<"abc", 0>>
+   │ └┤└───┤│ │└┴─ ">>" · punctuation
+   │  │    ││ └─── Number · number
+   │  │    │└───── "," · punctuation
+   │  │    └────── String · string
+   │  └─────────── "<<" · punctuation
+   │               in Program › Bitstring
