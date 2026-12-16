@@ -1,0 +1,77 @@
+@top Document { Query | Formula | "="? expression }
+
+Formula { VariableName VariableName+ "=" expression | VariableName ~formula "=" VariableExpression }
+Query { (Define definition+)? EvaluateStatement+ }
+definition {
+  VariableDeclaration | FunctionDefinition |
+  MeasureDefinition { Measure MemberExpression "=" expression } |
+  ColumnDefinition { Column MemberExpression "=" expression } |
+  TableDefinition { Table (VariableName | QuotedName) "=" expression }
+}
+FunctionDefinition { FunctionKeyword FunctionName "=" ParameterList "=>" expression }
+ParameterList { "(" (Parameter ("," Parameter)*)? ")" }
+Parameter { VariableName (":" TypeName+)? ("=" expression)? }
+TypeName { identifier | Table | Column | Measure }
+EvaluateStatement { Evaluate expression (OrderBy StartAt?)? }
+OrderBy { Order By SortKey ("," SortKey)* }
+SortKey { expression Direction? }
+StartAt { Start At startValue ("," startValue)* }
+
+startValue { ("+" | "-")? Number | String | DateTime | Boolean | QueryParameter }
+
+expression { VariableExpression | expr }
+VariableExpression { VariableDeclaration+ Return expression }
+VariableDeclaration { Var VariableName "=" expression }
+
+@precedence {
+  power @left, unary, multiply @left, add @left, concat @left,
+  compare @left, negate, and @left, or @left
+}
+
+expr {
+  Direction | QueryParameter | Number | String | DateTime | Boolean | reference | CallExpression |
+  TableConstructor | ParenthesizedExpression | Tuple | UnaryExpression | BinaryExpression
+}
+UnaryExpression { ("+" | "-") !unary expr | Not !negate expr }
+BinaryExpression {
+  expr !power "^" expr |
+  expr !multiply ("*" | "/") expr |
+  expr !add ("+" | "-") expr |
+  expr !concat "&" expr |
+  expr !compare ("=" | "==" | "<>" | "<" | ">" | "<=" | ">=" | In) expr |
+  expr !and "&&" expr |
+  expr !or "||" expr
+}
+reference { VariableName ~formula | QuotedName | Property | MemberExpression }
+MemberExpression { (VariableName | QuotedName) Property }
+VariableName { identifier }
+CallExpression { FunctionName ArgList }
+FunctionName { identifier ("." identifier)* | Boolean }
+ArgList { "(" expression? ("," expression?)* ")" }
+TableConstructor { "{" (expression ("," expression)*)? "}" }
+Tuple { "(" expression ("," expression)+ ")" }
+ParenthesizedExpression { "(" expression ")" }
+
+@skip { space | Comment | BlockComment }
+@tokens {
+  ":" "=>" "(" ")" "{" "}" "," "."
+  "+" "-" "*" "/" "^" "&" "=" "==" "<>" "<" ">" "<=" ">=" "&&" "||"
+  space { @whitespace+ }
+  Comment { ("//" | "--") ![\n\r]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  identifier { $[a-zA-Z_\u{c0}-\u{167f}\u{1681}-\u{1fff}\u{3001}-\u{fefe}] $[a-zA-Z_0-9\u{c0}-\u{167f}\u{1681}-\u{1fff}\u{3001}-\u{fefe}]* }
+  QueryParameter { "@" identifier }
+  QuotedName { "'" (!['\n\r] | "''")+ "'" }
+  Property { "[" (![\]\n\r] | "]]")+ "]" }
+  String { '"' (!["] | '""')* '"' }
+  DateTime { $[dD] $[tT] '"' !["\n\r]* '"' }
+  Number { (@digit+ ("." @digit*)? | "." @digit+) ($[Ee] $[+\-]? @digit+)? }
+  @precedence { Comment, BlockComment, "/", "-" }
+  @precedence { DateTime, identifier }
+}
+@external specialize { identifier } keyword from "./tokens.ts" {
+  FunctionKeyword, Define, Measure, Column, Table, Evaluate, Order, By, Start, At, Direction,
+  Var, Return, In, Not, Boolean
+}
+@external propSource daxHighlighting from "./highlight.ts"
+@detectDelim
