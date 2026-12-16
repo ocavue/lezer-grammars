@@ -1,0 +1,47 @@
+@top Document { line? (newline line?)* dosEnd? }
+
+line { (Header | Key | Property) Comment? | Comment | LegacyProperty }
+
+Key { "[" "-"? KeyPath "]" }
+
+Property { (PropertyName | "@") "=" (String | Dword | Binary | "-") }
+
+Dword { DwordType ":" Number }
+
+Binary { HexType ("(" Number ")")? ":" (byte ("," byte)*)? }
+
+byte { (Continuation Comment? (commentLine Comment)* continuedLine)? Byte }
+
+LegacyProperty { LegacyPath "=" LegacyString? }
+
+@skip { space }
+
+@skip {} {
+  PropertyName { quote content? quote }
+  String { quote content? quote }
+}
+
+@external tokens continuation from "./tokens.ts" { commentLine, continuedLine }
+
+@tokens {
+  dosEnd { "\u{1a}" }
+  space { $[ \t\u{feff}]+ }
+  newline { "\r\n" | $[\r\n] }
+  Comment { $[;#] ![\r\n]* }
+  Header { "Windows Registry Editor Version 5.00" | "REGEDIT4" | "REGEDIT" }
+  KeyPath { ![\r\n\] \t\u{feff}\-] ![\r\n\]]* }
+  LegacyPath { "HKEY_" ![=\r\n \t]+ ($[ \t]+ ![=\r\n \t]+)* }
+  LegacyString { ![\r\n \t\u{feff}\u{1a}] ![\r\n]* }
+
+  quote { '"' }
+  content { (!["\\\r\n] | "\\" ![\r\n])+ }
+  DwordType { $[Dd] $[Ww] $[Oo] $[Rr] $[Dd] }
+  HexType { $[Hh] $[Ee] $[Xx] }
+  Number { $[0-9a-fA-F]+ }
+  Byte { $[0-9a-fA-F] $[0-9a-fA-F] }
+  Continuation { "\\" }
+
+  "[" "]" "(" ")" "@" "=" "-" ":" ","
+}
+
+@external propSource regHighlighting from "./highlight.ts"
