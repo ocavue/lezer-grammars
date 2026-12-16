@@ -1,0 +1,394 @@
+@precedence {
+  suffix
+  errorUnion @right
+  prefixType @right
+  init
+  prefix @right
+  mult @left
+  add @left
+  shift @left
+  bitwise @left
+  compare @left
+  and @left
+  or @left
+  range
+  control @right
+  else @right
+  statement
+  assign @right
+}
+
+@top SourceFile { containerMember* }
+
+containerMember {
+  FunctionDeclaration |
+  VariableDeclaration |
+  TestDeclaration |
+  ComptimeDeclaration |
+  UsingNamespace |
+  ContainerField
+}
+
+declModifier {
+  kw<"pub"> |
+  exportKeyword |
+  kw<"extern"> String? |
+  kw<"inline"> |
+  kw<"noinline"> |
+  kw<"threadlocal">
+}
+
+FunctionDeclaration {
+  declModifier* kw<"fn"> Identifier fnSignature (Block | ";")
+}
+
+fnSignature {
+  ParamList fnModifier* "!"? typeAnnotation
+}
+
+fnModifier {
+  ByteAlign |
+  kw<"addrspace"> "(" expression ")" |
+  kw<"linksection"> "(" expression ")" |
+  kw<"callconv"> "(" expression ")"
+}
+
+ParamList { "(" commaSep<Param> ")" }
+
+Param {
+  (kw<"noalias"> | kw<"comptime">)? (Identifier ":")? typeAnnotation |
+  "..."
+}
+
+VariableDeclaration {
+  declModifier* varProto ("=" expression)? ";"
+}
+
+destructTarget { varProto | expression }
+
+varProto {
+  kw<"comptime">? (constKeyword | varKeyword) Identifier (":" typeAnnotation)? fnModifier*
+}
+
+TestDeclaration { kw<"test"> (String | Identifier)? Block }
+
+ComptimeDeclaration { kw<"comptime"> Block }
+
+UsingNamespace { kw<"pub">? kw<"usingnamespace"> expression ";" }
+
+ContainerField {
+  kw<"comptime">? (FieldName ":" typeAnnotation ByteAlign? | typeExpr) ("=" expression)? ","?
+}
+
+FieldName { Identifier }
+
+ByteAlign { kw<"align"> "(" expression (":" expression ":" expression)? ")" }
+
+Block { Label? "{" statement* "}" }
+
+statement {
+  VariableDeclaration |
+  Destructure { destructTarget ("," destructTarget)+ "=" expression ";" } |
+  Defer |
+  Errdefer |
+  ExpressionStatement
+}
+
+ExpressionStatement { blockLike !statement ";"? | SwitchExpression !statement ";"? | assignExpr ";" }
+
+Defer { kw<"defer"> statementBody }
+
+Errdefer { kw<"errdefer"> Payload? statementBody }
+
+statementBody { blockLike !statement ";"? | SwitchExpression !statement ";"? | assignExpr ";" }
+
+blockLike {
+  Block |
+  IfExpression |
+  WhileExpression |
+  ForExpression |
+  ComptimeExpression |
+  NosuspendExpression |
+  SuspendExpression
+}
+
+assignExpr {
+  expression |
+  AssignmentExpression { expression !assign (updateOp | "=") expression }
+}
+
+expression[@isGroup=Expression] {
+  BinaryExpression |
+  unary
+}
+
+BinaryExpression {
+  expression !or kw<"or"> expression |
+  expression !and kw<"and"> expression |
+  expression !compare compareOp expression |
+  expression !bitwise (("&" | "^" | "|") | kw<"orelse">) expression |
+  expression !bitwise catchKeyword Payload? expression |
+  expression !shift ("<<" | ">>" | "<<|") expression |
+  expression !add ("+" | "-" | "++" | "+%" | "-%" | "+|" | "-|") expression |
+  expression !mult ("*" | "/" | "%" | "**" | "*%" | "*|" | "||") expression
+}
+
+unary {
+  UnaryExpression {
+    (("-" | "-%") | ("!") | ("~") | "&" | tryKeyword) !prefix unary
+  } |
+  curly |
+  blockLike |
+  ResumeExpression |
+  ReturnExpression |
+  BreakExpression |
+  ContinueExpression |
+  AsmExpression
+}
+
+curly { typeExpr | InitExpression { typeExpr !init InitList } }
+
+typeAnnotation { typeExpr | IfTypeExpression }
+
+IfTypeExpression {
+  ifKeyword "(" expression ")" Payload? typeAnnotation !else elseKeyword Payload? typeAnnotation
+}
+
+typeExpr {
+  PointerType { pointerPrefix ptrModifier* !prefixType typeExpr } |
+  OptionalType { "?" !prefixType typeExpr } |
+  ArrayType { "[" expression (":" expression)? "]" !prefixType typeExpr } |
+  AnyframeType { kw<"anyframe"> "->" !prefixType typeExpr } |
+  ErrorUnionType { suffixExpr !errorUnion "!" typeExpr } |
+  suffixExpr
+}
+
+pointerPrefix {
+  "*" | "**" | "[*c]" |
+  "[" "*" (":" expression)? "]" |
+  "[" (":" expression)? "]"
+}
+
+ptrModifier {
+  constKeyword |
+  kw<"volatile"> |
+  kw<"allowzero"> |
+  ByteAlign |
+  kw<"addrspace"> "(" expression ")"
+}
+
+suffixExpr {
+  primary |
+  CallExpression { suffixExpr !suffix ArgList } |
+  MemberExpression { suffixExpr !suffix "." Identifier } |
+  DerefExpression { suffixExpr !suffix ".*" } |
+  UnwrapExpression { suffixExpr !suffix ".?" } |
+  IndexExpression {
+    suffixExpr !suffix "[" expression (".." expression? (":" expression)?)? "]"
+  }
+}
+
+primary {
+  Identifier |
+  primitive |
+  SwitchExpression |
+  Number |
+  String |
+  MultilineString |
+  Char |
+  BuiltinCall |
+  atom |
+
+  kw<"unreachable"> |
+  kw<"anyframe"> |
+  ContainerDeclaration |
+  ErrorSetDeclaration |
+  ErrorValue { kw<"error"> "." Identifier } |
+  EnumLiteral { "." Identifier } |
+  AnonymousInit { "." InitList } |
+  FunctionType { kw<"fn"> fnSignature } |
+  ParenthesizedExpression { "(" expression ")" } |
+  RangeExpression { "(" expression !range ".." expression? ")" }
+}
+
+primitive[@dynamicPrecedence=1] { PrimitiveType }
+
+atom[@dynamicPrecedence=1] { trueKeyword | falseKeyword | nullKeyword | undefinedKeyword }
+
+MultilineString { multilineStringLine (!suffix multilineStringLine)* }
+
+BuiltinCall { Builtin ArgList }
+
+ArgList { "(" commaSep<expression> ")" }
+
+InitList { "{" (commaSep1<FieldInit> | commaSep1<expression>)? "}" }
+
+FieldInit { "." Identifier "=" expression }
+
+ContainerDeclaration {
+  (kw<"extern"> | kw<"packed"> | kw<"bitpack">)? containerKind ContainerBody
+}
+
+containerKind {
+  kw<"struct"> ("(" expression ")")? |
+  kw<"opaque"> |
+  enumKeyword ("(" expression ")")? |
+  kw<"union"> ("(" (enumKeyword ("(" expression ")")? | expression) ")")?
+}
+
+ContainerBody { "{" containerMember* "}" }
+
+ErrorSetDeclaration { kw<"error"> "{" commaSep<Identifier> "}" }
+
+Payload { "|" commaSep1<"*"? Identifier> "|" }
+
+IfExpression {
+  ifKeyword "(" expression ")" Payload? assignExpr
+  (!else elseKeyword Payload? assignExpr)?
+}
+
+WhileExpression {
+  Label? kw<"inline">? whileKeyword "(" expression ")" Payload?
+  (":" "(" assignExpr ")")? assignExpr
+  (!else elseKeyword Payload? assignExpr)?
+}
+
+ForExpression {
+  Label? kw<"inline">? forKeyword "(" commaSep1<forArg> ")" Payload? assignExpr
+  (!else elseKeyword assignExpr)?
+}
+
+forArg { expression (".." expression?)? }
+
+SwitchExpression {
+  Label? switchKeyword "(" expression ")" "{" commaSep<SwitchProng> "}"
+}
+
+SwitchProng { switchCase "=>" Payload? assignExpr }
+
+switchCase { prongInline? (elseKeyword | commaSep1<SwitchItem>) }
+
+SwitchItem { expression ("..." expression)? }
+
+ComptimeExpression { kw<"comptime"> !control expression }
+
+NosuspendExpression { kw<"nosuspend"> !control expression }
+
+SuspendExpression { kw<"suspend"> Block }
+
+ResumeExpression { kw<"resume"> !control expression }
+
+ReturnExpression { returnKeyword (!control expression)? }
+
+BreakExpression { breakKeyword BreakLabel? (!control expression)? }
+
+ContinueExpression { continueKeyword BreakLabel? (!control expression)? }
+
+BreakLabel { labelColon Identifier }
+
+AsmExpression {
+  kw<"asm"> kw<"volatile">? "(" expression asmOutputs? ")"
+}
+
+asmOutputs { ":" commaSep<AsmOperand> asmInputs? }
+
+asmInputs { ":" commaSep<AsmOperand> asmClobbers? }
+
+asmClobbers { ":" commaSep<expression> }
+
+AsmOperand { "[" Identifier "]" String "(" ("->" typeExpr | expression) ")" }
+
+compareOp { "==" | "!=" | "<" | ">" | "<=" | ">=" }
+
+updateOp {
+  "*=" | "*%=" | "*|=" | "/=" | "%=" | "+=" | "+%=" | "+|=" | "-=" | "-%=" | "-|=" |
+  "<<=" | "<<|=" | ">>=" | "&=" | "^=" | "|="
+}
+
+commaSep<x> { (x ("," x)*)? ","? }
+
+commaSep1<x> { x ("," x)* ","? }
+
+undefinedKeyword[@name=undefined] { @extend<identifier, "undefined"> }
+
+kw<term> { @specialize[@name={term}]<identifier, term> }
+
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+forKeyword[@name=for] { @specialize<identifier, "for"> }
+whileKeyword[@name=while] { @specialize<identifier, "while"> }
+switchKeyword[@name=switch] { @specialize<identifier, "switch"> }
+breakKeyword[@name=break] { @specialize<identifier, "break"> }
+continueKeyword[@name=continue] { @specialize<identifier, "continue"> }
+returnKeyword[@name=return] { @specialize<identifier, "return"> }
+constKeyword[@name=const] { @specialize<identifier, "const"> }
+varKeyword[@name=var] { @specialize<identifier, "var"> }
+enumKeyword[@name=enum] { @specialize<identifier, "enum"> }
+exportKeyword[@name=export] { @specialize<identifier, "export"> }
+tryKeyword[@name=try] { @specialize<identifier, "try"> }
+catchKeyword[@name=catch] { @specialize<identifier, "catch"> }
+trueKeyword[@name=true] { @extend<identifier, "true"> }
+falseKeyword[@name=false] { @extend<identifier, "false"> }
+nullKeyword[@name=null] { @extend<identifier, "null"> }
+
+Identifier { identifier | quotedIdentifier }
+
+@skip {} {
+  String { '"' (stringContent | Escape)* stringEnd }
+}
+
+@local tokens {
+  stringEnd[@name='"'] { '"' | "\n" }
+  Escape { escape }
+  @else stringContent
+}
+
+@external tokens commentTokenizer from "./tokens.ts" { LineComment, DocComment }
+
+@external extend { identifier } extendPrimitive from "./tokens.ts" { PrimitiveType }
+
+@external tokens labelTokenizer from "./tokens.ts" { Label, prongInline[@name=inline], labelColon[@name=":"] }
+
+@skip { space | LineComment | DocComment }
+
+@tokens {
+  space { @whitespace+ }
+  identifier { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  quotedIdentifier { '@"' (![\\"\n] | escape)* '"' }
+  Builtin { "@" $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  multilineStringLine { "\\\\" ![\n]* }
+  digit { $[0-9] }
+  hex { $[0-9a-fA-F] }
+  decimals { digit ("_"? digit)* }
+  hexes { hex ("_"? hex)* }
+  Number {
+    "0x" "_"? hexes ("." hexes)? ($[pP] $[+\-]? decimals)? |
+    "0o" "_"? $[0-7] ("_"? $[0-7])* |
+    "0b" "_"? $[01] ("_"? $[01])* |
+    decimals ("." decimals)? ($[eE] $[+\-]? decimals)?
+  }
+  escape {
+    "\\" (
+      $[nrt'"\\] |
+      "x" hex hex |
+      "u{" hex+ "}"
+    )
+  }
+  Char { "'" (![\\'\n] | escape) "'" }
+  '"'
+  "=" ";" "," "." ":" ".." "..." ".*" ".?" "->" "=>"
+  "(" ")" "[" "]" "{" "}" "[*c]"
+  "?" "!" "&" "^" "|" "~"
+  "<<" ">>" "<<|"
+  "+" "-" "++" "+%" "-%" "+|" "-|"
+  "*" "**" "/" "%" "*%" "*|" "||"
+  "==" "!=" "<" ">" "<=" ">="
+  "*=" "*%=" "*|=" "/=" "%=" "+=" "+%=" "+|=" "-=" "-%=" "-|="
+  "<<=" "<<|=" ">>=" "&=" "^=" "|="
+  @precedence { Number, "...", "..", ".*", ".?", "." }
+  @precedence { quotedIdentifier, Builtin }
+}
+
+@external propSource zigHighlighting from "./highlight.ts"
+
+@detectDelim
