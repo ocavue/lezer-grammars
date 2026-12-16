@@ -1,0 +1,14 @@
+export const TAB = 9
+export const LF = 10
+export const CR = 13
+export const SPACE = 32
+export const HASH = 35
+export const BACKSLASH = 92
+export const OPEN = 123
+export const CLOSE = 125
+export const BRACKET = 91
+export const RIGHT = 93
+export const SINGLE = 39
+export const DOUBLE = 34
+export const COMMA = 44
+export const PIPE = 124
