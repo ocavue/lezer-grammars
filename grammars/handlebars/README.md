@@ -38,7 +38,6 @@ import { parser as handlebars } from '@lezer-grammars/handlebars'
 
 const parsers = new Map([
   ['handlebars', handlebars],
-  ['hbs', handlebars],
   // ... more languages
 ])
 
