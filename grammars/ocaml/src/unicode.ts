@@ -1,0 +1,10 @@
+export const OPEN = 40
+export const CLOSE = 41
+export const STAR = 42
+export const QUOTE = 34
+export const ESCAPE = 92
+export const BRACE = 123
+export const END_BRACE = 125
+export const BAR = 124
+export const BRACKET = 93
+export const APOSTROPHE = 39
