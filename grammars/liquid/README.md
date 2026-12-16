@@ -54,7 +54,8 @@ const highlightPlugin = createHighlightPlugin({
 
 ## Credits
 
-A re-export of [`@codemirror/lang-liquid`](https://www.npmjs.com/package/@codemirror/lang-liquid). MIT, © Marijn Haverbeke and others.
+- [@codemirror/lang-liquid](https://code.haverbeke.berlin/codemirror/lang-liquid) by Marijn Haverbeke (MIT): the grammar, the external tokenizers, the highlight tags, and the HTML overlay are copied or ported from it.
+- [@codemirror/lang-html](https://code.haverbeke.berlin/codemirror/lang-html) by Marijn Haverbeke (MIT): the default `<script>`, `<style>`, and event attribute nesting is copied from it.
 
 ## License
 
