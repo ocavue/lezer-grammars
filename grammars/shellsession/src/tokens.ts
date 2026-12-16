@@ -4,7 +4,7 @@ import { ExternalTokenizer } from '@lezer/lr'
 import * as terms from './parser.gen.terms.ts'
 import { ARROW, BACKSLASH, CHEVRON, GREATER, NEWLINE, SPACE } from './unicode.ts'
 
-const PREFIX = String.raw`\[[^\]]*\]|[\w.-]+@[\w.-]+(?::[^\s$#%>]*)?(?: [^\s$#%>]+)?|[\w.-]+:[^\s$#%>]*`
+const PREFIX = String.raw`\[[^\]]*\]|[\w.-]+@[\w.-]+(?::[^\s$#%>]*)?(?: [^\s$#%>]+)?|[\w.-]+:[^\s$#%>]*(?: [^\s$#%>]+)?`
 const PROMPT = new RegExp(`^(?:(?:${PREFIX}) ?)?[$#%>${ARROW}${CHEVRON}](?: |$)`)
 
 function char(input: InputStream, offset: number): number {

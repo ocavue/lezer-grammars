@@ -7,3 +7,5 @@ Linux
 [user@host ~]$ export PATH="$HOME/bin:$PATH"
 [root@host /]# id -u
 0
+mac:~ user$ ls
+Desktop
