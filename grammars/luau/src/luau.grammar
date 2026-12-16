@@ -120,11 +120,11 @@ expression[@isGroup=Expression] {
   nilKeyword |
   Boolean |
   Number |
-  string |
+  string | InterpolatedString |
   VarArgs { "..." } |
   FunctionDefinition { Attribute* functionKeyword FunctionBody } |
   TableConstructor |
-  prefixExpression |
+  prefixExpression ~angle |
   BinaryExpression |
   UnaryExpression |
   TypeAssertion { expression !cast "::" type } |
@@ -137,9 +137,9 @@ IfExpression {
   elseKeyword expression !branch
 }
 
-string { String | longString | InterpolatedString }
+string { String | longString }
 InterpolatedString { "`" (StringContent | Interpolation)* "`" }
-Interpolation { "{" expression "}" }
+Interpolation { interpolationOpen expression "}" }
 
 Boolean { trueKeyword | falseKeyword }
 
@@ -153,11 +153,11 @@ IndexExpression { prefixExpression !call "[" expression "]" }
 
 call { FunctionCall | MethodCall }
 
-FunctionCall { prefixExpression !call Instantiation? Arguments }
+FunctionCall { prefixExpression !call Arguments | prefixExpression ~angle Instantiation Arguments }
 
 MethodCall { prefixExpression !call ":" MethodName Instantiation? Arguments }
 
-Instantiation { "<<" types ">" ">" }
+Instantiation { "<" "<" types ">" ">" }
 
 Arguments {
   "(" (expression ("," expression)*)? ")" |
@@ -221,7 +221,7 @@ trueKeyword[@name=true] { @specialize<identifier, "true"> }
 untilKeyword[@name=until] { @specialize<identifier, "until"> }
 whileKeyword[@name=while] { @specialize<identifier, "while"> }
 
-@external tokens contents from "./tokens.ts" { StringContent }
+@external tokens contents from "./tokens.ts" { StringContent, interpolationOpen[@name="{"] }
 
 @external tokens comments from "./tokens.ts" { LineComment, BlockComment }
 
@@ -250,7 +250,7 @@ whileKeyword[@name=while] { @specialize<identifier, "while"> }
 
   "=" "," ";" ":" "::" "." ".." "..." "(" ")" "[" "]" "{" "}"
   "+" "-" "*" "/" "//" "%" "^" "#"
-  "&" "|" "<<" "?" "@" "->" "`"
+  "&" "|" "?" "@" "->" "`"
   "+=" "-=" "*=" "/=" "//=" "%=" "^=" "..="
   "<" ">" "<=" ">=" "~=" "=="
 

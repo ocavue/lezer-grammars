@@ -52,3 +52,30 @@
   │     │      │ └──────────────────── "=" · operator                in Chunk › Block › LocalDeclaration
   │     │      └────────────────────── VariableName · variableName   in Chunk › Block › LocalDeclaration
   │     └───────────────────────────── local · keyword               in Chunk › Block › LocalDeclaration
+6 │ print "hello"
+  │ └───┤ └─────┴─ String · string               in Chunk › Block › CallStatement › FunctionCall › Arguments
+  │     └───────── VariableName · variableName   in Chunk › Block › CallStatement › FunctionCall
+7 │ print [[hello]]
+  │ └───┤ └───────┴─ String · string               in Chunk › Block › CallStatement › FunctionCall › Arguments
+  │     └─────────── VariableName · variableName   in Chunk › Block › CallStatement › FunctionCall
+8 │ print(`hello {name}`)
+  │ └───┤││└────┤│└──┤││└─ ")" · punctuation             in Chunk › Block › CallStatement › FunctionCall › Arguments
+  │     │││     ││   ││└── "`" · string                  in Chunk › Block › CallStatement › FunctionCall › Arguments › InterpolatedString
+  │     │││     ││   │└─── "}" · punctuation             in Chunk › Block › CallStatement › FunctionCall › Arguments › InterpolatedString › Interpolation
+  │     │││     ││   └──── VariableName · variableName   in Chunk › Block › CallStatement › FunctionCall › Arguments › InterpolatedString › Interpolation
+  │     │││     │└──────── "{" · punctuation             in Chunk › Block › CallStatement › FunctionCall › Arguments › InterpolatedString › Interpolation
+  │     │││     └───────── StringContent · string        in Chunk › Block › CallStatement › FunctionCall › Arguments › InterpolatedString
+  │     ││└─────────────── "`" · string                  in Chunk › Block › CallStatement › FunctionCall › Arguments › InterpolatedString
+  │     │└──────────────── "(" · punctuation             in Chunk › Block › CallStatement › FunctionCall › Arguments
+  │     └───────────────── VariableName · variableName   in Chunk › Block › CallStatement › FunctionCall
+9 │ local spaced = `{ {x} }`
+  │ └───┤ └────┤ │ ││ │││ │└─ "`" · string                  in Chunk › Block › LocalDeclaration › InterpolatedString
+  │     │      │ │ ││ │││ └── "}" · punctuation             in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation
+  │     │      │ │ ││ ││└──── "}" · punctuation             in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › TableConstructor
+  │     │      │ │ ││ │└───── VariableName · variableName   in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › TableConstructor › Field
+  │     │      │ │ ││ └────── "{" · punctuation             in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation › TableConstructor
+  │     │      │ │ │└──────── "{" · punctuation             in Chunk › Block › LocalDeclaration › InterpolatedString › Interpolation
+  │     │      │ │ └───────── "`" · string                  in Chunk › Block › LocalDeclaration › InterpolatedString
+  │     │      │ └─────────── "=" · operator                in Chunk › Block › LocalDeclaration
+  │     │      └───────────── VariableName · variableName   in Chunk › Block › LocalDeclaration
+  │     └──────────────────── local · keyword               in Chunk › Block › LocalDeclaration

@@ -77,6 +77,11 @@ export const longStrings: ExternalTokenizer = new ExternalTokenizer((input) => {
 })
 
 export const contents: ExternalTokenizer = new ExternalTokenizer((input) => {
+  if (input.next === BRACE_OPEN && peek(input, 1) !== BRACE_OPEN) {
+    input.advance()
+    input.acceptToken(terms.interpolationOpen)
+    return
+  }
   let length = 0
   while (true) {
     const next = peek(input, length)

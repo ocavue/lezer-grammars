@@ -29,7 +29,7 @@ export const luauHighlighting: NodePropSource = styleTags({
   '@': tags.modifier,
   '"..."': tags.special(tags.variableName),
   '"+" "-" "*" "/" "//" "%" "^"': tags.arithmeticOperator,
-  '"&" "|" "?" "<<" "->"': tags.operator,
+  '"&" "|" "?" "->"': tags.operator,
   '"<" ">" "<=" ">=" "~=" "=="': tags.compareOperator,
   '".." "#"': tags.operator,
   '"="': tags.definitionOperator,
