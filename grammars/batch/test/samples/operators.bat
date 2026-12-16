@@ -17,3 +17,9 @@ echo (parentheses) at top level
 echo.
 echo:
 echo(
+echo off and on
+echo on
+@echo off
+verify off
+break on
+start on

@@ -10,6 +10,9 @@ import {
   BYTE_ORDER_MARK,
   CARET,
   CARRIAGE_RETURN,
+  DASH,
+  HASH,
+  PLUS,
   COLON,
   DIGIT_NINE,
   DIGIT_ZERO,
@@ -106,6 +109,20 @@ const options = new Set([
   'disableextensions',
 ])
 
+const onOff = new Set(['on', 'off'])
+
+const echoLike = new Set(['echo', 'verify', 'break'])
+
+function previousWord(input: InputStream): string {
+  let offset = -1
+  while (isBlank(input.peek(offset))) offset--
+  let word = ''
+  while (isLetter(input.peek(offset))) word = String.fromCharCode(input.peek(offset--)) + word
+  const before = input.peek(offset)
+  const start = before < 0 || isBlank(before) || before === NEWLINE || before === AT
+  return start || before === PAREN_OPEN || isOperator(before) ? word.toLowerCase() : ''
+}
+
 const compareOperators = new Set(['equ', 'neq', 'lss', 'leq', 'gtr', 'geq'])
 
 function isBlank(char: number): boolean {
@@ -178,7 +195,7 @@ function percentLength(input: InputStream, offset: number): number {
       return end - offset > 3 ? end - offset : 0
     }
     const name = input.peek(end)
-    return isLineEnd(name) || isBlank(name) || isOperator(name) || name === PERCENT ? 0 : 3
+    return isWordChar(name) || name === HASH || name === DOLLAR || name === AT ? 3 : 0
   }
   if (char === TILDE) {
     end++
@@ -234,6 +251,7 @@ function readValue(input: InputStream, stack: Stack): number {
   while (isBlank(input.peek(end)) || !stopsText(input, stack, end, false)) end++
   const next = input.peek(end)
   if (next === DOUBLE_QUOTE || next === CARET || variableLength(input, end) > 0) return end
+  if (next === PERCENT && input.peek(end + 1) === PERCENT) return end
   while (end > 0 && isBlank(input.peek(end - 1))) end--
   return end
 }
@@ -276,8 +294,30 @@ function variableNameLength(input: InputStream, stack: Stack): number {
     if (isLineEnd(char) || isOperator(char) || char === DOUBLE_QUOTE || char === CARET) return 0
     if (char === PAREN_CLOSE && (stack.context as number) > 0) return 0
   }
+  while (end > 0 && isArithmetic(input.peek(end - 1))) end--
   while (end > 0 && isBlank(input.peek(end - 1))) end--
   return end
+}
+
+function isArithmetic(char: number): boolean {
+  return char === PLUS || char === DASH || char === ASTERISK || char === SLASH || char === PERCENT
+}
+
+function assignLength(input: InputStream): number {
+  let end = 0
+  while (isArithmetic(input.peek(end))) end++
+  return input.peek(end) === EQUALS && end < 2 ? end + 1 : 0
+}
+
+function startsValue(input: InputStream, stack: Stack, start: number): boolean {
+  const next = input.peek(start)
+  return (
+    !stopsText(input, stack, start, false) ||
+    variableLength(input, start) > 0 ||
+    next === DOUBLE_QUOTE ||
+    (next === CARET && !isLineContinuation(input, start)) ||
+    (next === PERCENT && input.peek(start + 1) === PERCENT)
+  )
 }
 
 function commandStringLength(input: InputStream): number {
@@ -311,11 +351,13 @@ function acceptPart(input: InputStream, stack: Stack, text: number): void {
   if (text === terms.argumentText || text === terms.conditionText) {
     let digits = 0
     while (isDigit(input.peek(digits))) digits++
-    if (digits === end && !isJoined(input)) return input.acceptToken(terms.Number, end)
+    if (digits === end && (!isJoined(input) || input.peek(-1) === PAREN_OPEN))
+      return input.acceptToken(terms.Number, end)
     if (
       text === terms.argumentText &&
       !isJoined(input) &&
       options.has(readWord(input)) &&
+      (!onOff.has(readWord(input)) || echoLike.has(previousWord(input))) &&
       readWord(input).length === end
     )
       return input.acceptToken(terms.optionKeyword, end)
@@ -367,8 +409,17 @@ export const tokenizer: ExternalTokenizer = new ExternalTokenizer(
 
     const char = input.next
     const newline = newlineLength(input, 0)
+    if ((newline > 0 || char < 0) && stack.canShift(terms.missing))
+      return input.acceptToken(terms.missing, 0)
     if (newline > 0) return input.acceptToken(terms.newline, newline)
-    if (char < 0 || isBlank(char)) return
+    if (char < 0) return
+    if (isBlank(char)) {
+      let start = 0
+      while (isBlank(input.peek(start))) start++
+      if (stack.canShift(terms.valueConcat) && startsValue(input, stack, start))
+        input.acceptToken(terms.valueConcat, 0)
+      return
+    }
     if (isLineContinuation(input, 0))
       return input.acceptToken(terms.LineContinuation, 1 + newlineLength(input, 1))
 
@@ -377,7 +428,13 @@ export const tokenizer: ExternalTokenizer = new ExternalTokenizer(
 
     if (char === EQUALS && input.peek(1) === EQUALS && stack.canShift(terms.CompareOp))
       return input.acceptToken(terms.CompareOp, 2)
-    if (char === EQUALS && stack.canShift(terms.assign)) return input.acceptToken(terms.assign, 1)
+    if (stack.canShift(terms.assign)) {
+      const assign = assignLength(input)
+      if (assign > 0) return input.acceptToken(terms.assign, assign)
+    }
+
+    if (stack.canShift(terms.valueConcat) && startsValue(input, stack, 0))
+      return input.acceptToken(terms.valueConcat, 0)
 
     if (joined && stack.canShift(terms.concat)) {
       const condition = stack.canShift(terms.CompareOp)

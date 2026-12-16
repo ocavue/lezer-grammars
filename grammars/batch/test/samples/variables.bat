@@ -10,3 +10,5 @@ echo "%HOME%\file.txt"
 echo Hello world!
 copy %SRC%\*.txt "%DEST%\backup"
 for %%i in (*) do echo %%i %%~ni %%~dpnxi
+echo "100%%" and 50%%.
+echo %%"quoted"

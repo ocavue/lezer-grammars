@@ -30,12 +30,12 @@ arguments { (Argument | Flag | Redirect)* }
 Block { parenOpen statement? (newline statement?)* parenClose Redirect* }
 
 IfCommand {
-  ifKeyword Flag* notKeyword? Condition command (!else elseKeyword command)?
+  ifKeyword Flag* notKeyword? Condition (command (!else elseKeyword command)? | missing)
 }
 
 Condition {
-  (existKeyword | definedKeyword | errorlevelKeyword | cmdextversionKeyword) Argument |
-  ConditionArgument CompareOp ConditionArgument
+  (existKeyword | definedKeyword | errorlevelKeyword | cmdextversionKeyword) (Argument | missing) |
+  ConditionArgument CompareOp (ConditionArgument | missing)
 }
 
 ForCommand {
@@ -46,7 +46,7 @@ ForSet { parenOpen (Argument | CommandString | newline)* parenClose }
 
 SetCommand { setKeyword (Flag | Assignment | QuotedAssignment | Argument | Redirect)* }
 
-Assignment { VariableName assign (concat Value)? }
+Assignment { VariableName? assign (concat Value)? }
 
 QuotedAssignment[@name=Assignment] {
   setQuote VariableName assign QuotedValue? stringEnd
@@ -54,7 +54,7 @@ QuotedAssignment[@name=Assignment] {
 
 QuotedValue[@name=Value] { (stringText | Variable)+ }
 
-GotoCommand { gotoKeyword (LabelName | Argument | Redirect)* }
+GotoCommand { gotoKeyword LabelName? (Argument | Redirect)* }
 
 CallCommand { callKeyword (LabelName arguments | command)? }
 
@@ -64,7 +64,7 @@ Argument { part (concat part)* }
 
 ConditionArgument[@name=Argument] { conditionPart (concat conditionPart)* }
 
-Value { valuePart (concat valuePart)* }
+Value { valuePart (valueConcat valuePart)* }
 
 Redirect { RedirectOp Argument }
 
@@ -84,6 +84,8 @@ String { stringStart (stringText | Variable)* stringEnd }
   newline
   LineContinuation
   concat
+  valueConcat
+  missing
   at[@name="@"]
   and[@name="&"]
   andAnd[@name="&&"]

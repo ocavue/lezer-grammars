@@ -25,3 +25,4 @@ cls
 shift
 pause
 exit 1
+goto my label

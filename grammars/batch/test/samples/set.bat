@@ -10,3 +10,9 @@ set /p "answer=Continue? [y/n] "
 set
 set PATH
 set x=a & set y=b
+set X=%A% b c
+set X=a%B%c d
+set /a "x+=1"
+set /a y*=2
+<nul set /p =abc
+set msg=done %%

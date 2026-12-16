@@ -14,3 +14,4 @@ for %%x in (
     two
 ) do echo %%x
 for /f "tokens=*" %%a in ('git rev-parse HEAD 2^>nul') do set SHA=%%a
+for %%a in (1 2) do echo %%a

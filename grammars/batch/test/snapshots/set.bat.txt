@@ -37,9 +37,9 @@
    │   │  └──────────── Flag · propertyName                      in Document › SetCommand
    │   └─────────────── Keyword · keyword                        in Document › SetCommand
  7 │ set /a count+=1
-   │ └─┤ └┤ └────┤│└─ Value · string                           in Document › SetCommand › Assignment
-   │   │  │      │└── "=" · operator                           in Document › SetCommand › Assignment
-   │   │  │      └─── VariableName · variableName.definition   in Document › SetCommand › Assignment
+   │ └─┤ └┤ └───┤└┤└─ Value · string                           in Document › SetCommand › Assignment
+   │   │  │     │ └── "=" · operator                           in Document › SetCommand › Assignment
+   │   │  │     └──── VariableName · variableName.definition   in Document › SetCommand › Assignment
    │   │  └────────── Flag · propertyName                      in Document › SetCommand
    │   └───────────── Keyword · keyword                        in Document › SetCommand
  8 │ set /p name=Enter your name:␠
@@ -73,3 +73,43 @@
    │   │ │└──────────── "=" · operator                           in Document › SetCommand › Assignment
    │   │ └───────────── VariableName · variableName.definition   in Document › SetCommand › Assignment
    │   └─────────────── Keyword · keyword                        in Document › SetCommand
+13 │ set X=%A% b c
+   │ └─┤ ││└─┤└──┴─ Value · string                           in Document › SetCommand › Assignment
+   │   │ ││  └───── Variable · variableName2                 in Document › SetCommand › Assignment › Value
+   │   │ │└──────── "=" · operator                           in Document › SetCommand › Assignment
+   │   │ └───────── VariableName · variableName.definition   in Document › SetCommand › Assignment
+   │   └─────────── Keyword · keyword                        in Document › SetCommand
+14 │ set X=a%B%c d
+   │ └─┤ │││└─┤└─┴─ Value · string                           in Document › SetCommand › Assignment
+   │   │ │││  └──── Variable · variableName2                 in Document › SetCommand › Assignment › Value
+   │   │ ││└─────── Value · string                           in Document › SetCommand › Assignment
+   │   │ │└──────── "=" · operator                           in Document › SetCommand › Assignment
+   │   │ └───────── VariableName · variableName.definition   in Document › SetCommand › Assignment
+   │   └─────────── Keyword · keyword                        in Document › SetCommand
+15 │ set /a "x+=1"
+   │ └─┤ └┤ ││└┤│└─ "\"" · string                            in Document › SetCommand › Assignment
+   │   │  │ ││ │└── Value · string                           in Document › SetCommand › Assignment
+   │   │  │ ││ └─── "=" · operator                           in Document › SetCommand › Assignment
+   │   │  │ │└───── VariableName · variableName.definition   in Document › SetCommand › Assignment
+   │   │  │ └────── "\"" · string                            in Document › SetCommand › Assignment
+   │   │  └──────── Flag · propertyName                      in Document › SetCommand
+   │   └─────────── Keyword · keyword                        in Document › SetCommand
+16 │ set /a y*=2
+   │ └─┤ └┤ │└┤└─ Value · string                           in Document › SetCommand › Assignment
+   │   │  │ │ └── "=" · operator                           in Document › SetCommand › Assignment
+   │   │  │ └──── VariableName · variableName.definition   in Document › SetCommand › Assignment
+   │   │  └────── Flag · propertyName                      in Document › SetCommand
+   │   └───────── Keyword · keyword                        in Document › SetCommand
+17 │ <nul set /p =abc
+   │ │└─┤ └─┤ └┤ │└─┴─ Value · string          in Document › SetCommand › Assignment
+   │ │  │   │  │ └──── "=" · operator          in Document › SetCommand › Assignment
+   │ │  │   │  └────── Flag · propertyName     in Document › SetCommand
+   │ │  │   └───────── Keyword · keyword       in Document › SetCommand
+   │ │  └───────────── Argument                in Document › Redirect
+   │ └──────────────── RedirectOp · operator   in Document › Redirect
+18 │ set msg=done %%
+   │ └─┤ └─┤│└───┤└┴─ Escape · string2                         in Document › SetCommand › Assignment › Value
+   │   │   ││    └─── Value · string                           in Document › SetCommand › Assignment
+   │   │   │└──────── "=" · operator                           in Document › SetCommand › Assignment
+   │   │   └───────── VariableName · variableName.definition   in Document › SetCommand › Assignment
+   │   └───────────── Keyword · keyword                        in Document › SetCommand
