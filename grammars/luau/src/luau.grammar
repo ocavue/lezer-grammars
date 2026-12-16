@@ -1,0 +1,262 @@
+@precedence {
+  call,
+  cast,
+  power @right,
+  prefix,
+  times @left,
+  plus @left,
+  concat @right,
+  compare @left,
+  and @left,
+  or @left,
+  branch,
+  arrow
+}
+
+@context recovery from "./tokens.ts"
+@top Chunk { Block }
+
+@skip { space | LineComment | BlockComment }
+
+Block { statement* ReturnStatement? }
+
+statement[@isGroup=Statement] {
+  ";" |
+  ContinueStatement { @extend<identifier, "continue"> } |
+  TypeDeclaration |
+  TypeFunction |
+  CompoundAssignment |
+  BreakStatement { breakKeyword } |
+  DoStatement { doKeyword Block endKeyword } |
+  WhileStatement { whileKeyword condition doKeyword Block endKeyword } |
+  RepeatStatement { repeatKeyword Block untilKeyword expression } |
+  IfStatement |
+  ForStatement |
+  FunctionDeclaration |
+  LocalFunctionDeclaration |
+  LocalDeclaration |
+  AssignmentStatement |
+  CallStatement { call }
+}
+
+ReturnStatement { returnKeyword expressionList? ";"? }
+
+IfStatement {
+  ifKeyword condition thenKeyword Block
+  (elseifKeyword condition thenKeyword Block)*
+  (elseKeyword Block)?
+  endKeyword
+}
+
+ForStatement {
+  forKeyword (NumericForClause | GenericForClause) doKeyword Block endKeyword
+}
+
+condition { LocalDeclaration | expression }
+
+NumericForClause { binding "=" expression "," expression ("," expression)? }
+
+GenericForClause { binding ("," binding)* inKeyword expressionList }
+
+FunctionDeclaration { Attribute* functionKeyword FunctionName FunctionBody }
+
+FunctionName {
+  definedName ("." PropertyName)* (":" MethodName)?
+}
+
+definedName { VariableName }
+
+LocalFunctionDeclaration { Attribute* localModifier functionKeyword VariableName FunctionBody }
+
+LocalDeclaration {
+  localModifier binding ("," binding)* ("=" expressionList)?
+}
+
+localModifier { localKeyword | constKeyword }
+constKeyword[@name=const] { @extend<identifier, "const"> }
+binding { VariableName TypeAnnotation? }
+
+Attribute { "@" (AttributeName | "[" attributeItem ("," attributeItem)* "]") }
+attributeItem { AttributeName Arguments? }
+AttributeName { identifier }
+
+CompoundAssignment { variable ("+=" | "-=" | "*=" | "/=" | "//=" | "%=" | "^=" | "..=") expression }
+
+TypeDeclaration { exportKeyword? typeKeyword TypeName TypeParameters? "=" type }
+TypeFunction { exportKeyword? typeKeyword functionKeyword VariableName FunctionBody }
+exportKeyword[@name=export] { @extend<identifier, "export"> }
+typeKeyword[@name=type] { @extend<identifier, "type"> }
+typeofKeyword[@name=typeof] { @extend<identifier, "typeof"> }
+TypeAnnotation { ":" type }
+TypeName { identifier }
+TypeParameters { "<" TypeParameter ("," TypeParameter)* ">" }
+TypeParameter { TypeName "..."? ("=" type)? }
+TypeArguments { "<" types? ">" }
+types { type ("," type)* }
+type { ("|" | "&")? simpleType (!call ("|" | "&") simpleType)* }
+simpleType { typeAtom (!call "?")* }
+typeAtom {
+  TypeReference { TypeName ("." TypeName)? (!call TypeArguments | "...")? } |
+  TypeQuery { typeofKeyword "(" expression ")" } |
+  TableType |
+  Boolean | nilKeyword | String |
+  TypePack |
+  FunctionType { TypeParameters? TypePack !call "->" type !arrow } |
+  VariadicType { "..." type !arrow }
+}
+TypePack { "(" (typeItem ("," typeItem)*)? ")" }
+typeItem { (VariableName ":")? type }
+TableType { "{" (type | TypeField (fieldSeparator TypeField)* fieldSeparator?)? "}" }
+TypeField { Access? (FieldName | "[" type "]") TypeAnnotation }
+Access { @extend<identifier, "read"> | @extend<identifier, "write"> }
+
+AssignmentStatement { variable ("," variable)* "=" expressionList }
+
+variable { VariableName | MemberExpression | IndexExpression }
+
+expressionList { expression ("," expression)* }
+
+expression[@isGroup=Expression] {
+  nilKeyword |
+  Boolean |
+  Number |
+  string | InterpolatedString |
+  VarArgs { "..." } |
+  FunctionDefinition { Attribute* functionKeyword FunctionBody } |
+  TableConstructor |
+  prefixExpression ~angle |
+  BinaryExpression |
+  UnaryExpression |
+  TypeAssertion { expression !cast "::" type } |
+  IfExpression
+}
+
+IfExpression {
+  ifKeyword condition thenKeyword expression
+  (elseifKeyword condition thenKeyword expression)*
+  elseKeyword expression !branch
+}
+
+string { String | longString }
+InterpolatedString { "`" (StringContent | Interpolation)* "`" }
+Interpolation { interpolationOpen expression "}" }
+
+Boolean { trueKeyword | falseKeyword }
+
+prefixExpression {
+  variable | call !call | ParenthesizedExpression { "(" expression ")" }
+}
+
+MemberExpression { prefixExpression !call "." PropertyName }
+
+IndexExpression { prefixExpression !call "[" expression "]" }
+
+call { FunctionCall | MethodCall }
+
+FunctionCall { prefixExpression !call Arguments | prefixExpression ~angle Instantiation Arguments }
+
+MethodCall { prefixExpression !call ":" MethodName Instantiation? Arguments }
+
+Instantiation { "<" "<" types ">" ">" }
+
+Arguments {
+  "(" (expression ("," expression)*)? ")" |
+  TableConstructor |
+  string
+}
+
+FunctionBody { TypeParameters? ParameterList TypeAnnotation? Block endKeyword }
+
+ParameterList { "(" (parameter ("," parameter)*)? ")" }
+parameter { binding | VarArgs { "..." TypeAnnotation? } }
+
+TableConstructor { "{" (Field (fieldSeparator Field)* fieldSeparator?)? "}" }
+
+fieldSeparator { "," | ";" }
+
+Field {
+  "[" expression "]" "=" expression |
+  FieldName "=" expression |
+  expression
+}
+
+UnaryExpression {
+  !prefix (notKeyword | "#" | "-") expression
+}
+
+BinaryExpression {
+  expression !power "^" expression |
+  expression !times ("*" | "/" | "//" | "%") expression |
+  expression !plus ("+" | "-") expression |
+  expression !concat ".." expression |
+  expression !compare ("<" | ">" | "<=" | ">=" | "~=" | "==") expression |
+  expression !and andKeyword expression |
+  expression !or orKeyword expression
+}
+
+VariableName { identifier }
+PropertyName { identifier }
+MethodName { identifier }
+FieldName { identifier }
+
+andKeyword[@name=and] { @specialize<identifier, "and"> }
+breakKeyword[@name=break] { @specialize<identifier, "break"> }
+doKeyword[@name=do] { @specialize<identifier, "do"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+elseifKeyword[@name=elseif] { @specialize<identifier, "elseif"> }
+endKeyword[@name=end] { @specialize<identifier, "end"> }
+falseKeyword[@name=false] { @specialize<identifier, "false"> }
+forKeyword[@name=for] { @specialize<identifier, "for"> }
+functionKeyword[@name=function] { @specialize<identifier, "function"> }
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+inKeyword[@name=in] { @specialize<identifier, "in"> }
+localKeyword[@name=local] { @specialize<identifier, "local"> }
+nilKeyword[@name=nil] { @specialize<identifier, "nil"> }
+notKeyword[@name=not] { @specialize<identifier, "not"> }
+orKeyword[@name=or] { @specialize<identifier, "or"> }
+repeatKeyword[@name=repeat] { @specialize<identifier, "repeat"> }
+returnKeyword[@name=return] { @specialize<identifier, "return"> }
+thenKeyword[@name=then] { @specialize<identifier, "then"> }
+trueKeyword[@name=true] { @specialize<identifier, "true"> }
+untilKeyword[@name=until] { @specialize<identifier, "until"> }
+whileKeyword[@name=while] { @specialize<identifier, "while"> }
+
+@external tokens contents from "./tokens.ts" { StringContent, interpolationOpen[@name="{"] }
+
+@external tokens comments from "./tokens.ts" { LineComment, BlockComment }
+
+@external tokens longStrings from "./tokens.ts" { longString[@name=String] }
+
+@tokens {
+  space { $[ \t\n\r\u{b}\u{c}]+ }
+
+  identifier { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+
+  digit { $[0-9_] }
+  hex { $[0-9a-fA-F_] }
+
+  Number {
+    ("0b" | "0B") $[01_]+ |
+    ("0x" | "0X") hex+ |
+    (@digit digit* ("." digit*)? | "." @digit digit*) ($[eE] $[+\-]? digit+)?
+  }
+
+  escape { "\\" ("z" $[ \t\n\r\u{b}\u{c}]* | "\r\n" | ![z]) }
+
+  String {
+    '"' (![\\\n\r"] | escape)* '"' |
+    "'" (![\\\n\r'] | escape)* "'"
+  }
+
+  "=" "," ";" ":" "::" "." ".." "..." "(" ")" "[" "]" "{" "}"
+  "+" "-" "*" "/" "//" "%" "^" "#"
+  "&" "|" "?" "@" "->" "`"
+  "+=" "-=" "*=" "/=" "//=" "%=" "^=" "..="
+  "<" ">" "<=" ">=" "~=" "=="
+
+  @precedence { Number, "..." , "..", "." }
+}
+
+@external propSource luauHighlighting from "./highlight.ts"
+
+@detectDelim
