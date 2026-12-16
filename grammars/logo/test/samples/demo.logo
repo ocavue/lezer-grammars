@@ -1,0 +1,26 @@
+; Trace a ring of alternating tiles.
+to tile :side
+  repeat 2 [
+    forward :side
+    right 90
+    forward :side / 2
+    right 90
+  ]
+end
+
+to border :count :size
+  make "turn 360 / :count
+  repeat :count [
+    ifelse equalp remainder repcount 2 0 [
+      setpencolor [35 95 140]
+    ] [
+      setpencolor [180 60 40]
+    ]
+    tile :size
+    forward :size
+    right :turn
+  ]
+end
+
+clearscreen
+border 12 28
