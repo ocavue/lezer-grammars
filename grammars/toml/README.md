@@ -16,7 +16,7 @@ import { parser } from '@lezer-grammars/toml'
 const tree = parser.parse('port = 3306')
 ```
 
-With CodeMirror 6:
+With [CodeMirror 6](https://codemirror.net/):
 
 ```ts
 import { LanguageSupport, LRLanguage } from '@codemirror/language'
