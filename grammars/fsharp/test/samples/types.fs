@@ -11,3 +11,8 @@ type Counter(start: int) =
         count
     interface IDisposable with
         member _.Dispose() = ()
+
+module Constraints =
+    let close (x: #IDisposable) = x
+    let items (x: #IEnumerable<int>) = x
+    let resultOf (x: #result) = x

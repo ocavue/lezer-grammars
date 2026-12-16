@@ -1,9 +1,9 @@
 @top Program { body }
 @external propSource highlighting from "./highlight.ts"
 @context layout from "./tokens.ts"
-@external tokens contextual from "./tokens.ts" { indent, dedent, newline, innerBreak, caseBreak, directiveBreak, AttributeEnd }
-@external tokens literals from "./tokens.ts" { Comment, String, Character, Operator, Equal, Arrow, Bar, Dot, Colon }
-@skip { space | Comment }
+@external tokens contextual from "./tokens.ts" { indent, dedent, newline, innerBreak, caseBreak, directiveBreak, branchBreak, commentBreak, AttributeEnd }
+@external tokens literals from "./tokens.ts" { Comment, String, Character, Directive, trailingFloat[@name=Number], Operator, Equal, Arrow, Bar, Dot, Colon }
+@skip { space | Comment | commentBreak }
 
 body { newline* (statement newline+)* statement? }
 Block { indent body dedent }
@@ -17,9 +17,10 @@ statement {
 LetDeclaration { LetKeyword Binding }
 AndDeclaration { AndKeyword head+ (Equal rhs?)? Block? }
 Binding {
-  (VariableName !binding Equal | Pattern Equal) (rhs Block? | Block | directiveBreak Directive Block?) |
+  (VariableName !binding Equal | Pattern Equal) (rhs Block? | Block | Conditional) |
   Pattern Block
 }
+Conditional { directiveBreak Directive Block? (branchBreak Directive Block?)* }
 Pattern { head+ }
 head { Hash | atom | Operator | Dot | Colon | Arrow | Bar | "," | ";" }
 TypeDeclaration { TypeKeyword head+ (Equal rhs?)? Block? }
@@ -45,7 +46,7 @@ Property { VariableName | TypeName | ListExpression | ParenthesizedExpression }
 @precedence { attr, binding, field @left, apply @left, infix @left }
 
 ApplicationExpression { primary !apply primary (!apply primary)* }
-simple { VariableName | TypeName | TypeVariable | Number | String | Boolean | Character |
+simple { VariableName | TypeName | TypeVariable | Number | trailingFloat | String | Boolean | Character |
   ParenthesizedExpression | ListExpression | ArrayExpression | RecordExpression | Attribute | Null }
 atom { simple | Keyword | HandlerKeyword | MemberKeyword | ValKeyword | TypeKeyword }
 op { Hash | Operator | Dot | Equal | Arrow | Colon | "," | ";" }
@@ -66,12 +67,6 @@ contents { (operand | special | op | innerBreak | Directive)* }
   "(" ")" "[" "]" "[|" "|]" "[<" "{" "}" "," ";"
   space { $[ \t\u{FEFF}]+ }
   Hash { "#" }
-  @precedence { Directive, Hash }
-  Directive {
-    "#" ("if" | "else" | "endif" | "nowarn" | "r" | "load" | "I" | "line" |
-      "light" | "time" | "quit" | "help" | "indent" | "silentCd" | "cd" | "reset")
-    ($[ \t"] ![\r\n]*)?
-  }
   start { @asciiLetter | "_" | $[\u{80}-\u{FEFE}\u{FF00}-\u{FFFF}] }
   rest { start | @digit | "'" }
   VariableName { start rest* | "``" ![\r\n`]+ "``" }

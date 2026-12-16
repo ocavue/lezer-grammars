@@ -1,3 +1,4 @@
+#I "lib"
 #if INTERACTIVE
 #r "System.Xml"
 #endif
