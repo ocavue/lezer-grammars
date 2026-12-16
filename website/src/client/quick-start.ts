@@ -23,6 +23,16 @@ export function setupQuickStart(): void {
     select.value = lang
   }
   selectLanguage(root, select.value)
+  for (const radio of root.querySelectorAll<HTMLInputElement>('input[name="scenario"]')) {
+    if (`#${radio.value}` === location.hash) {
+      radio.checked = true
+    }
+    radio.addEventListener('change', () => {
+      const url = new URL(location.href)
+      url.hash = radio.value
+      history.replaceState(null, '', url)
+    })
+  }
   select.addEventListener('change', () => {
     selectLanguage(root, select.value)
     const url = new URL(location.href)
