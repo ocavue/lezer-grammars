@@ -26,20 +26,27 @@ function lineStart(input: InputStream) {
   return input.peek(i) < 0 || input.peek(i) === LF || input.peek(i) === CR
 }
 
+function skipSpaces(input: InputStream, offset: number) {
+  while (input.peek(offset) === SPACE || input.peek(offset) === TAB) offset++
+  return offset
+}
+
 function tagLength(input: InputStream) {
   let i = input.peek(1) === BANG ? 2 : 1
   if (!/[a-z_]/i.test(String.fromCharCode(input.peek(i)))) return 0
   while (/[\w.:-]/.test(String.fromCharCode(input.peek(i)))) i++
-  if (input.peek(i) === LPAREN) return i
-  let end = i
-  if (input.peek(end) === TILDE) end++
-  while (input.peek(end) === SPACE || input.peek(end) === TAB) end++
+  let end = skipSpaces(input, i)
+  if (input.peek(end) === LPAREN) return i
+  if (input.peek(end) === TILDE) end = skipSpaces(input, end + 1)
   return [LF, CR, -1].includes(input.peek(end)) ? i : 0
 }
 
-export const trim: ExternalTokenizer = new ExternalTokenizer((input) => {
-  if (input.next === TILDE) input.acceptToken(terms.Trim, 1)
-})
+export const endOfLine: ExternalTokenizer = new ExternalTokenizer(
+  (input) => {
+    if (input.next < 0 || input.next === LF || input.next === CR) input.acceptToken(terms.lineEnd)
+  },
+  { contextual: true },
+)
 
 export const content: ExternalTokenizer = new ExternalTokenizer((input) => {
   const start = input.pos
@@ -73,7 +80,9 @@ export const content: ExternalTokenizer = new ExternalTokenizer((input) => {
       if (length) {
         if (input.pos > start) break
         input.advance(length)
-        return input.acceptToken(input.peek(0) === LPAREN ? terms.CallName : terms.TagName)
+        return input.acceptToken(
+          input.peek(skipSpaces(input, 0)) === LPAREN ? terms.CallName : terms.TagName,
+        )
       }
     }
     input.advance()
@@ -99,7 +108,7 @@ export const code: ExternalTokenizer = new ExternalTokenizer(
       } else if (c === (argument ? RPAREN : RIGHT)) {
         if (!depth && (argument || input.peek(1) === RIGHT)) break
         if (depth) depth--
-      } else if (c === LF && input.peek(1) === AT) break
+      } else if ((c === LF || c === CR) && input.peek(skipSpaces(input, 1)) === AT) break
       input.advance()
     }
     if (input.pos > start) input.acceptToken(argument ? terms.Argument : terms.Expression)
