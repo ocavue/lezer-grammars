@@ -1,11 +1,15 @@
 ---
 import Icon from '../Icon.astro'
-import Tree from '../Tree.astro'
+import Ribbon from '../Ribbon.astro'
 import { classes as css, themes } from '../styles'
 import { languages } from '../languages'
 
 const repo = 'https://github.com/prosekit/lezer-grammars'
 const badges = {
+  cpp: ['C+', 'blue'],
+  dotenv: ['$', 'green'],
+  html: ['<>', 'red'],
+  php: ['π', 'purple'],
   css: ['#', 'purple'],
   dockerfile: ['◇', 'blue'],
   go: ['Go', 'blue'],
@@ -21,7 +25,7 @@ const badges = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Grammar playground · Lezer Grammars</title>
+    <title>Lezer Grammars · Live syntax playground</title>
     <meta
       name="description"
       content="Try Lezer parsers in your browser. Choose a language and edit a sample to see live syntax highlighting."
@@ -54,9 +58,12 @@ const badges = {
           >
             <path d="m2 10 14-7 14 7-14 7zM2 16l14 7 14-7M2 22l14 7 14-7" />
           </svg>
-          Lezer Grammars
+          lezer-grammars
         </div>
         <div class={css('row')}>
+          <a class={css('control', 'desktop')} href="https://lezer.codemirror.net/docs/guide/">
+            Lezer guide <Icon name="arrow" />
+          </a>
           <a class={css('control')} href={repo} aria-label="GitHub">
             <Icon name="github" />
             <span class={css('desktop')}>GitHub</span>
@@ -75,20 +82,93 @@ const badges = {
     </header>
     <main class={css('container')}>
       <div class={css('intro')}>
-        <div>
-          <h1 class={css('heading')}>
-            Grammar playground<span class={css('accent')}>.</span>
-          </h1>
+        <div class={css('lead')}>
+          <div class={css('label')}>
+            <span class={css('dot')}></span> {languages.length} languages · Live playground
+          </div>
+          <div class={css('titleRow')}>
+            <h1 class={css('heading')}>
+              Lezer <span class={css('serif')}>Grammars</span>
+            </h1>
+            <Ribbon />
+          </div>
           <p class={css('description')}>
-            Pick a language and edit the code to see live syntax highlighting.
+            Lezer turns code into syntax trees. Use these parsers to highlight code in CodeMirror or
+            build your own editor.
           </p>
+          <div class={css('actionRow')}>
+            <button
+              class={css('install')}
+              data-copy="command"
+              aria-label="Copy installation command"
+            >
+              <span class={css('accent')}>$</span>
+              <span id="command">npm install lezer-grammars</span>
+              <span role="status" data-feedback>
+                <Icon name="copy" />
+              </span>
+            </button>
+            <button class={css('primary')} id="guide" aria-expanded="false" aria-controls="usage">
+              Quick start ↓
+            </button>
+          </div>
         </div>
-        <Tree />
+      </div>
+      <section class={css('quick')} id="usage" hidden aria-labelledby="instructions">
+        <div class={css('between')}>
+          <h2 class={css('sectionTitle')} id="instructions">
+            Use Lezer in your project
+          </h2>
+          <button id="close" class={css('control')}>
+            Close ×
+          </button>
+        </div>
+        <div class={css('steps')}>
+          <div>
+            <h3 class={css('step')}>1. Install the package</h3>
+            <pre class={css('snippet')}>npm install lezer-grammars</pre>
+            <p class={css('description')}>
+              For INI alone, install <code class={css('inline')}>@lezer-grammars/ini</code> and
+              import the parser from that package.
+            </p>
+          </div>
+          <div>
+            <div class={css('between')}>
+              <h3 class={css('step')}>2. Parse an INI string</h3>
+              <button class={css('control')} data-copy="example">
+                <span role="status" data-feedback>
+                  <Icon name="copy" />
+                </span>{' '}
+                Copy
+              </button>
+            </div>
+            <pre
+              class={css('snippet')}
+            ><code id="example"><span class={css('purple')}>import</span> {'{ parser }'} <span class={css('purple')}>from</span> <span class={css('green')}>'lezer-grammars/ini'</span>{'\n\n'}<span class={css('purple')}>const</span> tree = parser.parse(<span class={css('green')}>'port = 3306'</span>){'\n'}console.log(tree.toString()){'\n'}<span class={css('comment')}>// Document(Property(Key,"=",Value))</span></code></pre>
+            <p class={css('description')}>
+              Run this in a JavaScript module to print the syntax tree. The playground also includes
+              grammars awaiting release on{' '}
+              <a class={css('link')} href="https://www.npmjs.com/package/lezer-grammars">
+                npm
+              </a>
+              .
+            </p>
+          </div>
+        </div>
+      </section>
+      <div class={css('sectionHead')}>
+        <h2 class={css('sectionTitle')}>Playground</h2>
+        <p class={css('hint')}>
+          Pick a language. Edit the code or click a token to inspect its syntax path.
+        </p>
+        <a id="source" class={css('control')} href={repo}>
+          <span id="docs">Grammar docs</span> <Icon name="arrow" />
+        </a>
       </div>
       <div class={css('workspace')}>
         <nav aria-label="Languages" class={css('sidebar', 'desktop')}>
           <div class={css('toolbar')}>
-            <label class={css('search')}>
+            <label class={css('search', 'field')}>
               <Icon name="search" />
               <input
                 class={css('input')}
@@ -130,7 +210,7 @@ const badges = {
               <span class={css('accent')}>&lt;/&gt;</span>
               <span id="file"></span>
             </div>
-            <select id="language" class={css('mobile', 'select')} aria-label="Language">
+            <select id="language" class={css('mobile', 'select', 'field')} aria-label="Language">
               {languages.map(({ id, name }) => (
                 <option value={id}>{name}</option>
               ))}
@@ -151,6 +231,12 @@ const badges = {
                 <span class={css('desktop')}>Copy</span>
               </button>
             </div>
+          </div>
+          <div class={css('path')}>
+            <span class={css('accent')} aria-hidden="true">
+              ⑂
+            </span>
+            <span id="path" class={css('crumbs')}></span>
           </div>
           <div class={css('stage')}>
             <pre id="lines" aria-hidden="true" class={css('numbers')}></pre>
@@ -183,8 +269,8 @@ const badges = {
             Lezer
           </a>
         </span>
-        <a id="source" class={css('control')} href={repo}>
-          View grammar <Icon name="arrow" />
+        <a class={css('link')} href="https://lezer.codemirror.net/docs/guide/">
+          Lezer guide ↗
         </a>
       </footer>
     </main>

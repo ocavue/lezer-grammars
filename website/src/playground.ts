@@ -1,4 +1,4 @@
-import type { Parser } from '@lezer/common'
+import type { Parser, Tree } from '@lezer/common'
 import { highlightTree, tagHighlighter, tags } from '@lezer/highlight'
 
 import { classes as css, themes } from './styles'
@@ -27,6 +27,7 @@ const filter = element<HTMLInputElement>('filter')
 const entries = Array.from(document.querySelectorAll<HTMLElement>('[data-language]'))
 const drafts = new Map<string, string>()
 let parser: Parser | undefined
+let tree: Tree | undefined
 let active = ''
 let sample = ''
 let timer: number
@@ -38,7 +39,19 @@ function syncScroll() {
 }
 
 function position() {
-  const prefix = code.value.slice(0, code.selectionStart)
+  const offset = code.selectionStart
+  const prefix = code.value.slice(0, offset)
+  const path = element('path')
+  const names = []
+  for (
+    let node = tree?.resolveInner(offset, offset === 0 ? 1 : -1);
+    node;
+    node = node.parent ?? undefined
+  ) {
+    names.push(node.name)
+  }
+  path.textContent = names.reverse().join('  ›  ')
+  path.scrollLeft = path.scrollWidth
   element('position').textContent =
     `Ln ${prefix.split('\n').length}, Col ${prefix.length - prefix.lastIndexOf('\n')}`
 }
@@ -47,8 +60,9 @@ function render() {
   const text = code.value
   const fragment = document.createDocumentFragment()
   let offset = 0
-  if (parser) {
-    highlightTree(parser.parse(text), highlighter, (from, to, classes) => {
+  tree = parser?.parse(text)
+  if (tree) {
+    highlightTree(tree, highlighter, (from, to, classes) => {
       const span = document.createElement('span')
       span.className = classes
       span.textContent = text.slice(from, to)
@@ -97,6 +111,7 @@ async function selectLanguage() {
     list.scrollTop += item.top - bounds.top
   }
   element('file').textContent = file ?? id
+  element('docs').textContent = language.selectedOptions[0].text + ' docs'
   element<HTMLAnchorElement>('source').href =
     'https://github.com/prosekit/lezer-grammars/tree/master/grammars/' + id
   code.setAttribute('aria-label', language.selectedOptions[0].text + ' code')
@@ -176,3 +191,35 @@ element('theme').onclick = () => {
 }
 setTheme(document.body.className === themes.dark)
 void selectLanguage()
+
+const guide = element('guide')
+const usage = element('usage')
+function toggleGuide() {
+  usage.hidden = !usage.hidden
+  guide.setAttribute('aria-expanded', String(!usage.hidden))
+  guide.textContent = usage.hidden ? 'Quick start ↓' : 'Quick start ↑'
+  if (usage.hidden) guide.focus()
+  else usage.scrollIntoView({ block: 'nearest' })
+}
+guide.onclick = toggleGuide
+element('close').onclick = toggleGuide
+
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+  const source = element(button.dataset.copy!)
+  const feedback = button.querySelector<HTMLElement>('[data-feedback]')!
+  const icon = feedback.firstElementChild!
+  let timeout: number
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(source.textContent)
+      feedback.textContent = '✓'
+    } catch {
+      window.getSelection()?.selectAllChildren(source)
+      feedback.textContent = 'Select Copy'
+    }
+    clearTimeout(timeout)
+    timeout = window.setTimeout(() => {
+      feedback.replaceChildren(icon)
+    }, 1600)
+  }
+}

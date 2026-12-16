@@ -1,0 +1,77 @@
+---
+import { classes as css } from './styles'
+
+const strands = Array.from({ length: 44 }, (_, index) => {
+  const t = index / 43
+  const y = (start: number, change: number) => Math.round(start + t * change)
+  return `M 6 ${y(160, 28)} C 90 ${y(190, -120)} 140 ${y(-150, 420)} 246 ${y(110, 104)} S 408 ${y(300, -415)} 516 ${y(64, 56)}`
+})
+const stars = [
+  [85, 60, 5],
+  [356, 38, 8],
+  [433, 224, 4],
+  [120, 235, 8],
+  [486, 165, 6],
+  [206, 26, 3],
+]
+---
+
+<svg class={css('art')} viewBox="0 0 520 320" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="spectrum">
+      <stop class={css('violet')} stop-color="currentColor" stop-opacity="0" />
+      <stop offset=".18" class={css('violet')} stop-color="currentColor" />
+      <stop offset=".45" class={css('pink')} stop-color="currentColor" />
+      <stop offset=".68" class={css('violet')} stop-color="currentColor" />
+      <stop offset=".9" class={css('cyan')} stop-color="currentColor" />
+      <stop offset="1" class={css('cyan')} stop-color="currentColor" stop-opacity="0" />
+    </linearGradient>
+    <pattern id="dust" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r=".9" fill="currentColor" opacity=".16" />
+    </pattern>
+    <radialGradient id="fade">
+      <stop offset=".55" stop-color="white" />
+      <stop offset="1" stop-color="white" stop-opacity="0" />
+    </radialGradient>
+    <mask id="edge">
+      <rect width="520" height="320" fill="url(#fade)" />
+    </mask>
+  </defs>
+  <rect width="520" height="320" fill="url(#dust)" mask="url(#edge)" />
+  <g stroke="url(#spectrum)" stroke-width="1.25">
+    {strands.map((d) => (
+      <path d={d} />
+    ))}
+  </g>
+  <g
+    class={css('trail')}
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-dasharray="3 497"
+  >
+    {strands
+      .filter((_, i) => i % 11 === 0)
+      .map((d) => (
+        <path d={d} pathLength="1000" />
+      ))}
+  </g>
+  {stars.map(([x, y, r]) => (
+    <path
+      transform={`translate(${x} ${y}) scale(${r})`}
+      fill="currentColor"
+      d="M0-1Q0 0 1 0Q0 0 0 1Q0 0-1 0Q0 0 0-1"
+    />
+  ))}
+  <g class={css('glyph')} fill="currentColor" text-anchor="middle">
+    <text x="135" y="205">
+      {'{}'}
+    </text>
+    <text x="300" y="68">
+      &lt;/&gt;
+    </text>
+    <text x="422" y="258">
+      #
+    </text>
+  </g>
+</svg>
