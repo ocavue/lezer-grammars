@@ -320,11 +320,24 @@ export const stringTokenizer: ExternalTokenizer = new ExternalTokenizer((input, 
   if (end > 0) input.acceptToken(term, end)
 }, contextual)
 
+function emptyBraceKind(input: InputStream): number {
+  let offset = -1
+  while (isBlank(peek(input, offset))) offset--
+  const previous = peek(input, offset)
+  return previous === EQUALS ||
+    previous === COLON ||
+    previous === BRACKET_OPEN ||
+    previous === PAREN_OPEN ||
+    previous === COMMA
+    ? terms.recordOpen
+    : terms.blockOpen
+}
+
 function braceKind(input: InputStream): number {
   const offset = skipBlankLines(input, 1)
   const char = peek(input, offset)
   if (char === PIPE) return terms.closureOpen
-  if (char === BRACE_CLOSE) return terms.recordOpen
+  if (char === BRACE_CLOSE) return emptyBraceKind(input)
   if (char === DOT && peek(input, offset + 1) === DOT && peek(input, offset + 2) === DOT)
     return terms.recordOpen
   let end = offset

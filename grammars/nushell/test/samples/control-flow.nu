@@ -51,3 +51,8 @@ try {
 }
 
 try { risky } catch { print failed }
+
+if true { } else { }
+do { }
+ls | each { }
+let nothing_here = {}

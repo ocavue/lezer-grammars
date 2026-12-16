@@ -1,4 +1,5 @@
 @precedence {
+  head,
   typeArgs,
   range,
   pow @right,
@@ -56,7 +57,8 @@ element { Command | expression Redirection? }
 
 Command {
   caret (CommandName | String | InterpolatedString | Variable CellPath? | SpecialVariable CellPath? | Subexpression) argument* |
-  CommandName argument*
+  CommandName argument* |
+  backtickString !head argument+
 }
 
 argument {

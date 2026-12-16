@@ -54,3 +54,5 @@ export-env {
 @example "Add one" { 1 | inc } --result 2
 @search-terms increment plus
 def inc [] { $in + 1 }
+
+def "str shout twice" [] { str upcase }

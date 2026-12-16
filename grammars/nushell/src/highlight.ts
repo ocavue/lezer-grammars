@@ -8,7 +8,9 @@ export const nushellHighlighting: NodePropSource = styleTags({
   'use hide hide-env source source-env': tags.moduleKeyword,
   Comment: tags.lineComment,
   CommandName: tags.function(tags.variableName),
-  FunctionName: tags.function(tags.definition(tags.variableName)),
+  'FunctionName DefStatement/String ExternStatement/String AliasStatement/String': tags.function(
+    tags.definition(tags.variableName),
+  ),
   Flag: tags.attributeName,
   Variable: tags.variableName,
   SpecialVariable: tags.special(tags.variableName),

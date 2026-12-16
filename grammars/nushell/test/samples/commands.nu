@@ -22,3 +22,5 @@ ls *.nu
 rm ./tmp/**/*.bak
 sort-by --reverse=true size
 (ls | length)
+`c++` -E main.c
+`my cmd` arg | complete
