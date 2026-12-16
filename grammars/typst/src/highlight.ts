@@ -1,0 +1,26 @@
+import type { NodePropSource } from '@lezer/common'
+import { styleTags, tags as t } from '@lezer/highlight'
+export const typstHighlighting: NodePropSource = styleTags({
+  'Keyword Special Else': t.keyword,
+  Boolean: t.bool,
+  Identifier: t.variableName,
+  'Field/Identifier': t.propertyName,
+  'BindingName/Identifier': t.definition(t.variableName),
+  Number: t.number,
+  'String Raw': t.string,
+  Comment: t.comment,
+  Escape: t.escape,
+  MathIdentifier: t.variableName,
+  'MathOperator Attachment Fraction AlignPoint Operator': t.operator,
+  'HeadingMark Heading/Text': t.heading,
+  'ListMark EnumMark TermMark': t.processingInstruction,
+  Link: t.link,
+  'Label Reference': t.labelName,
+  'Strong/...': t.strong,
+  'Emphasis/...': t.emphasis,
+  'Star Underline "$" "#"': t.processingInstruction,
+  'OpenBracket CloseBracket "["': t.squareBracket,
+  '"(" ")"': t.paren,
+  '"{" "}"': t.brace,
+  '"," "." ";" ":"': t.punctuation,
+})
