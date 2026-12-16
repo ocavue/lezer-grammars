@@ -1,0 +1,44 @@
+ 1 │ #!/usr/bin/env lua
+   │ └────────────────┴─ LineComment · comment
+   │                     in Chunk
+ 2 │ -- line comment
+   │ └─────────────┴─ LineComment · comment
+   │                  in Chunk
+ 3 │ --[[ block
+   │ └────────┴─ BlockComment · comment
+   │             in Chunk
+ 4 │ comment ]]
+   │ └────────┴─ BlockComment · comment
+   │             in Chunk
+ 5 │ --[==[ block with ]] and ]=] inside ]==]
+   │ └──────────────────────────────────────┴─ BlockComment · comment
+   │                                           in Chunk
+ 6 │ --[ not a block
+   │ └─────────────┴─ LineComment · comment
+   │                  in Chunk
+ 7 │ --[= not a block either
+   │ └─────────────────────┴─ LineComment · comment
+   │                          in Chunk
+ 8 │ local x = 1 -- trailing
+   │ └───┤ │ │ │ └─────────┴─ LineComment · comment         in Chunk › Block
+   │     │ │ │ └───────────── Number · number               in Chunk › Block › LocalDeclaration
+   │     │ │ └─────────────── "=" · operator                in Chunk › Block › LocalDeclaration
+   │     │ └───────────────── VariableName · variableName   in Chunk › Block › LocalDeclaration
+   │     └─────────────────── local · keyword               in Chunk › Block › LocalDeclaration
+ 9 │ --[[]] local y = 2
+   │ └────┤ └───┤ │ │ └─ Number · number               in Chunk › Block › LocalDeclaration
+   │      │     │ │ └─── "=" · operator                in Chunk › Block › LocalDeclaration
+   │      │     │ └───── VariableName · variableName   in Chunk › Block › LocalDeclaration
+   │      │     └─────── local · keyword               in Chunk › Block › LocalDeclaration
+   │      └───────────── BlockComment · comment        in Chunk › Block
+10 │ ---[[ disabled block
+   │ └──────────────────┴─ LineComment · comment
+   │                       in Chunk › Block
+11 │ print(x)
+   │ └───┤││└─ ")" · punctuation             in Chunk › Block › CallStatement › FunctionCall › Arguments
+   │     ││└── VariableName · variableName   in Chunk › Block › CallStatement › FunctionCall › Arguments
+   │     │└─── "(" · punctuation             in Chunk › Block › CallStatement › FunctionCall › Arguments
+   │     └──── VariableName · variableName   in Chunk › Block › CallStatement › FunctionCall
+12 │ --]]
+   │ └──┴─ LineComment · comment
+   │       in Chunk
