@@ -1,58 +1,111 @@
-1 │ @include "common"
-  │ └──────┤ └──────┴─ String · string
-  │        └────────── DirectiveName · keyword
-  │                    in Program › Directive
-2 │ BEGINFILE { skip = @/debug/ }
-  │ └───────┤ │ └──┤ │ └──────┤ └─ "}" · punctuation             in Program › Rule › Block
-  │         │ │    │ │        └─── RegExp · string2              in Program › Rule › Block › ExpressionStatement › AssignmentExpression
-  │         │ │    │ └──────────── "=" · operator                in Program › Rule › Block › ExpressionStatement › AssignmentExpression
-  │         │ │    └────────────── VariableName · variableName   in Program › Rule › Block › ExpressionStatement › AssignmentExpression
-  │         │ └─────────────────── "{" · punctuation             in Program › Rule › Block
-  │         └───────────────────── BEGINFILE · keyword           in Program › Rule › SpecialPattern
-3 │ { switch ($1) {
-  │ │ └────┤ ││││ └─ "{" · punctuation   in Program › Rule › Block › SwitchStatement
-  │ │      │ │││└─── ")" · punctuation   in Program › Rule › Block › SwitchStatement
-  │ │      │ ││└──── Number · number     in Program › Rule › Block › SwitchStatement › Field
-  │ │      │ │└───── "$" · operator      in Program › Rule › Block › SwitchStatement › Field
-  │ │      │ └────── "(" · punctuation   in Program › Rule › Block › SwitchStatement
-  │ │      └──────── switch · keyword    in Program › Rule › Block › SwitchStatement
-  │ └─────────────── "{" · punctuation   in Program › Rule › Block
-4 │     case "ok": print length ($0); break
-  │     └──┤ └──┤│ └───┤ └────┤ │││││ └───┴─ break · keyword              in Program › Rule › Block › SwitchStatement › CaseClause › JumpStatement
-  │        │    ││     │      │ ││││└─────── ";" · punctuation            in Program › Rule › Block › SwitchStatement › CaseClause
-  │        │    ││     │      │ │││└──────── ")" · punctuation            in Program › Rule › Block › SwitchStatement › CaseClause › PrintStatement › CallExpression
-  │        │    ││     │      │ ││└───────── Number · number              in Program › Rule › Block › SwitchStatement › CaseClause › PrintStatement › CallExpression › Field
-  │        │    ││     │      │ │└────────── "$" · operator               in Program › Rule › Block › SwitchStatement › CaseClause › PrintStatement › CallExpression › Field
-  │        │    ││     │      │ └─────────── "(" · punctuation            in Program › Rule › Block › SwitchStatement › CaseClause › PrintStatement › CallExpression
-  │        │    ││     │      └───────────── BuiltinName · variableName   in Program › Rule › Block › SwitchStatement › CaseClause › PrintStatement › CallExpression
-  │        │    ││     └──────────────────── print · keyword              in Program › Rule › Block › SwitchStatement › CaseClause › PrintStatement
-  │        │    │└────────────────────────── ":" · operator               in Program › Rule › Block › SwitchStatement › CaseClause
-  │        │    └─────────────────────────── String · string              in Program › Rule › Block › SwitchStatement › CaseClause
-  │        └──────────────────────────────── case · keyword               in Program › Rule › Block › SwitchStatement › CaseClause
-5 │     default: @handler($2)
-  │     └─────┤│ │└─────┤│││└─ ")" · punctuation             in Program › Rule › Block › SwitchStatement › CaseClause › ExpressionStatement › CallExpression
-  │           ││ │      │││└── Number · number               in Program › Rule › Block › SwitchStatement › CaseClause › ExpressionStatement › CallExpression › Field
-  │           ││ │      ││└─── "$" · operator                in Program › Rule › Block › SwitchStatement › CaseClause › ExpressionStatement › CallExpression › Field
-  │           ││ │      │└──── "(" · punctuation             in Program › Rule › Block › SwitchStatement › CaseClause › ExpressionStatement › CallExpression
-  │           ││ │      └───── VariableName · variableName   in Program › Rule › Block › SwitchStatement › CaseClause › ExpressionStatement › CallExpression
-  │           ││ └──────────── "@" · keyword                 in Program › Rule › Block › SwitchStatement › CaseClause › ExpressionStatement › CallExpression
-  │           │└────────────── ":" · operator                in Program › Rule › Block › SwitchStatement › CaseClause
-  │           └─────────────── default · keyword             in Program › Rule › Block › SwitchStatement › CaseClause
-6 │ } }
-  │ │ └─ "}" · punctuation   in Program › Rule › Block
-  │ └─── "}" · punctuation   in Program › Rule › Block › SwitchStatement
-7 │ BEGIN { fn = "toupper"; print "x" @fn("y") }
-  │ └───┤ │ └┤ │ └───────┤│ └───┤ └─┤ │└┤│└─┤│ └─ "}" · punctuation             in Program › Rule › Block
-  │     │ │  │ │         ││     │   │ │ ││  │└─── ")" · punctuation             in Program › Rule › Block › PrintStatement › Concatenation › CallExpression
-  │     │ │  │ │         ││     │   │ │ ││  └──── String · string               in Program › Rule › Block › PrintStatement › Concatenation › CallExpression
-  │     │ │  │ │         ││     │   │ │ │└─────── "(" · punctuation             in Program › Rule › Block › PrintStatement › Concatenation › CallExpression
-  │     │ │  │ │         ││     │   │ │ └──────── VariableName · variableName   in Program › Rule › Block › PrintStatement › Concatenation › CallExpression
-  │     │ │  │ │         ││     │   │ └────────── "@" · keyword                 in Program › Rule › Block › PrintStatement › Concatenation › CallExpression
-  │     │ │  │ │         ││     │   └──────────── String · string               in Program › Rule › Block › PrintStatement › Concatenation
-  │     │ │  │ │         ││     └──────────────── print · keyword               in Program › Rule › Block › PrintStatement
-  │     │ │  │ │         │└────────────────────── ";" · punctuation             in Program › Rule › Block
-  │     │ │  │ │         └─────────────────────── String · string               in Program › Rule › Block › ExpressionStatement › AssignmentExpression
-  │     │ │  │ └───────────────────────────────── "=" · operator                in Program › Rule › Block › ExpressionStatement › AssignmentExpression
-  │     │ │  └─────────────────────────────────── VariableName · variableName   in Program › Rule › Block › ExpressionStatement › AssignmentExpression
-  │     │ └────────────────────────────────────── "{" · punctuation             in Program › Rule › Block
-  │     └──────────────────────────────────────── BEGIN · keyword               in Program › Rule › SpecialPattern
+ 1 │ @include "common"
+   │ └──────┤ └──────┴─ String · string
+   │        └────────── DirectiveName · keyword
+   │                    in Program › Directive
+ 2 │ BEGINFILE { skip = @/debug/ }
+   │ └───────┤ │ └──┤ │ └──────┤ └─ "}" · punctuation             in Program › Rule › Block
+   │         │ │    │ │        └─── RegExp · string2              in Program › Rule › Block › ExpressionStatement › AssignmentExpression
+   │         │ │    │ └──────────── "=" · operator                in Program › Rule › Block › ExpressionStatement › AssignmentExpression
+   │         │ │    └────────────── VariableName · variableName   in Program › Rule › Block › ExpressionStatement › AssignmentExpression
+   │         │ └─────────────────── "{" · punctuation             in Program › Rule › Block
+   │         └───────────────────── BEGINFILE · keyword           in Program › Rule › SpecialPattern
+ 3 │ { switch ($1) {
+   │ │ └────┤ ││││ └─ "{" · punctuation   in Program › Rule › Block › SwitchStatement
+   │ │      │ │││└─── ")" · punctuation   in Program › Rule › Block › SwitchStatement
+   │ │      │ ││└──── Number · number     in Program › Rule › Block › SwitchStatement › Field
+   │ │      │ │└───── "$" · operator      in Program › Rule › Block › SwitchStatement › Field
+   │ │      │ └────── "(" · punctuation   in Program › Rule › Block › SwitchStatement
+   │ │      └──────── switch · keyword    in Program › Rule › Block › SwitchStatement
+   │ └─────────────── "{" · punctuation   in Program › Rule › Block
+ 4 │     case "ok": print length ($0); break
+   │     └──┤ └──┤│ └───┤ └────┤ │││││ └───┴─ break · keyword              in Program › Rule › Block › SwitchStatement › CaseClause › JumpStatement
+   │        │    ││     │      │ ││││└─────── ";" · punctuation            in Program › Rule › Block › SwitchStatement › CaseClause
+   │        │    ││     │      │ │││└──────── ")" · punctuation            in Program › Rule › Block › SwitchStatement › CaseClause › PrintStatement › CallExpression
+   │        │    ││     │      │ ││└───────── Number · number              in Program › Rule › Block › SwitchStatement › CaseClause › PrintStatement › CallExpression › Field
+   │        │    ││     │      │ │└────────── "$" · operator               in Program › Rule › Block › SwitchStatement › CaseClause › PrintStatement › CallExpression › Field
+   │        │    ││     │      │ └─────────── "(" · punctuation            in Program › Rule › Block › SwitchStatement › CaseClause › PrintStatement › CallExpression
+   │        │    ││     │      └───────────── BuiltinName · variableName   in Program › Rule › Block › SwitchStatement › CaseClause › PrintStatement › CallExpression
+   │        │    ││     └──────────────────── print · keyword              in Program › Rule › Block › SwitchStatement › CaseClause › PrintStatement
+   │        │    │└────────────────────────── ":" · operator               in Program › Rule › Block › SwitchStatement › CaseClause
+   │        │    └─────────────────────────── String · string              in Program › Rule › Block › SwitchStatement › CaseClause
+   │        └──────────────────────────────── case · keyword               in Program › Rule › Block › SwitchStatement › CaseClause
+ 5 │     default: @handler($2)
+   │     └─────┤│ │└─────┤│││└─ ")" · punctuation             in Program › Rule › Block › SwitchStatement › CaseClause › ExpressionStatement › CallExpression
+   │           ││ │      │││└── Number · number               in Program › Rule › Block › SwitchStatement › CaseClause › ExpressionStatement › CallExpression › Field
+   │           ││ │      ││└─── "$" · operator                in Program › Rule › Block › SwitchStatement › CaseClause › ExpressionStatement › CallExpression › Field
+   │           ││ │      │└──── "(" · punctuation             in Program › Rule › Block › SwitchStatement › CaseClause › ExpressionStatement › CallExpression
+   │           ││ │      └───── VariableName · variableName   in Program › Rule › Block › SwitchStatement › CaseClause › ExpressionStatement › CallExpression
+   │           ││ └──────────── "@" · keyword                 in Program › Rule › Block › SwitchStatement › CaseClause › ExpressionStatement › CallExpression
+   │           │└────────────── ":" · operator                in Program › Rule › Block › SwitchStatement › CaseClause
+   │           └─────────────── default · keyword             in Program › Rule › Block › SwitchStatement › CaseClause
+ 6 │ } }
+   │ │ └─ "}" · punctuation   in Program › Rule › Block
+   │ └─── "}" · punctuation   in Program › Rule › Block › SwitchStatement
+ 7 │ BEGIN { fn = "toupper"; print "x" @fn("y") }
+   │ └───┤ │ └┤ │ └───────┤│ └───┤ └─┤ │└┤│└─┤│ └─ "}" · punctuation             in Program › Rule › Block
+   │     │ │  │ │         ││     │   │ │ ││  │└─── ")" · punctuation             in Program › Rule › Block › PrintStatement › Concatenation › CallExpression
+   │     │ │  │ │         ││     │   │ │ ││  └──── String · string               in Program › Rule › Block › PrintStatement › Concatenation › CallExpression
+   │     │ │  │ │         ││     │   │ │ │└─────── "(" · punctuation             in Program › Rule › Block › PrintStatement › Concatenation › CallExpression
+   │     │ │  │ │         ││     │   │ │ └──────── VariableName · variableName   in Program › Rule › Block › PrintStatement › Concatenation › CallExpression
+   │     │ │  │ │         ││     │   │ └────────── "@" · keyword                 in Program › Rule › Block › PrintStatement › Concatenation › CallExpression
+   │     │ │  │ │         ││     │   └──────────── String · string               in Program › Rule › Block › PrintStatement › Concatenation
+   │     │ │  │ │         ││     └──────────────── print · keyword               in Program › Rule › Block › PrintStatement
+   │     │ │  │ │         │└────────────────────── ";" · punctuation             in Program › Rule › Block
+   │     │ │  │ │         └─────────────────────── String · string               in Program › Rule › Block › ExpressionStatement › AssignmentExpression
+   │     │ │  │ └───────────────────────────────── "=" · operator                in Program › Rule › Block › ExpressionStatement › AssignmentExpression
+   │     │ │  └─────────────────────────────────── VariableName · variableName   in Program › Rule › Block › ExpressionStatement › AssignmentExpression
+   │     │ └────────────────────────────────────── "{" · punctuation             in Program › Rule › Block
+   │     └──────────────────────────────────────── BEGIN · keyword               in Program › Rule › SpecialPattern
+ 8 │ { for (j in a[i]) print a[i][j] }
+   │ │ └─┤ ││ └┤ │││││ └───┤ │││││││ └─ "}" · punctuation             in Program › Rule › Block
+   │ │   │ ││  │ │││││     │ ││││││└─── "]" · punctuation             in Program › Rule › Block › ForStatement › PrintStatement › SubscriptExpression
+   │ │   │ ││  │ │││││     │ │││││└──── VariableName · variableName   in Program › Rule › Block › ForStatement › PrintStatement › SubscriptExpression
+   │ │   │ ││  │ │││││     │ ││││└───── "[" · punctuation             in Program › Rule › Block › ForStatement › PrintStatement › SubscriptExpression
+   │ │   │ ││  │ │││││     │ │││└────── "]" · punctuation             in Program › Rule › Block › ForStatement › PrintStatement › SubscriptExpression › SubscriptExpression
+   │ │   │ ││  │ │││││     │ ││└─────── VariableName · variableName   in Program › Rule › Block › ForStatement › PrintStatement › SubscriptExpression › SubscriptExpression
+   │ │   │ ││  │ │││││     │ │└──────── "[" · punctuation             in Program › Rule › Block › ForStatement › PrintStatement › SubscriptExpression › SubscriptExpression
+   │ │   │ ││  │ │││││     │ └───────── VariableName · variableName   in Program › Rule › Block › ForStatement › PrintStatement › SubscriptExpression › SubscriptExpression
+   │ │   │ ││  │ │││││     └─────────── print · keyword               in Program › Rule › Block › ForStatement › PrintStatement
+   │ │   │ ││  │ ││││└───────────────── ")" · punctuation             in Program › Rule › Block › ForStatement
+   │ │   │ ││  │ │││└────────────────── "]" · punctuation             in Program › Rule › Block › ForStatement › BinaryExpression › SubscriptExpression
+   │ │   │ ││  │ ││└─────────────────── VariableName · variableName   in Program › Rule › Block › ForStatement › BinaryExpression › SubscriptExpression
+   │ │   │ ││  │ │└──────────────────── "[" · punctuation             in Program › Rule › Block › ForStatement › BinaryExpression › SubscriptExpression
+   │ │   │ ││  │ └───────────────────── VariableName · variableName   in Program › Rule › Block › ForStatement › BinaryExpression › SubscriptExpression
+   │ │   │ ││  └─────────────────────── in · keyword                  in Program › Rule › Block › ForStatement › BinaryExpression
+   │ │   │ │└────────────────────────── VariableName · variableName   in Program › Rule › Block › ForStatement › BinaryExpression
+   │ │   │ └─────────────────────────── "(" · punctuation             in Program › Rule › Block › ForStatement
+   │ │   └───────────────────────────── for · keyword                 in Program › Rule › Block › ForStatement
+   │ └───────────────────────────────── "{" · punctuation             in Program › Rule › Block
+ 9 │ { if (j in a[i]) print j }
+   │ │ └┤ ││ └┤ │││││ └───┤ │ └─ "}" · punctuation             in Program › Rule › Block
+   │ │  │ ││  │ │││││     │ └─── VariableName · variableName   in Program › Rule › Block › IfStatement › PrintStatement
+   │ │  │ ││  │ │││││     └───── print · keyword               in Program › Rule › Block › IfStatement › PrintStatement
+   │ │  │ ││  │ ││││└─────────── ")" · punctuation             in Program › Rule › Block › IfStatement
+   │ │  │ ││  │ │││└──────────── "]" · punctuation             in Program › Rule › Block › IfStatement › BinaryExpression › SubscriptExpression
+   │ │  │ ││  │ ││└───────────── VariableName · variableName   in Program › Rule › Block › IfStatement › BinaryExpression › SubscriptExpression
+   │ │  │ ││  │ │└────────────── "[" · punctuation             in Program › Rule › Block › IfStatement › BinaryExpression › SubscriptExpression
+   │ │  │ ││  │ └─────────────── VariableName · variableName   in Program › Rule › Block › IfStatement › BinaryExpression › SubscriptExpression
+   │ │  │ ││  └───────────────── in · keyword                  in Program › Rule › Block › IfStatement › BinaryExpression
+   │ │  │ │└──────────────────── VariableName · variableName   in Program › Rule › Block › IfStatement › BinaryExpression
+   │ │  │ └───────────────────── "(" · punctuation             in Program › Rule › Block › IfStatement
+   │ │  └─────────────────────── if · keyword                  in Program › Rule › Block › IfStatement
+   │ └────────────────────────── "{" · punctuation             in Program › Rule › Block
+10 │ { if (k in a[i][j] == 1) print k }
+   │ │ └┤ ││ └┤ │││││││ └┤ ││ └───┤ │ └─ "}" · punctuation             in Program › Rule › Block
+   │ │  │ ││  │ │││││││  │ ││     │ └─── VariableName · variableName   in Program › Rule › Block › IfStatement › PrintStatement
+   │ │  │ ││  │ │││││││  │ ││     └───── print · keyword               in Program › Rule › Block › IfStatement › PrintStatement
+   │ │  │ ││  │ │││││││  │ │└─────────── ")" · punctuation             in Program › Rule › Block › IfStatement
+   │ │  │ ││  │ │││││││  │ └──────────── Number · number               in Program › Rule › Block › IfStatement › BinaryExpression
+   │ │  │ ││  │ │││││││  └────────────── "==" · operator               in Program › Rule › Block › IfStatement › BinaryExpression
+   │ │  │ ││  │ ││││││└───────────────── "]" · punctuation             in Program › Rule › Block › IfStatement › BinaryExpression › BinaryExpression › SubscriptExpression
+   │ │  │ ││  │ │││││└────────────────── VariableName · variableName   in Program › Rule › Block › IfStatement › BinaryExpression › BinaryExpression › SubscriptExpression
+   │ │  │ ││  │ ││││└─────────────────── "[" · punctuation             in Program › Rule › Block › IfStatement › BinaryExpression › BinaryExpression › SubscriptExpression
+   │ │  │ ││  │ │││└──────────────────── "]" · punctuation             in Program › Rule › Block › IfStatement › BinaryExpression › BinaryExpression › SubscriptExpression › SubscriptExpression
+   │ │  │ ││  │ ││└───────────────────── VariableName · variableName   in Program › Rule › Block › IfStatement › BinaryExpression › BinaryExpression › SubscriptExpression › SubscriptExpression
+   │ │  │ ││  │ │└────────────────────── "[" · punctuation             in Program › Rule › Block › IfStatement › BinaryExpression › BinaryExpression › SubscriptExpression › SubscriptExpression
+   │ │  │ ││  │ └─────────────────────── VariableName · variableName   in Program › Rule › Block › IfStatement › BinaryExpression › BinaryExpression › SubscriptExpression › SubscriptExpression
+   │ │  │ ││  └───────────────────────── in · keyword                  in Program › Rule › Block › IfStatement › BinaryExpression › BinaryExpression
+   │ │  │ │└──────────────────────────── VariableName · variableName   in Program › Rule › Block › IfStatement › BinaryExpression › BinaryExpression
+   │ │  │ └───────────────────────────── "(" · punctuation             in Program › Rule › Block › IfStatement
+   │ │  └─────────────────────────────── if · keyword                  in Program › Rule › Block › IfStatement
+   │ └────────────────────────────────── "{" · punctuation             in Program › Rule › Block

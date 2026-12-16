@@ -38,7 +38,7 @@ normalOp { printOp | ">" | "|" | "|&" }
 printOp { "==" | "!=" | "<" | "<=" | ">=" }
 expression<op> {
   BuiltinName | VariableName | Number | String | RegExp | ParenthesizedExpression | CallExpression |
-  GetlineExpression<op> | Field<op> | SubscriptExpression<op> | UpdateExpression<op> |
+  GetlineExpression<op> | Field<op> | SubscriptExpression<expression<op>> | UpdateExpression<op> |
   UnaryExpression<op> | BinaryExpression<op> | Concatenation<op> |
   ConditionalExpression<op> | AssignmentExpression<op>
 }
@@ -48,7 +48,8 @@ list { expr ("," newline* expr)* }
 CallExpression { ("@"? VariableName !call callOpen | BuiltinName !call builtinOpen) list? ")" }
 GetlineExpression<op> { kw<"getline"> (target (VariableName (!call "[" list "]")* | Field<op>))? (!compare "<" expression<op>)? }
 Field<op> { "$" !field expression<op> }
-SubscriptExpression<op> { expression<op> !call "[" list "]" }
+arrayOperand { VariableName | SubscriptExpression<arrayOperand> }
+SubscriptExpression<base> { base !call "[" list "]" }
 UpdateExpression<op> { update !update expression<op> | expression<op> !update update }
 update { "++" | "--" }
 UnaryExpression<op> { ("+" | "-" | "!") !unary expression<op> }
@@ -58,7 +59,7 @@ BinaryExpression<op> {
   expression<op> !sum ("+" | "-") expression<op> |
   expression<op> !compare op expression<op> |
   expression<op> !match ("~" | "!~") expression<op> |
-  expression<op> !member inKeyword VariableName |
+  expression<op> !member inKeyword arrayOperand |
   expression<op> !and "&&" newline* expression<op> |
   expression<op> !or "||" newline* expression<op>
 }

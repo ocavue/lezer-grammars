@@ -5,3 +5,6 @@ BEGINFILE { skip = @/debug/ }
     default: @handler($2)
 } }
 BEGIN { fn = "toupper"; print "x" @fn("y") }
+{ for (j in a[i]) print a[i][j] }
+{ if (j in a[i]) print j }
+{ if (k in a[i][j] == 1) print k }
