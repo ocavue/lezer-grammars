@@ -1,0 +1,10 @@
+shader_type spatial;
+render_mode blend_mix, cull_disabled;
+stencil_mode read, compare_equal, 2;
+group_uniforms Surface.Detail;
+uniform sampler2D grain : filter_linear, repeat_enable;
+uniform int style : hint_enum("Soft", "Sharp:3") = 0;
+group_uniforms;
+instance uniform float fade : instance_index(1);
+global uniform vec3 wind;
+varying flat highp vec3 normal_dir;
