@@ -1,0 +1,74 @@
+ 1 │ set $root /var/www;
+   │ └─┤ └───┤ └──────┤└─ ";" · punctuation
+   │   │     │        └── Word
+   │   │     └─────────── Variable · variableName
+   │   └───────────────── DirectiveName · keyword
+   │                      in Config › Directive
+ 2 │ set $full "${root}/html";
+   │ └─┤ └───┤ │└─────┤└────┤└─ ";" · punctuation         in Config › Directive
+   │   │     │ │      │     └── String · string           in Config › Directive
+   │   │     │ │      └──────── Variable · variableName   in Config › Directive › String
+   │   │     │ └─────────────── String · string           in Config › Directive
+   │   │     └───────────────── Variable · variableName   in Config › Directive
+   │   └─────────────────────── DirectiveName · keyword   in Config › Directive
+ 3 │ root $root/$host;
+   │ └──┤ └───┤│└───┤└─ ";" · punctuation
+   │    │     ││    └── Variable · variableName
+   │    │     │└─────── Word
+   │    │     └──────── Variable · variableName
+   │    └────────────── DirectiveName · keyword
+   │                    in Config › Directive
+ 4 │ proxy_set_header Host $host;
+   │ └──────────────┤ └──┤ └───┤└─ ";" · punctuation
+   │                │    │     └── Variable · variableName
+   │                │    └──────── Word
+   │                └───────────── DirectiveName · keyword
+   │                               in Config › Directive
+ 5 │ proxy_set_header X-Real-IP $remote_addr;
+   │ └──────────────┤ └───────┤ └──────────┤└─ ";" · punctuation
+   │                │         │            └── Variable · variableName
+   │                │         └─────────────── Word
+   │                └───────────────────────── DirectiveName · keyword
+   │                                           in Config › Directive
+ 6 │ add_header X-Upstream $upstream_addr$request_uri;
+   │ └────────┤ └────────┤ └────────────┤└──────────┤└─ ";" · punctuation
+   │          │          │              │           └── Variable · variableName
+   │          │          │              └────────────── Variable · variableName
+   │          │          └───────────────────────────── Word
+   │          └──────────────────────────────────────── DirectiveName · keyword
+   │                                                    in Config › Directive
+ 7 │ return 301 https://$host$request_uri;
+   │ └────┤ └─┤ └──────┤└───┤└──────────┤└─ ";" · punctuation
+   │      │   │        │    │           └── Variable · variableName
+   │      │   │        │    └────────────── Variable · variableName
+   │      │   │        └─────────────────── Word
+   │      │   └──────────────────────────── Number · number
+   │      └──────────────────────────────── DirectiveName · keyword
+   │                                        in Config › Directive
+ 8 │ log_format main '$remote_addr - $remote_user [$time_local] '
+   │ └────────┤ └──┤ │└──────────┤└─┤└──────────┤└┤└─────────┤└─┴─ String · string           in Config › Directive
+   │          │    │ │           │  │           │ │          └──── Variable · variableName   in Config › Directive › String
+   │          │    │ │           │  │           │ └─────────────── String · string           in Config › Directive
+   │          │    │ │           │  │           └───────────────── Variable · variableName   in Config › Directive › String
+   │          │    │ │           │  └───────────────────────────── String · string           in Config › Directive
+   │          │    │ │           └──────────────────────────────── Variable · variableName   in Config › Directive › String
+   │          │    │ └──────────────────────────────────────────── String · string           in Config › Directive
+   │          │    └────────────────────────────────────────────── Word                      in Config › Directive
+   │          └─────────────────────────────────────────────────── DirectiveName · keyword   in Config › Directive
+ 9 │                 '"$request" $status $body_bytes_sent';
+   │                 └┤└──────┤└┤└─────┤│└──────────────┤│└─ ";" · punctuation         in Config › Directive
+   │                  │       │ │      ││               │└── String · string           in Config › Directive
+   │                  │       │ │      ││               └─── Variable · variableName   in Config › Directive › String
+   │                  │       │ │      │└─────────────────── String · string           in Config › Directive
+   │                  │       │ │      └──────────────────── Variable · variableName   in Config › Directive › String
+   │                  │       │ └─────────────────────────── String · string           in Config › Directive
+   │                  │       └───────────────────────────── Variable · variableName   in Config › Directive › String
+   │                  └───────────────────────────────────── String · string           in Config › Directive
+10 │ rewrite ^/old/(.*)$ /new/$1 permanent;
+   │ └─────┤ └─────────┤ └───┤└┤ └───────┤└─ ";" · punctuation
+   │       │           │     │ │         └── Word
+   │       │           │     │ └──────────── Variable · variableName
+   │       │           │     └────────────── Word
+   │       │           └──────────────────── Regex · string2
+   │       └──────────────────────────────── DirectiveName · keyword
+   │                                         in Config › Directive
