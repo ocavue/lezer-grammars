@@ -23,6 +23,7 @@ You can also install the package of a single language, such as `@lezer-grammars/
 - [`@lezer-grammars/diff`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/diff)
 - [`@lezer-grammars/dockerfile`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/dockerfile)
 - [`@lezer-grammars/dotenv`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/dotenv)
+- [`@lezer-grammars/gitignore`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/gitignore)
 - [`@lezer-grammars/go`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/go)
 - [`@lezer-grammars/graphql`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/graphql)
 - [`@lezer-grammars/html`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/html)

@@ -1,0 +1,31 @@
+@top Document { line? (newline line?)* }
+
+line { Comment | Pattern | space }
+
+Pattern { Negation (part | space)* | space? part (part | space)* }
+
+part { Text | Escape | Wildcard | Globstar | CharacterClass | Slash | openBracket }
+
+@external tokens lineStartTokenizer from "./tokens.ts" { Comment, Negation }
+
+@tokens {
+  space { $[ \t]+ }
+
+  newline { "\r"* "\n" }
+
+  Escape { "\\" ![\n\r] }
+
+  Globstar { "**" }
+
+  Wildcard { "*" | "?" }
+
+  Slash { "/" }
+
+  CharacterClass { "[" "!"? "]"? (![\]\n\\] | "\\" ![\n\r])* "]" }
+
+  openBracket { "[" }
+
+  Text { ![\n\r\\*?[/ \t]+ }
+}
+
+@external propSource gitignoreHighlighting from "./highlight.ts"
