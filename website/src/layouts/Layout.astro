@@ -6,20 +6,21 @@ import * as stylex from '@stylexjs/stylex'
 import Footer from '../components/Footer.astro'
 import Header from '../components/Header.astro'
 import { a11y } from '../styles/shared.ts'
-import { THEME_CLASSES } from '../styles/theme.ts'
+import { INSPECTOR_WIDTH_KEY, INSPECTOR_WIDTH_PROPERTY } from '../styles/split.ts'
+import { themeRoot } from '../styles/theme.ts'
 import { layoutStyles as styles } from './Layout.styles.ts'
 
 interface Props {
   title: string
   description: string
+  wide?: boolean
 }
 
-const { title, description } = Astro.props
-const htmlProps = stylex.props(styles.html)
+const { title, description, wide = false } = Astro.props
 ---
 
 <!doctype html>
-<html lang="en" class={`${htmlProps.className} ${THEME_CLASSES.system}`}>
+<html lang="en" {...stylex.props(styles.html, ...themeRoot)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -30,10 +31,14 @@ const htmlProps = stylex.props(styles.html)
     <meta property="og:type" content="website" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script is:inline define:vars={{ classes: THEME_CLASSES }}>
+    <script is:inline define:vars={{ INSPECTOR_WIDTH_KEY, INSPECTOR_WIDTH_PROPERTY }}>
       const theme = localStorage.getItem('theme')
       if (theme === 'light' || theme === 'dark') {
-        document.documentElement.classList.replace(classes.system, classes[theme])
+        document.documentElement.dataset.theme = theme
+      }
+      const width = Number(localStorage.getItem(INSPECTOR_WIDTH_KEY))
+      if (width > 0) {
+        document.documentElement.style.setProperty(INSPECTOR_WIDTH_PROPERTY, `${width}px`)
       }
     </script>
     {import.meta.env.DEV && <link rel="stylesheet" href="/virtual:stylex.css" />}
@@ -42,7 +47,7 @@ const htmlProps = stylex.props(styles.html)
     <a href="#main" {...stylex.props(styles.skipLink)}>
       Skip to content
     </a>
-    <Header />
+    <Header wide={wide} />
     <slot />
     <Footer />
     <div role="status" data-announcer {...stylex.props(a11y.visuallyHidden)}></div>

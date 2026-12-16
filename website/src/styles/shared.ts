@@ -1,7 +1,18 @@
 import * as stylex from '@stylexjs/stylex'
 
 import { media } from './media.stylex.ts'
-import { colors, fonts, fontSizes, motion, radii, sizes, space } from './tokens.stylex.ts'
+import {
+  colors,
+  fonts,
+  fontSizes,
+  fontWeights,
+  letterSpacings,
+  lineHeights,
+  motion,
+  radii,
+  sizes,
+  space,
+} from './tokens.stylex.ts'
 
 export function getClassName(...styles: stylex.StyleXStyles[]): string {
   return stylex.props(...styles).className ?? ''
@@ -108,6 +119,12 @@ export const search = stylex.create({
   },
 })
 
+export const layout = stylex.create({
+  contents: {
+    display: 'contents',
+  },
+})
+
 export const a11y = stylex.create({
   visuallyHidden: {
     position: 'absolute',
@@ -119,5 +136,54 @@ export const a11y = stylex.create({
     clipPath: 'inset(50%)',
     whiteSpace: 'nowrap',
     borderWidth: 0,
+  },
+})
+
+export const section = stylex.create({
+  container: {
+    width: '100%',
+    maxWidth: sizes.content,
+    marginInline: 'auto',
+    paddingInline: space.page,
+    paddingBlock: {
+      default: space.xxxl,
+      [media.lg]: space.huge,
+    },
+  },
+  head: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: space.sm,
+    maxWidth: sizes.prose,
+    marginBlockEnd: space.xxl,
+  },
+  eyebrow: {
+    margin: 0,
+    color: colors.accent,
+    fontFamily: fonts.mono,
+    fontSize: fontSizes.xs,
+    fontWeight: fontWeights.semibold,
+    letterSpacing: letterSpacings.wide,
+    textTransform: 'uppercase',
+  },
+  title: {
+    margin: 0,
+    fontSize: fontSizes.xxl,
+    fontWeight: fontWeights.bold,
+    letterSpacing: letterSpacings.tight,
+    lineHeight: lineHeights.snug,
+    textWrap: 'balance',
+  },
+  lead: {
+    margin: 0,
+    color: colors.textMuted,
+    textWrap: 'pretty',
+  },
+  inlineCode: {
+    paddingInline: space.xs,
+    borderRadius: radii.sm,
+    backgroundColor: colors.surfaceSunken,
+    fontFamily: fonts.mono,
+    fontSize: fontSizes.sm,
   },
 })
