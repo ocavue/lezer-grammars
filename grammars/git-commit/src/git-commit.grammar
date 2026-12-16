@@ -1,0 +1,29 @@
+@top Message { first? (newline item? | paraBreak (item | Trailers)?)* }
+
+first { Subject | Comment | FileStatus | Verbose }
+
+item { Text | Comment | FileStatus | Verbose }
+
+Subject { prefix SubjectText? | SubjectText }
+
+prefix { Type (openParen Scope closeParen)? Breaking? colon }
+
+Trailers { Trailer (trailerBreak (Trailer | Comment | FileStatus))* }
+
+Trailer { TrailerKey separator TrailerValue? (continuationBreak TrailerValue)* }
+
+FileStatus { statusMark (NewFile | DeletedFile | ChangedFile) Path? }
+
+Verbose { Scissors (verboseBreak (Comment | Diff)?)* }
+
+@external tokens lineTokenizer from "./tokens.ts" {
+  Type, openParen[@name="("], Scope, closeParen[@name=")"], Breaking, colon[@name=":"], SubjectText,
+  Text, Comment, statusMark[@name=StatusMark], NewFile, DeletedFile, ChangedFile, Path,
+  TrailerKey, separator[@name=Separator], TrailerValue, Scissors, Diff
+}
+
+@external tokens breakTokenizer from "./tokens.ts" {
+  newline, paraBreak, trailerBreak, continuationBreak, verboseBreak
+}
+
+@external propSource gitCommitHighlighting from "./highlight.ts"
