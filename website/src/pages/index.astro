@@ -18,8 +18,9 @@ const heroTree = heroLanguage.parser.parse(HERO_SAMPLE)
 const firstLanguage = findLanguage('javascript') ?? languages[0]!
 
 const cards = languages.map((language) => {
-  const tree = language.parser.parse(language.sample)
-  const preview = language.sample.split('\n', PREVIEW_LINES).join('\n')
+  const sample = language.samples[0].text
+  const tree = language.parser.parse(sample)
+  const preview = sample.split('\n', PREVIEW_LINES).join('\n')
   return { language, html: renderHighlight(preview, tree) }
 })
 ---
@@ -126,7 +127,7 @@ const cards = languages.map((language) => {
         {cards.map(({ language, html }) => (
           <li
             data-filter-item
-            data-filter-text={`${language.name} ${language.id} ${language.packageName}`.toLowerCase()}
+            data-filter-text={`${language.name} ${language.id} ${language.packageName} ${language.extension}`.toLowerCase()}
             {...stylex.props(styles.cardItem)}
           >
             <a href={language.href} {...stylex.props(styles.card, focus.outer)}>

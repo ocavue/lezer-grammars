@@ -29,6 +29,10 @@ if ('highlights' in CSS) {
     CSS.highlights.set(`syntax-${name}`, highlight)
   }
 }
+const TREE_HOVER = 'highlights' in CSS ? new Highlight() : undefined
+if (TREE_HOVER) {
+  CSS.highlights.set('tree-hover', TREE_HOVER)
+}
 
 const parsers = import.meta.glob<Parser>('../../../grammars/*/src/index.ts', { import: 'parser' })
 
@@ -92,8 +96,10 @@ class Playground {
   private readonly path: HTMLElement
   private readonly treeList: HTMLElement
   private readonly treeScroller: HTMLElement
+  private readonly sampleSelect: HTMLSelectElement
+  private readonly samples: Record<string, string>
 
-  private readonly initial: string
+  private initial: string
   private text: string
   private tree: Tree
   private fragments: readonly TreeFragment[]
@@ -101,6 +107,7 @@ class Playground {
   private rows: TreeRow[] = []
   private lineCount = 0
   private activeRow: HTMLElement | undefined
+  private tabStop: HTMLElement | undefined
   private frame = 0
   private treeDirty = true
   private revealPending = false
@@ -121,6 +128,11 @@ class Playground {
     this.path = query(root, '[data-path]')
     this.treeList = query(root, '[data-tree]')
     this.treeScroller = query(root, '[data-tree-scroller]')
+    this.sampleSelect = query(root, '[data-sample]')
+    this.samples = JSON.parse(query(root, '[data-samples]').textContent ?? '{}') as Record<
+      string,
+      string
+    >
 
     this.initial = this.input.defaultValue
     this.text = this.input.value
@@ -131,6 +143,7 @@ class Playground {
 
     this.renderCode()
     this.input.readOnly = false
+    this.sampleSelect.disabled = false
     this.listen()
   }
 
@@ -159,6 +172,12 @@ class Playground {
       }
     })
     this.resetButton.addEventListener('click', () => this.reset())
+    this.sampleSelect.addEventListener('change', () => this.loadSample())
+    this.treeList.addEventListener('pointerover', (event) => this.previewRow(event.target))
+    this.treeList.addEventListener('focusin', (event) => this.previewRow(event.target))
+    this.treeList.addEventListener('pointerleave', () => TREE_HOVER?.clear())
+    this.treeList.addEventListener('focusout', () => TREE_HOVER?.clear())
+    this.treeList.addEventListener('keydown', (event) => this.onTreeKeydown(event))
     this.errorButton.addEventListener('click', () => this.selectNextError())
     this.treeList.addEventListener('click', (event) => {
       const button = (event.target as Element).closest<HTMLElement>('[data-index]')
@@ -220,6 +239,7 @@ class Playground {
     for (const highlight of HIGHLIGHTS.values()) {
       highlight.clear()
     }
+    TREE_HOVER?.clear()
     if (!node) {
       return
     }
@@ -257,6 +277,8 @@ class Playground {
     this.rows = flattenTree(this.tree)
     this.treeList.innerHTML = renderTreeRows(this.rows, this.text, true)
     this.activeRow = undefined
+    this.tabStop = undefined
+    this.setTabStop(this.getRowButton(0))
   }
 
   private renderCursor(): void {
@@ -279,9 +301,7 @@ class Playground {
         index = i
       }
     }
-    const next = (this.treeList.children[index]?.firstElementChild ?? undefined) as
-      | HTMLElement
-      | undefined
+    const next = this.getRowButton(index)
     if (next === this.activeRow) {
       return
     }
@@ -293,8 +313,78 @@ class Playground {
     if (next) {
       next.className = ACTIVE_ROW_CLASS
       next.setAttribute('aria-current', 'true')
+      if (!this.treeList.contains(document.activeElement)) {
+        this.setTabStop(next)
+      }
       this.revealRow(next)
     }
+  }
+
+  private getRowButton(index: number): HTMLElement | undefined {
+    const button = this.treeList.children[index]?.firstElementChild
+    return button instanceof HTMLElement && button.dataset.index ? button : undefined
+  }
+
+  private setTabStop(button: HTMLElement | undefined): void {
+    if (!button || button === this.tabStop) {
+      return
+    }
+    this.tabStop?.setAttribute('tabindex', '-1')
+    button.setAttribute('tabindex', '0')
+    this.tabStop = button
+  }
+
+  private onTreeKeydown(event: KeyboardEvent): void {
+    const current = (event.target as Element).closest<HTMLElement>('[data-index]')
+    if (!current) {
+      return
+    }
+    const index = Number(current.dataset.index)
+    const last =
+      Math.min(this.rows.length, this.treeList.querySelectorAll('[data-index]').length) - 1
+    const targets: Record<string, number> = {
+      ArrowDown: Math.min(index + 1, last),
+      ArrowUp: Math.max(index - 1, 0),
+      Home: 0,
+      End: last,
+    }
+    const target = targets[event.key]
+    if (target === undefined) {
+      return
+    }
+    event.preventDefault()
+    const button = this.getRowButton(target)
+    this.setTabStop(button)
+    button?.focus()
+  }
+
+  private previewRow(target: EventTarget | null): void {
+    const button = target instanceof Element ? target.closest<HTMLElement>('[data-index]') : null
+    const row = button && this.rows[Number(button.dataset.index)]
+    const node = this.highlight.firstChild
+    if (!TREE_HOVER || !row || !node) {
+      return
+    }
+    TREE_HOVER.clear()
+    TREE_HOVER.add(
+      new StaticRange({
+        startContainer: node,
+        startOffset: row.from,
+        endContainer: node,
+        endOffset: row.to,
+      }),
+    )
+  }
+
+  private loadSample(): void {
+    const text = this.samples[this.sampleSelect.value]
+    if (text === undefined) {
+      return
+    }
+    this.initial = text
+    this.input.value = text
+    this.input.setSelectionRange(0, 0)
+    this.onInput()
   }
 
   private revealRow(row: HTMLElement): void {

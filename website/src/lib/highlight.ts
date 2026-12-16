@@ -1,5 +1,5 @@
-import type { Tree } from '@lezer/common'
-import { highlightTree, tagHighlighter, tags } from '@lezer/highlight'
+import type { SyntaxNodeRef, Tree } from '@lezer/common'
+import { getStyleTags, highlightTree, tagHighlighter, tags } from '@lezer/highlight'
 
 import { getClassName } from '../styles/shared.ts'
 
@@ -56,6 +56,12 @@ const highlighter = tagHighlighter([
   { tag: tags.invalid, class: 'invalid' },
 ])
 
+export function getTokenNames(node: SyntaxNodeRef): TokenName[] {
+  const rule = getStyleTags(node)
+  const names = rule ? highlighter.style(rule.tags) : null
+  return names ? (names.split(' ') as TokenName[]) : []
+}
+
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
 
 export function escapeHTML(text: string): string {
@@ -104,8 +110,8 @@ export function collectTokens(text: string, tree: Tree, errors: ErrorRange[] = [
     tree,
     highlighter,
     (from, to, names) => {
-      for (const name of names.split(' ')) {
-        tokens.push({ from, to, name: name as TokenName })
+      for (const name of names.split(' ') as TokenName[]) {
+        tokens.push({ from, to, name })
       }
     },
     0,
@@ -120,7 +126,7 @@ export function collectTokens(text: string, tree: Tree, errors: ErrorRange[] = [
   return tokens
 }
 
-const TOKEN_CLASSES = Object.fromEntries(
+export const TOKEN_CLASSES = Object.fromEntries(
   Object.entries(styles).map(([name, style]) => [name, getClassName(style)]),
 ) as Record<TokenName, string>
 

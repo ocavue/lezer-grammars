@@ -19,7 +19,10 @@ interface Props {
 }
 
 const { language } = Astro.props
-const text = language.sample
+const text = language.samples[0].text
+const samplesJSON = JSON.stringify(
+  Object.fromEntries(language.samples.map((sample) => [sample.file, sample.text])),
+).replaceAll('<', '\\u003c')
 const tree = language.parser.parse(text)
 const errors = collectErrors(tree)
 const rows = flattenTree(tree)
@@ -34,7 +37,17 @@ const lineCount = text.split('\n').length
 >
   <div {...stylex.props(styles.editorCard, focus.within)}>
     <div {...stylex.props(styles.toolbar)}>
-      <span {...stylex.props(styles.fileName)}>{language.sampleFile}</span>
+      <select
+        data-sample
+        disabled
+        aria-label="Sample"
+        {...stylex.props(styles.sampleSelect, focus.inset)}
+      >
+        {language.samples.map((sample) => (
+          <option value={sample.file}>{sample.file}</option>
+        ))}
+      </select>
+      <script type="application/json" data-samples set:html={samplesJSON} />
       <span {...stylex.props(styles.stats)}>
         <span data-parse-info {...stylex.props(styles.stat)}>
           Parsed at build

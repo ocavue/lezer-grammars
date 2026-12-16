@@ -13,15 +13,19 @@ interface UsageExample {
   code: string
 }
 
+export interface Sample {
+  file: string
+  text: string
+}
+
 export interface Language {
   id: string
   href: string
   name: string
   packageName: string
   version: string
-  sampleFile: string
   extension: string
-  sample: string
+  samples: Sample[]
   parser: Parser
   usage: UsageExample[]
 }
@@ -55,14 +59,18 @@ function getId(path: string): string {
   return id
 }
 
-function pickSample(id: string): [string, string] | undefined {
-  const candidates = Object.entries(samples).filter(
-    ([path]) => getId(path) === id && !basename(path).startsWith('errors.'),
-  )
-  return (
-    candidates.find(([path]) => basename(path).startsWith('demo.')) ??
-    candidates.toSorted((a, b) => b[1].length - a[1].length)[0]
-  )
+function rankSample(file: string): number {
+  if (file.startsWith('demo.')) {
+    return 0
+  }
+  return file.startsWith('errors.') ? 2 : 1
+}
+
+function collectSamples(id: string): Sample[] {
+  return Object.entries(samples)
+    .filter(([path]) => getId(path) === id && !basename(path).startsWith('crlf.'))
+    .map(([path, text]) => ({ file: basename(path), text }))
+    .toSorted((a, b) => rankSample(a.file) - rankSample(b.file) || b.text.length - a.text.length)
 }
 
 const MARKDOWN_LINK = /\[([^\]]+)\]\([^)]+\)/g
@@ -88,11 +96,10 @@ function extractUsage(readme: string): UsageExample[] {
 
 function loadLanguage(packagePath: string, pkg: PackageJSON): Language {
   const id = getId(packagePath)
-  const sample = pickSample(id)
-  if (!sample) {
+  const languageSamples = collectSamples(id)
+  if (languageSamples.length === 0 || rankSample(languageSamples[0].file) === 2) {
     throw new Error(`grammars/${id} needs a sample for the website: add test/samples/demo.<ext>`)
   }
-  const sampleFile = basename(sample[0])
   const parser = parsers[`../../../grammars/${id}/src/index.ts`]
   if (!parser) {
     throw new Error(`grammars/${id}/src/index.ts must export a parser`)
@@ -103,9 +110,8 @@ function loadLanguage(packagePath: string, pkg: PackageJSON): Language {
     name: pkg.description.replace(/ grammar for Lezer$/, ''),
     packageName: pkg.name,
     version: pkg.version,
-    sampleFile,
-    extension: extname(sampleFile),
-    sample: sample[1],
+    extension: extname(languageSamples[0].file),
+    samples: languageSamples,
     parser,
     usage: extractUsage(readmes[`../../../grammars/${id}/README.md`] ?? ''),
   }

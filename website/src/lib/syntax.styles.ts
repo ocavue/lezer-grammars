@@ -56,5 +56,6 @@ export const highlightStyles = stylex.create({
     '::highlight(syntax-strikethrough)': decoration.strikethrough,
     '::highlight(syntax-invalid)': { color: syntax.invalid },
     '::highlight(syntax-error)': decoration.error,
+    '::highlight(tree-hover)': { backgroundColor: colors.accentSoft },
   },
 })

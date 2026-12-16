@@ -3,7 +3,8 @@ import * as stylex from '@stylexjs/stylex'
 
 import { focus, getClassName } from '../styles/shared.ts'
 
-import { escapeHTML } from './highlight.ts'
+import { escapeHTML, getTokenNames, TOKEN_CLASSES } from './highlight.ts'
+import type { TokenName } from './syntax.styles.ts'
 import { treeStyles as styles } from './tree.styles.ts'
 
 export interface TreeRow {
@@ -13,6 +14,7 @@ export interface TreeRow {
   depth: number
   isError: boolean
   isLeaf: boolean
+  tokens: TokenName[]
 }
 
 const VISIBLE_NAME = /^[\p{L}⚠]/u
@@ -20,6 +22,7 @@ const MAX_ROWS = 3000
 const MAX_TEXT = 28
 
 export const ROW_CLASS: string = getClassName(styles.row, focus.inset)
+const BADGE_CLASS = getClassName(styles.badge)
 export const ACTIVE_ROW_CLASS: string = getClassName(styles.row, styles.active, focus.inset)
 
 function isVisible(name: string): boolean {
@@ -31,7 +34,7 @@ export function flattenTree(tree: Tree): TreeRow[] {
   let depth = 0
   tree.iterate({
     enter(node) {
-      if (rows.length >= MAX_ROWS) {
+      if (rows.length > MAX_ROWS) {
         return false
       }
       if (!isVisible(node.type.name)) {
@@ -48,6 +51,7 @@ export function flattenTree(tree: Tree): TreeRow[] {
         depth: depth++,
         isError: node.type.isError,
         isLeaf: true,
+        tokens: getTokenNames(node),
       })
     },
     leave(node) {
@@ -92,15 +96,21 @@ function renderIndent(depth: number): string {
 export function renderTreeRows(rows: TreeRow[], text: string, interactive: boolean): string {
   const tag = interactive ? 'button' : 'span'
   let html = ''
-  for (const [index, row] of rows.entries()) {
+  for (const [index, row] of rows.slice(0, MAX_ROWS).entries()) {
     const attrs = interactive ? ` type="button" tabindex="-1" data-index="${index}"` : ''
     const name = `<span class="${getClassName(styles.name, row.isError && styles.errorName)}">${escapeHTML(row.name)}</span>`
     const value = snippet(text, row)
     const quoted = value
       ? `<span class="${getClassName(styles.text)}">${escapeHTML(value)}</span>`
       : ''
+    const badges = row.tokens
+      .map((token) => `<span class="${BADGE_CLASS} ${TOKEN_CLASSES[token]}">${token}</span>`)
+      .join('')
     const range = `<span class="${getClassName(styles.range)}">${row.from}–${row.to}</span>`
-    html += `<li><${tag} class="${ROW_CLASS}"${attrs}>${renderIndent(row.depth)}${name}${quoted}${range}</${tag}></li>`
+    html += `<li><${tag} class="${ROW_CLASS}"${attrs}>${renderIndent(row.depth)}${name}${badges}${quoted}${range}</${tag}></li>`
+  }
+  if (rows.length > MAX_ROWS) {
+    html += `<li class="${getClassName(styles.truncated)}">First ${MAX_ROWS.toLocaleString('en-US')} nodes</li>`
   }
   return html
 }

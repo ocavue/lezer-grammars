@@ -71,4 +71,18 @@ export const treeStyles = stylex.create({
     paddingInlineStart: space.md,
     color: colors.textFaint,
   },
+  badge: {
+    alignSelf: 'center',
+    marginInline: space.xs,
+    lineHeight: 1.4,
+    paddingInline: space.xxs,
+    borderRadius: radii.sm,
+    fontSize: '0.85em',
+    backgroundColor: colors.surfaceSunken,
+  },
+  truncated: {
+    paddingBlock: space.xs,
+    paddingInline: space.sm,
+    color: colors.textFaint,
+  },
 })
