@@ -1,0 +1,25 @@
+import type { NodePropSource } from '@lezer/common'
+import { styleTags, tags } from '@lezer/highlight'
+export const objectiveCHighlighting: NodePropSource = styleTags({
+  Builtin: tags.standard(tags.variableName),
+  LineComment: tags.lineComment,
+  BlockComment: tags.blockComment,
+  Directive: tags.meta,
+  'Keyword AtKeyword @interface @implementation @protocol @property @selector @end': tags.keyword,
+  'ClassName TypeName': tags.typeName,
+  VariableName: tags.variableName,
+  Self: tags.self,
+  'Boolean BoxedBoolean': tags.bool,
+  Null: tags.null,
+  Number: tags.number,
+  String: tags.string,
+  Character: tags.character,
+  'UnarySelector ArgumentLabel Selector': tags.function(tags.propertyName),
+  Property: tags.propertyName,
+  'PlusMinus "*" Operator Caret "->" "?" "@"': tags.operator,
+  '"."': tags.derefOperator,
+  '"," ":" ";"': tags.separator,
+  '"(" ")"': tags.paren,
+  '"[" "]" "@["': tags.squareBracket,
+  '"{" "}" "@{"': tags.brace,
+})
