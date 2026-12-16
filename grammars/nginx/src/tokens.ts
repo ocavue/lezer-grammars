@@ -9,6 +9,7 @@ import {
   BRACKET_CLOSE,
   BRACKET_OPEN,
   CARRIAGE_RETURN,
+  COMMA,
   DASH,
   DIGIT_NINE,
   DIGIT_ZERO,
@@ -81,10 +82,27 @@ function startsVariable(input: InputStream, offset: number): boolean {
   return peek(input, offset) === DOLLAR && (isIdentifier(next) || next === BRACE_OPEN)
 }
 
+function quantifierEnd(input: InputStream, start: number): number {
+  let i = start + 1
+  while (isDigit(peek(input, i)) || peek(input, i) === COMMA) i++
+  return i > start + 1 && peek(input, i) === BRACE_CLOSE ? i + 1 : 0
+}
+
+function isDigit(ch: number): boolean {
+  return ch >= DIGIT_ZERO && ch <= DIGIT_NINE
+}
+
 function readWord(input: InputStream, stopAtVariable: boolean, inCondition: boolean): number {
   let i = 0
   while (true) {
     const ch = peek(input, i)
+    if (!stopAtVariable && ch === BRACE_OPEN) {
+      const end = quantifierEnd(input, i)
+      if (end > 0) {
+        i = end
+        continue
+      }
+    }
     if (isWordEnd(ch)) return i
     if (inCondition && isConditionEnd(input, i)) return i
     if (stopAtVariable && startsVariable(input, i)) return i

@@ -69,7 +69,27 @@
    │      │ │      └─────── DirectiveName · keyword   in Config › Directive › Block › Directive
    │      │ └────────────── "{" · punctuation         in Config › Directive › Block
    │      └──────────────── DirectiveName · keyword   in Config › Directive
-15 │ log_format main "unclosed;
+15 │ rewrite ^/a{2}$ /b;
+   │ └─────┤ └─────┤ └┤└─ ";" · punctuation
+   │       │       │  └── Word
+   │       │       └───── Regex · string2
+   │       └───────────── DirectiveName · keyword
+   │                      in Config › Directive
+16 │ location ~ ^/x{ return 1; }
+   │ └──────┤ │ └─┤│ └────┤ ││ └─ "}" · punctuation         in Config › Directive › Block
+   │        │ │   ││      │ │└─── ";" · punctuation         in Config › Directive › Block › Directive
+   │        │ │   ││      │ └──── Number · number           in Config › Directive › Block › Directive
+   │        │ │   ││      └────── DirectiveName · keyword   in Config › Directive › Block › Directive
+   │        │ │   │└───────────── "{" · punctuation         in Config › Directive › Block
+   │        │ │   └────────────── Regex · string2           in Config › Directive
+   │        │ └────────────────── Operator · operator       in Config › Directive
+   │        └──────────────────── DirectiveName · keyword   in Config › Directive
+17 │ gzip off;
+   │ └──┤ └─┤└─ ";" · punctuation
+   │    │   └── Boolean · bool
+   │    └────── DirectiveName · keyword
+   │            in Config › Directive
+18 │ log_format main "unclosed;
    │ └────────┤ └──┤ └────────┤└─ ⚠                         in Config › Directive
    │          │    │          │└─ ⚠                         in Config › Directive › String
    │          │    │          └── String · string           in Config › Directive

@@ -24,3 +24,4 @@ export const UPPERCASE_A = 65
 export const UPPERCASE_Z = 90
 export const LOWERCASE_A = 97
 export const LOWERCASE_Z = 122
+export const COMMA = 44
