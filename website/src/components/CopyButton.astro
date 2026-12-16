@@ -1,18 +1,14 @@
 ---
 import * as stylex from '@stylexjs/stylex'
 
-import { escapeHTML } from '../lib/highlight.ts'
-import { fillHTML, fillText } from '../lib/placeholder.ts'
 import { copyStyles as styles } from './CopyButton.styles.ts'
 import CopyIconButton from './CopyIconButton.astro'
 
 interface Props {
   text: string
-  lang?: string
 }
 
-const { text, lang } = Astro.props
-const filled = lang ? fillText(text, lang) : text
+const { text } = Astro.props
 ---
 
 <div {...stylex.props(styles.command)}>
@@ -20,11 +16,7 @@ const filled = lang ? fillText(text, lang) : text
     <span {...stylex.props(styles.prompt)} aria-hidden="true">
       {'$ '}
     </span>
-    {lang ? <Fragment set:html={fillHTML(escapeHTML(text), lang)} /> : text}
+    {text}
   </code>
-  <CopyIconButton
-    text={filled}
-    template={lang ? text : undefined}
-    label={lang ? 'Copy install command' : `Copy “${text}”`}
-  />
+  <CopyIconButton text={text} label={`Copy “${text}”`} />
 </div>

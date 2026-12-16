@@ -3,52 +3,41 @@ import * as stylex from '@stylexjs/stylex'
 
 import CodeBlock from '../components/CodeBlock.astro'
 import CopyButton from '../components/CopyButton.astro'
-import Icon from '../components/Icon.astro'
 import Layout from '../layouts/Layout.astro'
-import { findLanguage, languages } from '../lib/languages.ts'
-import { REQUEST_URL } from '../lib/links.ts'
-import { LANG } from '../lib/placeholder.ts'
-import { quickStartRoot, quickStartStyles as styles } from '../styles/pages/quick-start.styles.ts'
-import { a11y, focus, section } from '../styles/shared.ts'
+import { quickStartStyles as styles } from '../styles/pages/quick-start.styles.ts'
+import { focus, section } from '../styles/shared.ts'
 
-const initial = findLanguage('javascript') ?? languages[0]!
-
-const SCENARIOS = [
+const USES = [
   {
     id: 'parse',
-    label: 'Syntax trees',
-    title: 'Parse code into a syntax tree',
-    text: 'parser.parse returns a syntax tree. It never throws: broken code gets error nodes, and the rest of the tree stays intact.',
-    install: `npm install @lezer-grammars/${LANG}`,
-    code: `import { parser } from '@lezer-grammars/${LANG}'
+    title: 'Parse',
+    text: 'parser.parse returns a syntax tree. Broken code gets error nodes instead of an exception.',
+    install: 'npm install @lezer-grammars/javascript',
+    code: `import { parser } from '@lezer-grammars/javascript'
 
 const tree = parser.parse(source)
 console.log(tree.toString())`,
-    show: styles.showParse,
   },
   {
     id: 'codemirror',
-    label: 'CodeMirror 6',
-    title: 'Highlight in CodeMirror 6',
-    text: 'Wrap the parser in an LRLanguage. CodeMirror then parses on every edit, reuses the unchanged tree, and highlights with your theme.',
-    install: `npm install @lezer-grammars/${LANG} @codemirror/language`,
+    title: 'CodeMirror 6',
+    text: 'Wrap the parser in an LRLanguage and add it to your editor extensions.',
+    install: 'npm install @lezer-grammars/javascript @codemirror/language',
     code: `import { LanguageSupport, LRLanguage } from '@codemirror/language'
-import { parser } from '@lezer-grammars/${LANG}'
+import { parser } from '@lezer-grammars/javascript'
 
 const language = new LanguageSupport(LRLanguage.define({ parser }))`,
-    show: styles.showCodemirror,
   },
   {
     id: 'prosemirror',
-    label: 'ProseMirror',
-    title: 'Highlight code blocks in ProseMirror',
-    text: 'prosemirror-highlight runs the parser on every code block and turns the tree into decorations.',
-    install: `npm install @lezer-grammars/${LANG} prosemirror-highlight @lezer/highlight`,
+    title: 'ProseMirror',
+    text: 'prosemirror-highlight turns the tree of every code block into decorations.',
+    install: 'npm install @lezer-grammars/javascript prosemirror-highlight @lezer/highlight',
     code: `import { classHighlighter } from '@lezer/highlight'
 import { createHighlightPlugin } from 'prosemirror-highlight'
 import { createParser } from 'prosemirror-highlight/lezer'
 
-import { parser } from '@lezer-grammars/${LANG}'
+import { parser } from '@lezer-grammars/javascript'
 
 const highlightPlugin = createHighlightPlugin({
   parser: createParser({
@@ -56,151 +45,49 @@ const highlightPlugin = createHighlightPlugin({
     parse: ({ content }) => parser.parse(content),
   }),
 })`,
-    show: styles.showProsemirror,
   },
   {
     id: 'highlight',
-    label: 'Static highlighting',
-    title: 'Highlight without an editor',
-    text: 'Walk the tree with @lezer/highlight. highlightTree calls you once for each highlighted range.',
-    install: `npm install @lezer-grammars/${LANG} @lezer/highlight`,
+    title: '@lezer/highlight',
+    text: 'Without an editor, highlightTree calls you once for each highlighted range.',
+    install: 'npm install @lezer-grammars/javascript @lezer/highlight',
     code: `import { classHighlighter, highlightTree } from '@lezer/highlight'
-import { parser } from '@lezer-grammars/${LANG}'
+import { parser } from '@lezer-grammars/javascript'
 
 const tree = parser.parse(source)
 highlightTree(tree, classHighlighter, (from, to, classes) => {
   console.log(source.slice(from, to), classes)
 })`,
-    show: styles.showHighlight,
   },
 ]
-
-const DEFAULT_SCENARIO = 'codemirror'
-const PLAYGROUND = `/langs/${LANG}/`
-const SOURCE = initial.sourceURL.replace(initial.id, LANG)
 ---
 
 <Layout
   title="Quick start · lezer-grammars"
-  description="Install a Lezer grammar and use it to parse code, or to highlight it in CodeMirror 6, ProseMirror, or with @lezer/highlight."
+  description="Use a Lezer grammar to parse code, or to highlight it in CodeMirror 6, ProseMirror, or with @lezer/highlight."
 >
-  <main id="main" data-quick-start {...stylex.props(...quickStartRoot)}>
-    <header {...stylex.props(styles.hero)}>
-      <h1 {...stylex.props(section.eyebrow)}>Quick start</h1>
-      <div {...stylex.props(styles.sentence)}>
-        <span>I want</span>
-        <fieldset {...stylex.props(styles.scenarios)}>
-          <legend {...stylex.props(a11y.visuallyHidden)}>Setup</legend>
-          {SCENARIOS.map((scenario) => (
-            <label {...stylex.props(styles.pill)}>
-              <input
-                type="radio"
-                name="scenario"
-                id={`scenario-${scenario.id}`}
-                value={scenario.id}
-                checked={scenario.id === DEFAULT_SCENARIO}
-                {...stylex.props(a11y.visuallyHidden)}
-              />
-              {scenario.label}
-            </label>
-          ))}
-        </fieldset>
-        <span>for</span>
-        <label {...stylex.props(styles.language)}>
-          <span {...stylex.props(a11y.visuallyHidden)}>Language</span>
-          <select data-quick-start-select {...stylex.props(styles.select, focus.outer)}>
-            {languages.map((language) => (
-              <option value={language.id} selected={language.id === initial.id}>
-                {language.name}
-              </option>
-            ))}
-          </select>
-          <span {...stylex.props(styles.chevron)}>
-            <Icon name="chevron" />
-          </span>
-        </label>
-      </div>
-    </header>
+  <main id="main" {...stylex.props(styles.page)}>
+    <h1 {...stylex.props(styles.title)}>Quick start</h1>
+    <p {...stylex.props(styles.text)}>
+      Each language is an npm package that exports a Lezer{' '}
+      <code {...stylex.props(section.inlineCode)}>parser</code>. The examples use JavaScript. For
+      another language, replace <code {...stylex.props(section.inlineCode)}>javascript</code> with
+      its id from the{' '}
+      <a href="/#languages" {...stylex.props(styles.link, focus.outer)}>
+        language list
+      </a>
+      . To get every language from one package, install{' '}
+      <code {...stylex.props(section.inlineCode)}>lezer-grammars</code> and import from{' '}
+      <code {...stylex.props(section.inlineCode)}>lezer-grammars/javascript</code>.
+    </p>
 
-    {SCENARIOS.map((scenario) => (
-      <section
-        id={scenario.id}
-        aria-labelledby={`${scenario.id}-heading`}
-        {...stylex.props(styles.scenario, scenario.show)}
-      >
-        <div {...stylex.props(styles.scenarioHead)}>
-          <h2 id={`${scenario.id}-heading`} {...stylex.props(section.title)}>
-            {scenario.title}
-          </h2>
-          <p {...stylex.props(section.lead)}>{scenario.text}</p>
-        </div>
-        <ol {...stylex.props(styles.steps)}>
-          <li {...stylex.props(styles.step)}>
-            <h3 {...stylex.props(styles.stepTitle)}>Install</h3>
-            <CopyButton text={scenario.install} lang={initial.id} />
-            <p {...stylex.props(styles.note)}>
-              Prefer one package for every language? Install
-              <code {...stylex.props(section.inlineCode, styles.noteCode)}>lezer-grammars</code> and
-              import from
-              <code {...stylex.props(section.inlineCode, styles.noteCode)}>
-                lezer-grammars/<span data-lang>{initial.id}</span>
-              </code>
-              .
-            </p>
-          </li>
-          <li {...stylex.props(styles.step)}>
-            <h3 {...stylex.props(styles.stepTitle)}>Use the parser</h3>
-            <CodeBlock code={scenario.code} lang={initial.id} />
-          </li>
-        </ol>
+    {USES.map((use) => (
+      <section id={use.id} {...stylex.props(styles.use)}>
+        <h2 {...stylex.props(styles.heading)}>{use.title}</h2>
+        <p {...stylex.props(styles.text)}>{use.text}</p>
+        <CopyButton text={use.install} />
+        <CodeBlock code={use.code} />
       </section>
     ))}
-
-    <nav aria-labelledby="next-heading" {...stylex.props(styles.next)}>
-      <h2 id="next-heading" {...stylex.props(styles.nextHeading)}>
-        Next
-      </h2>
-      <a
-        href={initial.href}
-        data-href-template={PLAYGROUND}
-        {...stylex.props(styles.nextLink, focus.outer)}
-      >
-        <span {...stylex.props(styles.nextTitle)}>
-          Playground <Icon name="arrow" size="sm" />
-        </span>
-        <span {...stylex.props(styles.nextText)}>Edit a sample and inspect its syntax tree.</span>
-      </a>
-      <a
-        href={initial.sourceURL}
-        data-href-template={SOURCE}
-        target="_blank"
-        rel="noopener"
-        {...stylex.props(styles.nextLink, focus.outer)}
-      >
-        <span {...stylex.props(styles.nextTitle)}>
-          Grammar source <Icon name="external" size="sm" />
-        </span>
-        <span {...stylex.props(styles.nextText)}>
-          Read the grammar, its tests, and its samples.
-        </span>
-      </a>
-      <a
-        href={REQUEST_URL}
-        target="_blank"
-        rel="noopener"
-        {...stylex.props(styles.nextLink, focus.outer)}
-      >
-        <span {...stylex.props(styles.nextTitle)}>
-          Request a grammar <Icon name="external" size="sm" />
-        </span>
-        <span {...stylex.props(styles.nextText)}>Missing a language? Let us know.</span>
-      </a>
-    </nav>
   </main>
 </Layout>
-
-<script>
-  import { setupQuickStart } from '../client/quick-start.ts'
-
-  setupQuickStart()
-</script>
