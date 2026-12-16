@@ -1,0 +1,27 @@
+1 │ # escape=`␍
+  │ │ └────┤│└─ DirectiveValue · meta
+  │ │      │└── "=" · meta
+  │ │      └─── DirectiveName · meta
+  │ └────────── "#" · meta
+  │             in Document › Directive
+2 │ FROM alpine␍
+  │ └──┤ └────┴─ ImageName · string   in Document › FromInstruction › Image
+  │    └──────── Keyword · keyword    in Document › FromInstruction
+3 │ RUN a `␍
+  │ └─┤   └┴─ LineContinuation · string2   in Document › RunInstruction › ShellCommand
+  │   └────── Keyword · keyword            in Document › RunInstruction
+4 │   b␍
+5 │ RUN <<EOF␍
+  │ └─┤ └───┴─ HeredocMarker · labelName   in Document › RunInstruction › ShellCommand
+  │   └─────── Keyword · keyword           in Document › RunInstruction
+6 │ text␍
+  │ └───┴─ HeredocContent · string
+  │        in Document › RunInstruction › Heredoc
+7 │ EOF␍
+  │ └─┴─ HeredocEnd · labelName
+  │      in Document › RunInstruction › Heredoc
+8 │ ENV a=1␍
+  │ └─┤ ││└─ Value · string                in Document › EnvInstruction › Property
+  │   │ │└── "=" · operator                in Document › EnvInstruction › Property
+  │   │ └─── PropertyName · propertyName   in Document › EnvInstruction › Property
+  │   └───── Keyword · keyword             in Document › EnvInstruction

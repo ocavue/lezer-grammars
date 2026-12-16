@@ -1,0 +1,164 @@
+@top Document { (Directive newline)* (Directive | (instruction? newline)* instruction?) }
+
+@skip { space } {
+  Directive {
+    DirectiveStart
+    (DirectiveName directiveAssign DirectiveValue | EscapeName directiveAssign EscapeValue)
+  }
+}
+
+@skip { space | LineContinuation | Comment | continuedNewline }
+
+instruction[@isGroup=Instruction] {
+  FromInstruction |
+  RunInstruction |
+  CmdInstruction |
+  EntrypointInstruction |
+  ShellInstruction |
+  CopyInstruction |
+  AddInstruction |
+  VolumeInstruction |
+  EnvInstruction |
+  LabelInstruction |
+  ArgInstruction |
+  ExposeInstruction |
+  UserInstruction |
+  WorkdirInstruction |
+  StopsignalInstruction |
+  MaintainerInstruction |
+  HealthcheckInstruction |
+  OnbuildInstruction |
+  UnknownInstruction
+}
+
+FromInstruction { From Flag* (Image (As StageName?)?)? }
+
+RunInstruction { Run Flag* (JsonArray | ShellCommand)? heredocs }
+CmdInstruction { Cmd Flag* (JsonArray | ShellCommand)? }
+EntrypointInstruction { Entrypoint Flag* (JsonArray | ShellCommand)? }
+ShellInstruction { Shell Flag* (JsonArray | ShellCommand)? }
+
+CopyInstruction { Copy Flag* (JsonArray | (Value | HeredocMarker)+)? heredocs }
+AddInstruction { Add Flag* (JsonArray | (Value | HeredocMarker)+)? heredocs }
+VolumeInstruction { Volume Flag* (JsonArray | Value+)? }
+
+EnvInstruction { Env Flag* properties? }
+LabelInstruction { Label Flag* properties? }
+ArgInstruction { Arg Flag* Argument* }
+
+ExposeInstruction { Expose Flag* Value* }
+UserInstruction { User Flag* Value* }
+WorkdirInstruction { Workdir Flag* Value* }
+StopsignalInstruction { Stopsignal Flag* Value* }
+MaintainerInstruction { Maintainer Flag* Value* }
+
+HealthcheckInstruction { Healthcheck Flag* (None | CmdInstruction | Value+)? }
+OnbuildInstruction { Onbuild Flag* instruction? }
+UnknownInstruction { InstructionName Value* }
+
+properties { Property+ | LegacyProperty }
+Property { PropertyName assign (concat Value)? }
+LegacyProperty[@name=Property] { PropertyName Value* }
+Argument[@name=Property] { PropertyName (assign (concat Value)?)? }
+
+Flag { FlagName (assign (concat Value)?)? }
+
+Image { ImageName ImageTag? ImageDigest? }
+ImageName { imagePart (concat imagePart)* }
+ImageTag { tagStart (concat imagePart)* }
+ImageDigest { digestStart (concat valuePart)* }
+imagePart { imageText | Variable | String }
+
+Value { valuePart (concat valuePart)* }
+valuePart { valueText | Variable | String }
+
+ShellCommand { (shellText | Variable | String | HeredocMarker)+ }
+
+String {
+  doubleQuote (doubleText | Variable)* (doubleQuoteEnd | quoteBreak) |
+  singleQuote singleText* (singleQuoteEnd | quoteBreak)
+}
+
+JsonArray { JsonStart (JsonString ("," JsonString)*)? "]" }
+
+heredocs { (heredocNewline Heredoc)* }
+Heredoc { HeredocContent? HeredocEnd }
+
+@context trackContext from "./tokens.ts"
+
+@external tokens heredocTokenizer from "./tokens.ts" {
+  HeredocContent
+  HeredocEnd
+}
+
+@external tokens lineTokenizer from "./tokens.ts" {
+  newline
+  heredocNewline
+  continuedNewline
+  quoteBreak
+  LineContinuation
+  Comment
+  DirectiveStart[@name="#"]
+}
+
+@external tokens directiveTokenizer from "./tokens.ts" {
+  directiveAssign[@name="="]
+  DirectiveName
+  EscapeName[@name=DirectiveName]
+  DirectiveValue
+  EscapeValue[@name=DirectiveValue]
+}
+
+@external tokens nameTokenizer from "./tokens.ts" {
+  From[@name=Keyword]
+  Run[@name=Keyword]
+  Cmd[@name=Keyword]
+  Entrypoint[@name=Keyword]
+  Shell[@name=Keyword]
+  Copy[@name=Keyword]
+  Add[@name=Keyword]
+  Volume[@name=Keyword]
+  Env[@name=Keyword]
+  Label[@name=Keyword]
+  Arg[@name=Keyword]
+  Expose[@name=Keyword]
+  User[@name=Keyword]
+  Workdir[@name=Keyword]
+  Stopsignal[@name=Keyword]
+  Maintainer[@name=Keyword]
+  Healthcheck[@name=Keyword]
+  Onbuild[@name=Keyword]
+  As[@name=Keyword]
+  None[@name=Keyword]
+  InstructionName
+}
+
+@external tokens wordTokenizer from "./tokens.ts" {
+  concat
+  assign[@name="="]
+  tagStart[@name=":"]
+  digestStart[@name="@"]
+  FlagName
+  PropertyName
+  StageName
+  JsonStart[@name="["]
+  HeredocMarker
+  Variable
+  doubleQuote
+  doubleQuoteEnd
+  doubleText
+  singleQuote
+  singleQuoteEnd
+  singleText
+  imageText
+  valueText
+  shellText
+}
+
+@tokens {
+  space { $[ \t\r\u000b\u000c﻿]+ }
+  JsonString[@name=String] { '"' (!["\\\n] | "\\" ![\n])* '"' }
+  "," "]"
+}
+
+@external propSource dockerfileHighlighting from "./highlight.ts"

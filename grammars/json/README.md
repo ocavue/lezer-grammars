@@ -16,7 +16,7 @@ import { parser } from '@lezer-grammars/json'
 const tree = parser.parse('{"port": 3306}')
 ```
 
-With CodeMirror 6:
+With [CodeMirror 6](https://codemirror.net/):
 
 ```ts
 import { LanguageSupport, LRLanguage } from '@codemirror/language'
@@ -28,3 +28,7 @@ const json = new LanguageSupport(LRLanguage.define({ parser }))
 ## Credits
 
 The grammar is written by the authors of [`@lezer/json`](https://www.npmjs.com/package/@lezer/json) (MIT).
+
+## License
+
+MIT

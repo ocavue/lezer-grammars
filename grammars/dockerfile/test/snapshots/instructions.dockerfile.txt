@@ -1,0 +1,68 @@
+ 1 │ MAINTAINER Someone <someone@example.com>
+   │ └────────┤ └─────┤ └───────────────────┴─ Value · string
+   │          │       └─────────────────────── Value · string
+   │          └─────────────────────────────── Keyword · keyword
+   │                                           in Document › MaintainerInstruction
+ 2 │ EXPOSE 80/tcp $PORT
+   │ └────┤ └────┤ └───┴─ Variable · variableName2   in Document › ExposeInstruction › Value
+   │      │      └─────── Value · string             in Document › ExposeInstruction
+   │      └────────────── Keyword · keyword          in Document › ExposeInstruction
+ 3 │ USER app:app
+   │ └──┤ └─────┴─ Value · string
+   │    └───────── Keyword · keyword
+   │               in Document › UserInstruction
+ 4 │ WORKDIR /srv/$APP
+   │ └─────┤ └───┤└──┴─ Variable · variableName2   in Document › WorkdirInstruction › Value
+   │       │     └───── Value · string             in Document › WorkdirInstruction
+   │       └─────────── Keyword · keyword          in Document › WorkdirInstruction
+ 5 │ STOPSIGNAL SIGTERM
+   │ └────────┤ └─────┴─ Value · string
+   │          └───────── Keyword · keyword
+   │                     in Document › StopsignalInstruction
+ 6 │ HEALTHCHECK --interval=5m --timeout=3s \
+   │ └─────────┤ └────────┤│└┤ └───────┤│└┤ └─ LineContinuation · string2   in Document › HealthcheckInstruction
+   │           │          ││ │         ││ └─── Value · string               in Document › HealthcheckInstruction › Flag
+   │           │          ││ │         │└───── "=" · operator               in Document › HealthcheckInstruction › Flag
+   │           │          ││ │         └────── FlagName · propertyName      in Document › HealthcheckInstruction › Flag
+   │           │          ││ └──────────────── Value · string               in Document › HealthcheckInstruction › Flag
+   │           │          │└────────────────── "=" · operator               in Document › HealthcheckInstruction › Flag
+   │           │          └─────────────────── FlagName · propertyName      in Document › HealthcheckInstruction › Flag
+   │           └────────────────────────────── Keyword · keyword            in Document › HealthcheckInstruction
+ 7 │   CMD curl -f http://localhost/ || exit 1
+   │   └─┤ └─────────────────────────────────┴─ ShellCommand
+   │     └───────────────────────────────────── Keyword · keyword
+   │                                            in Document › HealthcheckInstruction › CmdInstruction
+ 8 │ HEALTHCHECK CMD ["curl", "-f", "http://localhost/"]
+   │ └─────────┤ └─┤ │└────┤│ └──┤│ └─────────────────┤└─ "]" · punctuation   in Document › HealthcheckInstruction › CmdInstruction › JsonArray
+   │           │   │ │     ││    ││                   └── String · string     in Document › HealthcheckInstruction › CmdInstruction › JsonArray
+   │           │   │ │     ││    │└────────────────────── "," · punctuation   in Document › HealthcheckInstruction › CmdInstruction › JsonArray
+   │           │   │ │     ││    └─────────────────────── String · string     in Document › HealthcheckInstruction › CmdInstruction › JsonArray
+   │           │   │ │     │└──────────────────────────── "," · punctuation   in Document › HealthcheckInstruction › CmdInstruction › JsonArray
+   │           │   │ │     └───────────────────────────── String · string     in Document › HealthcheckInstruction › CmdInstruction › JsonArray
+   │           │   │ └─────────────────────────────────── "[" · punctuation   in Document › HealthcheckInstruction › CmdInstruction › JsonArray
+   │           │   └───────────────────────────────────── Keyword · keyword   in Document › HealthcheckInstruction › CmdInstruction
+   │           └───────────────────────────────────────── Keyword · keyword   in Document › HealthcheckInstruction
+ 9 │ HEALTHCHECK NONE
+   │ └─────────┤ └──┴─ Keyword · keyword
+   │           └────── Keyword · keyword
+   │                   in Document › HealthcheckInstruction
+10 │ ONBUILD COPY . /app
+   │ └─────┤ └──┤ │ └──┴─ Value · string      in Document › OnbuildInstruction › CopyInstruction
+   │       │    │ └────── Value · string      in Document › OnbuildInstruction › CopyInstruction
+   │       │    └──────── Keyword · keyword   in Document › OnbuildInstruction › CopyInstruction
+   │       └───────────── Keyword · keyword   in Document › OnbuildInstruction
+11 │ onbuild run make
+   │ └─────┤ └─┤ └──┴─ ShellCommand        in Document › OnbuildInstruction › RunInstruction
+   │       │   └────── Keyword · keyword   in Document › OnbuildInstruction › RunInstruction
+   │       └────────── Keyword · keyword   in Document › OnbuildInstruction
+12 │ SHELL ["/bin/bash", "-c"]
+   │ └───┤ │└─────────┤│ └──┤└─ "]" · punctuation   in Document › ShellInstruction › JsonArray
+   │     │ │          ││    └── String · string     in Document › ShellInstruction › JsonArray
+   │     │ │          │└─────── "," · punctuation   in Document › ShellInstruction › JsonArray
+   │     │ │          └──────── String · string     in Document › ShellInstruction › JsonArray
+   │     │ └─────────────────── "[" · punctuation   in Document › ShellInstruction › JsonArray
+   │     └───────────────────── Keyword · keyword   in Document › ShellInstruction
+13 │ INCLUDE common.dockerfile
+   │ └─────┤ └───────────────┴─ Value · string
+   │       └─────────────────── InstructionName
+   │                            in Document › UnknownInstruction

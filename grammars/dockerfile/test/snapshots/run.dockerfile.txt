@@ -1,0 +1,31 @@
+1 │ RUN apt-get update && apt-get install -y curl
+  │ └─┤ └───────────────────────────────────────┴─ ShellCommand
+  │   └─────────────────────────────────────────── Keyword · keyword
+  │                                                in Document › RunInstruction
+2 │ RUN --mount=type=cache,target=/root/.cache --network=none pip install -r requirements.txt
+  │ └─┤ └─────┤│└────────────────────────────┤ └───────┤│└──┤ └─────────────────────────────┴─ ShellCommand              in Document › RunInstruction
+  │   │       ││                             │         ││   └───────────────────────────────── Value · string            in Document › RunInstruction › Flag
+  │   │       ││                             │         │└───────────────────────────────────── "=" · operator            in Document › RunInstruction › Flag
+  │   │       ││                             │         └────────────────────────────────────── FlagName · propertyName   in Document › RunInstruction › Flag
+  │   │       ││                             └──────────────────────────────────────────────── Value · string            in Document › RunInstruction › Flag
+  │   │       │└────────────────────────────────────────────────────────────────────────────── "=" · operator            in Document › RunInstruction › Flag
+  │   │       └─────────────────────────────────────────────────────────────────────────────── FlagName · propertyName   in Document › RunInstruction › Flag
+  │   └─────────────────────────────────────────────────────────────────────────────────────── Keyword · keyword         in Document › RunInstruction
+3 │ RUN echo "hello $USER" 'single $USER' ${HOME:-/root}
+  │ └─┤      └─────┤└───┤│ └────────────┤ └────────────┴─ Variable · variableName2   in Document › RunInstruction › ShellCommand
+  │   │            │    ││              └──────────────── String · string            in Document › RunInstruction › ShellCommand
+  │   │            │    │└─────────────────────────────── String · string            in Document › RunInstruction › ShellCommand
+  │   │            │    └──────────────────────────────── Variable · variableName2   in Document › RunInstruction › ShellCommand › String
+  │   │            └───────────────────────────────────── String · string            in Document › RunInstruction › ShellCommand
+  │   └────────────────────────────────────────────────── Keyword · keyword          in Document › RunInstruction
+4 │ RUN echo "escaped \" quote" a\ b don\'t
+  │ └─┤      └────────────────┴─ String · string     in Document › RunInstruction › ShellCommand
+  │   └───────────────────────── Keyword · keyword   in Document › RunInstruction
+5 │ CMD node server.js
+  │ └─┤ └────────────┴─ ShellCommand
+  │   └──────────────── Keyword · keyword
+  │                     in Document › CmdInstruction
+6 │ ENTRYPOINT exec top -b
+  │ └────────┤ └─────────┴─ ShellCommand
+  │          └───────────── Keyword · keyword
+  │                         in Document › EntrypointInstruction
