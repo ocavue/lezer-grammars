@@ -1,0 +1,879 @@
+@precedence {
+  member @left
+  call @left
+  postfix
+  prefix @right
+  cast @right
+  range @left
+  switchExpr @left
+  mult @left
+  add @left
+  shift @left
+  rel @left
+  eq @left
+  bitAnd @left
+  bitXor @left
+  bitOr @left
+  and @left
+  or @left
+  nullish @right
+  cond @right
+  assign @right
+  lambda @right
+  query @right
+  patNot
+  patAnd @left
+  patOr @left
+  else @right
+  statement
+}
+
+@top Program { topItem* }
+
+topItem {
+  ExternAliasDirective |
+  UsingDirective |
+  NamespaceDeclaration |
+  FileScopedNamespaceDeclaration |
+  typeDeclaration |
+  statement
+}
+
+ExternAliasDirective { externKeyword aliasKeyword Identifier ";" }
+
+UsingDirective {
+  globalKeyword? usingKeyword (staticKeyword | unsafeKeyword)? (Identifier "=")? type ";"
+}
+
+NamespaceDeclaration {
+  namespaceKeyword qualifiedName NamespaceBody
+}
+
+FileScopedNamespaceDeclaration { namespaceKeyword qualifiedName ";" }
+
+NamespaceBody { "{" namespaceItem* "}" }
+
+namespaceItem {
+  ExternAliasDirective |
+  UsingDirective |
+  AttributeList |
+  NamespaceDeclaration |
+  typeDeclaration |
+  ";"
+}
+
+qualifiedName { Identifier ("." Identifier)* }
+
+typeDeclaration {
+  ClassDeclaration |
+  StructDeclaration |
+  InterfaceDeclaration |
+  RecordDeclaration |
+  EnumDeclaration |
+  DelegateDeclaration
+}
+
+modifier {
+  publicKeyword | privateKeyword | protectedKeyword | internalKeyword |
+  readonlyKeyword | constKeyword | volatileKeyword | virtualKeyword | overrideKeyword |
+  abstractKeyword | sealedKeyword | externKeyword | unsafeKeyword | newKeyword ~new |
+  staticKeyword ~static |
+  asyncKeyword ~async | partialKeyword | requiredKeyword | fileKeyword | fixedKeyword ~fixed |
+  refKeyword | scopedKeyword
+}
+
+ClassDeclaration {
+  modifier* classKeyword TypeDefinition TypeParameters? ParamList? BaseList?
+  TypeConstraint* (ClassBody | ";")
+}
+
+StructDeclaration {
+  modifier* structKeyword TypeDefinition TypeParameters? ParamList? BaseList?
+  TypeConstraint* (ClassBody | ";")
+}
+
+InterfaceDeclaration {
+  modifier* interfaceKeyword TypeDefinition TypeParameters? BaseList?
+  TypeConstraint* (ClassBody | ";")
+}
+
+RecordDeclaration {
+  modifier* recordKeyword (classKeyword | structKeyword)? TypeDefinition TypeParameters?
+  ParamList? typeDeclarationTail
+}
+
+typeDeclarationTail { BaseList? TypeConstraint* (ClassBody | ";") }
+
+EnumDeclaration {
+  modifier* enumKeyword TypeDefinition (":" type)? EnumBody
+}
+
+EnumBody { "{" commaSep<EnumMember> "}" }
+
+EnumMember { AttributeList* PropertyDefinition ("=" expression)? }
+
+DelegateDeclaration {
+  modifier* delegateKeyword (refKeyword readonlyKeyword?)? type TypeDefinition TypeParameters? ParamList TypeConstraint* ";"
+}
+
+BaseList { ":" commaSep1<baseType> }
+
+baseType { type ArgumentList? }
+
+TypeConstraint {
+  whereKeyword TypeName ":" commaSep1<constraint>
+}
+
+constraint {
+  classKeyword nullableMark? |
+  structKeyword |
+  newKeyword "(" ")" |
+  defaultKeyword |
+  allowsKeyword refKeyword structKeyword |
+  type
+}
+
+ClassBody { "{" classMember* "}" }
+
+classMember {
+  AttributeList |
+  typeDeclaration |
+  FieldDeclaration |
+  EventFieldDeclaration |
+  EventDeclaration |
+  MethodDeclaration |
+  PropertyDeclaration |
+  IndexerDeclaration |
+  ConstructorDeclaration |
+  DestructorDeclaration |
+  OperatorDeclaration |
+  ConversionOperatorDeclaration |
+  ";"
+}
+
+FieldDeclaration { modifier* type commaSep1<VariableDeclarator> ";" }
+
+EventFieldDeclaration { modifier* eventKeyword type commaSep1<VariableDeclarator> ";" }
+
+EventDeclaration { modifier* eventKeyword type memberName AccessorList }
+
+MethodDeclaration {
+  modifier* type memberName ~fn TypeParameters? ParamList TypeConstraint* methodBody
+}
+
+PropertyDeclaration {
+  modifier* type memberName ~fn (
+    AccessorList ("=" variableInitializer ";")? |
+    arrowBody ";"
+  )
+}
+
+IndexerDeclaration {
+  modifier* type (explicitInterface)? thisKeyword BracketedParamList
+  (AccessorList | arrowBody ";")
+}
+
+memberName {
+  explicitInterface? (FunctionDefinition | PropertyDefinition)
+}
+
+explicitInterface { namedType ~fn "." }
+
+ConstructorDeclaration {
+  modifier* FunctionDefinition ~fn ParamList ConstructorInitializer? methodBody
+}
+
+ConstructorInitializer { ":" (baseKeyword | thisKeyword) ArgumentList }
+
+DestructorDeclaration { modifier* "~" FunctionDefinition ParamList methodBody }
+
+OperatorDeclaration {
+  modifier* type explicitInterface? operatorKeyword checkedKeyword? overloadableOperator ParamList methodBody
+}
+
+overloadableOperator {
+  "+" | "-" | "!" | "~" | "++" | "--" | "*" | "/" | "%" | "&" | "|" | xorOperator |
+  "<<" | ">" ">" | ">" ">" ">" | "==" | "!=" | ">" | lessThan | ">=" | "<=" |
+  trueKeyword | falseKeyword |
+  "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | ">>>="
+}
+
+ConversionOperatorDeclaration {
+  modifier* (implicitKeyword | explicitKeyword) explicitInterface? operatorKeyword checkedKeyword? type ParamList methodBody
+}
+
+methodBody { Block | arrowBody ";" | ";" }
+
+arrowBody { "=>" refKeyword? throwOrExpression }
+
+throwOrExpression { expression | ThrowExpression }
+
+AccessorList { "{" (AttributeList | Accessor)* "}" }
+
+Accessor {
+  modifier* (getKeyword | setKeyword | initKeyword | addKeyword | removeKeyword)
+  (Block | arrowBody ";" | ";")
+}
+
+ParamList { "(" commaSep<Parameter> ")" }
+
+BracketedParamList { "[" commaSep<Parameter> "]" }
+
+Parameter {
+  AttributeList* paramModifier* (type VariableDefinition ~decl ("=" expression)? | arglistKeyword)
+}
+
+paramModifier {
+  thisKeyword | refKeyword | outKeyword | inKeyword | paramsKeyword | scopedKeyword | readonlyKeyword
+}
+
+TypeParameters { typeArgsOpen commaSep1<TypeParameter> ">" }
+
+TypeParameter { AttributeList* (inKeyword | outKeyword)? TypeDefinition }
+
+AttributeList { attributeListBody }
+
+statementAttribute[@name=AttributeList,@dynamicPrecedence=1] { attributeListBody ~lattr }
+
+lambdaAttribute[@name=AttributeList] { attributeListBody ~lattr }
+
+attributeListBody {
+  "[" (AttributeTarget ":")? Attribute ("," Attribute)* ","? "]"
+}
+
+AttributeTarget { Identifier ~attr | returnKeyword | eventKeyword }
+
+Attribute { namedType AttributeArgumentList? }
+
+AttributeArgumentList { "(" commaSep<attributeArgument> ")" }
+
+attributeArgument {
+  expression |
+  NamedArgument |
+  AttributeNamedArgument { PropertyName "=" expression }
+}
+
+TypeArguments[@dynamicPrecedence=1] { typeArgsOpen (commaSep1<type> | ","*) ">" }
+
+type {
+  namedType |
+  ArrayType { type ~arr "[" ","* "]" } |
+  NullableType { type nullableMark } |
+  PointerType { type ~ptr "*" } |
+  TupleType |
+  FunctionPointerType
+}
+
+namedType {
+  TypeName ~id |
+  PredefinedType ~id |
+  DynamicType |
+  QualifiedType |
+  GenericType { (TypeName ~id | QualifiedType) TypeArguments }
+}
+
+QualifiedType { namedType ~id ~fn ("." | "::") TypeName ~id }
+
+TupleType[@dynamicPrecedence=-1] { "(" tupleTypeElement ("," tupleTypeElement)+ ")" }
+
+tupleTypeElement { type ~ptype (VariableDefinition ~decl ~ptype)? }
+
+FunctionPointerType {
+  delegateKeyword "*" (Identifier ("[" commaSep<Identifier> "]")?)? typeArgsOpen commaSep1<paramModifier* type> ">"
+}
+
+PredefinedType {
+  boolKeyword | byteKeyword | sbyteKeyword | charKeyword | decimalKeyword | doubleKeyword |
+  floatKeyword | intKeyword | uintKeyword | longKeyword | ulongKeyword | shortKeyword |
+  ushortKeyword | objectKeyword | stringKeyword | voidKeyword
+}
+
+DynamicType[@name=PredefinedType] { dynamicKeyword }
+
+Block { "{" statement* "}" }
+
+statement[@isGroup=Statement] {
+  statementAttribute |
+  Block |
+  LocalDeclarationStatement |
+  LocalFunctionDeclaration |
+  ExpressionStatement |
+  IfStatement |
+  SwitchStatement |
+  WhileStatement |
+  DoStatement |
+  ForStatement |
+  ForeachStatement |
+  BreakStatement |
+  ContinueStatement |
+  GotoStatement |
+  ReturnStatement |
+  ThrowStatement |
+  YieldStatement |
+  TryStatement |
+  CheckedStatement |
+  LockStatement |
+  UsingStatement |
+  FixedStatement |
+  UnsafeStatement |
+  LabeledStatement |
+  EmptyStatement { ";" }
+}
+
+LocalDeclarationStatement[@dynamicPrecedence=1] {
+  (awaitKeyword? usingKeyword | modifier*) localDeclaration ";"
+}
+
+localDeclaration {
+  type ~decl commaSep1<VariableDeclarator> |
+  varKeyword ~decl (commaSep1<VariableDeclarator> | TupleDesignation "=" expression)
+}
+
+VariableDeclarator {
+  VariableDefinition ~decl ("[" expression "]")? ("=" variableInitializer)?
+}
+
+variableInitializer { refKeyword? expression | InitializerExpression }
+
+LocalFunctionDeclaration {
+  modifier* type FunctionDefinition ~fn TypeParameters? ParamList TypeConstraint* methodBody
+}
+
+ExpressionStatement { expression ~decl ";" }
+
+IfStatement {
+  ifKeyword ParenthesizedExpression statement (!else elseKeyword statement)?
+}
+
+SwitchStatement {
+  switchKeyword ParenthesizedExpression SwitchBlock
+}
+
+SwitchBlock { "{" (CaseLabel | DefaultLabel | statement)* "}" }
+
+CaseLabel { caseKeyword pattern WhenClause? ":" }
+
+DefaultLabel { defaultKeyword ":" }
+
+WhenClause { whenKeyword expression }
+
+WhileStatement { whileKeyword ParenthesizedExpression statement }
+
+DoStatement { doKeyword statement whileKeyword ParenthesizedExpression ";" }
+
+ForStatement {
+  forKeyword "(" (modifier* localDeclaration | commaSep<expression>) ";" expression? ";" commaSep<expression> ")" statement
+}
+
+ForeachStatement {
+  awaitKeyword? foreachKeyword "(" foreachVariable inKeyword expression ")" statement
+}
+
+foreachVariable {
+  refKeyword? readonlyKeyword? type ~decl VariableDefinition |
+  varKeyword ~decl VariableDesignation |
+  expression ~decl
+}
+
+VariableDesignation {
+  VariableDefinition ~decl |
+  "(" commaSep<VariableDesignation> ")"
+}
+
+TupleDesignation[@name=VariableDesignation] { "(" commaSep<VariableDesignation> ")" }
+
+BreakStatement { breakKeyword ";" }
+
+ContinueStatement { continueKeyword ";" }
+
+GotoStatement { gotoKeyword (LabelName | caseKeyword expression | defaultKeyword) ";" }
+
+ReturnStatement { returnKeyword (refKeyword? expression)? ";" }
+
+ThrowStatement { throwKeyword expression? ";" }
+
+YieldStatement { yieldKeyword (returnKeyword expression | breakKeyword) ";" }
+
+TryStatement { tryKeyword Block CatchClause* FinallyClause? }
+
+CatchClause {
+  catchKeyword ("(" type VariableDefinition? ")")? (whenKeyword ParenthesizedExpression)? Block
+}
+
+FinallyClause { finallyKeyword Block }
+
+CheckedStatement { (checkedKeyword | uncheckedKeyword) Block }
+
+LockStatement { lockKeyword ParenthesizedExpression statement }
+
+UsingStatement {
+  awaitKeyword? usingKeyword "(" (localDeclaration | expression ~decl) ")" statement
+}
+
+FixedStatement { fixedKeyword ~fixed "(" type commaSep1<VariableDeclarator> ")" statement }
+
+UnsafeStatement { unsafeKeyword Block }
+
+LabeledStatement { Label statement }
+
+Label { identifier ":" }
+
+LabelName { identifier }
+
+expression[@isGroup=Expression] {
+  AssignmentExpression |
+  ConditionalExpression |
+  BinaryExpression |
+  IsExpression |
+  AsExpression |
+  UnaryExpression |
+  UpdateExpression |
+  AwaitExpression |
+  CastExpression |
+  RangeExpression |
+  OpenRangeExpression |
+  IndexFromEndExpression |
+  SwitchExpression |
+  WithExpression |
+  LambdaExpression |
+  QueryExpression |
+  postfixExpression
+}
+
+AssignmentExpression {
+  expression !assign ("=" refKeyword? | assignOp) expression |
+  expression !assign "=" InitializerExpression
+}
+
+assignOp {
+  "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | ">>>=" | "??="
+}
+
+ConditionalExpression {
+  expression !cond conditionalMark refKeyword? throwOrExpression ":" refKeyword? throwOrExpression
+}
+
+BinaryExpression {
+  expression !nullish "??" throwOrExpression |
+  expression !or "||" expression |
+  expression !and "&&" expression |
+  expression !bitOr "|" expression |
+  expression !bitXor xorOperator expression |
+  expression !bitAnd "&" expression |
+  expression !eq ("==" | "!=") expression |
+  expression !rel (lessThan | ">" | "<=" | ">=") expression |
+  expression !shift ("<<" | ">" ">" | ">" ">" ">") expression |
+  expression !add ("+" | "-") expression |
+  expression !mult ("*" | "/" | "%") expression
+}
+
+IsExpression { expression !rel isKeyword pattern }
+
+AsExpression { expression !rel asKeyword type }
+
+UnaryExpression {
+  ("+" | "-" | "!" | "~" | "&" | "*") !prefix expression
+}
+
+UpdateExpression {
+  ("++" | "--") !prefix expression |
+  expression !postfix ("++" | "--")
+}
+
+AwaitExpression { awaitKeyword !prefix expression }
+
+CastExpression { castOpen type ")" !cast expression }
+
+RangeExpression {
+  expression !range ".." expression |
+  ".." !range expression
+}
+
+OpenRangeExpression[@name=RangeExpression,@dynamicPrecedence=-1] {
+  expression !range ".." |
+  ".."
+}
+
+IndexFromEndExpression[@name=UnaryExpression] { indexHat !prefix expression }
+
+SwitchExpression {
+  expression !switchExpr switchKeyword "{" commaSep<SwitchExpressionArm> "}"
+}
+
+SwitchExpressionArm { pattern WhenClause? "=>" throwOrExpression }
+
+WithExpression { expression !switchExpr withKeyword InitializerExpression }
+
+LambdaExpression {
+  lambdaAttribute* lambdaModifier* (namedType? LambdaParamList | VariableDefinition ~lambda) "=>" !lambda
+  (Block | refKeyword? throwOrExpression)
+}
+
+lambdaModifier { asyncKeyword ~async | staticKeyword ~static }
+
+LambdaParamList { lambdaOpen commaSep<LambdaParameter> ")" }
+
+LambdaParameter {
+  AttributeList* paramModifier* (type ~fn)? VariableDefinition ("=" expression)?
+}
+
+AnonymousMethodExpression {
+  (asyncKeyword ~async)? delegateKeyword ParamList? Block
+}
+
+ThrowExpression { throwKeyword !assign expression }
+
+DeclarationExpression[@dynamicPrecedence=-1] { (type ~decl | varKeyword) VariableDesignation }
+
+QueryExpression { FromClause queryBody }
+
+queryBody {
+  (FromClause | LetClause | WhereClause | JoinClause | OrderByClause)*
+  (SelectClause | GroupClause) ~into QueryContinuation?
+}
+
+FromClause { fromKeyword (type ~decl)? VariableDefinition ~decl inKeyword expression }
+
+LetClause { letKeyword VariableDefinition "=" expression }
+
+WhereClause { whereKeyword expression }
+
+JoinClause {
+  joinKeyword (type ~decl)? VariableDefinition ~decl inKeyword expression onKeyword expression
+  equalsKeyword expression (intoKeyword VariableDefinition)?
+}
+
+OrderByClause { orderbyKeyword commaSep1<Ordering> }
+
+Ordering { expression (ascendingKeyword | descendingKeyword)? }
+
+SelectClause { selectKeyword !query expression }
+
+GroupClause { groupKeyword expression byKeyword !query expression }
+
+QueryContinuation { intoKeyword ~into VariableDefinition queryBody }
+
+postfixExpression {
+  primary |
+  MemberExpression {
+    postfixExpression !member ("." | nullDot | "->") (PropertyName ~id | GenericName { PropertyName TypeArguments })
+  } |
+  QualifiedAliasExpression { Identifier ~id "::" PropertyName } |
+  CallExpression { postfixExpression !call ArgumentList } |
+  IndexExpression { postfixExpression !member ("[" | "?[") commaSep1<argument> "]" } |
+  NonNullExpression { postfixExpression !member "!" }
+}
+
+primary {
+  VariableName ~id ~lambda ~attr |
+  GenericName { VariableName ~id TypeArguments } |
+  PredefinedType ~id |
+  thisKeyword |
+  baseKeyword |
+  literal |
+  ParenthesizedExpression |
+  TupleExpression |
+  ObjectCreationExpression |
+  ArrayCreationExpression |
+  AnonymousMethodExpression |
+  CollectionExpression |
+  TypeofExpression { typeofKeyword "(" type ")" } |
+  SizeofExpression { sizeofKeyword "(" type ")" } |
+  DefaultExpression { defaultKeyword !member "(" type ")" | defaultKeyword } |
+  CheckedExpression { (checkedKeyword | uncheckedKeyword) "(" expression ")" } |
+  StackallocExpression |
+  RefTypeExpression { (makerefKeyword | reftypeKeyword | refvalueKeyword) ArgumentList }
+}
+
+literal {
+  Number |
+  Boolean { trueKeyword | falseKeyword } |
+  nullKeyword |
+  Character |
+  String |
+  RawString
+}
+
+ParenthesizedExpression { "(" expression ")" }
+
+TupleExpression { "(" argument ("," argument)+ ")" }
+
+ObjectCreationExpression {
+  newKeyword ~new (
+    type (ArgumentList InitializerExpression? | InitializerExpression) |
+    ArgumentList InitializerExpression? |
+    InitializerExpression
+  )
+}
+
+ArrayCreationExpression {
+  newKeyword ~new (
+    type ~arr "[" commaSep1<expression> "]" (!member rank)* InitializerExpression? |
+    "[" ","* "]" InitializerExpression
+  )
+}
+
+rank { "[" ","* "]" }
+
+StackallocExpression {
+  stackallocKeyword (type ~arr "[" expression "]" InitializerExpression? | type InitializerExpression | "[" "]" InitializerExpression)
+}
+
+InitializerExpression { "{" commaSep<expression | InitializerExpression> "}" }
+
+CollectionExpression { "[" commaSep<expression> "]" }
+
+ArgumentList { "(" commaSep<argument> ")" }
+
+argument {
+  NamedArgument |
+  (refKeyword | outKeyword | inKeyword)? (expression | DeclarationExpression)
+}
+
+NamedArgument { Label (refKeyword | outKeyword | inKeyword)? (expression | DeclarationExpression) }
+
+pattern[@isGroup=Pattern] {
+  LogicalPattern {
+    pattern !patOr orKeyword pattern |
+    pattern !patAnd andKeyword pattern
+  } |
+  NotPattern { notKeyword !patNot pattern } |
+  ParenthesizedPattern[@dynamicPrecedence=1] { "(" pattern ~ppat ")" } |
+  DiscardPattern { discard } |
+  RelationalPattern { (lessThan | ">" | "<=" | ">=" | "==" | "!=") patternValue } |
+  DeclarationPattern { type ~ptype VariableDefinition ~ptype ~decl } |
+  VarPattern { varKeyword designation } |
+  RecursivePattern |
+  ListPattern |
+  TypePattern { type ~ptype ~ptr } |
+  ConstantPattern { constantValue ~cp | PatternBinary ~cp }
+}
+
+designation[@name=VariableDesignation] {
+  VariableDefinition ~ptype |
+  "(" commaSep<designation> ")"
+}
+
+RecursivePattern {
+  type? (PositionalPatternClause PropertyPatternClause? | PropertyPatternClause) VariableDefinition?
+}
+
+PositionalPatternClause { "(" commaSep<subpattern> ")" }
+
+PropertyPatternClause { "{" commaSep<subpattern> "}" }
+
+subpattern { (PropertyName ~ptype ("." PropertyName)* ":")? pattern ~ppat }
+
+ListPattern { "[" commaSep<pattern | SlicePattern> "]" VariableDefinition? }
+
+SlicePattern { ".." pattern? }
+
+constantValue {
+  literal |
+  ("-" | "+") Number |
+  DefaultExpression { defaultKeyword } |
+  CallExpression { VariableName ArgumentList } |
+  CastExpression { castOpen type ")" !cast postfixExpression }
+}
+
+patternValue { patternOperand | PatternBinary ~cp }
+
+PatternBinary[@name=BinaryExpression] {
+  patternValue !add ("+" | "-") patternValue |
+  patternValue !mult ("*" | "/" | "%") patternValue |
+  patternValue !shift "<<" patternValue |
+  patternValue !bitAnd "&" patternValue |
+  patternValue !bitOr "|" patternValue
+}
+
+patternOperand {
+  constantValue ~cp |
+  UnaryExpression { "-" !prefix (VariableName ~id | PredefinedType) ("." PropertyName)* } |
+  (VariableName ~id | PredefinedType ~id) ("." PropertyName)*
+}
+
+commaSep<x> { (x ("," x)*)? ","? }
+
+commaSep1<x> { x ("," x)* }
+
+Identifier { identifier }
+VariableName { identifier ~id }
+VariableDefinition { identifier ~decl }
+TypeName { identifier ~id }
+TypeDefinition { identifier }
+PropertyName { identifier ~id }
+PropertyDefinition { identifier ~fn }
+FunctionDefinition { identifier ~fn }
+
+abstractKeyword[@name=abstract] { @specialize<identifier, "abstract"> }
+asKeyword[@name=as] { @specialize<identifier, "as"> }
+baseKeyword[@name=base] { @specialize<identifier, "base"> }
+boolKeyword[@name=bool] { @specialize<identifier, "bool"> }
+breakKeyword[@name=break] { @specialize<identifier, "break"> }
+byteKeyword[@name=byte] { @specialize<identifier, "byte"> }
+caseKeyword[@name=case] { @specialize<identifier, "case"> }
+catchKeyword[@name=catch] { @specialize<identifier, "catch"> }
+charKeyword[@name=char] { @specialize<identifier, "char"> }
+checkedKeyword[@name=checked] { @specialize<identifier, "checked"> }
+classKeyword[@name=class] { @specialize<identifier, "class"> }
+constKeyword[@name=const] { @specialize<identifier, "const"> }
+continueKeyword[@name=continue] { @specialize<identifier, "continue"> }
+decimalKeyword[@name=decimal] { @specialize<identifier, "decimal"> }
+defaultKeyword[@name=default] { @specialize<identifier, "default"> }
+delegateKeyword[@name=delegate] { @specialize<identifier, "delegate"> }
+doKeyword[@name=do] { @specialize<identifier, "do"> }
+doubleKeyword[@name=double] { @specialize<identifier, "double"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+enumKeyword[@name=enum] { @specialize<identifier, "enum"> }
+eventKeyword[@name=event] { @specialize<identifier, "event"> }
+explicitKeyword[@name=explicit] { @specialize<identifier, "explicit"> }
+externKeyword[@name=extern] { @specialize<identifier, "extern"> }
+falseKeyword[@name=false] { @specialize<identifier, "false"> }
+finallyKeyword[@name=finally] { @specialize<identifier, "finally"> }
+fixedKeyword[@name=fixed] { @specialize<identifier, "fixed"> }
+floatKeyword[@name=float] { @specialize<identifier, "float"> }
+forKeyword[@name=for] { @specialize<identifier, "for"> }
+foreachKeyword[@name=foreach] { @specialize<identifier, "foreach"> }
+gotoKeyword[@name=goto] { @specialize<identifier, "goto"> }
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+implicitKeyword[@name=implicit] { @specialize<identifier, "implicit"> }
+inKeyword[@name=in] { @specialize<identifier, "in"> }
+intKeyword[@name=int] { @specialize<identifier, "int"> }
+interfaceKeyword[@name=interface] { @specialize<identifier, "interface"> }
+internalKeyword[@name=internal] { @specialize<identifier, "internal"> }
+isKeyword[@name=is] { @specialize<identifier, "is"> }
+lockKeyword[@name=lock] { @specialize<identifier, "lock"> }
+longKeyword[@name=long] { @specialize<identifier, "long"> }
+namespaceKeyword[@name=namespace] { @specialize<identifier, "namespace"> }
+newKeyword[@name=new] { @specialize<identifier, "new"> }
+nullKeyword[@name=null] { @specialize<identifier, "null"> }
+objectKeyword[@name=object] { @specialize<identifier, "object"> }
+operatorKeyword[@name=operator] { @specialize<identifier, "operator"> }
+outKeyword[@name=out] { @specialize<identifier, "out"> }
+overrideKeyword[@name=override] { @specialize<identifier, "override"> }
+paramsKeyword[@name=params] { @specialize<identifier, "params"> }
+privateKeyword[@name=private] { @specialize<identifier, "private"> }
+protectedKeyword[@name=protected] { @specialize<identifier, "protected"> }
+publicKeyword[@name=public] { @specialize<identifier, "public"> }
+readonlyKeyword[@name=readonly] { @specialize<identifier, "readonly"> }
+refKeyword[@name=ref] { @specialize<identifier, "ref"> }
+returnKeyword[@name=return] { @specialize<identifier, "return"> }
+sbyteKeyword[@name=sbyte] { @specialize<identifier, "sbyte"> }
+sealedKeyword[@name=sealed] { @specialize<identifier, "sealed"> }
+shortKeyword[@name=short] { @specialize<identifier, "short"> }
+sizeofKeyword[@name=sizeof] { @specialize<identifier, "sizeof"> }
+stackallocKeyword[@name=stackalloc] { @specialize<identifier, "stackalloc"> }
+staticKeyword[@name=static] { @specialize<identifier, "static"> }
+stringKeyword[@name=string] { @specialize<identifier, "string"> }
+structKeyword[@name=struct] { @specialize<identifier, "struct"> }
+switchKeyword[@name=switch] { @specialize<identifier, "switch"> }
+thisKeyword[@name=this] { @specialize<identifier, "this"> }
+throwKeyword[@name=throw] { @specialize<identifier, "throw"> }
+trueKeyword[@name=true] { @specialize<identifier, "true"> }
+tryKeyword[@name=try] { @specialize<identifier, "try"> }
+typeofKeyword[@name=typeof] { @specialize<identifier, "typeof"> }
+uintKeyword[@name=uint] { @specialize<identifier, "uint"> }
+ulongKeyword[@name=ulong] { @specialize<identifier, "ulong"> }
+uncheckedKeyword[@name=unchecked] { @specialize<identifier, "unchecked"> }
+unsafeKeyword[@name=unsafe] { @specialize<identifier, "unsafe"> }
+ushortKeyword[@name=ushort] { @specialize<identifier, "ushort"> }
+usingKeyword[@name=using] { @specialize<identifier, "using"> }
+virtualKeyword[@name=virtual] { @specialize<identifier, "virtual"> }
+voidKeyword[@name=void] { @specialize<identifier, "void"> }
+volatileKeyword[@name=volatile] { @specialize<identifier, "volatile"> }
+whileKeyword[@name=while] { @specialize<identifier, "while"> }
+arglistKeyword[@name=__arglist] { @specialize<identifier, "__arglist"> }
+makerefKeyword[@name=__makeref] { @specialize<identifier, "__makeref"> }
+reftypeKeyword[@name=__reftype] { @specialize<identifier, "__reftype"> }
+refvalueKeyword[@name=__refvalue] { @specialize<identifier, "__refvalue"> }
+
+@external tokens contextualKeywordTokenizer from "./tokens.ts" {
+  addKeyword[@name=add], aliasKeyword[@name=alias], allowsKeyword[@name=allows],
+  andKeyword[@name=and], ascendingKeyword[@name=ascending], asyncKeyword[@name=async],
+  awaitKeyword[@name=await], byKeyword[@name=by], descendingKeyword[@name=descending],
+  dynamicKeyword[@name=dynamic], equalsKeyword[@name=equals], fileKeyword[@name=file],
+  fromKeyword[@name=from], getKeyword[@name=get], globalKeyword[@name=global],
+  groupKeyword[@name=group], initKeyword[@name=init], intoKeyword[@name=into],
+  joinKeyword[@name=join], letKeyword[@name=let], notKeyword[@name=not], onKeyword[@name=on],
+  orKeyword[@name=or], orderbyKeyword[@name=orderby], partialKeyword[@name=partial],
+  recordKeyword[@name=record], removeKeyword[@name=remove], requiredKeyword[@name=required],
+  scopedKeyword[@name=scoped], selectKeyword[@name=select], setKeyword[@name=set],
+  varKeyword[@name=var], whenKeyword[@name=when], whereKeyword[@name=where], discard[@name=_],
+  withKeyword[@name=with], yieldKeyword[@name=yield]
+}
+
+@external tokens punctuationTokenizer from "./tokens.ts" {
+  typeArgsOpen[@name="<"], lessThan[@name="<"], castOpen[@name="("], lambdaOpen[@name="("],
+  nullableMark[@name="?"], conditionalMark[@name="?"], nullDot[@name="?."],
+  indexHat[@name="^"], xorOperator[@name="^"]
+}
+
+@skip {} {
+  String {
+    stringStart (stringContent | Escape)* stringEnd |
+    verbatimStart (verbatimContent | Escape)* verbatimEnd |
+    interpolatedStart (interpolatedContent | Escape | Interpolation)* interpolatedEnd |
+    verbatimInterpolatedStart (verbatimInterpolatedContent | Escape | Interpolation)* verbatimInterpolatedEnd |
+    rawInterpolatedStart (rawContent | RawInterpolation)* rawEnd
+  }
+}
+
+Interpolation {
+  interpolationStart expression ("," expression)? FormatSpecifier? interpolationEnd
+}
+
+RawInterpolation[@name=Interpolation] {
+  rawInterpolationStart expression ("," expression)? FormatSpecifier? rawInterpolationEnd
+}
+
+@external tokens stringTokenizer from "./tokens.ts" {
+  stringContent, stringEnd, verbatimContent, verbatimEnd, interpolatedContent, interpolatedEnd,
+  verbatimInterpolatedContent, verbatimInterpolatedEnd, rawContent, rawEnd, Escape,
+  interpolationStart[@name="{"], interpolationEnd[@name="}"], rawInterpolationStart[@name="{"],
+  rawInterpolationEnd[@name="}"], FormatSpecifier
+}
+
+@external tokens rawStringTokenizer from "./tokens.ts" { RawString, rawInterpolatedStart }
+
+@external tokens commentTokenizer from "./tokens.ts" {
+  LineComment, BlockComment, DocComment, PreprocessorDirective, DisabledText
+}
+
+@context rawStringContext from "./tokens.ts"
+
+@skip { space | LineComment | BlockComment | DocComment | PreprocessorDirective | DisabledText }
+
+@tokens {
+  space { ($[ \t\n\r\u000B\u000C\u00A0] | "\uFEFF")+ }
+  identifierStart { $[a-zA-Z_\u00AA\u00B5\u00BAÀ-῿Ⰰ-퟿豈-﷿ﹰ-﻾＀-￯] }
+  identifierChar { identifierStart | $[0-9] }
+  identifier { "@"? identifierStart identifierChar* }
+  digits { $[0-9] $[0-9_]* }
+  exponent { $[eE] $[+\-]? digits }
+  integerSuffix { $[uUlL] $[uUlL]? }
+  realSuffix { $[fFdDmM] }
+  Number {
+    ("0x" | "0X") $[0-9a-fA-F_]+ integerSuffix? |
+    ("0b" | "0B") $[01_]+ integerSuffix? |
+    digits integerSuffix? |
+    digits ("." digits)? exponent? realSuffix? |
+    "." digits exponent? realSuffix?
+  }
+  Character { "'" (![\\'\n] | "\\" ![\n] $[0-9a-fA-F]*) "'" }
+  stringStart { '"' }
+  verbatimStart { '@"' }
+  interpolatedStart { '$"' }
+  verbatimInterpolatedStart { '$@"' | '@$"' }
+  @precedence { verbatimStart, verbatimInterpolatedStart, identifier }
+  "=" "==" "!=" "<=" ">=" ">" "=>"
+  "+" "-" "*" "/" "%" "<<" "&" "|" "~" "!"
+  "&&" "||" "??" "++" "--" "->"
+  "+=" "-=" "*=" "/=" "%=" "<<=" ">>=" ">>>=" "&=" "^=" "|=" "??="
+  "." ".." "::"
+  "(" ")" "[" "?[" "]" "{" "}" "," ";" ":"
+  @precedence { Number, "..", "." }
+}
+
+@external propSource csharpHighlighting from "./highlight.ts"
+
+@detectDelim

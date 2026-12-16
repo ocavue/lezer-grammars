@@ -1,0 +1,346 @@
+ 1 │ using System.Text.Json;
+   │ └───┤ └────┤│└──┤│└──┤└─ ";" · punctuation     in Program › UsingDirective
+   │     │      ││   ││   └── TypeName · typeName   in Program › UsingDirective › QualifiedType
+   │     │      ││   │└────── "." · operator        in Program › UsingDirective › QualifiedType
+   │     │      ││   └─────── TypeName · typeName   in Program › UsingDirective › QualifiedType › QualifiedType
+   │     │      │└─────────── "." · operator        in Program › UsingDirective › QualifiedType › QualifiedType
+   │     │      └──────────── TypeName · typeName   in Program › UsingDirective › QualifiedType › QualifiedType
+   │     └─────────────────── using · keyword       in Program › UsingDirective
+ 2 │
+ 3 │ namespace Shop.Orders;
+   │ └───────┤ └──┤│└────┤└─ ";" · punctuation
+   │         │    ││     └── Identifier · namespace
+   │         │    │└──────── "." · operator
+   │         │    └───────── Identifier · namespace
+   │         └────────────── namespace · keyword
+   │                         in Program › FileScopedNamespaceDeclaration
+ 4 │
+ 5 │ /// <summary>An order line with a price in cents.</summary>
+   │ └─────────────────────────────────────────────────────────┴─ DocComment · comment
+   │                                                              in Program
+ 6 │ public record Line(string Sku, int Quantity, long PriceCents);
+   │ └────┤ └────┤ └──┤│└────┤ └─┤│ └─┤ └──────┤│ └──┤ └────────┤│└─ ";" · punctuation                              in Program › RecordDeclaration
+   │      │      │    ││     │   ││   │        ││    │          │└── ")" · punctuation                              in Program › RecordDeclaration › ParamList
+   │      │      │    ││     │   ││   │        ││    │          └─── VariableDefinition · variableName.definition   in Program › RecordDeclaration › ParamList › Parameter
+   │      │      │    ││     │   ││   │        ││    └────────────── long · typeName                                in Program › RecordDeclaration › ParamList › Parameter › PredefinedType
+   │      │      │    ││     │   ││   │        │└─────────────────── "," · punctuation                              in Program › RecordDeclaration › ParamList
+   │      │      │    ││     │   ││   │        └──────────────────── VariableDefinition · variableName.definition   in Program › RecordDeclaration › ParamList › Parameter
+   │      │      │    ││     │   ││   └───────────────────────────── int · typeName                                 in Program › RecordDeclaration › ParamList › Parameter › PredefinedType
+   │      │      │    ││     │   │└───────────────────────────────── "," · punctuation                              in Program › RecordDeclaration › ParamList
+   │      │      │    ││     │   └────────────────────────────────── VariableDefinition · variableName.definition   in Program › RecordDeclaration › ParamList › Parameter
+   │      │      │    ││     └────────────────────────────────────── string · typeName                              in Program › RecordDeclaration › ParamList › Parameter › PredefinedType
+   │      │      │    │└──────────────────────────────────────────── "(" · punctuation                              in Program › RecordDeclaration › ParamList
+   │      │      │    └───────────────────────────────────────────── TypeDefinition · typeName                      in Program › RecordDeclaration
+   │      │      └────────────────────────────────────────────────── record · keyword                               in Program › RecordDeclaration
+   │      └───────────────────────────────────────────────────────── public · keyword                               in Program › RecordDeclaration
+ 7 │
+ 8 │ public sealed class OrderService(IRepository repository, ILogger<OrderService> logger)
+   │ └────┤ └────┤ └───┤ └──────────┤│└─────────┤ └────────┤│ └─────┤│└──────────┤│ └────┤└─ ")" · punctuation                              in Program › ClassDeclaration › ParamList
+   │      │      │     │            ││          │          ││       ││           ││      └── VariableDefinition · variableName.definition   in Program › ClassDeclaration › ParamList › Parameter
+   │      │      │     │            ││          │          ││       ││           │└───────── ">" · operator                                 in Program › ClassDeclaration › ParamList › Parameter › GenericType › TypeArguments
+   │      │      │     │            ││          │          ││       ││           └────────── TypeName · typeName                            in Program › ClassDeclaration › ParamList › Parameter › GenericType › TypeArguments
+   │      │      │     │            ││          │          ││       │└────────────────────── "<" · operator                                 in Program › ClassDeclaration › ParamList › Parameter › GenericType › TypeArguments
+   │      │      │     │            ││          │          ││       └─────────────────────── TypeName · typeName                            in Program › ClassDeclaration › ParamList › Parameter › GenericType
+   │      │      │     │            ││          │          │└─────────────────────────────── "," · punctuation                              in Program › ClassDeclaration › ParamList
+   │      │      │     │            ││          │          └──────────────────────────────── VariableDefinition · variableName.definition   in Program › ClassDeclaration › ParamList › Parameter
+   │      │      │     │            ││          └─────────────────────────────────────────── TypeName · typeName                            in Program › ClassDeclaration › ParamList › Parameter
+   │      │      │     │            │└────────────────────────────────────────────────────── "(" · punctuation                              in Program › ClassDeclaration › ParamList
+   │      │      │     │            └─────────────────────────────────────────────────────── TypeDefinition · typeName                      in Program › ClassDeclaration
+   │      │      │     └──────────────────────────────────────────────────────────────────── class · keyword                                in Program › ClassDeclaration
+   │      │      └────────────────────────────────────────────────────────────────────────── sealed · keyword                               in Program › ClassDeclaration
+   │      └───────────────────────────────────────────────────────────────────────────────── public · keyword                               in Program › ClassDeclaration
+ 9 │ {
+   │ └─ "{" · punctuation
+   │    in Program › ClassDeclaration › ClassBody
+10 │     private readonly Dictionary<string, Order> _cache = new();
+   │     └─────┤ └──────┤ └────────┤│└────┤│ └───┤│ └────┤ │ └─┤││└─ ";" · punctuation                              in Program › ClassDeclaration › ClassBody › FieldDeclaration
+   │           │        │          ││     ││     ││      │ │   ││└── ")" · punctuation                              in Program › ClassDeclaration › ClassBody › FieldDeclaration › VariableDeclarator › ObjectCreationExpression › ArgumentList
+   │           │        │          ││     ││     ││      │ │   │└─── "(" · punctuation                              in Program › ClassDeclaration › ClassBody › FieldDeclaration › VariableDeclarator › ObjectCreationExpression › ArgumentList
+   │           │        │          ││     ││     ││      │ │   └──── new · keyword                                  in Program › ClassDeclaration › ClassBody › FieldDeclaration › VariableDeclarator › ObjectCreationExpression
+   │           │        │          ││     ││     ││      │ └──────── "=" · operator                                 in Program › ClassDeclaration › ClassBody › FieldDeclaration › VariableDeclarator
+   │           │        │          ││     ││     ││      └────────── VariableDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › FieldDeclaration › VariableDeclarator
+   │           │        │          ││     ││     │└───────────────── ">" · operator                                 in Program › ClassDeclaration › ClassBody › FieldDeclaration › GenericType › TypeArguments
+   │           │        │          ││     ││     └────────────────── TypeName · typeName                            in Program › ClassDeclaration › ClassBody › FieldDeclaration › GenericType › TypeArguments
+   │           │        │          ││     │└──────────────────────── "," · punctuation                              in Program › ClassDeclaration › ClassBody › FieldDeclaration › GenericType › TypeArguments
+   │           │        │          ││     └───────────────────────── string · typeName                              in Program › ClassDeclaration › ClassBody › FieldDeclaration › GenericType › TypeArguments › PredefinedType
+   │           │        │          │└─────────────────────────────── "<" · operator                                 in Program › ClassDeclaration › ClassBody › FieldDeclaration › GenericType › TypeArguments
+   │           │        │          └──────────────────────────────── TypeName · typeName                            in Program › ClassDeclaration › ClassBody › FieldDeclaration › GenericType
+   │           │        └─────────────────────────────────────────── readonly · keyword                             in Program › ClassDeclaration › ClassBody › FieldDeclaration
+   │           └──────────────────────────────────────────────────── private · keyword                              in Program › ClassDeclaration › ClassBody › FieldDeclaration
+11 │
+12 │     public required string Region { get; init; }
+   │     └────┤ └──────┤ └────┤ └────┤ │ └─┤│ └──┤│ └─ "}" · punctuation                              in Program › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorList
+   │          │        │      │      │ │   ││    │└─── ";" · punctuation                              in Program › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorList › Accessor
+   │          │        │      │      │ │   ││    └──── init · keyword                                 in Program › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorList › Accessor
+   │          │        │      │      │ │   │└───────── ";" · punctuation                              in Program › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorList › Accessor
+   │          │        │      │      │ │   └────────── get · keyword                                  in Program › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorList › Accessor
+   │          │        │      │      │ └────────────── "{" · punctuation                              in Program › ClassDeclaration › ClassBody › PropertyDeclaration › AccessorList
+   │          │        │      │      └──────────────── PropertyDefinition · propertyName.definition   in Program › ClassDeclaration › ClassBody › PropertyDeclaration
+   │          │        │      └─────────────────────── string · typeName                              in Program › ClassDeclaration › ClassBody › PropertyDeclaration › PredefinedType
+   │          │        └────────────────────────────── required · keyword                             in Program › ClassDeclaration › ClassBody › PropertyDeclaration
+   │          └─────────────────────────────────────── public · keyword                               in Program › ClassDeclaration › ClassBody › PropertyDeclaration
+13 │
+14 │     [HttpGet("orders/{id}")]
+   │     │└─────┤│└───────────┤│└─ "]" · punctuation   in Program › ClassDeclaration › ClassBody › AttributeList
+   │     │      ││            │└── ")" · punctuation   in Program › ClassDeclaration › ClassBody › AttributeList › Attribute › AttributeArgumentList
+   │     │      ││            └─── String · string     in Program › ClassDeclaration › ClassBody › AttributeList › Attribute › AttributeArgumentList
+   │     │      │└──────────────── "(" · punctuation   in Program › ClassDeclaration › ClassBody › AttributeList › Attribute › AttributeArgumentList
+   │     │      └───────────────── TypeName · meta     in Program › ClassDeclaration › ClassBody › AttributeList › Attribute
+   │     └──────────────────────── "[" · punctuation   in Program › ClassDeclaration › ClassBody › AttributeList
+15 │     public async Task<Order?> FindAsync(string id, CancellationToken token = default)
+   │     └────┤ └───┤ └──┤│└───┤││ └───────┤│└────┤ └┤│ └───────────────┤ └───┤ │ └─────┤└─ ")" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │          │     │    ││    │││         ││     │  ││                 │     │ │       └── default · keyword                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter › DefaultExpression
+   │          │     │    ││    │││         ││     │  ││                 │     │ └────────── "=" · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter
+   │          │     │    ││    │││         ││     │  ││                 │     └──────────── VariableDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter
+   │          │     │    ││    │││         ││     │  ││                 └────────────────── TypeName · typeName                            in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter
+   │          │     │    ││    │││         ││     │  │└──────────────────────────────────── "," · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │          │     │    ││    │││         ││     │  └───────────────────────────────────── VariableDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter
+   │          │     │    ││    │││         ││     └──────────────────────────────────────── string · typeName                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter › PredefinedType
+   │          │     │    ││    │││         │└────────────────────────────────────────────── "(" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │          │     │    ││    │││         └─────────────────────────────────────────────── FunctionDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration
+   │          │     │    ││    ││└───────────────────────────────────────────────────────── ">" · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › GenericType › TypeArguments
+   │          │     │    ││    │└────────────────────────────────────────────────────────── "?" · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › GenericType › TypeArguments › NullableType
+   │          │     │    ││    └─────────────────────────────────────────────────────────── TypeName · typeName                            in Program › ClassDeclaration › ClassBody › MethodDeclaration › GenericType › TypeArguments › NullableType
+   │          │     │    │└──────────────────────────────────────────────────────────────── "<" · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › GenericType › TypeArguments
+   │          │     │    └───────────────────────────────────────────────────────────────── TypeName · typeName                            in Program › ClassDeclaration › ClassBody › MethodDeclaration › GenericType
+   │          │     └────────────────────────────────────────────────────────────────────── async · keyword                                in Program › ClassDeclaration › ClassBody › MethodDeclaration
+   │          └──────────────────────────────────────────────────────────────────────────── public · keyword                               in Program › ClassDeclaration › ClassBody › MethodDeclaration
+16 │     {
+   │     └─ "{" · punctuation
+   │        in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block
+17 │         if (_cache.TryGetValue(id, out var cached))
+   │         └┤ │└────┤│└─────────┤│└┤│ └─┤ └─┤ └────┤│└─ ")" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › IfStatement › ParenthesizedExpression
+   │          │ │     ││          ││ ││   │   │      │└── ")" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › IfStatement › ParenthesizedExpression › CallExpression › ArgumentList
+   │          │ │     ││          ││ ││   │   │      └─── VariableDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › IfStatement › ParenthesizedExpression › CallExpression › ArgumentList › DeclarationExpression › VariableDesignation
+   │          │ │     ││          ││ ││   │   └────────── var · keyword                                  in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › IfStatement › ParenthesizedExpression › CallExpression › ArgumentList › DeclarationExpression
+   │          │ │     ││          ││ ││   └────────────── out · keyword                                  in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › IfStatement › ParenthesizedExpression › CallExpression › ArgumentList
+   │          │ │     ││          ││ │└────────────────── "," · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › IfStatement › ParenthesizedExpression › CallExpression › ArgumentList
+   │          │ │     ││          ││ └─────────────────── VariableName · variableName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › IfStatement › ParenthesizedExpression › CallExpression › ArgumentList
+   │          │ │     ││          │└───────────────────── "(" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › IfStatement › ParenthesizedExpression › CallExpression › ArgumentList
+   │          │ │     ││          └────────────────────── PropertyName · propertyName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › IfStatement › ParenthesizedExpression › CallExpression › MemberExpression
+   │          │ │     │└───────────────────────────────── "." · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › IfStatement › ParenthesizedExpression › CallExpression › MemberExpression
+   │          │ │     └────────────────────────────────── VariableName · variableName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › IfStatement › ParenthesizedExpression › CallExpression › MemberExpression
+   │          │ └──────────────────────────────────────── "(" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › IfStatement › ParenthesizedExpression
+   │          └────────────────────────────────────────── if · keyword                                   in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › IfStatement
+18 │             return cached;
+   │             └────┤ └────┤└─ ";" · punctuation
+   │                  │      └── VariableName · variableName
+   │                  └───────── return · keyword
+   │                             in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › IfStatement › ReturnStatement
+19 │
+20 │         var order = await repository.LoadAsync(id, token);
+   │         └─┤ └───┤ │ └───┤ └────────┤│└───────┤│└┤│ └───┤│└─ ";" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › LocalDeclarationStatement
+   │           │     │ │     │          ││        ││ ││     │└── ")" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › LocalDeclarationStatement › VariableDeclarator › AwaitExpression › CallExpression › ArgumentList
+   │           │     │ │     │          ││        ││ ││     └─── VariableName · variableName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › LocalDeclarationStatement › VariableDeclarator › AwaitExpression › CallExpression › ArgumentList
+   │           │     │ │     │          ││        ││ │└───────── "," · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › LocalDeclarationStatement › VariableDeclarator › AwaitExpression › CallExpression › ArgumentList
+   │           │     │ │     │          ││        ││ └────────── VariableName · variableName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › LocalDeclarationStatement › VariableDeclarator › AwaitExpression › CallExpression › ArgumentList
+   │           │     │ │     │          ││        │└──────────── "(" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › LocalDeclarationStatement › VariableDeclarator › AwaitExpression › CallExpression › ArgumentList
+   │           │     │ │     │          ││        └───────────── PropertyName · propertyName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › LocalDeclarationStatement › VariableDeclarator › AwaitExpression › CallExpression › MemberExpression
+   │           │     │ │     │          │└────────────────────── "." · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › LocalDeclarationStatement › VariableDeclarator › AwaitExpression › CallExpression › MemberExpression
+   │           │     │ │     │          └─────────────────────── VariableName · variableName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › LocalDeclarationStatement › VariableDeclarator › AwaitExpression › CallExpression › MemberExpression
+   │           │     │ │     └────────────────────────────────── await · keyword                                in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › LocalDeclarationStatement › VariableDeclarator › AwaitExpression
+   │           │     │ └──────────────────────────────────────── "=" · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › LocalDeclarationStatement › VariableDeclarator
+   │           │     └────────────────────────────────────────── VariableDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › LocalDeclarationStatement › VariableDeclarator
+   │           └──────────────────────────────────────────────── var · keyword                                  in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › LocalDeclarationStatement
+21 │         logger.LogInformation($"Loaded {id} with {order?.Lines.Count ?? 0} lines");
+   │         └────┤│└────────────┤│└───────┤│└┤│└────┤│└───┤└┤└───┤│└───┤ └┤ ││└─────┤│└─ ";" · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement
+   │              ││             ││        ││ ││     ││    │ │    ││    │  │ ││      │└── ")" · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList
+   │              ││             ││        ││ ││     ││    │ │    ││    │  │ ││      └─── String · string               in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList
+   │              ││             ││        ││ ││     ││    │ │    ││    │  │ │└────────── "}" · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList › String › Interpolation
+   │              ││             ││        ││ ││     ││    │ │    ││    │  │ └─────────── Number · number               in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList › String › Interpolation › BinaryExpression
+   │              ││             ││        ││ ││     ││    │ │    ││    │  └───────────── "??" · operator               in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList › String › Interpolation › BinaryExpression
+   │              ││             ││        ││ ││     ││    │ │    ││    └──────────────── PropertyName · propertyName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList › String › Interpolation › BinaryExpression › MemberExpression
+   │              ││             ││        ││ ││     ││    │ │    │└───────────────────── "." · operator                in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList › String › Interpolation › BinaryExpression › MemberExpression
+   │              ││             ││        ││ ││     ││    │ │    └────────────────────── PropertyName · propertyName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList › String › Interpolation › BinaryExpression › MemberExpression › MemberExpression
+   │              ││             ││        ││ ││     ││    │ └─────────────────────────── "?." · operator               in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList › String › Interpolation › BinaryExpression › MemberExpression › MemberExpression
+   │              ││             ││        ││ ││     ││    └───────────────────────────── VariableName · variableName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList › String › Interpolation › BinaryExpression › MemberExpression › MemberExpression
+   │              ││             ││        ││ ││     │└────────────────────────────────── "{" · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList › String › Interpolation
+   │              ││             ││        ││ ││     └─────────────────────────────────── String · string               in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList
+   │              ││             ││        ││ │└───────────────────────────────────────── "}" · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList › String › Interpolation
+   │              ││             ││        ││ └────────────────────────────────────────── VariableName · variableName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList › String › Interpolation
+   │              ││             ││        │└──────────────────────────────────────────── "{" · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList › String › Interpolation
+   │              ││             ││        └───────────────────────────────────────────── String · string               in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList
+   │              ││             │└────────────────────────────────────────────────────── "(" · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList
+   │              ││             └─────────────────────────────────────────────────────── PropertyName · propertyName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › MemberExpression
+   │              │└───────────────────────────────────────────────────────────────────── "." · operator                in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › MemberExpression
+   │              └────────────────────────────────────────────────────────────────────── VariableName · variableName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ExpressionStatement › CallExpression › MemberExpression
+22 │         return order is null ? null : _cache[id] = order;
+   │         └────┤ └───┤ └┤ └──┤ │ └──┤ │ └────┤│└┤│ │ └───┤└─ ";" · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement
+   │              │     │  │    │ │    │ │      ││ ││ │     └── VariableName · variableName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › ConditionalExpression › AssignmentExpression
+   │              │     │  │    │ │    │ │      ││ ││ └──────── "=" · operator                in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › ConditionalExpression › AssignmentExpression
+   │              │     │  │    │ │    │ │      ││ │└────────── "]" · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › ConditionalExpression › AssignmentExpression › IndexExpression
+   │              │     │  │    │ │    │ │      ││ └─────────── VariableName · variableName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › ConditionalExpression › AssignmentExpression › IndexExpression
+   │              │     │  │    │ │    │ │      │└───────────── "[" · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › ConditionalExpression › AssignmentExpression › IndexExpression
+   │              │     │  │    │ │    │ │      └────────────── VariableName · variableName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › ConditionalExpression › AssignmentExpression › IndexExpression
+   │              │     │  │    │ │    │ └───────────────────── ":" · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › ConditionalExpression
+   │              │     │  │    │ │    └─────────────────────── null · keyword                in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › ConditionalExpression
+   │              │     │  │    │ └──────────────────────────── "?" · operator                in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › ConditionalExpression
+   │              │     │  │    └────────────────────────────── null · keyword                in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › ConditionalExpression › IsExpression › ConstantPattern
+   │              │     │  └─────────────────────────────────── is · keyword                  in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › ConditionalExpression › IsExpression
+   │              │     └────────────────────────────────────── VariableName · variableName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › ConditionalExpression › IsExpression
+   │              └──────────────────────────────────────────── return · keyword              in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement
+23 │     }
+   │     └─ "}" · punctuation
+   │        in Program › ClassDeclaration › ClassBody › MethodDeclaration › Block
+24 │
+25 │     public decimal Total(Order order) =>
+   │     └────┤ └─────┤ └───┤│└───┤ └───┤│ └┴─ "=>" · operator                                in Program › ClassDeclaration › ClassBody › MethodDeclaration
+   │          │       │     ││    │     │└──── ")" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │          │       │     ││    │     └───── VariableDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter
+   │          │       │     ││    └─────────── TypeName · typeName                            in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter
+   │          │       │     │└──────────────── "(" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │          │       │     └───────────────── FunctionDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration
+   │          │       └─────────────────────── decimal · typeName                             in Program › ClassDeclaration › ClassBody › MethodDeclaration › PredefinedType
+   │          └─────────────────────────────── public · keyword                               in Program › ClassDeclaration › ClassBody › MethodDeclaration
+26 │         order.Lines.Sum(line => line.Quantity * line.PriceCents) / 100m;
+   │         └───┤│└───┤│└─┤│└──┤ └┤ └──┤│└──────┤ │ └──┤│└────────┤│ │ └──┤└─ ";" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration
+   │             ││    ││  ││   │  │    ││       │ │    ││         ││ │    └── Number · number                                in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression
+   │             ││    ││  ││   │  │    ││       │ │    ││         ││ └─────── "/" · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression
+   │             ││    ││  ││   │  │    ││       │ │    ││         │└───────── ")" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression › CallExpression › ArgumentList
+   │             ││    ││  ││   │  │    ││       │ │    ││         └────────── PropertyName · propertyName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression › CallExpression › ArgumentList › LambdaExpression › BinaryExpression › MemberExpression
+   │             ││    ││  ││   │  │    ││       │ │    │└──────────────────── "." · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression › CallExpression › ArgumentList › LambdaExpression › BinaryExpression › MemberExpression
+   │             ││    ││  ││   │  │    ││       │ │    └───────────────────── VariableName · variableName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression › CallExpression › ArgumentList › LambdaExpression › BinaryExpression › MemberExpression
+   │             ││    ││  ││   │  │    ││       │ └────────────────────────── "*" · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression › CallExpression › ArgumentList › LambdaExpression › BinaryExpression
+   │             ││    ││  ││   │  │    ││       └──────────────────────────── PropertyName · propertyName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression › CallExpression › ArgumentList › LambdaExpression › BinaryExpression › MemberExpression
+   │             ││    ││  ││   │  │    │└──────────────────────────────────── "." · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression › CallExpression › ArgumentList › LambdaExpression › BinaryExpression › MemberExpression
+   │             ││    ││  ││   │  │    └───────────────────────────────────── VariableName · variableName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression › CallExpression › ArgumentList › LambdaExpression › BinaryExpression › MemberExpression
+   │             ││    ││  ││   │  └────────────────────────────────────────── "=>" · operator                                in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression › CallExpression › ArgumentList › LambdaExpression
+   │             ││    ││  ││   └───────────────────────────────────────────── VariableDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression › CallExpression › ArgumentList › LambdaExpression
+   │             ││    ││  │└───────────────────────────────────────────────── "(" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression › CallExpression › ArgumentList
+   │             ││    ││  └────────────────────────────────────────────────── PropertyName · propertyName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression › CallExpression › MemberExpression
+   │             ││    │└───────────────────────────────────────────────────── "." · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression › CallExpression › MemberExpression
+   │             ││    └────────────────────────────────────────────────────── PropertyName · propertyName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression › CallExpression › MemberExpression › MemberExpression
+   │             │└─────────────────────────────────────────────────────────── "." · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression › CallExpression › MemberExpression › MemberExpression
+   │             └──────────────────────────────────────────────────────────── VariableName · variableName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression › CallExpression › MemberExpression › MemberExpression
+27 │
+28 │     public static string Describe(object value) => value switch
+   │     └────┤ └────┤ └────┤ └──────┤│└────┤ └───┤│ └┤ └───┤ └────┴─ switch · keyword                               in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression
+   │          │      │      │        ││     │     ││  │     └──────── VariableName · variableName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression
+   │          │      │      │        ││     │     ││  └────────────── "=>" · operator                                in Program › ClassDeclaration › ClassBody › MethodDeclaration
+   │          │      │      │        ││     │     │└───────────────── ")" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │          │      │      │        ││     │     └────────────────── VariableDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter
+   │          │      │      │        ││     └──────────────────────── object · typeName                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter › PredefinedType
+   │          │      │      │        │└────────────────────────────── "(" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │          │      │      │        └─────────────────────────────── FunctionDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration
+   │          │      │      └──────────────────────────────────────── string · typeName                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › PredefinedType
+   │          │      └─────────────────────────────────────────────── static · keyword                               in Program › ClassDeclaration › ClassBody › MethodDeclaration
+   │          └────────────────────────────────────────────────────── public · keyword                               in Program › ClassDeclaration › ClassBody › MethodDeclaration
+29 │     {
+   │     └─ "{" · punctuation
+   │        in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression
+30 │         null => "nothing",
+   │         └──┤ └┤ └───────┤└─ "," · punctuation   in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression
+   │            │  │         └── String · string     in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm
+   │            │  └──────────── "=>" · operator     in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm
+   │            └─────────────── null · keyword      in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › ConstantPattern
+31 │         Order { Lines.Count: 0 } => "empty order",
+   │         └───┤ │ └───┤│└───┤│ │ │ └┤ └───────────┤└─ "," · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression
+   │             │ │     ││    ││ │ │  │             └── String · string               in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm
+   │             │ │     ││    ││ │ │  └──────────────── "=>" · operator               in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm
+   │             │ │     ││    ││ │ └─────────────────── "}" · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern › PropertyPatternClause
+   │             │ │     ││    ││ └───────────────────── Number · number               in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern › PropertyPatternClause › ConstantPattern
+   │             │ │     ││    │└─────────────────────── ":" · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern › PropertyPatternClause
+   │             │ │     ││    └──────────────────────── PropertyName · propertyName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern › PropertyPatternClause
+   │             │ │     │└───────────────────────────── "." · operator                in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern › PropertyPatternClause
+   │             │ │     └────────────────────────────── PropertyName · propertyName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern › PropertyPatternClause
+   │             │ └──────────────────────────────────── "{" · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern › PropertyPatternClause
+   │             └────────────────────────────────────── TypeName · typeName           in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern
+32 │         Order { Lines: [var first, ..] } => $"starts with {first.Sku}",
+   │         └───┤ │ └───┤│ │└─┤ └───┤│ └┤│ │ └┤ └────────────┤│└───┤│└─┤││└─ "," · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression
+   │             │ │     ││ │  │     ││  ││ │  │              ││    ││  ││└── String · string                                in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm
+   │             │ │     ││ │  │     ││  ││ │  │              ││    ││  │└─── "}" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › String › Interpolation
+   │             │ │     ││ │  │     ││  ││ │  │              ││    ││  └──── PropertyName · propertyName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › String › Interpolation › MemberExpression
+   │             │ │     ││ │  │     ││  ││ │  │              ││    │└─────── "." · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › String › Interpolation › MemberExpression
+   │             │ │     ││ │  │     ││  ││ │  │              ││    └──────── VariableName · variableName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › String › Interpolation › MemberExpression
+   │             │ │     ││ │  │     ││  ││ │  │              │└───────────── "{" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › String › Interpolation
+   │             │ │     ││ │  │     ││  ││ │  │              └────────────── String · string                                in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm
+   │             │ │     ││ │  │     ││  ││ │  └───────────────────────────── "=>" · operator                                in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm
+   │             │ │     ││ │  │     ││  ││ └──────────────────────────────── "}" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern › PropertyPatternClause
+   │             │ │     ││ │  │     ││  │└────────────────────────────────── "]" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern › PropertyPatternClause › ListPattern
+   │             │ │     ││ │  │     ││  └─────────────────────────────────── ".." · operator                                in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern › PropertyPatternClause › ListPattern › SlicePattern
+   │             │ │     ││ │  │     │└────────────────────────────────────── "," · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern › PropertyPatternClause › ListPattern
+   │             │ │     ││ │  │     └─────────────────────────────────────── VariableDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern › PropertyPatternClause › ListPattern › VarPattern › VariableDesignation
+   │             │ │     ││ │  └───────────────────────────────────────────── var · keyword                                  in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern › PropertyPatternClause › ListPattern › VarPattern
+   │             │ │     ││ └──────────────────────────────────────────────── "[" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern › PropertyPatternClause › ListPattern
+   │             │ │     │└────────────────────────────────────────────────── ":" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern › PropertyPatternClause
+   │             │ │     └─────────────────────────────────────────────────── PropertyName · propertyName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern › PropertyPatternClause
+   │             │ └───────────────────────────────────────────────────────── "{" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern › PropertyPatternClause
+   │             └─────────────────────────────────────────────────────────── TypeName · typeName                            in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › RecursivePattern
+33 │         int n and > 0 => $"{n:N0} items",
+   │         └─┤ │ └─┤ │ │ └┤ └┤││└─┤│└─────┤└─ "," · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression
+   │           │ │   │ │ │  │  │││  ││      └── String · string                                in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm
+   │           │ │   │ │ │  │  │││  │└───────── "}" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › String › Interpolation
+   │           │ │   │ │ │  │  │││  └────────── FormatSpecifier · string2                      in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › String › Interpolation
+   │           │ │   │ │ │  │  ││└───────────── VariableName · variableName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › String › Interpolation
+   │           │ │   │ │ │  │  │└────────────── "{" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › String › Interpolation
+   │           │ │   │ │ │  │  └─────────────── String · string                                in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm
+   │           │ │   │ │ │  └────────────────── "=>" · operator                                in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm
+   │           │ │   │ │ └───────────────────── Number · number                                in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › LogicalPattern › RelationalPattern
+   │           │ │   │ └─────────────────────── ">" · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › LogicalPattern › RelationalPattern
+   │           │ │   └───────────────────────── and · keyword                                  in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › LogicalPattern
+   │           │ └───────────────────────────── VariableDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › LogicalPattern › DeclarationPattern
+   │           └─────────────────────────────── int · typeName                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › LogicalPattern › DeclarationPattern › PredefinedType
+34 │         _ => value.ToString() ?? "",
+   │         │ └┤ └───┤│└──────┤││ └┤ └┤└─ "," · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression
+   │         │  │     ││       │││  │  └── String · string               in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › BinaryExpression
+   │         │  │     ││       │││  └───── "??" · operator               in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › BinaryExpression
+   │         │  │     ││       ││└──────── ")" · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › BinaryExpression › CallExpression › ArgumentList
+   │         │  │     ││       │└───────── "(" · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › BinaryExpression › CallExpression › ArgumentList
+   │         │  │     ││       └────────── PropertyName · propertyName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › BinaryExpression › CallExpression › MemberExpression
+   │         │  │     │└────────────────── "." · operator                in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › BinaryExpression › CallExpression › MemberExpression
+   │         │  │     └─────────────────── VariableName · variableName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › BinaryExpression › CallExpression › MemberExpression
+   │         │  └───────────────────────── "=>" · operator               in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm
+   │         └──────────────────────────── _ · variableName2             in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression › SwitchExpressionArm › DiscardPattern
+35 │     };
+   │     │└─ ";" · punctuation   in Program › ClassDeclaration › ClassBody › MethodDeclaration
+   │     └── "}" · punctuation   in Program › ClassDeclaration › ClassBody › MethodDeclaration › SwitchExpression
+36 │
+37 │     public IEnumerable<string> BigSkus(IEnumerable<Order> orders) =>
+   │     └────┤ └─────────┤│└────┤│ └─────┤│└─────────┤│└───┤│ └────┤│ └┴─ "=>" · operator                                in Program › ClassDeclaration › ClassBody › MethodDeclaration
+   │          │           ││     ││       ││          ││    ││      │└──── ")" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │          │           ││     ││       ││          ││    ││      └───── VariableDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter
+   │          │           ││     ││       ││          ││    │└──────────── ">" · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter › GenericType › TypeArguments
+   │          │           ││     ││       ││          ││    └───────────── TypeName · typeName                            in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter › GenericType › TypeArguments
+   │          │           ││     ││       ││          │└────────────────── "<" · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter › GenericType › TypeArguments
+   │          │           ││     ││       ││          └─────────────────── TypeName · typeName                            in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter › GenericType
+   │          │           ││     ││       │└────────────────────────────── "(" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │          │           ││     ││       └─────────────────────────────── FunctionDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration
+   │          │           ││     │└─────────────────────────────────────── ">" · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › GenericType › TypeArguments
+   │          │           ││     └──────────────────────────────────────── string · typeName                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › GenericType › TypeArguments › PredefinedType
+   │          │           │└────────────────────────────────────────────── "<" · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › GenericType › TypeArguments
+   │          │           └─────────────────────────────────────────────── TypeName · typeName                            in Program › ClassDeclaration › ClassBody › MethodDeclaration › GenericType
+   │          └─────────────────────────────────────────────────────────── public · keyword                               in Program › ClassDeclaration › ClassBody › MethodDeclaration
+38 │         from order in orders
+   │         └──┤ └───┤ └┤ └────┴─ VariableName · variableName
+   │            │     │  └──────── in · keyword
+   │            │     └─────────── VariableDefinition · variableName.definition
+   │            └───────────────── from · keyword
+   │                               in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › FromClause
+39 │         from line in order.Lines
+   │         └──┤ └──┤ └┤ └───┤│└───┴─ PropertyName · propertyName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › FromClause › MemberExpression
+   │            │    │  │     │└────── "." · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › FromClause › MemberExpression
+   │            │    │  │     └─────── VariableName · variableName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › FromClause › MemberExpression
+   │            │    │  └───────────── in · keyword                                   in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › FromClause
+   │            │    └──────────────── VariableDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › FromClause
+   │            └───────────────────── from · keyword                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › FromClause
+40 │         where line.PriceCents >= 10_000
+   │         └───┤ └──┤│└────────┤ └┤ └────┴─ Number · number               in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › WhereClause › BinaryExpression
+   │             │    ││         │  └──────── ">=" · operator               in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › WhereClause › BinaryExpression
+   │             │    ││         └─────────── PropertyName · propertyName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › WhereClause › BinaryExpression › MemberExpression
+   │             │    │└───────────────────── "." · operator                in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › WhereClause › BinaryExpression › MemberExpression
+   │             │    └────────────────────── VariableName · variableName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › WhereClause › BinaryExpression › MemberExpression
+   │             └─────────────────────────── where · keyword               in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › WhereClause
+41 │         orderby line.Sku
+   │         └─────┤ └──┤│└─┴─ PropertyName · propertyName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › OrderByClause › Ordering › MemberExpression
+   │               │    │└──── "." · operator                in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › OrderByClause › Ordering › MemberExpression
+   │               │    └───── VariableName · variableName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › OrderByClause › Ordering › MemberExpression
+   │               └────────── orderby · keyword             in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › OrderByClause
+42 │         select line.Sku;
+   │         └────┤ └──┤│└─┤└─ ";" · punctuation             in Program › ClassDeclaration › ClassBody › MethodDeclaration
+   │              │    ││  └── PropertyName · propertyName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › SelectClause › MemberExpression
+   │              │    │└───── "." · operator                in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › SelectClause › MemberExpression
+   │              │    └────── VariableName · variableName   in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › SelectClause › MemberExpression
+   │              └─────────── select · keyword              in Program › ClassDeclaration › ClassBody › MethodDeclaration › QueryExpression › SelectClause
+43 │ }
+   │ └─ "}" · punctuation
+   │    in Program › ClassDeclaration › ClassBody
