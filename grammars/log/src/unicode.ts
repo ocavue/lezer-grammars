@@ -5,4 +5,3 @@ export const SPACE = 32
 export const EQUALS = 61
 export const OPEN_BRACKET = 91
 export const COLON = 58
-export const OPEN_PAREN = 40
