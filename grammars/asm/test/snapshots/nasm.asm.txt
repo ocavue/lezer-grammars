@@ -1,0 +1,261 @@
+ 1 │ ; Hello world for Linux x86-64 (NASM)
+   │ └───────────────────────────────────┴─ Comment · comment
+   │                                        in Program
+ 2 │ %include "macros.inc"
+   │ └──────┤ └──────────┴─ String · string
+   │        └────────────── PreprocessorDirective · meta
+   │                        in Program › Preprocessor
+ 3 │ %define SYS_WRITE 1
+   │ └─────┤ └───────┤ └─ Number · number
+   │       │         └─── Identifier · variableName
+   │       └───────────── PreprocessorDirective · meta
+   │                      in Program › Preprocessor
+ 4 │ %define SYS_EXIT 60
+   │ └─────┤ └──────┤ └┴─ Number · number
+   │       │        └──── Identifier · variableName
+   │       └───────────── PreprocessorDirective · meta
+   │                      in Program › Preprocessor
+ 5 │
+ 6 │ %macro print 2
+   │ └────┤ └───┤ └─ Number · number
+   │      │     └─── Identifier · variableName
+   │      └───────── PreprocessorDirective · meta
+   │                 in Program › Preprocessor
+ 7 │         mov     rax, SYS_WRITE
+   │         └─┤     └─┤│ └───────┴─ Identifier · variableName
+   │           │       │└─────────── "," · punctuation
+   │           │       └──────────── Register · variableName2
+   │           └──────────────────── Mnemonic · keyword
+   │                                 in Program › Instruction
+ 8 │         mov     rdi, 1
+   │         └─┤     └─┤│ └─ Number · number
+   │           │       │└─── "," · punctuation
+   │           │       └──── Register · variableName2
+   │           └──────────── Mnemonic · keyword
+   │                         in Program › Instruction
+ 9 │         mov     rsi, %1
+   │         └─┤     └─┤│ └┴─ MacroParameter · variableName.local
+   │           │       │└──── "," · punctuation
+   │           │       └───── Register · variableName2
+   │           └───────────── Mnemonic · keyword
+   │                          in Program › Instruction
+10 │         mov     rdx, %2
+   │         └─┤     └─┤│ └┴─ MacroParameter · variableName.local
+   │           │       │└──── "," · punctuation
+   │           │       └───── Register · variableName2
+   │           └───────────── Mnemonic · keyword
+   │                          in Program › Instruction
+11 │         syscall
+   │         └─────┴─ Mnemonic · keyword
+   │                  in Program › Instruction
+12 │ %endmacro
+   │ └───────┴─ PreprocessorDirective · meta
+   │            in Program › Preprocessor
+13 │
+14 │         bits    64
+   │         └──┤    └┴─ Number · number
+   │            └─────── Directive · meta
+   │                     in Program › DirectiveStatement
+15 │         default rel
+   │         └─────┤ └─┴─ Keyword · keyword
+   │               └───── Directive · meta
+   │                      in Program › DirectiveStatement
+16 │         global  _start
+   │         └────┤  └────┴─ Identifier · variableName
+   │              └───────── Directive · meta
+   │                         in Program › DirectiveStatement
+17 │         extern  helper
+   │         └────┤  └────┴─ Identifier · variableName
+   │              └───────── Directive · meta
+   │                         in Program › DirectiveStatement
+18 │
+19 │         section .data
+   │         └─────┤ └───┴─ Identifier · variableName
+   │               └─────── Directive · meta
+   │                        in Program › DirectiveStatement
+20 │ msg:    db      "Hello, world!", 10
+   │ └──┤    └┤      └─────────────┤│ └┴─ Number · number     in Program › DirectiveStatement
+   │    │     │                    │└──── "," · punctuation   in Program › DirectiveStatement
+   │    │     │                    └───── String · string     in Program › DirectiveStatement
+   │    │     └────────────────────────── Directive · meta    in Program › DirectiveStatement
+   │    └──────────────────────────────── Label · labelName   in Program
+21 │ len     equ     $ - msg
+   │ └─┤     └─┤     │ │ └─┴─ Identifier · variableName   in Program › DirectiveStatement
+   │   │       │     │ └───── Operator · operator         in Program › DirectiveStatement
+   │   │       │     └─────── Identifier · variableName   in Program › DirectiveStatement
+   │   │       └───────────── Directive · meta            in Program › DirectiveStatement
+   │   └───────────────────── Label · labelName           in Program
+22 │ table   dw      1, 2, 3
+   │ └───┤   └┤      ││ ││ └─ Number · number     in Program › DirectiveStatement
+   │     │    │      ││ │└─── "," · punctuation   in Program › DirectiveStatement
+   │     │    │      ││ └──── Number · number     in Program › DirectiveStatement
+   │     │    │      │└────── "," · punctuation   in Program › DirectiveStatement
+   │     │    │      └─────── Number · number     in Program › DirectiveStatement
+   │     │    └────────────── Directive · meta    in Program › DirectiveStatement
+   │     └─────────────────── Label · labelName   in Program
+23 │ zeros:  times 16 db 0
+   │ └────┤  └───┤ └┤ └┤ └─ Number · number     in Program › DirectiveStatement
+   │      │      │  │  └─── Directive · meta    in Program › DirectiveStatement
+   │      │      │  └────── Number · number     in Program › DirectiveStatement
+   │      │      └───────── Directive · meta    in Program › DirectiveStatement
+   │      └──────────────── Label · labelName   in Program
+24 │ answer: equ 42
+   │ └─────┤ └─┤ └┴─ Number · number     in Program › DirectiveStatement
+   │       │   └──── Directive · meta    in Program › DirectiveStatement
+   │       └──────── Label · labelName   in Program
+25 │ quoted  db      'single', `back\n`, 0
+   │ └────┤  └┤      └──────┤│ └──────┤│ └─ Number · number     in Program › DirectiveStatement
+   │      │   │             ││        │└─── "," · punctuation   in Program › DirectiveStatement
+   │      │   │             ││        └──── String · string     in Program › DirectiveStatement
+   │      │   │             │└───────────── "," · punctuation   in Program › DirectiveStatement
+   │      │   │             └────────────── String · string     in Program › DirectiveStatement
+   │      │   └──────────────────────────── Directive · meta    in Program › DirectiveStatement
+   │      └──────────────────────────────── Label · labelName   in Program
+26 │
+27 │         section .bss
+   │         └─────┤ └──┴─ Identifier · variableName
+   │               └────── Directive · meta
+   │                       in Program › DirectiveStatement
+28 │ buf     resb    64
+   │ └─┤     └──┤    └┴─ Number · number     in Program › DirectiveStatement
+   │   │        └─────── Directive · meta    in Program › DirectiveStatement
+   │   └──────────────── Label · labelName   in Program
+29 │
+30 │         section .text
+   │         └─────┤ └───┴─ Identifier · variableName
+   │               └─────── Directive · meta
+   │                        in Program › DirectiveStatement
+31 │ _start:
+   │ └─────┴─ Label · labelName
+   │          in Program
+32 │         print   msg, len
+   │         └───┤   └─┤│ └─┴─ Identifier · variableName
+   │             │     │└───── "," · punctuation
+   │             │     └────── Identifier · variableName
+   │             └──────────── Mnemonic · keyword
+   │                           in Program › Instruction
+33 │         mov     qword [rbp - 8], 0x1F
+   │         └─┤     └───┤ │└─┤ │ │││ └──┴─ Number · number            in Program › Instruction
+   │           │         │ │  │ │ ││└────── "," · punctuation          in Program › Instruction
+   │           │         │ │  │ │ │└─────── "]" · punctuation          in Program › Instruction › MemoryOperand
+   │           │         │ │  │ │ └──────── Number · number            in Program › Instruction › MemoryOperand
+   │           │         │ │  │ └────────── Operator · operator        in Program › Instruction › MemoryOperand
+   │           │         │ │  └──────────── Register · variableName2   in Program › Instruction › MemoryOperand
+   │           │         │ └─────────────── "[" · punctuation          in Program › Instruction › MemoryOperand
+   │           │         └───────────────── SizeKeyword · typeName     in Program › Instruction
+   │           └─────────────────────────── Mnemonic · keyword         in Program › Instruction
+34 │         lea     rax, [rax + rbx*4 + 8]
+   │         └─┤     └─┤│ │└─┤ │ └─┤││ │ │└─ "]" · punctuation          in Program › Instruction › MemoryOperand
+   │           │       ││ │  │ │   │││ │ └── Number · number            in Program › Instruction › MemoryOperand
+   │           │       ││ │  │ │   │││ └──── Operator · operator        in Program › Instruction › MemoryOperand
+   │           │       ││ │  │ │   ││└────── Number · number            in Program › Instruction › MemoryOperand
+   │           │       ││ │  │ │   │└─────── Operator · operator        in Program › Instruction › MemoryOperand
+   │           │       ││ │  │ │   └──────── Register · variableName2   in Program › Instruction › MemoryOperand
+   │           │       ││ │  │ └──────────── Operator · operator        in Program › Instruction › MemoryOperand
+   │           │       ││ │  └────────────── Register · variableName2   in Program › Instruction › MemoryOperand
+   │           │       ││ └───────────────── "[" · punctuation          in Program › Instruction › MemoryOperand
+   │           │       │└─────────────────── "," · punctuation          in Program › Instruction
+   │           │       └──────────────────── Register · variableName2   in Program › Instruction
+   │           └──────────────────────────── Mnemonic · keyword         in Program › Instruction
+35 │         mov     byte [buf], 10h
+   │         └─┤     └──┤ │└─┤││ └─┴─ Number · number             in Program › Instruction
+   │           │        │ │  ││└───── "," · punctuation           in Program › Instruction
+   │           │        │ │  │└────── "]" · punctuation           in Program › Instruction › MemoryOperand
+   │           │        │ │  └─────── Identifier · variableName   in Program › Instruction › MemoryOperand
+   │           │        │ └────────── "[" · punctuation           in Program › Instruction › MemoryOperand
+   │           │        └──────────── SizeKeyword · typeName      in Program › Instruction
+   │           └───────────────────── Mnemonic · keyword          in Program › Instruction
+36 │         mov     eax, 0b101
+   │         └─┤     └─┤│ └───┴─ Number · number
+   │           │       │└─────── "," · punctuation
+   │           │       └──────── Register · variableName2
+   │           └──────────────── Mnemonic · keyword
+   │                             in Program › Instruction
+37 │         cmp     al, 'a'
+   │         └─┤     └┤│ └─┴─ String · string
+   │           │      │└───── "," · punctuation
+   │           │      └────── Register · variableName2
+   │           └───────────── Mnemonic · keyword
+   │                          in Program › Instruction
+38 │ .local:
+   │ └─────┴─ Label · labelName
+   │          in Program
+39 │         inc     dword [rel counter]
+   │         └─┤     └───┤ │└─┤ └─────┤└─ "]" · punctuation           in Program › Instruction › MemoryOperand
+   │           │         │ │  │       └── Identifier · variableName   in Program › Instruction › MemoryOperand
+   │           │         │ │  └────────── Keyword · keyword           in Program › Instruction › MemoryOperand
+   │           │         │ └───────────── "[" · punctuation           in Program › Instruction › MemoryOperand
+   │           │         └─────────────── SizeKeyword · typeName      in Program › Instruction
+   │           └───────────────────────── Mnemonic · keyword          in Program › Instruction
+40 │         jnz     .local
+   │         └─┤     └────┴─ Identifier · variableName
+   │           └──────────── Mnemonic · keyword
+   │                         in Program › Instruction
+41 │         rep     movsb
+   │         └─┤     └───┴─ Mnemonic · keyword
+   │           └─────────── Prefix · keyword
+   │                        in Program › Instruction
+42 │         lock    xadd [rdi], eax
+   │         └──┤    └──┤ │└─┤││ └─┴─ Register · variableName2   in Program › Instruction
+   │            │       │ │  ││└───── "," · punctuation          in Program › Instruction
+   │            │       │ │  │└────── "]" · punctuation          in Program › Instruction › MemoryOperand
+   │            │       │ │  └─────── Register · variableName2   in Program › Instruction › MemoryOperand
+   │            │       │ └────────── "[" · punctuation          in Program › Instruction › MemoryOperand
+   │            │       └──────────── Mnemonic · keyword         in Program › Instruction
+   │            └──────────────────── Prefix · keyword           in Program › Instruction
+43 │         vaddps  zmm0{k1}{z}, zmm1, zmm2
+   │         └────┤  └──┤│└┤│││││ └──┤│ └──┴─ Register · variableName2    in Program › Instruction
+   │              │     ││ ││││││    │└────── "," · punctuation           in Program › Instruction
+   │              │     ││ ││││││    └─────── Register · variableName2    in Program › Instruction
+   │              │     ││ │││││└──────────── "," · punctuation           in Program › Instruction
+   │              │     ││ ││││└───────────── "}" · punctuation           in Program › Instruction › BraceList
+   │              │     ││ │││└────────────── Identifier · variableName   in Program › Instruction › BraceList
+   │              │     ││ ││└─────────────── "{" · punctuation           in Program › Instruction › BraceList
+   │              │     ││ │└──────────────── "}" · punctuation           in Program › Instruction › BraceList
+   │              │     ││ └───────────────── Register · variableName2    in Program › Instruction › BraceList
+   │              │     │└─────────────────── "{" · punctuation           in Program › Instruction › BraceList
+   │              │     └──────────────────── Register · variableName2    in Program › Instruction
+   │              └────────────────────────── Mnemonic · keyword          in Program › Instruction
+44 │ %if SYS_EXIT > 0
+   │ └─┤ └──────┤ │ └─ Number · number
+   │   │        │ └─── Operator · operator
+   │   │        └───── Identifier · variableName
+   │   └────────────── PreprocessorDirective · meta
+   │                   in Program › Preprocessor
+45 │         mov     rax, SYS_EXIT
+   │         └─┤     └─┤│ └──────┴─ Identifier · variableName
+   │           │       │└────────── "," · punctuation
+   │           │       └─────────── Register · variableName2
+   │           └─────────────────── Mnemonic · keyword
+   │                                in Program › Instruction
+46 │ %else
+   │ └───┴─ PreprocessorDirective · meta
+   │        in Program › Preprocessor
+47 │         mov     rax, 0
+   │         └─┤     └─┤│ └─ Number · number
+   │           │       │└─── "," · punctuation
+   │           │       └──── Register · variableName2
+   │           └──────────── Mnemonic · keyword
+   │                         in Program › Instruction
+48 │ %endif
+   │ └────┴─ PreprocessorDirective · meta
+   │         in Program › Preprocessor
+49 │         xor     edi, edi
+   │         └─┤     └─┤│ └─┴─ Register · variableName2
+   │           │       │└───── "," · punctuation
+   │           │       └────── Register · variableName2
+   │           └────────────── Mnemonic · keyword
+   │                           in Program › Instruction
+50 │         syscall
+   │         └─────┴─ Mnemonic · keyword
+   │                  in Program › Instruction
+51 │ [section .data]
+   │ │└─────┤ └───┤└─ "]" · punctuation
+   │ │      │     └── Identifier · variableName
+   │ │      └──────── Identifier · variableName
+   │ └─────────────── "[" · punctuation
+   │                  in Program › BracketDirective
+52 │ counter dq      0
+   │ └─────┤ └┤      └─ Number · number     in Program › DirectiveStatement
+   │       │  └──────── Directive · meta    in Program › DirectiveStatement
+   │       └─────────── Label · labelName   in Program

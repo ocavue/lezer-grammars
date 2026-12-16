@@ -1,0 +1,269 @@
+ 1 │ /*
+   │ └┴─ BlockComment · comment
+   │     in Program
+ 2 │  * GAS x86-64 with macros and the C preprocessor
+   │ └──────────────────────────────────────────────┴─ BlockComment · comment
+   │                                                   in Program
+ 3 │  */
+   │ └─┴─ BlockComment · comment
+   │      in Program
+ 4 │ #include <linux/linkage.h>
+   │ └──────┤ │└───┤│└───────┤└─ Operator · operator
+   │        │ │    ││        └── Identifier · variableName
+   │        │ │    │└─────────── Operator · operator
+   │        │ │    └──────────── Identifier · variableName
+   │        │ └───────────────── Operator · operator
+   │        └─────────────────── PreprocessorDirective · meta
+   │                             in Program › Preprocessor
+ 5 │ # define ALIGN_SIZE 16
+   │ └──────┤ └────────┤ └┴─ Number · number
+   │        │          └──── Identifier · variableName
+   │        └─────────────── PreprocessorDirective · meta
+   │                         in Program › Preprocessor
+ 6 │ #if defined(__x86_64__) && ALIGN_SIZE > 8
+   │ └─┤ └─────┤│└────────┤│ └┤ └────────┤ │ └─ Number · number                in Program › Preprocessor
+   │   │       ││         ││  │          │ └─── Operator · operator            in Program › Preprocessor
+   │   │       ││         ││  │          └───── Identifier · variableName      in Program › Preprocessor
+   │   │       ││         ││  └──────────────── Operator · operator            in Program › Preprocessor
+   │   │       ││         │└─────────────────── ")" · punctuation              in Program › Preprocessor › ParenthesizedExpression
+   │   │       ││         └──────────────────── Identifier · variableName      in Program › Preprocessor › ParenthesizedExpression
+   │   │       │└────────────────────────────── "(" · punctuation              in Program › Preprocessor › ParenthesizedExpression
+   │   │       └─────────────────────────────── Identifier · variableName      in Program › Preprocessor
+   │   └─────────────────────────────────────── PreprocessorDirective · meta   in Program › Preprocessor
+ 7 │ #define FUNC(name) \
+   │ └─────┤ └──┤│└──┤│ └─ LineContinuation · string2     in Program › Preprocessor
+   │       │    ││   │└─── ")" · punctuation              in Program › Preprocessor › ParenthesizedExpression
+   │       │    ││   └──── Identifier · variableName      in Program › Preprocessor › ParenthesizedExpression
+   │       │    │└──────── "(" · punctuation              in Program › Preprocessor › ParenthesizedExpression
+   │       │    └───────── Identifier · variableName      in Program › Preprocessor
+   │       └────────────── PreprocessorDirective · meta   in Program › Preprocessor
+ 8 │         .globl name; \
+   │         └────┤ └──┤└┤└─ LineContinuation · string2
+   │              │    │ └── Comment · comment
+   │              │    └──── Identifier · variableName
+   │              └───────── Identifier · variableName
+   │                         in Program › Preprocessor
+ 9 │         .type name, @function
+   │         └───┤ └──┤│ └───────┴─ Identifier · variableName
+   │             │    │└─────────── "," · punctuation
+   │             │    └──────────── Identifier · variableName
+   │             └───────────────── Identifier · variableName
+   │                                in Program › Preprocessor
+10 │ #endif
+   │ └────┴─ PreprocessorDirective · meta
+   │         in Program › Preprocessor
+11 │
+12 │         .file   "gas.c"
+   │         └───┤   └─────┴─ String · string
+   │             └─────────── Directive · meta
+   │                          in Program › DirectiveStatement
+13 │         .section .text.hot, "ax", @progbits
+   │         └──────┤ └───────┤│ └──┤│ └───────┴─ Identifier · variableName
+   │                │         ││    │└─────────── "," · punctuation
+   │                │         ││    └──────────── String · string
+   │                │         │└───────────────── "," · punctuation
+   │                │         └────────────────── Identifier · variableName
+   │                └──────────────────────────── Directive · meta
+   │                                              in Program › DirectiveStatement
+14 │         .cfi_sections .debug_frame
+   │         └───────────┤ └──────────┴─ Identifier · variableName
+   │                     └────────────── Directive · meta
+   │                                     in Program › DirectiveStatement
+15 │ .irp reg, %rbx, %r12
+   │ └──┤ └─┤│ └──┤│ └──┴─ Register · variableName2
+   │    │   ││    │└────── "," · punctuation
+   │    │   ││    └─────── Register · variableName2
+   │    │   │└──────────── "," · punctuation
+   │    │   └───────────── Identifier · variableName
+   │    └───────────────── Directive · meta
+   │                       in Program › DirectiveStatement
+16 │         pushq   \reg
+   │         └───┤   └──┴─ MacroParameter · variableName.local
+   │             └──────── Mnemonic · keyword
+   │                       in Program › Instruction
+17 │ .endr
+   │ └───┴─ Directive · meta
+   │        in Program › DirectiveStatement
+18 │ .macro ZERO reg:req, value=0
+   │ └────┤ └──┤ └─┤│└─┤│ └───┤│└─ Number · number
+   │      │    │   ││  ││     │└── Operator · operator
+   │      │    │   ││  ││     └─── Identifier · variableName
+   │      │    │   ││  │└───────── "," · punctuation
+   │      │    │   ││  └────────── Identifier · variableName
+   │      │    │   │└───────────── ":" · punctuation
+   │      │    │   └────────────── Identifier · variableName
+   │      │    └────────────────── Register · variableName2
+   │      └─────────────────────── Directive · meta
+   │                               in Program › DirectiveStatement
+19 │         movl    $\value, \reg
+   │         └──┤    │└────┤│ └──┴─ MacroParameter · variableName.local
+   │            │    │     │└────── "," · punctuation
+   │            │    │     └─────── MacroParameter · variableName.local
+   │            │    └───────────── Identifier · variableName
+   │            └────────────────── Mnemonic · keyword
+   │                                in Program › Instruction
+20 │         xorq    \reg\()_x, %rax
+   │         └──┤    └──┤└─┤└┤│ └──┴─ Register · variableName2
+   │            │       │  │ │└────── "," · punctuation
+   │            │       │  │ └─────── Identifier · variableName
+   │            │       │  └───────── MacroParameter · variableName.local
+   │            │       └──────────── MacroParameter · variableName.local
+   │            └──────────────────── Mnemonic · keyword
+   │                                  in Program › Instruction
+21 │ .endm
+   │ └───┴─ Directive · meta
+   │        in Program › DirectiveStatement
+22 │ .if ALIGN_SIZE == 16
+   │ └─┤ └────────┤ └┤ └┴─ Number · number
+   │   │          │  └──── Operator · operator
+   │   │          └─────── Identifier · variableName
+   │   └────────────────── Directive · meta
+   │                       in Program › DirectiveStatement
+23 │         .balign ALIGN_SIZE, 0x90
+   │         └─────┤ └────────┤│ └──┴─ Number · number
+   │               │          │└────── "," · punctuation
+   │               │          └─────── Identifier · variableName
+   │               └────────────────── Directive · meta
+   │                                   in Program › DirectiveStatement
+24 │ .else
+   │ └───┴─ Directive · meta
+   │        in Program › DirectiveStatement
+25 │         .p2align 3
+   │         └──────┤ └─ Number · number
+   │                └─── Directive · meta
+   │                     in Program › DirectiveStatement
+26 │ .endif
+   │ └────┴─ Directive · meta
+   │         in Program › DirectiveStatement
+27 │ SYM_FUNC_START(clear)
+   │ └────────────┤│└───┤└─ ")" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │              ││    └── Identifier · variableName   in Program › Instruction › ParenthesizedExpression
+   │              │└─────── "(" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │              └──────── Mnemonic · keyword          in Program › Instruction
+28 │         .cfi_startproc
+   │         └────────────┴─ Directive · meta
+   │                         in Program › DirectiveStatement
+29 │         movq    %fs:40, %rax
+   │         └──┤    └─┤│└┤│ └──┴─ Register · variableName2
+   │            │      ││ │└────── "," · punctuation
+   │            │      ││ └─────── Number · number
+   │            │      │└───────── ":" · punctuation
+   │            │      └────────── Register · variableName2
+   │            └───────────────── Mnemonic · keyword
+   │                               in Program › Instruction
+30 │         movl    $'a, %eax
+   │         └──┤    │└┤│ └──┴─ Register · variableName2
+   │            │    │ │└────── "," · punctuation
+   │            │    │ └─────── String · string
+   │            │    └───────── ImmediatePrefix · operator
+   │            └────────────── Mnemonic · keyword
+   │                            in Program › Instruction
+31 │         movb    $~0x3, (%rdi)
+   │         └──┤    ││└─┤│ │└──┤└─ ")" · punctuation            in Program › Instruction › ParenthesizedExpression
+   │            │    ││  ││ │   └── Register · variableName2     in Program › Instruction › ParenthesizedExpression
+   │            │    ││  ││ └────── "(" · punctuation            in Program › Instruction › ParenthesizedExpression
+   │            │    ││  │└──────── "," · punctuation            in Program › Instruction
+   │            │    ││  └───────── Number · number              in Program › Instruction
+   │            │    │└──────────── Operator · operator          in Program › Instruction
+   │            │    └───────────── ImmediatePrefix · operator   in Program › Instruction
+   │            └────────────────── Mnemonic · keyword           in Program › Instruction
+32 │         imulq   $-1, %rsi, %rdx
+   │         └───┤   ││││ └──┤│ └──┴─ Register · variableName2
+   │             │   ││││    │└────── "," · punctuation
+   │             │   ││││    └─────── Register · variableName2
+   │             │   │││└──────────── "," · punctuation
+   │             │   ││└───────────── Number · number
+   │             │   │└────────────── Operator · operator
+   │             │   └─────────────── ImmediatePrefix · operator
+   │             └─────────────────── Mnemonic · keyword
+   │                                  in Program › Instruction
+33 │         leaq    (,%rsi,8), %rcx
+   │         └──┤    ││└──┤││││ └──┴─ Register · variableName2   in Program › Instruction
+   │            │    ││   ││││└────── "," · punctuation          in Program › Instruction
+   │            │    ││   │││└─────── ")" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │            │    ││   ││└──────── Number · number            in Program › Instruction › ParenthesizedExpression
+   │            │    ││   │└───────── "," · punctuation          in Program › Instruction › ParenthesizedExpression
+   │            │    ││   └────────── Register · variableName2   in Program › Instruction › ParenthesizedExpression
+   │            │    │└────────────── "," · punctuation          in Program › Instruction › ParenthesizedExpression
+   │            │    └─────────────── "(" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │            └──────────────────── Mnemonic · keyword         in Program › Instruction
+34 │         call    *%rax
+   │         └──┤    │└──┴─ Register · variableName2
+   │            │    └───── Operator · operator
+   │            └────────── Mnemonic · keyword
+   │                        in Program › Instruction
+35 │         jmp     *0x10(%rax,%rcx,4)
+   │         └─┤     │└──┤│└──┤│└──┤││└─ ")" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │           │     │   ││   ││   ││└── Number · number            in Program › Instruction › ParenthesizedExpression
+   │           │     │   ││   ││   │└─── "," · punctuation          in Program › Instruction › ParenthesizedExpression
+   │           │     │   ││   ││   └──── Register · variableName2   in Program › Instruction › ParenthesizedExpression
+   │           │     │   ││   │└──────── "," · punctuation          in Program › Instruction › ParenthesizedExpression
+   │           │     │   ││   └───────── Register · variableName2   in Program › Instruction › ParenthesizedExpression
+   │           │     │   │└───────────── "(" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │           │     │   └────────────── Number · number            in Program › Instruction
+   │           │     └────────────────── Operator · operator        in Program › Instruction
+   │           └──────────────────────── Mnemonic · keyword         in Program › Instruction
+36 │         rep stosb
+   │         └─┤ └───┴─ Mnemonic · keyword
+   │           └─────── Prefix · keyword
+   │                    in Program › Instruction
+37 │         rep; movsb
+   │         └─┤└─────┴─ Comment · comment    in Program
+   │           └──────── Mnemonic · keyword   in Program › Instruction
+38 │         vpxor   %ymm0, %ymm0, %ymm0
+   │         └───┤   └───┤│ └───┤│ └───┴─ Register · variableName2
+   │             │       ││     │└─────── "," · punctuation
+   │             │       ││     └──────── Register · variableName2
+   │             │       │└────────────── "," · punctuation
+   │             │       └─────────────── Register · variableName2
+   │             └─────────────────────── Mnemonic · keyword
+   │                                      in Program › Instruction
+39 │         fldl    %st(1)
+   │         └──┤    └─┤││└─ ")" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │            │      ││└── Number · number            in Program › Instruction › ParenthesizedExpression
+   │            │      │└─── "(" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │            │      └──── Register · variableName2   in Program › Instruction
+   │            └─────────── Mnemonic · keyword         in Program › Instruction
+40 │         .cfi_endproc
+   │         └──────────┴─ Directive · meta
+   │                       in Program › DirectiveStatement
+41 │ SYM_FUNC_END(clear)
+   │ └──────────┤│└───┤└─ ")" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │            ││    └── Identifier · variableName   in Program › Instruction › ParenthesizedExpression
+   │            │└─────── "(" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │            └──────── Mnemonic · keyword          in Program › Instruction
+42 │         .set    total, 4 * (8 + 2) | 1
+   │         └──┤    └───┤│ │ │ ││ │ ││ │ └─ Number · number             in Program › DirectiveStatement
+   │            │        ││ │ │ ││ │ ││ └─── Operator · operator         in Program › DirectiveStatement
+   │            │        ││ │ │ ││ │ │└───── ")" · punctuation           in Program › DirectiveStatement › ParenthesizedExpression
+   │            │        ││ │ │ ││ │ └────── Number · number             in Program › DirectiveStatement › ParenthesizedExpression
+   │            │        ││ │ │ ││ └──────── Operator · operator         in Program › DirectiveStatement › ParenthesizedExpression
+   │            │        ││ │ │ │└────────── Number · number             in Program › DirectiveStatement › ParenthesizedExpression
+   │            │        ││ │ │ └─────────── "(" · punctuation           in Program › DirectiveStatement › ParenthesizedExpression
+   │            │        ││ │ └───────────── Operator · operator         in Program › DirectiveStatement
+   │            │        ││ └─────────────── Number · number             in Program › DirectiveStatement
+   │            │        │└───────────────── "," · punctuation           in Program › DirectiveStatement
+   │            │        └────────────────── Identifier · variableName   in Program › DirectiveStatement
+   │            └─────────────────────────── Directive · meta            in Program › DirectiveStatement
+43 │         .equ    mask, ~(ALIGN_SIZE - 1) & 0xff
+   │         └──┤    └──┤│ ││└────────┤ │ ││ │ └──┴─ Number · number             in Program › DirectiveStatement
+   │            │       ││ ││         │ │ ││ └────── Operator · operator         in Program › DirectiveStatement
+   │            │       ││ ││         │ │ │└──────── ")" · punctuation           in Program › DirectiveStatement › ParenthesizedExpression
+   │            │       ││ ││         │ │ └───────── Number · number             in Program › DirectiveStatement › ParenthesizedExpression
+   │            │       ││ ││         │ └─────────── Operator · operator         in Program › DirectiveStatement › ParenthesizedExpression
+   │            │       ││ ││         └───────────── Identifier · variableName   in Program › DirectiveStatement › ParenthesizedExpression
+   │            │       ││ │└─────────────────────── "(" · punctuation           in Program › DirectiveStatement › ParenthesizedExpression
+   │            │       ││ └──────────────────────── Operator · operator         in Program › DirectiveStatement
+   │            │       │└────────────────────────── "," · punctuation           in Program › DirectiveStatement
+   │            │       └─────────────────────────── Identifier · variableName   in Program › DirectiveStatement
+   │            └─────────────────────────────────── Directive · meta            in Program › DirectiveStatement
+44 │         .ascii  "tab\there \"quoted\""
+   │         └────┤  └────────────────────┴─ String · string
+   │              └───────────────────────── Directive · meta
+   │                                         in Program › DirectiveStatement
+45 │         .long   1f - 0b
+   │         └───┤   └┤ │ └┴─ Number · number
+   │             │    │ └──── Operator · operator
+   │             │    └────── Number · number
+   │             └─────────── Directive · meta
+   │                          in Program › DirectiveStatement

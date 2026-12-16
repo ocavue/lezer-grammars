@@ -1,0 +1,82 @@
+ 1 │ →.section→__TEXT,__text,regular,pure_instructions
+   │  └──────┤ └────┤│└────┤│└─────┤│└───────────────┴─ Identifier · variableName
+   │         │      ││     ││      │└────────────────── "," · punctuation
+   │         │      ││     ││      └─────────────────── Identifier · variableName
+   │         │      ││     │└────────────────────────── "," · punctuation
+   │         │      ││     └─────────────────────────── Identifier · variableName
+   │         │      │└───────────────────────────────── "," · punctuation
+   │         │      └────────────────────────────────── Identifier · variableName
+   │         └───────────────────────────────────────── Directive · meta
+   │                                                    in Program › DirectiveStatement
+ 2 │ →.globl→_main                           ## -- Begin function main
+   │  └────┤ └───┤                           └───────────────────────┴─ Comment · comment           in Program
+   │       │     └───────────────────────────────────────────────────── Identifier · variableName   in Program › DirectiveStatement
+   │       └─────────────────────────────────────────────────────────── Directive · meta            in Program › DirectiveStatement
+ 3 │ _main:                                  ## @main
+   │ └────┤                                  └──────┴─ Comment · comment
+   │      └─────────────────────────────────────────── Label · labelName
+   │                                                   in Program
+ 4 │ →nop
+   │  └─┴─ Mnemonic · keyword
+   │       in Program › Instruction
+ 5 │ →retq                                    ## -- End function
+   │  └──┤                                    └────────────────┴─ Comment · comment    in Program
+   │     └─────────────────────────────────────────────────────── Mnemonic · keyword   in Program › Instruction
+ 6 │ .Lfoo:@ comment after a label
+   │ └────┤└─────────────────────┴─ Comment · comment
+   │      └──────────────────────── Label · labelName
+   │                                in Program
+ 7 │ →mov→r0, r1 @comment without a space
+   │  └─┤ └┤│ └┤ └──────────────────────┴─ Comment · comment          in Program
+   │    │  ││  └────────────────────────── Register · variableName2   in Program › Instruction
+   │    │  │└───────────────────────────── "," · punctuation          in Program › Instruction
+   │    │  └────────────────────────────── Register · variableName2   in Program › Instruction
+   │    └───────────────────────────────── Mnemonic · keyword         in Program › Instruction
+ 8 │ →.type→f, @function
+   │  └───┤ ││ └───────┴─ Identifier · variableName
+   │      │ │└─────────── "," · punctuation
+   │      │ └──────────── Identifier · variableName
+   │      └────────────── Directive · meta
+   │                      in Program › DirectiveStatement
+ 9 │ →call→proc
+   │  └──┤ └──┴─ Identifier · variableName
+   │     └────── Mnemonic · keyword
+   │             in Program › Instruction
+10 │ →jmp→label
+   │  └─┤ └───┴─ Identifier · variableName
+   │    └─────── Mnemonic · keyword
+   │             in Program › Instruction
+11 │ →times 4 db 0
+   │  └───┤ │ └┤ └─ Number · number
+   │      │ │  └─── Directive · meta
+   │      │ └────── Number · number
+   │      └──────── Directive · meta
+   │                in Program › DirectiveStatement
+12 │ →movq→ptr+0(FP), AX
+   │  └──┤ └─┤│││└┤││ └┴─ Register · variableName2    in Program › Instruction
+   │     │   ││││ ││└──── "," · punctuation           in Program › Instruction
+   │     │   ││││ │└───── ")" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │     │   ││││ └────── Register · variableName2    in Program › Instruction › ParenthesizedExpression
+   │     │   │││└──────── "(" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │     │   ││└───────── Number · number             in Program › Instruction
+   │     │   │└────────── Operator · operator         in Program › Instruction
+   │     │   └─────────── Identifier · variableName   in Program › Instruction
+   │     └─────────────── Mnemonic · keyword          in Program › Instruction
+13 │ →mov→eax, dword ptr [ebx]
+   │  └─┤ └─┤│ └───┤ └─┤ │└─┤└─ "]" · punctuation          in Program › Instruction › MemoryOperand
+   │    │   ││     │   │ │  └── Register · variableName2   in Program › Instruction › MemoryOperand
+   │    │   ││     │   │ └───── "[" · punctuation          in Program › Instruction › MemoryOperand
+   │    │   ││     │   └─────── SizeKeyword · typeName     in Program › Instruction
+   │    │   ││     └─────────── SizeKeyword · typeName     in Program › Instruction
+   │    │   │└───────────────── "," · punctuation          in Program › Instruction
+   │    │   └────────────────── Register · variableName2   in Program › Instruction
+   │    └────────────────────── Mnemonic · keyword         in Program › Instruction
+14 │ "quoted sym":
+   │ └───────────┴─ Label · labelName
+   │                in Program
+15 │ →db→'it''s', 0
+   │  └┤ └─────┤│ └─ Number · number
+   │   │       │└─── "," · punctuation
+   │   │       └──── String · string
+   │   └──────────── Directive · meta
+   │                 in Program › DirectiveStatement
