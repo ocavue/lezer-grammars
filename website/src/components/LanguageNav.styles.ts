@@ -51,7 +51,6 @@ export const languageNavStyles = stylex.create({
       default: space.lg,
       [media.lg]: 0,
     },
-    overflow: 'hidden',
     borderWidth: {
       default: sizes.hairline,
       [media.lg]: 0,
@@ -108,9 +107,16 @@ export const languageNavStyles = stylex.create({
     flexDirection: 'column',
     gap: space.xxs,
     margin: 0,
-    padding: 0,
+    padding: space.xxs,
+    marginInline: `calc(${space.xxs} * -1)`,
     overflowY: 'auto',
-    overscrollBehavior: 'contain',
+    overscrollBehavior: {
+      default: 'contain',
+      [media.lg]: 'auto',
+    },
+    scrollbarGutter: 'stable',
+    scrollbarWidth: 'thin',
+    scrollbarColor: `${colors.border} transparent`,
     listStyle: 'none',
   },
   item: {
