@@ -1,0 +1,88 @@
+ 1 │ syntax = "proto3"
+   │ └────┤ │ │      └─ "\"" · string      in Proto › Syntax › String
+   │      │ │ └──────── "\"" · string      in Proto › Syntax › String
+   │      │ └────────── "=" · operator     in Proto › Syntax
+   │      └──────────── syntax · keyword   in Proto › Syntax
+ 2 │ package ok;
+   │ └─────┤ └┤└─ ";" · punctuation        in Proto › Package
+   │ │     │  └── Identifier · namespace   in Proto › Package › FullName
+   │ │     └───── package · keyword        in Proto › Package
+   │ └─────────── ⚠                        in Proto › Syntax
+ 3 │
+ 4 │ message Broken {
+   │ └─────┤ └────┤ └─ "{" · punctuation       in Proto › Message › MessageBody
+   │       │      └─── Identifier · typeName   in Proto › Message
+   │       └────────── message · keyword       in Proto › Message
+ 5 │   string name = ;
+   │   └────┤ └──┤ │ └─ ";" · punctuation                      in Proto › Message › MessageBody
+   │        │    │ │ └─ ⚠                                      in Proto › Message › MessageBody › Field
+   │        │    │ └─── "=" · operator                         in Proto › Message › MessageBody › Field
+   │        │    └───── Identifier · propertyName.definition   in Proto › Message › MessageBody › Field
+   │        └────────── Identifier · typeName                  in Proto › Message › MessageBody › Field › TypeName
+ 6 │   int32 ok = 2;
+   │   └───┤ └┤ │ │└─ ";" · punctuation                      in Proto › Message › MessageBody › Field
+   │       │  │ │ └── Number · number                        in Proto › Message › MessageBody › Field
+   │       │  │ └──── "=" · operator                         in Proto › Message › MessageBody › Field
+   │       │  └────── Identifier · propertyName.definition   in Proto › Message › MessageBody › Field
+   │       └───────── Identifier · typeName                  in Proto › Message › MessageBody › Field › TypeName
+ 7 │   map<string> bad = 3;
+   │   └─┤│└────┤│ └─┤ │ │└─ ";" · punctuation       in Proto › Message › MessageBody
+   │     ││     ││   │ │ │└─ ⚠                       in Proto › Message › MessageBody › Field
+   │     ││     ││   │ │ └── Number · number         in Proto › Message › MessageBody › Field › TypeName › ⚠
+   │     ││     ││   │ └──── "=" · operator          in Proto › Message › MessageBody › Field › TypeName › ⚠
+   │     ││     ││   └────── Identifier · typeName   in Proto › Message › MessageBody › Field › TypeName
+   │     ││     │└────────── ">" · punctuation       in Proto › Message › MessageBody › MapField › ⚠
+   │     ││     └─────────── Identifier · typeName   in Proto › Message › MessageBody › MapField › TypeName
+   │     │└───────────────── "<" · punctuation       in Proto › Message › MessageBody › MapField
+   │     └────────────────── map · keyword           in Proto › Message › MessageBody › MapField
+ 8 │   int32 good = 4;
+   │   └───┤ └──┤ │ │└─ ";" · punctuation                      in Proto › Message › MessageBody › Field
+   │       │    │ │ └── Number · number                        in Proto › Message › MessageBody › Field
+   │       │    │ └──── "=" · operator                         in Proto › Message › MessageBody › Field
+   │       │    └────── Identifier · propertyName.definition   in Proto › Message › MessageBody › Field
+   │       └─────────── Identifier · typeName                  in Proto › Message › MessageBody › Field › TypeName
+ 9 │   string unclosed = 5 [default = "abc
+   │   └────┤ └──────┤ │ │ │└─────┤ │ └─ "\"" · string                          in Proto › Message › MessageBody › Field › FieldOptions › FieldOption › String
+   │        │        │ │ │ │      │ └─── "=" · operator                         in Proto › Message › MessageBody › Field › FieldOptions › FieldOption
+   │        │        │ │ │ │      └───── Identifier · propertyName              in Proto › Message › MessageBody › Field › FieldOptions › FieldOption › OptionName
+   │        │        │ │ │ └──────────── "[" · punctuation                      in Proto › Message › MessageBody › Field › FieldOptions
+   │        │        │ │ └────────────── Number · number                        in Proto › Message › MessageBody › Field
+   │        │        │ └──────────────── "=" · operator                         in Proto › Message › MessageBody › Field
+   │        │        └────────────────── Identifier · propertyName.definition   in Proto › Message › MessageBody › Field
+   │        └─────────────────────────── Identifier · typeName                  in Proto › Message › MessageBody › Field › TypeName
+10 │   string after = 6;
+   │   └────┤ └───┤ │ │└─ ";" · punctuation                      in Proto › Message › MessageBody › Field
+   │   │    │     │ │ └── Number · number                        in Proto › Message › MessageBody › Field
+   │   │    │     │ └──── "=" · operator                         in Proto › Message › MessageBody › Field
+   │   │    │     └────── Identifier · propertyName.definition   in Proto › Message › MessageBody › Field
+   │   │    └──────────── Identifier · typeName                  in Proto › Message › MessageBody › Field › TypeName
+   │   └───────────────── ⚠                                      in Proto › Message › MessageBody › Field
+   │   └───────────────── ⚠                                      in Proto › Message › MessageBody › Field › FieldOptions
+11 │ }
+   │ └─ "}" · punctuation
+   │    in Proto › Message › MessageBody
+12 │
+13 │ enum E {
+   │ └──┤ │ └─ "{" · punctuation       in Proto › Enum › EnumBody
+   │    │ └─── Identifier · typeName   in Proto › Enum
+   │    └───── enum · keyword          in Proto › Enum
+14 │   A = ;
+   │   │ │ └─ ";" · punctuation           in Proto › Enum › EnumBody
+   │   │ │ └─ ⚠                           in Proto › Enum › EnumBody › EnumValue
+   │   │ └─── "=" · operator              in Proto › Enum › EnumBody › EnumValue
+   │   └───── Identifier · propertyName   in Proto › Enum › EnumBody › EnumValue
+15 │   B = 1;
+   │   │ │ │└─ ";" · punctuation
+   │   │ │ └── Number · number
+   │   │ └──── "=" · operator
+   │   └────── Identifier · propertyName
+   │           in Proto › Enum › EnumBody › EnumValue
+16 │ }
+   │ └─ "}" · punctuation
+   │    in Proto › Enum › EnumBody
+17 │
+18 │ message Fine {}
+   │ └─────┤ └──┤ │└─ "}" · punctuation       in Proto › Message › MessageBody
+   │       │    │ └── "{" · punctuation       in Proto › Message › MessageBody
+   │       │    └──── Identifier · typeName   in Proto › Message
+   │       └───────── message · keyword       in Proto › Message

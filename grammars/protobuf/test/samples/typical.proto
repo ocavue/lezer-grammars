@@ -1,0 +1,61 @@
+// Copyright header.
+syntax = "proto3";
+
+package acme.inventory.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+
+option go_package = "acme.dev/inventory/v1;inventoryv1";
+option java_multiple_files = true;
+
+// An item in stock.
+message Item {
+  string sku = 1;
+  string title = 2;
+  int64 quantity = 3;
+  double price = 4;
+  repeated string labels = 5;
+  map<string, string> attributes = 6;
+  Category category = 7;
+
+  enum Category {
+    CATEGORY_UNSPECIFIED = 0;
+    CATEGORY_TOOLS = 1;
+    CATEGORY_PARTS = 2;
+  }
+}
+
+message GetItemRequest {
+  string sku = 1;
+}
+
+message ListItemsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListItemsResponse {
+  repeated Item items = 1;
+  string next_page_token = 2;
+}
+
+message UpdateItemRequest {
+  Item item = 1;
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+message DeleteItemRequest {
+  string sku = 1;
+}
+
+/*
+ * Inventory service.
+ */
+service InventoryService {
+  rpc GetItem(GetItemRequest) returns (Item);
+  rpc ListItems(ListItemsRequest) returns (ListItemsResponse);
+  rpc UpdateItem(UpdateItemRequest) returns (Item);
+  rpc DeleteItem(DeleteItemRequest) returns (google.protobuf.Empty);
+  rpc WatchItems(google.protobuf.Empty) returns (stream Item);
+}

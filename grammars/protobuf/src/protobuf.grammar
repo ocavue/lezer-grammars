@@ -1,0 +1,163 @@
+@top Proto { statement* }
+
+statement {
+  Syntax | Edition | Package | Import | Option | Message | Enum | Service | Extend | ";"
+}
+
+Syntax { kw<"syntax"> "=" String+ ";" }
+
+Edition { kw<"edition"> "=" String+ ";" }
+
+Package { kw<"package"> FullName ";" }
+
+Import { kw<"import"> (kw<"weak"> | kw<"public"> | kw<"option">)? String+ ";" }
+
+Option[@dynamicPrecedence=2] { kw<"option"> OptionName "=" value ";" }
+
+OptionName { optionPart ("." optionPart)* }
+
+optionPart { Identifier | "(" "."? FullName ")" }
+
+FieldOptions { "[" commaSep<FieldOption> "]" }
+
+FieldOption { OptionName "=" value }
+
+Message { visibility? kw<"message"> Identifier MessageBody }
+
+MessageBody { "{" messageItem* "}" }
+
+messageItem {
+  Field | MapField | Group | Oneof | Option | Message | Enum | Extend | Extensions | Reserved | ";"
+}
+
+labeled[@dynamicPrecedence=1] { label TypeName }
+
+visibility { kw<"export"> | kw<"local"> }
+
+label { kw<"optional"> | kw<"required"> | kw<"repeated"> }
+
+Field { (labeled | TypeName) Identifier "=" Number FieldOptions? ";" }
+
+MapField {
+  kw<"map"> "<" TypeName "," TypeName ">" Identifier "=" Number FieldOptions? ";"
+}
+
+Group[@dynamicPrecedence=1] {
+  label? kw<"group"> Identifier "=" Number FieldOptions? MessageBody
+}
+
+Oneof[@dynamicPrecedence=1] {
+  kw<"oneof"> Identifier "{" (Option | Field | Group | ";")* "}"
+}
+
+Enum[@dynamicPrecedence=1] { visibility? kw<"enum"> Identifier EnumBody }
+
+EnumBody { "{" (Option | EnumValue | Reserved | ";")* "}" }
+
+EnumValue { Identifier "=" sign? Number FieldOptions? ";" }
+
+Extensions[@dynamicPrecedence=1] { kw<"extensions"> commaSep<Range> FieldOptions? ";" }
+
+Reserved[@dynamicPrecedence=1] {
+  kw<"reserved"> (commaSep<Range> | commaSep<String+> | commaSep<Identifier>) ";"
+}
+
+Range { sign? Number (kw<"to"> (sign? Number | kw<"max">))? }
+
+Extend[@dynamicPrecedence=1] { kw<"extend"> TypeName "{" (Field | Group | ";")* "}" }
+
+Service { kw<"service"> Identifier ServiceBody }
+
+ServiceBody { "{" (Option | Rpc | ";")* "}" }
+
+Rpc {
+  kw<"rpc"> Identifier RpcType kw<"returns"> RpcType
+  (";" | "{" (Option | ";")* "}")
+}
+
+RpcType { "(" (streamed | TypeName) ")" }
+
+streamed[@dynamicPrecedence=1] { kw<"stream"> TypeName }
+
+TypeName { "."? Identifier ("." Identifier)* }
+
+FullName { Identifier ("." Identifier)* }
+
+value { sign? Number | sign Constant | Constant | String+ | Aggregate }
+
+sign { "-" | "+" }
+
+Constant { Identifier ("." Identifier)* }
+
+Aggregate { "{" textField* "}" | "<" textField* ">" }
+
+textField {
+  TextField { textKey (":" textValue | Aggregate | ValueList) (";" | ",")? }
+}
+
+textKey { FieldName | "[" ExtensionName "]" }
+
+FieldName { Identifier }
+
+ExtensionName { Identifier ("." Identifier | "/" Identifier)* }
+
+textValue { sign? (Number | Constant) | String+ | Aggregate | ValueList }
+
+ValueList { "[" commaSep<textValue>? "]" }
+
+commaSep<x> { x ("," x)* }
+
+kw<term> { @extend[@name={term}]<Identifier, term> }
+
+@skip {} {
+  String { '"' (dqContent | Escape)* dqEnd | "'" (sqContent | sqEscape)* sqEnd }
+}
+
+@local tokens {
+  dqEnd[@name='"'] { '"' | "\n" }
+  Escape { escape }
+  @else dqContent
+}
+
+@local tokens {
+  sqEnd[@name="'"] { "'" | "\n" }
+  sqEscape[@name=Escape] { escape }
+  @else sqContent
+}
+
+@skip { space | LineComment | BlockComment }
+
+@tokens {
+  space { @whitespace+ }
+  LineComment { "//" ![\n]* }
+  BlockComment { "/*" blockCommentRest }
+  blockCommentRest { ![*] blockCommentRest | "*" blockCommentAfterStar }
+  blockCommentAfterStar { "/" | "*" blockCommentAfterStar | ![/*] blockCommentRest }
+  Identifier { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  digit { $[0-9] }
+  hex { $[0-9a-fA-F] }
+  exponent { $[eE] $[+\-]? digit+ }
+  Number {
+    "0" $[xX] hex+ |
+    digit+ ("." digit*)? exponent? |
+    "." digit+ exponent?
+  }
+  escape {
+    "\\" (
+      ![xXuU0-7] |
+      $[xX] hex hex? |
+      $[0-7] $[0-7]? $[0-7]? |
+      "u" hex hex hex hex |
+      "U" hex hex hex hex hex hex hex hex
+    )
+  }
+  '"' "'"
+  "=" ";" "," "." ":" "/"
+  "(" ")" "[" "]" "{" "}" "<" ">" "-" "+"
+  @precedence { Number, "." }
+  @precedence { LineComment, BlockComment, "/" }
+}
+
+@external propSource protobufHighlighting from "./highlight.ts"
+
+@detectDelim
