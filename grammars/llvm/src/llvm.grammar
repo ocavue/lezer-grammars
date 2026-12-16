@@ -1,0 +1,92 @@
+@top Module { item? (newline item?)* }
+
+item { FunctionDefinition | FunctionDeclaration | TypeDefinition | GlobalDefinition |
+  MetadataDefinition | AttributeDefinition | Directive | ComdatDefinition }
+
+FunctionDefinition { Define Signature newline* "{" newline* BasicBlock (newline+ BasicBlock)* newline* "}" }
+FunctionDeclaration { Declare Signature }
+Signature { (atom | Struct | NamedType)* GlobalName ParameterList (atom | StringAttribute)* }
+StringAttribute { String "=" String }
+ParameterList { "(" newline* (parameter ("," newline* parameter)*)? ")" }
+parameter { (NamedType | nonLocal) (value | newline | "=")* }
+
+Label { label }
+BasicBlock { (Label newline*)? ((Instruction | DebugRecord) newline+)* Terminator }
+DebugRecord { DebugName ArgumentList }
+Instruction { (LocalName "=")? TailKind? Opcode operands }
+Terminator[@name=Instruction] { (LocalName "=")? ControlOpcode operands }
+operands { Operand? ("," continuation* Operand)* }
+
+TypeDefinition { LocalName "=" TypeKeyword typeValue+ }
+typeValue { NamedType | TypeName | Keyword | Number | "*" | typeStruct | typeArray | typeVector | packedType | typeParams }
+typeContents { (typeValue | "," | newline | "...")* }
+typeStruct[@name=Struct] { "{" typeContents "}" }
+typeArray[@name=Array] { "[" typeContents "]" }
+typeVector[@name=Vector] { "<" newline* (Number | Keyword) typeContents ">" }
+packedType[@name=PackedStruct] { "<" newline* typeStruct newline* ">" }
+typeParams[@name=ParameterList] { "(" typeContents ")" }
+GlobalDefinition { GlobalName "=" globalPart ("," continuation* globalPart)* }
+globalPart { (nonLocal | NamedType)+ }
+MetadataDefinition { Metadata "=" operand+ }
+AttributeDefinition { Attributes AttributeGroup "=" Struct }
+ComdatDefinition { Comdat "=" Keyword Keyword }
+Directive { Keyword ("=" | operand)* }
+
+Operand { operandValue }
+operandValue { NamedType value+ | LocalName | nonLocal value* }
+NamedType { local }
+LocalName { local }
+operand { value | "," }
+value { nonLocal | LocalName }
+nonLocal { atom | GlobalName | Struct | Opcode | TailKind }
+atom { Keyword | TypeName | Constant | Number | String | AttributeGroup | Metadata |
+  Comdat | ArgumentList | Array | PackedStruct | Vector | "*" | "..." | "|" | "!" }
+contents { (operand | newline | Property | "=")* }
+Property { label }
+ArgumentList { "(" newline* (argument ("," newline* argument)*)? ")" }
+argument { (Property newline*)? operandValue (("=" | newline) value*)* }
+Array { "[" contents "]" }
+PackedStruct { "<" newline* Struct newline* ">" }
+Vector { "<" newline* (Number | Keyword | TypeName | LocalName) contents ">" }
+Struct { "{" contents "}" }
+
+Define { @specialize<word, "define"> }
+Declare { @specialize<word, "declare"> }
+TypeKeyword { @specialize<word, "type"> }
+Attributes { @specialize<word, "attributes"> }
+TypeName { integerType | @specialize<word, "void" | "half" | "bfloat" | "float" | "double" |
+  "fp128" | "x86_fp80" | "ppc_fp128" | "ptr" | "label" | "metadata" | "token" | "x86_amx" | "x86_mmx"> }
+Constant { @specialize<word, "null" | "true" | "false" | "undef" | "poison" | "zeroinitializer" | "none"> }
+@external specialize { word } specializeOpcode from "./tokens.ts" {
+  TailKind, ControlOpcode[@name=Opcode], Opcode
+}
+Keyword { word }
+
+@skip { space | Comment }
+
+@external tokens lineBreak from "./tokens.ts" { continuation }
+
+@tokens {
+  space { $[ \t\u{B}\u{C}\u{FEFF}]+ }
+  newline { "\r\n" | $[\r\n] }
+  Comment { ";" ![\n\r]* }
+  quoted { '"' !["\r\n]* '"' }
+  name { $[a-zA-Z0-9_.$\-]+ | quoted }
+  local { "%" name }
+  DebugName { "#dbg_" ("value" | "declare" | "declare_value" | "assign" | "label") }
+  GlobalName { "@" name }
+  Comdat { "$" name }
+  label { name ":" }
+  AttributeGroup { "#" @digit+ }
+  Metadata { "!" ($[a-zA-Z0-9_.$\-\\]+ | quoted) }
+  String { "c"? quoted }
+  word { $[a-zA-Z_] $[a-zA-Z0-9_.]* }
+  integerType { "i" @digit+ }
+  Number { $[+\-]? @digit+ ("." @digit* ($[eE] $[+\-]? @digit+)?)? |
+    $[us]? "0x" $[HKLMR]? $[0-9a-fA-F]+ }
+  "(" ")" "{" "}" "[" "]" "<" ">" "," "=" "*" "..." "|" "!"
+  @precedence { label, Comdat, String, Number, integerType, word }
+  @precedence { Metadata, "!" }
+}
+
+@external propSource llvmHighlighting from "./highlight.ts"
