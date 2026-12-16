@@ -1,0 +1,77 @@
+@top Policy { (Rule | RuleType | Query | ResourceBlock)* }
+
+@skip { space | Comment }
+
+Rule { FunctionName Parameters (kw<"if"> expression)? ";" }
+RuleType { contextual<"type"> FunctionName Parameters ";" }
+Query { "?=" expression ";" }
+
+ResourceBlock {
+  (contextual<"resource"> | contextual<"actor">) TypeName
+  "{" (Declaration | ShorthandRule)* "}"
+}
+Declaration { PropertyName "=" (List | Relations) ";" }
+Relations { "{" commaSep<Relation> "}" }
+Relation { (PropertyName | String) ":" TypeName }
+ShorthandRule { String kw<"if"> String (contextual<"on"> String)? ";" }
+
+Parameters { "(" commaSep<Parameter> ")" }
+Parameter { expression (":" pattern)? }
+pattern { TypeName Dictionary? | Dictionary | List | String | Number | Boolean }
+Arguments { "(" commaSep<argument> ")" }
+argument { expression | KeywordArgument }
+KeywordArgument { PropertyName ":" expression }
+commaSep<item> { (item ("," item)* ","?)? }
+
+expression { conjunction | Disjunction }
+Disjunction { conjunction (kw<"or"> conjunction)+ }
+conjunction { condition | Conjunction }
+Conjunction { condition (kw<"and"> condition)+ }
+condition { Negation | binding }
+Negation { kw<"not"> condition }
+binding { comparison | Binding }
+Binding { comparison (("=" | ":=") comparison)+ }
+comparison { sum | Comparison }
+Comparison { sum ((CompareOp | kw<"in">) sum | kw<"matches"> pattern)+ }
+sum { product | Sum }
+Sum { product (AddOp product)+ }
+product { operand | Product }
+Product { operand ((MultiplyOp | kw<"mod"> | kw<"rem">) operand)+ }
+operand { (VariableName | InstancePattern | BuiltinCall | Call | NewExpression | List | Dictionary | String | Boolean |
+           SignedNumber | Number | ParenthesizedExpression | kw<"cut">) Member* }
+SignedNumber { AddOp Number }
+ParenthesizedExpression { "(" expression ")" }
+InstancePattern { TypeName Dictionary }
+BuiltinCall { (kw<"forall"> | kw<"print"> | kw<"debug">) Arguments }
+Call { FunctionName Arguments }
+NewExpression { kw<"new"> TypeName Arguments }
+Member { "." (PropertyName | Call | ParenthesizedExpression) }
+
+List { "[" commaSep<expression | Rest> "]" }
+Rest { "*" VariableName }
+Dictionary { "{" commaSep<Property> "}" }
+Property { PropertyName (":" expression)? | String ":" expression }
+
+VariableName { identifier }
+FunctionName { identifier }
+PropertyName { identifier }
+TypeName { identifier }
+Boolean { @specialize<identifier, "true" | "false"> }
+kw<word> { @specialize[@name={word}]<identifier, word> }
+contextual<word> { @extend[@name={word}]<identifier, word> }
+
+@tokens {
+  space { @whitespace+ }
+  Comment { "#" ![\n\r]* }
+  unicode { $[\u{a1}-\u{167f}\u{1681}-\u{1fff}\u{200b}-\u{2027}\u{2030}-\u{205e}\u{2070}-\u{2fff}\u{3001}-\u{10ffff}] }
+  name { (@asciiLetter | "_" | unicode) (@asciiLetter | @digit | "_" | unicode)* }
+  identifier { name ("::" name)* "?"? }
+  String { '"' (!["\\\r\n] | "\\" ![\r\n])* '"' }
+  Number { @digit+ ("." @digit+)? ($[eE] $[+\-]? @digit+)? }
+  CompareOp { "==" | "!=" | "<" | "<=" | ">" | ">=" }
+  AddOp { "+" | "-" }
+  MultiplyOp { "*" | "/" }
+  "(" ")" "{" "}" "[" "]" "," ";" "." ":" "?=" "=" ":=" "*"
+}
+
+@external propSource polarHighlighting from "./highlight.ts"

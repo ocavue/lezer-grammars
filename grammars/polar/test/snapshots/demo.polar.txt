@@ -1,0 +1,138 @@
+ 1 │ # Editors manage articles in their publication.
+   │ └─────────────────────────────────────────────┴─ Comment · comment
+   │                                                  in Policy
+ 2 │ actor User {}
+   │ └───┤ └──┤ │└─ "}" · punctuation
+   │     │    │ └── "{" · punctuation
+   │     │    └──── TypeName · typeName
+   │     └───────── actor · keyword
+   │                in Policy › ResourceBlock
+ 3 │
+ 4 │ resource Publication {
+   │ └──────┤ └─────────┤ └─ "{" · punctuation
+   │        │           └─── TypeName · typeName
+   │        └─────────────── resource · keyword
+   │                         in Policy › ResourceBlock
+ 5 │   roles = ["editor"];
+   │   └───┤ │ │└──────┤│└─ ";" · punctuation             in Policy › ResourceBlock › Declaration
+   │       │ │ │       │└── "]" · punctuation             in Policy › ResourceBlock › Declaration › List
+   │       │ │ │       └─── String · string               in Policy › ResourceBlock › Declaration › List
+   │       │ │ └─────────── "[" · punctuation             in Policy › ResourceBlock › Declaration › List
+   │       │ └───────────── "=" · operator                in Policy › ResourceBlock › Declaration
+   │       └─────────────── PropertyName · propertyName   in Policy › ResourceBlock › Declaration
+ 6 │ }
+   │ └─ "}" · punctuation
+   │    in Policy › ResourceBlock
+ 7 │
+ 8 │ resource Article {
+   │ └──────┤ └─────┤ └─ "{" · punctuation
+   │        │       └─── TypeName · typeName
+   │        └─────────── resource · keyword
+   │                     in Policy › ResourceBlock
+ 9 │   permissions = ["read", "edit"];
+   │   └─────────┤ │ │└────┤│ └────┤│└─ ";" · punctuation             in Policy › ResourceBlock › Declaration
+   │             │ │ │     ││      │└── "]" · punctuation             in Policy › ResourceBlock › Declaration › List
+   │             │ │ │     ││      └─── String · string               in Policy › ResourceBlock › Declaration › List
+   │             │ │ │     │└────────── "," · punctuation             in Policy › ResourceBlock › Declaration › List
+   │             │ │ │     └─────────── String · string               in Policy › ResourceBlock › Declaration › List
+   │             │ │ └───────────────── "[" · punctuation             in Policy › ResourceBlock › Declaration › List
+   │             │ └─────────────────── "=" · operator                in Policy › ResourceBlock › Declaration
+   │             └───────────────────── PropertyName · propertyName   in Policy › ResourceBlock › Declaration
+10 │   roles = ["author"];
+   │   └───┤ │ │└──────┤│└─ ";" · punctuation             in Policy › ResourceBlock › Declaration
+   │       │ │ │       │└── "]" · punctuation             in Policy › ResourceBlock › Declaration › List
+   │       │ │ │       └─── String · string               in Policy › ResourceBlock › Declaration › List
+   │       │ │ └─────────── "[" · punctuation             in Policy › ResourceBlock › Declaration › List
+   │       │ └───────────── "=" · operator                in Policy › ResourceBlock › Declaration
+   │       └─────────────── PropertyName · propertyName   in Policy › ResourceBlock › Declaration
+11 │   relations = { publication: Publication };
+   │   └───────┤ │ │ └─────────┤│ └─────────┤ │└─ ";" · punctuation             in Policy › ResourceBlock › Declaration
+   │           │ │ │           ││           │ └── "}" · punctuation             in Policy › ResourceBlock › Declaration › Relations
+   │           │ │ │           ││           └──── TypeName · typeName           in Policy › ResourceBlock › Declaration › Relations › Relation
+   │           │ │ │           │└──────────────── ":" · punctuation             in Policy › ResourceBlock › Declaration › Relations › Relation
+   │           │ │ │           └───────────────── PropertyName · propertyName   in Policy › ResourceBlock › Declaration › Relations › Relation
+   │           │ │ └───────────────────────────── "{" · punctuation             in Policy › ResourceBlock › Declaration › Relations
+   │           │ └─────────────────────────────── "=" · operator                in Policy › ResourceBlock › Declaration
+   │           └───────────────────────────────── PropertyName · propertyName   in Policy › ResourceBlock › Declaration
+12 │
+13 │   "read" if "author";
+   │   └────┤ └┤ └──────┤└─ ";" · punctuation
+   │        │  │        └── String · string
+   │        │  └─────────── if · keyword
+   │        └────────────── String · string
+   │                        in Policy › ResourceBlock › ShorthandRule
+14 │   "edit" if "editor" on "publication";
+   │   └────┤ └┤ └──────┤ └┤ └───────────┤└─ ";" · punctuation
+   │        │  │        │  │             └── String · string
+   │        │  │        │  └──────────────── on · keyword
+   │        │  │        └─────────────────── String · string
+   │        │  └──────────────────────────── if · keyword
+   │        └─────────────────────────────── String · string
+   │                                         in Policy › ResourceBlock › ShorthandRule
+15 │ }
+   │ └─ "}" · punctuation
+   │    in Policy › ResourceBlock
+16 │
+17 │ has_relation(pub: Publication, "publication", article: Article) if
+   │ └──────────┤│└─┤│ └─────────┤│ └───────────┤│ └─────┤│ └─────┤│ └┴─ if · keyword                  in Policy › Rule
+   │            ││  ││           ││             ││       ││       │└──── ")" · punctuation             in Policy › Rule › Parameters
+   │            ││  ││           ││             ││       ││       └───── TypeName · typeName           in Policy › Rule › Parameters › Parameter
+   │            ││  ││           ││             ││       │└───────────── ":" · punctuation             in Policy › Rule › Parameters › Parameter
+   │            ││  ││           ││             ││       └────────────── VariableName · variableName   in Policy › Rule › Parameters › Parameter
+   │            ││  ││           ││             │└────────────────────── "," · punctuation             in Policy › Rule › Parameters
+   │            ││  ││           ││             └─────────────────────── String · string               in Policy › Rule › Parameters › Parameter
+   │            ││  ││           │└───────────────────────────────────── "," · punctuation             in Policy › Rule › Parameters
+   │            ││  ││           └────────────────────────────────────── TypeName · typeName           in Policy › Rule › Parameters › Parameter
+   │            ││  │└────────────────────────────────────────────────── ":" · punctuation             in Policy › Rule › Parameters › Parameter
+   │            ││  └─────────────────────────────────────────────────── VariableName · variableName   in Policy › Rule › Parameters › Parameter
+   │            │└────────────────────────────────────────────────────── "(" · punctuation             in Policy › Rule › Parameters
+   │            └─────────────────────────────────────────────────────── FunctionName · variableName   in Policy › Rule
+18 │   article.publication = pub;
+   │   └─────┤│└─────────┤ │ └─┤└─ ";" · punctuation             in Policy › Rule
+   │         ││          │ │   └── VariableName · variableName   in Policy › Rule › Binding
+   │         ││          │ └────── "=" · operator                in Policy › Rule › Binding
+   │         ││          └──────── PropertyName · propertyName   in Policy › Rule › Binding › Member
+   │         │└─────────────────── "." · operator                in Policy › Rule › Binding › Member
+   │         └──────────────────── VariableName · variableName   in Policy › Rule › Binding
+19 │
+20 │ allow(user: User, action, article: Article) if
+   │ └───┤│└──┤│ └──┤│ └────┤│ └─────┤│ └─────┤│ └┴─ if · keyword                  in Policy › Rule
+   │     ││   ││    ││      ││       ││       │└──── ")" · punctuation             in Policy › Rule › Parameters
+   │     ││   ││    ││      ││       ││       └───── TypeName · typeName           in Policy › Rule › Parameters › Parameter
+   │     ││   ││    ││      ││       │└───────────── ":" · punctuation             in Policy › Rule › Parameters › Parameter
+   │     ││   ││    ││      ││       └────────────── VariableName · variableName   in Policy › Rule › Parameters › Parameter
+   │     ││   ││    ││      │└────────────────────── "," · punctuation             in Policy › Rule › Parameters
+   │     ││   ││    ││      └─────────────────────── VariableName · variableName   in Policy › Rule › Parameters › Parameter
+   │     ││   ││    │└────────────────────────────── "," · punctuation             in Policy › Rule › Parameters
+   │     ││   ││    └─────────────────────────────── TypeName · typeName           in Policy › Rule › Parameters › Parameter
+   │     ││   │└──────────────────────────────────── ":" · punctuation             in Policy › Rule › Parameters › Parameter
+   │     ││   └───────────────────────────────────── VariableName · variableName   in Policy › Rule › Parameters › Parameter
+   │     │└───────────────────────────────────────── "(" · punctuation             in Policy › Rule › Parameters
+   │     └────────────────────────────────────────── FunctionName · variableName   in Policy › Rule
+21 │   has_permission(user, action, article);
+   │   └────────────┤│└──┤│ └────┤│ └─────┤│└─ ";" · punctuation             in Policy › Rule
+   │                ││   ││      ││       │└── ")" · punctuation             in Policy › Rule › Call › Arguments
+   │                ││   ││      ││       └─── VariableName · variableName   in Policy › Rule › Call › Arguments
+   │                ││   ││      │└─────────── "," · punctuation             in Policy › Rule › Call › Arguments
+   │                ││   ││      └──────────── VariableName · variableName   in Policy › Rule › Call › Arguments
+   │                ││   │└─────────────────── "," · punctuation             in Policy › Rule › Call › Arguments
+   │                ││   └──────────────────── VariableName · variableName   in Policy › Rule › Call › Arguments
+   │                │└──────────────────────── "(" · punctuation             in Policy › Rule › Call › Arguments
+   │                └───────────────────────── FunctionName · variableName   in Policy › Rule › Call
+22 │
+23 │ allow(_, "read", article: Article) if article.published;
+   │ └───┤│││ └────┤│ └─────┤│ └─────┤│ └┤ └─────┤│└───────┤└─ ";" · punctuation             in Policy › Rule
+   │     ││││      ││       ││       ││  │       ││        └── PropertyName · propertyName   in Policy › Rule › Member
+   │     ││││      ││       ││       ││  │       │└─────────── "." · operator                in Policy › Rule › Member
+   │     ││││      ││       ││       ││  │       └──────────── VariableName · variableName   in Policy › Rule
+   │     ││││      ││       ││       ││  └──────────────────── if · keyword                  in Policy › Rule
+   │     ││││      ││       ││       │└─────────────────────── ")" · punctuation             in Policy › Rule › Parameters
+   │     ││││      ││       ││       └──────────────────────── TypeName · typeName           in Policy › Rule › Parameters › Parameter
+   │     ││││      ││       │└──────────────────────────────── ":" · punctuation             in Policy › Rule › Parameters › Parameter
+   │     ││││      ││       └───────────────────────────────── VariableName · variableName   in Policy › Rule › Parameters › Parameter
+   │     ││││      │└───────────────────────────────────────── "," · punctuation             in Policy › Rule › Parameters
+   │     ││││      └────────────────────────────────────────── String · string               in Policy › Rule › Parameters › Parameter
+   │     │││└───────────────────────────────────────────────── "," · punctuation             in Policy › Rule › Parameters
+   │     ││└────────────────────────────────────────────────── VariableName · variableName   in Policy › Rule › Parameters › Parameter
+   │     │└─────────────────────────────────────────────────── "(" · punctuation             in Policy › Rule › Parameters
+   │     └──────────────────────────────────────────────────── FunctionName · variableName   in Policy › Rule
