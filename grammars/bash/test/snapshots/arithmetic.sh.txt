@@ -1,0 +1,107 @@
+1 │ (( count++ ))
+  │ └┤ └───┤└┤ └┴─ "))" · punctuation
+  │  │     │ └──── ArithmeticOperator · operator
+  │  │     └────── VariableName · variableName
+  │  └──────────── "((" · punctuation
+  │                in Script › ArithmeticCommand
+2 │ (( x = y * 2 + (z - 1) / 3 ))
+  │ └┤ │ │ │ │ │ │ ││ │ ││ │ │ └┴─ "))" · punctuation
+  │  │ │ │ │ │ │ │ ││ │ ││ │ └──── Number · number
+  │  │ │ │ │ │ │ │ ││ │ ││ └────── ArithmeticOperator · operator
+  │  │ │ │ │ │ │ │ ││ │ │└──────── ")" · punctuation
+  │  │ │ │ │ │ │ │ ││ │ └───────── Number · number
+  │  │ │ │ │ │ │ │ ││ └─────────── ArithmeticOperator · operator
+  │  │ │ │ │ │ │ │ │└───────────── VariableName · variableName
+  │  │ │ │ │ │ │ │ └────────────── "(" · punctuation
+  │  │ │ │ │ │ │ └──────────────── ArithmeticOperator · operator
+  │  │ │ │ │ │ └────────────────── Number · number
+  │  │ │ │ │ └──────────────────── ArithmeticOperator · operator
+  │  │ │ │ └────────────────────── VariableName · variableName
+  │  │ │ └──────────────────────── ArithmeticOperator · operator
+  │  │ └────────────────────────── VariableName · variableName
+  │  └──────────────────────────── "((" · punctuation
+  │                                in Script › ArithmeticCommand
+3 │ (( a <<= 1, b |= 4 ))
+  │ └┤ │ └─┤ ││ │ └┤ │ └┴─ "))" · punctuation
+  │  │ │   │ ││ │  │ └──── Number · number
+  │  │ │   │ ││ │  └────── ArithmeticOperator · operator
+  │  │ │   │ ││ └───────── VariableName · variableName
+  │  │ │   │ │└─────────── ArithmeticOperator · operator
+  │  │ │   │ └──────────── Number · number
+  │  │ │   └────────────── ArithmeticOperator · operator
+  │  │ └────────────────── VariableName · variableName
+  │  └──────────────────── "((" · punctuation
+  │                        in Script › ArithmeticCommand
+4 │ echo $(( 16#ff + 0x1F + 2#101 ))
+  │ └──┤ └─┤ └───┤ │ └──┤ │ └───┤ └┴─ "))" · punctuation              in Script › Command › ArithmeticExpansion
+  │    │   │     │ │    │ │     └──── Number · number                 in Script › Command › ArithmeticExpansion
+  │    │   │     │ │    │ └────────── ArithmeticOperator · operator   in Script › Command › ArithmeticExpansion
+  │    │   │     │ │    └──────────── Number · number                 in Script › Command › ArithmeticExpansion
+  │    │   │     │ └───────────────── ArithmeticOperator · operator   in Script › Command › ArithmeticExpansion
+  │    │   │     └─────────────────── Number · number                 in Script › Command › ArithmeticExpansion
+  │    │   └───────────────────────── "$((" · punctuation             in Script › Command › ArithmeticExpansion
+  │    └───────────────────────────── Word · variableName             in Script › Command › CommandName
+5 │ echo $(( a > b ? a : b ))
+  │ └──┤ └─┤ │ │ │ │ │ │ │ └┴─ "))" · punctuation              in Script › Command › ArithmeticExpansion
+  │    │   │ │ │ │ │ │ │ └──── VariableName · variableName     in Script › Command › ArithmeticExpansion
+  │    │   │ │ │ │ │ │ └────── ArithmeticOperator · operator   in Script › Command › ArithmeticExpansion
+  │    │   │ │ │ │ │ └──────── VariableName · variableName     in Script › Command › ArithmeticExpansion
+  │    │   │ │ │ │ └────────── ArithmeticOperator · operator   in Script › Command › ArithmeticExpansion
+  │    │   │ │ │ └──────────── VariableName · variableName     in Script › Command › ArithmeticExpansion
+  │    │   │ │ └────────────── ArithmeticOperator · operator   in Script › Command › ArithmeticExpansion
+  │    │   │ └──────────────── VariableName · variableName     in Script › Command › ArithmeticExpansion
+  │    │   └────────────────── "$((" · punctuation             in Script › Command › ArithmeticExpansion
+  │    └────────────────────── Word · variableName             in Script › Command › CommandName
+6 │ echo $(( ${arr[0]} + $1 + arr[1] ))
+  │ └──┤ └─┤ └┤└─┤││││ │ └┤ │ └─┤│││ └┴─ "))" · punctuation              in Script › Command › ArithmeticExpansion
+  │    │   │  │  │││││ │  │ │   │││└──── "]" · punctuation               in Script › Command › ArithmeticExpansion › Subscript
+  │    │   │  │  │││││ │  │ │   ││└───── Number · number                 in Script › Command › ArithmeticExpansion › Subscript
+  │    │   │  │  │││││ │  │ │   │└────── "[" · punctuation               in Script › Command › ArithmeticExpansion › Subscript
+  │    │   │  │  │││││ │  │ │   └─────── VariableName · variableName     in Script › Command › ArithmeticExpansion
+  │    │   │  │  │││││ │  │ └─────────── ArithmeticOperator · operator   in Script › Command › ArithmeticExpansion
+  │    │   │  │  │││││ │  └───────────── Variable · variableName         in Script › Command › ArithmeticExpansion
+  │    │   │  │  │││││ └──────────────── ArithmeticOperator · operator   in Script › Command › ArithmeticExpansion
+  │    │   │  │  ││││└────────────────── "}" · punctuation               in Script › Command › ArithmeticExpansion › ParameterExpansion
+  │    │   │  │  │││└─────────────────── "]" · punctuation               in Script › Command › ArithmeticExpansion › ParameterExpansion › Subscript
+  │    │   │  │  ││└──────────────────── Number · number                 in Script › Command › ArithmeticExpansion › ParameterExpansion › Subscript
+  │    │   │  │  │└───────────────────── "[" · punctuation               in Script › Command › ArithmeticExpansion › ParameterExpansion › Subscript
+  │    │   │  │  └────────────────────── VariableName · variableName     in Script › Command › ArithmeticExpansion › ParameterExpansion
+  │    │   │  └───────────────────────── "${" · punctuation              in Script › Command › ArithmeticExpansion › ParameterExpansion
+  │    │   └──────────────────────────── "$((" · punctuation             in Script › Command › ArithmeticExpansion
+  │    └──────────────────────────────── Word · variableName             in Script › Command › CommandName
+7 │ if (( x >= 10 && x != 20 )); then echo big; fi
+  │ └┤ └┤ │ └┤ └┤ └┤ │ └┤ └┤ └┤│ └──┤ └──┤ └─┤│ └┴─ fi · keyword                    in Script › IfStatement
+  │  │  │ │  │  │  │ │  │  │  ││    │    │   │└──── ";" · punctuation               in Script › IfStatement
+  │  │  │ │  │  │  │ │  │  │  ││    │    │   └───── Word                            in Script › IfStatement › Command
+  │  │  │ │  │  │  │ │  │  │  ││    │    └───────── Word · variableName             in Script › IfStatement › Command › CommandName
+  │  │  │ │  │  │  │ │  │  │  ││    └────────────── then · keyword                  in Script › IfStatement
+  │  │  │ │  │  │  │ │  │  │  │└─────────────────── ";" · punctuation               in Script › IfStatement
+  │  │  │ │  │  │  │ │  │  │  └──────────────────── "))" · punctuation              in Script › IfStatement › ArithmeticCommand
+  │  │  │ │  │  │  │ │  │  └─────────────────────── Number · number                 in Script › IfStatement › ArithmeticCommand
+  │  │  │ │  │  │  │ │  └────────────────────────── ArithmeticOperator · operator   in Script › IfStatement › ArithmeticCommand
+  │  │  │ │  │  │  │ └───────────────────────────── VariableName · variableName     in Script › IfStatement › ArithmeticCommand
+  │  │  │ │  │  │  └─────────────────────────────── ArithmeticOperator · operator   in Script › IfStatement › ArithmeticCommand
+  │  │  │ │  │  └────────────────────────────────── Number · number                 in Script › IfStatement › ArithmeticCommand
+  │  │  │ │  └───────────────────────────────────── ArithmeticOperator · operator   in Script › IfStatement › ArithmeticCommand
+  │  │  │ └──────────────────────────────────────── VariableName · variableName     in Script › IfStatement › ArithmeticCommand
+  │  │  └────────────────────────────────────────── "((" · punctuation              in Script › IfStatement › ArithmeticCommand
+  │  └───────────────────────────────────────────── if · keyword                    in Script › IfStatement
+8 │ echo $(( (1 + 2) * (3 + 4) ))
+  │ └──┤ └─┤ ││ │ ││ │ ││ │ ││ └┴─ "))" · punctuation              in Script › Command › ArithmeticExpansion
+  │    │   │ ││ │ ││ │ ││ │ │└──── ")" · punctuation               in Script › Command › ArithmeticExpansion
+  │    │   │ ││ │ ││ │ ││ │ └───── Number · number                 in Script › Command › ArithmeticExpansion
+  │    │   │ ││ │ ││ │ ││ └─────── ArithmeticOperator · operator   in Script › Command › ArithmeticExpansion
+  │    │   │ ││ │ ││ │ │└───────── Number · number                 in Script › Command › ArithmeticExpansion
+  │    │   │ ││ │ ││ │ └────────── "(" · punctuation               in Script › Command › ArithmeticExpansion
+  │    │   │ ││ │ ││ └──────────── ArithmeticOperator · operator   in Script › Command › ArithmeticExpansion
+  │    │   │ ││ │ │└────────────── ")" · punctuation               in Script › Command › ArithmeticExpansion
+  │    │   │ ││ │ └─────────────── Number · number                 in Script › Command › ArithmeticExpansion
+  │    │   │ ││ └───────────────── ArithmeticOperator · operator   in Script › Command › ArithmeticExpansion
+  │    │   │ │└─────────────────── Number · number                 in Script › Command › ArithmeticExpansion
+  │    │   │ └──────────────────── "(" · punctuation               in Script › Command › ArithmeticExpansion
+  │    │   └────────────────────── "$((" · punctuation             in Script › Command › ArithmeticExpansion
+  │    └────────────────────────── Word · variableName             in Script › Command › CommandName
+9 │ let "x = 1 + 2"
+  │ └─┤ │         └─ "\"" · string         in Script › Command › String
+  │   │ └─────────── "\"" · string         in Script › Command › String
+  │   └───────────── Word · variableName   in Script › Command › CommandName

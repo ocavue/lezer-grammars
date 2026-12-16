@@ -18,6 +18,7 @@ You can also install the package of a single language, such as `@lezer-grammars/
 
 - [`lezer-grammars`](https://github.com/prosekit/lezer-grammars/tree/master/packages/lezer-grammars)
 - [`@lezer-grammars/angular`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/angular)
+- [`@lezer-grammars/bash`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/bash)
 - [`@lezer-grammars/cpp`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/cpp)
 - [`@lezer-grammars/css`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/css)
 - [`@lezer-grammars/diff`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/diff)
