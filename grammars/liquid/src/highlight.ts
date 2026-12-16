@@ -1,4 +1,4 @@
-// Copied from https://code.haverbeke.berlin/codemirror/lang-liquid/src/commit/2afa0e21101505fdf5f433c14c5f757f90115179/src/liquid.ts#L21-L46
+// Copied from https://code.haverbeke.berlin/codemirror/lang-liquid/src/tag/6.3.4/src/liquid.ts#L21-L46
 
 import type { NodePropSource } from '@lezer/common'
 import { styleTags, tags } from '@lezer/highlight'

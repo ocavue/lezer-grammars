@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+{% import 'macros/forms.html.twig' as forms %}
+
+{# The list of posts on the home page #}
+{% block title %}{{ 'title.post_list'|trans }}{% endblock %}
+
+{% block body_id 'blog_index' %}
+
+{% block main %}
+    {% set featured = posts|filter(p => p.featured)|slice(0, 3) %}
+    <section class="posts">
+        {% for post in posts %}
+            <article class="post{{ loop.first ? ' first' }}" data-id="{{ post.id }}">
+                <h2><a href="{{ path('blog_post', {slug: post.slug}) }}">{{- post.title|upper -}}</a></h2>
+                <p class="meta">
+                    {{ post.publishedAt|date('Y-m-d') }} by {{ post.author.fullName ?? 'Anonymous' }}
+                </p>
+                {% if post.tags is not empty and post.tags|length > 2 %}
+                    {{ include('blog/_tags.html.twig', {tags: post.tags[:3]}) }}
+                {% elseif post.summary is defined %}
+                    {{ post.summary|markdown_to_html|raw }}
+                {% else %}
+                    <p>{{ "Read #{post.title} now"|e }}</p>
+                {% endif %}
+            </article>
+        {% else %}
+            <p class="empty">{{ 'post.no_posts_found'|trans }}</p>
+        {% endfor %}
+    </section>
+
+    {% for i in 1..pages %}
+        <a href="?page={{ i }}" {% if i == page %}class="active"{% endif %}>{{ i }}</a>
+    {%~ endfor ~%}
+
+    {{ forms.input('q', app.request.query.get('q'), 'search') }}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.querySelector('.posts').dataset.count = {{ posts|length }};
+    </script>
+{% endblock %}

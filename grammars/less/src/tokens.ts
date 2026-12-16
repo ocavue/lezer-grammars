@@ -1,4 +1,4 @@
-// Ported from https://github.com/codemirror/lang-less/blob/a07c8335e6094ec8ebf297c37d27f1fdbfacfc9c/src/tokens.ts#L1-L41
+// Ported from https://github.com/codemirror/lang-less/blob/6.0.2/src/tokens.ts#L1-L41
 
 import { ExternalTokenizer } from '@lezer/lr'
 

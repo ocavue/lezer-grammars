@@ -1,0 +1,56 @@
+ 1 │ // Line comment
+   │ └─────────────┴─ LineComment · comment
+   │                  in SourceFile
+ 2 │ /* Block comment */
+   │ └─────────────────┴─ BlockComment · comment
+   │                      in SourceFile
+ 3 │ /* Outer /* nested */ still a comment */
+   │ └──────────────────────────────────────┴─ BlockComment · comment
+   │                                           in SourceFile
+ 4 │ /*
+   │ └┴─ BlockComment · comment
+   │     in SourceFile
+ 5 │   Multi-line
+   │ └──────────┴─ BlockComment · comment
+   │               in SourceFile
+ 6 │   /* nested
+   │ └─────────┴─ BlockComment · comment
+   │              in SourceFile
+ 7 │      /* twice */ */
+   │ └─────────────────┴─ BlockComment · comment
+   │                      in SourceFile
+ 8 │ */
+   │ └┴─ BlockComment · comment
+   │     in SourceFile
+ 9 │ fn f() { // trailing
+   │ └┤ │││ │ └─────────┴─ LineComment · comment                  in SourceFile › FunctionDeclaration › Block
+   │  │ │││ └───────────── "{" · punctuation                      in SourceFile › FunctionDeclaration › Block
+   │  │ ││└─────────────── ")" · punctuation                      in SourceFile › FunctionDeclaration › ParamList
+   │  │ │└──────────────── "(" · punctuation                      in SourceFile › FunctionDeclaration › ParamList
+   │  │ └───────────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration
+   │  └─────────────────── fn · keyword                           in SourceFile › FunctionDeclaration
+10 │   let x = 1 /* inline */ + 2;
+   │   └─┤ │ │ │ └──────────┤ │ │└─ ";" · punctuation                      in SourceFile › FunctionDeclaration › Block
+   │     │ │ │ │            │ │ └── Number · number                        in SourceFile › FunctionDeclaration › Block › LetDeclaration › BinaryExpression
+   │     │ │ │ │            │ └──── "+" · operator                         in SourceFile › FunctionDeclaration › Block › LetDeclaration › BinaryExpression
+   │     │ │ │ │            └────── BlockComment · comment                 in SourceFile › FunctionDeclaration › Block › LetDeclaration › BinaryExpression
+   │     │ │ │ └─────────────────── Number · number                        in SourceFile › FunctionDeclaration › Block › LetDeclaration › BinaryExpression
+   │     │ │ └───────────────────── "=" · operator                         in SourceFile › FunctionDeclaration › Block › LetDeclaration
+   │     │ └─────────────────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration › Block › LetDeclaration
+   │     └───────────────────────── let · keyword                          in SourceFile › FunctionDeclaration › Block › LetDeclaration
+11 │   let t = vec2</* type */ f32>(1.0);
+   │   └─┤ │ │ └──┤│└────────┤ └─┤││└─┤│└─ ";" · punctuation                      in SourceFile › FunctionDeclaration › Block
+   │     │ │ │    ││         │   │││  │└── ")" · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList
+   │     │ │ │    ││         │   │││  └─── Number · number                        in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList
+   │     │ │ │    ││         │   ││└────── "(" · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › ArgList
+   │     │ │ │    ││         │   │└─────── ">" · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › TemplatedName › TemplateArgList
+   │     │ │ │    ││         │   └──────── Identifier · typeName                  in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › TemplatedName › TemplateArgList
+   │     │ │ │    ││         └──────────── BlockComment · comment                 in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › TemplatedName › TemplateArgList
+   │     │ │ │    │└────────────────────── "<" · punctuation                      in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › TemplatedName › TemplateArgList
+   │     │ │ │    └─────────────────────── Identifier · typeName                  in SourceFile › FunctionDeclaration › Block › LetDeclaration › CallExpression › TemplatedName
+   │     │ │ └──────────────────────────── "=" · operator                         in SourceFile › FunctionDeclaration › Block › LetDeclaration
+   │     │ └────────────────────────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration › Block › LetDeclaration
+   │     └──────────────────────────────── let · keyword                          in SourceFile › FunctionDeclaration › Block › LetDeclaration
+12 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › FunctionDeclaration › Block
