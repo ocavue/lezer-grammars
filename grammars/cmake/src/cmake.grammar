@@ -1,0 +1,95 @@
+@top File { CommandInvocation* }
+
+@skip { space | LineComment | BlockComment }
+
+CommandInvocation { commandName Arguments }
+
+commandName {
+  CommandName { identifier } |
+  ifKeyword | elseifKeyword | elseKeyword | endifKeyword |
+  foreachKeyword | endforeachKeyword | whileKeyword | endwhileKeyword |
+  breakKeyword | continueKeyword | returnKeyword |
+  functionKeyword | endfunctionKeyword | macroKeyword | endmacroKeyword |
+  blockKeyword | endblockKeyword
+}
+
+Arguments { "(" argument* ")" }
+
+ParenthesizedArguments { "(" argument* ")" }
+
+argument {
+  ParenthesizedArguments |
+  BracketArgument |
+  String |
+  VariableRef |
+  GeneratorExpression |
+  Escape |
+  unquotedText |
+  ArgumentKeyword |
+  Boolean
+}
+
+@skip {} {
+  String { stringQuote stringPart* stringQuote }
+
+  VariableRef { ("${" | "$ENV{" | "$CACHE{") (VariableName | VariableRef | Escape)* "}" }
+
+  GeneratorExpression { "$<" GeneratorName? (genexText | VariableRef | GeneratorExpression | String | Escape)* (">" | genexCut) }
+
+  StringGeneratorExpression[@name=GeneratorExpression] {
+    "$<" GeneratorName? stringGenexPart* (">" | genexCut)
+  }
+}
+
+stringGenexPart { stringGenexText | VariableRef | StringGeneratorExpression | Escape }
+
+stringPart { quotedText | Escape | VariableRef | StringGeneratorExpression }
+
+stringQuote { '"' }
+
+@external tokens text from "./tokens.ts" {
+  unquotedText,
+  quotedText[@name=StringContent],
+  genexText,
+  stringGenexText,
+  genexCut,
+  GeneratorName,
+  VariableName,
+  Escape,
+  ArgumentKeyword,
+  Boolean
+}
+
+@external tokens brackets from "./tokens.ts" { BracketArgument }
+
+@external tokens comments from "./tokens.ts" { LineComment, BlockComment }
+
+@external specialize { identifier } commandKeyword from "./tokens.ts" {
+  ifKeyword[@name=if],
+  elseifKeyword[@name=elseif],
+  elseKeyword[@name=else],
+  endifKeyword[@name=endif],
+  foreachKeyword[@name=foreach],
+  endforeachKeyword[@name=endforeach],
+  whileKeyword[@name=while],
+  endwhileKeyword[@name=endwhile],
+  breakKeyword[@name=break],
+  continueKeyword[@name=continue],
+  returnKeyword[@name=return],
+  functionKeyword[@name=function],
+  endfunctionKeyword[@name=endfunction],
+  macroKeyword[@name=macro],
+  endmacroKeyword[@name=endmacro],
+  blockKeyword[@name=block],
+  endblockKeyword[@name=endblock]
+}
+
+@tokens {
+  space { $[ \t\r\n\u{feff}]+ }
+  identifier { $[A-Za-z_] $[A-Za-z0-9_]* }
+  "(" ")" "${" "$ENV{" "$CACHE{" "}" "$<" ">" '"'
+}
+
+@external propSource cmakeHighlighting from "./highlight.ts"
+
+@detectDelim

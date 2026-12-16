@@ -1,0 +1,72 @@
+1 │ set(name value)
+  │ └─┤│          └─ ")" · punctuation            in File › CommandInvocation › Arguments
+  │   │└──────────── "(" · punctuation            in File › CommandInvocation › Arguments
+  │   └───────────── CommandName · variableName   in File › CommandInvocation
+2 │ message(${name})
+  │ └─────┤│└┤└──┤│└─ ")" · punctuation             in File › CommandInvocation › Arguments
+  │       ││ │   │└── "}" · variableName2           in File › CommandInvocation › Arguments › VariableRef
+  │       ││ │   └─── VariableName · variableName   in File › CommandInvocation › Arguments › VariableRef
+  │       ││ └─────── "${" · variableName2          in File › CommandInvocation › Arguments › VariableRef
+  │       │└───────── "(" · punctuation             in File › CommandInvocation › Arguments
+  │       └────────── CommandName · variableName    in File › CommandInvocation
+3 │ message(${prefix_${suffix}})
+  │ └─────┤│└┤└─────┤└┤└────┤││└─ ")" · punctuation             in File › CommandInvocation › Arguments
+  │       ││ │      │ │     ││└── "}" · variableName2           in File › CommandInvocation › Arguments › VariableRef
+  │       ││ │      │ │     │└─── "}" · variableName2           in File › CommandInvocation › Arguments › VariableRef › VariableRef
+  │       ││ │      │ │     └──── VariableName · variableName   in File › CommandInvocation › Arguments › VariableRef › VariableRef
+  │       ││ │      │ └────────── "${" · variableName2          in File › CommandInvocation › Arguments › VariableRef › VariableRef
+  │       ││ │      └──────────── VariableName · variableName   in File › CommandInvocation › Arguments › VariableRef
+  │       ││ └─────────────────── "${" · variableName2          in File › CommandInvocation › Arguments › VariableRef
+  │       │└───────────────────── "(" · punctuation             in File › CommandInvocation › Arguments
+  │       └────────────────────── CommandName · variableName    in File › CommandInvocation
+4 │ message(${a}${b}tail)
+  │ └─────┤│└┤││└┤││    └─ ")" · punctuation             in File › CommandInvocation › Arguments
+  │       ││ │││ ││└────── "}" · variableName2           in File › CommandInvocation › Arguments › VariableRef
+  │       ││ │││ │└─────── VariableName · variableName   in File › CommandInvocation › Arguments › VariableRef
+  │       ││ │││ └──────── "${" · variableName2          in File › CommandInvocation › Arguments › VariableRef
+  │       ││ ││└────────── "}" · variableName2           in File › CommandInvocation › Arguments › VariableRef
+  │       ││ │└─────────── VariableName · variableName   in File › CommandInvocation › Arguments › VariableRef
+  │       ││ └──────────── "${" · variableName2          in File › CommandInvocation › Arguments › VariableRef
+  │       │└────────────── "(" · punctuation             in File › CommandInvocation › Arguments
+  │       └─────────────── CommandName · variableName    in File › CommandInvocation
+5 │ message($ENV{PATH} $CACHE{CMAKE_BUILD_TYPE})
+  │ └─────┤│└───┤└──┤│ └─────┤└──────────────┤│└─ ")" · punctuation             in File › CommandInvocation › Arguments
+  │       ││    │   ││       │               │└── "}" · variableName2           in File › CommandInvocation › Arguments › VariableRef
+  │       ││    │   ││       │               └─── VariableName · variableName   in File › CommandInvocation › Arguments › VariableRef
+  │       ││    │   ││       └─────────────────── "$CACHE{" · variableName2     in File › CommandInvocation › Arguments › VariableRef
+  │       ││    │   │└─────────────────────────── "}" · variableName2           in File › CommandInvocation › Arguments › VariableRef
+  │       ││    │   └──────────────────────────── VariableName · variableName   in File › CommandInvocation › Arguments › VariableRef
+  │       ││    └──────────────────────────────── "$ENV{" · variableName2       in File › CommandInvocation › Arguments › VariableRef
+  │       │└───────────────────────────────────── "(" · punctuation             in File › CommandInvocation › Arguments
+  │       └────────────────────────────────────── CommandName · variableName    in File › CommandInvocation
+6 │ message(${my.var/with+chars-ok})
+  │ └─────┤│└┤└──────────────────┤│└─ ")" · punctuation             in File › CommandInvocation › Arguments
+  │       ││ │                   │└── "}" · variableName2           in File › CommandInvocation › Arguments › VariableRef
+  │       ││ │                   └─── VariableName · variableName   in File › CommandInvocation › Arguments › VariableRef
+  │       ││ └─────────────────────── "${" · variableName2          in File › CommandInvocation › Arguments › VariableRef
+  │       │└───────────────────────── "(" · punctuation             in File › CommandInvocation › Arguments
+  │       └────────────────────────── CommandName · variableName    in File › CommandInvocation
+7 │ message("${outer_${inner_${deep}}}")
+  │ └─────┤││└┤└────┤└┤└────┤└┤└──┤││││└─ ")" · punctuation             in File › CommandInvocation › Arguments
+  │       │││ │     │ │     │ │   ││││└── "\"" · string                 in File › CommandInvocation › Arguments › String
+  │       │││ │     │ │     │ │   │││└─── "}" · variableName2           in File › CommandInvocation › Arguments › String › VariableRef
+  │       │││ │     │ │     │ │   ││└──── "}" · variableName2           in File › CommandInvocation › Arguments › String › VariableRef › VariableRef
+  │       │││ │     │ │     │ │   │└───── "}" · variableName2           in File › CommandInvocation › Arguments › String › VariableRef › VariableRef › VariableRef
+  │       │││ │     │ │     │ │   └────── VariableName · variableName   in File › CommandInvocation › Arguments › String › VariableRef › VariableRef › VariableRef
+  │       │││ │     │ │     │ └────────── "${" · variableName2          in File › CommandInvocation › Arguments › String › VariableRef › VariableRef › VariableRef
+  │       │││ │     │ │     └──────────── VariableName · variableName   in File › CommandInvocation › Arguments › String › VariableRef › VariableRef
+  │       │││ │     │ └────────────────── "${" · variableName2          in File › CommandInvocation › Arguments › String › VariableRef › VariableRef
+  │       │││ │     └──────────────────── VariableName · variableName   in File › CommandInvocation › Arguments › String › VariableRef
+  │       │││ └────────────────────────── "${" · variableName2          in File › CommandInvocation › Arguments › String › VariableRef
+  │       ││└──────────────────────────── "\"" · string                 in File › CommandInvocation › Arguments › String
+  │       │└───────────────────────────── "(" · punctuation             in File › CommandInvocation › Arguments
+  │       └────────────────────────────── CommandName · variableName    in File › CommandInvocation
+8 │ message(${esc\;aped})
+  │ └─────┤│└┤└─┤└┤└──┤│└─ ")" · punctuation             in File › CommandInvocation › Arguments
+  │       ││ │  │ │   │└── "}" · variableName2           in File › CommandInvocation › Arguments › VariableRef
+  │       ││ │  │ │   └─── VariableName · variableName   in File › CommandInvocation › Arguments › VariableRef
+  │       ││ │  │ └─────── Escape · string2              in File › CommandInvocation › Arguments › VariableRef
+  │       ││ │  └───────── VariableName · variableName   in File › CommandInvocation › Arguments › VariableRef
+  │       ││ └──────────── "${" · variableName2          in File › CommandInvocation › Arguments › VariableRef
+  │       │└────────────── "(" · punctuation             in File › CommandInvocation › Arguments
+  │       └─────────────── CommandName · variableName    in File › CommandInvocation
