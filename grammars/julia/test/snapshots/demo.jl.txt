@@ -1,0 +1,328 @@
+ 1 │ module Shapes
+   │ └────┤ └────┴─ ModuleName · namespace
+   │      └──────── module · keyword
+   │                in Program › ModuleDefinition
+ 2 │
+ 3 │ using LinearAlgebra: norm, dot
+   │ └───┤ └───────────┤│ └──┤│ └─┴─ VariableName · namespace   in Program › ModuleDefinition › ImportStatement › ImportPath
+   │     │             ││    │└───── "," · punctuation          in Program › ModuleDefinition › ImportStatement
+   │     │             ││    └────── VariableName · namespace   in Program › ModuleDefinition › ImportStatement › ImportPath
+   │     │             │└─────────── ":" · operator             in Program › ModuleDefinition › ImportStatement
+   │     │             └──────────── VariableName · namespace   in Program › ModuleDefinition › ImportStatement › ImportPath
+   │     └────────────────────────── using · keyword            in Program › ModuleDefinition › ImportStatement
+ 4 │ export Shape, Circle, area
+   │ └────┤ └───┤│ └────┤│ └──┴─ VariableName · variableName
+   │      │     ││      │└────── "," · punctuation
+   │      │     ││      └─────── VariableName · variableName
+   │      │     │└────────────── "," · punctuation
+   │      │     └─────────────── VariableName · variableName
+   │      └───────────────────── export · keyword
+   │                             in Program › ModuleDefinition › ExportStatement
+ 5 │
+ 6 │ #= Shapes and their areas.
+   │ └────────────────────────┴─ BlockComment · comment
+   │                             in Program › ModuleDefinition
+ 7 │    Nested #= comments =# are fine. =#
+   │ └───────────────────────────────────┴─ BlockComment · comment
+   │                                        in Program › ModuleDefinition
+ 8 │ abstract type Shape end
+   │ └──────┤ └──┤ └───┤ └─┴─ end · keyword             in Program › ModuleDefinition › AbstractDefinition
+   │        │    │     └───── VariableName · typeName   in Program › ModuleDefinition › AbstractDefinition › TypeHead
+   │        │    └─────────── type · keyword            in Program › ModuleDefinition › AbstractDefinition
+   │        └──────────────── abstract · keyword        in Program › ModuleDefinition › AbstractDefinition
+ 9 │
+10 │ """
+   │ └─┴─ String · string
+   │      in Program › ModuleDefinition
+11 │     Circle(r)
+   │ └───────────┴─ String · string
+   │                in Program › ModuleDefinition
+12 │
+13 │ A circle with radius `r`.
+   │ └───────────────────────┴─ String · string
+   │                            in Program › ModuleDefinition
+14 │ """
+   │ └─┴─ String · string
+   │      in Program › ModuleDefinition
+15 │ struct Circle{T<:Real} <: Shape
+   │ └────┤ └────┤││└┤└──┤│ └┤ └───┴─ TypeName · typeName       in Program › ModuleDefinition › StructDefinition › TypeHead › SubtypeExpression
+   │      │      │││ │   ││  └─────── SubtypeOp · operator      in Program › ModuleDefinition › StructDefinition › TypeHead › SubtypeExpression
+   │      │      │││ │   │└────────── "}" · punctuation         in Program › ModuleDefinition › StructDefinition › TypeHead › SubtypeExpression › ParametrizedExpression › TypeArguments
+   │      │      │││ │   └─────────── TypeName · typeName       in Program › ModuleDefinition › StructDefinition › TypeHead › SubtypeExpression › ParametrizedExpression › TypeArguments › SubtypeExpression
+   │      │      │││ └─────────────── SubtypeOp · operator      in Program › ModuleDefinition › StructDefinition › TypeHead › SubtypeExpression › ParametrizedExpression › TypeArguments › SubtypeExpression
+   │      │      ││└───────────────── VariableName · typeName   in Program › ModuleDefinition › StructDefinition › TypeHead › SubtypeExpression › ParametrizedExpression › TypeArguments › SubtypeExpression
+   │      │      │└────────────────── "{" · punctuation         in Program › ModuleDefinition › StructDefinition › TypeHead › SubtypeExpression › ParametrizedExpression › TypeArguments
+   │      │      └─────────────────── VariableName · typeName   in Program › ModuleDefinition › StructDefinition › TypeHead › SubtypeExpression › ParametrizedExpression
+   │      └────────────────────────── struct · keyword          in Program › ModuleDefinition › StructDefinition
+16 │     r::T
+   │     │└┤└─ TypeName · typeName
+   │     │ └── "::" · operator
+   │     └──── VariableName · variableName
+   │           in Program › ModuleDefinition › StructDefinition › TypedExpression
+17 │ end
+   │ └─┴─ end · keyword
+   │      in Program › ModuleDefinition › StructDefinition
+18 │
+19 │ mutable struct Polygon <: Shape
+   │ └─────┤ └────┤ └─────┤ └┤ └───┴─ TypeName · typeName       in Program › ModuleDefinition › StructDefinition › TypeHead › SubtypeExpression
+   │       │      │       │  └─────── SubtypeOp · operator      in Program › ModuleDefinition › StructDefinition › TypeHead › SubtypeExpression
+   │       │      │       └────────── VariableName · typeName   in Program › ModuleDefinition › StructDefinition › TypeHead › SubtypeExpression
+   │       │      └────────────────── struct · keyword          in Program › ModuleDefinition › StructDefinition
+   │       └───────────────────────── mutable · keyword         in Program › ModuleDefinition › StructDefinition
+20 │     points::Vector{Tuple{Float64,Float64}}
+   │     └────┤└┤└────┤│└───┤│└─────┤│└─────┤│└─ "}" · punctuation             in Program › ModuleDefinition › StructDefinition › TypedExpression › ParametrizedExpression › TypeArguments
+   │          │ │     ││    ││      ││      │└── "}" · punctuation             in Program › ModuleDefinition › StructDefinition › TypedExpression › ParametrizedExpression › TypeArguments › ParametrizedExpression › TypeArguments
+   │          │ │     ││    ││      ││      └─── VariableName · typeName       in Program › ModuleDefinition › StructDefinition › TypedExpression › ParametrizedExpression › TypeArguments › ParametrizedExpression › TypeArguments
+   │          │ │     ││    ││      │└────────── "," · punctuation             in Program › ModuleDefinition › StructDefinition › TypedExpression › ParametrizedExpression › TypeArguments › ParametrizedExpression › TypeArguments
+   │          │ │     ││    ││      └─────────── VariableName · typeName       in Program › ModuleDefinition › StructDefinition › TypedExpression › ParametrizedExpression › TypeArguments › ParametrizedExpression › TypeArguments
+   │          │ │     ││    │└────────────────── "{" · punctuation             in Program › ModuleDefinition › StructDefinition › TypedExpression › ParametrizedExpression › TypeArguments › ParametrizedExpression › TypeArguments
+   │          │ │     ││    └─────────────────── VariableName · typeName       in Program › ModuleDefinition › StructDefinition › TypedExpression › ParametrizedExpression › TypeArguments › ParametrizedExpression
+   │          │ │     │└──────────────────────── "{" · punctuation             in Program › ModuleDefinition › StructDefinition › TypedExpression › ParametrizedExpression › TypeArguments
+   │          │ │     └───────────────────────── TypeName · typeName           in Program › ModuleDefinition › StructDefinition › TypedExpression › ParametrizedExpression
+   │          │ └─────────────────────────────── "::" · operator               in Program › ModuleDefinition › StructDefinition › TypedExpression
+   │          └───────────────────────────────── VariableName · variableName   in Program › ModuleDefinition › StructDefinition › TypedExpression
+21 │ end
+   │ └─┴─ end · keyword
+   │      in Program › ModuleDefinition › StructDefinition
+22 │
+23 │ area(c::Circle) = π * c.r^2
+   │ └──┤││└┤└────┤│ │ │ │ ││││└─ Number · number                          in Program › ModuleDefinition › Assignment › BinaryExpression › BinaryExpression
+   │    │││ │     ││ │ │ │ │││└── PowerOp · operator                       in Program › ModuleDefinition › Assignment › BinaryExpression › BinaryExpression
+   │    │││ │     ││ │ │ │ ││└─── PropertyName · propertyName              in Program › ModuleDefinition › Assignment › BinaryExpression › BinaryExpression › FieldExpression
+   │    │││ │     ││ │ │ │ │└──── "." · operator                           in Program › ModuleDefinition › Assignment › BinaryExpression › BinaryExpression › FieldExpression
+   │    │││ │     ││ │ │ │ └───── VariableName · variableName              in Program › ModuleDefinition › Assignment › BinaryExpression › BinaryExpression › FieldExpression
+   │    │││ │     ││ │ │ └─────── TimesOp · operator                       in Program › ModuleDefinition › Assignment › BinaryExpression
+   │    │││ │     ││ │ └───────── VariableName · variableName              in Program › ModuleDefinition › Assignment › BinaryExpression
+   │    │││ │     ││ └─────────── "=" · operator                           in Program › ModuleDefinition › Assignment
+   │    │││ │     │└───────────── ")" · punctuation                        in Program › ModuleDefinition › Assignment › AssignTarget › CallExpression › ArgList
+   │    │││ │     └────────────── TypeName · typeName                      in Program › ModuleDefinition › Assignment › AssignTarget › CallExpression › ArgList › TypedExpression
+   │    │││ └──────────────────── "::" · operator                          in Program › ModuleDefinition › Assignment › AssignTarget › CallExpression › ArgList › TypedExpression
+   │    ││└────────────────────── VariableName · variableName              in Program › ModuleDefinition › Assignment › AssignTarget › CallExpression › ArgList › TypedExpression
+   │    │└─────────────────────── "(" · punctuation                        in Program › ModuleDefinition › Assignment › AssignTarget › CallExpression › ArgList
+   │    └──────────────────────── VariableName · variableName.definition   in Program › ModuleDefinition › Assignment › AssignTarget › CallExpression
+24 │
+25 │ function area(p::Polygon; absolute::Bool=true)
+   │ └──────┤ └──┤││└┤└─────┤│ └──────┤└┤└──┤│└──┤└─ ")" · punctuation                        in Program › ModuleDefinition › FunctionDefinition › Signature › CallExpression › ArgList
+   │        │    │││ │      ││        │ │   ││   └── true · bool                              in Program › ModuleDefinition › FunctionDefinition › Signature › CallExpression › ArgList › Assignment › Boolean
+   │        │    │││ │      ││        │ │   │└────── "=" · operator                           in Program › ModuleDefinition › FunctionDefinition › Signature › CallExpression › ArgList › Assignment
+   │        │    │││ │      ││        │ │   └─────── TypeName · typeName                      in Program › ModuleDefinition › FunctionDefinition › Signature › CallExpression › ArgList › Assignment › AssignTarget › TypedExpression
+   │        │    │││ │      ││        │ └─────────── "::" · operator                          in Program › ModuleDefinition › FunctionDefinition › Signature › CallExpression › ArgList › Assignment › AssignTarget › TypedExpression
+   │        │    │││ │      ││        └───────────── VariableName · variableName              in Program › ModuleDefinition › FunctionDefinition › Signature › CallExpression › ArgList › Assignment › AssignTarget › TypedExpression
+   │        │    │││ │      │└────────────────────── ";" · punctuation                        in Program › ModuleDefinition › FunctionDefinition › Signature › CallExpression › ArgList
+   │        │    │││ │      └─────────────────────── TypeName · typeName                      in Program › ModuleDefinition › FunctionDefinition › Signature › CallExpression › ArgList › TypedExpression
+   │        │    │││ └────────────────────────────── "::" · operator                          in Program › ModuleDefinition › FunctionDefinition › Signature › CallExpression › ArgList › TypedExpression
+   │        │    ││└──────────────────────────────── VariableName · variableName              in Program › ModuleDefinition › FunctionDefinition › Signature › CallExpression › ArgList › TypedExpression
+   │        │    │└───────────────────────────────── "(" · punctuation                        in Program › ModuleDefinition › FunctionDefinition › Signature › CallExpression › ArgList
+   │        │    └────────────────────────────────── VariableName · variableName.definition   in Program › ModuleDefinition › FunctionDefinition › Signature › CallExpression
+   │        └─────────────────────────────────────── function · keyword                       in Program › ModuleDefinition › FunctionDefinition
+26 │     n = length(p.points)
+   │     │ │ └────┤│││└────┤└─ ")" · punctuation             in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList
+   │     │ │      ││││     └── PropertyName · propertyName   in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › FieldExpression
+   │     │ │      │││└──────── "." · operator                in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › FieldExpression
+   │     │ │      ││└───────── VariableName · variableName   in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › FieldExpression
+   │     │ │      │└────────── "(" · punctuation             in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList
+   │     │ │      └─────────── VariableName · variableName   in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression
+   │     │ └────────────────── "=" · operator                in Program › ModuleDefinition › FunctionDefinition › Assignment
+   │     └──────────────────── VariableName · variableName   in Program › ModuleDefinition › FunctionDefinition › Assignment › AssignTarget
+27 │     s = sum(p.points[i][1] * p.points[mod1(i + 1, n)][2] for i in 1:n)
+   │     │ │ └─┤│││└────┤││││││ │ ││└────┤│└──┤││ │ ││ ││││││ └─┤ │ └┤ │││└─ ")" · punctuation             in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList
+   │     │ │   ││││     │││││││ │ ││     ││   │││ │ ││ ││││││   │ │  │ ││└── VariableName · variableName   in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › ForClause › BinaryExpression › RangeExpression
+   │     │ │   ││││     │││││││ │ ││     ││   │││ │ ││ ││││││   │ │  │ │└─── ":" · operator                in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › ForClause › BinaryExpression › RangeExpression
+   │     │ │   ││││     │││││││ │ ││     ││   │││ │ ││ ││││││   │ │  │ └──── Number · number               in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › ForClause › BinaryExpression › RangeExpression
+   │     │ │   ││││     │││││││ │ ││     ││   │││ │ ││ ││││││   │ │  └────── in · keyword                  in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › ForClause › BinaryExpression
+   │     │ │   ││││     │││││││ │ ││     ││   │││ │ ││ ││││││   │ └───────── VariableName · variableName   in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › ForClause › BinaryExpression
+   │     │ │   ││││     │││││││ │ ││     ││   │││ │ ││ ││││││   └─────────── for · keyword                 in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › ForClause
+   │     │ │   ││││     │││││││ │ ││     ││   │││ │ ││ │││││└─────────────── "]" · punctuation             in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression
+   │     │ │   ││││     │││││││ │ ││     ││   │││ │ ││ ││││└──────────────── Number · number               in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression
+   │     │ │   ││││     │││││││ │ ││     ││   │││ │ ││ │││└───────────────── "[" · punctuation             in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression
+   │     │ │   ││││     │││││││ │ ││     ││   │││ │ ││ ││└────────────────── "]" · punctuation             in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression
+   │     │ │   ││││     │││││││ │ ││     ││   │││ │ ││ │└─────────────────── ")" · punctuation             in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression › CallExpression › ArgList
+   │     │ │   ││││     │││││││ │ ││     ││   │││ │ ││ └──────────────────── VariableName · variableName   in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression › CallExpression › ArgList
+   │     │ │   ││││     │││││││ │ ││     ││   │││ │ │└────────────────────── "," · punctuation             in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression › CallExpression › ArgList
+   │     │ │   ││││     │││││││ │ ││     ││   │││ │ └─────────────────────── Number · number               in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression › CallExpression › ArgList › BinaryExpression
+   │     │ │   ││││     │││││││ │ ││     ││   │││ └───────────────────────── PlusOp · operator             in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression › CallExpression › ArgList › BinaryExpression
+   │     │ │   ││││     │││││││ │ ││     ││   ││└─────────────────────────── VariableName · variableName   in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression › CallExpression › ArgList › BinaryExpression
+   │     │ │   ││││     │││││││ │ ││     ││   │└──────────────────────────── "(" · punctuation             in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression › CallExpression › ArgList
+   │     │ │   ││││     │││││││ │ ││     ││   └───────────────────────────── VariableName · variableName   in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression › CallExpression
+   │     │ │   ││││     │││││││ │ ││     │└───────────────────────────────── "[" · punctuation             in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression
+   │     │ │   ││││     │││││││ │ ││     └────────────────────────────────── PropertyName · propertyName   in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression › FieldExpression
+   │     │ │   ││││     │││││││ │ │└──────────────────────────────────────── "." · operator                in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression › FieldExpression
+   │     │ │   ││││     │││││││ │ └───────────────────────────────────────── VariableName · variableName   in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression › FieldExpression
+   │     │ │   ││││     │││││││ └─────────────────────────────────────────── TimesOp · operator            in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression
+   │     │ │   ││││     ││││││└───────────────────────────────────────────── "]" · punctuation             in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression
+   │     │ │   ││││     │││││└────────────────────────────────────────────── Number · number               in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression
+   │     │ │   ││││     ││││└─────────────────────────────────────────────── "[" · punctuation             in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression
+   │     │ │   ││││     │││└──────────────────────────────────────────────── "]" · punctuation             in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression
+   │     │ │   ││││     ││└───────────────────────────────────────────────── VariableName · variableName   in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression
+   │     │ │   ││││     │└────────────────────────────────────────────────── "[" · punctuation             in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression
+   │     │ │   ││││     └─────────────────────────────────────────────────── PropertyName · propertyName   in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression › FieldExpression
+   │     │ │   │││└───────────────────────────────────────────────────────── "." · operator                in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression › FieldExpression
+   │     │ │   ││└────────────────────────────────────────────────────────── VariableName · variableName   in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList › BinaryExpression › IndexExpression › IndexExpression › FieldExpression
+   │     │ │   │└─────────────────────────────────────────────────────────── "(" · punctuation             in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression › ArgList
+   │     │ │   └──────────────────────────────────────────────────────────── VariableName · variableName   in Program › ModuleDefinition › FunctionDefinition › Assignment › CallExpression
+   │     │ └──────────────────────────────────────────────────────────────── "=" · operator                in Program › ModuleDefinition › FunctionDefinition › Assignment
+   │     └────────────────────────────────────────────────────────────────── VariableName · variableName   in Program › ModuleDefinition › FunctionDefinition › Assignment › AssignTarget
+28 │     return absolute ? abs(s) / 2 : s / 2
+   │     └────┤ └──────┤ │ └─┤│││ │ │ │ │ │ └─ Number · number               in Program › ModuleDefinition › FunctionDefinition › ReturnExpression › TernaryExpression › BinaryExpression
+   │          │        │ │   ││││ │ │ │ │ └─── TimesOp · operator            in Program › ModuleDefinition › FunctionDefinition › ReturnExpression › TernaryExpression › BinaryExpression
+   │          │        │ │   ││││ │ │ │ └───── VariableName · variableName   in Program › ModuleDefinition › FunctionDefinition › ReturnExpression › TernaryExpression › BinaryExpression
+   │          │        │ │   ││││ │ │ └─────── ":" · operator                in Program › ModuleDefinition › FunctionDefinition › ReturnExpression › TernaryExpression
+   │          │        │ │   ││││ │ └───────── Number · number               in Program › ModuleDefinition › FunctionDefinition › ReturnExpression › TernaryExpression › BinaryExpression
+   │          │        │ │   ││││ └─────────── TimesOp · operator            in Program › ModuleDefinition › FunctionDefinition › ReturnExpression › TernaryExpression › BinaryExpression
+   │          │        │ │   │││└───────────── ")" · punctuation             in Program › ModuleDefinition › FunctionDefinition › ReturnExpression › TernaryExpression › BinaryExpression › CallExpression › ArgList
+   │          │        │ │   ││└────────────── VariableName · variableName   in Program › ModuleDefinition › FunctionDefinition › ReturnExpression › TernaryExpression › BinaryExpression › CallExpression › ArgList
+   │          │        │ │   │└─────────────── "(" · punctuation             in Program › ModuleDefinition › FunctionDefinition › ReturnExpression › TernaryExpression › BinaryExpression › CallExpression › ArgList
+   │          │        │ │   └──────────────── VariableName · variableName   in Program › ModuleDefinition › FunctionDefinition › ReturnExpression › TernaryExpression › BinaryExpression › CallExpression
+   │          │        │ └──────────────────── "?" · operator                in Program › ModuleDefinition › FunctionDefinition › ReturnExpression › TernaryExpression
+   │          │        └────────────────────── VariableName · variableName   in Program › ModuleDefinition › FunctionDefinition › ReturnExpression › TernaryExpression
+   │          └─────────────────────────────── return · keyword              in Program › ModuleDefinition › FunctionDefinition › ReturnExpression
+29 │ end
+   │ └─┴─ end · keyword
+   │      in Program › ModuleDefinition › FunctionDefinition
+30 │
+31 │ scale(xs::AbstractVector{T}, k) where {T} = xs .* k
+   │ └───┤│└┤└┤└────────────┤││││ ││ └───┤ │││ │ └┤ └┤ └─ VariableName · variableName              in Program › ModuleDefinition › Assignment › BinaryExpression
+   │     ││ │ │             │││││ ││     │ │││ │  │  └─── TimesOp · operator                       in Program › ModuleDefinition › Assignment › BinaryExpression
+   │     ││ │ │             │││││ ││     │ │││ │  └────── VariableName · variableName              in Program › ModuleDefinition › Assignment › BinaryExpression
+   │     ││ │ │             │││││ ││     │ │││ └───────── "=" · operator                           in Program › ModuleDefinition › Assignment
+   │     ││ │ │             │││││ ││     │ ││└─────────── "}" · punctuation                        in Program › ModuleDefinition › Assignment › AssignTarget › WhereExpression › TypeParameters
+   │     ││ │ │             │││││ ││     │ │└──────────── TypeName · typeName                      in Program › ModuleDefinition › Assignment › AssignTarget › WhereExpression › TypeParameters
+   │     ││ │ │             │││││ ││     │ └───────────── "{" · punctuation                        in Program › ModuleDefinition › Assignment › AssignTarget › WhereExpression › TypeParameters
+   │     ││ │ │             │││││ ││     └─────────────── where · keyword                          in Program › ModuleDefinition › Assignment › AssignTarget › WhereExpression
+   │     ││ │ │             │││││ │└───────────────────── ")" · punctuation                        in Program › ModuleDefinition › Assignment › AssignTarget › WhereExpression › CallExpression › ArgList
+   │     ││ │ │             │││││ └────────────────────── VariableName · variableName              in Program › ModuleDefinition › Assignment › AssignTarget › WhereExpression › CallExpression › ArgList
+   │     ││ │ │             ││││└──────────────────────── "," · punctuation                        in Program › ModuleDefinition › Assignment › AssignTarget › WhereExpression › CallExpression › ArgList
+   │     ││ │ │             │││└───────────────────────── "}" · punctuation                        in Program › ModuleDefinition › Assignment › AssignTarget › WhereExpression › CallExpression › ArgList › TypedExpression › ParametrizedExpression › TypeArguments
+   │     ││ │ │             ││└────────────────────────── VariableName · typeName                  in Program › ModuleDefinition › Assignment › AssignTarget › WhereExpression › CallExpression › ArgList › TypedExpression › ParametrizedExpression › TypeArguments
+   │     ││ │ │             │└─────────────────────────── "{" · punctuation                        in Program › ModuleDefinition › Assignment › AssignTarget › WhereExpression › CallExpression › ArgList › TypedExpression › ParametrizedExpression › TypeArguments
+   │     ││ │ │             └──────────────────────────── TypeName · typeName                      in Program › ModuleDefinition › Assignment › AssignTarget › WhereExpression › CallExpression › ArgList › TypedExpression › ParametrizedExpression
+   │     ││ │ └────────────────────────────────────────── "::" · operator                          in Program › ModuleDefinition › Assignment › AssignTarget › WhereExpression › CallExpression › ArgList › TypedExpression
+   │     ││ └──────────────────────────────────────────── VariableName · variableName              in Program › ModuleDefinition › Assignment › AssignTarget › WhereExpression › CallExpression › ArgList › TypedExpression
+   │     │└────────────────────────────────────────────── "(" · punctuation                        in Program › ModuleDefinition › Assignment › AssignTarget › WhereExpression › CallExpression › ArgList
+   │     └─────────────────────────────────────────────── VariableName · variableName.definition   in Program › ModuleDefinition › Assignment › AssignTarget › WhereExpression › CallExpression
+32 │
+33 │ const UNIT = Circle(1.0)
+   │ └───┤ └──┤ │ └────┤│└─┤└─ ")" · punctuation             in Program › ModuleDefinition › ConstStatement › Assignment › CallExpression › ArgList
+   │     │    │ │      ││  └── Number · number               in Program › ModuleDefinition › ConstStatement › Assignment › CallExpression › ArgList
+   │     │    │ │      │└───── "(" · punctuation             in Program › ModuleDefinition › ConstStatement › Assignment › CallExpression › ArgList
+   │     │    │ │      └────── VariableName · variableName   in Program › ModuleDefinition › ConstStatement › Assignment › CallExpression
+   │     │    │ └───────────── "=" · operator                in Program › ModuleDefinition › ConstStatement › Assignment
+   │     │    └─────────────── VariableName · variableName   in Program › ModuleDefinition › ConstStatement › Assignment › AssignTarget
+   │     └──────────────────── const · keyword               in Program › ModuleDefinition › ConstStatement
+34 │
+35 │ shapes = [UNIT, Circle(2), Polygon([(0.0, 0.0), (1.0, 0.0), (0.0, 1.0)])]
+   │ └────┤ │ │└──┤│ └────┤││││ └─────┤│││└─┤│ └─┤││ │└─┤│ └─┤││ │└─┤│ └─┤│││└─ "]" · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression
+   │      │ │ │   ││      │││││       ││││  ││   │││ │  ││   │││ │  ││   │││└── ")" · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList
+   │      │ │ │   ││      │││││       ││││  ││   │││ │  ││   │││ │  ││   ││└─── "]" · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression
+   │      │ │ │   ││      │││││       ││││  ││   │││ │  ││   │││ │  ││   │└──── ")" · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression › ParenthesizedExpression
+   │      │ │ │   ││      │││││       ││││  ││   │││ │  ││   │││ │  ││   └───── Number · number               in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression › ParenthesizedExpression
+   │      │ │ │   ││      │││││       ││││  ││   │││ │  ││   │││ │  │└───────── "," · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression › ParenthesizedExpression
+   │      │ │ │   ││      │││││       ││││  ││   │││ │  ││   │││ │  └────────── Number · number               in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression › ParenthesizedExpression
+   │      │ │ │   ││      │││││       ││││  ││   │││ │  ││   │││ └───────────── "(" · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression › ParenthesizedExpression
+   │      │ │ │   ││      │││││       ││││  ││   │││ │  ││   ││└─────────────── "," · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression
+   │      │ │ │   ││      │││││       ││││  ││   │││ │  ││   │└──────────────── ")" · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression › ParenthesizedExpression
+   │      │ │ │   ││      │││││       ││││  ││   │││ │  ││   └───────────────── Number · number               in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression › ParenthesizedExpression
+   │      │ │ │   ││      │││││       ││││  ││   │││ │  │└───────────────────── "," · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression › ParenthesizedExpression
+   │      │ │ │   ││      │││││       ││││  ││   │││ │  └────────────────────── Number · number               in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression › ParenthesizedExpression
+   │      │ │ │   ││      │││││       ││││  ││   │││ └───────────────────────── "(" · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression › ParenthesizedExpression
+   │      │ │ │   ││      │││││       ││││  ││   ││└─────────────────────────── "," · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression
+   │      │ │ │   ││      │││││       ││││  ││   │└──────────────────────────── ")" · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression › ParenthesizedExpression
+   │      │ │ │   ││      │││││       ││││  ││   └───────────────────────────── Number · number               in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression › ParenthesizedExpression
+   │      │ │ │   ││      │││││       ││││  │└───────────────────────────────── "," · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression › ParenthesizedExpression
+   │      │ │ │   ││      │││││       ││││  └────────────────────────────────── Number · number               in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression › ParenthesizedExpression
+   │      │ │ │   ││      │││││       │││└───────────────────────────────────── "(" · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression › ParenthesizedExpression
+   │      │ │ │   ││      │││││       ││└────────────────────────────────────── "[" · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList › ArrayExpression
+   │      │ │ │   ││      │││││       │└─────────────────────────────────────── "(" · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList
+   │      │ │ │   ││      │││││       └──────────────────────────────────────── VariableName · variableName   in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression
+   │      │ │ │   ││      ││││└──────────────────────────────────────────────── "," · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression
+   │      │ │ │   ││      │││└───────────────────────────────────────────────── ")" · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList
+   │      │ │ │   ││      ││└────────────────────────────────────────────────── Number · number               in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList
+   │      │ │ │   ││      │└─────────────────────────────────────────────────── "(" · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression › ArgList
+   │      │ │ │   ││      └──────────────────────────────────────────────────── VariableName · variableName   in Program › ModuleDefinition › Assignment › ArrayExpression › CallExpression
+   │      │ │ │   │└─────────────────────────────────────────────────────────── "," · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression
+   │      │ │ │   └──────────────────────────────────────────────────────────── VariableName · variableName   in Program › ModuleDefinition › Assignment › ArrayExpression
+   │      │ │ └──────────────────────────────────────────────────────────────── "[" · punctuation             in Program › ModuleDefinition › Assignment › ArrayExpression
+   │      │ └────────────────────────────────────────────────────────────────── "=" · operator                in Program › ModuleDefinition › Assignment
+   │      └──────────────────────────────────────────────────────────────────── VariableName · variableName   in Program › ModuleDefinition › Assignment › AssignTarget
+36 │ areas = map(shapes) do s
+   │ └───┤ │ └─┤│└────┤│ └┤ └─ VariableName · variableName   in Program › ModuleDefinition › Assignment › CallExpression › DoClause
+   │     │ │   ││     ││  └─── do · keyword                  in Program › ModuleDefinition › Assignment › CallExpression › DoClause
+   │     │ │   ││     │└────── ")" · punctuation             in Program › ModuleDefinition › Assignment › CallExpression › ArgList
+   │     │ │   ││     └─────── VariableName · variableName   in Program › ModuleDefinition › Assignment › CallExpression › ArgList
+   │     │ │   │└───────────── "(" · punctuation             in Program › ModuleDefinition › Assignment › CallExpression › ArgList
+   │     │ │   └────────────── VariableName · variableName   in Program › ModuleDefinition › Assignment › CallExpression
+   │     │ └────────────────── "=" · operator                in Program › ModuleDefinition › Assignment
+   │     └──────────────────── VariableName · variableName   in Program › ModuleDefinition › Assignment › AssignTarget
+37 │     round(area(s); digits=2)
+   │     └───┤│└──┤││││ └────┤││└─ ")" · punctuation             in Program › ModuleDefinition › Assignment › CallExpression › DoClause › CallExpression › ArgList
+   │         ││   │││││      ││└── Number · number               in Program › ModuleDefinition › Assignment › CallExpression › DoClause › CallExpression › ArgList › Assignment
+   │         ││   │││││      │└─── "=" · operator                in Program › ModuleDefinition › Assignment › CallExpression › DoClause › CallExpression › ArgList › Assignment
+   │         ││   │││││      └──── VariableName · variableName   in Program › ModuleDefinition › Assignment › CallExpression › DoClause › CallExpression › ArgList › Assignment › AssignTarget
+   │         ││   ││││└─────────── ";" · punctuation             in Program › ModuleDefinition › Assignment › CallExpression › DoClause › CallExpression › ArgList
+   │         ││   │││└──────────── ")" · punctuation             in Program › ModuleDefinition › Assignment › CallExpression › DoClause › CallExpression › ArgList › CallExpression › ArgList
+   │         ││   ││└───────────── VariableName · variableName   in Program › ModuleDefinition › Assignment › CallExpression › DoClause › CallExpression › ArgList › CallExpression › ArgList
+   │         ││   │└────────────── "(" · punctuation             in Program › ModuleDefinition › Assignment › CallExpression › DoClause › CallExpression › ArgList › CallExpression › ArgList
+   │         ││   └─────────────── VariableName · variableName   in Program › ModuleDefinition › Assignment › CallExpression › DoClause › CallExpression › ArgList › CallExpression
+   │         │└─────────────────── "(" · punctuation             in Program › ModuleDefinition › Assignment › CallExpression › DoClause › CallExpression › ArgList
+   │         └──────────────────── VariableName · variableName   in Program › ModuleDefinition › Assignment › CallExpression › DoClause › CallExpression
+38 │ end
+   │ └─┴─ end · keyword
+   │      in Program › ModuleDefinition › Assignment › CallExpression › DoClause
+39 │
+40 │ @show areas[end] 2x + 1
+   │ └───┤ └───┤│└─┤│ ││ │ └─ Number · number               in Program › ModuleDefinition › MacroCall › BinaryExpression
+   │     │     ││  ││ ││ └─── PlusOp · operator             in Program › ModuleDefinition › MacroCall › BinaryExpression
+   │     │     ││  ││ │└───── VariableName · variableName   in Program › ModuleDefinition › MacroCall › BinaryExpression › BinaryExpression
+   │     │     ││  ││ └────── Number · number               in Program › ModuleDefinition › MacroCall › BinaryExpression › BinaryExpression
+   │     │     ││  │└──────── "]" · punctuation             in Program › ModuleDefinition › MacroCall › IndexExpression
+   │     │     ││  └───────── end · keyword                 in Program › ModuleDefinition › MacroCall › IndexExpression
+   │     │     │└──────────── "[" · punctuation             in Program › ModuleDefinition › MacroCall › IndexExpression
+   │     │     └───────────── VariableName · variableName   in Program › ModuleDefinition › MacroCall › IndexExpression
+   │     └─────────────────── MacroName · macroName         in Program › ModuleDefinition › MacroCall
+41 │ println("Total: $(sum(areas)) for $(length(shapes)) shapes")
+   │ └─────┤│└──────┤└┤└─┤│└───┤││└───┤└┤└────┤│└────┤││└──────┤└─ ")" · punctuation             in Program › ModuleDefinition › CallExpression › ArgList
+   │       ││       │ │  ││    │││    │ │     ││     │││       └── String · string               in Program › ModuleDefinition › CallExpression › ArgList
+   │       ││       │ │  ││    │││    │ │     ││     ││└────────── ")" · punctuation             in Program › ModuleDefinition › CallExpression › ArgList › String › Interpolation
+   │       ││       │ │  ││    │││    │ │     ││     │└─────────── ")" · punctuation             in Program › ModuleDefinition › CallExpression › ArgList › String › Interpolation › CallExpression › ArgList
+   │       ││       │ │  ││    │││    │ │     ││     └──────────── VariableName · variableName   in Program › ModuleDefinition › CallExpression › ArgList › String › Interpolation › CallExpression › ArgList
+   │       ││       │ │  ││    │││    │ │     │└────────────────── "(" · punctuation             in Program › ModuleDefinition › CallExpression › ArgList › String › Interpolation › CallExpression › ArgList
+   │       ││       │ │  ││    │││    │ │     └─────────────────── VariableName · variableName   in Program › ModuleDefinition › CallExpression › ArgList › String › Interpolation › CallExpression
+   │       ││       │ │  ││    │││    │ └───────────────────────── "$(" · punctuation            in Program › ModuleDefinition › CallExpression › ArgList › String › Interpolation
+   │       ││       │ │  ││    │││    └─────────────────────────── String · string               in Program › ModuleDefinition › CallExpression › ArgList
+   │       ││       │ │  ││    ││└──────────────────────────────── ")" · punctuation             in Program › ModuleDefinition › CallExpression › ArgList › String › Interpolation
+   │       ││       │ │  ││    │└───────────────────────────────── ")" · punctuation             in Program › ModuleDefinition › CallExpression › ArgList › String › Interpolation › CallExpression › ArgList
+   │       ││       │ │  ││    └────────────────────────────────── VariableName · variableName   in Program › ModuleDefinition › CallExpression › ArgList › String › Interpolation › CallExpression › ArgList
+   │       ││       │ │  │└─────────────────────────────────────── "(" · punctuation             in Program › ModuleDefinition › CallExpression › ArgList › String › Interpolation › CallExpression › ArgList
+   │       ││       │ │  └──────────────────────────────────────── VariableName · variableName   in Program › ModuleDefinition › CallExpression › ArgList › String › Interpolation › CallExpression
+   │       ││       │ └─────────────────────────────────────────── "$(" · punctuation            in Program › ModuleDefinition › CallExpression › ArgList › String › Interpolation
+   │       ││       └───────────────────────────────────────────── String · string               in Program › ModuleDefinition › CallExpression › ArgList
+   │       │└───────────────────────────────────────────────────── "(" · punctuation             in Program › ModuleDefinition › CallExpression › ArgList
+   │       └────────────────────────────────────────────────────── VariableName · variableName   in Program › ModuleDefinition › CallExpression
+42 │ M = [1 2; 3 4]'
+   │ │ │ ││ ││ │ ││└─ "'" · operator                in Program › ModuleDefinition › Assignment › PostfixExpression
+   │ │ │ ││ ││ │ │└── "]" · punctuation             in Program › ModuleDefinition › Assignment › PostfixExpression › ArrayExpression
+   │ │ │ ││ ││ │ └─── Number · number               in Program › ModuleDefinition › Assignment › PostfixExpression › ArrayExpression
+   │ │ │ ││ ││ └───── Number · number               in Program › ModuleDefinition › Assignment › PostfixExpression › ArrayExpression
+   │ │ │ ││ │└─────── ";" · punctuation             in Program › ModuleDefinition › Assignment › PostfixExpression › ArrayExpression
+   │ │ │ ││ └──────── Number · number               in Program › ModuleDefinition › Assignment › PostfixExpression › ArrayExpression
+   │ │ │ │└────────── Number · number               in Program › ModuleDefinition › Assignment › PostfixExpression › ArrayExpression
+   │ │ │ └─────────── "[" · punctuation             in Program › ModuleDefinition › Assignment › PostfixExpression › ArrayExpression
+   │ │ └───────────── "=" · operator                in Program › ModuleDefinition › Assignment
+   │ └─────────────── VariableName · variableName   in Program › ModuleDefinition › Assignment › AssignTarget
+43 │ filter(x -> x > 1e-3, areas) |> println
+   │ └────┤││ └┤ │ │ └──┤│ └───┤│ └┤ └─────┴─ VariableName · variableName   in Program › ModuleDefinition › BinaryExpression
+   │      │││  │ │ │    ││     ││  └───────── PipeOp · operator             in Program › ModuleDefinition › BinaryExpression
+   │      │││  │ │ │    ││     │└──────────── ")" · punctuation             in Program › ModuleDefinition › BinaryExpression › CallExpression › ArgList
+   │      │││  │ │ │    ││     └───────────── VariableName · variableName   in Program › ModuleDefinition › BinaryExpression › CallExpression › ArgList
+   │      │││  │ │ │    │└─────────────────── "," · punctuation             in Program › ModuleDefinition › BinaryExpression › CallExpression › ArgList
+   │      │││  │ │ │    └──────────────────── Number · number               in Program › ModuleDefinition › BinaryExpression › CallExpression › ArgList › ArrowFunction › BinaryExpression
+   │      │││  │ │ └───────────────────────── CompareOp · operator          in Program › ModuleDefinition › BinaryExpression › CallExpression › ArgList › ArrowFunction › BinaryExpression
+   │      │││  │ └─────────────────────────── VariableName · variableName   in Program › ModuleDefinition › BinaryExpression › CallExpression › ArgList › ArrowFunction › BinaryExpression
+   │      │││  └───────────────────────────── "->" · operator               in Program › ModuleDefinition › BinaryExpression › CallExpression › ArgList › ArrowFunction
+   │      ││└──────────────────────────────── VariableName · variableName   in Program › ModuleDefinition › BinaryExpression › CallExpression › ArgList › ArrowFunction
+   │      │└───────────────────────────────── "(" · punctuation             in Program › ModuleDefinition › BinaryExpression › CallExpression › ArgList
+   │      └────────────────────────────────── VariableName · variableName   in Program › ModuleDefinition › BinaryExpression › CallExpression
+44 │
+45 │ end # module
+   │ └─┤ └──────┴─ Comment · comment   in Program
+   │   └────────── end · keyword       in Program › ModuleDefinition
