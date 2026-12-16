@@ -2,7 +2,7 @@
 import * as stylex from '@stylexjs/stylex'
 
 import { languages } from '../lib/languages.ts'
-import { a11y, focus } from '../styles/shared.ts'
+import { a11y, controls, focus, search } from '../styles/shared.ts'
 import Icon from './Icon.astro'
 import { languageNavStyles as styles } from './LanguageNav.styles.ts'
 
@@ -15,7 +15,7 @@ const { current } = Astro.props
 
 <nav id="language-picker" popover aria-label="Languages" data-filter {...stylex.props(styles.nav)}>
   <div {...stylex.props(styles.head)}>
-    <div {...stylex.props(styles.searchBox)}>
+    <div {...stylex.props(search.box, styles.searchBox, focus.within)}>
       <Icon name="search" size="sm" />
       <label for="language-filter" {...stylex.props(a11y.visuallyHidden)}>
         Filter languages
@@ -27,9 +27,9 @@ const { current } = Astro.props
         autocomplete="off"
         spellcheck="false"
         data-filter-input
-        {...stylex.props(styles.searchInput)}
+        {...stylex.props(search.input, styles.searchInput)}
       />
-      <kbd {...stylex.props(styles.kbd)} aria-hidden="true">
+      <kbd {...stylex.props(search.kbd, styles.kbd)} aria-hidden="true">
         /
       </kbd>
     </div>
@@ -38,7 +38,7 @@ const { current } = Astro.props
       popovertarget="language-picker"
       popovertargetaction="hide"
       aria-label="Close languages"
-      {...stylex.props(styles.close, focus.inset)}
+      {...stylex.props(controls.iconButton, styles.close, focus.inset)}
     >
       <Icon name="close" />
     </button>

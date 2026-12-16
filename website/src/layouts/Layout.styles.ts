@@ -23,7 +23,7 @@ export const layoutStyles = stylex.create({
     accentColor: colors.accent,
   },
   body: {
-    margin: space.none,
+    margin: 0,
     minHeight: '100dvh',
     display: 'flex',
     flexDirection: 'column',

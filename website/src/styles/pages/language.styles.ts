@@ -24,7 +24,7 @@ export const languagePageStyles = stylex.create({
     },
     alignItems: 'start',
     gap: {
-      default: space.none,
+      default: 0,
       [media.lg]: space.xxl,
     },
     width: '100%',
@@ -34,10 +34,7 @@ export const languagePageStyles = stylex.create({
       default: space.xl,
       [media.lg]: space.lg,
     },
-    paddingInline: {
-      default: space.lg,
-      [media.md]: space.xl,
-    },
+    paddingInline: space.page,
   },
   main: {
     display: 'flex',
@@ -59,7 +56,7 @@ export const languagePageStyles = stylex.create({
     gap: space.xs,
   },
   title: {
-    margin: space.none,
+    margin: 0,
     fontSize: fontSizes.xxl,
     fontWeight: fontWeights.bold,
     letterSpacing: letterSpacings.tight,
@@ -70,7 +67,7 @@ export const languagePageStyles = stylex.create({
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: space.sm,
-    margin: space.none,
+    margin: 0,
     fontFamily: fonts.mono,
     fontSize: fontSizes.sm,
   },
@@ -122,7 +119,7 @@ export const languagePageStyles = stylex.create({
     paddingBlockStart: space.lg,
   },
   sectionTitle: {
-    margin: space.none,
+    margin: 0,
     fontSize: fontSizes.xl,
     fontWeight: fontWeights.bold,
     letterSpacing: letterSpacings.tight,
@@ -132,7 +129,7 @@ export const languagePageStyles = stylex.create({
     flexDirection: 'column',
     gap: space.sm,
     width: '100%',
-    margin: space.none,
+    margin: 0,
   },
   caption: {
     color: colors.textMuted,

@@ -6,6 +6,6 @@ export default defineConfig({
     inlineStylesheets: 'never',
   },
   vite: {
-    plugins: [stylex.vite()],
+    plugins: [stylex.vite({ useCSSLayers: true, lightningcssOptions: { minify: true } })],
   },
 })

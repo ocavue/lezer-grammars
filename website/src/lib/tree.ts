@@ -1,7 +1,7 @@
 import type { SyntaxNode, Tree } from '@lezer/common'
 import * as stylex from '@stylexjs/stylex'
 
-import { getClassName } from '../styles/shared.ts'
+import { focus, getClassName } from '../styles/shared.ts'
 
 import { escapeHTML } from './highlight.ts'
 import { treeStyles as styles } from './tree.styles.ts'
@@ -19,8 +19,8 @@ const VISIBLE_NAME = /^[\p{L}⚠]/u
 const MAX_ROWS = 3000
 const MAX_TEXT = 28
 
-export const ROW_CLASS: string = getClassName(styles.row)
-export const ACTIVE_ROW_CLASS: string = getClassName(styles.row, styles.active)
+export const ROW_CLASS: string = getClassName(styles.row, focus.inset)
+export const ACTIVE_ROW_CLASS: string = getClassName(styles.row, styles.active, focus.inset)
 
 function isVisible(name: string): boolean {
   return VISIBLE_NAME.test(name)

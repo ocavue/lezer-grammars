@@ -1,29 +1,110 @@
 import * as stylex from '@stylexjs/stylex'
 
-import { colors, sizes } from './tokens.stylex.ts'
+import { media } from './media.stylex.ts'
+import { colors, fonts, fontSizes, motion, radii, sizes, space } from './tokens.stylex.ts'
 
 export function getClassName(...styles: stylex.StyleXStyles[]): string {
   return stylex.props(...styles).className ?? ''
 }
 
+const ring = {
+  outlineStyle: {
+    default: 'none',
+    ':focus-visible': 'solid',
+  },
+  outlineWidth: sizes.ring,
+  outlineColor: colors.accent,
+} as const
+
 export const focus = stylex.create({
   outer: {
-    outlineStyle: {
-      default: 'none',
-      ':focus-visible': 'solid',
-    },
-    outlineWidth: sizes.ring,
-    outlineColor: colors.accent,
+    ...ring,
     outlineOffset: sizes.ring,
   },
   inset: {
+    ...ring,
+    outlineOffset: `calc(${sizes.ring} * -1)`,
+  },
+  within: {
     outlineStyle: {
       default: 'none',
-      ':focus-visible': 'solid',
+      ':focus-within': 'solid',
     },
     outlineWidth: sizes.ring,
-    outlineColor: colors.accent,
-    outlineOffset: `calc(${sizes.ring} * -1)`,
+    outlineColor: colors.selection,
+  },
+})
+
+export const controls = stylex.create({
+  iconButton: {
+    display: 'inline-grid',
+    placeItems: 'center',
+    flexShrink: 0,
+    width: sizes.control,
+    height: sizes.control,
+    padding: 0,
+    borderWidth: 0,
+    borderRadius: radii.md,
+    color: {
+      default: colors.textMuted,
+      ':hover': colors.text,
+    },
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': colors.surfaceHover,
+    },
+    cursor: 'pointer',
+    transitionProperty: 'color, background-color',
+    transitionDuration: motion.fast,
+  },
+})
+
+export const search = stylex.create({
+  box: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingInline: space.md,
+    borderWidth: sizes.hairline,
+    borderStyle: 'solid',
+    borderColor: {
+      default: colors.border,
+      ':focus-within': colors.accent,
+    },
+    backgroundColor: colors.surface,
+    color: colors.textFaint,
+    transitionProperty: 'border-color',
+    transitionDuration: motion.fast,
+  },
+  input: {
+    flexGrow: 1,
+    minWidth: 0,
+    padding: 0,
+    borderWidth: 0,
+    backgroundColor: 'transparent',
+    color: colors.text,
+    fontFamily: fonts.sans,
+    fontSize: fontSizes.md,
+    outlineStyle: 'none',
+    '::placeholder': {
+      color: colors.textFaint,
+    },
+  },
+  kbd: {
+    display: {
+      default: 'none',
+      [media.hover]: 'inline-grid',
+    },
+    placeItems: 'center',
+    minWidth: space.xl,
+    paddingInline: space.xs,
+    borderWidth: sizes.hairline,
+    borderStyle: 'solid',
+    borderColor: colors.border,
+    borderRadius: radii.sm,
+    fontFamily: fonts.mono,
+    fontSize: fontSizes.xs,
+    color: colors.textMuted,
   },
 })
 

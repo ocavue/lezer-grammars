@@ -1,5 +1,7 @@
 import * as stylex from '@stylexjs/stylex'
 
+import { media } from './media.stylex.ts'
+
 const REDUCED_MOTION = '@media (prefers-reduced-motion: reduce)'
 const COARSE_POINTER = '@media (pointer: coarse)'
 
@@ -9,10 +11,9 @@ export const colors = stylex.defineVars({
   surfaceSunken: 'light-dark(#efede6, #0a0c0d)',
   surfaceHover: 'light-dark(#f1efe8, #1d2125)',
   border: 'light-dark(#e3dfd4, #252a2f)',
-  borderStrong: 'light-dark(#cbc5b6, #3a4148)',
   text: 'light-dark(#1c1a15, #e9ebee)',
   textMuted: 'light-dark(#5c574b, #a4acb5)',
-  textFaint: 'light-dark(#8c8678, #69717a)',
+  textFaint: 'light-dark(#6f6a5d, #878f98)',
   accent: 'light-dark(#0b7355, #5ad1a6)',
   accentHover: 'light-dark(#085e45, #7fe0bd)',
   accentText: 'light-dark(#ffffff, #04140e)',
@@ -26,7 +27,7 @@ export const colors = stylex.defineVars({
 })
 
 export const syntax = stylex.defineVars({
-  comment: 'light-dark(#6b7178, #8b949e)',
+  comment: 'light-dark(#676d74, #8b949e)',
   keyword: 'light-dark(#c4213a, #ff7b8a)',
   string: 'light-dark(#0a7240, #7ee2a0)',
   number: 'light-dark(#0a6884, #5fd3e6)',
@@ -39,7 +40,7 @@ export const syntax = stylex.defineVars({
   escape: 'light-dark(#a4133a, #ffa0b0)',
   link: 'light-dark(#0a5bd1, #6cb1ff)',
   operator: 'light-dark(#4f5660, #b4bcc6)',
-  punctuation: 'light-dark(#6b7178, #8b949e)',
+  punctuation: 'light-dark(#676d74, #8b949e)',
   heading: 'light-dark(#0550ae, #7cbcff)',
   invalid: 'light-dark(#c4261b, #ff7a6b)',
 })
@@ -76,12 +77,10 @@ export const fontWeights = stylex.defineVars({
 
 export const letterSpacings = stylex.defineVars({
   tight: '-0.025em',
-  normal: '0',
   wide: '0.08em',
 })
 
 export const space = stylex.defineVars({
-  none: '0',
   xxs: '0.125rem',
   xs: '0.25rem',
   sm: '0.5rem',
@@ -91,6 +90,7 @@ export const space = stylex.defineVars({
   xxl: '2rem',
   xxxl: '3rem',
   huge: '4.5rem',
+  page: { default: '1rem', [media.md]: '1.5rem' },
 })
 
 export const sizes = stylex.defineVars({
@@ -129,7 +129,6 @@ export const shadows = stylex.defineVars({
 export const motion = stylex.defineVars({
   fast: { default: '120ms', [REDUCED_MOTION]: '0ms' },
   normal: { default: '200ms', [REDUCED_MOTION]: '0ms' },
-  slow: { default: '420ms', [REDUCED_MOTION]: '0ms' },
   ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
 })
 
@@ -141,7 +140,6 @@ export const effects = stylex.defineVars({
 })
 
 export const layers = stylex.defineVars({
-  base: '0',
   raised: '1',
   header: '10',
 })

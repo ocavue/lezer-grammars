@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 
-import { colors, fonts, fontSizes, motion, radii, sizes, space } from '../styles/tokens.stylex.ts'
+import { colors, fonts, fontSizes, radii, sizes, space } from '../styles/tokens.stylex.ts'
 
 export const copyStyles = stylex.create({
   command: {
@@ -30,26 +30,5 @@ export const copyStyles = stylex.create({
   prompt: {
     color: colors.textFaint,
     userSelect: 'none',
-  },
-  button: {
-    display: 'inline-grid',
-    placeItems: 'center',
-    flexShrink: 0,
-    width: sizes.control,
-    height: sizes.control,
-    padding: space.none,
-    borderWidth: 0,
-    borderRadius: radii.md,
-    color: {
-      default: colors.textMuted,
-      ':hover': colors.text,
-    },
-    backgroundColor: {
-      default: 'transparent',
-      ':hover': colors.surfaceHover,
-    },
-    cursor: 'pointer',
-    transitionProperty: 'color, background-color',
-    transitionDuration: motion.fast,
   },
 })

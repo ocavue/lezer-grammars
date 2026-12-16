@@ -33,10 +33,7 @@ export const headerStyles = stylex.create({
     justifyContent: 'space-between',
     gap: space.sm,
     height: '100%',
-    paddingInline: {
-      default: space.lg,
-      [media.md]: space.xl,
-    },
+    paddingInline: space.page,
   },
   brand: {
     display: 'flex',
@@ -89,25 +86,5 @@ export const headerStyles = stylex.create({
       default: 'none',
       [media.md]: 'inline-flex',
     },
-  },
-  iconButton: {
-    display: 'inline-grid',
-    placeItems: 'center',
-    width: sizes.control,
-    height: sizes.control,
-    padding: space.none,
-    borderWidth: 0,
-    borderRadius: radii.md,
-    color: {
-      default: colors.textMuted,
-      ':hover': colors.text,
-    },
-    backgroundColor: {
-      default: 'transparent',
-      ':hover': colors.surfaceHover,
-    },
-    cursor: 'pointer',
-    transitionProperty: 'color, background-color',
-    transitionDuration: motion.fast,
   },
 })

@@ -12,7 +12,7 @@ import {
 
 export const codeBlockStyles = stylex.create({
   pre: {
-    margin: space.none,
+    margin: 0,
     paddingBlock: space.lg,
     paddingInline: space.lg,
     overflowX: 'auto',

@@ -14,8 +14,8 @@ import {
 
 export const treeStyles = stylex.create({
   list: {
-    margin: space.none,
-    padding: space.none,
+    margin: 0,
+    padding: 0,
     listStyle: 'none',
     fontFamily: fonts.mono,
     fontSize: fontSizes.xs,
@@ -26,7 +26,7 @@ export const treeStyles = stylex.create({
     alignItems: 'stretch',
     width: '100%',
     minWidth: 'max-content',
-    paddingBlock: space.none,
+    paddingBlock: 0,
     paddingInline: space.sm,
     borderWidth: 0,
     borderRadius: radii.sm,
@@ -40,7 +40,6 @@ export const treeStyles = stylex.create({
     cursor: 'pointer',
     transitionProperty: 'background-color',
     transitionDuration: motion.fast,
-    outlineOffset: `calc(${sizes.ring} * -1)`,
   },
   active: {
     backgroundColor: {

@@ -20,10 +20,7 @@ const section = {
   width: '100%',
   maxWidth: sizes.content,
   marginInline: 'auto',
-  paddingInline: {
-    default: space.lg,
-    [media.md]: space.xl,
-  },
+  paddingInline: space.page,
 } as const
 
 export const homeStyles = stylex.create({
@@ -57,7 +54,7 @@ export const homeStyles = stylex.create({
     display: 'inline-flex',
     alignItems: 'center',
     gap: space.sm,
-    margin: space.none,
+    margin: 0,
     paddingBlock: space.xs,
     paddingInline: space.md,
     borderWidth: sizes.hairline,
@@ -77,7 +74,7 @@ export const homeStyles = stylex.create({
     boxShadow: `0 0 0 ${space.xs} ${colors.accentSoft}`,
   },
   title: {
-    margin: space.none,
+    margin: 0,
     fontSize: fontSizes.display,
     fontWeight: fontWeights.bold,
     letterSpacing: letterSpacings.tight,
@@ -89,7 +86,7 @@ export const homeStyles = stylex.create({
   },
   lead: {
     maxWidth: sizes.prose,
-    margin: space.none,
+    margin: 0,
     color: colors.textMuted,
     fontSize: fontSizes.lg,
     textWrap: 'pretty',
@@ -133,7 +130,7 @@ export const homeStyles = stylex.create({
     },
     alignItems: 'stretch',
     gap: space.md,
-    margin: space.none,
+    margin: 0,
     padding: space.md,
     borderWidth: sizes.hairline,
     borderStyle: 'solid',
@@ -154,7 +151,7 @@ export const homeStyles = stylex.create({
     boxShadow: shadows.sm,
   },
   figureLabel: {
-    margin: space.none,
+    margin: 0,
     color: colors.textMuted,
     fontFamily: fonts.mono,
     fontSize: fontSizes.xs,
@@ -162,7 +159,7 @@ export const homeStyles = stylex.create({
     textTransform: 'uppercase',
   },
   figureCode: {
-    margin: space.none,
+    margin: 0,
     overflowX: 'auto',
     fontFamily: fonts.mono,
     fontSize: fontSizes.sm,
@@ -197,12 +194,12 @@ export const homeStyles = stylex.create({
     borderInlineStartColor: colors.accent,
   },
   featureTitle: {
-    margin: space.none,
+    margin: 0,
     fontSize: fontSizes.md,
     fontWeight: fontWeights.semibold,
   },
   featureText: {
-    margin: space.none,
+    margin: 0,
     color: colors.textMuted,
     fontSize: fontSizes.sm,
   },
@@ -225,7 +222,7 @@ export const homeStyles = stylex.create({
     display: 'flex',
     alignItems: 'center',
     gap: space.sm,
-    margin: space.none,
+    margin: 0,
     fontSize: fontSizes.xxl,
     fontWeight: fontWeights.bold,
     letterSpacing: letterSpacings.tight,
@@ -240,67 +237,19 @@ export const homeStyles = stylex.create({
     fontWeight: fontWeights.semibold,
   },
   searchBox: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: space.sm,
     width: {
       default: '100%',
       [media.md]: sizes.card,
     },
     height: sizes.controlLarge,
-    paddingInline: space.md,
-    borderWidth: sizes.hairline,
-    borderStyle: 'solid',
-    borderColor: {
-      default: colors.border,
-      ':focus-within': colors.accent,
-    },
     borderRadius: radii.full,
-    backgroundColor: colors.surface,
-    color: colors.textFaint,
-    boxShadow: {
-      default: 'none',
-      ':focus-within': `0 0 0 ${sizes.ring} ${colors.selection}`,
-    },
-    transitionProperty: 'border-color, box-shadow',
-    transitionDuration: motion.fast,
-  },
-  searchInput: {
-    flexGrow: 1,
-    minWidth: 0,
-    padding: space.none,
-    borderWidth: 0,
-    backgroundColor: 'transparent',
-    color: colors.text,
-    fontFamily: fonts.sans,
-    fontSize: fontSizes.md,
-    outlineStyle: 'none',
-    '::placeholder': {
-      color: colors.textFaint,
-    },
-  },
-  kbd: {
-    display: {
-      default: 'none',
-      [media.hover]: 'inline-grid',
-    },
-    placeItems: 'center',
-    minWidth: space.xl,
-    paddingInline: space.xs,
-    borderWidth: sizes.hairline,
-    borderStyle: 'solid',
-    borderColor: colors.border,
-    borderRadius: radii.sm,
-    fontFamily: fonts.mono,
-    fontSize: fontSizes.xs,
-    color: colors.textMuted,
   },
   grid: {
     display: 'grid',
     gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${sizes.card}), 1fr))`,
     gap: space.lg,
-    margin: space.none,
-    padding: space.none,
+    margin: 0,
+    padding: 0,
     listStyle: 'none',
   },
   cardItem: {
@@ -356,7 +305,7 @@ export const homeStyles = stylex.create({
     fontSize: fontSizes.xs,
   },
   cardCode: {
-    margin: space.none,
+    margin: 0,
     paddingBlock: space.md,
     paddingInline: space.lg,
     overflow: 'hidden',
@@ -367,7 +316,7 @@ export const homeStyles = stylex.create({
     maskImage: effects.fade,
   },
   empty: {
-    margin: space.none,
+    margin: 0,
     color: colors.textMuted,
   },
   emptyLink: {
