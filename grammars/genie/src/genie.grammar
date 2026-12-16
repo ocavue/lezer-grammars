@@ -29,11 +29,11 @@ UsingStatement { (kw<"using"> part+ | kw<"uses"> part*) end Block? }
 Finalizer { kw<"final"> end Block? }
 ExpressionStatement { part+ end Block? }
 
-arguments { breaks (argumentPart continuation* | ("," | Operator | LogicalOperator) breaks)* }
+arguments { breaks (argumentPart continuation* | ("," | Operator | WordOperator) breaks)* }
 breaks { (newline | continuation)* }
 inner { part | newline }
 declarationKeyword { kw<"var" | "const"> }
-part { argumentPart | Operator | LogicalOperator | "," }
+part { argumentPart | Operator | WordOperator | "," }
 argumentPart { VariableName | CallExpression | ParenthesizedExpression | ArrayExpression | Initializer |
   Member | Number | String | RawString | Character | Boolean | Null | BuiltinType |
   Modifier | ControlKeyword | ":" | ";" | Directive }
@@ -56,10 +56,9 @@ Modifier { @specialize<identifier,
   | "public" | "protected" | "internal" | "async" | "weak" | "owned"
   | "unowned" | "inline" | "extern" | "sealed" | "volatile"
 > }
-LogicalOperator[@name=ControlKeyword] { @specialize<identifier, "and" | "or" | "not"> }
+WordOperator[@name=ControlKeyword] { @specialize<identifier, "and" | "or" | "not" | "is" | "isa" | "as" | "in"> }
 ControlKeyword { @specialize<identifier,
-    "in" | "to" | "downto" | "step" | "of" | "new"
-  | "is" | "as" | "isa"
+    "to" | "downto" | "step" | "of" | "new"
   | "implements" | "raises" | "try" | "except" | "finally" | "break"
   | "continue" | "pass" | "get" | "set" | "this" | "self"
   | "super" | "base" | "out" | "ref" | "lock" | "delete"

@@ -20,7 +20,7 @@ export const
   ParenthesizedExpression = 17,
   ArrayExpression = 20,
   Operator = 21,
-  LogicalOperator = 22,
+  WordOperator = 22,
   Initializer = 26,
   Number = 27,
   String = 28,

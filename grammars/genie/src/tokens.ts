@@ -8,22 +8,31 @@ function skipSpaces(input: InputStream, size = 0) {
   return size
 }
 
-function commentOnly(input: InputStream, offset: number) {
-  while (input.peek(offset) === SLASH) {
-    if (input.peek(offset + 1) === SLASH) return true
-    if (input.peek(offset + 1) !== STAR) return false
+function skipBlockComments(input: InputStream, offset: number) {
+  while (input.peek(offset) === SLASH && input.peek(offset + 1) === STAR) {
     offset += 2
     while (input.peek(offset) !== STAR || input.peek(offset + 1) !== SLASH) {
-      if (input.peek(offset) === -1) return true
+      if (input.peek(offset) === -1) return offset
       offset++
     }
     offset = skipSpaces(input, offset + 2)
   }
-  const next = input.peek(offset)
-  return next === LF || next === CR || next === -1
+  return offset
 }
 
-function continuesArgument(input: InputStream, offset: number) {
+function commentOnly(input: InputStream, start: number) {
+  const offset = skipBlockComments(input, start)
+  const next = input.peek(offset)
+  return (
+    next === LF ||
+    next === CR ||
+    next === -1 ||
+    (next === SLASH && input.peek(offset + 1) === SLASH)
+  )
+}
+
+function continuesArgument(input: InputStream, start: number) {
+  const offset = skipBlockComments(input, start)
   const next = input.peek(offset)
   if (next === LF || next === CR || CONTINUATION_CHARS.includes(String.fromCharCode(next)))
     return true
@@ -33,7 +42,7 @@ function continuesArgument(input: InputStream, offset: number) {
     input.peek(offset + 2),
     input.peek(offset + 3),
   )
-  return /^(?:and|or|not)(?![\w\u{80}-\u{FEFE}])/u.test(prefix)
+  return /^(?:and|or|not|is|isa|as|in)(?![\w\u{80}-\u{FEFE}])/u.test(prefix)
 }
 
 interface Level {
