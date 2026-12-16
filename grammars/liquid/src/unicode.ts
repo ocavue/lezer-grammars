@@ -1,0 +1,14 @@
+export const NEWLINE = 10
+export const SPACE = 32
+export const HASH = 35
+export const PERCENT = 37
+export const DASH = 45
+export const UPPERCASE_A = 65
+export const UPPERCASE_Z = 90
+export const LOWERCASE_A = 97
+export const LOWERCASE_D = 100
+export const LOWERCASE_E = 101
+export const LOWERCASE_N = 110
+export const LOWERCASE_Z = 122
+export const BRACE_OPEN = 123
+export const BRACE_CLOSE = 125
