@@ -1,6 +1,8 @@
 ---
 import * as stylex from '@stylexjs/stylex'
 
+import { parser as javascriptParser } from '../../../grammars/javascript/src/index.ts'
+import playgroundSource from '../client/playground.ts?raw'
 import { findLanguage, languages } from '../lib/languages.ts'
 import { measureReuse, renderRecovery } from '../lib/why.ts'
 import { focus, section } from '../styles/shared.ts'
@@ -14,9 +16,63 @@ const INTEGRATIONS = [
   { id: 'highlight', label: '@lezer/highlight' },
 ]
 
+/*
+ * How the "Incremental by design" numbers are measured
+ * ====================================================
+ *
+ * Everything below runs once, at build time, in Node. The browser receives
+ * only the resulting numbers. Nothing is hard-coded: a rebuild measures again.
+ *
+ * Input
+ * -----
+ * The document is this website's own `src/client/playground.ts` (about
+ * 10 kB), imported with `?raw`. It is real code, and it is large enough to
+ * show what Lezer does on files of a realistic size. It is parsed with the
+ * JavaScript grammar in its `ts` dialect.
+ *
+ * Steps (see `measureReuse` in `src/lib/why.ts`)
+ * ----------------------------------------------
+ * 1. Parse the file once. This gives the "previous" tree.
+ * 2. Simulate one keystroke: insert a single space at the start of the line
+ *    nearest to the middle of the file.
+ * 3. Do what an editor does after that keystroke:
+ *      fragments = TreeFragment.applyChanges(TreeFragment.addTree(previous), [change])
+ *      next      = parser.parse(after, fragments)
+ *    `TreeFragment.applyChanges` cuts the previous tree around the change and
+ *    keeps the rest as fragments that the parser may reuse.
+ * 4. Count what was really reused. When the LR parser reuses part of the
+ *    previous tree, it puts the same `Tree` / `TreeBuffer` object into the
+ *    new tree; it does not copy it. So we collect every subtree object of
+ *    the previous tree into a Set, then walk the new tree from the top:
+ *      - a subtree object that is also in the Set was reused: add its
+ *        `length` (in characters) and do not descend into it;
+ *      - any other `Tree` was built again: descend into its children;
+ *      - any other `TreeBuffer` was parsed again: it adds nothing.
+ * 5. percent = floor(reused characters / document length * 100).
+ *
+ * What the numbers mean, and what they do not mean
+ * -------------------------------------------------
+ * - "Reused" is the number of characters of the new document that are
+ *   covered by subtrees taken over from the previous tree. "Parsed again"
+ *   is the rest: the region around the edit, plus the nodes on the path from
+ *   the edit up to the root, which are always rebuilt.
+ * - It is not the coverage of the fragments. The fragments only say what the
+ *   parser is allowed to try to reuse; they cover nearly 100% of the file
+ *   for any small edit. An earlier version of this card showed that number,
+ *   and it was misleading.
+ * - It depends on file size. Lezer stores small subtrees in flat
+ *   `TreeBuffer`s, and it only reuses whole nodes. On a file of a few hundred
+ *   characters (for example the 800-character JavaScript demo sample), the
+ *   real reuse is 0%: parsing such a file again is cheaper than reusing it.
+ *   Measured with the same method on that sample repeated N times:
+ *   x1 to x4 (0.8 to 3 kB) 0%, x8 (6 kB) about 74%, x30 (24 kB) about 93%.
+ * - It is a single sample: one edit at one position in one file. A different
+ *   edit position gives a somewhat different number.
+ */
+const reuse = measureReuse(javascriptParser.configure({ dialect: 'ts' }), playgroundSource)
 const javascript = findLanguage('javascript')!
-const reuse = measureReuse(javascript)
 const recovery = renderRecovery(javascript, BROKEN)
+const format = (count: number) => count.toLocaleString('en-US')
 const packageExamples = ['json', 'python', 'rust']
   .map((id) => findLanguage(id))
   .filter((language) => language !== undefined)
@@ -48,31 +104,25 @@ const packageExamples = ['json', 'python', 'rust']
       </div>
       <figure {...stylex.props(styles.artifact)}>
         <figcaption {...stylex.props(styles.artifactHead)}>
-          <span>One keystroke in the middle of the JavaScript demo</span>
-          <span {...stylex.props(styles.accentValue)}>{reuse.reusedPercent}% reusable</span>
+          One space typed in the middle of this site's <code>playground.ts</code>(
+          {format(reuse.length)} characters)
         </figcaption>
+        <p {...stylex.props(styles.reuseValue)}>{reuse.percent}% of the old tree reused</p>
         <div
-          {...stylex.props(styles.bar)}
           role="img"
-          aria-label={`${reuse.reusedPercent}% of the tree can be reused`}
+          aria-label={`${reuse.percent}% of the old tree reused`}
+          {...stylex.props(styles.bar, styles.reparsed)}
         >
-          {reuse.segments.map((segment) => (
-            <span
-              {...stylex.props(
-                styles.segment(segment.to - segment.from),
-                segment.reused ? styles.reused : styles.reparsed,
-              )}
-            />
-          ))}
+          <span {...stylex.props(styles.fill(reuse.reused / reuse.length), styles.reused)}></span>
         </div>
-        <div {...stylex.props(styles.legend)} aria-hidden="true">
+        <div {...stylex.props(styles.legend)}>
           <span {...stylex.props(styles.legendItem)}>
             <span {...stylex.props(styles.dot, styles.reused)}></span>
-            Reused subtrees
+            Reused: {format(reuse.reused)} characters
           </span>
           <span {...stylex.props(styles.legendItem)}>
             <span {...stylex.props(styles.dot, styles.reparsed)}></span>
-            Parsed again
+            Parsed again: {format(reuse.length - reuse.reused)} characters
           </span>
         </div>
       </figure>

@@ -12,7 +12,6 @@ import {
   shadows,
   sizes,
   space,
-  syntax,
 } from '../styles/tokens.stylex.ts'
 
 export const whyLezerStyles = stylex.create({
@@ -88,26 +87,26 @@ export const whyLezerStyles = stylex.create({
     gap: space.sm,
     color: colors.textMuted,
   },
-  accentValue: {
+  reuseValue: {
+    margin: 0,
     color: colors.accent,
+    fontSize: fontSizes.lg,
     fontWeight: fontWeights.semibold,
   },
   bar: {
     display: 'flex',
-    gap: sizes.ring,
     height: space.md,
+    overflow: 'hidden',
+    borderRadius: radii.full,
   },
-  segment: (length: number) => ({
-    flexGrow: length,
-    flexBasis: 0,
-    borderRadius: radii.sm,
+  fill: (ratio: number) => ({
+    width: `${ratio * 100}%`,
   }),
   reused: {
     backgroundColor: colors.accent,
   },
   reparsed: {
-    minWidth: space.xs,
-    backgroundColor: syntax.func,
+    backgroundColor: colors.border,
   },
   legend: {
     display: 'flex',

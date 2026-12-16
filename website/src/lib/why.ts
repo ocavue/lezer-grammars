@@ -1,46 +1,50 @@
-import { TreeFragment, type SyntaxNode } from '@lezer/common'
+import type { TreeBuffer } from '@lezer/common'
+import { Tree, TreeFragment, type Parser, type SyntaxNode } from '@lezer/common'
 
 import { diff } from './editor.ts'
 import { renderHighlight } from './highlight.ts'
 import type { Language } from './languages.ts'
 
-interface Segment {
-  from: number
-  to: number
-  reused: boolean
-}
-
 export interface ReuseDemo {
   length: number
-  segments: Segment[]
-  reusedPercent: number
+  reused: number
+  percent: number
 }
 
-export function measureReuse(language: Language): ReuseDemo {
-  const before = language.samples[0].text
+function collectSubtrees(tree: Tree | TreeBuffer, subtrees: Set<Tree | TreeBuffer>): void {
+  subtrees.add(tree)
+  if (tree instanceof Tree) {
+    for (const child of tree.children) {
+      collectSubtrees(child, subtrees)
+    }
+  }
+}
+
+function countReused(tree: Tree | TreeBuffer, previous: Set<Tree | TreeBuffer>): number {
+  if (previous.has(tree)) {
+    return tree.length
+  }
+  if (!(tree instanceof Tree)) {
+    return 0
+  }
+  return tree.children.reduce((sum, child) => sum + countReused(child, previous), 0)
+}
+
+export function measureReuse(parser: Parser, before: string): ReuseDemo {
   const middle = before.indexOf('\n', Math.floor(before.length / 2)) + 1
   const after = `${before.slice(0, middle)} ${before.slice(middle)}`
 
-  const fragments = TreeFragment.applyChanges(TreeFragment.addTree(language.parser.parse(before)), [
+  const previousTree = parser.parse(before)
+  const fragments = TreeFragment.applyChanges(TreeFragment.addTree(previousTree), [
     diff(before, after),
   ])
-  const segments: Segment[] = []
-  let pos = 0
-  for (const fragment of fragments) {
-    if (fragment.from > pos) {
-      segments.push({ from: pos, to: fragment.from, reused: false })
-    }
-    segments.push({ from: fragment.from, to: fragment.to, reused: true })
-    pos = fragment.to
-  }
-  if (pos < after.length) {
-    segments.push({ from: pos, to: after.length, reused: false })
-  }
-  const reused = fragments.reduce((sum, fragment) => sum + fragment.to - fragment.from, 0)
+  const previous = new Set<Tree | TreeBuffer>()
+  collectSubtrees(previousTree, previous)
+  const reused = countReused(parser.parse(after, fragments), previous)
   return {
     length: after.length,
-    segments,
-    reusedPercent: Math.floor((reused / after.length) * 100),
+    reused,
+    percent: Math.floor((reused / after.length) * 100),
   }
 }
 
