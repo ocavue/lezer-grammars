@@ -1,0 +1,257 @@
+@precedence { emptyParens }
+
+@top Script { body }
+
+@skip { space | ignoredNewline | lineContinuation | Comment | Shebang | HeredocBody }
+
+body { sep* (statement sep+)* statement? }
+
+sep { ";" | "&" | newline }
+
+statement { pipeline | List }
+
+List { pipeline (("&&" | "||") pipeline)+ }
+
+pipeline { command | Pipeline }
+
+Pipeline { (bang | timeKeyword) command (("|" | "|&") command)* | command (("|" | "|&") command)+ }
+
+command {
+  Command |
+  DeclarationCommand |
+  FunctionDefinition |
+  compound redirect*
+}
+
+compound {
+  Group |
+  Subshell |
+  IfStatement |
+  WhileStatement |
+  ForStatement |
+  CaseStatement |
+  ArithmeticCommand |
+  TestCommand
+}
+
+Command {
+  (Assignment | redirect)+ |
+  (Assignment | redirect)* CommandName (argument | redirect)*
+}
+
+DeclarationCommand { DeclarationKeyword (Assignment | argument | redirect)* }
+
+CommandName { (commandWord | nonWordPart) (concat part)* }
+
+argument { (part | Option) (concat part)* }
+
+part { Word | nonWordPart }
+
+nonWordPart {
+  String |
+  RawString |
+  AnsiString |
+  Variable |
+  ParameterExpansion |
+  CommandSubstitution |
+  ArithmeticExpansion |
+  ProcessSubstitution
+}
+
+Assignment { VariableName Subscript? ("=" | "+=") (Array | (concat part)*) }
+
+Array { "(" argument* ")" }
+
+Subscript { "[" (arith | "@")* "]" }
+
+redirect { Redirect | HeredocRedirect }
+
+Redirect {
+  FileDescriptor? (">" | ">>" | "<" | ">&" | "<&" | ">|" | "<>" | "&>" | "&>>" | "<<<") argument
+}
+
+HeredocRedirect { FileDescriptor? heredocOperator HeredocMarker }
+
+FunctionDefinition {
+  (functionKeyword FunctionName ("(" !emptyParens ")")? | FunctionName "(" ")") compound redirect*
+}
+
+Group { groupStart body groupEnd }
+
+Subshell { "(" body ")" }
+
+IfStatement { ifKeyword body thenKeyword body (elifKeyword body thenKeyword body)* (elseKeyword body)? fiKeyword }
+
+WhileStatement { (whileKeyword | untilKeyword) body DoGroup }
+
+ForStatement {
+  (forKeyword | selectKeyword) (ForVariable sep* (inKeyword argument* sep+)? | forArithmetic sep*) (DoGroup | Group)
+}
+
+forArithmetic { arithmeticStart (arith | ";" | ";;")* arithmeticEnd }
+
+DoGroup { doKeyword body doneKeyword }
+
+CaseStatement { caseKeyword argument sep* inKeyword sep* CaseItem* LastCaseItem? esacKeyword }
+
+CaseItem { casePattern body caseEnd sep* }
+
+LastCaseItem[@name=CaseItem] { casePattern body }
+
+casePattern { "("? argument ("|" argument)* ")" }
+
+caseEnd { ";;" | ";&" | ";;&" }
+
+ArithmeticCommand { arithmeticStart arith* arithmeticEnd }
+
+ArithmeticExpansion { arithmeticExpansionStart arith* arithmeticEnd }
+
+arith {
+  Number |
+  ArithmeticName |
+  ArithmeticOperator |
+  "(" arith* ")" |
+  Subscript |
+  Variable |
+  ParameterExpansion |
+  CommandSubstitution |
+  ArithmeticExpansion |
+  String |
+  RawString
+}
+
+TestCommand { testStart testItem* testEnd }
+
+testItem {
+  argument |
+  TestOperator |
+  "(" |
+  ")" |
+  "&&" |
+  "||" |
+  "<" |
+  ">" |
+  regexOperator Regex?
+}
+
+CommandSubstitution { "$(" body ")" | "`" body backtickEnd }
+
+ProcessSubstitution { ("<(" | ">(") body ")" }
+
+@skip {} {
+  String { stringStart (stringContent | Escape | Variable | ParameterExpansion | CommandSubstitution | ArithmeticExpansion)* stringEnd }
+
+  ParameterExpansion {
+    "${" expansionFlag? expansionName? Subscript? (ExpansionOperator expansionValue*)? "}"
+  }
+
+  HeredocBody {
+    heredocStart (HeredocContent | Variable | ParameterExpansion | CommandSubstitution | ArithmeticExpansion)* HeredocEnd?
+  }
+}
+
+expansionValue {
+  expansionText |
+  Variable |
+  ParameterExpansion |
+  CommandSubstitution |
+  ArithmeticExpansion |
+  String |
+  RawString |
+  AnsiString
+}
+
+@context trackContext from "./tokens.ts"
+
+@external tokens heredocTokenizer from "./tokens.ts" {
+  heredocStart
+  HeredocContent
+  HeredocEnd
+}
+
+@external tokens lineTokenizer from "./tokens.ts" {
+  newline
+  ignoredNewline
+  lineContinuation
+  Comment
+  Shebang
+}
+
+@external tokens wordTokenizer from "./tokens.ts" {
+  concat
+  ifKeyword[@name=if]
+  thenKeyword[@name=then]
+  elifKeyword[@name=elif]
+  elseKeyword[@name=else]
+  fiKeyword[@name=fi]
+  forKeyword[@name=for]
+  selectKeyword[@name=select]
+  whileKeyword[@name=while]
+  untilKeyword[@name=until]
+  doKeyword[@name=do]
+  doneKeyword[@name=done]
+  caseKeyword[@name=case]
+  esacKeyword[@name=esac]
+  inKeyword[@name=in]
+  functionKeyword[@name=function]
+  timeKeyword[@name=time]
+  groupStart[@name="{"]
+  groupEnd[@name="}"]
+  bang[@name="!"]
+  testStart[@name="[["]
+  testEnd[@name="]]"]
+  arithmeticStart[@name="(("]
+  arithmeticEnd[@name="))"]
+  arithmeticExpansionStart[@name="$(("]
+  backtickEnd[@name="`"]
+  DeclarationKeyword
+  commandWord[@name=Word]
+  Word
+  Option
+  VariableName
+  ForVariable[@name=VariableName]
+  FunctionName
+  FileDescriptor
+  HeredocMarker
+  TestOperator
+  regexOperator[@name=TestOperator]
+  Regex
+  stringContent
+  expansionFlag[@name=ExpansionOperator]
+  expansionName[@name=VariableName]
+  ExpansionOperator
+  expansionText
+}
+
+@tokens {
+  space { $[ \t\r\u000b\u000c﻿]+ }
+
+  heredocOperator[@name=HeredocOperator] { "<<" "-"? }
+
+  stringStart[@name='"'] { '"' | '$"' }
+  stringEnd[@name='"'] { '"' }
+
+  Escape { "\\" $[$`"\\\n] }
+
+  RawString { "'" ![']* "'" }
+
+  AnsiString { "$'" (![\\'] | "\\" _)* "'" }
+
+  Variable { "$" ($[a-zA-Z_] $[a-zA-Z0-9_]* | $[0-9@*#?$!\-]) }
+
+  Number { @digit+ ("#" $[a-zA-Z0-9@_]*)? | "0" $[xX] $[0-9a-fA-F]+ }
+
+  ArithmeticName[@name=VariableName] { $[a-zA-Z_] $[a-zA-Z0-9_]* }
+
+  ArithmeticOperator {
+    "+" | "-" | "*" | "/" | "%" | "**" | "++" | "--" | "<<" | ">>" | "&" | "|" | "^" | "~" |
+    "!" | "&&" | "||" | "==" | "!=" | "<" | ">" | "<=" | ">=" | "=" | "+=" | "-=" | "*=" |
+    "/=" | "%=" | "<<=" | ">>=" | "&=" | "|=" | "^=" | "?" | ":" | ","
+  }
+
+  "$(" "${" "}" "`" "<(" ">("
+  ";" "&" "&&" "||" "|" "|&" ";;" ";&" ";;&" "(" ")" "[" "]" "@" "=" "+="
+  ">" ">>" "<" ">&" "<&" ">|" "<>" "&>" "&>>" "<<<"
+}
+
+@external propSource bashHighlighting from "./highlight.ts"

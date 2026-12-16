@@ -1,0 +1,110 @@
+ 1 │ case "$1" in
+   │ └──┤ │└┤│ └┴─ in · keyword              in Script › CaseStatement
+   │    │ │ │└──── "\"" · string             in Script › CaseStatement › String
+   │    │ │ └───── Variable · variableName   in Script › CaseStatement › String
+   │    │ └─────── "\"" · string             in Script › CaseStatement › String
+   │    └───────── case · keyword            in Script › CaseStatement
+ 2 │   start)
+   │   └───┤└─ ")" · punctuation
+   │       └── Word
+   │           in Script › CaseStatement › CaseItem
+ 3 │     echo starting
+   │     └──┤ └──────┴─ Word                  in Script › CaseStatement › CaseItem › Command
+   │        └────────── Word · variableName   in Script › CaseStatement › CaseItem › Command › CommandName
+ 4 │     ;;
+   │     └┴─ ";;" · punctuation
+   │         in Script › CaseStatement › CaseItem
+ 5 │   stop|halt)
+   │   └──┤│└──┤└─ ")" · punctuation
+   │      ││   └── Word
+   │      │└────── "|" · operator
+   │      └─────── Word
+   │               in Script › CaseStatement › CaseItem
+ 6 │     echo stopping
+   │     └──┤ └──────┴─ Word                  in Script › CaseStatement › CaseItem › Command
+   │        └────────── Word · variableName   in Script › CaseStatement › CaseItem › Command › CommandName
+ 7 │     ;;
+   │     └┴─ ";;" · punctuation
+   │         in Script › CaseStatement › CaseItem
+ 8 │   -h|--help) usage ;;
+   │   └┤│└────┤│ └───┤ └┴─ ";;" · punctuation      in Script › CaseStatement › CaseItem
+   │    ││     ││     └──── Word · variableName     in Script › CaseStatement › CaseItem › Command › CommandName
+   │    ││     │└────────── ")" · punctuation       in Script › CaseStatement › CaseItem
+   │    ││     └─────────── Option · propertyName   in Script › CaseStatement › CaseItem
+   │    │└───────────────── "|" · operator          in Script › CaseStatement › CaseItem
+   │    └────────────────── Option · propertyName   in Script › CaseStatement › CaseItem
+ 9 │   (restart) stop; start ;;
+   │   │└─────┤│ └──┤│ └───┤ └┴─ ";;" · punctuation    in Script › CaseStatement › CaseItem
+   │   │      ││    ││     └──── Word · variableName   in Script › CaseStatement › CaseItem › Command › CommandName
+   │   │      ││    │└────────── ";" · punctuation     in Script › CaseStatement › CaseItem
+   │   │      ││    └─────────── Word · variableName   in Script › CaseStatement › CaseItem › Command › CommandName
+   │   │      │└──────────────── ")" · punctuation     in Script › CaseStatement › CaseItem
+   │   │      └───────────────── Word                  in Script › CaseStatement › CaseItem
+   │   └──────────────────────── "(" · punctuation     in Script › CaseStatement › CaseItem
+10 │   *.txt | *.md) echo document ;&
+   │   └───┤ │ └──┤│ └──┤ └──────┤ └┴─ ";&" · punctuation    in Script › CaseStatement › CaseItem
+   │       │ │    ││    │        └──── Word                  in Script › CaseStatement › CaseItem › Command
+   │       │ │    ││    └───────────── Word · variableName   in Script › CaseStatement › CaseItem › Command › CommandName
+   │       │ │    │└────────────────── ")" · punctuation     in Script › CaseStatement › CaseItem
+   │       │ │    └─────────────────── Word                  in Script › CaseStatement › CaseItem
+   │       │ └──────────────────────── "|" · operator        in Script › CaseStatement › CaseItem
+   │       └────────────────────────── Word                  in Script › CaseStatement › CaseItem
+11 │   [0-9]*) echo number ;;&
+   │   └────┤│ └──┤ └────┤ └─┴─ ";;&" · punctuation   in Script › CaseStatement › CaseItem
+   │        ││    │      └───── Word                  in Script › CaseStatement › CaseItem › Command
+   │        ││    └──────────── Word · variableName   in Script › CaseStatement › CaseItem › Command › CommandName
+   │        │└───────────────── ")" · punctuation     in Script › CaseStatement › CaseItem
+   │        └────────────────── Word                  in Script › CaseStatement › CaseItem
+12 │   "quoted pattern") ;;
+   │   │              ││ └┴─ ";;" · punctuation   in Script › CaseStatement › CaseItem
+   │   │              │└──── ")" · punctuation    in Script › CaseStatement › CaseItem
+   │   │              └───── "\"" · string        in Script › CaseStatement › CaseItem › String
+   │   └──────────────────── "\"" · string        in Script › CaseStatement › CaseItem › String
+13 │   $var) echo variable ;;
+   │   └──┤│ └──┤ └──────┤ └┴─ ";;" · punctuation        in Script › CaseStatement › CaseItem
+   │      ││    │        └──── Word                      in Script › CaseStatement › CaseItem › Command
+   │      ││    └───────────── Word · variableName       in Script › CaseStatement › CaseItem › Command › CommandName
+   │      │└────────────────── ")" · punctuation         in Script › CaseStatement › CaseItem
+   │      └─────────────────── Variable · variableName   in Script › CaseStatement › CaseItem
+14 │   @(a|b)) echo extglob ;;
+   │   └────┤│ └──┤ └─────┤ └┴─ ";;" · punctuation    in Script › CaseStatement › CaseItem
+   │        ││    │       └──── Word                  in Script › CaseStatement › CaseItem › Command
+   │        ││    └──────────── Word · variableName   in Script › CaseStatement › CaseItem › Command › CommandName
+   │        │└───────────────── ")" · punctuation     in Script › CaseStatement › CaseItem
+   │        └────────────────── Word                  in Script › CaseStatement › CaseItem
+15 │   *)
+   │   │└─ ")" · punctuation
+   │   └── Word
+   │       in Script › CaseStatement › CaseItem
+16 │     echo "unknown: $1"
+   │     └──┤ │         └┤└─ "\"" · string             in Script › CaseStatement › CaseItem › Command › String
+   │        │ │          └── Variable · variableName   in Script › CaseStatement › CaseItem › Command › String
+   │        │ └───────────── "\"" · string             in Script › CaseStatement › CaseItem › Command › String
+   │        └─────────────── Word · variableName       in Script › CaseStatement › CaseItem › Command › CommandName
+17 │ esac
+   │ └──┴─ esac · keyword
+   │       in Script › CaseStatement
+18 │ case $x in a) echo a;; esac
+   │ └──┤ └┤ └┤ ││ └──┤ │└┤ └──┴─ esac · keyword            in Script › CaseStatement
+   │    │  │  │ ││    │ │ └────── ";;" · punctuation        in Script › CaseStatement › CaseItem
+   │    │  │  │ ││    │ └──────── Word                      in Script › CaseStatement › CaseItem › Command
+   │    │  │  │ ││    └────────── Word · variableName       in Script › CaseStatement › CaseItem › Command › CommandName
+   │    │  │  │ │└─────────────── ")" · punctuation         in Script › CaseStatement › CaseItem
+   │    │  │  │ └──────────────── Word                      in Script › CaseStatement › CaseItem
+   │    │  │  └────────────────── in · keyword              in Script › CaseStatement
+   │    │  └───────────────────── Variable · variableName   in Script › CaseStatement
+   │    └──────────────────────── case · keyword            in Script › CaseStatement
+19 │ case $x in
+   │ └──┤ └┤ └┴─ in · keyword
+   │    │  └──── Variable · variableName
+   │    └─────── case · keyword
+   │             in Script › CaseStatement
+20 │ esac
+   │ └──┴─ esac · keyword
+   │       in Script › CaseStatement
+21 │ case $x in esac
+   │ └──┤ └┤ └┤ └──┴─ esac · keyword
+   │    │  │  └────── in · keyword
+   │    │  └───────── Variable · variableName
+   │    └──────────── case · keyword
+   │                  in Script › CaseStatement

@@ -1,0 +1,109 @@
+ 1 │ greet() {
+   │ └───┤││ └─ "{" · punctuation                        in Script › FunctionDefinition › Group
+   │     ││└─── ")" · punctuation                        in Script › FunctionDefinition
+   │     │└──── "(" · punctuation                        in Script › FunctionDefinition
+   │     └───── FunctionName · variableName.definition   in Script › FunctionDefinition
+ 2 │   local name=$1
+   │   └───┤ └──┤│└┴─ Variable · variableName                  in Script › FunctionDefinition › Group › DeclarationCommand › Assignment
+   │       │    │└─── "=" · operator                           in Script › FunctionDefinition › Group › DeclarationCommand › Assignment
+   │       │    └──── VariableName · variableName.definition   in Script › FunctionDefinition › Group › DeclarationCommand › Assignment
+   │       └───────── DeclarationKeyword · keyword             in Script › FunctionDefinition › Group › DeclarationCommand
+ 3 │   echo "Hello, $name"
+   │   └──┤ │       └───┤└─ "\"" · string             in Script › FunctionDefinition › Group › Command › String
+   │      │ │           └── Variable · variableName   in Script › FunctionDefinition › Group › Command › String
+   │      │ └────────────── "\"" · string             in Script › FunctionDefinition › Group › Command › String
+   │      └──────────────── Word · variableName       in Script › FunctionDefinition › Group › Command › CommandName
+ 4 │ }
+   │ └─ "}" · punctuation
+   │    in Script › FunctionDefinition › Group
+ 5 │ function cleanup {
+   │ └──────┤ └─────┤ └─ "{" · punctuation                        in Script › FunctionDefinition › Group
+   │        │       └─── FunctionName · variableName.definition   in Script › FunctionDefinition
+   │        └─────────── function · keyword                       in Script › FunctionDefinition
+ 6 │   rm -f "$tmp"
+   │   └┤ └┤ │└──┤└─ "\"" · string             in Script › FunctionDefinition › Group › Command › String
+   │    │  │ │   └── Variable · variableName   in Script › FunctionDefinition › Group › Command › String
+   │    │  │ └────── "\"" · string             in Script › FunctionDefinition › Group › Command › String
+   │    │  └──────── Option · propertyName     in Script › FunctionDefinition › Group › Command
+   │    └─────────── Word · variableName       in Script › FunctionDefinition › Group › Command › CommandName
+ 7 │ }
+   │ └─ "}" · punctuation
+   │    in Script › FunctionDefinition › Group
+ 8 │ function setup() {
+   │ └──────┤ └───┤││ └─ "{" · punctuation                        in Script › FunctionDefinition › Group
+   │        │     ││└─── ")" · punctuation                        in Script › FunctionDefinition
+   │        │     │└──── "(" · punctuation                        in Script › FunctionDefinition
+   │        │     └───── FunctionName · variableName.definition   in Script › FunctionDefinition
+   │        └─────────── function · keyword                       in Script › FunctionDefinition
+ 9 │   return 0
+   │   └────┤ └─ Word                  in Script › FunctionDefinition › Group › Command
+   │        └─── Word · variableName   in Script › FunctionDefinition › Group › Command › CommandName
+10 │ }
+   │ └─ "}" · punctuation
+   │    in Script › FunctionDefinition › Group
+11 │ run()
+   │ └─┤│└─ ")" · punctuation
+   │   │└── "(" · punctuation
+   │   └─── FunctionName · variableName.definition
+   │        in Script › FunctionDefinition
+12 │ {
+   │ └─ "{" · punctuation
+   │    in Script › FunctionDefinition › Group
+13 │   "$@"
+   │   │└┤└─ "\"" · string
+   │   │ └── Variable · variableName
+   │   └──── "\"" · string
+   │         in Script › FunctionDefinition › Group › Command › CommandName › String
+14 │ }
+   │ └─ "}" · punctuation
+   │    in Script › FunctionDefinition › Group
+15 │ sub() ( cd /tmp; ls )
+   │ └─┤││ │ └┤ └──┤│ └┤ └─ ")" · punctuation                        in Script › FunctionDefinition › Subshell
+   │   │││ │  │    ││  └─── Word · variableName                      in Script › FunctionDefinition › Subshell › Command › CommandName
+   │   │││ │  │    │└────── ";" · punctuation                        in Script › FunctionDefinition › Subshell
+   │   │││ │  │    └─────── Word                                     in Script › FunctionDefinition › Subshell › Command
+   │   │││ │  └──────────── Word · variableName                      in Script › FunctionDefinition › Subshell › Command › CommandName
+   │   │││ └─────────────── "(" · punctuation                        in Script › FunctionDefinition › Subshell
+   │   ││└───────────────── ")" · punctuation                        in Script › FunctionDefinition
+   │   │└────────────────── "(" · punctuation                        in Script › FunctionDefinition
+   │   └─────────────────── FunctionName · variableName.definition   in Script › FunctionDefinition
+16 │ check() [[ -n $1 ]]
+   │ └───┤││ └┤ └┤ └┤ └┴─ "]]" · punctuation                       in Script › FunctionDefinition › TestCommand
+   │     │││  │  │  └──── Variable · variableName                  in Script › FunctionDefinition › TestCommand
+   │     │││  │  └─────── TestOperator · operator                  in Script › FunctionDefinition › TestCommand
+   │     │││  └────────── "[[" · punctuation                       in Script › FunctionDefinition › TestCommand
+   │     ││└───────────── ")" · punctuation                        in Script › FunctionDefinition
+   │     │└────────────── "(" · punctuation                        in Script › FunctionDefinition
+   │     └─────────────── FunctionName · variableName.definition   in Script › FunctionDefinition
+17 │ math() (( $1 > 0 ))
+   │ └──┤││ └┤ └┤ │ │ └┴─ "))" · punctuation                       in Script › FunctionDefinition › ArithmeticCommand
+   │    │││  │  │ │ └──── Number · number                          in Script › FunctionDefinition › ArithmeticCommand
+   │    │││  │  │ └────── ArithmeticOperator · operator            in Script › FunctionDefinition › ArithmeticCommand
+   │    │││  │  └──────── Variable · variableName                  in Script › FunctionDefinition › ArithmeticCommand
+   │    │││  └─────────── "((" · punctuation                       in Script › FunctionDefinition › ArithmeticCommand
+   │    ││└────────────── ")" · punctuation                        in Script › FunctionDefinition
+   │    │└─────────────── "(" · punctuation                        in Script › FunctionDefinition
+   │    └──────────────── FunctionName · variableName.definition   in Script › FunctionDefinition
+18 │ log() { echo "$*" >&2; } 2>/dev/null
+   │ └─┤││ │ └──┤ │└┤│ └┤││ │ ││└───────┴─ Word                                     in Script › FunctionDefinition › Redirect
+   │   │││ │    │ │ ││  │││ │ │└────────── ">" · operator                           in Script › FunctionDefinition › Redirect
+   │   │││ │    │ │ ││  │││ │ └─────────── FileDescriptor · number                  in Script › FunctionDefinition › Redirect
+   │   │││ │    │ │ ││  │││ └───────────── "}" · punctuation                        in Script › FunctionDefinition › Group
+   │   │││ │    │ │ ││  ││└─────────────── ";" · punctuation                        in Script › FunctionDefinition › Group
+   │   │││ │    │ │ ││  │└──────────────── Word                                     in Script › FunctionDefinition › Group › Command › Redirect
+   │   │││ │    │ │ ││  └───────────────── ">&" · operator                          in Script › FunctionDefinition › Group › Command › Redirect
+   │   │││ │    │ │ │└──────────────────── "\"" · string                            in Script › FunctionDefinition › Group › Command › String
+   │   │││ │    │ │ └───────────────────── Variable · variableName                  in Script › FunctionDefinition › Group › Command › String
+   │   │││ │    │ └─────────────────────── "\"" · string                            in Script › FunctionDefinition › Group › Command › String
+   │   │││ │    └───────────────────────── Word · variableName                      in Script › FunctionDefinition › Group › Command › CommandName
+   │   │││ └────────────────────────────── "{" · punctuation                        in Script › FunctionDefinition › Group
+   │   ││└──────────────────────────────── ")" · punctuation                        in Script › FunctionDefinition
+   │   │└───────────────────────────────── "(" · punctuation                        in Script › FunctionDefinition
+   │   └────────────────────────────────── FunctionName · variableName.definition   in Script › FunctionDefinition
+19 │ greet world
+   │ └───┤ └───┴─ Word                  in Script › Command
+   │     └─────── Word · variableName   in Script › Command › CommandName
+20 │ trap cleanup EXIT
+   │ └──┤ └─────┤ └──┴─ Word                  in Script › Command
+   │    │       └────── Word                  in Script › Command
+   │    └────────────── Word · variableName   in Script › Command › CommandName
