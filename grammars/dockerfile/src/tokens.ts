@@ -2,29 +2,30 @@ import type { InputStream, Stack } from '@lezer/lr'
 import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-
-const TAB = 9
-const NEWLINE = 10
-const CARRIAGE_RETURN = 13
-const SPACE = 32
-const DOUBLE_QUOTE = 34
-const HASH = 35
-const DOLLAR = 36
-const SINGLE_QUOTE = 39
-const COMMA = 44
-const DASH = 45
-const SLASH = 47
-const COLON = 58
-const LESS_THAN = 60
-const EQUALS = 61
-const AT = 64
-const BRACKET_OPEN = 91
-const BACKSLASH = 92
-const BRACKET_CLOSE = 93
-const BACKTICK = 96
-const BRACE_OPEN = 123
-const BRACE_CLOSE = 125
-const BYTE_ORDER_MARK = 0xfeff
+import {
+  AT,
+  BACKSLASH,
+  BACKTICK,
+  BRACE_CLOSE,
+  BRACE_OPEN,
+  BRACKET_CLOSE,
+  BRACKET_OPEN,
+  BYTE_ORDER_MARK,
+  CARRIAGE_RETURN,
+  COLON,
+  COMMA,
+  DASH,
+  DOLLAR,
+  DOUBLE_QUOTE,
+  EQUALS,
+  HASH,
+  LESS_THAN,
+  NEWLINE,
+  SINGLE_QUOTE,
+  SLASH,
+  SPACE,
+  TAB,
+} from './unicode.ts'
 
 const keywords = new Map<string, number>([
   ['from', terms.From],
