@@ -4,7 +4,8 @@ import { styleTags, tags } from '@lezer/highlight'
 export const gnuplotHighlighting: NodePropSource = styleTags({
   Comment: tags.lineComment,
   'If Else For Do While': tags.controlKeyword,
-  'CommandName Plot SetKeyword Option': tags.keyword,
+  'CommandName Plot SetKeyword Option TitleKeyword LabelsKeyword At Location Offset System':
+    tags.keyword,
   Definition: tags.definition(tags.variableName),
   VariableName: tags.variableName,
   FunctionName: tags.function(tags.variableName),

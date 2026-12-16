@@ -25,28 +25,41 @@ FunctionDefinition { Definition ParameterList "=" argument+ }
 Definition[@dynamicPrecedence=5] { word ~head }
 ParameterList { "(" (VariableName ("," VariableName)*)? ")" }
 PlotCommand { Plot (PlotElement ("," PlotElement)*)? }
-PlotElement { (item | Option)+ }
-SetCommand { SetKeyword (argument | Option)* }
+PlotElement { plotItem (plotItem | option | Title | Labels)* operator* }
+plotItem { operator* atom }
+Title { TitleKeyword (!more item)* (At (Location | Coordinates))? }
+Labels { LabelsKeyword (!more item)* (Offset Coordinates)? }
+Coordinates { Coordinate "," Coordinate }
+Coordinate { System? item (!more item)* }
+option[@dynamicPrecedence=1] { Option | Using }
+
+SetCommand { SetKeyword (argument | option)* }
 Command { (CommandName | Macro) argument* }
 CommandName { word ~head }
 DataBlock { DataName DataBody }
 
 argument { item | "," }
-item {
-  VariableName | If | For | Number | String | Substitution | Column | DataName | Macro |
-  Operator | "=" | ":" | CallExpression | ParenthesizedExpression | BracketExpression | ComplexNumber
+item { operator | atom }
+operator { Operator | StringOperator | "=" | ":" }
+atom {
+  Bang | VariableName | If | For | Number | String | Substitution | Column | DataName | Macro |
+  CallExpression | ParenthesizedExpression | BracketExpression | ComplexNumber
 }
 
-@precedence { call }
+@precedence { call, more }
 VariableName { word }
 FunctionName { word !call }
-CallExpression { FunctionName ParenthesizedExpression }
+CallExpression[@dynamicPrecedence=2] { FunctionName ParenthesizedExpression }
 ParenthesizedExpression { !call "(" argument* ")" }
 BracketExpression { "[" argument* "]" }
 ComplexNumber { "{" argument+ "}" }
 
 @external tokens data from "./tokens.ts" { DataBody }
-@external specialize {word} keyword from "./tokens.ts" { Plot, SetKeyword, Option }
+@external specialize {word} keyword from "./tokens.ts" {
+  Plot, SetKeyword, Using[@name=Option], TitleKeyword, LabelsKeyword, At, Location, Offset, System,
+  StringOperator[@name=Operator]
+}
+@external extend {word} optionName from "./tokens.ts" { Option }
 
 @tokens {
   space { $[ \t\u{feff}]+ }
@@ -66,8 +79,9 @@ ComplexNumber { "{" argument+ "}" }
 
   Substitution { "\u{60}" (![\u{60}\r\n] | Continuation)* "\u{60}"? }
   ShellCommand { "!" (![\r\n] | Continuation)* }
-  Operator { $[+\-*/%<>&|^~!?.] | "**" | "==" | "!=" | "<=" | ">=" | "&&" | "||" | "<<" | ">>" }
+  Bang[@name=Operator] { "!" }
+  Operator { $[+\-*/%<>&|^~?.] | "**" | "==" | "!=" | "<=" | ">=" | "&&" | "||" | "<<" | ">>" }
   "(" ")" "[" "]" "{" "}" "," ":" ";" "="
-  @precedence { Number, Operator }
+  @precedence { Number, Operator, Bang }
 }
 @external propSource gnuplotHighlighting from "./highlight.ts"
