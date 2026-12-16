@@ -100,11 +100,16 @@ function renderIndent(depth: number): string {
   return `<span class="${className}" style="${escapeHTML(css)}"></span>`
 }
 
-export function renderTreeRows(rows: TreeRow[], text: string, interactive: boolean): string {
-  const tag = interactive ? 'button' : 'span'
+export function findCurrentRow(rows: TreeRow[], pos: number): number {
+  return rows.findLastIndex((row) => row.from <= pos && row.to >= pos)
+}
+
+export function renderTreeRows(rows: TreeRow[], text: string, current: number): string {
+  const stop = Math.max(current, 0)
   let html = ''
   for (const [index, row] of rows.slice(0, MAX_ROWS).entries()) {
-    const attrs = interactive ? ` type="button" tabindex="-1" data-index="${index}"` : ''
+    const tabIndex = index === stop ? '0' : '-1'
+    const state = index === current ? ' aria-current="true"' : ''
     const name = `<span class="${getClassName(styles.name, row.isError && styles.errorName)}">${escapeHTML(row.name)}</span>`
     const value = snippet(text, row)
     const quoted = value
@@ -114,7 +119,7 @@ export function renderTreeRows(rows: TreeRow[], text: string, interactive: boole
       .map((token) => `<span class="${BADGE_CLASS} ${TOKEN_CLASSES[token]}">${token}</span>`)
       .join('')
     const range = `<span class="${getClassName(styles.range)}">${row.from}–${row.to}</span>`
-    html += `<li><${tag} class="${ROW_CLASS}"${attrs}><span class="${MAIN_CLASS}">${renderIndent(row.depth)}${name}${badges}${quoted}</span>${range}</${tag}></li>`
+    html += `<li><button type="button" class="${ROW_CLASS}" tabindex="${tabIndex}" data-index="${index}"${state}><span class="${MAIN_CLASS}">${renderIndent(row.depth)}${name}${badges}${quoted}</span>${range}</button></li>`
   }
   if (rows.length > MAX_ROWS) {
     html += `<li class="${getClassName(styles.truncated)}">First ${MAX_ROWS.toLocaleString('en-US')} nodes</li>`

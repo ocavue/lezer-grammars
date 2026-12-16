@@ -67,13 +67,13 @@ export function escapeHTML(text: string): string {
   return text.replaceAll(/[&<>"]/g, (char) => ESCAPES[char])
 }
 
-export interface ErrorRange {
+export interface TextRange {
   from: number
   to: number
 }
 
-export function collectErrors(tree: Tree): ErrorRange[] {
-  const errors: ErrorRange[] = []
+export function collectErrors(tree: Tree): TextRange[] {
+  const errors: TextRange[] = []
   tree.iterate({
     enter(node) {
       if (node.type.isError) {
@@ -90,7 +90,7 @@ export interface Token {
   name: TokenName
 }
 
-function widenError(text: string, error: ErrorRange): ErrorRange | undefined {
+function widenError(text: string, error: TextRange): TextRange | undefined {
   if (error.from < error.to) {
     return error
   }
@@ -103,7 +103,7 @@ function widenError(text: string, error: ErrorRange): ErrorRange | undefined {
   return undefined
 }
 
-export function collectTokens(text: string, tree: Tree, errors: ErrorRange[] = []): Token[] {
+export function collectTokens(text: string, tree: Tree, errors: TextRange[] = []): Token[] {
   const tokens: Token[] = []
   highlightTree(
     tree,
@@ -132,7 +132,7 @@ export const TOKEN_CLASSES = Object.fromEntries(
 export function renderHighlight(
   text: string,
   tree: Tree,
-  errors: ErrorRange[] = [],
+  errors: TextRange[] = [],
   start = 0,
   end = text.length,
 ): string {

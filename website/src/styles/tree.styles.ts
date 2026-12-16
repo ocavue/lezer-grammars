@@ -14,6 +14,9 @@ import {
 } from './tokens.stylex.ts'
 
 export const treeStyles = stylex.create({
+  root: {
+    display: 'block',
+  },
   list: {
     margin: 0,
     padding: 0,

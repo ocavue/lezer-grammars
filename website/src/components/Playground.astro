@@ -1,15 +1,20 @@
 ---
 import * as stylex from '@stylexjs/stylex'
 
-import { describeErrors, renderLineNumbers } from '../lib/editor.ts'
-import { collectErrors, renderHighlight } from '../lib/highlight.ts'
+import { collectErrors } from '../lib/highlight.ts'
 import type { Language, Sample } from '../lib/languages.ts'
-import { flattenTree, renderPath, renderTreeRows } from '../lib/tree.ts'
 import { focus } from '../styles/shared.ts'
-import { highlightStyles } from '../styles/syntax.styles.ts'
-import { treeStyles } from '../styles/tree.styles.ts'
+import Editor from './Editor.astro'
+import ErrorButton from './ErrorButton.astro'
 import Icon from './Icon.astro'
+import ParseInfo from './ParseInfo.astro'
+import PlaygroundRoot from './PlaygroundRoot.astro'
 import { playgroundStyles as styles } from './Playground.styles.ts'
+import ResetButton from './ResetButton.astro'
+import SampleSelect from './SampleSelect.astro'
+import SplitHandle from './SplitHandle.astro'
+import SyntaxTree from './SyntaxTree.astro'
+import TreePath from './TreePath.astro'
 
 interface Props {
   language: Language
@@ -19,109 +24,32 @@ interface Props {
 const { language, samples = language.samples } = Astro.props
 const text = samples[0].text
 const tree = language.parser.parse(text)
-const errors = collectErrors(tree)
 ---
 
-<section
-  aria-label={`${language.name} playground`}
-  data-playground={language.id}
-  {...stylex.props(styles.workbench)}
->
-  <div {...stylex.props(styles.pane, focus.within)}>
-    <div {...stylex.props(styles.bar)}>
-      <select
-        data-sample
-        disabled
-        aria-label="Sample"
-        {...stylex.props(styles.button, styles.sample, focus.inset)}
-      >
-        {samples.map((sample) => (
-          <option data-text={sample.text}>{sample.file}</option>
-        ))}
-      </select>
-      <button
-        type="button"
-        data-error-button
-        hidden={errors.length === 0}
-        {...stylex.props(styles.button, styles.errors, focus.inset)}
-      >
-        {describeErrors(errors.length)}
-      </button>
-      <span data-parse-info {...stylex.props(styles.stat)}>
-        Parsed at build
-      </span>
-      <button
-        type="button"
-        data-reset
-        disabled
-        aria-label="Reset code"
-        {...stylex.props(styles.button, styles.reset, focus.inset)}
-      >
-        <Icon name="reset" size="sm" />
-        <span {...stylex.props(styles.resetLabel)}>Reset</span>
-      </button>
-    </div>
-    <div data-scroller {...stylex.props(styles.code)}>
-      <div aria-hidden="true" data-gutter {...stylex.props(styles.gutter)}>
-        {renderLineNumbers(text.split('\n').length)}
+<PlaygroundRoot language={language.id}>
+  <section aria-label={`${language.name} playground`} {...stylex.props(styles.workbench)}>
+    <div {...stylex.props(styles.pane, focus.within)}>
+      <div {...stylex.props(styles.bar)}>
+        <SampleSelect samples={samples} />
+        <ErrorButton count={collectErrors(tree).length} />
+        <ParseInfo />
+        <ResetButton />
       </div>
-      <div aria-hidden="true" data-active-line hidden {...stylex.props(styles.activeLine)}></div>
-      <div aria-hidden="true" data-caret {...stylex.props(styles.caret)}></div>
-      <pre
-        aria-hidden="true"
-        data-highlight
-        {...stylex.props(styles.layer, styles.highlight, highlightStyles.editor)}
-        set:html={renderHighlight(text, tree, errors)}
-      />
-      <textarea
-        data-input
-        readonly
-        rows="1"
-        cols="1"
-        wrap="off"
-        spellcheck="false"
-        autocapitalize="off"
-        autocomplete="off"
-        autocorrect="off"
-        aria-label={`${language.name} code`}
-        {...stylex.props(styles.layer, styles.input)}
-        >{text}</textarea>
+      <Editor text={text} tree={tree} label={`${language.name} code`} />
     </div>
-  </div>
 
-  <div
-    role="separator"
-    tabindex="0"
-    aria-orientation="vertical"
-    aria-label="Resize syntax tree"
-    data-split-handle
-    {...stylex.props(styles.handle, focus.inset)}
-  ></div>
+    <SplitHandle label="Resize syntax tree" />
 
-  <aside
-    aria-labelledby={`${language.id}-tree-heading`}
-    {...stylex.props(styles.pane, styles.inspector)}
-  >
-    <h2 id={`${language.id}-tree-heading`} {...stylex.props(styles.bar, styles.heading)}>
-      <Icon name="tree" size="sm" />
-      Syntax tree
-    </h2>
-    <ol
-      aria-label="Node at cursor"
-      data-path
-      {...stylex.props(styles.path)}
-      set:html={renderPath(tree, 0)}
-    />
-    <ol
-      data-tree
-      {...stylex.props(treeStyles.list, styles.tree)}
-      set:html={renderTreeRows(flattenTree(tree), text, true)}
-    />
-  </aside>
-</section>
-
-<script>
-  import { setupPlaygrounds } from '../client/playground.ts'
-
-  setupPlaygrounds()
-</script>
+    <aside
+      aria-labelledby={`${language.id}-tree-heading`}
+      {...stylex.props(styles.pane, styles.inspector)}
+    >
+      <h2 id={`${language.id}-tree-heading`} {...stylex.props(styles.bar, styles.heading)}>
+        <Icon name="tree" size="sm" />
+        Syntax tree
+      </h2>
+      <TreePath tree={tree} />
+      <SyntaxTree text={text} tree={tree} xstyle={styles.tree} />
+    </aside>
+  </section>
+</PlaygroundRoot>
