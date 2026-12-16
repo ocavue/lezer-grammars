@@ -39,9 +39,9 @@ ForeachClause { ForeachKw "(" VariableName InKw expr "|" clause+ ")" }
 comma<item> { item ("," item)* }
 Pattern { (VariableName "=")? (Path | FunctionName "(" Path ")") }
 Path { NodePattern (RelationshipPattern Quantifier? NodePattern)* }
-NodePattern { "(" VariableName? Labels? properties? patternWhere? ")" }
+NodePattern { "(" VariableName? ~node Labels? properties? patternWhere? ")" }
 patternWhere[@name=WhereClause] { WhereKw expr }
-properties { Map | Parameter }
+properties { Map ~node | Parameter ~node }
 Labels { ":" Label ((":" | "&" | "|" ":"?) Label)* }
 Label { name }
 RelationshipPattern { ~path "<"? "-" RelationshipDetail? "-" ">"? }
@@ -59,7 +59,7 @@ logical[@name=BinaryExpression] {
   expr !and AndKw expr | expr !xor XorKw expr | expr !or OrKw expr
 }
 comparison { predicate | comparisonOp }
-negation[@name=UnaryExpression] { NotKw (comparison | negation) }
+negation[@name=UnaryExpression, @dynamicPrecedence=1] { NotKw (comparison | negation) }
 comparisonOp[@name=BinaryExpression] {
   comparison ("=" | "<>" | "!=" | "<" | ">" | "<=" | ">=") predicate
 }
@@ -80,18 +80,19 @@ MemberExpression { value !postfix "." PropertyName }
 IndexExpression { value !postfix Index }
 Index { "[" (expr | expr? ".." expr?) "]" }
 atom {
-  VariableName | Number | Integer | String | Boolean | Null | Parameter |
-  ParenthesizedExpression ~path | List | Map | MapProjection | CallExpression |
+  VariableName ~node | Number | Integer | String | literal | Parameter ~node |
+  ParenthesizedExpression | List | Map ~node | MapProjection | CallExpression |
   CaseExpression | SubqueryExpression | PatternExpression
 }
-PatternExpression { (ParenthesizedExpression | AnonymousNode) (RelationshipPattern NodePattern)+ ~path }
-AnonymousNode[@name=NodePattern] { "(" Labels? ")" }
+literal[@dynamicPrecedence=1] { Boolean | Null }
+PatternExpression { NodePattern pathStep+ ~path }
+pathStep[@dynamicPrecedence=3] { RelationshipPattern NodePattern }
 ParenthesizedExpression { "(" expr ")" }
 List { "[" (comma<expr> WhereClause? ("|" expr)?)? "]" }
-Map { "{" comma<Property>? "}" }
+Map { "{" (Property (~map "," Property)*)? ~map "}" ~map }
 Property { PropertyName ":" expr }
-MapProjection { VariableName "{" comma<selector>? "}" }
-selector { "." (PropertyName | "*") | Property | VariableName }
+MapProjection { VariableName "{" comma<selector>? "}" ~map }
+selector { "." (PropertyName | "*") | Property ~map | VariableName }
 CallExpression { FunctionName Arguments | value !postfix "." FunctionName Arguments }
 Arguments { "(" (DistinctKw? comma<argument> | "*")? ")" }
 argument { expr WhereClause? ("|" expr)? }
@@ -132,7 +133,7 @@ name { identifier | escaped }
 @detectDelim
 @external propSource cypherHighlighting from "./highlight.ts"
 
-@external specialize {identifier} specialize from "./tokens.ts" {
+@external extend {identifier} keyword from "./tokens.ts" {
   AllKw[@name=Keyword],
   AndKw[@name=Keyword],
   AsKw[@name=Keyword],
@@ -183,7 +184,9 @@ name { identifier | escaped }
   WhereKw[@name=Keyword],
   WithKw[@name=Keyword],
   XorKw[@name=Keyword],
-  YieldKw[@name=Keyword], Boolean, Null
+  YieldKw[@name=Keyword],
+  CountKw[@name=Keyword],
+  CollectKw[@name=Keyword],
+  ExistsKw[@name=Keyword],
+  Boolean, Null
 }
-
-@external extend {identifier} subquery from "./tokens.ts" { CountKw[@name=Keyword], CollectKw[@name=Keyword], ExistsKw[@name=Keyword] }

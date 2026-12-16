@@ -1,5 +1,3 @@
-import type { Stack } from '@lezer/lr'
-
 import * as terms from './parser.gen.terms.ts'
 
 const words = new Map<string, number>([
@@ -57,21 +55,14 @@ const words = new Map<string, number>([
   ['with', terms.WithKw],
   ['xor', terms.XorKw],
   ['yield', terms.YieldKw],
+  ['count', terms.CountKw],
+  ['collect', terms.CollectKw],
+  ['exists', terms.ExistsKw],
   ['true', terms.Boolean],
   ['false', terms.Boolean],
   ['null', terms.Null],
 ])
 
-export function specialize(value: unknown, stack: unknown): number {
-  const term = words.get(String(value).toLowerCase())
-  return term !== undefined && (stack as Stack).canShift(term) ? term : -1
-}
-
-const subqueries = new Map<string, number>([
-  ['collect', terms.CollectKw],
-  ['count', terms.CountKw],
-  ['exists', terms.ExistsKw],
-])
-export function subquery(value: unknown, _stack: unknown): number {
-  return subqueries.get(String(value).toLowerCase()) ?? -1
+export function keyword(value: unknown, _stack: unknown): number {
+  return words.get(String(value).toLowerCase()) ?? -1
 }
