@@ -38,7 +38,7 @@ function hasClosedQuote(input: InputStream): boolean {
   while (true) {
     const char = input.peek(offset)
     if (char < 0) return false
-    if (char === BACKSLASH && input.peek(offset + 1) === quote) {
+    if (char === BACKSLASH && input.peek(offset + 1) >= 0) {
       offset += 2
     } else if (char === quote) {
       break
