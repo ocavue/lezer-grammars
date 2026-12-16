@@ -1,0 +1,23 @@
+// Local development environment
+project "Northwind" {
+    server api port=8080 {
+        command "node" "src/api.js"
+        env {
+            LOG_LEVEL debug
+            DATABASE_URL "sqlite:dev.db"
+        }
+        health "/status" interval=(seconds)5
+    }
+
+    server web port=3000 {
+        command "pnpm" "dev"
+        proxy "/api" target="http://localhost:8080"
+        watch "src" "public" \
+            ignore=#"**/*.log"#
+    }
+
+    /- server mail port=1025 {
+        command "mailpit"
+    }
+    restart on-failure attempts=3
+}
