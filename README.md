@@ -70,6 +70,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/dotenv`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/dotenv)
 - [`@lezer-grammars/elixir`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/elixir)
 - [`@lezer-grammars/erb`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/erb)
+- [`@lezer-grammars/fish`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/fish)
 - [`@lezer-grammars/git-commit`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/git-commit)
 - [`@lezer-grammars/gitignore`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/gitignore)
 - [`@lezer-grammars/go`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/go)

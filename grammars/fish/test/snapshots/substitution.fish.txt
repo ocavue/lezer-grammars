@@ -1,0 +1,66 @@
+ 1 │ set files (ls)
+   │ └─┤ └───┤ │└┤└─ ")" · punctuation     in Program › Command › CommandSubstitution
+   │   │     │ │ └── Word · variableName   in Program › Command › CommandSubstitution › Command › CommandName
+   │   │     │ └──── "(" · punctuation     in Program › Command › CommandSubstitution
+   │   │     └────── Word                  in Program › Command
+   │   └──────────── Word · variableName   in Program › Command › CommandName
+ 2 │ set first (ls)[1]
+   │ └─┤ └───┤ │└┤│││└─ "]" · punctuation     in Program › Command › Index
+   │   │     │ │ │││└── Number · number       in Program › Command › Index
+   │   │     │ │ ││└─── "[" · punctuation     in Program › Command › Index
+   │   │     │ │ │└──── ")" · punctuation     in Program › Command › CommandSubstitution
+   │   │     │ │ └───── Word · variableName   in Program › Command › CommandSubstitution › Command › CommandName
+   │   │     │ └─────── "(" · punctuation     in Program › Command › CommandSubstitution
+   │   │     └───────── Word                  in Program › Command
+   │   └─────────────── Word · variableName   in Program › Command › CommandName
+ 3 │ echo (echo (echo nested))
+   │ └──┤ │└──┤ │└──┤ └────┤│└─ ")" · punctuation     in Program › Command › CommandSubstitution
+   │    │ │   │ │   │      │└── ")" · punctuation     in Program › Command › CommandSubstitution › Command › CommandSubstitution
+   │    │ │   │ │   │      └─── Word                  in Program › Command › CommandSubstitution › Command › CommandSubstitution › Command
+   │    │ │   │ │   └────────── Word · variableName   in Program › Command › CommandSubstitution › Command › CommandSubstitution › Command › CommandName
+   │    │ │   │ └────────────── "(" · punctuation     in Program › Command › CommandSubstitution › Command › CommandSubstitution
+   │    │ │   └──────────────── Word · variableName   in Program › Command › CommandSubstitution › Command › CommandName
+   │    │ └──────────────────── "(" · punctuation     in Program › Command › CommandSubstitution
+   │    └────────────────────── Word · variableName   in Program › Command › CommandName
+ 4 │ echo $(date) "$(whoami)"
+   │ └──┤ └┤└──┤│ │└┤└────┤│└─ "\"" · string         in Program › Command › String
+   │    │  │   ││ │ │     │└── ")" · punctuation     in Program › Command › String › CommandSubstitution
+   │    │  │   ││ │ │     └─── Word · variableName   in Program › Command › String › CommandSubstitution › Command › CommandName
+   │    │  │   ││ │ └───────── "$(" · punctuation    in Program › Command › String › CommandSubstitution
+   │    │  │   ││ └─────────── "\"" · string         in Program › Command › String
+   │    │  │   │└───────────── ")" · punctuation     in Program › Command › CommandSubstitution
+   │    │  │   └────────────── Word · variableName   in Program › Command › CommandSubstitution › Command › CommandName
+   │    │  └────────────────── "$(" · punctuation    in Program › Command › CommandSubstitution
+   │    └───────────────────── Word · variableName   in Program › Command › CommandName
+ 5 │ echo prefix(echo middle)suffix
+   │ └──┤ └────┤│└──┤ └────┤│└────┴─ Word                  in Program › Command
+   │    │      ││   │      │└─────── ")" · punctuation     in Program › Command › CommandSubstitution
+   │    │      ││   │      └──────── Word                  in Program › Command › CommandSubstitution › Command
+   │    │      ││   └─────────────── Word · variableName   in Program › Command › CommandSubstitution › Command › CommandName
+   │    │      │└─────────────────── "(" · punctuation     in Program › Command › CommandSubstitution
+   │    │      └──────────────────── Word                  in Program › Command
+   │    └─────────────────────────── Word · variableName   in Program › Command › CommandName
+ 6 │ set lines (
+   │ └─┤ └───┤ └─ "(" · punctuation     in Program › Command › CommandSubstitution
+   │   │     └─── Word                  in Program › Command
+   │   └───────── Word · variableName   in Program › Command › CommandName
+ 7 │     cat file.txt |
+   │     └─┤ └──────┤ └─ "|" · operator        in Program › Command › CommandSubstitution › Pipeline
+   │       │        └─── Word                  in Program › Command › CommandSubstitution › Pipeline › Command
+   │       └──────────── Word · variableName   in Program › Command › CommandSubstitution › Pipeline › Command › CommandName
+ 8 │         string trim
+   │         └────┤ └──┴─ Word                  in Program › Command › CommandSubstitution › Pipeline › Command
+   │              └────── Word · variableName   in Program › Command › CommandSubstitution › Pipeline › Command › CommandName
+ 9 │ )
+   │ └─ ")" · punctuation
+   │    in Program › Command › CommandSubstitution
+10 │ echo (begin; echo a; end)
+   │ └──┤ │└───┤│ └──┤ ││ └─┤└─ ")" · punctuation     in Program › Command › CommandSubstitution
+   │    │ │    ││    │ ││   └── end · keyword         in Program › Command › CommandSubstitution › BeginStatement
+   │    │ │    ││    │ │└────── ";" · punctuation     in Program › Command › CommandSubstitution › BeginStatement
+   │    │ │    ││    │ └─────── Word                  in Program › Command › CommandSubstitution › BeginStatement › Command
+   │    │ │    ││    └───────── Word · variableName   in Program › Command › CommandSubstitution › BeginStatement › Command › CommandName
+   │    │ │    │└────────────── ";" · punctuation     in Program › Command › CommandSubstitution › BeginStatement
+   │    │ │    └─────────────── begin · keyword       in Program › Command › CommandSubstitution › BeginStatement
+   │    │ └──────────────────── "(" · punctuation     in Program › Command › CommandSubstitution
+   │    └────────────────────── Word · variableName   in Program › Command › CommandName
