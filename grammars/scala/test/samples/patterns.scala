@@ -26,3 +26,9 @@ object Patterns:
     case e: IllegalArgumentException => 1
     case _                           => 0
   }
+
+val pairs = entries.map { case (k, v) =>
+  val parts =
+    v.split(",")
+  (k, parts)
+}

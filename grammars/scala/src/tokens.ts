@@ -205,7 +205,12 @@ function codeAfterComments(input: InputStream, offset: number): number {
 
 function bracketIndent(input: InputStream, context: Frame): number {
   let offset = skipSpaces(input, 1)
-  if (!isLineBreak(peek(input, offset))) return regionIndent(context)
+  if (!isLineBreak(peek(input, offset))) {
+    if (peek(input, 0) !== BRACE_OPEN || readWord(input, offset) !== 'case')
+      return regionIndent(context)
+    while (peek(input, offset) >= 0 && !isLineBreak(peek(input, offset))) offset++
+    if (peek(input, offset) < 0) return regionIndent(context)
+  }
   while (true) {
     offset += lineBreakLength(input, offset)
     const start = offset
