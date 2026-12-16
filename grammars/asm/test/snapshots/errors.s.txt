@@ -1,0 +1,73 @@
+ 1 │         movq    %rax, (%rbx
+   │         └──┤    └──┤│ │└──┤└─ ⚠                          in Program › Instruction › ParenthesizedExpression
+   │            │       ││ │   └── Register · variableName2   in Program › Instruction › ParenthesizedExpression
+   │            │       ││ └────── "(" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │            │       │└──────── "," · punctuation          in Program › Instruction
+   │            │       └───────── Register · variableName2   in Program › Instruction
+   │            └───────────────── Mnemonic · keyword         in Program › Instruction
+ 2 │         movq    %rax, (%rbx)
+   │         └──┤    └──┤│ │└──┤└─ ")" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │            │       ││ │   └── Register · variableName2   in Program › Instruction › ParenthesizedExpression
+   │            │       ││ └────── "(" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │            │       │└──────── "," · punctuation          in Program › Instruction
+   │            │       └───────── Register · variableName2   in Program › Instruction
+   │            └───────────────── Mnemonic · keyword         in Program › Instruction
+ 3 │         add     x0, x1]
+   │         └─┤     └┤│ └┤└─ "]" · punctuation          in Program › Instruction › ⚠
+   │           │      ││  └── Register · variableName2   in Program › Instruction
+   │           │      │└───── "," · punctuation          in Program › Instruction
+   │           │      └────── Register · variableName2   in Program › Instruction
+   │           └───────────── Mnemonic · keyword         in Program › Instruction
+ 4 │         add     x0, x1
+   │         └─┤     └┤│ └┴─ Register · variableName2
+   │           │      │└──── "," · punctuation
+   │           │      └───── Register · variableName2
+   │           └──────────── Mnemonic · keyword
+   │                         in Program › Instruction
+ 5 │ 42
+   │ └┴─ Number · number
+   │     in Program › ⚠
+ 6 │ answer: .quad 42
+   │ └─────┤ └───┤ └┴─ Number · number     in Program › DirectiveStatement
+   │       │     └──── Directive · meta    in Program › DirectiveStatement
+   │       └────────── Label · labelName   in Program
+ 7 │         mov     eax, [rbx
+   │         └─┤     └─┤│ │└─┤└─ ⚠                          in Program › Instruction › MemoryOperand
+   │           │       ││ │  └── Register · variableName2   in Program › Instruction › MemoryOperand
+   │           │       ││ └───── "[" · punctuation          in Program › Instruction › MemoryOperand
+   │           │       │└─────── "," · punctuation          in Program › Instruction
+   │           │       └──────── Register · variableName2   in Program › Instruction
+   │           └──────────────── Mnemonic · keyword         in Program › Instruction
+ 8 │         mov     eax, [rbx]
+   │         └─┤     └─┤│ │└─┤└─ "]" · punctuation          in Program › Instruction › MemoryOperand
+   │           │       ││ │  └── Register · variableName2   in Program › Instruction › MemoryOperand
+   │           │       ││ └───── "[" · punctuation          in Program › Instruction › MemoryOperand
+   │           │       │└─────── "," · punctuation          in Program › Instruction
+   │           │       └──────── Register · variableName2   in Program › Instruction
+   │           └──────────────── Mnemonic · keyword         in Program › Instruction
+ 9 │         .ascii  "unterminated
+   │         └────┤  └───────────┴─ String · string
+   │              └──────────────── Directive · meta
+   │                                in Program › DirectiveStatement
+10 │         .ascii  "terminated"
+   │         └────┤  └──────────┴─ String · string
+   │              └─────────────── Directive · meta
+   │                               in Program › DirectiveStatement
+11 │         cmp     al, 'b
+   │         └─┤     └┤│ └┴─ String · string
+   │           │      │└──── "," · punctuation
+   │           │      └───── Register · variableName2
+   │           └──────────── Mnemonic · keyword
+   │                         in Program › Instruction
+12 │         cmp     al, 'b'
+   │         └─┤     └┤│ └─┴─ String · string
+   │           │      │└───── "," · punctuation
+   │           │      └────── Register · variableName2
+   │           └───────────── Mnemonic · keyword
+   │                          in Program › Instruction
+13 │ /* unterminated block comment
+   │ └───────────────────────────┴─ BlockComment · comment
+   │                                in Program
+14 │         nop
+   │ └─────────┴─ BlockComment · comment
+   │              in Program

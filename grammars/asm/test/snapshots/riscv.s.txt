@@ -1,0 +1,131 @@
+ 1 │ # RISC-V 64-bit
+   │ └─────────────┴─ Comment · comment
+   │                  in Program
+ 2 │         .option nopic
+   │         └─────┤ └───┴─ Identifier · variableName
+   │               └─────── Directive · meta
+   │                        in Program › DirectiveStatement
+ 3 │         .attribute arch, "rv64imafdc"
+   │         └────────┤ └──┤│ └──────────┴─ String · string
+   │                  │    │└────────────── "," · punctuation
+   │                  │    └─────────────── Identifier · variableName
+   │                  └──────────────────── Directive · meta
+   │                                        in Program › DirectiveStatement
+ 4 │         .text
+   │         └───┴─ Directive · meta
+   │                in Program › DirectiveStatement
+ 5 │         .align  1
+   │         └────┤  └─ Number · number
+   │              └──── Directive · meta
+   │                    in Program › DirectiveStatement
+ 6 │         .globl  main
+   │         └────┤  └──┴─ Identifier · variableName
+   │              └─────── Directive · meta
+   │                       in Program › DirectiveStatement
+ 7 │ main:
+   │ └───┴─ Label · labelName
+   │        in Program
+ 8 │         addi    sp, sp, -16
+   │         └──┤    └┤│ └┤│ │└┴─ Number · number
+   │            │     ││  ││ └─── Operator · operator
+   │            │     ││  │└───── "," · punctuation
+   │            │     ││  └────── Register · variableName2
+   │            │     │└───────── "," · punctuation
+   │            │     └────────── Register · variableName2
+   │            └──────────────── Mnemonic · keyword
+   │                              in Program › Instruction
+ 9 │         sd      ra, 8(sp)
+   │         └┤      └┤│ ││└┤└─ ")" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │          │       ││ ││ └── Register · variableName2   in Program › Instruction › ParenthesizedExpression
+   │          │       ││ │└──── "(" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │          │       ││ └───── Number · number            in Program › Instruction
+   │          │       │└─────── "," · punctuation          in Program › Instruction
+   │          │       └──────── Register · variableName2   in Program › Instruction
+   │          └──────────────── Mnemonic · keyword         in Program › Instruction
+10 │         lui     a0, %hi(msg)
+   │         └─┤     └┤│ └─┤│└─┤└─ ")" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │           │      ││   ││  └── Identifier · variableName   in Program › Instruction › ParenthesizedExpression
+   │           │      ││   │└───── "(" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │           │      ││   └────── Identifier · variableName   in Program › Instruction
+   │           │      │└────────── "," · punctuation           in Program › Instruction
+   │           │      └─────────── Register · variableName2    in Program › Instruction
+   │           └────────────────── Mnemonic · keyword          in Program › Instruction
+11 │         addi    a0, a0, %lo(msg)
+   │         └──┤    └┤│ └┤│ └─┤│└─┤└─ ")" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │            │     ││  ││   ││  └── Identifier · variableName   in Program › Instruction › ParenthesizedExpression
+   │            │     ││  ││   │└───── "(" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │            │     ││  ││   └────── Identifier · variableName   in Program › Instruction
+   │            │     ││  │└────────── "," · punctuation           in Program › Instruction
+   │            │     ││  └─────────── Register · variableName2    in Program › Instruction
+   │            │     │└────────────── "," · punctuation           in Program › Instruction
+   │            │     └─────────────── Register · variableName2    in Program › Instruction
+   │            └───────────────────── Mnemonic · keyword          in Program › Instruction
+12 │         call    puts
+   │         └──┤    └──┴─ Identifier · variableName
+   │            └───────── Mnemonic · keyword
+   │                       in Program › Instruction
+13 │ 1:      auipc   t0, %pcrel_hi(data)
+   │ └┤      └───┤   └┤│ └───────┤│└──┤└─ ")" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │  │          │    ││         ││   └── Identifier · variableName   in Program › Instruction › ParenthesizedExpression
+   │  │          │    ││         │└────── "(" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │  │          │    ││         └─────── Identifier · variableName   in Program › Instruction
+   │  │          │    │└───────────────── "," · punctuation           in Program › Instruction
+   │  │          │    └────────────────── Register · variableName2    in Program › Instruction
+   │  │          └─────────────────────── Mnemonic · keyword          in Program › Instruction
+   │  └────────────────────────────────── Label · labelName           in Program
+14 │         ld      t1, %pcrel_lo(1b)(t0)
+   │         └┤      └┤│ └───────┤│└┤││└┤└─ ")" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │          │       ││         ││ │││ └── Register · variableName2    in Program › Instruction › ParenthesizedExpression
+   │          │       ││         ││ ││└──── "(" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │          │       ││         ││ │└───── ")" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │          │       ││         ││ └────── Number · number             in Program › Instruction › ParenthesizedExpression
+   │          │       ││         │└──────── "(" · punctuation           in Program › Instruction › ParenthesizedExpression
+   │          │       ││         └───────── Identifier · variableName   in Program › Instruction
+   │          │       │└─────────────────── "," · punctuation           in Program › Instruction
+   │          │       └──────────────────── Register · variableName2    in Program › Instruction
+   │          └──────────────────────────── Mnemonic · keyword          in Program › Instruction
+15 │         fadd.d  fa0, fa1, fa2
+   │         └────┤  └─┤│ └─┤│ └─┴─ Register · variableName2
+   │              │    ││   │└───── "," · punctuation
+   │              │    ││   └────── Register · variableName2
+   │              │    │└────────── "," · punctuation
+   │              │    └─────────── Register · variableName2
+   │              └──────────────── Mnemonic · keyword
+   │                                in Program › Instruction
+16 │         li      a7, 93
+   │         └┤      └┤│ └┴─ Number · number
+   │          │       │└──── "," · punctuation
+   │          │       └───── Register · variableName2
+   │          └───────────── Mnemonic · keyword
+   │                         in Program › Instruction
+17 │         ld      ra, 8(sp)
+   │         └┤      └┤│ ││└┤└─ ")" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │          │       ││ ││ └── Register · variableName2   in Program › Instruction › ParenthesizedExpression
+   │          │       ││ │└──── "(" · punctuation          in Program › Instruction › ParenthesizedExpression
+   │          │       ││ └───── Number · number            in Program › Instruction
+   │          │       │└─────── "," · punctuation          in Program › Instruction
+   │          │       └──────── Register · variableName2   in Program › Instruction
+   │          └──────────────── Mnemonic · keyword         in Program › Instruction
+18 │         addi    sp, sp, 16
+   │         └──┤    └┤│ └┤│ └┴─ Number · number
+   │            │     ││  │└──── "," · punctuation
+   │            │     ││  └───── Register · variableName2
+   │            │     │└──────── "," · punctuation
+   │            │     └───────── Register · variableName2
+   │            └─────────────── Mnemonic · keyword
+   │                             in Program › Instruction
+19 │         ecall
+   │         └───┴─ Mnemonic · keyword
+   │                in Program › Instruction
+20 │         .section .rodata
+   │         └──────┤ └─────┴─ Identifier · variableName
+   │                └───────── Directive · meta
+   │                           in Program › DirectiveStatement
+21 │ msg:    .string "riscv"
+   │ └──┤    └─────┤ └─────┴─ String · string     in Program › DirectiveStatement
+   │    │          └───────── Directive · meta    in Program › DirectiveStatement
+   │    └──────────────────── Label · labelName   in Program
+22 │ data:   .dword  0x1234
+   │ └───┤   └────┤  └────┴─ Number · number     in Program › DirectiveStatement
+   │     │        └───────── Directive · meta    in Program › DirectiveStatement
+   │     └────────────────── Label · labelName   in Program

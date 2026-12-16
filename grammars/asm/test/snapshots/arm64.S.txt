@@ -1,0 +1,192 @@
+ 1 │ // AArch64 GAS with the C preprocessor
+   │ └────────────────────────────────────┴─ Comment · comment
+   │                                         in Program
+ 2 │ #include <asm/linkage.h>
+   │ └──────┤ │└─┤│└───────┤└─ Operator · operator
+   │        │ │  ││        └── Identifier · variableName
+   │        │ │  │└─────────── Operator · operator
+   │        │ │  └──────────── Identifier · variableName
+   │        │ └─────────────── Operator · operator
+   │        └───────────────── PreprocessorDirective · meta
+   │                           in Program › Preprocessor
+ 3 │ #define STRIDE  16
+   │ └─────┤ └────┤  └┴─ Number · number
+   │       │      └───── Identifier · variableName
+   │       └──────────── PreprocessorDirective · meta
+   │                     in Program › Preprocessor
+ 4 │
+ 5 │         .text
+   │         └───┴─ Directive · meta
+   │                in Program › DirectiveStatement
+ 6 │         .p2align 2
+   │         └──────┤ └─ Number · number
+   │                └─── Directive · meta
+   │                     in Program › DirectiveStatement
+ 7 │         .globl  copy
+   │         └────┤  └──┴─ Identifier · variableName
+   │              └─────── Directive · meta
+   │                       in Program › DirectiveStatement
+ 8 │ copy:                           // x0 = dst, x1 = src, x2 = count
+   │ └───┤                           └───────────────────────────────┴─ Comment · comment
+   │     └───────────────────────────────────────────────────────────── Label · labelName
+   │                                                                    in Program
+ 9 │         stp     x29, x30, [sp, #-16]!
+   │         └─┤     └─┤│ └─┤│ │└┤│ ││└┤│└─ Operator · operator          in Program › Instruction
+   │           │       ││   ││ │ ││ ││ │└── "]" · punctuation            in Program › Instruction › MemoryOperand
+   │           │       ││   ││ │ ││ ││ └─── Number · number              in Program › Instruction › MemoryOperand
+   │           │       ││   ││ │ ││ │└───── Operator · operator          in Program › Instruction › MemoryOperand
+   │           │       ││   ││ │ ││ └────── ImmediatePrefix · operator   in Program › Instruction › MemoryOperand
+   │           │       ││   ││ │ │└──────── "," · punctuation            in Program › Instruction › MemoryOperand
+   │           │       ││   ││ │ └───────── Register · variableName2     in Program › Instruction › MemoryOperand
+   │           │       ││   ││ └─────────── "[" · punctuation            in Program › Instruction › MemoryOperand
+   │           │       ││   │└───────────── "," · punctuation            in Program › Instruction
+   │           │       ││   └────────────── Register · variableName2     in Program › Instruction
+   │           │       │└────────────────── "," · punctuation            in Program › Instruction
+   │           │       └─────────────────── Register · variableName2     in Program › Instruction
+   │           └─────────────────────────── Mnemonic · keyword           in Program › Instruction
+10 │         mov     x29, sp
+   │         └─┤     └─┤│ └┴─ Register · variableName2
+   │           │       │└──── "," · punctuation
+   │           │       └───── Register · variableName2
+   │           └───────────── Mnemonic · keyword
+   │                          in Program › Instruction
+11 │         cbz     x2, 2f
+   │         └─┤     └┤│ └┴─ Number · number
+   │           │      │└──── "," · punctuation
+   │           │      └───── Register · variableName2
+   │           └──────────── Mnemonic · keyword
+   │                         in Program › Instruction
+12 │ 1:      ldr     q0, [x1], #STRIDE
+   │ └┤      └─┤     └┤│ │└┤││ │└────┴─ Identifier · variableName    in Program › Instruction
+   │  │        │      ││ │ │││ └─────── ImmediatePrefix · operator   in Program › Instruction
+   │  │        │      ││ │ ││└───────── "," · punctuation            in Program › Instruction
+   │  │        │      ││ │ │└────────── "]" · punctuation            in Program › Instruction › MemoryOperand
+   │  │        │      ││ │ └─────────── Register · variableName2     in Program › Instruction › MemoryOperand
+   │  │        │      ││ └───────────── "[" · punctuation            in Program › Instruction › MemoryOperand
+   │  │        │      │└─────────────── "," · punctuation            in Program › Instruction
+   │  │        │      └──────────────── Register · variableName2     in Program › Instruction
+   │  │        └─────────────────────── Mnemonic · keyword           in Program › Instruction
+   │  └──────────────────────────────── Label · labelName            in Program
+13 │         str     q0, [x0], #16
+   │         └─┤     └┤│ │└┤││ │└┴─ Number · number              in Program › Instruction
+   │           │      ││ │ │││ └─── ImmediatePrefix · operator   in Program › Instruction
+   │           │      ││ │ ││└───── "," · punctuation            in Program › Instruction
+   │           │      ││ │ │└────── "]" · punctuation            in Program › Instruction › MemoryOperand
+   │           │      ││ │ └─────── Register · variableName2     in Program › Instruction › MemoryOperand
+   │           │      ││ └───────── "[" · punctuation            in Program › Instruction › MemoryOperand
+   │           │      │└─────────── "," · punctuation            in Program › Instruction
+   │           │      └──────────── Register · variableName2     in Program › Instruction
+   │           └─────────────────── Mnemonic · keyword           in Program › Instruction
+14 │         subs    x2, x2, #1
+   │         └──┤    └┤│ └┤│ │└─ Number · number
+   │            │     ││  ││ └── ImmediatePrefix · operator
+   │            │     ││  │└──── "," · punctuation
+   │            │     ││  └───── Register · variableName2
+   │            │     │└──────── "," · punctuation
+   │            │     └───────── Register · variableName2
+   │            └─────────────── Mnemonic · keyword
+   │                             in Program › Instruction
+15 │         b.ne    1b
+   │         └──┤    └┴─ Number · number
+   │            └─────── Mnemonic · keyword
+   │                     in Program › Instruction
+16 │ 2:      ld1     {v0.4s, v1.4s}, [x1]
+   │ └┤      └─┤     │└───┤│ └───┤││ │└┤└─ "]" · punctuation          in Program › Instruction › MemoryOperand
+   │  │        │     │    ││     │││ │ └── Register · variableName2   in Program › Instruction › MemoryOperand
+   │  │        │     │    ││     │││ └──── "[" · punctuation          in Program › Instruction › MemoryOperand
+   │  │        │     │    ││     ││└────── "," · punctuation          in Program › Instruction
+   │  │        │     │    ││     │└─────── "}" · punctuation          in Program › Instruction › BraceList
+   │  │        │     │    ││     └──────── Register · variableName2   in Program › Instruction › BraceList
+   │  │        │     │    │└────────────── "," · punctuation          in Program › Instruction › BraceList
+   │  │        │     │    └─────────────── Register · variableName2   in Program › Instruction › BraceList
+   │  │        │     └──────────────────── "{" · punctuation          in Program › Instruction › BraceList
+   │  │        └────────────────────────── Mnemonic · keyword         in Program › Instruction
+   │  └─────────────────────────────────── Label · labelName          in Program
+17 │         fadd    v0.4s, v0.4s, v1.4s
+   │         └──┤    └───┤│ └───┤│ └───┴─ Register · variableName2
+   │            │        ││     │└─────── "," · punctuation
+   │            │        ││     └──────── Register · variableName2
+   │            │        │└────────────── "," · punctuation
+   │            │        └─────────────── Register · variableName2
+   │            └──────────────────────── Mnemonic · keyword
+   │                                      in Program › Instruction
+18 │         mov     w3, v0.s[1]
+   │         └─┤     └┤│ └──┤││└─ "]" · punctuation          in Program › Instruction › MemoryOperand
+   │           │      ││    ││└── Number · number            in Program › Instruction › MemoryOperand
+   │           │      ││    │└─── "[" · punctuation          in Program › Instruction › MemoryOperand
+   │           │      ││    └──── Register · variableName2   in Program › Instruction
+   │           │      │└───────── "," · punctuation          in Program › Instruction
+   │           │      └────────── Register · variableName2   in Program › Instruction
+   │           └───────────────── Mnemonic · keyword         in Program › Instruction
+19 │         adrp    x4, table
+   │         └──┤    └┤│ └───┴─ Identifier · variableName
+   │            │     │└─────── "," · punctuation
+   │            │     └──────── Register · variableName2
+   │            └────────────── Mnemonic · keyword
+   │                            in Program › Instruction
+20 │         add     x4, x4, :lo12:table
+   │         └─┤     └┤│ └┤│ │└──┤│└───┴─ Identifier · variableName
+   │           │      ││  ││ │   │└────── ":" · punctuation
+   │           │      ││  ││ │   └─────── Identifier · variableName
+   │           │      ││  ││ └─────────── ":" · punctuation
+   │           │      ││  │└───────────── "," · punctuation
+   │           │      ││  └────────────── Register · variableName2
+   │           │      │└───────────────── "," · punctuation
+   │           │      └────────────────── Register · variableName2
+   │           └───────────────────────── Mnemonic · keyword
+   │                                      in Program › Instruction
+21 │         ldr     w5, [x4, w3, uxtw #2]
+   │         └─┤     └┤│ │└┤│ └┤│ └──┤ ││└─ "]" · punctuation            in Program › Instruction › MemoryOperand
+   │           │      ││ │ ││  ││    │ │└── Number · number              in Program › Instruction › MemoryOperand
+   │           │      ││ │ ││  ││    │ └─── ImmediatePrefix · operator   in Program › Instruction › MemoryOperand
+   │           │      ││ │ ││  ││    └───── Identifier · variableName    in Program › Instruction › MemoryOperand
+   │           │      ││ │ ││  │└────────── "," · punctuation            in Program › Instruction › MemoryOperand
+   │           │      ││ │ ││  └─────────── Register · variableName2     in Program › Instruction › MemoryOperand
+   │           │      ││ │ │└────────────── "," · punctuation            in Program › Instruction › MemoryOperand
+   │           │      ││ │ └─────────────── Register · variableName2     in Program › Instruction › MemoryOperand
+   │           │      ││ └───────────────── "[" · punctuation            in Program › Instruction › MemoryOperand
+   │           │      │└─────────────────── "," · punctuation            in Program › Instruction
+   │           │      └──────────────────── Register · variableName2     in Program › Instruction
+   │           └─────────────────────────── Mnemonic · keyword           in Program › Instruction
+22 │         ldp     x29, x30, [sp], #16
+   │         └─┤     └─┤│ └─┤│ │└┤││ │└┴─ Number · number              in Program › Instruction
+   │           │       ││   ││ │ │││ └─── ImmediatePrefix · operator   in Program › Instruction
+   │           │       ││   ││ │ ││└───── "," · punctuation            in Program › Instruction
+   │           │       ││   ││ │ │└────── "]" · punctuation            in Program › Instruction › MemoryOperand
+   │           │       ││   ││ │ └─────── Register · variableName2     in Program › Instruction › MemoryOperand
+   │           │       ││   ││ └───────── "[" · punctuation            in Program › Instruction › MemoryOperand
+   │           │       ││   │└─────────── "," · punctuation            in Program › Instruction
+   │           │       ││   └──────────── Register · variableName2     in Program › Instruction
+   │           │       │└──────────────── "," · punctuation            in Program › Instruction
+   │           │       └───────────────── Register · variableName2     in Program › Instruction
+   │           └───────────────────────── Mnemonic · keyword           in Program › Instruction
+23 │         ret
+   │         └─┴─ Mnemonic · keyword
+   │              in Program › Instruction
+24 │
+25 │         .section .rodata
+   │         └──────┤ └─────┴─ Identifier · variableName
+   │                └───────── Directive · meta
+   │                           in Program › DirectiveStatement
+26 │ table:  .word   1, 2, 3, 4      // lookup table
+   │ └────┤  └───┤   ││ ││ ││ │      └─────────────┴─ Comment · comment   in Program
+   │      │      │   ││ ││ ││ └────────────────────── Number · number     in Program › DirectiveStatement
+   │      │      │   ││ ││ │└──────────────────────── "," · punctuation   in Program › DirectiveStatement
+   │      │      │   ││ ││ └───────────────────────── Number · number     in Program › DirectiveStatement
+   │      │      │   ││ │└─────────────────────────── "," · punctuation   in Program › DirectiveStatement
+   │      │      │   ││ └──────────────────────────── Number · number     in Program › DirectiveStatement
+   │      │      │   │└────────────────────────────── "," · punctuation   in Program › DirectiveStatement
+   │      │      │   └─────────────────────────────── Number · number     in Program › DirectiveStatement
+   │      │      └─────────────────────────────────── Directive · meta    in Program › DirectiveStatement
+   │      └────────────────────────────────────────── Label · labelName   in Program
+27 │ #ifdef DEBUG
+   │ └────┤ └───┴─ Identifier · variableName
+   │      └─────── PreprocessorDirective · meta
+   │               in Program › Preprocessor
+28 │         .asciz  "debug"
+   │         └────┤  └─────┴─ String · string
+   │              └────────── Directive · meta
+   │                          in Program › DirectiveStatement
+29 │ #endif
+   │ └────┴─ PreprocessorDirective · meta
+   │         in Program › Preprocessor
