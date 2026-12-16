@@ -1,0 +1,29 @@
+query Feed {
+  feed {
+    ...PostFields
+    ... on Photo {
+      url
+    }
+    ... @include(if: $withExtra) {
+      extra
+    }
+    ... {
+      id
+    }
+  }
+}
+
+fragment PostFields on Post {
+  id
+  author {
+    ...UserFields @skip(if: false)
+  }
+}
+
+fragment UserFields on User @deprecated {
+  name
+}
+
+fragment query on query {
+  type
+}

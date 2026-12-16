@@ -1,0 +1,269 @@
+@top Document { definition* }
+
+definition {
+  OperationDefinition |
+  FragmentDefinition |
+  SchemaDefinition |
+  typeDefinition |
+  DirectiveDefinition |
+  SchemaExtension |
+  typeExtension
+}
+
+OperationDefinition {
+  SelectionSet |
+  Description? OperationType Name? VariableDefinitions? Directives? SelectionSet
+}
+
+OperationType { queryKeyword | mutationKeyword | subscriptionKeyword }
+
+VariableDefinitions { "(" VariableDefinition+ ")" }
+
+VariableDefinition { Description? Variable ":" typeRef DefaultValue? ConstDirectives? }
+
+DefaultValue { "=" constValue }
+
+SelectionSet { "{" selection+ "}" }
+
+selection { Field | FragmentSpread | InlineFragment }
+
+Field { Alias? Name Arguments? Directives? SelectionSet? }
+
+Alias { Name ":" }
+
+Arguments { "(" Argument+ ")" }
+
+Argument { Name ":" value }
+
+ConstArguments[@name=Arguments] { "(" ConstArgument+ ")" }
+
+ConstArgument[@name=Argument] { Name ":" constValue }
+
+FragmentSpread { "..." FragmentName Directives? }
+
+InlineFragment { "..." TypeCondition? Directives? SelectionSet }
+
+FragmentDefinition { Description? fragmentKeyword FragmentName TypeCondition Directives? SelectionSet }
+
+FragmentName { fragmentName }
+
+TypeCondition { onKeyword NamedType }
+
+value { Variable | literal<ListValue, ObjectValue> }
+
+constValue { literal<ConstListValue, ConstObjectValue> }
+
+literal<List, Object> {
+  IntValue | FloatValue | StringValue | BooleanValue | NullValue | EnumValue | List | Object
+}
+
+StringValue { string | blockString }
+
+BooleanValue { trueKeyword | falseKeyword }
+
+NullValue { nullKeyword }
+
+EnumValue { Name }
+
+ListValue { "[" value* "]" }
+
+ConstListValue[@name=ListValue] { "[" constValue* "]" }
+
+ObjectValue { "{" ObjectField* "}" }
+
+ObjectField { Name ":" value }
+
+ConstObjectValue[@name=ObjectValue] { "{" ConstObjectField* "}" }
+
+ConstObjectField[@name=ObjectField] { Name ":" constValue }
+
+Variable { "$" Name }
+
+Directives { Directive+ }
+
+Directive { "@" Name Arguments? }
+
+ConstDirectives[@name=Directives] { ConstDirective+ }
+
+ConstDirective[@name=Directive] { "@" Name ConstArguments? }
+
+typeRef { NamedType | ListType | NonNullType }
+
+NamedType { Name }
+
+ListType { "[" typeRef "]" }
+
+NonNullType { (NamedType | ListType) "!" }
+
+Description { StringValue }
+
+SchemaDefinition {
+  Description? schemaKeyword ConstDirectives? rootOperationTypes
+}
+
+SchemaExtension {
+  extendKeyword schemaKeyword schemaExtensionBody
+}
+
+schemaExtensionBody { ConstDirectives rootOperationTypes? | rootOperationTypes }
+
+rootOperationTypes { bodyOpen RootOperationTypeDefinition+ "}" }
+
+RootOperationTypeDefinition { OperationType ":" NamedType }
+
+typeDefinition {
+  ScalarTypeDefinition |
+  ObjectTypeDefinition |
+  InterfaceTypeDefinition |
+  UnionTypeDefinition |
+  EnumTypeDefinition |
+  InputObjectTypeDefinition
+}
+
+typeExtension {
+  ScalarTypeExtension |
+  ObjectTypeExtension |
+  InterfaceTypeExtension |
+  UnionTypeExtension |
+  EnumTypeExtension |
+  InputObjectTypeExtension
+}
+
+ScalarTypeDefinition { Description? scalarKeyword Name ConstDirectives? }
+
+ScalarTypeExtension { extendKeyword scalarKeyword Name ConstDirectives }
+
+ObjectTypeDefinition {
+  Description? typeKeyword Name ImplementsInterfaces? ConstDirectives? FieldsDefinition?
+}
+
+ObjectTypeExtension {
+  extendKeyword typeKeyword Name objectExtensionBody
+}
+
+InterfaceTypeDefinition {
+  Description? interfaceKeyword Name ImplementsInterfaces? ConstDirectives? FieldsDefinition?
+}
+
+InterfaceTypeExtension {
+  extendKeyword interfaceKeyword Name objectExtensionBody
+}
+
+objectExtensionBody {
+  ImplementsInterfaces ConstDirectives? FieldsDefinition? |
+  ConstDirectives FieldsDefinition? |
+  FieldsDefinition
+}
+
+ImplementsInterfaces { implementsKeyword "&"? NamedType ("&" NamedType)* }
+
+FieldsDefinition { bodyOpen FieldDefinition+ "}" }
+
+FieldDefinition { Description? Name ArgumentsDefinition? ":" typeRef ConstDirectives? }
+
+ArgumentsDefinition { "(" InputValueDefinition+ ")" }
+
+InputValueDefinition { Description? Name ":" typeRef DefaultValue? ConstDirectives? }
+
+UnionTypeDefinition { Description? unionKeyword Name ConstDirectives? UnionMemberTypes? }
+
+UnionTypeExtension {
+  extendKeyword unionKeyword Name (ConstDirectives? UnionMemberTypes | ConstDirectives)
+}
+
+UnionMemberTypes { "=" "|"? NamedType ("|" NamedType)* }
+
+EnumTypeDefinition { Description? enumKeyword Name ConstDirectives? EnumValuesDefinition? }
+
+EnumTypeExtension {
+  extendKeyword enumKeyword Name (ConstDirectives? EnumValuesDefinition | ConstDirectives)
+}
+
+EnumValuesDefinition { bodyOpen EnumValueDefinition+ "}" }
+
+EnumValueDefinition { Description? EnumValueName ConstDirectives? }
+
+EnumValueName[@name=EnumValue] { enumValueName }
+
+InputObjectTypeDefinition {
+  Description? inputKeyword Name ConstDirectives? InputFieldsDefinition?
+}
+
+InputObjectTypeExtension {
+  extendKeyword inputKeyword Name (ConstDirectives? InputFieldsDefinition | ConstDirectives)
+}
+
+InputFieldsDefinition { bodyOpen InputValueDefinition+ "}" }
+
+DirectiveDefinition {
+  Description? directiveKeyword "@" Name ArgumentsDefinition? repeatableKeyword? onKeyword DirectiveLocations
+}
+
+DirectiveLocations { "|"? DirectiveLocation ("|" DirectiveLocation)* }
+
+DirectiveLocation { locationName }
+
+@skip {} {
+  string { stringStart (stringContent | Escape)* stringEnd }
+
+  blockString { blockStringStart (blockStringContent | BlockEscape)* blockStringEnd }
+}
+
+@local tokens {
+  blockStringEnd { '"""' }
+  BlockEscape[@name=Escape] { '\\"""' }
+  blockStringContent { !["\\]+ | '"' | '""' | "\\" }
+  @precedence { blockStringEnd, blockStringContent }
+  @precedence { BlockEscape, blockStringContent }
+}
+
+@skip { space | Comment | "," }
+
+@external tokens escapeTokenizer from "./tokens.ts" { Escape }
+
+@external tokens numberTokenizer from "./tokens.ts" { IntValue, FloatValue }
+
+@external tokens bodyTokenizer from "./tokens.ts" { bodyOpen[@name="{"] }
+
+@external tokens nameTokenizer from "./tokens.ts" {
+  Name,
+  locationName[@name=Name],
+  fragmentName[@name=Name],
+  enumValueName[@name=Name],
+  queryKeyword[@name=query],
+  mutationKeyword[@name=mutation],
+  subscriptionKeyword[@name=subscription],
+  fragmentKeyword[@name=fragment],
+  onKeyword[@name=on],
+  trueKeyword[@name=true],
+  falseKeyword[@name=false],
+  nullKeyword[@name=null],
+  schemaKeyword[@name=schema],
+  extendKeyword[@name=extend],
+  scalarKeyword[@name=scalar],
+  typeKeyword[@name=type],
+  interfaceKeyword[@name=interface],
+  implementsKeyword[@name=implements],
+  unionKeyword[@name=union],
+  enumKeyword[@name=enum],
+  inputKeyword[@name=input],
+  directiveKeyword[@name=directive],
+  repeatableKeyword[@name=repeatable]
+}
+
+@tokens {
+  space { $[ \t\n\r\u{feff}]+ }
+
+  Comment { "#" ![\n\r]* }
+
+  stringStart { '"' }
+  stringEnd { '"' }
+  stringContent { !["\\\n\r]+ }
+  blockStringStart { '"""' }
+
+  @precedence { blockStringStart, stringStart }
+
+  "{" "}" "(" ")" "[" "]" ":" "=" "!" "$" "@" "&" "|" "..." ","
+}
+
+@external propSource graphqlHighlighting from "./highlight.ts"

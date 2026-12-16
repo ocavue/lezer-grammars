@@ -1,0 +1,140 @@
+ 1 │ # A typical module
+   │ └────────────────┴─ Comment · comment
+   │                     in Script
+ 2 │ import os
+   │ └────┤ └┴─ VariableName · variableName
+   │      └──── import · keyword
+   │            in Script › ImportStatement
+ 3 │ from dataclasses import dataclass
+   │ └──┤ └─────────┤ └────┤ └───────┴─ VariableName · variableName
+   │    │           │      └─────────── import · keyword
+   │    │           └────────────────── VariableName · variableName
+   │    └────────────────────────────── from · keyword
+   │                                    in Script › ImportStatement
+ 4 │
+ 5 │ PORT = 3306
+   │ └──┤ │ └──┴─ Number · number
+   │    │ └────── AssignOp · operator
+   │    └──────── VariableName · variableName
+   │              in Script › AssignStatement
+ 6 │ name = f"user-{PORT}"
+   │ └──┤ │ └─────┤│└──┤│└─ FormatString · string2        in Script › AssignStatement
+   │    │ │       ││   │└── "}" · punctuation             in Script › AssignStatement › FormatString › FormatReplacement
+   │    │ │       ││   └─── VariableName · variableName   in Script › AssignStatement › FormatString › FormatReplacement
+   │    │ │       │└─────── "{" · punctuation             in Script › AssignStatement › FormatString › FormatReplacement
+   │    │ │       └──────── FormatString · string2        in Script › AssignStatement
+   │    │ └──────────────── AssignOp · operator           in Script › AssignStatement
+   │    └────────────────── VariableName · variableName   in Script › AssignStatement
+ 7 │
+ 8 │
+ 9 │ @dataclass
+   │ │└───────┴─ VariableName · variableName
+   │ └────────── At · meta
+   │             in Script › DecoratedStatement › Decorator
+10 │ class Server:
+   │ └───┤ └────┤└─ ":"                        in Script › DecoratedStatement › ClassDefinition › Body
+   │     │      └── VariableName · className   in Script › DecoratedStatement › ClassDefinition
+   │     └───────── class · keyword            in Script › DecoratedStatement › ClassDefinition
+11 │     port: int
+   │     └──┤│ └─┴─ VariableName · variableName   in Script › DecoratedStatement › ClassDefinition › Body › AssignStatement › TypeDef
+   │        │└───── ":"                           in Script › DecoratedStatement › ClassDefinition › Body › AssignStatement › TypeDef
+   │        └────── VariableName · variableName   in Script › DecoratedStatement › ClassDefinition › Body › AssignStatement
+12 │
+13 │     async def start(self, *args, **kwargs):
+   │     └───┤ └─┤ └───┤│└──┤│ │└──┤│ └┤└────┤│└─ ":"                                      in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body
+   │         │   │     ││   ││ │   ││  │     │└── ")" · punctuation                        in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › ParamList
+   │         │   │     ││   ││ │   ││  │     └─── VariableName · variableName              in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › ParamList
+   │         │   │     ││   ││ │   ││  └───────── "**" · keyword                           in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › ParamList
+   │         │   │     ││   ││ │   │└──────────── "," · punctuation                        in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › ParamList
+   │         │   │     ││   ││ │   └───────────── VariableName · variableName              in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › ParamList
+   │         │   │     ││   ││ └───────────────── "*" · keyword                            in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › ParamList
+   │         │   │     ││   │└─────────────────── "," · punctuation                        in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › ParamList
+   │         │   │     ││   └──────────────────── VariableName · variableName              in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › ParamList
+   │         │   │     │└──────────────────────── "(" · punctuation                        in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › ParamList
+   │         │   │     └───────────────────────── VariableName · variableName.definition   in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition
+   │         │   └─────────────────────────────── def · keyword                            in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition
+   │         └─────────────────────────────────── async · keyword                          in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition
+14 │         text = await read("config.json")
+   │         └──┤ │ └───┤ └──┤│└───────────┤└─ ")" · punctuation             in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › AssignStatement › AwaitExpression › CallExpression › ArgList
+   │            │ │     │    ││            └── String · string               in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › AssignStatement › AwaitExpression › CallExpression › ArgList
+   │            │ │     │    │└─────────────── "(" · punctuation             in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › AssignStatement › AwaitExpression › CallExpression › ArgList
+   │            │ │     │    └──────────────── VariableName · variableName   in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › AssignStatement › AwaitExpression › CallExpression
+   │            │ │     └───────────────────── await · keyword               in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › AssignStatement › AwaitExpression
+   │            │ └─────────────────────────── AssignOp · operator           in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › AssignStatement
+   │            └───────────────────────────── VariableName · variableName   in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › AssignStatement
+15 │         return [x.strip() for x in text.split(",") if x]
+   │         └────┤ │││└───┤││ └─┤ │ └┤ └──┤│└───┤│└─┤│ └┤ │└─ "]" · punctuation             in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression
+   │              │ │││    │││   │ │  │    ││    ││  ││  │ └── VariableName · variableName   in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression
+   │              │ │││    │││   │ │  │    ││    ││  ││  └──── if · keyword                  in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression
+   │              │ │││    │││   │ │  │    ││    ││  │└─────── ")" · punctuation             in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression › CallExpression › ArgList
+   │              │ │││    │││   │ │  │    ││    ││  └──────── String · string               in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression › CallExpression › ArgList
+   │              │ │││    │││   │ │  │    ││    │└─────────── "(" · punctuation             in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression › CallExpression › ArgList
+   │              │ │││    │││   │ │  │    ││    └──────────── PropertyName · propertyName   in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression › CallExpression › MemberExpression
+   │              │ │││    │││   │ │  │    │└───────────────── "." · operator                in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression › CallExpression › MemberExpression
+   │              │ │││    │││   │ │  │    └────────────────── VariableName · variableName   in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression › CallExpression › MemberExpression
+   │              │ │││    │││   │ │  └─────────────────────── in · keyword                  in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression
+   │              │ │││    │││   │ └────────────────────────── VariableName · variableName   in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression
+   │              │ │││    │││   └──────────────────────────── for · keyword                 in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression
+   │              │ │││    ││└──────────────────────────────── ")" · punctuation             in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression › CallExpression › ArgList
+   │              │ │││    │└───────────────────────────────── "(" · punctuation             in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression › CallExpression › ArgList
+   │              │ │││    └────────────────────────────────── PropertyName · propertyName   in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression › CallExpression › MemberExpression
+   │              │ ││└─────────────────────────────────────── "." · operator                in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression › CallExpression › MemberExpression
+   │              │ │└──────────────────────────────────────── VariableName · variableName   in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression › CallExpression › MemberExpression
+   │              │ └───────────────────────────────────────── "[" · punctuation             in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement › ArrayComprehensionExpression
+   │              └─────────────────────────────────────────── return · keyword              in Script › DecoratedStatement › ClassDefinition › Body › FunctionDefinition › Body › ReturnStatement
+16 │
+17 │
+18 │ def add(a, b=1):
+   │ └─┤ └─┤│││ ││││└─ ":"                                      in Script › FunctionDefinition › Body
+   │   │   ││││ │││└── ")" · punctuation                        in Script › FunctionDefinition › ParamList
+   │   │   ││││ ││└─── Number · number                          in Script › FunctionDefinition › ParamList
+   │   │   ││││ │└──── AssignOp · operator                      in Script › FunctionDefinition › ParamList
+   │   │   ││││ └───── VariableName · variableName              in Script › FunctionDefinition › ParamList
+   │   │   │││└─────── "," · punctuation                        in Script › FunctionDefinition › ParamList
+   │   │   ││└──────── VariableName · variableName              in Script › FunctionDefinition › ParamList
+   │   │   │└───────── "(" · punctuation                        in Script › FunctionDefinition › ParamList
+   │   │   └────────── VariableName · variableName.definition   in Script › FunctionDefinition
+   │   └────────────── def · keyword                            in Script › FunctionDefinition
+19 │     if a > b:
+   │     └┤ │ │ │└─ ":"                           in Script › FunctionDefinition › Body › IfStatement › Body
+   │      │ │ │ └── VariableName · variableName   in Script › FunctionDefinition › Body › IfStatement › BinaryExpression
+   │      │ │ └──── CompareOp · operator          in Script › FunctionDefinition › Body › IfStatement › BinaryExpression
+   │      │ └────── VariableName · variableName   in Script › FunctionDefinition › Body › IfStatement › BinaryExpression
+   │      └──────── if · keyword                  in Script › FunctionDefinition › Body › IfStatement
+20 │         return a
+   │         └────┤ └─ VariableName · variableName
+   │              └─── return · keyword
+   │                   in Script › FunctionDefinition › Body › IfStatement › Body › ReturnStatement
+21 │     elif a == b:
+   │     └──┤ │ └┤ │└─ ":"                           in Script › FunctionDefinition › Body › IfStatement › Body
+   │        │ │  │ └── VariableName · variableName   in Script › FunctionDefinition › Body › IfStatement › BinaryExpression
+   │        │ │  └──── CompareOp · operator          in Script › FunctionDefinition › Body › IfStatement › BinaryExpression
+   │        │ └─────── VariableName · variableName   in Script › FunctionDefinition › Body › IfStatement › BinaryExpression
+   │        └───────── elif · keyword                in Script › FunctionDefinition › Body › IfStatement
+22 │         return lambda: a ** 2
+   │         └────┤ └────┤│ │ └┤ └─ Number · number               in Script › FunctionDefinition › Body › IfStatement › Body › ReturnStatement › LambdaExpression › BinaryExpression
+   │              │      ││ │  └─── "**" · operator               in Script › FunctionDefinition › Body › IfStatement › Body › ReturnStatement › LambdaExpression › BinaryExpression › ArithOp
+   │              │      ││ └────── VariableName · variableName   in Script › FunctionDefinition › Body › IfStatement › Body › ReturnStatement › LambdaExpression › BinaryExpression
+   │              │      │└──────── ":"                           in Script › FunctionDefinition › Body › IfStatement › Body › ReturnStatement › LambdaExpression
+   │              │      │└──────── ParamList                     in Script › FunctionDefinition › Body › IfStatement › Body › ReturnStatement › LambdaExpression
+   │              │      └───────── lambda · keyword              in Script › FunctionDefinition › Body › IfStatement › Body › ReturnStatement › LambdaExpression
+   │              └──────────────── return · keyword              in Script › FunctionDefinition › Body › IfStatement › Body › ReturnStatement
+23 │     for x in range(3):
+   │     └─┤ │ └┤ └───┤│││└─ ":"                           in Script › FunctionDefinition › Body › ForStatement › Body
+   │       │ │  │     │││└── ")" · punctuation             in Script › FunctionDefinition › Body › ForStatement › CallExpression › ArgList
+   │       │ │  │     ││└─── Number · number               in Script › FunctionDefinition › Body › ForStatement › CallExpression › ArgList
+   │       │ │  │     │└──── "(" · punctuation             in Script › FunctionDefinition › Body › ForStatement › CallExpression › ArgList
+   │       │ │  │     └───── VariableName · variableName   in Script › FunctionDefinition › Body › ForStatement › CallExpression
+   │       │ │  └─────────── in · keyword                  in Script › FunctionDefinition › Body › ForStatement
+   │       │ └────────────── VariableName · variableName   in Script › FunctionDefinition › Body › ForStatement
+   │       └──────────────── for · keyword                 in Script › FunctionDefinition › Body › ForStatement
+24 │         print(x)
+   │         └───┤││└─ ")" · punctuation             in Script › FunctionDefinition › Body › ForStatement › Body › ExpressionStatement › CallExpression › ArgList
+   │             ││└── VariableName · variableName   in Script › FunctionDefinition › Body › ForStatement › Body › ExpressionStatement › CallExpression › ArgList
+   │             │└─── "(" · punctuation             in Script › FunctionDefinition › Body › ForStatement › Body › ExpressionStatement › CallExpression › ArgList
+   │             └──── VariableName · variableName   in Script › FunctionDefinition › Body › ForStatement › Body › ExpressionStatement › CallExpression
+25 │     return a + b
+   │     └────┤ │ │ └─ VariableName · variableName   in Script › FunctionDefinition › Body › ReturnStatement › BinaryExpression
+   │          │ │ └─── ArithOp · operator            in Script › FunctionDefinition › Body › ReturnStatement › BinaryExpression
+   │          │ └───── VariableName · variableName   in Script › FunctionDefinition › Body › ReturnStatement › BinaryExpression
+   │          └─────── return · keyword              in Script › FunctionDefinition › Body › ReturnStatement
