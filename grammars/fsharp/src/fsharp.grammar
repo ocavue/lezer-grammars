@@ -1,0 +1,87 @@
+@top Program { body }
+@external propSource highlighting from "./highlight.ts"
+@context layout from "./tokens.ts"
+@external tokens contextual from "./tokens.ts" { indent, dedent, newline, innerBreak, caseBreak, directiveBreak, AttributeEnd }
+@external tokens literals from "./tokens.ts" { Comment, String, Character, Operator, Equal, Arrow, Bar, Dot, Colon }
+@skip { space | Comment }
+
+body { newline* (statement newline+)* statement? }
+Block { indent body dedent }
+statement {
+  Attribute !attr (TypeDeclaration | LetDeclaration | MemberDeclaration) |
+  LetDeclaration | AndDeclaration | TypeDeclaration | ModuleDeclaration | OpenDeclaration |
+  MemberDeclaration | ValueDeclaration | MatchExpression | Case |
+  IfExpression | LoopExpression | TryExpression | Directive | Expression Block?
+}
+
+LetDeclaration { LetKeyword Binding }
+AndDeclaration { AndKeyword head+ (Equal rhs?)? Block? }
+Binding {
+  (VariableName !binding Equal | Pattern Equal) (rhs Block? | Block | directiveBreak Directive Block?) |
+  Pattern Block
+}
+Pattern { head+ }
+head { Hash | atom | Operator | Dot | Colon | Arrow | Bar | "," | ";" }
+TypeDeclaration { TypeKeyword head+ (Equal rhs?)? Block? }
+ModuleDeclaration { ModuleKeyword head+ (Equal rhs?)? Block? }
+OpenDeclaration { OpenKeyword head+ Block? }
+MemberDeclaration { MemberKeyword head+ (Equal rhs?)? Block? }
+ValueDeclaration { ValKeyword head+ Block? }
+MatchExpression { MatchKeyword rhs? Block? (caseBreak Case)* }
+IfExpression { IfKeyword rhs? Block? }
+LoopExpression { LoopKeyword rhs? Block? }
+TryExpression { HandlerKeyword rhs? Block? }
+Case { Bar CasePattern? (Arrow rhs?)? Block? }
+CasePattern { (atom | Operator | Dot | Colon | Equal | Bar | "," | ";")+ }
+
+rhs[@name=Expression] { (operand | op | special)+ }
+Expression { (operand | op | Keyword) (operand | op | special)* }
+operand { application | BinaryExpression }
+BinaryExpression { application (!infix Operator (!apply application)?)+ }
+application { primary | ApplicationExpression }
+primary { simple | FieldExpression }
+FieldExpression { simple (!field Dot Property)+ }
+Property { VariableName | TypeName | ListExpression | ParenthesizedExpression }
+@precedence { attr, binding, field @left, apply @left, infix @left }
+
+ApplicationExpression { primary !apply primary (!apply primary)* }
+simple { VariableName | TypeName | TypeVariable | Number | String | Boolean | Character |
+  ParenthesizedExpression | ListExpression | ArrayExpression | RecordExpression | Attribute | Null }
+atom { simple | Keyword | HandlerKeyword | MemberKeyword | ValKeyword | TypeKeyword }
+op { Hash | Operator | Dot | Equal | Arrow | Colon | "," | ";" }
+special { AndKeyword | Keyword | LetKeyword | MatchKeyword | TypeKeyword | ModuleKeyword | OpenKeyword |
+  MemberKeyword | ValKeyword | IfKeyword | LoopKeyword | HandlerKeyword | Bar }
+ParenthesizedExpression { "(" contents ")" }
+ListExpression { "[" contents "]" }
+ArrayExpression { "[|" contents "|]" }
+RecordExpression { "{" contents "}" }
+Attribute { "[<" contents AttributeEnd }
+contents { (operand | special | op | innerBreak | Directive)* }
+
+@external specialize {VariableName} specialize from "./tokens.ts" {
+  AndKeyword, LetKeyword, TypeKeyword, ModuleKeyword, OpenKeyword, MemberKeyword, ValKeyword,
+  MatchKeyword, IfKeyword, LoopKeyword, HandlerKeyword, Keyword, Boolean, Null
+}
+@tokens {
+  "(" ")" "[" "]" "[|" "|]" "[<" "{" "}" "," ";"
+  space { $[ \t\u{FEFF}]+ }
+  Hash { "#" }
+  @precedence { Directive, Hash }
+  Directive {
+    "#" ("if" | "else" | "endif" | "nowarn" | "r" | "load" | "I" | "line" |
+      "light" | "time" | "quit" | "help" | "indent" | "silentCd" | "cd" | "reset")
+    ($[ \t"] ![\r\n]*)?
+  }
+  start { @asciiLetter | "_" | $[\u{80}-\u{FEFE}\u{FF00}-\u{FFFF}] }
+  rest { start | @digit | "'" }
+  VariableName { start rest* | "``" ![\r\n`]+ "``" }
+  TypeName { $[A-Z] rest* }
+  TypeVariable { "'" $[ \t]* VariableName }
+  digits { @digit (@digit | "_")* }
+  Number {
+    ("0" $[xX] (@digit | $[a-fA-F_])+ | "0" $[bB] $[01_]+ | "0" $[oO] $[0-7_]+ |
+     digits ("." digits)? ($[eE] $[+\-]? digits)?) @asciiLetter*
+  }
+  @precedence { TypeName, VariableName }
+}
+@detectDelim

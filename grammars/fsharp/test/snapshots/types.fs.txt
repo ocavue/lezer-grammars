@@ -1,0 +1,75 @@
+ 1 │ namespace Storage
+   │ └───────┤ └─────┴─ TypeName · typeName
+   │         └───────── ModuleKeyword · keyword
+   │                    in Program › ModuleDeclaration
+ 2 │ open System
+   │ └──┤ └────┴─ TypeName · typeName
+   │    └──────── OpenKeyword · keyword
+   │              in Program › OpenDeclaration
+ 3 │
+ 4 │ [<Struct>]
+   │ └┤└────┤└┴─ AttributeEnd · punctuation
+   │  │     └─── TypeName · typeName
+   │  └───────── "[<" · punctuation
+   │             in Program › Expression › Attribute
+ 5 │ type Box<'a> = { Value: 'a }
+   │ └──┤ └─┤│└┤│ │ │ └───┤│ └┤ └─ "}" · punctuation         in Program › TypeDeclaration › Expression › RecordExpression
+   │    │   ││ ││ │ │     ││  └─── TypeVariable · typeName   in Program › TypeDeclaration › Expression › RecordExpression
+   │    │   ││ ││ │ │     │└────── Colon · operator          in Program › TypeDeclaration › Expression › RecordExpression
+   │    │   ││ ││ │ │     └─────── TypeName · typeName       in Program › TypeDeclaration › Expression › RecordExpression
+   │    │   ││ ││ │ └───────────── "{" · punctuation         in Program › TypeDeclaration › Expression › RecordExpression
+   │    │   ││ ││ └─────────────── Equal · operator          in Program › TypeDeclaration
+   │    │   ││ │└───────────────── Operator · operator       in Program › TypeDeclaration
+   │    │   ││ └────────────────── TypeVariable · typeName   in Program › TypeDeclaration
+   │    │   │└──────────────────── Operator · operator       in Program › TypeDeclaration
+   │    │   └───────────────────── TypeName · typeName       in Program › TypeDeclaration
+   │    └───────────────────────── TypeKeyword · keyword     in Program › TypeDeclaration
+ 6 │
+ 7 │ type Counter(start: int) =
+   │ └──┤ └─────┤│└───┤│ └─┤│ └─ Equal · operator              in Program › TypeDeclaration
+   │    │       ││    ││   │└─── ")" · punctuation             in Program › TypeDeclaration › ParenthesizedExpression
+   │    │       ││    ││   └──── VariableName · variableName   in Program › TypeDeclaration › ParenthesizedExpression
+   │    │       ││    │└──────── Colon · operator              in Program › TypeDeclaration › ParenthesizedExpression
+   │    │       ││    └───────── VariableName · variableName   in Program › TypeDeclaration › ParenthesizedExpression
+   │    │       │└────────────── "(" · punctuation             in Program › TypeDeclaration › ParenthesizedExpression
+   │    │       └─────────────── TypeName · typeName           in Program › TypeDeclaration
+   │    └─────────────────────── TypeKeyword · keyword         in Program › TypeDeclaration
+ 8 │     let mutable count = start
+   │     └─┤ └─────┤ └───┤ │ └───┴─ VariableName · variableName   in Program › TypeDeclaration › Block › LetDeclaration › Binding › Expression
+   │       │       │     │ └─────── Equal · operator              in Program › TypeDeclaration › Block › LetDeclaration › Binding
+   │       │       │     └───────── VariableName · variableName   in Program › TypeDeclaration › Block › LetDeclaration › Binding › Pattern
+   │       │       └─────────────── Keyword · keyword             in Program › TypeDeclaration › Block › LetDeclaration › Binding › Pattern
+   │       └─────────────────────── LetKeyword · keyword          in Program › TypeDeclaration › Block › LetDeclaration
+ 9 │     member _.Next() =
+   │     └────┤ ││└──┤││ └─ Equal · operator              in Program › TypeDeclaration › Block › MemberDeclaration
+   │          │ ││   ││└─── ")" · punctuation             in Program › TypeDeclaration › Block › MemberDeclaration › ParenthesizedExpression
+   │          │ ││   │└──── "(" · punctuation             in Program › TypeDeclaration › Block › MemberDeclaration › ParenthesizedExpression
+   │          │ ││   └───── TypeName · typeName           in Program › TypeDeclaration › Block › MemberDeclaration
+   │          │ │└───────── Dot · punctuation             in Program › TypeDeclaration › Block › MemberDeclaration
+   │          │ └────────── VariableName · variableName   in Program › TypeDeclaration › Block › MemberDeclaration
+   │          └──────────── MemberKeyword · keyword       in Program › TypeDeclaration › Block › MemberDeclaration
+10 │         count <- count + 1
+   │         └───┤ └┤ └───┤ │ └─ Number · number
+   │             │  │     │ └─── Operator · operator
+   │             │  │     └───── VariableName · variableName
+   │             │  └─────────── Operator · operator
+   │             └────────────── VariableName · variableName
+   │                             in Program › TypeDeclaration › Block › MemberDeclaration › Block › Expression › BinaryExpression
+11 │         count
+   │         └───┴─ VariableName · variableName
+   │                in Program › TypeDeclaration › Block › MemberDeclaration › Block › Expression
+12 │     interface IDisposable with
+   │     └───────┤ └─────────┤ └──┴─ HandlerKeyword · keyword
+   │             │           └────── TypeName · typeName
+   │             └────────────────── MemberKeyword · keyword
+   │                                 in Program › TypeDeclaration › Block › MemberDeclaration
+13 │         member _.Dispose() = ()
+   │         └────┤ ││└─────┤││ │ │└─ ")" · punctuation             in Program › TypeDeclaration › Block › MemberDeclaration › Block › MemberDeclaration › Expression › ParenthesizedExpression
+   │              │ ││      │││ │ └── "(" · punctuation             in Program › TypeDeclaration › Block › MemberDeclaration › Block › MemberDeclaration › Expression › ParenthesizedExpression
+   │              │ ││      │││ └──── Equal · operator              in Program › TypeDeclaration › Block › MemberDeclaration › Block › MemberDeclaration
+   │              │ ││      ││└────── ")" · punctuation             in Program › TypeDeclaration › Block › MemberDeclaration › Block › MemberDeclaration › ParenthesizedExpression
+   │              │ ││      │└─────── "(" · punctuation             in Program › TypeDeclaration › Block › MemberDeclaration › Block › MemberDeclaration › ParenthesizedExpression
+   │              │ ││      └──────── TypeName · typeName           in Program › TypeDeclaration › Block › MemberDeclaration › Block › MemberDeclaration
+   │              │ │└─────────────── Dot · punctuation             in Program › TypeDeclaration › Block › MemberDeclaration › Block › MemberDeclaration
+   │              │ └──────────────── VariableName · variableName   in Program › TypeDeclaration › Block › MemberDeclaration › Block › MemberDeclaration
+   │              └────────────────── MemberKeyword · keyword       in Program › TypeDeclaration › Block › MemberDeclaration › Block › MemberDeclaration
