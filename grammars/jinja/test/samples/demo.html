@@ -1,0 +1,24 @@
+{# Product list #}
+{% extends "base.html" %}
+
+{% block title %}{{ category.name | title }}{% endblock %}
+
+{% block content %}
+<h1>{{ category.name }}</h1>
+<ul class="products">
+{% for product in products if product.visible %}
+  <li class="{{ loop.cycle('odd', 'even') }}">
+    <a href="{{ url_for('product', id=product.id) }}">{{ product.name }}</a>
+    {% if product.stock > 0 and not product.archived %}
+      <span>{{ "%.2f" | format(product.price) }} €</span>
+    {% else %}
+      <span class="sold-out">Sold out</span>
+    {% endif %}
+  </li>
+{% else %}
+  <li>No products yet.</li>
+{% endfor %}
+</ul>
+{% set total = products | sum(attribute='price') %}
+<p>{{ products | length }} products, {{ total | round(2) }} € in total</p>
+{% endblock %}

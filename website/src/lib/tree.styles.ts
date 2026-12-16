@@ -1,0 +1,88 @@
+import * as stylex from '@stylexjs/stylex'
+
+import { media } from '../styles/media.stylex.ts'
+import {
+  colors,
+  fonts,
+  fontSizes,
+  lineHeights,
+  motion,
+  radii,
+  sizes,
+  space,
+  syntax,
+} from '../styles/tokens.stylex.ts'
+
+export const treeStyles = stylex.create({
+  list: {
+    margin: 0,
+    padding: 0,
+    listStyle: 'none',
+    fontFamily: fonts.mono,
+    fontSize: fontSizes.xs,
+    lineHeight: lineHeights.code,
+  },
+  row: {
+    display: 'flex',
+    alignItems: 'stretch',
+    width: '100%',
+    minWidth: 'max-content',
+    minHeight: { default: 'auto', [media.coarse]: sizes.touchTarget },
+    paddingBlock: 0,
+    paddingInline: space.sm,
+    borderWidth: 0,
+    borderRadius: radii.sm,
+    color: colors.text,
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': colors.surfaceHover,
+    },
+    font: 'inherit',
+    textAlign: 'start',
+    cursor: 'pointer',
+    transitionProperty: 'background-color',
+    transitionDuration: motion.fast,
+  },
+  active: {
+    backgroundColor: {
+      default: colors.accentSoft,
+      ':hover': colors.accentSoft,
+    },
+  },
+  indent: (depth: number) => ({
+    flexShrink: 0,
+    width: `calc(${depth} * ${space.md})`,
+    backgroundImage: `repeating-linear-gradient(to right, transparent 0 ${space.xs}, ${colors.border} ${space.xs} calc(${space.xs} + ${sizes.hairline}), transparent calc(${space.xs} + ${sizes.hairline}) ${space.md})`,
+  }),
+  name: {
+    color: syntax.property,
+    paddingInlineEnd: space.sm,
+  },
+  errorName: {
+    color: colors.danger,
+  },
+  text: {
+    color: syntax.string,
+    paddingInlineEnd: space.sm,
+    whiteSpace: 'pre',
+  },
+  range: {
+    marginInlineStart: 'auto',
+    paddingInlineStart: space.md,
+    color: colors.textFaint,
+  },
+  badge: {
+    alignSelf: 'center',
+    marginInline: space.xs,
+    lineHeight: 1.4,
+    paddingInline: space.xxs,
+    borderRadius: radii.sm,
+    fontSize: '0.85em',
+    backgroundColor: colors.surfaceSunken,
+  },
+  truncated: {
+    paddingBlock: space.xs,
+    paddingInline: space.sm,
+    color: colors.textFaint,
+  },
+})
