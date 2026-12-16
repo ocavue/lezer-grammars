@@ -1,0 +1,68 @@
+ 1 │ <div>
+   │ └───┴─ Text · punctuation
+   │        in Template
+ 2 │     {{- value -}}
+   │ └──┤└─┤ └───┤ └─┴─ "}}" · punctuation            in Template › Interpolation
+   │    │  │     └───── VariableName · variableName   in Template › Interpolation
+   │    │  └─────────── "{{" · punctuation            in Template › Interpolation
+   │    └────────────── Text · punctuation            in Template
+ 3 │     {{~ value ~}}
+   │ └──┤└─┤ └───┤ └─┴─ "}}" · punctuation            in Template › Interpolation
+   │    │  │     └───── VariableName · variableName   in Template › Interpolation
+   │    │  └─────────── "{{" · punctuation            in Template › Interpolation
+   │    └────────────── Text                          in Template
+ 4 │     {%- if x -%}
+   │ └──┤└─┤ └┤ │ └─┴─ "%}" · punctuation            in Template › IfStatement › Tag
+   │    │  │  │ └───── VariableName · variableName   in Template › IfStatement › Tag
+   │    │  │  └─────── if · keyword                  in Template › IfStatement › Tag
+   │    │  └────────── "{%" · punctuation            in Template › IfStatement › Tag
+   │    └───────────── Text                          in Template
+ 5 │         yes
+   │ └─────────┴─ Text
+   │              in Template › IfStatement
+ 6 │     {%~ endif ~%}
+   │ └──┤└─┤ └───┤ └─┴─ "%}" · punctuation   in Template › IfStatement › EndTag
+   │    │  │     └───── endif · keyword      in Template › IfStatement › EndTag
+   │    │  └─────────── "{%" · punctuation   in Template › IfStatement › EndTag
+   │    └────────────── Text                 in Template › IfStatement
+ 7 │     {#- trimmed comment -#}
+   │ └──┤└─┤└────────────────┤└┴─ "#}" · comment.punctuation   in Template › Comment
+   │    │  │                 └─── Comment · comment            in Template
+   │    │  └───────────────────── "{#" · comment.punctuation   in Template › Comment
+   │    └──────────────────────── Text                         in Template
+ 8 │ </div>
+   │ └────┴─ Text
+   │         in Template
+ 9 │ {% verbatim %}
+   │ └┤ └──────┤ └┴─ "%}" · punctuation
+   │  │        └──── verbatim · keyword
+   │  └───────────── "{%" · punctuation
+   │                 in Template › VerbatimStatement › Tag
+10 │     {{ not parsed }} {% if %}
+   │ └───────────────────────────┴─ RawText
+   │                                in Template › VerbatimStatement
+11 │ {% endverbatim %}
+   │ └┤ └─────────┤ └┴─ "%}" · punctuation
+   │  │           └──── endverbatim · keyword
+   │  └──────────────── "{%" · punctuation
+   │                    in Template › VerbatimStatement › EndTag
+12 │ {%- verbatim -%}raw{%- endverbatim -%}
+   │ └─┤ └──────┤ └─┤└─┤└─┤ └─────────┤ └─┴─ "%}" · punctuation      in Template › VerbatimStatement › EndTag
+   │   │        │   │  │  │           └───── endverbatim · keyword   in Template › VerbatimStatement › EndTag
+   │   │        │   │  │  └───────────────── "{%" · punctuation      in Template › VerbatimStatement › EndTag
+   │   │        │   │  └──────────────────── RawText                 in Template › VerbatimStatement
+   │   │        │   └─────────────────────── "%}" · punctuation      in Template › VerbatimStatement › Tag
+   │   │        └─────────────────────────── verbatim · keyword      in Template › VerbatimStatement › Tag
+   │   └──────────────────────────────────── "{%" · punctuation      in Template › VerbatimStatement › Tag
+13 │ {#
+   │ └┴─ "{#" · comment.punctuation
+   │     in Template › Comment
+14 │   multi-line
+   │ └──────────┴─ Comment · comment
+   │               in Template
+15 │   comment with {{ tags }} and {% tags %}
+   │ └──────────────────────────────────────┴─ Comment · comment
+   │                                           in Template
+16 │ #}
+   │ └┴─ "#}" · comment.punctuation
+   │     in Template › Comment
