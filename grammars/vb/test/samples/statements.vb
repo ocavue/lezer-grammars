@@ -79,6 +79,15 @@ Module Statements
 
         Dim arr(9) As Integer
         ReDim Preserve arr(19)
+        For arr(0) = 1 To 3
+        Next
+        For Each arr(1) In New Integer() {1, 2}
+        Next
+        Dim act As Action = Sub() If arr(0) > 1 Then arr = Nothing Else Console.WriteLine()
+        Task.Run(Sub() If arr Is Nothing Then Console.WriteLine())
+        Dim value = Function()
+                        Return 1
+                    End Function()
         Erase arr
 
         On Error GoTo Handler

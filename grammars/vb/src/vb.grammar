@@ -74,7 +74,7 @@ modifier {
   publicKw | privateKw | protectedKw | friendKw | sharedKw | shadowsKw | overloadsKw |
   overridesKw | overridableKw | notoverridableKw | mustinheritKw | notinheritableKw |
   partialKw | readonlyKw | writeonlyKw | witheventsKw | defaultKw | wideningKw |
-  narrowingKw | staticKw | asyncKw | iteratorKw | dimKw | constKw
+  narrowingKw | staticKw | asyncKw ~async | iteratorKw ~async | dimKw | constKw
 }
 
 declaration {
@@ -188,11 +188,11 @@ Accessor {
 }
 
 EventDeclaration {
-  prefix? eventKw PropertyDefinition (ParamList | asKw type)? ImplementsClause?
+  prefix? eventKw VariableDefinition (ParamList | asKw type)? ImplementsClause?
 }
 
 CustomEventDeclaration {
-  attrs? modifiers? customKw modifiers? eventKw PropertyDefinition asKw type ImplementsClause? eos blank* EventAccessor+ endKw eventKw
+  attrs? modifiers? customKw modifiers? eventKw VariableDefinition asKw type ImplementsClause? eos blank* EventAccessor+ endKw eventKw
 }
 
 accessorHead { attrs? modifiers? }
@@ -281,7 +281,7 @@ ForEachStatement {
   forKw eachKw loopVariable inKw expression eos line* nextKw (expression ("," expression)*)?
 }
 
-loopVariable { VariableDefinition "?"? (asKw type)? }
+loopVariable { VariableDefinition "?"? (asKw type)? | loopElement[@name=CallExpression] { VariableName ArgList } }
 
 DoStatement {
   doKw ((whileKw | untilKw) expression)? eos line* loopKw ((whileKw | untilKw) expression)?
@@ -299,8 +299,11 @@ UsingStatement {
   usingKw usingResource ("," usingResource)* eos line* endKw usingKw
 }
 
+usingDeclaration[@dynamicPrecedence=1] { VariableDefinition "=" expression }
+
 usingResource {
   VariableDefinition asKw (NewExpression | type) ("=" expression)? |
+  usingDeclaration |
   expression
 }
 
@@ -341,7 +344,10 @@ lambdaStatement {
   lambdaReturn[@name=ReturnStatement] { returnKw } |
   ExitStatement |
   RaiseEventStatement |
-  AddHandlerStatement
+  AddHandlerStatement |
+  lambdaIf[@name=SingleLineIfStatement] {
+    ifKw expression thenKw lambdaStatement (!else elseKw lambdaStatement)?
+  }
 }
 
 ExpressionStatement {
@@ -438,7 +444,7 @@ postfixExpression {
 }
 
 MemberExpression {
-  postfixExpression? !member ("." | "?.") PropertyName
+  postfixExpression? !member ("." | "?.") PropertyName ~field
 }
 
 CallExpression {
@@ -482,7 +488,8 @@ primary {
   GetTypeExpression |
   NameOfExpression |
   IfExpression |
-  GetXmlNamespaceExpression
+  GetXmlNamespaceExpression |
+  blockLambda
 }
 
 ParenthesizedExpression { "(" expression ~ifx ")" }
@@ -517,7 +524,9 @@ initializer {
 
 ObjectInitializer { "{" (FieldInitializer ("," FieldInitializer)*)? "}" }
 
-FieldInitializer { keyKw? expression }
+FieldInitializer { keyKw? (namedField | expression) }
+
+namedField[@dynamicPrecedence=1] { "." PropertyDefinition ~field "=" expression }
 
 CollectionInitializer { "{" (expression ("," expression)*)? "}" }
 
@@ -539,10 +548,16 @@ IfExpression { ifKw ~ifx ArgList }
 
 GetXmlNamespaceExpression { getxmlnamespaceKw "(" Identifier? ")" }
 
+lambdaPrefix { (asyncKw ~async | iteratorKw ~async)+ }
+
 LambdaExpression {
-  (asyncKw | iteratorKw)* (
-    functionKw ParamList (!lambda expression | returnType? newline line* endKw functionKw) |
-    subKw ParamList (!lambda lambdaStatement | newline line* endKw subKw)
+  lambdaPrefix? (functionKw ParamList !lambda expression | subKw ParamList !lambda lambdaStatement)
+}
+
+blockLambda[@name=LambdaExpression] {
+  lambdaPrefix? (
+    functionKw ParamList returnType? newline line* endKw functionKw |
+    subKw ParamList newline line* endKw subKw
   )
 }
 
@@ -587,7 +602,9 @@ OrderByClause { orderKw byKw orderings }
 
 orderings { ordering !query | orderings !query "," ordering }
 
-LetClause { letKw queryExpressions }
+LetClause { letKw letBinding (!query "," letBinding)* }
+
+letBinding { VariableDefinition (asKw type)? "=" expression !query }
 
 PartitionClause { (skipKw | takeKw) whileKw? expression }
 
@@ -639,8 +656,8 @@ Interpolation {
 }
 
 Identifier { identifier }
-VariableName { identifier }
-VariableDefinition { identifier }
+VariableName { identifier ~name }
+VariableDefinition { identifier ~name }
 TypeName { identifier }
 TypeDefinition { identifier }
 PropertyName { identifier }
@@ -674,17 +691,18 @@ ArgumentName { identifier }
 
 @external tokens newlineTokenizer from "./tokens.ts" { newline, eof, continuationNewline }
 
-@external tokens labelTokenizer from "./tokens.ts" { labelDef[@name=LabelName] }
-
 @external tokens bareArgsTokenizer from "./tokens.ts" { bareArgs }
 
-@external tokens parenTokenizer from "./tokens.ts" { typeArgsOpen[@name="("] }
-
-@external tokens lessThanTokenizer from "./tokens.ts" { XmlLiteral, attrOpen[@name="<"] }
+@external tokens punctuationTokenizer from "./tokens.ts" {
+  XmlLiteral,
+  attrOpen[@name="<"],
+  typeArgsOpen[@name="("]
+}
 
 
 
 @external tokens wordTokenizer from "./tokens.ts" {
+  labelDef[@name=LabelName],
   identifier,
   endStatementKw[@name=end],
   fromBraceKw[@name=from],

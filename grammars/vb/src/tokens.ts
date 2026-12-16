@@ -5,11 +5,9 @@ import * as terms from './parser.gen.terms.ts'
 import {
   AMPERSAND,
   APOSTROPHE,
-  AT,
   BYTE_ORDER_MARK,
   CARRIAGE_RETURN,
   COLON,
-  COMMA,
   DOLLAR,
   DOT,
   DOUBLE_QUOTE,
@@ -45,351 +43,75 @@ import {
   ZERO,
 } from './unicode.ts'
 
-const reservedWords = new Map<string, number>([
-  ['addhandler', terms.addhandlerKw],
-  ['addressof', terms.addressofKw],
-  ['alias', terms.aliasKw],
-  ['and', terms.andKw],
-  ['andalso', terms.andalsoKw],
-  ['as', terms.asKw],
-  ['boolean', terms.booleanKw],
-  ['byref', terms.byrefKw],
-  ['byte', terms.byteKw],
-  ['byval', terms.byvalKw],
-  ['call', terms.callKw],
-  ['case', terms.caseKw],
-  ['catch', terms.catchKw],
-  ['cbool', terms.cboolKw],
-  ['cbyte', terms.cbyteKw],
-  ['cchar', terms.ccharKw],
-  ['cdate', terms.cdateKw],
-  ['cdbl', terms.cdblKw],
-  ['cdec', terms.cdecKw],
-  ['char', terms.charKw],
-  ['cint', terms.cintKw],
-  ['class', terms.classKw],
-  ['clng', terms.clngKw],
-  ['cobj', terms.cobjKw],
-  ['const', terms.constKw],
-  ['continue', terms.continueKw],
-  ['csbyte', terms.csbyteKw],
-  ['cshort', terms.cshortKw],
-  ['csng', terms.csngKw],
-  ['cstr', terms.cstrKw],
-  ['ctype', terms.ctypeKw],
-  ['cuint', terms.cuintKw],
-  ['culng', terms.culngKw],
-  ['cushort', terms.cushortKw],
-  ['date', terms.dateKw],
-  ['decimal', terms.decimalKw],
-  ['declare', terms.declareKw],
-  ['default', terms.defaultKw],
-  ['delegate', terms.delegateKw],
-  ['dim', terms.dimKw],
-  ['directcast', terms.directcastKw],
-  ['do', terms.doKw],
-  ['double', terms.doubleKw],
-  ['each', terms.eachKw],
-  ['else', terms.elseKw],
-  ['elseif', terms.elseifKw],
-  ['end', terms.endKw],
-  ['enum', terms.enumKw],
-  ['erase', terms.eraseKw],
-  ['error', terms.errorKw],
-  ['event', terms.eventKw],
-  ['exit', terms.exitKw],
-  ['false', terms.falseKw],
-  ['finally', terms.finallyKw],
-  ['for', terms.forKw],
-  ['friend', terms.friendKw],
-  ['function', terms.functionKw],
-  ['get', terms.getKw],
-  ['gettype', terms.gettypeKw],
-  ['getxmlnamespace', terms.getxmlnamespaceKw],
-  ['global', terms.globalKw],
-  ['gosub', terms.gosubKw],
-  ['goto', terms.gotoKw],
-  ['handles', terms.handlesKw],
-  ['if', terms.ifKw],
-  ['implements', terms.implementsKw],
-  ['imports', terms.importsKw],
-  ['in', terms.inKw],
-  ['inherits', terms.inheritsKw],
-  ['integer', terms.integerKw],
-  ['interface', terms.interfaceKw],
-  ['is', terms.isKw],
-  ['isnot', terms.isnotKw],
-  ['let', terms.letKw],
-  ['lib', terms.libKw],
-  ['like', terms.likeKw],
-  ['long', terms.longKw],
-  ['loop', terms.loopKw],
-  ['me', terms.meKw],
-  ['mod', terms.modKw],
-  ['module', terms.moduleKw],
-  ['mustinherit', terms.mustinheritKw],
-  ['mustoverride', terms.mustoverrideKw],
-  ['mybase', terms.mybaseKw],
-  ['myclass', terms.myclassKw],
-  ['nameof', terms.nameofKw],
-  ['namespace', terms.namespaceKw],
-  ['narrowing', terms.narrowingKw],
-  ['new', terms.newKw],
-  ['next', terms.nextKw],
-  ['not', terms.notKw],
-  ['nothing', terms.nothingKw],
-  ['notinheritable', terms.notinheritableKw],
-  ['notoverridable', terms.notoverridableKw],
-  ['object', terms.objectKw],
-  ['of', terms.ofKw],
-  ['on', terms.onKw],
-  ['operator', terms.operatorKw],
-  ['option', terms.optionKw],
-  ['optional', terms.optionalKw],
-  ['or', terms.orKw],
-  ['orelse', terms.orelseKw],
-  ['overloads', terms.overloadsKw],
-  ['overridable', terms.overridableKw],
-  ['overrides', terms.overridesKw],
-  ['paramarray', terms.paramarrayKw],
-  ['partial', terms.partialKw],
-  ['private', terms.privateKw],
-  ['property', terms.propertyKw],
-  ['protected', terms.protectedKw],
-  ['public', terms.publicKw],
-  ['raiseevent', terms.raiseeventKw],
-  ['readonly', terms.readonlyKw],
-  ['redim', terms.redimKw],
-  ['removehandler', terms.removehandlerKw],
-  ['resume', terms.resumeKw],
-  ['return', terms.returnKw],
-  ['sbyte', terms.sbyteKw],
-  ['select', terms.selectKw],
-  ['set', terms.setKw],
-  ['shadows', terms.shadowsKw],
-  ['shared', terms.sharedKw],
-  ['short', terms.shortKw],
-  ['single', terms.singleKw],
-  ['static', terms.staticKw],
-  ['step', terms.stepKw],
-  ['stop', terms.stopKw],
-  ['string', terms.stringKw],
-  ['structure', terms.structureKw],
-  ['sub', terms.subKw],
-  ['synclock', terms.synclockKw],
-  ['then', terms.thenKw],
-  ['throw', terms.throwKw],
-  ['to', terms.toKw],
-  ['true', terms.trueKw],
-  ['try', terms.tryKw],
-  ['trycast', terms.trycastKw],
-  ['typeof', terms.typeofKw],
-  ['uinteger', terms.uintegerKw],
-  ['ulong', terms.ulongKw],
-  ['ushort', terms.ushortKw],
-  ['using', terms.usingKw],
-  ['wend', terms.wendKw],
-  ['when', terms.whenKw],
-  ['while', terms.whileKw],
-  ['widening', terms.wideningKw],
-  ['with', terms.withKw],
-  ['withevents', terms.witheventsKw],
-  ['writeonly', terms.writeonlyKw],
-  ['xor', terms.xorKw],
-])
+function split(words: string): string[] {
+  return words.trim().split(/\s+/)
+}
 
-const contextualWords = new Map<string, number>([
-  ['aggregate', terms.aggregateKw],
-  ['ansi', terms.ansiKw],
-  ['ascending', terms.ascendingKw],
-  ['assembly', terms.assemblyKw],
-  ['async', terms.asyncKw],
-  ['auto', terms.autoKw],
-  ['await', terms.awaitKw],
-  ['binary', terms.binaryKw],
-  ['by', terms.byKw],
-  ['compare', terms.compareKw],
-  ['custom', terms.customKw],
-  ['descending', terms.descendingKw],
-  ['distinct', terms.distinctKw],
-  ['equals', terms.equalsKw],
-  ['explicit', terms.explicitKw],
-  ['from', terms.fromKw],
-  ['group', terms.groupKw],
-  ['infer', terms.inferKw],
-  ['into', terms.intoKw],
-  ['iterator', terms.iteratorKw],
-  ['join', terms.joinKw],
-  ['key', terms.keyKw],
-  ['off', terms.offKw],
-  ['order', terms.orderKw],
-  ['out', terms.outKw],
-  ['preserve', terms.preserveKw],
-  ['skip', terms.skipKw],
-  ['strict', terms.strictKw],
-  ['take', terms.takeKw],
-  ['text', terms.textKw],
-  ['unicode', terms.unicodeKw],
-  ['until', terms.untilKw],
-  ['where', terms.whereKw],
-  ['yield', terms.yieldKw],
-  ['istrue', terms.istrueKw],
-  ['isfalse', terms.isfalseKw],
-])
+function keywords(words: string): Map<string, number> {
+  const table = terms as unknown as Record<string, number>
+  return new Map(split(words).map((word) => [word, table[`${word}Kw`]]))
+}
 
-const blockEnds = new Set<string>([
-  'if',
-  'sub',
-  'function',
-  'class',
-  'module',
-  'namespace',
-  'structure',
-  'interface',
-  'enum',
-  'property',
-  'get',
-  'set',
-  'event',
-  'addhandler',
-  'removehandler',
-  'raiseevent',
-  'operator',
-  'select',
-  'try',
-  'while',
-  'with',
-  'using',
-  'synclock',
-])
+const reservedWords = keywords(`
+addhandler addressof alias and andalso as boolean byref byte byval call case catch cbool cbyte
+cchar cdate cdbl cdec char cint class clng cobj const continue csbyte cshort csng cstr ctype
+cuint culng cushort date decimal declare default delegate dim directcast do double each else
+elseif end enum erase error event exit false finally for friend function get gettype
+getxmlnamespace global gosub goto handles if implements imports in inherits integer interface is
+isnot let lib like long loop me mod module mustinherit mustoverride mybase myclass nameof
+namespace narrowing new next not nothing notinheritable notoverridable object of on operator
+option optional or orelse overloads overridable overrides paramarray partial private property
+protected public raiseevent readonly redim removehandler resume return sbyte select set shadows
+shared short single static step stop string structure sub synclock then throw to true try
+trycast typeof uinteger ulong ushort using wend when while widening with withevents writeonly
+xor
+`)
 
-const methodPrefixes = new Set<string>([
-  'function',
-  'sub',
-  'property',
-  'async',
-  'iterator',
-  'public',
-  'private',
-  'protected',
-  'friend',
-  'shared',
-  'shadows',
-  'overloads',
-  'overrides',
-  'overridable',
-  'notoverridable',
-  'mustoverride',
-  'static',
-  'partial',
-  'default',
-  'readonly',
-])
+const contextualWords = keywords(`
+aggregate ansi ascending assembly async auto await binary by compare custom descending distinct
+equals explicit from group infer into iterator join key off order out preserve skip strict take
+text unicode until where yield istrue isfalse
+`)
 
-const queryWords = new Set<string>([
-  'aggregate',
-  'distinct',
-  'from',
-  'group',
-  'join',
-  'let',
-  'order',
-  'select',
-  'skip',
-  'take',
-  'where',
-  'into',
-  'on',
-  'equals',
-  'in',
-])
+const blockEnds = new Set(
+  split(`
+if sub function class module namespace structure interface enum property get set event
+addhandler removehandler raiseevent operator select try while with using synclock
+`),
+)
 
-const continuationWords = new Set<string>([
-  'and',
-  'andalso',
-  'or',
-  'orelse',
-  'xor',
-  'mod',
-  'not',
-  'is',
-  'isnot',
-  'like',
-  'in',
-  'from',
-  'where',
-  'select',
-  'let',
-  'by',
-  'on',
-  'equals',
-  'into',
-  'aggregate',
-  'distinct',
-  'skip',
-  'take',
-  'ascending',
-  'descending',
-  'addressof',
-  'typeof',
-  'await',
-  'return',
-])
+const methodPrefixes = new Set(
+  split(`
+function sub property async iterator public private protected friend shared shadows overloads
+overrides overridable notoverridable mustoverride static partial default readonly
+`),
+)
 
-const expressionWords = new Set<string>([
-  'addressof',
-  'boolean',
-  'byte',
-  'cbool',
-  'cbyte',
-  'cchar',
-  'cdate',
-  'cdbl',
-  'cdec',
-  'char',
-  'cint',
-  'clng',
-  'cobj',
-  'csbyte',
-  'cshort',
-  'csng',
-  'cstr',
-  'ctype',
-  'cuint',
-  'culng',
-  'cushort',
-  'date',
-  'decimal',
-  'directcast',
-  'double',
-  'false',
-  'function',
-  'gettype',
-  'getxmlnamespace',
-  'global',
-  'if',
-  'integer',
-  'long',
-  'me',
-  'mybase',
-  'myclass',
-  'nameof',
-  'new',
-  'not',
-  'nothing',
-  'object',
-  'sbyte',
-  'short',
-  'single',
-  'string',
-  'sub',
-  'true',
-  'trycast',
-  'typeof',
-  'uinteger',
-  'ulong',
-  'ushort',
-])
+const queryWords = new Set(
+  split(`
+aggregate distinct from group join let order select skip take where into on equals in
+`),
+)
+
+const continuationWords = new Set(
+  split(`
+and andalso or orelse xor mod not is isnot like in from where select let by on equals into
+aggregate distinct skip take ascending descending addressof typeof await return
+`),
+)
+
+const expressionWords = new Set(
+  split(`
+addressof boolean byte cbool cbyte cchar cdate cdbl cdec char cint clng cobj csbyte cshort csng
+cstr ctype cuint culng cushort date decimal directcast double false function gettype
+getxmlnamespace global if integer long me mybase myclass nameof new not nothing object sbyte
+short single string sub true trycast typeof uinteger ulong ushort
+`),
+)
+
+function isOneOf(char: number, chars: string): boolean {
+  return char !== -1 && chars.includes(String.fromCodePoint(char))
+}
 
 function peek(input: InputStream, offset: number): number {
   return input.peek(offset)
@@ -476,12 +198,9 @@ function isCommentStart(input: InputStream, offset: number): boolean {
   return readWord(input, offset).toLowerCase() === 'rem'
 }
 
-function directiveName(input: InputStream, offset: number): string {
-  return readWord(input, skipSpace(input, offset + 1)).toLowerCase()
-}
-
 function isDirective(input: InputStream, offset: number, names: string[]): boolean {
-  return peek(input, offset) === HASH && names.includes(directiveName(input, offset))
+  if (peek(input, offset) !== HASH) return false
+  return names.includes(readWord(input, skipSpace(input, offset + 1)).toLowerCase())
 }
 
 function isEndIf(input: InputStream, offset: number): boolean {
@@ -489,23 +208,6 @@ function isEndIf(input: InputStream, offset: number): boolean {
   const after = skipSpace(input, offset + 1)
   if (readWord(input, after).toLowerCase() !== 'end') return false
   return readWord(input, skipSpace(input, after + 3)).toLowerCase() === 'if'
-}
-
-function followsElseDirective(input: InputStream): boolean {
-  let offset = -1
-  while (isSpace(peek(input, offset))) offset--
-  if (peek(input, offset) === NEWLINE && peek(input, offset - 1) === CARRIAGE_RETURN) offset--
-  if (!isNewline(peek(input, offset))) return false
-  let start = offset - 1
-  while (peek(input, start - 1) !== -1 && !isNewline(peek(input, start - 1))) start--
-  const directive = skipSpace(input, start)
-  if (isDirective(input, directive, ['else', 'elseif'])) return true
-  if (!isDirective(input, directive, ['if'])) return false
-  const condition = readWord(
-    input,
-    skipSpace(input, skipSpace(input, directive + 1) + 2),
-  ).toLowerCase()
-  return condition === 'false' || condition === '0'
 }
 
 function disabledTextEnd(input: InputStream): number {
@@ -533,13 +235,22 @@ export const triviaTokenizer: ExternalTokenizer = new ExternalTokenizer((input) 
     input.acceptToken(terms.PreprocessorDirective, lineEnd(input, 0))
     return
   }
-  if (next !== -1 && !isNewline(next) && atLineStart(input) && followsElseDirective(input)) {
-    if (!isEndIf(input, 0)) {
-      const end = disabledTextEnd(input)
-      if (end > 0) {
-        input.acceptToken(terms.DisabledText, end)
-        return
-      }
+  if (next !== -1 && !isNewline(next) && atLineStart(input) && !isEndIf(input, 0)) {
+    let offset = -1
+    while (isSpace(peek(input, offset))) offset--
+    if (peek(input, offset) === NEWLINE && peek(input, offset - 1) === CARRIAGE_RETURN) offset--
+    let start = offset - 1
+    while (peek(input, start - 1) !== -1 && !isNewline(peek(input, start - 1))) start--
+    const directive = skipSpace(input, start)
+    let disabled = isDirective(input, directive, ['else', 'elseif'])
+    if (!disabled && isDirective(input, directive, ['if'])) {
+      const condition = readWord(input, skipSpace(input, skipSpace(input, directive + 1) + 2))
+      disabled = condition.toLowerCase() === 'false' || condition === '0'
+    }
+    const end = disabled && isNewline(peek(input, offset)) ? disabledTextEnd(input) : 0
+    if (end > 0) {
+      input.acceptToken(terms.DisabledText, end)
+      return
     }
   }
   if (!isCommentStart(input, 0)) return
@@ -585,22 +296,7 @@ function analyzeLine(input: InputStream): LineInfo {
 
 function allowsContinuation(info: LineInfo): boolean {
   if (info.word) return continuationWords.has(info.word) || reservedWords.has(info.word)
-  return (
-    info.last !== -1 &&
-    info.last !== RIGHT_PAREN &&
-    info.last !== RIGHT_BRACE &&
-    info.last !== DOUBLE_QUOTE &&
-    info.last !== HASH &&
-    info.last !== RIGHT_BRACKET &&
-    info.last !== PERCENT &&
-    info.last !== DOLLAR &&
-    info.last !== EXCLAMATION &&
-    info.last !== AT
-  )
-}
-
-function nextLineStart(input: InputStream, size: number): number {
-  return skipSpace(input, size)
+  return info.last !== -1 && !isOneOf(info.last, ')}"#]%$!@')
 }
 
 export const newlineTokenizer: ExternalTokenizer = new ExternalTokenizer(
@@ -617,7 +313,7 @@ export const newlineTokenizer: ExternalTokenizer = new ExternalTokenizer(
       input.acceptToken(terms.continuationNewline, size)
       return
     }
-    const start = nextLineStart(input, size)
+    const start = skipSpace(input, size)
     const first = peek(input, start)
     if (isLetter(first)) {
       const word = readWord(input, start).toLowerCase()
@@ -642,40 +338,25 @@ export const newlineTokenizer: ExternalTokenizer = new ExternalTokenizer(
   { contextual: true },
 )
 
-export const labelTokenizer: ExternalTokenizer = new ExternalTokenizer(
-  (input, stack) => {
-    const next = input.next
-    if (!isLetter(next) && !isDigit(next) && next !== UNDERSCORE) return
-    if (!stack.canShift(terms.labelDef) || !atLineStart(input)) return
-    const word = readWord(input, 0)
-    if (isLetter(next) && reservedWords.has(word.toLowerCase())) return
-    if (isDigit(next) && !/^\d+$/.test(word)) return
-    const colon = skipSpace(input, word.length)
-    if (peek(input, colon) !== COLON || peek(input, colon + 1) === EQUALS) return
-    input.acceptToken(terms.labelDef, word.length)
-  },
-  { contextual: true },
-)
-
-function startsArgument(input: InputStream): boolean {
-  const next = input.next
-  if (isLetter(next) || next === UNDERSCORE) {
-    const word = readWord(input, 0).toLowerCase()
-    return !reservedWords.has(word) || expressionWords.has(word)
-  }
-  if (next === MINUS || next === PLUS) {
-    const after = peek(input, 1)
-    return !isSpace(after) && after !== EQUALS
-  }
-  if (next === DOLLAR) return peek(input, 1) === DOUBLE_QUOTE
-  if (next === AMPERSAND) return isLetter(peek(input, 1)) && isIdentifierChar(peek(input, 2))
-  return isDigit(next) || next === DOUBLE_QUOTE || next === LEFT_BRACKET
-}
-
 export const bareArgsTokenizer: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     if (!isSpace(peek(input, -1)) || !stack.canShift(terms.bareArgs)) return
-    if (startsArgument(input)) input.acceptToken(terms.bareArgs)
+    const next = input.next
+    const after = peek(input, 1)
+    let starts: boolean
+    if (isLetter(next) || next === UNDERSCORE) {
+      const word = readWord(input, 0).toLowerCase()
+      starts = !reservedWords.has(word) || expressionWords.has(word)
+    } else if (next === MINUS || next === PLUS) {
+      starts = !isSpace(after) && after !== EQUALS
+    } else if (next === DOLLAR) {
+      starts = after === DOUBLE_QUOTE
+    } else if (next === AMPERSAND) {
+      starts = isLetter(after) && isIdentifierChar(peek(input, 2))
+    } else {
+      starts = isDigit(next) || next === DOUBLE_QUOTE || next === LEFT_BRACKET
+    }
+    if (starts) input.acceptToken(terms.bareArgs)
   },
   { contextual: true },
 )
@@ -856,8 +537,13 @@ function xmlLength(input: InputStream): number {
   return scanner.document() ? scanner.pos : -1
 }
 
-export const lessThanTokenizer: ExternalTokenizer = new ExternalTokenizer(
+export const punctuationTokenizer: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
+    if (input.next === LEFT_PAREN) {
+      const word = readWord(input, skipSpaceAndNewlines(input, 1)).toLowerCase()
+      if (word === 'of') input.acceptToken(terms.typeArgsOpen, 1)
+      return
+    }
     if (input.next !== LESS_THAN) return
     const after = peek(input, 1)
     if (
@@ -1005,16 +691,7 @@ function acceptsContextual(input: InputStream, word: string, length: number): bo
     case 'await':
     case 'yield': {
       const char = peek(input, after)
-      return !(
-        char === -1 ||
-        isNewline(char) ||
-        char === EQUALS ||
-        char === DOT ||
-        char === COMMA ||
-        char === RIGHT_PAREN ||
-        char === COLON ||
-        char === EXCLAMATION
-      )
+      return char !== -1 && !isNewline(char) && !isOneOf(char, '=.,):!')
     }
     default: {
       return !isNamedArgument(input, length)
@@ -1022,20 +699,25 @@ function acceptsContextual(input: InputStream, word: string, length: number): bo
   }
 }
 
-function isTypeCharacter(char: number): boolean {
-  return (
-    char === DOLLAR ||
-    char === PERCENT ||
-    char === AMPERSAND ||
-    char === AT ||
-    char === EXCLAMATION ||
-    char === HASH
-  )
-}
-
 export const wordTokenizer: ExternalTokenizer = new ExternalTokenizer(
   (input, stack: Stack) => {
     const next = input.next
+    if (
+      (isLetter(next) || isDigit(next) || next === UNDERSCORE) &&
+      stack.canShift(terms.labelDef) &&
+      atLineStart(input)
+    ) {
+      const label = readWord(input, 0)
+      const colon = skipSpace(input, label.length)
+      if (
+        (isLetter(next) ? !reservedWords.has(label.toLowerCase()) : /^\d+$/.test(label)) &&
+        peek(input, colon) === COLON &&
+        peek(input, colon + 1) !== EQUALS
+      ) {
+        input.acceptToken(terms.labelDef, label.length)
+        return
+      }
+    }
     if (next === LEFT_BRACKET) {
       let offset = 1
       while (peek(input, offset) !== RIGHT_BRACKET) {
@@ -1051,7 +733,7 @@ export const wordTokenizer: ExternalTokenizer = new ExternalTokenizer(
     const length = word.length
     const after = peek(input, length)
     if (
-      isTypeCharacter(after) &&
+      isOneOf(after, '$%&@!#') &&
       !isIdentifierChar(peek(input, length + 1)) &&
       peek(input, length + 1) !== LEFT_BRACKET
     ) {
@@ -1092,10 +774,3 @@ export const wordTokenizer: ExternalTokenizer = new ExternalTokenizer(
   },
   { contextual: true },
 )
-
-export const parenTokenizer: ExternalTokenizer = new ExternalTokenizer((input) => {
-  if (input.next !== LEFT_PAREN) return
-  const start = skipSpaceAndNewlines(input, 1)
-  const word = readWord(input, start).toLowerCase()
-  if (word === 'of') input.acceptToken(terms.typeArgsOpen, 1)
-})
