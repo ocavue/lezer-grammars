@@ -25,11 +25,6 @@ import { parser } from '@lezer-grammars/dotenv'
 const dotenv = new LanguageSupport(LRLanguage.define({ parser }))
 ```
 
-## Credits
-
-- [dotenv](https://github.com/motdotla/dotenv) by Scott Motte (BSD-2-Clause): reference for the parsing rules, and used to check the parser.
-- [tree-sitter-dotenv](https://github.com/pnx/tree-sitter-dotenv) by Henrik Hautakoski (MIT): reference for the syntax tree.
-
 ## License
 
 MIT
