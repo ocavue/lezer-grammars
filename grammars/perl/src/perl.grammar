@@ -1,0 +1,42 @@
+@top Program { topItem* }
+topItem { item }
+
+@skip { space | Comment | Pod | HeredocBody }
+
+item {
+  SubDeclaration | PackageDeclaration | ImportDeclaration | VariableDeclaration |
+  Conditional | Loop | Block | ParenthesizedExpression | ArrayExpression |
+  VariableName | Identifier | PropertyName | Builtin | Keyword | Number |
+  String | RegExp | Command | HeredocMarker | Readline | Data |
+  Operator | Arrow | UpdateOp | "," | ";"
+}
+
+SubDeclaration { Sub Identifier? ParenthesizedExpression? (Block | ";") }
+PackageDeclaration { Package Identifier Number? (";" | Block) }
+ImportDeclaration { Import (Identifier | Number) }
+VariableDeclaration { Declaration (VariableName | ParenthesizedExpression) }
+Conditional { If ParenthesizedExpression Block }
+Loop { (While | For (VariableDeclaration | VariableName)?) ParenthesizedExpression Block }
+Block { "{" item* "}" }
+ParenthesizedExpression { "(" item* ")" }
+ArrayExpression { "[" item* "]" }
+
+@context context from "./tokens.ts"
+@external tokens perlTokens from "./tokens.ts" {
+  Sub, Package, Import, Declaration, If, While, For, Keyword, Builtin, Identifier, PropertyName,
+  VariableName, String, RegExp, Command, Readline, HeredocMarker, HeredocBody, Pod, Data,
+  Operator, UpdateOp, Arrow
+}
+
+@tokens {
+  space { $[ \t\r\u{c}]+ | "\n" }
+  Comment { "#" ![\n\r]* }
+  digits { @digit $[0-9_]* }
+  Number {
+    "0" ($[xX] $[0-9a-fA-F_]+ | $[bB] $[01_]+ | $[oO] $[0-7_]+) |
+    (digits ("." digits)? | "." digits) ($[Ee] $[+\-]? digits)?
+  }
+  "(" ")" "[" "]" "{" "}" "," ";"
+}
+@detectDelim
+@external propSource perlHighlighting from "./highlight.ts"

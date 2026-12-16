@@ -1,0 +1,139 @@
+ 1 │ use strict;
+   │ └─┤ └────┤└─ ";" · punctuation        in Program
+   │   │      └── Identifier · namespace   in Program › ImportDeclaration
+   │   └───────── Import · keyword         in Program › ImportDeclaration
+ 2 │ use warnings;
+   │ └─┤ └──────┤└─ ";" · punctuation        in Program
+   │   │        └── Identifier · namespace   in Program › ImportDeclaration
+   │   └─────────── Import · keyword         in Program › ImportDeclaration
+ 3 │
+ 4 │ # Count requests by status code.
+   │ └──────────────────────────────┴─ Comment · comment
+   │                                   in Program
+ 5 │ sub read_counts {
+   │ └─┤ └─────────┤ └─ "{" · punctuation                      in Program › SubDeclaration › Block
+   │   │           └─── Identifier · variableName.definition   in Program › SubDeclaration
+   │   └─────────────── Sub · keyword                          in Program › SubDeclaration
+ 6 │     my %counts;
+   │     └┤ └─────┤└─ ";" · punctuation                        in Program › SubDeclaration › Block
+   │      │       └── VariableName · variableName.definition   in Program › SubDeclaration › Block › VariableDeclaration
+   │      └────────── Declaration · keyword                    in Program › SubDeclaration › Block › VariableDeclaration
+ 7 │     while (my $line = <STDIN>) {
+   │     └───┤ │└┤ └───┤ │ └─────┤│ └─ "{" · punctuation                        in Program › SubDeclaration › Block › Loop › Block
+   │         │ │ │     │ │       │└─── ")" · punctuation                        in Program › SubDeclaration › Block › Loop › ParenthesizedExpression
+   │         │ │ │     │ │       └──── Readline · string2                       in Program › SubDeclaration › Block › Loop › ParenthesizedExpression
+   │         │ │ │     │ └──────────── Operator · operator                      in Program › SubDeclaration › Block › Loop › ParenthesizedExpression
+   │         │ │ │     └────────────── VariableName · variableName.definition   in Program › SubDeclaration › Block › Loop › ParenthesizedExpression › VariableDeclaration
+   │         │ │ └──────────────────── Declaration · keyword                    in Program › SubDeclaration › Block › Loop › ParenthesizedExpression › VariableDeclaration
+   │         │ └────────────────────── "(" · punctuation                        in Program › SubDeclaration › Block › Loop › ParenthesizedExpression
+   │         └──────────────────────── While · keyword                          in Program › SubDeclaration › Block › Loop
+ 8 │         next unless $line =~ /" (\d{3}) /;
+   │         └──┤ └────┤ └───┤ └┤ └──────────┤└─ ";" · punctuation
+   │            │      │     │  │            └── RegExp · string2
+   │            │      │     │  └─────────────── Operator · operator
+   │            │      │     └────────────────── VariableName · variableName
+   │            │      └──────────────────────── Keyword · keyword
+   │            └─────────────────────────────── Keyword · keyword
+   │                                             in Program › SubDeclaration › Block › Loop › Block
+ 9 │         $counts{$1}++;
+   │         └─────┤│└┤│└┤└─ ";" · punctuation             in Program › SubDeclaration › Block › Loop › Block
+   │               ││ ││ └── UpdateOp · operator           in Program › SubDeclaration › Block › Loop › Block
+   │               ││ │└──── "}" · punctuation             in Program › SubDeclaration › Block › Loop › Block › Block
+   │               ││ └───── VariableName · variableName   in Program › SubDeclaration › Block › Loop › Block › Block
+   │               │└─────── "{" · punctuation             in Program › SubDeclaration › Block › Loop › Block › Block
+   │               └──────── VariableName · variableName   in Program › SubDeclaration › Block › Loop › Block
+10 │     }
+   │     └─ "}" · punctuation
+   │        in Program › SubDeclaration › Block › Loop › Block
+11 │     return \%counts;
+   │     └────┤ │└─────┤└─ ";" · punctuation
+   │          │ │      └── VariableName · variableName
+   │          │ └───────── Operator · operator
+   │          └─────────── Keyword · keyword
+   │                       in Program › SubDeclaration › Block
+12 │ }
+   │ └─ "}" · punctuation
+   │    in Program › SubDeclaration › Block
+13 │
+14 │ my $counts = read_counts();
+   │ └┤ └─────┤ │ └─────────┤││└─ ";" · punctuation                        in Program
+   │  │       │ │           ││└── ")" · punctuation                        in Program › ParenthesizedExpression
+   │  │       │ │           │└─── "(" · punctuation                        in Program › ParenthesizedExpression
+   │  │       │ │           └──── Identifier · variableName                in Program
+   │  │       │ └──────────────── Operator · operator                      in Program
+   │  │       └────────────────── VariableName · variableName.definition   in Program › VariableDeclaration
+   │  └────────────────────────── Declaration · keyword                    in Program › VariableDeclaration
+15 │ my $total = 0;
+   │ └┤ └────┤ │ │└─ ";" · punctuation                        in Program
+   │  │      │ │ └── Number · number                          in Program
+   │  │      │ └──── Operator · operator                      in Program
+   │  │      └────── VariableName · variableName.definition   in Program › VariableDeclaration
+   │  └───────────── Declaration · keyword                    in Program › VariableDeclaration
+16 │ for my $code (keys %$counts) {
+   │ └─┤ └┤ └───┤ │└──┤ │└─────┤│ └─ "{" · punctuation                        in Program › Loop › Block
+   │   │  │     │ │   │ │      │└─── ")" · punctuation                        in Program › Loop › ParenthesizedExpression
+   │   │  │     │ │   │ │      └──── VariableName · variableName              in Program › Loop › ParenthesizedExpression
+   │   │  │     │ │   │ └─────────── VariableName · variableName              in Program › Loop › ParenthesizedExpression
+   │   │  │     │ │   └───────────── Builtin · variableName                   in Program › Loop › ParenthesizedExpression
+   │   │  │     │ └───────────────── "(" · punctuation                        in Program › Loop › ParenthesizedExpression
+   │   │  │     └─────────────────── VariableName · variableName.definition   in Program › Loop › VariableDeclaration
+   │   │  └───────────────────────── Declaration · keyword                    in Program › Loop › VariableDeclaration
+   │   └──────────────────────────── For · keyword                            in Program › Loop
+17 │     $total += $counts->{$code};
+   │     └────┤ └┤ └─────┤└┤│└───┤│└─ ";" · punctuation             in Program › Loop › Block
+   │          │  │       │ ││    │└── "}" · punctuation             in Program › Loop › Block › Block
+   │          │  │       │ ││    └─── VariableName · variableName   in Program › Loop › Block › Block
+   │          │  │       │ │└──────── "{" · punctuation             in Program › Loop › Block › Block
+   │          │  │       │ └───────── Arrow · operator              in Program › Loop › Block
+   │          │  │       └─────────── VariableName · variableName   in Program › Loop › Block
+   │          │  └─────────────────── Operator · operator           in Program › Loop › Block
+   │          └────────────────────── VariableName · variableName   in Program › Loop › Block
+18 │ }
+   │ └─ "}" · punctuation
+   │    in Program › Loop › Block
+19 │
+20 │ for my $code (sort keys %$counts) {
+   │ └─┤ └┤ └───┤ │└──┤ └──┤ │└─────┤│ └─ "{" · punctuation                        in Program › Loop › Block
+   │   │  │     │ │   │    │ │      │└─── ")" · punctuation                        in Program › Loop › ParenthesizedExpression
+   │   │  │     │ │   │    │ │      └──── VariableName · variableName              in Program › Loop › ParenthesizedExpression
+   │   │  │     │ │   │    │ └─────────── VariableName · variableName              in Program › Loop › ParenthesizedExpression
+   │   │  │     │ │   │    └───────────── Builtin · variableName                   in Program › Loop › ParenthesizedExpression
+   │   │  │     │ │   └────────────────── Builtin · variableName                   in Program › Loop › ParenthesizedExpression
+   │   │  │     │ └────────────────────── "(" · punctuation                        in Program › Loop › ParenthesizedExpression
+   │   │  │     └──────────────────────── VariableName · variableName.definition   in Program › Loop › VariableDeclaration
+   │   │  └────────────────────────────── Declaration · keyword                    in Program › Loop › VariableDeclaration
+   │   └───────────────────────────────── For · keyword                            in Program › Loop
+21 │     my $hits = $counts->{$code};
+   │     └┤ └───┤ │ └─────┤└┤│└───┤│└─ ";" · punctuation                        in Program › Loop › Block
+   │      │     │ │       │ ││    │└── "}" · punctuation                        in Program › Loop › Block › Block
+   │      │     │ │       │ ││    └─── VariableName · variableName              in Program › Loop › Block › Block
+   │      │     │ │       │ │└──────── "{" · punctuation                        in Program › Loop › Block › Block
+   │      │     │ │       │ └───────── Arrow · operator                         in Program › Loop › Block
+   │      │     │ │       └─────────── VariableName · variableName              in Program › Loop › Block
+   │      │     │ └─────────────────── Operator · operator                      in Program › Loop › Block
+   │      │     └───────────────────── VariableName · variableName.definition   in Program › Loop › Block › VariableDeclaration
+   │      └─────────────────────────── Declaration · keyword                    in Program › Loop › Block › VariableDeclaration
+22 │     my $percent = 100 * $hits / $total;
+   │     └┤ └──────┤ │ └─┤ │ └───┤ │ └────┤└─ ";" · punctuation                        in Program › Loop › Block
+   │      │        │ │   │ │     │ │      └── VariableName · variableName              in Program › Loop › Block
+   │      │        │ │   │ │     │ └───────── Operator · operator                      in Program › Loop › Block
+   │      │        │ │   │ │     └─────────── VariableName · variableName              in Program › Loop › Block
+   │      │        │ │   │ └───────────────── Operator · operator                      in Program › Loop › Block
+   │      │        │ │   └─────────────────── Number · number                          in Program › Loop › Block
+   │      │        │ └─────────────────────── Operator · operator                      in Program › Loop › Block
+   │      │        └───────────────────────── VariableName · variableName.definition   in Program › Loop › Block › VariableDeclaration
+   │      └────────────────────────────────── Declaration · keyword                    in Program › Loop › Block › VariableDeclaration
+23 │     printf "%s %6d %5.1f%%\n", $code, $hits, $percent;
+   │     └────┤ └────────────────┤│ └───┤│ └───┤│ └──────┤└─ ";" · punctuation
+   │          │                  ││     ││     ││        └── VariableName · variableName
+   │          │                  ││     ││     │└─────────── "," · punctuation
+   │          │                  ││     ││     └──────────── VariableName · variableName
+   │          │                  ││     │└────────────────── "," · punctuation
+   │          │                  ││     └─────────────────── VariableName · variableName
+   │          │                  │└───────────────────────── "," · punctuation
+   │          │                  └────────────────────────── String · string
+   │          └───────────────────────────────────────────── Builtin · variableName
+   │                                                         in Program › Loop › Block
+24 │ }
+   │ └─ "}" · punctuation
+   │    in Program › Loop › Block
