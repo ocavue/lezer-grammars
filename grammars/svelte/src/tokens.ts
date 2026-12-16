@@ -749,9 +749,19 @@ function scanCode(input: InputStream, visit: (char: number, offset: number) => b
   }
 }
 
-function lineEnd(input: InputStream): number {
+function isRecoveryEnd(char: number): boolean {
+  return (
+    char < 0 ||
+    char === NEWLINE ||
+    char === LESS_THAN ||
+    char === DOUBLE_QUOTE ||
+    char === SINGLE_QUOTE
+  )
+}
+
+function recoveryEnd(input: InputStream): number {
   let offset = 0
-  while (peek(input, offset) >= 0 && peek(input, offset) !== NEWLINE) offset++
+  while (!isRecoveryEnd(peek(input, offset))) offset++
   return offset
 }
 
@@ -771,7 +781,7 @@ function isWordAt(input: InputStream, offset: number, word: string): boolean {
 
 function scanUntil(input: InputStream, stops: readonly number[]): number {
   const end = scanCode(input, (char) => stops.includes(char))
-  return trimEnd(input, end < 0 ? lineEnd(input) : end)
+  return trimEnd(input, end < 0 ? recoveryEnd(input) : end)
 }
 
 function scanSplit(input: InputStream, words: readonly string[], comma: boolean): number {
@@ -783,7 +793,7 @@ function scanSplit(input: InputStream, words: readonly string[], comma: boolean)
     if (words.some((word) => isWordAt(input, offset, word))) split = offset
     return false
   })
-  if (end < 0) return trimEnd(input, lineEnd(input))
+  if (end < 0) return trimEnd(input, recoveryEnd(input))
   if (split >= 0) return trimEnd(input, split)
   if (comma && firstComma >= 0) return trimEnd(input, firstComma)
   return trimEnd(input, end)
