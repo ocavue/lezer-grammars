@@ -1,0 +1,173 @@
+ 1 │ # Reverse proxy with a Lua access check
+   │ └─────────────────────────────────────┴─ Comment · comment
+   │                                          in Config
+ 2 │ map $http_upgrade $connection_upgrade {
+   │ └─┤ └───────────┤ └─────────────────┤ └─ "{" · punctuation         in Config › Directive › Block
+   │   │             │                   └─── Variable · variableName   in Config › Directive
+   │   │             └─────────────────────── Variable · variableName   in Config › Directive
+   │   └───────────────────────────────────── DirectiveName · keyword   in Config › Directive
+ 3 │     default upgrade;
+   │     └─────┤ └─────┤└─ ";" · punctuation
+   │           │       └── Word
+   │           └────────── Word
+   │                       in Config › Directive › Block › Entry
+ 4 │     ''      close;
+   │     └┤      └───┤└─ ";" · punctuation
+   │      │          └── Word
+   │      └───────────── String · string
+   │                     in Config › Directive › Block › Entry
+ 5 │ }
+   │ └─ "}" · punctuation
+   │    in Config › Directive › Block
+ 6 │
+ 7 │ upstream app {
+   │ └──────┤ └─┤ └─ "{" · punctuation         in Config › Directive › Block
+   │        │   └─── Word                      in Config › Directive
+   │        └─────── DirectiveName · keyword   in Config › Directive
+ 8 │     server 127.0.0.1:3000 max_fails=3;
+   │     └────┤ └────────────┤ └─────────┤└─ ";" · punctuation
+   │          │              │           └── Word
+   │          │              └────────────── Word
+   │          └───────────────────────────── DirectiveName · keyword
+   │                                         in Config › Directive › Block › Directive
+ 9 │     keepalive 16;
+   │     └───────┤ └┤└─ ";" · punctuation
+   │             │  └── Number · number
+   │             └───── DirectiveName · keyword
+   │                    in Config › Directive › Block › Directive
+10 │ }
+   │ └─ "}" · punctuation
+   │    in Config › Directive › Block
+11 │
+12 │ server {
+   │ └────┤ └─ "{" · punctuation         in Config › Directive › Block
+   │      └─── DirectiveName · keyword   in Config › Directive
+13 │     listen 443 ssl http2;
+   │     └────┤ └─┤ └─┤ └───┤└─ ";" · punctuation
+   │          │   │   │     └── Word
+   │          │   │   └──────── Word
+   │          │   └──────────── Number · number
+   │          └──────────────── DirectiveName · keyword
+   │                            in Config › Directive › Block › Directive
+14 │     server_name example.com ~^(?<sub>\w+)\.example\.com$;
+   │     └─────────┤ └─────────┤ └──────────────────────────┤└─ ";" · punctuation
+   │               │           │                            └── Regex · string2
+   │               │           └─────────────────────────────── Word
+   │               └─────────────────────────────────────────── DirectiveName · keyword
+   │                                                            in Config › Directive › Block › Directive
+15 │     root /var/www/$sub/public;
+   │     └──┤ └───────┤└──┤└─────┤└─ ";" · punctuation
+   │        │         │   │      └── Word
+   │        │         │   └───────── Variable · variableName
+   │        │         └───────────── Word
+   │        └─────────────────────── DirectiveName · keyword
+   │                                 in Config › Directive › Block › Directive
+16 │
+17 │     if ($scheme = http) {
+   │     └┤ │└─────┤ │ └──┤│ └─ "{" · punctuation         in Config › Directive › Block › Directive › Block
+   │      │ │      │ │    │└─── ")" · punctuation         in Config › Directive › Block › Directive › Condition
+   │      │ │      │ │    └──── Word                      in Config › Directive › Block › Directive › Condition
+   │      │ │      │ └───────── Operator · operator       in Config › Directive › Block › Directive › Condition
+   │      │ │      └─────────── Variable · variableName   in Config › Directive › Block › Directive › Condition
+   │      │ └────────────────── "(" · punctuation         in Config › Directive › Block › Directive › Condition
+   │      └──────────────────── if · keyword              in Config › Directive › Block › Directive
+18 │         return 301 https://$host$request_uri;
+   │         └────┤ └─┤ └──────┤└───┤└──────────┤└─ ";" · punctuation
+   │              │   │        │    │           └── Variable · variableName
+   │              │   │        │    └────────────── Variable · variableName
+   │              │   │        └─────────────────── Word
+   │              │   └──────────────────────────── Number · number
+   │              └──────────────────────────────── DirectiveName · keyword
+   │                                                in Config › Directive › Block › Directive › Block › Directive
+19 │     }
+   │     └─ "}" · punctuation
+   │        in Config › Directive › Block › Directive › Block
+20 │
+21 │     rewrite ^/old/(.*)$ /new/$1 permanent;
+   │     └─────┤ └─────────┤ └───┤└┤ └───────┤└─ ";" · punctuation
+   │           │           │     │ │         └── Word
+   │           │           │     │ └──────────── Variable · variableName
+   │           │           │     └────────────── Word
+   │           │           └──────────────────── Regex · string2
+   │           └──────────────────────────────── DirectiveName · keyword
+   │                                             in Config › Directive › Block › Directive
+22 │
+23 │     location = /health {
+   │     └──────┤ │ └─────┤ └─ "{" · punctuation         in Config › Directive › Block › Directive › Block
+   │            │ │       └─── Word                      in Config › Directive › Block › Directive
+   │            │ └─────────── Operator · operator       in Config › Directive › Block › Directive
+   │            └───────────── DirectiveName · keyword   in Config › Directive › Block › Directive
+24 │         access_log off;
+   │         └────────┤ └─┤└─ ";" · punctuation
+   │                  │   └── Boolean · bool
+   │                  └────── DirectiveName · keyword
+   │                          in Config › Directive › Block › Directive › Block › Directive
+25 │         return 200 "ok\n";
+   │         └────┤ └─┤ └─┤└┤│└─ ";" · punctuation         in Config › Directive › Block › Directive › Block › Directive
+   │              │   │   │ │└── String · string           in Config › Directive › Block › Directive › Block › Directive
+   │              │   │   │ └─── Escape · string2          in Config › Directive › Block › Directive › Block › Directive › String
+   │              │   │   └───── String · string           in Config › Directive › Block › Directive › Block › Directive
+   │              │   └───────── Number · number           in Config › Directive › Block › Directive › Block › Directive
+   │              └───────────── DirectiveName · keyword   in Config › Directive › Block › Directive › Block › Directive
+26 │     }
+   │     └─ "}" · punctuation
+   │        in Config › Directive › Block › Directive › Block
+27 │
+28 │     location ~* \.(css|js|png)$ {
+   │     └──────┤ └┤ └─────────────┤ └─ "{" · punctuation         in Config › Directive › Block › Directive › Block
+   │            │  │               └─── Regex · string2           in Config › Directive › Block › Directive
+   │            │  └─────────────────── Operator · operator       in Config › Directive › Block › Directive
+   │            └────────────────────── DirectiveName · keyword   in Config › Directive › Block › Directive
+29 │         expires 30d;
+   │         └─────┤ └─┤└─ ";" · punctuation
+   │               │   └── Number · number
+   │               └────── DirectiveName · keyword
+   │                       in Config › Directive › Block › Directive › Block › Directive
+30 │     }
+   │     └─ "}" · punctuation
+   │        in Config › Directive › Block › Directive › Block
+31 │
+32 │     location /api/ {
+   │     └──────┤ └───┤ └─ "{" · punctuation         in Config › Directive › Block › Directive › Block
+   │            │     └─── Word                      in Config › Directive › Block › Directive
+   │            └───────── DirectiveName · keyword   in Config › Directive › Block › Directive
+33 │         access_by_lua_block {
+   │         └─────────────────┤ └─ "{" · punctuation
+   │                           └─── DirectiveName · keyword
+   │                                in Config › Directive › Block › Directive › Block › Directive
+34 │             if ngx.var.http_x_token ~= "secret" then
+   │ └──────────────────────────────────────────────────┴─ LuaCode
+   │                                                       in Config › Directive › Block › Directive › Block › Directive
+35 │                 return ngx.exit(403)
+   │ └──────────────────────────────────┴─ LuaCode
+   │                                       in Config › Directive › Block › Directive › Block › Directive
+36 │             end
+   │ └─────────────┴─ LuaCode
+   │                  in Config › Directive › Block › Directive › Block › Directive
+37 │         }
+   │ └──────┤└─ "}" · punctuation
+   │        └── LuaCode
+   │            in Config › Directive › Block › Directive › Block › Directive
+38 │         proxy_pass http://app;
+   │         └────────┤ └────────┤└─ ";" · punctuation
+   │                  │          └── Word
+   │                  └───────────── DirectiveName · keyword
+   │                                 in Config › Directive › Block › Directive › Block › Directive
+39 │         proxy_set_header Upgrade $http_upgrade;
+   │         └──────────────┤ └─────┤ └───────────┤└─ ";" · punctuation
+   │                        │       │             └── Variable · variableName
+   │                        │       └──────────────── Word
+   │                        └──────────────────────── DirectiveName · keyword
+   │                                                  in Config › Directive › Block › Directive › Block › Directive
+40 │         proxy_set_header Connection $connection_upgrade;
+   │         └──────────────┤ └────────┤ └─────────────────┤└─ ";" · punctuation
+   │                        │          │                   └── Variable · variableName
+   │                        │          └────────────────────── Word
+   │                        └───────────────────────────────── DirectiveName · keyword
+   │                                                           in Config › Directive › Block › Directive › Block › Directive
+41 │     }
+   │     └─ "}" · punctuation
+   │        in Config › Directive › Block › Directive › Block
+42 │ }
+   │ └─ "}" · punctuation
+   │    in Config › Directive › Block
