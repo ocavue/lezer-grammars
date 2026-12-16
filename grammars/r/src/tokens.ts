@@ -17,6 +17,18 @@ import {
   LOWERCASE_R,
   NEWLINE,
   NO_BREAK_SPACE,
+  DIGIT_NINE,
+  DIGIT_ZERO,
+  DOT,
+  UNDERSCORE,
+  UPPERCASE_A,
+  UPPERCASE_Z,
+  LOWERCASE_A,
+  LOWERCASE_Z,
+  LESS_THAN,
+  EQUALS,
+  BACKSLASH,
+  FUNCTION,
   OPERATORS,
   PERCENT,
   PAREN_CLOSE,
@@ -26,10 +38,6 @@ import {
   TAB,
   UPPERCASE_R,
 } from './unicode.ts'
-
-function peek(input: InputStream, offset: number): number {
-  return input.peek(offset)
-}
 
 function isSpace(char: number): boolean {
   return (
@@ -43,39 +51,41 @@ function isSpace(char: number): boolean {
   )
 }
 
-function isNameChar(char: number): boolean {
+function isNameStart(char: number): boolean {
   return (
-    (char >= 48 && char <= 57) ||
-    (char >= 65 && char <= 90) ||
-    (char >= 97 && char <= 122) ||
-    char === 46 ||
-    char === 95 ||
-    char > 160
+    (char >= UPPERCASE_A && char <= UPPERCASE_Z) ||
+    (char >= LOWERCASE_A && char <= LOWERCASE_Z) ||
+    char === DOT ||
+    char > NO_BREAK_SPACE
   )
+}
+
+function isNameChar(char: number): boolean {
+  return (char >= DIGIT_ZERO && char <= DIGIT_NINE) || isNameStart(char) || char === UNDERSCORE
 }
 
 function isElseNext(input: InputStream): boolean {
   let offset = 0
   while (true) {
-    const char = peek(input, offset)
+    const char = input.peek(offset)
     if (isSpace(char)) {
       offset++
     } else if (char === HASH) {
-      while (peek(input, offset) >= 0 && peek(input, offset) !== NEWLINE) offset++
+      while (input.peek(offset) >= 0 && input.peek(offset) !== NEWLINE) offset++
     } else {
       break
     }
   }
   for (let index = 0; index < ELSE.length; index++) {
-    if (peek(input, offset + index) !== ELSE.charCodeAt(index)) return false
+    if (input.peek(offset + index) !== ELSE.charCodeAt(index)) return false
   }
-  return !isNameChar(peek(input, offset + ELSE.length))
+  return !isNameChar(input.peek(offset + ELSE.length))
 }
 
 export const newlineTokenizer: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     let length = 0
-    if (input.next === CARRIAGE_RETURN && peek(input, 1) === NEWLINE) length = 2
+    if (input.next === CARRIAGE_RETURN && input.peek(1) === NEWLINE) length = 2
     else if (input.next === NEWLINE) length = 1
     if (!length || !stack.canShift(terms.newline)) return
     if (stack.canShift(terms.braceClose) && isElseNext(input)) return
@@ -93,22 +103,22 @@ function closingOf(char: number): number {
 
 export const rawStringTokenizer: ExternalTokenizer = new ExternalTokenizer((input) => {
   if (input.next !== LOWERCASE_R && input.next !== UPPERCASE_R) return
-  const quote = peek(input, 1)
+  const quote = input.peek(1)
   if (quote !== DOUBLE_QUOTE && quote !== SINGLE_QUOTE) return
   let offset = 2
-  while (peek(input, offset) === DASH) offset++
+  while (input.peek(offset) === DASH) offset++
   const dashes = offset - 2
-  const close = closingOf(peek(input, offset))
+  const close = closingOf(input.peek(offset))
   if (close < 0) return
   offset++
   while (true) {
-    const char = peek(input, offset)
+    const char = input.peek(offset)
     if (char < 0) return input.acceptToken(terms.RawString, offset)
     offset++
     if (char !== close) continue
     let end = offset
-    while (end - offset < dashes && peek(input, end) === DASH) end++
-    if (end - offset === dashes && peek(input, end) === quote) {
+    while (end - offset < dashes && input.peek(end) === DASH) end++
+    if (end - offset === dashes && input.peek(end) === quote) {
       return input.acceptToken(terms.RawString, end + 1)
     }
   }
@@ -125,7 +135,7 @@ function readOperator(input: InputStream): number {
   for (let index = 0; index < OPERATORS.length; index++) {
     const operator = OPERATORS[index]
     let offset = 0
-    while (offset < operator.length && peek(input, offset) === operator.charCodeAt(offset)) offset++
+    while (offset < operator.length && input.peek(offset) === operator.charCodeAt(offset)) offset++
     if (offset === operator.length) return index + 1
   }
   return 0
@@ -141,3 +151,34 @@ export const trackOperator: ContextTracker<number> = new ContextTracker<number>(
   reuse: () => 0,
   hash: (context) => context,
 })
+
+function matchWord(input: InputStream, offset: number, word: string): boolean {
+  for (let index = 0; index < word.length; index++) {
+    if (input.peek(offset + index) !== word.charCodeAt(index)) return false
+  }
+  return true
+}
+
+function skipInlineSpace(input: InputStream, offset: number): number {
+  while (input.peek(offset) === SPACE || input.peek(offset) === TAB) offset++
+  return offset
+}
+
+export const functionNameTokenizer: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
+    if (!isNameStart(input.next) || !stack.canShift(terms.functionName)) return
+    let length = 1
+    while (isNameChar(input.peek(length))) length++
+    let offset = skipInlineSpace(input, length)
+    if (input.peek(offset) === LESS_THAN && input.peek(offset + 1) === DASH) offset += 2
+    else if (matchWord(input, offset, '<<-')) offset += 3
+    else if (input.peek(offset) === EQUALS && input.peek(offset + 1) !== EQUALS) offset += 1
+    else return
+    while (isSpace(input.peek(offset))) offset++
+    const isFunction =
+      input.peek(offset) === BACKSLASH ||
+      (matchWord(input, offset, FUNCTION) && !isNameChar(input.peek(offset + FUNCTION.length)))
+    if (isFunction) input.acceptToken(terms.functionName, length)
+  },
+  { contextual: true },
+)

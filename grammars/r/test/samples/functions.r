@@ -16,3 +16,7 @@ h <- function(a,
 }
 noop <- function() NULL
 (function(x) x + 1)(2)
+helper = function(x) x * 2
+reset <<- \(state) NULL
+apply_fun(callback = function(x) x)
+stats::sd(c(1, 2, 3))

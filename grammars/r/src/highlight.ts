@@ -9,7 +9,10 @@ export const rHighlighting: NodePropSource = styleTags({
   NULL: tags.null,
   'NA NA_integer_ NA_real_ NA_character_ Inf NaN': tags.atom,
   VariableName: tags.variableName,
-  'CallExpression/VariableName': tags.function(tags.variableName),
+  'CallExpression/VariableName CallExpression/NamespaceExpression/VariableName': tags.function(
+    tags.variableName,
+  ),
+  FunctionName: tags.function(tags.definition(tags.variableName)),
   'Parameter/VariableName': tags.definition(tags.variableName),
   'ForStatement/VariableName': tags.definition(tags.variableName),
   Dots: tags.special(tags.variableName),
@@ -20,12 +23,12 @@ export const rHighlighting: NodePropSource = styleTags({
   'String RawString': tags.string,
   Comment: tags.lineComment,
   '"<-" "<<-" "->" "->>" "=" ":="': tags.definitionOperator,
-  '"+" "-" "*" "/" "^" "**" "%%" "!" "~" "?" ":" "|>" "<" ">" "<=" ">=" "==" "!=" "&" "&&" "|" "||"':
+  '"+" "-" "*" "/" "^" "**" "!" "~" "?" ":" "|>" "<" ">" "<=" ">=" "==" "!=" "&" "&&" "|" "||"':
     tags.operator,
   SpecialOperator: tags.operator,
   '"$" "@" "::" ":::"': tags.derefOperator,
   '"," ";"': tags.separator,
   '( )': tags.paren,
-  '[ ]': tags.squareBracket,
+  '[ [[ ]': tags.squareBracket,
   '{ }': tags.brace,
 })

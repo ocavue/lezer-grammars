@@ -19,6 +19,18 @@ export const BRACE_CLOSE = 125
 export const NO_BREAK_SPACE = 0xa0
 export const BYTE_ORDER_MARK = 0xfeff
 export const ELSE = 'else'
+export const FUNCTION = 'function'
+export const DOT = 46
+export const DIGIT_ZERO = 48
+export const DIGIT_NINE = 57
+export const LESS_THAN = 60
+export const EQUALS = 61
+export const UPPERCASE_A = 65
+export const UPPERCASE_Z = 90
+export const BACKSLASH = 92
+export const UNDERSCORE = 95
+export const LOWERCASE_A = 97
+export const LOWERCASE_Z = 122
 export const OPERATORS: readonly string[] = [
   '<<-',
   '->>',

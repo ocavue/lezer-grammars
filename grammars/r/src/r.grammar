@@ -35,6 +35,7 @@ expression[@isGroup=Expression] {
   Null |
   Constant |
   VariableName |
+  FunctionName |
   Dots |
   NamespaceExpression |
   ExtractExpression |
@@ -62,6 +63,8 @@ Next { nextKeyword }
 
 VariableName { identifier | backtickName }
 
+FunctionName { functionName }
+
 Dots { dots }
 
 NamespaceExpression { Namespace (":::" | "::") (VariableName | String) }
@@ -72,7 +75,7 @@ PropertyName { identifier | backtickName | dots }
 
 CallExpression { expression !member ArgList }
 Subset { expression !member "[" arguments "]" }
-Subset2 { expression !member "[" "[" arguments "]" "]" }
+Subset2 { expression !member "[[" arguments "]" "]" }
 
 ArgList { "(" arguments ")" }
 
@@ -80,7 +83,7 @@ arguments { Argument? ("," Argument?)* }
 
 Argument { expression | ArgumentName "=" expression? }
 
-ArgumentName { identifier | backtickName | String | dots | nullKeyword }
+ArgumentName { identifier | backtickName | String | dots | nullKeyword | functionName }
 
 ParenthesizedExpression { "(" statement ")" }
 
@@ -145,6 +148,8 @@ nanKeyword[@name=NaN] { @specialize<identifier, "NaN"> }
 
 @external specialize { identifier } specializeDots from "./tokens.ts" { dots }
 
+@external tokens functionNameTokenizer from "./tokens.ts" { functionName }
+
 @external tokens newlineTokenizer from "./tokens.ts" { newline }
 
 @external tokens rawStringTokenizer from "./tokens.ts" { RawString }
@@ -180,7 +185,7 @@ nanKeyword[@name=NaN] { @specialize<identifier, "NaN"> }
 
   "\\"
   "=" "," ";" "::" ":::" "$" "@"
-  "(" ")" "[" "]" "{"
+  "(" ")" "[" "[[" "]" "{"
   braceClose[@name="}"] { "}" }
   "-" "+" "!" "~" "?" "^" "**" ":" "|>" "*" "/"
   "<" ">" "<=" ">=" "==" "!="
