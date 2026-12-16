@@ -1,0 +1,164 @@
+ 1 │ syntax = "proto3";
+   │ └────┤ │ │      │└─ ";" · punctuation   in Proto › Syntax
+   │      │ │ │      └── "\"" · string       in Proto › Syntax › String
+   │      │ │ └───────── "\"" · string       in Proto › Syntax › String
+   │      │ └─────────── "=" · operator      in Proto › Syntax
+   │      └───────────── syntax · keyword    in Proto › Syntax
+ 2 │
+ 3 │ package svc;
+   │ └─────┤ └─┤└─ ";" · punctuation        in Proto › Package
+   │       │   └── Identifier · namespace   in Proto › Package › FullName
+   │       └────── package · keyword        in Proto › Package
+ 4 │
+ 5 │ service Greeter {
+   │ └─────┤ └─────┤ └─ "{" · punctuation       in Proto › Service › ServiceBody
+   │       │       └─── Identifier · typeName   in Proto › Service
+   │       └─────────── service · keyword       in Proto › Service
+ 6 │   option deprecated = true;
+   │   └────┤ └────────┤ │ └──┤└─ ";" · punctuation           in Proto › Service › ServiceBody › Option
+   │        │          │ │    └── Identifier · atom           in Proto › Service › ServiceBody › Option › Constant
+   │        │          │ └─────── "=" · operator              in Proto › Service › ServiceBody › Option
+   │        │          └───────── Identifier · propertyName   in Proto › Service › ServiceBody › Option › OptionName
+   │        └──────────────────── option · keyword            in Proto › Service › ServiceBody › Option
+ 7 │
+ 8 │   rpc SayHello (HelloRequest) returns (HelloReply);
+   │   └─┤ └──────┤ │└──────────┤│ └─────┤ │└────────┤│└─ ";" · punctuation                      in Proto › Service › ServiceBody › Rpc
+   │     │        │ │           ││       │ │         │└── ")" · punctuation                      in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │        │ │           ││       │ │         └─── Identifier · typeName                  in Proto › Service › ServiceBody › Rpc › RpcType › TypeName
+   │     │        │ │           ││       │ └───────────── "(" · punctuation                      in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │        │ │           ││       └─────────────── returns · keyword                      in Proto › Service › ServiceBody › Rpc
+   │     │        │ │           │└─────────────────────── ")" · punctuation                      in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │        │ │           └──────────────────────── Identifier · typeName                  in Proto › Service › ServiceBody › Rpc › RpcType › TypeName
+   │     │        │ └──────────────────────────────────── "(" · punctuation                      in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │        └────────────────────────────────────── Identifier · variableName.definition   in Proto › Service › ServiceBody › Rpc
+   │     └─────────────────────────────────────────────── rpc · keyword                          in Proto › Service › ServiceBody › Rpc
+ 9 │   rpc LotsOfReplies(HelloRequest) returns (stream HelloReply) {}
+   │   └─┤ └───────────┤│└──────────┤│ └─────┤ │└────┤ └────────┤│ │└─ "}" · punctuation                      in Proto › Service › ServiceBody › Rpc
+   │     │             ││           ││       │ │     │          ││ └── "{" · punctuation                      in Proto › Service › ServiceBody › Rpc
+   │     │             ││           ││       │ │     │          │└──── ")" · punctuation                      in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │             ││           ││       │ │     │          └───── Identifier · typeName                  in Proto › Service › ServiceBody › Rpc › RpcType › TypeName
+   │     │             ││           ││       │ │     └──────────────── stream · keyword                       in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │             ││           ││       │ └────────────────────── "(" · punctuation                      in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │             ││           ││       └──────────────────────── returns · keyword                      in Proto › Service › ServiceBody › Rpc
+   │     │             ││           │└──────────────────────────────── ")" · punctuation                      in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │             ││           └───────────────────────────────── Identifier · typeName                  in Proto › Service › ServiceBody › Rpc › RpcType › TypeName
+   │     │             │└───────────────────────────────────────────── "(" · punctuation                      in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │             └────────────────────────────────────────────── Identifier · variableName.definition   in Proto › Service › ServiceBody › Rpc
+   │     └──────────────────────────────────────────────────────────── rpc · keyword                          in Proto › Service › ServiceBody › Rpc
+10 │   rpc LotsOfGreetings(stream HelloRequest) returns (HelloReply) {
+   │   └─┤ └─────────────┤│└────┤ └──────────┤│ └─────┤ │└────────┤│ └─ "{" · punctuation                      in Proto › Service › ServiceBody › Rpc
+   │     │               ││     │            ││       │ │         │└─── ")" · punctuation                      in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │               ││     │            ││       │ │         └──── Identifier · typeName                  in Proto › Service › ServiceBody › Rpc › RpcType › TypeName
+   │     │               ││     │            ││       │ └────────────── "(" · punctuation                      in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │               ││     │            ││       └──────────────── returns · keyword                      in Proto › Service › ServiceBody › Rpc
+   │     │               ││     │            │└──────────────────────── ")" · punctuation                      in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │               ││     │            └───────────────────────── Identifier · typeName                  in Proto › Service › ServiceBody › Rpc › RpcType › TypeName
+   │     │               ││     └────────────────────────────────────── stream · keyword                       in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │               │└──────────────────────────────────────────── "(" · punctuation                      in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │               └───────────────────────────────────────────── Identifier · variableName.definition   in Proto › Service › ServiceBody › Rpc
+   │     └───────────────────────────────────────────────────────────── rpc · keyword                          in Proto › Service › ServiceBody › Rpc
+11 │     option idempotency_level = NO_SIDE_EFFECTS;
+   │     └────┤ └───────────────┤ │ └─────────────┤└─ ";" · punctuation           in Proto › Service › ServiceBody › Rpc › Option
+   │          │                 │ │               └── Identifier · atom           in Proto › Service › ServiceBody › Rpc › Option › Constant
+   │          │                 │ └────────────────── "=" · operator              in Proto › Service › ServiceBody › Rpc › Option
+   │          │                 └──────────────────── Identifier · propertyName   in Proto › Service › ServiceBody › Rpc › Option › OptionName
+   │          └────────────────────────────────────── option · keyword            in Proto › Service › ServiceBody › Rpc › Option
+12 │     option (google.api.http) = {
+   │     └────┤ │└────┤│└─┤│└──┤│ │ └─ "{" · punctuation           in Proto › Service › ServiceBody › Rpc › Option › Aggregate
+   │          │ │     ││  ││   ││ └─── "=" · operator              in Proto › Service › ServiceBody › Rpc › Option
+   │          │ │     ││  ││   │└───── ")" · punctuation           in Proto › Service › ServiceBody › Rpc › Option › OptionName
+   │          │ │     ││  ││   └────── Identifier · propertyName   in Proto › Service › ServiceBody › Rpc › Option › OptionName › FullName
+   │          │ │     ││  │└────────── "." · operator              in Proto › Service › ServiceBody › Rpc › Option › OptionName › FullName
+   │          │ │     ││  └─────────── Identifier · propertyName   in Proto › Service › ServiceBody › Rpc › Option › OptionName › FullName
+   │          │ │     │└────────────── "." · operator              in Proto › Service › ServiceBody › Rpc › Option › OptionName › FullName
+   │          │ │     └─────────────── Identifier · propertyName   in Proto › Service › ServiceBody › Rpc › Option › OptionName › FullName
+   │          │ └───────────────────── "(" · punctuation           in Proto › Service › ServiceBody › Rpc › Option › OptionName
+   │          └─────────────────────── option · keyword            in Proto › Service › ServiceBody › Rpc › Option
+13 │       post: "/v1/greet"
+   │       └──┤│ │         └─ "\"" · string               in Proto › Service › ServiceBody › Rpc › Option › Aggregate › TextField › String
+   │          ││ └─────────── "\"" · string               in Proto › Service › ServiceBody › Rpc › Option › Aggregate › TextField › String
+   │          │└───────────── ":" · punctuation           in Proto › Service › ServiceBody › Rpc › Option › Aggregate › TextField
+   │          └────────────── Identifier · propertyName   in Proto › Service › ServiceBody › Rpc › Option › Aggregate › TextField › FieldName
+14 │       body: "*"
+   │       └──┤│ │ └─ "\"" · string               in Proto › Service › ServiceBody › Rpc › Option › Aggregate › TextField › String
+   │          ││ └─── "\"" · string               in Proto › Service › ServiceBody › Rpc › Option › Aggregate › TextField › String
+   │          │└───── ":" · punctuation           in Proto › Service › ServiceBody › Rpc › Option › Aggregate › TextField
+   │          └────── Identifier · propertyName   in Proto › Service › ServiceBody › Rpc › Option › Aggregate › TextField › FieldName
+15 │     };
+   │     │└─ ";" · punctuation   in Proto › Service › ServiceBody › Rpc › Option
+   │     └── "}" · punctuation   in Proto › Service › ServiceBody › Rpc › Option › Aggregate
+16 │   }
+   │   └─ "}" · punctuation
+   │      in Proto › Service › ServiceBody › Rpc
+17 │   rpc BidiHello(stream .svc.HelloRequest) returns (stream stream);
+   │   └─┤ └───────┤│└────┤ │└─┤│└──────────┤│ └─────┤ │└────┤ └────┤│└─ ";" · punctuation                      in Proto › Service › ServiceBody › Rpc
+   │     │         ││     │ │  ││           ││       │ │     │      │└── ")" · punctuation                      in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │         ││     │ │  ││           ││       │ │     │      └─── Identifier · typeName                  in Proto › Service › ServiceBody › Rpc › RpcType › TypeName
+   │     │         ││     │ │  ││           ││       │ │     └────────── stream · keyword                       in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │         ││     │ │  ││           ││       │ └──────────────── "(" · punctuation                      in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │         ││     │ │  ││           ││       └────────────────── returns · keyword                      in Proto › Service › ServiceBody › Rpc
+   │     │         ││     │ │  ││           │└────────────────────────── ")" · punctuation                      in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │         ││     │ │  ││           └─────────────────────────── Identifier · typeName                  in Proto › Service › ServiceBody › Rpc › RpcType › TypeName
+   │     │         ││     │ │  │└─────────────────────────────────────── "." · operator                         in Proto › Service › ServiceBody › Rpc › RpcType › TypeName
+   │     │         ││     │ │  └──────────────────────────────────────── Identifier · typeName                  in Proto › Service › ServiceBody › Rpc › RpcType › TypeName
+   │     │         ││     │ └─────────────────────────────────────────── "." · operator                         in Proto › Service › ServiceBody › Rpc › RpcType › TypeName
+   │     │         ││     └───────────────────────────────────────────── stream · keyword                       in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │         │└─────────────────────────────────────────────────── "(" · punctuation                      in Proto › Service › ServiceBody › Rpc › RpcType
+   │     │         └──────────────────────────────────────────────────── Identifier · variableName.definition   in Proto › Service › ServiceBody › Rpc
+   │     └────────────────────────────────────────────────────────────── rpc · keyword                          in Proto › Service › ServiceBody › Rpc
+18 │ }
+   │ └─ "}" · punctuation
+   │    in Proto › Service › ServiceBody
+19 │
+20 │ message HelloRequest {
+   │ └─────┤ └──────────┤ └─ "{" · punctuation       in Proto › Message › MessageBody
+   │       │            └─── Identifier · typeName   in Proto › Message
+   │       └──────────────── message · keyword       in Proto › Message
+21 │   oneof choice {
+   │   └───┤ └────┤ └─ "{" · punctuation
+   │       │      └─── Identifier · propertyName.definition
+   │       └────────── oneof · keyword
+   │                   in Proto › Message › MessageBody › Oneof
+22 │     string name = 1;
+   │     └────┤ └──┤ │ │└─ ";" · punctuation                      in Proto › Message › MessageBody › Oneof › Field
+   │          │    │ │ └── Number · number                        in Proto › Message › MessageBody › Oneof › Field
+   │          │    │ └──── "=" · operator                         in Proto › Message › MessageBody › Oneof › Field
+   │          │    └────── Identifier · propertyName.definition   in Proto › Message › MessageBody › Oneof › Field
+   │          └─────────── Identifier · typeName                  in Proto › Message › MessageBody › Oneof › Field › TypeName
+23 │     int32 id = 2 [json_name = "ident"];
+   │     └───┤ └┤ │ │ │└───────┤ │ │     ││└─ ";" · punctuation                      in Proto › Message › MessageBody › Oneof › Field
+   │         │  │ │ │ │        │ │ │     │└── "]" · punctuation                      in Proto › Message › MessageBody › Oneof › Field › FieldOptions
+   │         │  │ │ │ │        │ │ │     └─── "\"" · string                          in Proto › Message › MessageBody › Oneof › Field › FieldOptions › FieldOption › String
+   │         │  │ │ │ │        │ │ └───────── "\"" · string                          in Proto › Message › MessageBody › Oneof › Field › FieldOptions › FieldOption › String
+   │         │  │ │ │ │        │ └─────────── "=" · operator                         in Proto › Message › MessageBody › Oneof › Field › FieldOptions › FieldOption
+   │         │  │ │ │ │        └───────────── Identifier · propertyName              in Proto › Message › MessageBody › Oneof › Field › FieldOptions › FieldOption › OptionName
+   │         │  │ │ │ └────────────────────── "[" · punctuation                      in Proto › Message › MessageBody › Oneof › Field › FieldOptions
+   │         │  │ │ └──────────────────────── Number · number                        in Proto › Message › MessageBody › Oneof › Field
+   │         │  │ └────────────────────────── "=" · operator                         in Proto › Message › MessageBody › Oneof › Field
+   │         │  └──────────────────────────── Identifier · propertyName.definition   in Proto › Message › MessageBody › Oneof › Field
+   │         └─────────────────────────────── Identifier · typeName                  in Proto › Message › MessageBody › Oneof › Field › TypeName
+24 │     option (oneof_opt) = 1;
+   │     └────┤ │└───────┤│ │ │└─ ";" · punctuation           in Proto › Message › MessageBody › Oneof › Option
+   │          │ │        ││ │ └── Number · number             in Proto › Message › MessageBody › Oneof › Option
+   │          │ │        ││ └──── "=" · operator              in Proto › Message › MessageBody › Oneof › Option
+   │          │ │        │└────── ")" · punctuation           in Proto › Message › MessageBody › Oneof › Option › OptionName
+   │          │ │        └─────── Identifier · propertyName   in Proto › Message › MessageBody › Oneof › Option › OptionName › FullName
+   │          │ └──────────────── "(" · punctuation           in Proto › Message › MessageBody › Oneof › Option › OptionName
+   │          └────────────────── option · keyword            in Proto › Message › MessageBody › Oneof › Option
+25 │   }
+   │   └─ "}" · punctuation
+   │      in Proto › Message › MessageBody › Oneof
+26 │ }
+   │ └─ "}" · punctuation
+   │    in Proto › Message › MessageBody
+27 │
+28 │ message HelloReply {}
+   │ └─────┤ └────────┤ │└─ "}" · punctuation       in Proto › Message › MessageBody
+   │       │          │ └── "{" · punctuation       in Proto › Message › MessageBody
+   │       │          └──── Identifier · typeName   in Proto › Message
+   │       └─────────────── message · keyword       in Proto › Message
+29 │ message stream {}
+   │ └─────┤ └────┤ │└─ "}" · punctuation       in Proto › Message › MessageBody
+   │       │      │ └── "{" · punctuation       in Proto › Message › MessageBody
+   │       │      └──── Identifier · typeName   in Proto › Message
+   │       └─────────── message · keyword       in Proto › Message
