@@ -1,0 +1,52 @@
+1 │ add_header Content-Security-Policy "default-src 'self'";
+  │ └────────┤ └─────────────────────┤ └──────────────────┤└─ ";" · punctuation
+  │          │                       │                    └── String · string
+  │          │                       └─────────────────────── Word
+  │          └─────────────────────────────────────────────── DirectiveName · keyword
+  │                                                           in Config › Directive
+2 │ add_header X-Note 'it\'s "quoted"';
+  │ └────────┤ └────┤ └─┤└┤└─────────┤└─ ";" · punctuation         in Config › Directive
+  │          │      │   │ │          └── String · string           in Config › Directive
+  │          │      │   │ └───────────── Escape · string2          in Config › Directive › String
+  │          │      │   └─────────────── String · string           in Config › Directive
+  │          │      └─────────────────── Word                      in Config › Directive
+  │          └────────────────────────── DirectiveName · keyword   in Config › Directive
+3 │ return 200 "line one\nline two\t\"end\"";
+  │ └────┤ └─┤ └───────┤└┤└──────┤└┤└┤└─┤└┤│└─ ";" · punctuation         in Config › Directive
+  │      │   │         │ │       │ │ │  │ │└── String · string           in Config › Directive
+  │      │   │         │ │       │ │ │  │ └─── Escape · string2          in Config › Directive › String
+  │      │   │         │ │       │ │ │  └───── String · string           in Config › Directive
+  │      │   │         │ │       │ │ └──────── Escape · string2          in Config › Directive › String
+  │      │   │         │ │       │ └────────── Escape · string2          in Config › Directive › String
+  │      │   │         │ │       └──────────── String · string           in Config › Directive
+  │      │   │         │ └──────────────────── Escape · string2          in Config › Directive › String
+  │      │   │         └────────────────────── String · string           in Config › Directive
+  │      │   └──────────────────────────────── Number · number           in Config › Directive
+  │      └──────────────────────────────────── DirectiveName · keyword   in Config › Directive
+4 │ set $price "costs $5";
+  │ └─┤ └────┤ └─────┤└┤│└─ ";" · punctuation         in Config › Directive
+  │   │      │       │ │└── String · string           in Config › Directive
+  │   │      │       │ └─── Variable · variableName   in Config › Directive › String
+  │   │      │       └───── String · string           in Config › Directive
+  │   │      └───────────── Variable · variableName   in Config › Directive
+  │   └──────────────────── DirectiveName · keyword   in Config › Directive
+5 │ default_type "text/plain";
+  │ └──────────┤ └──────────┤└─ ";" · punctuation
+  │            │            └── String · string
+  │            └─────────────── DirectiveName · keyword
+  │                             in Config › Directive
+6 │ location ~ "\.(js|css)$" {
+  │ └──────┤ │ │└┤└────────┤ └─ "{" · punctuation         in Config › Directive › Block
+  │        │ │ │ │         └─── String · string           in Config › Directive
+  │        │ │ │ └───────────── Escape · string2          in Config › Directive › String
+  │        │ │ └─────────────── String · string           in Config › Directive
+  │        │ └───────────────── Operator · operator       in Config › Directive
+  │        └─────────────────── DirectiveName · keyword   in Config › Directive
+7 │     expires 1y;
+  │     └─────┤ └┤└─ ";" · punctuation
+  │           │  └── Number · number
+  │           └───── DirectiveName · keyword
+  │                  in Config › Directive › Block › Directive
+8 │ }
+  │ └─ "}" · punctuation
+  │    in Config › Directive › Block

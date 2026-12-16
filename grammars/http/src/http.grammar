@@ -1,0 +1,46 @@
+@top Document { preamble Message? (Separator preamble Message?)* }
+
+preamble { (Comment | VariableDefinition | newline)* }
+
+VariableDefinition { "@" VariableName "=" VariableValue }
+
+Message {
+  (RequestLine | StatusLine)
+  (newline (Header | Comment))*
+  (newline (newline+ (Body newline*)?)?)?
+}
+
+RequestLine { Method RequestTarget HttpVersion? }
+
+StatusLine { HttpVersion StatusCode ReasonPhrase? }
+
+Header { HeaderName ":" HeaderValue? }
+
+@external tokens headerValue from "./tokens.ts" { HeaderValue }
+
+@external tokens requestTarget from "./tokens.ts" { RequestTarget }
+
+@external tokens separator from "./tokens.ts" { Separator }
+
+@external tokens body from "./tokens.ts" { Body }
+
+@skip { space }
+
+@tokens {
+  space { $[ \t]+ }
+  newline { "\r"? "\n" }
+  Comment { ("#" | "//") ![\r\n]* }
+  Method { @asciiUppercase+ }
+  @precedence { HttpVersion, Method }
+  HttpVersion { "HTTP/" @digit+ ("." @digit+)? }
+  StatusCode { @digit @digit @digit }
+  ReasonPhrase { ![ \t\r\n] ![\r\n]* }
+  HeaderName { $[!$%&'*+.^_`|~0-9A-Za-z\-]+ }
+  VariableName { $[A-Za-z0-9_.\-]+ }
+  VariableValue { ![ \t\r\n] ![\r\n]* }
+  ":" "@" "="
+}
+
+@external propSource httpHighlighting from "./highlight.ts"
+
+@detectDelim

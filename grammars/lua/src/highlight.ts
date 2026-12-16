@@ -1,0 +1,38 @@
+import type { NodePropSource } from '@lezer/common'
+import { styleTags, tags } from '@lezer/highlight'
+
+export const luaHighlighting: NodePropSource = styleTags({
+  'do end while repeat until if then elseif else for in function local return goto': tags.keyword,
+  break: tags.controlKeyword,
+  'and or not': tags.operatorKeyword,
+  nil: tags.null,
+  'true false': tags.bool,
+  Number: tags.number,
+  String: tags.string,
+  LineComment: tags.lineComment,
+  BlockComment: tags.blockComment,
+  VariableName: tags.variableName,
+  'FunctionName/VariableName LocalFunctionDeclaration/VariableName': tags.function(
+    tags.definition(tags.variableName),
+  ),
+  'FunctionCall/VariableName': tags.function(tags.variableName),
+  PropertyName: tags.propertyName,
+  'FunctionName/PropertyName': tags.function(tags.definition(tags.propertyName)),
+  MethodName: tags.function(tags.propertyName),
+  FieldName: tags.definition(tags.propertyName),
+  LabelName: tags.labelName,
+  AttributeName: tags.modifier,
+  '"..."': tags.special(tags.variableName),
+  '"+" "-" "*" "/" "//" "%" "^"': tags.arithmeticOperator,
+  '"&" "|" "~" "<<" ">>"': tags.bitwiseOperator,
+  '"<" ">" "<=" ">=" "~=" "=="': tags.compareOperator,
+  '".." "#"': tags.operator,
+  '"="': tags.definitionOperator,
+  '"::"': tags.labelName,
+  '"." ":"': tags.derefOperator,
+  '"," ";"': tags.separator,
+  '"(" ")"': tags.paren,
+  '"[" "]"': tags.squareBracket,
+  '"{" "}"': tags.brace,
+  'Attribute/"<" Attribute/">"': tags.angleBracket,
+})
