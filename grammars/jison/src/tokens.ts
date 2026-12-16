@@ -34,8 +34,23 @@ function startsProduction(input: InputStream, tail: LRParser): boolean {
     if (c < 0) break
     text += String.fromCharCode(c)
   }
-  const end = tail.parse(text).topNode.lastChild
-  return end?.name === 'TailSection' || (text.length < lookahead && end?.name !== 'TailClose')
+  if (text.length === lookahead && !text.includes('%%')) return false
+  const tree = tail.parse(text)
+  const end = tree.topNode.lastChild
+  if (end?.type.id === terms.TailClose) return false
+  if (text.length < lookahead) return true
+  if (end?.type.id !== terms.TailSection) return false
+
+  const lineStart = text.lastIndexOf('\n', end.from)
+  const cursor = tree.cursor()
+  while (cursor.next()) {
+    const { type, from } = cursor
+    if (type.isError) return false
+    if (type.id === terms.Comment || text.charCodeAt(from) !== SLASH) continue
+    if (text.charCodeAt(from + 1) === STAR) return false
+    if (from > lineStart && type.id !== terms.RegExp) return false
+  }
+  return true
 }
 
 export function createBoundaries(tail?: LRParser): ExternalTokenizer {

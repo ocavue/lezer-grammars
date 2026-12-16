@@ -11,6 +11,10 @@ labelled:X {
 label: foo(); /*
 %%
 */
+text: foo(); const s='%%value';
+template: foo(); const t=`first
+%%
+last`;
 }; final:Y;
 %%
 const message = `first
