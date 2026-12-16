@@ -1,0 +1,89 @@
+@top Schema { block* }
+
+block {
+  ConfigBlock { (datasourceKeyword | generatorKeyword) BlockName "{" Assignment* "}" } |
+  ModelBlock { (modelKeyword | typeKeyword | viewKeyword) BlockName "{" (Field | BlockAttribute)* "}" } |
+  EnumBlock { enumKeyword BlockName "{" (EnumValue | BlockAttribute)* "}" }
+}
+
+BlockName { Identifier }
+
+Assignment { KeyName "=" value }
+
+KeyName { Identifier }
+
+Field { FieldName FieldType Attribute* }
+
+FieldName { Identifier }
+
+FieldType { (Unsupported | TypeName) ("[" "]")? "?"? }
+
+TypeName { Identifier ("." Identifier)? }
+
+Unsupported { @specialize[@name=Identifier]<identifier, "Unsupported"> "(" String ")" }
+
+EnumValue { Identifier Attribute* }
+
+Attribute { AttributeName Arguments? }
+
+BlockAttribute { BlockAttributeName Arguments? }
+
+Arguments { "(" (Argument ("," Argument)* ","?)? ")" }
+
+Argument { (ArgumentName ":")? value }
+
+ArgumentName { Identifier }
+
+value { String | Number | boolean | Array | FunctionCall | Value }
+
+Value { Identifier }
+
+FunctionCall { FunctionName Arguments }
+
+FunctionName { Identifier }
+
+Array { "[" (value ("," value)* ","?)? "]" }
+
+boolean { @specialize[@name=Boolean]<identifier, "true"> | @specialize[@name=Boolean]<identifier, "false"> }
+
+Identifier { identifier }
+
+
+datasourceKeyword[@name=datasource] { @extend<identifier, "datasource"> }
+generatorKeyword[@name=generator] { @extend<identifier, "generator"> }
+modelKeyword[@name=model] { @extend<identifier, "model"> }
+enumKeyword[@name=enum] { @extend<identifier, "enum"> }
+typeKeyword[@name=type] { @extend<identifier, "type"> }
+viewKeyword[@name=view] { @extend<identifier, "view"> }
+
+@skip { space | Comment }
+
+@skip {} {
+  String { stringStart (stringContent | Escape)* stringEnd }
+}
+
+@local tokens {
+  stringEnd { '"' }
+  Escape { "\\" ![\n] }
+  stringContent { !["\\\n]+ }
+}
+
+@tokens {
+  space { $[ \t\r\n]+ }
+
+  Comment { "//" ![\n]* }
+
+  identifier { $[A-Za-z_] $[A-Za-z0-9_\-]* }
+
+  AttributeName { "@" identifier ("." identifier)? }
+
+  BlockAttributeName { "@@" identifier ("." identifier)? }
+
+  Number { "-"? @digit+ ("." @digit+)? ($[eE] $[+\-]? @digit+)? }
+
+  stringStart { '"' }
+
+  "{" "}" "(" ")" "[" "]" "=" ":" "," "?" "."
+}
+
+@external propSource prismaHighlighting from "./highlight.ts"
