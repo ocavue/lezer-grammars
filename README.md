@@ -126,6 +126,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/jinja`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/jinja)
 - [`@lezer-grammars/json5`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/json5)
 - [`@lezer-grammars/json`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/json)
+- [`@lezer-grammars/jsonnet`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/jsonnet)
 - [`@lezer-grammars/jssm`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/jssm)
 - [`@lezer-grammars/julia`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/julia)
 - [`@lezer-grammars/just`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/just)
