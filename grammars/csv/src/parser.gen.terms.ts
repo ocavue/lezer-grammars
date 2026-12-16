@@ -6,8 +6,9 @@ export const
   Field4 = 4,
   Field5 = 5,
   Field6 = 6,
-  Delimiter = 7,
-  newline = 13,
-  Document = 8,
-  Record = 9,
+  delimiter = 13,
+  newline = 14,
+  Document = 7,
+  Record = 8,
+  Delimiter = 9,
   Dialect_tsv = 0

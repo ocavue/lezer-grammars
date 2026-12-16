@@ -1,32 +1,10 @@
 import type { InputStream, Stack } from '@lezer/lr'
-import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
+import { ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import { CARRIAGE_RETURN, COMMA, DOUBLE_QUOTE, NEWLINE, TAB } from './unicode.ts'
 
 const FIELDS = [terms.Field1, terms.Field2, terms.Field3, terms.Field4, terms.Field5, terms.Field6]
-
-function nextColumn(column: number, term: number): number {
-  if (term === terms.Delimiter) {
-    return (column + 1) % FIELDS.length
-  }
-  return term === terms.newline ? 0 : column
-}
-
-export const trackColumn: ContextTracker<number> = new ContextTracker<number>({
-  start: 0,
-  shift: (column, term) => nextColumn(column, term),
-  reuse: (column, node) => {
-    let result = column
-    node.iterate({
-      enter: (child) => {
-        result = nextColumn(result, child.type.id)
-      },
-    })
-    return result
-  },
-  hash: (column) => column,
-})
 
 function getDelimiter(stack: Stack): number {
   return stack.dialectEnabled(terms.Dialect_tsv) ? TAB : COMMA
@@ -44,7 +22,7 @@ export const fieldTokens: ExternalTokenizer = new ExternalTokenizer(
       return
     }
     if (first === delimiter) {
-      input.acceptToken(terms.Delimiter, 1)
+      input.acceptToken(terms.delimiter, 1)
       return
     }
     if (first === CARRIAGE_RETURN) {
@@ -56,7 +34,7 @@ export const fieldTokens: ExternalTokenizer = new ExternalTokenizer(
       return
     }
     let end = 0
-    if (first === DOUBLE_QUOTE) {
+    if (first === DOUBLE_QUOTE && delimiter === COMMA) {
       end = 1
       while (true) {
         const char = input.peek(end)
@@ -79,8 +57,9 @@ export const fieldTokens: ExternalTokenizer = new ExternalTokenizer(
       }
       end++
     }
-    if (end > 0) {
-      input.acceptToken(FIELDS[(stack.context as number) % FIELDS.length], end)
+    const field = FIELDS.find((term) => stack.canShift(term))
+    if (end > 0 && field !== undefined) {
+      input.acceptToken(field, end)
     }
   },
   { contextual: true },

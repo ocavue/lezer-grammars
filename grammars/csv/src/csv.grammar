@@ -1,12 +1,17 @@
 @dialects { tsv }
 
-@context trackColumn from "./tokens.ts"
-
 @top Document { Record? (newline Record?)* }
 
-Record { (field | Delimiter)+ }
+Record { cycle* lastCycle | cycle+ }
 
-field { Field1 | Field2 | Field3 | Field4 | Field5 | Field6 }
+cycle { Field1? Delimiter Field2? Delimiter Field3? Delimiter Field4? Delimiter Field5? Delimiter Field6? Delimiter }
+
+lastCycle {
+  Field1 |
+  Field1? Delimiter (Field2? (Delimiter (Field3? (Delimiter (Field4? (Delimiter (Field5? (Delimiter Field6?)?))?))?))?)
+}
+
+Delimiter { delimiter }
 
 @external tokens fieldTokens from "./tokens.ts" {
   Field1,
@@ -15,7 +20,7 @@ field { Field1 | Field2 | Field3 | Field4 | Field5 | Field6 }
   Field4,
   Field5,
   Field6,
-  Delimiter,
+  delimiter,
   newline
 }
 
