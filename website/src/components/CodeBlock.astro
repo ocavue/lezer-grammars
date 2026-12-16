@@ -1,0 +1,25 @@
+---
+import type { Parser } from '@lezer/common'
+import * as stylex from '@stylexjs/stylex'
+
+import { escapeHTML, renderHighlight } from '../lib/highlight.ts'
+import { findLanguage } from '../lib/languages.ts'
+import { codeBlockStyles as s } from './CodeBlock.styles.ts'
+
+interface Props {
+  code: string
+  language: string
+  typescript?: boolean
+}
+
+const { code, language, typescript = false } = Astro.props
+let parser: Parser | undefined = findLanguage(language)?.parser
+if (parser && typescript && 'configure' in parser) {
+  parser = (parser as Parser & { configure(config: { dialect: string }): Parser }).configure({
+    dialect: 'ts',
+  })
+}
+const html = parser ? renderHighlight(code, parser.parse(code)) : escapeHTML(code)
+---
+
+<pre {...stylex.props(s.pre)}><code set:html={html} /></pre>

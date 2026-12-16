@@ -1,0 +1,8 @@
+import * as stylex from '@stylexjs/stylex'
+
+export const media = stylex.defineConsts({
+  md: '@media (min-width: 48rem)',
+  lg: '@media (min-width: 64rem)',
+  xl: '@media (min-width: 90rem)',
+  hover: '@media (hover: hover)',
+})

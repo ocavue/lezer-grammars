@@ -1,0 +1,120 @@
+---
+import * as stylex from '@stylexjs/stylex'
+
+import { collectErrors, renderHighlight } from '../lib/highlight.ts'
+import type { Language } from '../lib/languages.ts'
+import { findPath, flattenTree, renderTreeRows, TREE_LIST_CLASS } from '../lib/tree.ts'
+import { focus } from '../styles/shared.ts'
+import Icon from './Icon.astro'
+import { playgroundStyles as s } from './Playground.styles.ts'
+
+interface Props {
+  language: Language
+}
+
+const { language } = Astro.props
+const text = language.sample
+const tree = language.parser.parse(text)
+const errors = collectErrors(tree)
+const rows = flattenTree(tree)
+const path = findPath(tree, 0)
+const lineCount = text.split('\n').length
+---
+
+<section
+  aria-label={`${language.name} playground`}
+  data-playground={language.id}
+  {...stylex.props(s.workbench)}
+>
+  <div {...stylex.props(s.editorCard)}>
+    <div {...stylex.props(s.toolbar)}>
+      <span {...stylex.props(s.fileName)}>{language.sampleFile}</span>
+      <span {...stylex.props(s.stats)}>
+        <span data-parse-info {...stylex.props(s.stat)}>
+          Parsed at build
+        </span>
+        <button
+          type="button"
+          data-error-button
+          disabled={errors.length === 0}
+          {...stylex.props(s.errorButton, focus.inset)}
+        >
+          <span data-error-count>
+            {errors.length === 0 ? 'No errors' : `${errors.length} errors`}
+          </span>
+        </button>
+      </span>
+      <button
+        type="button"
+        data-reset
+        disabled
+        aria-label="Reset code"
+        {...stylex.props(s.toolButton, focus.inset)}
+      >
+        <Icon name="reset" size="sm" />
+        <span {...stylex.props(s.resetLabel)}>Reset</span>
+      </button>
+    </div>
+    <div data-scroller {...stylex.props(s.scroller)}>
+      <div {...stylex.props(s.code)}>
+        <div aria-hidden="true" data-gutter {...stylex.props(s.gutter)}>
+          {Array.from({ length: lineCount }, (_, index) => index + 1).join('\n')}
+        </div>
+        <div {...stylex.props(s.layers)}>
+          <div aria-hidden="true" data-active-line hidden {...stylex.props(s.activeLine)}></div>
+          <pre
+            aria-hidden="true"
+            data-highlight
+            {...stylex.props(s.layer, s.highlight)}
+          ><code set:html={renderHighlight(text, tree, errors) + (text.endsWith('\n') ? ' ' : '')} /></pre>
+          <textarea
+            data-input
+            readonly
+            rows="1"
+            cols="1"
+            wrap="off"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            autocorrect="off"
+            aria-label={`${language.name} code`}
+            {...stylex.props(s.layer, s.input)}
+            >{text}</textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside aria-labelledby={`${language.id}-tree-heading`} {...stylex.props(s.inspector)}>
+    <div {...stylex.props(s.inspectorHead)}>
+      <h2 id={`${language.id}-tree-heading`} {...stylex.props(s.inspectorTitle)}>
+        <Icon name="tree" size="sm" />
+        Syntax tree
+      </h2>
+      <span data-node-count {...stylex.props(s.stat)}>
+        {rows.length} nodes
+      </span>
+    </div>
+    <ol aria-label="Node at cursor" data-path {...stylex.props(s.path)}>
+      {path.map((node, index) => (
+        <li {...stylex.props(s.pathItem)}>
+          {index > 0 && (
+            <span aria-hidden="true" {...stylex.props(s.pathSeparator)}>
+              ›
+            </span>
+          )}
+          {node.type.name}
+        </li>
+      ))}
+    </ol>
+    <div data-tree-scroller {...stylex.props(s.treeScroller)}>
+      <ol class={TREE_LIST_CLASS} data-tree set:html={renderTreeRows(rows, text, true)} />
+    </div>
+  </aside>
+</section>
+
+<script>
+  import { setupPlaygrounds } from '../client/playground.ts'
+
+  setupPlaygrounds()
+</script>

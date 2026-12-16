@@ -1,0 +1,315 @@
+import { TreeFragment, type Parser, type Tree } from '@lezer/common'
+import * as stylex from '@stylexjs/stylex'
+
+import { playgroundStyles as s } from '../components/Playground.styles.ts'
+import { collectErrors, escapeHTML, renderHighlight, type ErrorRange } from '../lib/highlight.ts'
+import {
+  ACTIVE_ROW_CLASS,
+  findPath,
+  flattenTree,
+  renderTreeRows,
+  ROW_CLASS,
+  type TreeRow,
+} from '../lib/tree.ts'
+import { focus } from '../styles/shared.ts'
+
+const parsers = import.meta.glob<Parser>('../../../grammars/*/src/index.ts', { import: 'parser' })
+
+const PATH_ITEM_CLASS = stylex.props(s.pathItem).className ?? ''
+const PATH_SEPARATOR = `<span aria-hidden="true" class="${stylex.props(s.pathSeparator).className ?? ''}">›</span>`
+const PATH_BUTTON_CLASS = stylex.props(s.pathButton, focus.inset).className ?? ''
+
+function query<T extends Element>(root: Element, selector: string): T {
+  const element = root.querySelector<T>(selector)
+  if (!element) {
+    throw new Error(`Missing ${selector}`)
+  }
+  return element
+}
+
+function formatDuration(ms: number): string {
+  if (ms < 0.1) {
+    return '<0.1 ms'
+  }
+  return `${ms < 10 ? ms.toFixed(1) : Math.round(ms)} ms`
+}
+
+function plural(count: number, word: string): string {
+  return `${count} ${word}${count === 1 ? '' : 's'}`
+}
+
+function countLines(text: string): number {
+  let lines = 1
+  for (let index = text.indexOf('\n'); index !== -1; index = text.indexOf('\n', index + 1)) {
+    lines++
+  }
+  return lines
+}
+
+function diff(before: string, after: string) {
+  const max = Math.min(before.length, after.length)
+  let start = 0
+  while (start < max && before.charCodeAt(start) === after.charCodeAt(start)) {
+    start++
+  }
+  let end = 0
+  while (
+    end < max - start &&
+    before.charCodeAt(before.length - 1 - end) === after.charCodeAt(after.length - 1 - end)
+  ) {
+    end++
+  }
+  return { fromA: start, toA: before.length - end, fromB: start, toB: after.length - end }
+}
+
+class Playground {
+  private readonly input: HTMLTextAreaElement
+  private readonly highlight: HTMLElement
+  private readonly gutter: HTMLElement
+  private readonly scroller: HTMLElement
+  private readonly activeLine: HTMLElement
+  private readonly parseInfo: HTMLElement
+  private readonly errorButton: HTMLButtonElement
+  private readonly errorCount: HTMLElement
+  private readonly resetButton: HTMLButtonElement
+  private readonly nodeCount: HTMLElement
+  private readonly path: HTMLElement
+  private readonly treeList: HTMLElement
+  private readonly treeScroller: HTMLElement
+
+  private readonly initial: string
+  private text: string
+  private tree: Tree
+  private fragments: readonly TreeFragment[]
+  private errors: ErrorRange[] = []
+  private rows: TreeRow[] = []
+  private lineCount = 0
+  private activeRow: HTMLElement | null = null
+  private frame = 0
+  private treeDirty = true
+
+  constructor(
+    root: HTMLElement,
+    private readonly parser: Parser,
+  ) {
+    this.input = query(root, '[data-input]')
+    this.highlight = query(root, '[data-highlight] code')
+    this.gutter = query(root, '[data-gutter]')
+    this.scroller = query(root, '[data-scroller]')
+    this.activeLine = query(root, '[data-active-line]')
+    this.parseInfo = query(root, '[data-parse-info]')
+    this.errorButton = query(root, '[data-error-button]')
+    this.errorCount = query(root, '[data-error-count]')
+    this.resetButton = query(root, '[data-reset]')
+    this.nodeCount = query(root, '[data-node-count]')
+    this.path = query(root, '[data-path]')
+    this.treeList = query(root, '[data-tree]')
+    this.treeScroller = query(root, '[data-tree-scroller]')
+
+    this.initial = this.input.defaultValue
+    this.text = this.input.value
+    const start = performance.now()
+    this.tree = parser.parse(this.text)
+    this.showParseTime('Parsed in', performance.now() - start)
+    this.fragments = TreeFragment.addTree(this.tree)
+
+    this.renderCode()
+    this.input.readOnly = false
+    this.listen()
+  }
+
+  private listen(): void {
+    this.input.addEventListener('input', () => this.onInput())
+    this.input.addEventListener('scroll', () => {
+      this.input.scrollTop = 0
+      this.input.scrollLeft = 0
+    })
+    this.input.addEventListener('focus', () => {
+      this.activeLine.hidden = false
+      this.schedule()
+    })
+    this.input.addEventListener('blur', () => {
+      this.activeLine.hidden = true
+    })
+    document.addEventListener('selectionchange', () => {
+      if (document.activeElement === this.input) {
+        this.schedule()
+      }
+    })
+    this.scroller.addEventListener('pointerdown', (event) => {
+      if (event.target === this.scroller || this.gutter.contains(event.target as Node)) {
+        event.preventDefault()
+        this.input.focus()
+      }
+    })
+    this.resetButton.addEventListener('click', () => this.reset())
+    this.errorButton.addEventListener('click', () => this.selectNextError())
+    this.treeList.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLElement>('[data-index]')
+      const row = button && this.rows[Number(button.dataset.index)]
+      if (row) {
+        this.select(row.from, row.to)
+      }
+    })
+    this.path.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLElement>('[data-from]')
+      if (button) {
+        this.select(Number(button.dataset.from), Number(button.dataset.to))
+      }
+    })
+  }
+
+  private onInput(): void {
+    const next = this.input.value
+    const change = diff(this.text, next)
+    this.text = next
+    this.fragments = TreeFragment.applyChanges(this.fragments, [change])
+    const start = performance.now()
+    this.tree = this.parser.parse(next, this.fragments)
+    this.showParseTime('Re-parsed in', performance.now() - start)
+    this.fragments = TreeFragment.addTree(this.tree, this.fragments)
+    this.renderCode()
+    this.revealCaret()
+  }
+
+  private showParseTime(label: string, ms: number): void {
+    this.parseInfo.textContent = `${label} ${formatDuration(ms)}`
+  }
+
+  private renderCode(): void {
+    this.errors = collectErrors(this.tree)
+    this.highlight.innerHTML =
+      renderHighlight(this.text, this.tree, this.errors) + (this.text.endsWith('\n') ? ' ' : '')
+
+    const lineCount = countLines(this.text)
+    if (lineCount !== this.lineCount) {
+      this.lineCount = lineCount
+      this.gutter.textContent = Array.from({ length: lineCount }, (_, index) => index + 1).join(
+        '\n',
+      )
+    }
+
+    const count = this.errors.length
+    this.errorCount.textContent = count === 0 ? 'No errors' : plural(count, 'error')
+    this.errorButton.disabled = count === 0
+    this.resetButton.disabled = this.text === this.initial
+    this.treeDirty = true
+    this.schedule()
+  }
+
+  private schedule(): void {
+    if (this.frame) {
+      return
+    }
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0
+      if (this.treeDirty) {
+        this.treeDirty = false
+        this.renderTree()
+      }
+      this.renderCursor()
+    })
+  }
+
+  private renderTree(): void {
+    this.rows = flattenTree(this.tree)
+    this.treeList.innerHTML = renderTreeRows(this.rows, this.text, true)
+    this.nodeCount.textContent = plural(this.rows.length, 'node')
+    this.activeRow = null
+  }
+
+  private renderCursor(): void {
+    const pos = this.input.selectionStart
+    const line = countLines(this.text.slice(0, pos)) - 1
+    this.activeLine.style.translate = `0 ${line}lh`
+
+    this.path.innerHTML = findPath(this.tree, pos)
+      .map((node, index) => {
+        return `<li class="${PATH_ITEM_CLASS}">${index > 0 ? PATH_SEPARATOR : ''}<button type="button" class="${PATH_BUTTON_CLASS}" data-from="${node.from}" data-to="${node.to}">${escapeHTML(node.type.name)}</button></li>`
+      })
+      .join('')
+
+    let index = -1
+    for (const [i, row] of this.rows.entries()) {
+      if (row.from > pos) {
+        break
+      }
+      if (row.to >= pos) {
+        index = i
+      }
+    }
+    const next =
+      (this.treeList.children[index]?.firstElementChild as HTMLElement | null | undefined) ?? null
+    if (next === this.activeRow) {
+      return
+    }
+    if (this.activeRow) {
+      this.activeRow.className = ROW_CLASS
+      this.activeRow.removeAttribute('aria-current')
+    }
+    this.activeRow = next
+    if (next) {
+      next.className = ACTIVE_ROW_CLASS
+      next.setAttribute('aria-current', 'true')
+      this.revealRow(next)
+    }
+  }
+
+  private revealRow(row: HTMLElement): void {
+    const scroller = this.treeScroller
+    const top = row.offsetTop
+    if (
+      top < scroller.scrollTop ||
+      top + row.offsetHeight > scroller.scrollTop + scroller.clientHeight
+    ) {
+      scroller.scrollTop = top - scroller.clientHeight / 2
+    }
+  }
+
+  private revealCaret(): void {
+    const pre = this.highlight.parentElement!
+    const style = getComputedStyle(pre)
+    const lineHeight = Number.parseFloat(style.lineHeight)
+    const line = countLines(this.text.slice(0, this.input.selectionEnd)) - 1
+    const top =
+      pre.getBoundingClientRect().top + Number.parseFloat(style.paddingTop) + line * lineHeight
+    const header = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0
+    if (top < header + lineHeight) {
+      window.scrollBy({ top: top - header - lineHeight * 2 })
+    } else if (top + lineHeight * 2 > window.innerHeight) {
+      window.scrollBy({ top: top + lineHeight * 3 - window.innerHeight })
+    }
+  }
+
+  private select(from: number, to: number): void {
+    this.input.focus({ preventScroll: true })
+    this.input.setSelectionRange(from, to)
+    this.revealCaret()
+    this.schedule()
+  }
+
+  private selectNextError(): void {
+    const pos = this.input.selectionEnd
+    const error = this.errors.find((range) => range.from > pos) ?? this.errors[0]
+    if (error) {
+      this.select(error.from, error.to)
+    }
+  }
+
+  private reset(): void {
+    this.input.focus({ preventScroll: true })
+    this.input.select()
+    if (!document.execCommand('insertText', false, this.initial)) {
+      this.input.value = this.initial
+      this.onInput()
+    }
+    this.input.setSelectionRange(0, 0)
+  }
+}
+
+export function setupPlaygrounds(): void {
+  for (const root of document.querySelectorAll<HTMLElement>('[data-playground]')) {
+    const load = parsers[`../../../grammars/${root.dataset.playground}/src/index.ts`]
+    void load?.().then((parser) => new Playground(root, parser))
+  }
+}

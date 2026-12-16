@@ -1,0 +1,72 @@
+---
+import * as stylex from '@stylexjs/stylex'
+
+import { languages } from '../lib/languages.ts'
+import { a11y, focus } from '../styles/shared.ts'
+import Icon from './Icon.astro'
+import { languageNavStyles as s } from './LanguageNav.styles.ts'
+
+interface Props {
+  current: string
+}
+
+const { current } = Astro.props
+---
+
+<nav id="language-picker" popover aria-label="Languages" data-filter {...stylex.props(s.nav)}>
+  <div {...stylex.props(s.head)}>
+    <div {...stylex.props(s.searchBox)}>
+      <Icon name="search" size="sm" />
+      <label for="language-filter" {...stylex.props(a11y.visuallyHidden)}>
+        Filter languages
+      </label>
+      <input
+        id="language-filter"
+        type="search"
+        placeholder={`Filter ${languages.length} languages`}
+        autocomplete="off"
+        spellcheck="false"
+        data-filter-input
+        {...stylex.props(s.searchInput)}
+      />
+      <kbd {...stylex.props(s.kbd)} aria-hidden="true">
+        /
+      </kbd>
+    </div>
+    <button
+      type="button"
+      popovertarget="language-picker"
+      popovertargetaction="hide"
+      aria-label="Close languages"
+      {...stylex.props(s.close, focus.inset)}
+    >
+      <Icon name="close" />
+    </button>
+  </div>
+  <ul {...stylex.props(s.list)}>
+    {languages.map((language) => (
+      <li
+        data-filter-item
+        data-filter-text={`${language.name} ${language.id} ${language.packageName}`.toLowerCase()}
+      >
+        <a
+          href={`/${language.id}/`}
+          aria-current={language.id === current ? 'page' : undefined}
+          {...stylex.props(s.item, language.id === current && s.itemCurrent, focus.inset)}
+        >
+          <span>{language.name}</span>
+          <span {...stylex.props(s.ext)}>{language.sampleFile.replace(/^demo/, '')}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p data-filter-empty hidden {...stylex.props(s.empty)}>
+    No languages match.
+  </p>
+</nav>
+
+<script>
+  import { setupFilters } from '../client/filter.ts'
+
+  setupFilters()
+</script>
