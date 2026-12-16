@@ -1,0 +1,61 @@
+@top Configuration { declaration* }
+
+@skip { space | Comment | BlockComment }
+
+declaration {
+  Definition | ProtocolDeclaration | FilterDeclaration | FunctionDeclaration |
+  LogStatement | DebugStatement | Statement
+}
+
+Definition { Define Name "=" value+ ";" }
+ProtocolDeclaration { (Protocol | Template) ProtocolType Version? Name? (From Name)? (";" | Block ";"?) }
+ProtocolType { Identifier | Keyword }
+FilterDeclaration { Filter Name LocalVariable* Block ";"? }
+FunctionDeclaration { Function Name Group ("->" Type+)? LocalVariable* Block ";"? }
+LocalVariable { Type+ Name ("," Name)* ";" }
+DebugStatement { Debug value* ("{" value+ "}")? ";" }
+LogStatement { Log value+ ("{" value+ "}")? ";" }
+Name { Identifier | QuotedName | Keyword }
+
+Block { "{" (Statement | DebugStatement | Definition)* "}" }
+Statement { head argument* (";" | Block ";"?) }
+head { Identifier | Keyword | QuotedName | Type | Control | Number | Address | Group }
+argument { value | Filter | From | Protocol | Log | Debug | "=" }
+value { head | Boolean | String | Set | Operator | "," | "." | ":" }
+Group { "(" (argument | ";")* ")" }
+Set { "[" argument* "]" }
+
+Version { @specialize<Identifier, "v2" | "v3"> }
+Debug { @specialize<Identifier, "debug"> }
+Define { @specialize<Identifier, "define"> }
+Protocol { @specialize<Identifier, "protocol"> }
+Template { @specialize<Identifier, "template"> }
+Filter { @specialize<Identifier, "filter"> }
+Function { @specialize<Identifier, "function"> }
+From { @specialize<Identifier, "from"> }
+Log { @specialize<Identifier, "log"> }
+
+@external specialize { Identifier } classify from "./tokens.ts" {
+  Keyword, Type, Control, Boolean
+}
+
+@tokens {
+  "(" ")" "[" "]" "{" "}" "=" "->" "." "," ":" ";"
+  space { @whitespace+ }
+  Comment { "#" ![\r\n]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  Identifier { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  QuotedName { "'" !['\r\n]+ "'" }
+  String { '"' (!["\\\r\n] | "\\" ![\r\n])* '"' }
+  hex { $[a-fA-F0-9] }
+  Number { "0x" hex+ | @digit+ ("." @digit+)? }
+  ipv4 { @digit+ "." @digit+ "." @digit+ "." @digit+ }
+  ipv6 { ("::" | hex+ ":" hex* ":") (hex | ":")* ipv4? }
+  Address { (ipv4 | ipv6) ("/" @digit+ ($[+\-] | "{" @digit+ "," @digit+ "}")?)? }
+  Operator { "!=" | "!~" | "<=" | ">=" | "&&" | "||" | ".." | $[+*/%<>!~&|^\-] }
+  @precedence { BlockComment, "->", Operator, "." }
+  @precedence { Address, Identifier, Number, ":" }
+}
+
+@external propSource bird2Highlighting from "./highlight.ts"
+@detectDelim
