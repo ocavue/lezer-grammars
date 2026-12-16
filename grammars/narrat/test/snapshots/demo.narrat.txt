@@ -1,0 +1,86 @@
+ 1 │ main:
+   │ └──┴─ LabelName · labelName
+   │       in Script › Label
+ 2 │   set data.fuel 3
+   │   └─┤ └───────┤ └─ Number · number
+   │     │         └─── Name · variableName
+   │     └───────────── Keyword · keyword
+   │                    in Script › Label › Block › Statement › Command
+ 3 │   talk pilot idle "The fog is lifting."
+   │   └──┤ └───┤ └──┤ └───────────────────┴─ String · string
+   │      │     │    └─────────────────────── Name · variableName
+   │      │     └──────────────────────────── Name · variableName
+   │      └────────────────────────────────── Keyword · keyword
+   │                                          in Script › Label › Block › Statement › Command
+ 4 │   jump harbor
+   │   └──┤ └────┴─ Name · variableName
+   │      └──────── Keyword · keyword
+   │                in Script › Label › Block › Statement › Command
+ 5 │
+ 6 │ harbor:
+   │ └────┴─ LabelName · labelName
+   │         in Script › Label
+ 7 │   choice:
+   │   └────┴─ Keyword · keyword
+   │           in Script › Label › Block › Statement › Command
+ 8 │     "Where should we sail?"
+   │     └─────────────────────┴─ String · string
+   │                              in Script › Label › Block › Statement › Block › Statement › Dialogue
+ 9 │     "Cross the bay" if (> $data.fuel 0):
+   │     └─────────────┤ └┤  │ └────────┤ └─ Number · number               in Script › Label › Block › Statement › Block › Statement › Dialogue › Condition › CallExpression › Command
+   │                   │  │  │          └─── VariableName · variableName   in Script › Label › Block › Statement › Block › Statement › Dialogue › Condition › CallExpression › Command
+   │                   │  │  └────────────── Operator · operator           in Script › Label › Block › Statement › Block › Statement › Dialogue › Condition › CallExpression › Command
+   │                   │  └───────────────── Keyword · keyword             in Script › Label › Block › Statement › Block › Statement › Dialogue › Condition
+   │                   └──────────────────── String · string               in Script › Label › Block › Statement › Block › Statement › Dialogue
+10 │       set data.fuel (- $data.fuel 1)
+   │       └─┤ └───────┤  │ └────────┤ └─ Number · number               in Script › Label › Block › Statement › Block › Statement › Block › Statement › Command › CallExpression › Command
+   │         │         │  │          └─── VariableName · variableName   in Script › Label › Block › Statement › Block › Statement › Block › Statement › Command › CallExpression › Command
+   │         │         │  └────────────── Operator · operator           in Script › Label › Block › Statement › Block › Statement › Block › Statement › Command › CallExpression › Command
+   │         │         └───────────────── Name · variableName           in Script › Label › Block › Statement › Block › Statement › Block › Statement › Command
+   │         └─────────────────────────── Keyword · keyword             in Script › Label › Block › Statement › Block › Statement › Block › Statement › Command
+11 │       run crossing
+   │       └─┤ └──────┴─ Name · variableName
+   │         └────────── Keyword · keyword
+   │                     in Script › Label › Block › Statement › Block › Statement › Block › Statement › Command
+12 │       jump harbor
+   │       └──┤ └────┴─ Name · variableName
+   │          └──────── Keyword · keyword
+   │                    in Script › Label › Block › Statement › Block › Statement › Block › Statement › Command
+13 │     "Tie up at the pier":
+   │     └──────────────────┴─ String · string
+   │                           in Script › Label › Block › Statement › Block › Statement › Dialogue
+14 │       talk pilot idle "Home at last."
+   │       └──┤ └───┤ └──┤ └─────────────┴─ String · string
+   │          │     │    └───────────────── Name · variableName
+   │          │     └────────────────────── Name · variableName
+   │          └──────────────────────────── Keyword · keyword
+   │                                        in Script › Label › Block › Statement › Block › Statement › Block › Statement › Command
+15 │       jump dock
+   │       └──┤ └──┴─ Name · variableName
+   │          └────── Keyword · keyword
+   │                  in Script › Label › Block › Statement › Block › Statement › Block › Statement › Command
+16 │
+17 │ crossing:
+   │ └──────┴─ LabelName · labelName
+   │           in Script › Label
+18 │   if (== $data.fuel 0):
+   │   └┤  └┤ └────────┤ └─ Number · number               in Script › Label › Block › Statement › Command › CallExpression › Command
+   │    │   │          └─── VariableName · variableName   in Script › Label › Block › Statement › Command › CallExpression › Command
+   │    │   └────────────── Operator · operator           in Script › Label › Block › Statement › Command › CallExpression › Command
+   │    └────────────────── Keyword · keyword             in Script › Label › Block › Statement › Command
+19 │     "We drift back on the tide."
+   │     └──────────────────────────┴─ String · string
+   │                                   in Script › Label › Block › Statement › Block › Statement › Dialogue
+20 │   else:
+   │   └──┴─ Keyword · keyword
+   │         in Script › Label › Block › Statement › Command
+21 │     "Fuel remaining: %{$data.fuel}"
+   │     └─────────────────────────────┴─ String · string
+   │                                      in Script › Label › Block › Statement › Block › Statement › Dialogue
+22 │
+23 │ dock:
+   │ └──┴─ LabelName · labelName
+   │       in Script › Label
+24 │   "The bell sounds twice."
+   │   └──────────────────────┴─ String · string
+   │                             in Script › Label › Block › Statement › Dialogue
