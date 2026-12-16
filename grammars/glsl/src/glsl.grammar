@@ -26,13 +26,13 @@ item {
 }
 
 @skip { ppSpace } {
-  ppEnd { BlockComment* LineComment? ppNewline }
+  ppEnd { (PreprocArg | BlockComment)* LineComment? ppNewline }
 
   PreprocDirective {
-    ppDefine MacroName PreprocArg? ppEnd |
+    ppDefine MacroName ppEnd |
     ppMacro MacroName ppEnd |
     ppInclude (String | HeaderName) ppEnd |
-    PreprocDirectiveName PreprocArg? ppEnd
+    PreprocDirectiveName ppEnd
   }
 }
 

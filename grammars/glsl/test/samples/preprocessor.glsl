@@ -20,6 +20,9 @@
 #include "common.glsl"
 #include <packing>
 #pragma optimize(off)
+#define B /* c */ 2
+#if A /* c */ && B
+#endif
 #pragma debug(on)
 #line 10 2
 #error unsupported configuration

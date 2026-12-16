@@ -86,32 +86,47 @@
    │ └─────┤ └───────────┴─ PreprocArg · meta
    │       └─────────────── PreprocDirectiveName · meta
    │                        in Program › PreprocDirective
-23 │ #pragma debug(on)
+23 │ #define B /* c */ 2
+   │ └─────┤ │ └─────┤ └─ PreprocArg · meta
+   │       │ │       └─── BlockComment · comment
+   │       │ └─────────── MacroName · macroName
+   │       └───────────── PreprocDirectiveName · meta
+   │                      in Program › PreprocDirective
+24 │ #if A /* c */ && B
+   │ └─┤ └┤└─────┤ └──┴─ PreprocArg · meta
+   │   │  │      └────── BlockComment · comment
+   │   │  └───────────── PreprocArg · meta
+   │   └──────────────── PreprocDirectiveName · meta
+   │                     in Program › PreprocDirective
+25 │ #endif
+   │ └────┴─ PreprocDirectiveName · meta
+   │         in Program › PreprocDirective
+26 │ #pragma debug(on)
    │ └─────┤ └───────┴─ PreprocArg · meta
    │       └─────────── PreprocDirectiveName · meta
    │                    in Program › PreprocDirective
-24 │ #line 10 2
+27 │ #line 10 2
    │ └───┤ └──┴─ PreprocArg · meta
    │     └────── PreprocDirectiveName · meta
    │             in Program › PreprocDirective
-25 │ #error unsupported configuration
+28 │ #error unsupported configuration
    │ └────┤ └───────────────────────┴─ PreprocArg · meta
    │      └─────────────────────────── PreprocDirectiveName · meta
    │                                   in Program › PreprocDirective
-26 │ #
+29 │ #
    │ └─ PreprocDirectiveName · meta
    │    in Program › PreprocDirective
-27 │ void main() {
+30 │ void main() {
    │ └──┤ └──┤││ └─ "{" · punctuation                        in Program › FunctionDefinition › CompoundStatement
    │    │    ││└─── ")" · punctuation                        in Program › FunctionDefinition › ParameterList
    │    │    │└──── "(" · punctuation                        in Program › FunctionDefinition › ParameterList
    │    │    └───── FunctionName · variableName.definition   in Program › FunctionDefinition
    │    └────────── PrimitiveType · typeName                 in Program › FunctionDefinition › TypeSpecifier
-28 │ #ifdef USE_MAP
+31 │ #ifdef USE_MAP
    │ └────┤ └─────┴─ MacroName · macroName
    │      └───────── PreprocDirectiveName · meta
    │                 in Program › FunctionDefinition › CompoundStatement › PreprocDirective
-29 │   gl_FragColor = vec4(1.0);
+32 │   gl_FragColor = vec4(1.0);
    │   └──────────┤ │ └──┤│└─┤│└─ ";" · punctuation           in Program › FunctionDefinition › CompoundStatement › ExpressionStatement
    │              │ │    ││  │└── ")" · punctuation           in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList
    │              │ │    ││  └─── Number · number             in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression › ArgumentList
@@ -119,9 +134,9 @@
    │              │ │    └─────── PrimitiveType · typeName    in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression › CallExpression
    │              │ └──────────── "=" · operator              in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression
    │              └────────────── Identifier · variableName   in Program › FunctionDefinition › CompoundStatement › ExpressionStatement › AssignmentExpression
-30 │ #endif
+33 │ #endif
    │ └────┴─ PreprocDirectiveName · meta
    │         in Program › FunctionDefinition › CompoundStatement › PreprocDirective
-31 │ }
+34 │ }
    │ └─ "}" · punctuation
    │    in Program › FunctionDefinition › CompoundStatement
