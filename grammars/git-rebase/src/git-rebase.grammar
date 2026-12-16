@@ -6,34 +6,36 @@ Instruction {
   (commitCommand | fixupCommand (space Option)?) space Commit (space Subject? space?)? |
   execCommand space ShellCommand space? |
   stopCommand space? |
-  labelCommand space Label (space Subject? space?)? |
+  labelCommand space Label space? |
   resetCommand space (Label | NewRoot) (space Comment?)? |
-  mergeCommand space (Option space Commit space)? Label (space Label)* (space Comment?)? |
+  mergeCommand space (Option space Commit space)? mergeLabel (space mergeLabel)* (space Comment?)? |
   updateCommand space Ref space?
 }
 
 Subject { text }
 ShellCommand { text }
 
+commitCommand { @specialize[@name=Command]<word, "pick" | "p" | "reword" | "r" | "edit" | "e" | "squash" | "s" | "drop" | "d"> }
+fixupCommand { @specialize[@name=Command]<word, "fixup" | "f"> }
+execCommand { @specialize[@name=Command]<word, "exec" | "x"> }
+stopCommand { @specialize[@name=Command]<word, "break" | "b" | "noop"> }
+labelCommand { @specialize[@name=Command]<word, "label" | "l"> }
+resetCommand { @specialize[@name=Command]<word, "reset" | "t"> }
+mergeCommand { @specialize[@name=Command]<word, "merge" | "m"> }
+updateCommand { @specialize[@name=Command]<word, "update-ref" | "u"> }
+
 @tokens {
+  word { $[a-z\-]+ }
   space { $[ \t]+ }
   newline { "\r"? "\n" }
   Comment { $[#;] ![\r\n]* }
   text { ![ \t\r\n] (![\r\n]* ![ \t\r\n])? }
 
-  commitCommand[@name=Command] { "pick" | "p" | "reword" | "r" | "edit" | "e" | "squash" | "s" | "drop" | "d" }
-  fixupCommand[@name=Command] { "fixup" | "f" }
-  execCommand[@name=Command] { "exec" | "x" }
-  stopCommand[@name=Command] { "break" | "b" | "noop" }
-  labelCommand[@name=Command] { "label" | "l" }
-  resetCommand[@name=Command] { "reset" | "t" }
-  mergeCommand[@name=Command] { "merge" | "m" }
-  updateCommand[@name=Command] { "update-ref" | "u" }
-
   Option { "-C" | "-c" }
-  Commit { ![ \t\r\n#\-] ![ \t\r\n]* }
+  Commit { ![ \t\r\n\-] ![ \t\r\n]* }
   Ref { ![ \t\r\n]+ }
-  Label { ![ \t\r\n#;[\-] ![ \t\r\n]* }
+  Label { ![ \t\r\n[] ![ \t\r\n]* }
+  mergeLabel[@name=Label] { ![ \t\r\n#;[\-] ![ \t\r\n]* }
   NewRoot { "[new root]" }
 }
 
