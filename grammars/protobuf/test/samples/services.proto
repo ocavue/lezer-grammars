@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package svc;
+
+service Greeter {
+  option deprecated = true;
+
+  rpc SayHello (HelloRequest) returns (HelloReply);
+  rpc LotsOfReplies(HelloRequest) returns (stream HelloReply) {}
+  rpc LotsOfGreetings(stream HelloRequest) returns (HelloReply) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (google.api.http) = {
+      post: "/v1/greet"
+      body: "*"
+    };
+  }
+  rpc BidiHello(stream .svc.HelloRequest) returns (stream stream);
+}
+
+message HelloRequest {
+  oneof choice {
+    string name = 1;
+    int32 id = 2 [json_name = "ident"];
+    option (oneof_opt) = 1;
+  }
+}
+
+message HelloReply {}
+message stream {}

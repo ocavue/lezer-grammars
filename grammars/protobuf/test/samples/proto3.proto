@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package example.v1;
+
+import "google/protobuf/timestamp.proto";
+import public "other.proto";
+import weak "legacy.proto";
+
+option java_package = "com.example.v1";
+option optimize_for = SPEED;
+
+// A user account.
+message User {
+  string name = 1;
+  optional int64 id = 2;
+  repeated string tags = 3;
+  google.protobuf.Timestamp created_at = 4;
+  .example.v1.Status status = 5;
+  map<string, int32> scores = 6;
+  bytes avatar = 7 [deprecated = true];
+
+  message Address {
+    string city = 1;
+  }
+
+  reserved 8, 10 to 12, 20 to max;
+  reserved "old_name", "other";
+}
+
+/* Status of a user. */
+enum Status {
+  option allow_alias = true;
+  STATUS_UNSPECIFIED = 0;
+  ACTIVE = 1;
+  ENABLED = 1 [(custom) = "x"];
+  NEGATIVE = -2;
+  reserved 3, 5 to 7;
+}
