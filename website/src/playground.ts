@@ -53,6 +53,15 @@ function mark(entry: Entry, selected: boolean) {
   entry.check.hidden = !selected
 }
 
+const list = element('list')
+function revealLanguage() {
+  if (active.row.hidden || !list.clientHeight) return
+  const item = active.row.getBoundingClientRect()
+  const bounds = list.getBoundingClientRect()
+  if (item.top < bounds.top || item.bottom > bounds.bottom) list.scrollTop += item.top - bounds.top
+}
+new ResizeObserver(revealLanguage).observe(list)
+
 async function selectLanguage() {
   const id = location.hash.slice(1)
   const current = entries.find((entry) => entry.id === id) ?? fallback
@@ -68,10 +77,7 @@ async function selectLanguage() {
   active = current
   mark(active, true)
   language.value = active.id
-  const list = element('list')
-  const item = active.row.getBoundingClientRect()
-  const bounds = list.getBoundingClientRect()
-  if (item.top < bounds.top || item.bottom > bounds.bottom) list.scrollTop += item.top - bounds.top
+  revealLanguage()
   element('file').textContent = active.file
   element('docs').textContent = active.name + ' docs'
   element<HTMLAnchorElement>('source').href =

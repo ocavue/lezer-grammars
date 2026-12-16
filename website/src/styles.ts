@@ -308,6 +308,7 @@ export const styles = stylex.create({
   },
   crumbs: { whiteSpace: 'nowrap', overflowX: 'auto', scrollbarWidth: 'thin' },
   stage: {
+    gridTemplateRows: 'minmax(0,1fr)',
     display: 'grid',
     gridTemplateColumns: {
       default: `${s.gutter} minmax(0,1fr)`,
@@ -316,6 +317,7 @@ export const styles = stylex.create({
     minHeight: 0,
   },
   numbers: {
+    boxSizing: 'border-box',
     margin: 0,
     paddingBlock: s.md,
     paddingRight: s.sm,
@@ -340,7 +342,13 @@ export const styles = stylex.create({
       outlineWidth: s.focus,
     },
   },
-  highlight: { ...code, pointerEvents: 'none', overflow: 'hidden' },
+  highlight: {
+    ...code,
+    pointerEvents: 'none',
+    overflow: 'hidden',
+    display: { default: 'block', '@media (forced-colors: active)': 'none' },
+  },
+  nowrap: { whiteSpace: 'nowrap' },
   plain: { color: c.ink },
   textarea: {
     ...code,
@@ -391,6 +399,21 @@ export const styles = stylex.create({
   amber: { color: c.amber },
   comment: { color: c.muted },
 })
+
+const viewport = stylex.create({
+  width: (value: number) => ({ width: value }),
+  height: (value: number) => ({ height: value }),
+})
+
+export function sizeLayers(code: HTMLElement, highlight: HTMLElement, lines: HTMLElement) {
+  const height = viewport.height(code.clientHeight)
+  const content = stylex.attrs(styles.highlight, viewport.width(code.clientWidth), height)
+  const gutter = stylex.attrs(styles.numbers, height)
+  highlight.className = content.class ?? ''
+  highlight.style.cssText = content.style ?? ''
+  lines.className = gutter.class ?? ''
+  lines.style.cssText = gutter.style ?? ''
+}
 
 export const themes = {
   light: stylex.attrs(styles.body).class ?? '',

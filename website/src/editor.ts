@@ -2,7 +2,7 @@ import type { Parser, Tree } from '@lezer/common'
 import { highlightTree, tagHighlighter, tags } from '@lezer/highlight'
 
 import { element } from './element'
-import { classes as css } from './styles'
+import { classes as css, sizeLayers } from './styles'
 
 const highlighter = tagHighlighter([
   { tag: [tags.keyword, tags.operator, tags.heading], class: css('purple') },
@@ -109,5 +109,9 @@ export function status(message?: string) {
   if (message) timer = window.setTimeout(() => status(), 2000)
 }
 
+new ResizeObserver(() => {
+  sizeLayers(code, highlight, lines)
+  syncScroll()
+}).observe(code)
 code.onscroll = syncScroll
 code.addEventListener('selectionchange', position)
