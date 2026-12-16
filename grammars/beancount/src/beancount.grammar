@@ -1,0 +1,79 @@
+@precedence { amount }
+@top Document { line? (newline line?)* }
+
+line { Directive | Transaction | Posting | Metadata | Setting | Heading | annotation+ }
+
+Directive {
+  Date (
+    "open" Account (Currency ("," Currency)*)? String? |
+    "close" Account |
+    "commodity" Currency |
+    "pad" Account Account |
+    "balance" Account expression ("~" expression)? Currency |
+    "price" Currency Amount |
+    ("note" | "document") Account String annotation* |
+    ("event" | "query") String String |
+    "custom" String value*
+  )
+}
+
+Transaction { Date ("txn" | Flag) String? String? annotation* }
+annotation { Tag | Link }
+
+Posting { Flag? Account (expression Currency? | Currency)? Cost? Price? }
+Cost { "{" components? "}" | "{{" components? "}}" }
+components { component ("," component)* }
+component { Date | String | "*" | Currency | expression ("#" expression?)? Currency? | "#" (expression Currency? | Currency) }
+Price { ("@" | "@@") expression? Currency? }
+Amount { expression Currency }
+expression { factor (!amount (Sign | Product) factor)* }
+factor { Sign* (Number | "(" expression ")") }
+
+Boolean { @specialize<Currency, "TRUE" | "FALSE"> }
+Null { @specialize<Currency, "NULL"> }
+
+Metadata { Key value? }
+value { String | Date | Account | Tag | Link | Boolean | Null | Currency | expression (!amount Currency)? }
+
+Setting {
+  "option" String String |
+  "include" String |
+  "plugin" String String? |
+  ("pushtag" | "poptag") Tag |
+  "pushmeta" Key value? |
+  "popmeta" Key
+}
+
+@skip { space | Comment }
+
+@external tokens headings from "./tokens.ts" { Heading }
+@tokens {
+  space { $[ \t]+ }
+  newline { "\r"? "\n" }
+  Comment { ";" ![\n\r]* }
+  Flag { $[A-Z*!&#?%] }
+  digit { $[0-9] }
+  Date { digit digit digit digit $[\-/] digit digit? $[\-/] digit digit? }
+  Number { digit+ ("," digit digit digit)* ("." digit*)? }
+  String { '"' (!["\\] | "\\" _)* '"' }
+  Account { $[A-Z\u{80}-\u{10ffff}] $[a-zA-Z0-9\-\u{80}-\u{10ffff}]* (":" $[A-Z0-9\u{80}-\u{10ffff}] $[a-zA-Z0-9\-\u{80}-\u{10ffff}]*)+ }
+  Currency { "/"? $[A-Z] $[A-Z0-9._'\-/]* }
+  Key { $[a-z] $[a-zA-Z0-9\-_]* ":" }
+  Tag { "#" $[a-zA-Z0-9_./:\-]+ }
+  Link { "^" $[a-zA-Z0-9_./:\-]+ }
+  Product { $[*/] }
+  Sign { $[+\-] }
+  @precedence { Account, Flag }
+  @precedence { Tag, Flag }
+  @precedence { Account, Currency, Product }
+  @precedence { Date, Number }
+  @precedence { "{{", "{" }
+  @precedence { "}}", "}" }
+  @precedence { "@@", "@" }
+  "open" "close" "commodity" "pad" "balance" "price" "note" "document"
+  "event" "query" "custom" "txn" "option" "include" "plugin" "pushtag"
+  "poptag" "pushmeta" "popmeta" "@" "@@" "#" "~" "*" "(" ")" ","
+  "{" "}" "{{" "}}"
+}
+
+@external propSource beancountHighlighting from "./highlight.ts"
