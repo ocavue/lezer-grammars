@@ -6,7 +6,7 @@ MaterializeExpression { reserved<"materialize"> "(" Query ")" }
 FunctionDefinition { "(" list<Column>? ")" "{" (LetStatement ";")* Query ";"? "}" }
 Column { Definition ":" TypeName }
 TypeName { identifier | dynamicWord }
-Definition { identifier | QuotedName }
+Definition { name | QuotedName }
 QuotedName { "[" String "]" }
 
 Query { (Print | Range | Union | expression) (Pipe operator)* }
@@ -56,35 +56,35 @@ StringComparison[@name=BinaryExpression] { unary StringOp unary }
 unary { primary | UnaryExpression }
 UnaryExpression { AddOp primary }
 primary {
-  VariableName | QuotedName | number | Duration | typed | String | Boolean |
+  VariableName | QuotedName | Number | Duration | typed | String | Boolean |
   ToScalarExpression | ToTableExpression |
   Dynamic | DataTable | ParenthesizedExpression | CallExpression | MemberExpression
 }
 ToScalarExpression { reserved<"toscalar"> queryArgument }
 ToTableExpression { reserved<"totable"> queryArgument }
 queryArgument { (kw<"kind"> AssignOp VariableName)? "(" Query ")" }
-VariableName { identifier | Side | exponentName }
+name { identifier | digitName }
+VariableName { name | Side }
 ParenthesizedExpression { "(" Query ")" }
 CallExpression { primary "(" (Star | list<item>)? ")" }
 MemberExpression { primary ("." PropertyName | "[" expression "]") }
-PropertyName { identifier | numericProperty }
+PropertyName { name }
 StringOp {
   TildeOp | kw<"has"> | kw<"contains"> | kw<"startswith"> | kw<"endswith"> |
   kw<"has_cs"> | kw<"contains_cs"> | kw<"startswith_cs"> | kw<"endswith_cs"> | kw<"matches"> kw<"regex"> | NegativeOp
 }
 Boolean { @specialize<identifier,"true" | "false"> }
 DataTable { kw<"datatable"> "(" list<Column> ")" "[" (cell ("," cell)* ","?)? "]" }
-cell { number | Duration | SignedLiteral | typed | String | Boolean | Dynamic }
+cell { Number | Duration | SignedLiteral | typed | String | Boolean | Dynamic }
 @skip {} {
-  SignedLiteral { AddOp (number | Duration) }
+  SignedLiteral { AddOp (Number | Duration) }
 }
-number { Number | decimalPart }
 typed { TypedLiteral | typedNumber | typedInt }
 dynamicWord { @specialize<identifier,"dynamic"> }
 Dynamic { dynamicKeyword "(" value ")" }
 dynamicKeyword[@name=Keyword] { dynamicWord }
-value { Object | Array | String | number | Boolean | Null | TypedLiteral | typedNumber | Duration | NegativeValue | Dynamic }
-NegativeValue { Minus (number | typedNumber) }
+value { Object | Array | String | Number | Boolean | Null | TypedLiteral | typedNumber | Duration | NegativeValue | Dynamic }
+NegativeValue { Minus (Number | typedNumber) }
 Null { @specialize<identifier,"null"> }
 Object { "{" list<Property>? "}" }
 Property { String ":" value }
@@ -93,7 +93,7 @@ reserved<x> { @specialize[@name=Keyword]<identifier,x> }
 kw<x> { @extend[@name=Keyword]<identifier,x> }
 
 @skip { space | Comment }
-@external tokens decimals from "./tokens.ts" { decimalPart[@name=Number], exponentName }
+@external tokens numericTokens from "./tokens.ts" { Number, Duration, digitName }
 
 @tokens {
   "(" ")" "[" "]" "{" "}" "," ";" ":" "." ".."
@@ -114,15 +114,6 @@ kw<x> { @extend[@name=Keyword]<identifier,x> }
   InOp { "!in" | "in~" | "!in~" }
   NotBetween { "!between" }
   NegativeOp { "!" ("has" | "contains" | "startswith" | "endswith") "_cs"? }
-  numericProperty { @digit+ $[a-zA-Z_] $[a-zA-Z_0-9]* }
-  digits { @digit+ }
-  exponent { $[eE] $[+\-]? digits }
-  Number { digits ("." digits)? exponent? | digits "." exponent | "0x" $[a-fA-F0-9]+ }
-  Duration { digits ("." digits)? (
-    "d" | "h" | "m" | "s" | "ms" | "min" | "sec" |
-    ("day" | "hour" | "hr" | "minute" | "second" | "milli" | "micro" |
-     "millisecond" | "microsecond" | "nanosecond" | "tick") "s"?
-  ) }
   typedNumber[@name=TypedLiteral] { ("real" | "double" | "long") "(" ![)\n\r]* ")" }
   typedInt[@name=TypedLiteral] { "int" "(" ![)\n\r]* ")" }
   TypedLiteral { ("datetime" | "time" | "timespan" | "guid" | "decimal" | "bool") "(" ![)\n\r]* ")" }
@@ -136,7 +127,6 @@ kw<x> { @extend[@name=Keyword]<identifier,x> }
     "\u{60}\u{60}\u{60}" (![\u{60}] | "\u{60}" ![\u{60}] | "\u{60}\u{60}" ![\u{60}])* "\u{60}\u{60}\u{60}"
   ) }
   @precedence { Comment, ProductOp }
-  @precedence { Duration, Number }
   @precedence { ProjectVariant, ExpandKeyword, typedInt, typedNumber, TypedLiteral, String, InOp, identifier }
 }
 @detectDelim
