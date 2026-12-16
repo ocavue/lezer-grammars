@@ -1,0 +1,73 @@
+@top Script { body }
+body { statement? (separator statement?)* }
+separator { newline | ";" }
+@skip { space | Comment | Continuation }
+
+statement {
+  Assignment | FunctionDefinition | PlotCommand | SetCommand | Command | DataBlock | ShellCommand |
+  IfStatement | WhileStatement | DoStatement | ElseClause
+}
+
+IfStatement { If ParenthesizedExpression (Block (Else (Block | IfStatement))? | statement) }
+WhileStatement { While ParenthesizedExpression Block }
+DoStatement { Do For BracketExpression Block }
+ElseClause { Else (Block | statement) }
+Block { "{" body "}" }
+
+If { @specialize<word, "if"> }
+While { @specialize<word, "while"> }
+Do { @specialize<word, "do"> }
+For { @specialize<word, "for"> }
+Else { @specialize<word, "else"> }
+
+Assignment { Definition BracketExpression? "=" argument+ }
+FunctionDefinition { Definition ParameterList "=" argument+ }
+Definition[@dynamicPrecedence=5] { word ~head }
+ParameterList { "(" (VariableName ("," VariableName)*)? ")" }
+PlotCommand { Plot (PlotElement ("," PlotElement)*)? }
+PlotElement { (item | Option)+ }
+SetCommand { SetKeyword (argument | Option)* }
+Command { (CommandName | Macro) argument* }
+CommandName { word ~head }
+DataBlock { DataName DataBody }
+
+argument { item | "," }
+item {
+  VariableName | If | For | Number | String | Substitution | Column | DataName | Macro |
+  Operator | "=" | ":" | CallExpression | ParenthesizedExpression | BracketExpression | ComplexNumber
+}
+
+@precedence { call }
+VariableName { word }
+FunctionName { word !call }
+CallExpression { FunctionName ParenthesizedExpression }
+ParenthesizedExpression { !call "(" argument* ")" }
+BracketExpression { "[" argument* "]" }
+ComplexNumber { "{" argument+ "}" }
+
+@external tokens data from "./tokens.ts" { DataBody }
+@external specialize {word} keyword from "./tokens.ts" { Plot, SetKeyword, Option }
+
+@tokens {
+  space { $[ \t\u{feff}]+ }
+  newline { "\r\n" | $[\r\n] }
+  Continuation { "\\" newline }
+  Comment { "#" (![\\\r\n] | "\\" ![\r\n] | Continuation)* "\\"? }
+  letter { @asciiLetter | "_" | $[\u{80}-\u{fefe}] }
+  word { letter (letter | @digit)* }
+  DataName { "$" word }
+  Column { "$" @digit+ }
+  Macro { "@" word }
+  Number { ("0" $[xX] $[0-9a-fA-F]+ | (@digit+ ("." @digit*)? | "." @digit+) ($[eE] $[+\-]? @digit+)?) }
+  String {
+    '"' (!["\\\n\r] | "\\" ![\r\n] | Continuation)* '"'? |
+    "'" (!['\n\r] | "''")* "'"?
+  }
+
+  Substitution { "\u{60}" (![\u{60}\r\n] | Continuation)* "\u{60}"? }
+  ShellCommand { "!" (![\r\n] | Continuation)* }
+  Operator { $[+\-*/%<>&|^~!?.] | "**" | "==" | "!=" | "<=" | ">=" | "&&" | "||" | "<<" | ">>" }
+  "(" ")" "[" "]" "{" "}" "," ":" ";" "="
+  @precedence { Number, Operator }
+}
+@external propSource gnuplotHighlighting from "./highlight.ts"
