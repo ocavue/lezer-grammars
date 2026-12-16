@@ -6,3 +6,4 @@ second'''
 var message = $'''
 Label: ${label}
 '''
+var emoji = '\u{1F600}'

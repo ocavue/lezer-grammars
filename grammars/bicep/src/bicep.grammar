@@ -19,7 +19,7 @@ ModuleDeclaration { kw<"module"> Definition string "=" newline* body }
 TestDeclaration { kw<"test"> Definition string "=" Object }
 body { IfCondition | expr }
 IfCondition { kw<"if"> "(" expr ")" Object }
-TypeDeclaration { kw<"type"> Definition "=" Type }
+TypeDeclaration { kw<"type"> Definition "=" newline* Type }
 MetadataDeclaration { kw<"metadata"> Definition "=" expr }
 TargetScope { kw<"targetScope"> "=" string }
 AssertDeclaration { kw<"assert"> Definition "=" expr }
@@ -30,7 +30,8 @@ alias { kw<"as"> Definition }
 FunctionDeclaration { kw<"func"> Definition "(" list<Parameter> ")" Type "=>" newline* expr }
 Parameter { Definition Type }
 
-Type { UnionOp? typePart (UnionOp typePart)* }
+Type { UnionOp? typePart (union typePart)* ~continuation }
+union { breaks? UnionOp }
 typePart {
   (TypeName | ResourceType | string | Number | Boolean | Null | "-" Number | "!" Boolean |
    "(" Type ")" | ObjectType | TupleType)
@@ -43,31 +44,33 @@ TypeProperty { decorators (PropertyName | string | "*") ":" Type }
 TupleType { "[" list<tupleItem> "]" }
 tupleItem { decorators Type }
 
-@precedence { postfix @left, unary, mul @left, add @left, compare @left, equal @left, and @left, or @left, coalesce @left, conditional @right, lambda @right }
+@precedence { postfix @left, unary, mul @left, add @left, compare @left, equal @left, and @left, or @left, coalesce @left }
 
-expr {
+expr { operand ~continuation | ConditionalExpression | LambdaExpression }
+
+operand {
   string | Number | Boolean | Null | VariableName | Object | Array | ForExpression |
   ParenthesizedExpression | CallExpression | MemberExpression | IndexExpression |
-  UnaryExpression | BinaryExpression | ConditionalExpression | LambdaExpression
+  UnaryExpression | BinaryExpression
 }
 
 ParenthesizedExpression { "(" list<expr> ")" }
-LambdaExpression { expr !lambda "=>" newline* expr }
-CallExpression { expr !postfix Arguments }
+LambdaExpression { operand "=>" newline* expr }
+CallExpression { operand !postfix Arguments }
 Arguments { "(" list<expr> ")" }
-MemberExpression { expr !postfix ("." "?"? | "::") PropertyName }
-IndexExpression { expr !postfix "[" "?"? "^"? expr "]" }
-UnaryExpression { ("!" | "-") !unary expr | expr !postfix "!" }
+MemberExpression { operand !postfix ("." "?"? | "::") PropertyName }
+IndexExpression { operand !postfix "[" "?"? "^"? expr "]" }
+UnaryExpression { ("!" | "-") !unary operand | operand !postfix "!" }
 BinaryExpression {
-  expr !mul ("*" | "/" | "%") expr |
-  expr !add ("+" | "-") expr |
-  expr !compare ("<" | ">" | "<=" | ">=") expr |
-  expr !equal ("==" | "!=" | "=~" | "!~") expr |
-  expr !and "&&" expr |
-  expr !or "||" expr |
-  expr !coalesce "??" expr
+  operand !mul ("*" | "/" | "%") operand |
+  operand !add ("+" | "-") operand |
+  operand !compare ("<" | ">" | "<=" | ">=") operand |
+  operand !equal ("==" | "!=" | "=~" | "!~") operand |
+  operand !and "&&" operand |
+  operand !or "||" operand |
+  operand !coalesce "??" operand
 }
-ConditionalExpression { expr !conditional ("?" | continuedQuestion) newline* expr (":" | continuedColon) newline* expr }
+ConditionalExpression { operand breaks? "?" expr breaks? ":" expr }
 Array { "[" list<item> "]" }
 item { expr | Spread }
 Spread { "..." expr }
@@ -77,7 +80,8 @@ Property { (PropertyName | string) ":" expr }
 ForExpression { "[" newline* kw<"for"> (Definition | "(" Definition "," Definition ")") kw<"in"> expr ":" newline* body newline* "]" }
 
 list<x> { newline* (x (separator x)* separator?)? }
-separator { "," newline* | newline+ }
+breaks { ~continuation newline newline* }
+separator { "," newline* | breaks }
 
 kw<x> { @extend[@name={x}]<identifier, x> }
 VariableName { identifier }
@@ -95,9 +99,6 @@ string { String | MultilineString | InterpolatedMultilineString }
 }
 
 @tokens {
-  continuedQuestion[@name="?"] { newline $[ \t]* "?" }
-  continuedColon[@name=":"] { newline $[ \t]* ":" }
-  @precedence { continuedQuestion, continuedColon, newline }
   "(" ")" "[" "]" "{" "}" "." "::" "," ":" "@" "^" "=" "=>" "..." "+" "-" "*" "/" "%" "<" ">" "<=" ">=" "==" "!=" "=~" "!~" "&&" "||" "??" "!" "?"
   space { $[ \t\u{feff}]+ }
   newline { $[\r\n]+ }
@@ -106,10 +107,10 @@ string { String | MultilineString | InterpolatedMultilineString }
   Directive { "#" ![\r\n]* }
   identifier { $[a-zA-Z_] $[a-zA-Z_0-9]* }
   Number { @digit+ }
-  UnionOp { (newline $[ \t]*)? "|" }
+  UnionOp { "|" }
   Quote { "'" }
   StringContent { !['\\$\r\n]+ | "$" }
-  Escape { "\\" ![\r\n] }
+  Escape { "\\" ("u{" $[0-9a-fA-F]+ "}" | ![\r\n]) }
   InterpolationStart { "${" }
   MultiStart { "$'''" }
   MultiEnd { "'''" "'"* }
@@ -119,7 +120,6 @@ string { String | MultilineString | InterpolatedMultilineString }
   @precedence { InterpolationStart, StringContent }
   @precedence { MultilineString, Quote }
   @precedence { BlockComment, Comment, "/" }
-  @precedence { UnionOp, newline }
 }
 
 @detectDelim
