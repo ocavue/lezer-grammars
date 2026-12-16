@@ -33,18 +33,29 @@ ModuleName { argument }
 PluginName { argument }
 ClassName { argument }
 TargetName { argument }
-Path { argument | numericPath }
+Path { argument }
+Version { versionNumber }
+argument { bare | numericPath | versionNumber | String }
+
+@skip {} {
+  String { '"' (content | Escape)* '"' }
+}
 
 @tokens {
-  space { $[ \t\u{B}\u{C}\u{feff}]+ }
+  space { $[ \t\u{B}\u{C}\u{85}\u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]+ }
   newline { "\r\n" | $[\r\n] }
   Comment { "#" ![\r\n]* }
-  head { ![ \t\u{B}\u{C}\r\n#\u{feff}]+ }
-  argument { ![ \t\u{B}\u{C}\r\n#\u{feff}]+ }
-  Version { @digit+ "." @digit+ }
+  head { word }
+  bare { word }
+  word { first rest* }
+  first { ![ \t\r\n\u{B}\u{C}\u{85}\u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}#"] }
+  rest { first | $[#"] }
+  content { !["\\\r\n]+ }
+  Escape { "\\" $["\\] }
+  versionNumber { @digit+ "." @digit+ }
   MajorVersion { @digit+ }
-  numericPath { Version ![0-9 \t\u{B}\u{C}\r\n#\u{feff}] argument? }
-  @precedence { numericPath, Version, argument }
+  numericPath { versionNumber ![ \t\r\n\u{B}\u{C}\u{85}\u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}0-9] rest* }
+  @precedence { numericPath, versionNumber, bare }
 }
 
 @external propSource qmldirHighlighting from "./highlight.ts"

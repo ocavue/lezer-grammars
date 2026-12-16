@@ -8,6 +8,7 @@ export const qmldirHighlighting: NodePropSource = styleTags({
   'TypeName ClassName': tags.typeName,
   ModuleName: tags.namespace,
   'PluginName TargetName': tags.variableName,
-  Path: tags.string,
+  'Path String': tags.string,
+  Escape: tags.escape,
   'Version MajorVersion': tags.number,
 })
