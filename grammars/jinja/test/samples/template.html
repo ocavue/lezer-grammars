@@ -1,0 +1,13 @@
+{# page layout #}
+{% extends "base.html" %}
+{% block content %}
+<ul>
+{% for user in users if user.active %}
+  <li class="{{ loop.cycle('odd', 'even') }}">{{ user.name | upper }} ({{ loop.index }})</li>
+{% else %}
+  <li>No users</li>
+{% endfor %}
+</ul>
+{% set total = items | sum(attribute='price') %}
+{% if total > 10 and not free %}Total: {{ total }}{% endif %}
+{% endblock %}

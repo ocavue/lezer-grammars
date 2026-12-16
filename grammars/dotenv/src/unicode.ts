@@ -1,0 +1,11 @@
+export const TAB = 9
+export const NEWLINE = 10
+export const CARRIAGE_RETURN = 13
+export const SPACE = 32
+export const DOUBLE_QUOTE = 34
+export const HASH = 35
+export const SINGLE_QUOTE = 39
+export const BACKSLASH = 92
+export const BACKTICK = 96
+export const BYTE_ORDER_MARK = 0xfeff
+export const EXPORT = 'export'
