@@ -1,0 +1,9 @@
+name    = "web"
+count   = 3
+ratio   = 0.5
+big     = 1e10
+small   = 2.5E-3
+enabled = true
+missing = null
+off     = false
+with-dash = var.foo-bar

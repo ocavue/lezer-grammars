@@ -1,0 +1,160 @@
+ 1 │ simple  = "Hello, ${var.name}!"
+   │ └────┤  │ └└─────┤└┤└─┤│└──┤│└─ TemplateContent · string      in ConfigFile › Attribute › String
+   │      │  │        │ │  ││   │└── "}" · punctuation             in ConfigFile › Attribute › String › TemplateInterpolation
+   │      │  │        │ │  ││   └─── PropertyName · propertyName   in ConfigFile › Attribute › String › TemplateInterpolation › GetAttr
+   │      │  │        │ │  │└─────── "." · operator                in ConfigFile › Attribute › String › TemplateInterpolation › GetAttr
+   │      │  │        │ │  └──────── VariableName · variableName   in ConfigFile › Attribute › String › TemplateInterpolation › GetAttr
+   │      │  │        │ └─────────── "${" · punctuation            in ConfigFile › Attribute › String › TemplateInterpolation
+   │      │  │        └───────────── TemplateContent · string      in ConfigFile › Attribute › String
+   │      │  │        └───────────── String · string               in ConfigFile › Attribute
+   │      │  └────────────────────── "=" · operator                in ConfigFile › Attribute
+   │      └───────────────────────── PropertyName · propertyName   in ConfigFile › Attribute
+ 2 │ escapes = "tab\tquote\" backslash\\ unicode\u00e9 \U0001F600 newline\n"
+   │ └─────┤ │ └└─┤└┤└───┤└┤└────────┤└┤└──────┤└────┤│└────────┤└──────┤└┤└─ String · string               in ConfigFile › Attribute
+   │       │ │    │ │    │ │         │ │       │     ││         │       │ └── Escape · string2              in ConfigFile › Attribute › String
+   │       │ │    │ │    │ │         │ │       │     ││         │       └──── TemplateContent · string      in ConfigFile › Attribute › String
+   │       │ │    │ │    │ │         │ │       │     ││         └──────────── Escape · string2              in ConfigFile › Attribute › String
+   │       │ │    │ │    │ │         │ │       │     │└────────────────────── TemplateContent · string      in ConfigFile › Attribute › String
+   │       │ │    │ │    │ │         │ │       │     └─────────────────────── Escape · string2              in ConfigFile › Attribute › String
+   │       │ │    │ │    │ │         │ │       └───────────────────────────── TemplateContent · string      in ConfigFile › Attribute › String
+   │       │ │    │ │    │ │         │ └───────────────────────────────────── Escape · string2              in ConfigFile › Attribute › String
+   │       │ │    │ │    │ │         └─────────────────────────────────────── TemplateContent · string      in ConfigFile › Attribute › String
+   │       │ │    │ │    │ └───────────────────────────────────────────────── Escape · string2              in ConfigFile › Attribute › String
+   │       │ │    │ │    └─────────────────────────────────────────────────── TemplateContent · string      in ConfigFile › Attribute › String
+   │       │ │    │ └──────────────────────────────────────────────────────── Escape · string2              in ConfigFile › Attribute › String
+   │       │ │    └────────────────────────────────────────────────────────── TemplateContent · string      in ConfigFile › Attribute › String
+   │       │ │    └────────────────────────────────────────────────────────── String · string               in ConfigFile › Attribute
+   │       │ └─────────────────────────────────────────────────────────────── "=" · operator                in ConfigFile › Attribute
+   │       └───────────────────────────────────────────────────────────────── PropertyName · propertyName   in ConfigFile › Attribute
+ 3 │ literal = "$${not_interpolated} and %%{not_directive}"
+   │ └─────┤ │ │└─┤└────────────────────┤└─┤└────────────┴─ TemplateContent · string      in ConfigFile › Attribute › String
+   │       │ │ │  │                     │  └─────────────── Escape · string2              in ConfigFile › Attribute › String
+   │       │ │ │  │                     └────────────────── TemplateContent · string      in ConfigFile › Attribute › String
+   │       │ │ │  └──────────────────────────────────────── Escape · string2              in ConfigFile › Attribute › String
+   │       │ │ └─────────────────────────────────────────── String · string               in ConfigFile › Attribute
+   │       │ └───────────────────────────────────────────── "=" · operator                in ConfigFile › Attribute
+   │       └─────────────────────────────────────────────── PropertyName · propertyName   in ConfigFile › Attribute
+ 4 │ strip   = "a ${~ var.b ~} c"
+   │ └───┤   │ └└┤└┤│ └─┤││ ││└┴─ TemplateContent · string      in ConfigFile › Attribute › String
+   │     │   │   │ ││   │││ │└─── "}" · punctuation             in ConfigFile › Attribute › String › TemplateInterpolation
+   │     │   │   │ ││   │││ └──── "~" · operator                in ConfigFile › Attribute › String › TemplateInterpolation
+   │     │   │   │ ││   ││└────── PropertyName · propertyName   in ConfigFile › Attribute › String › TemplateInterpolation › GetAttr
+   │     │   │   │ ││   │└─────── "." · operator                in ConfigFile › Attribute › String › TemplateInterpolation › GetAttr
+   │     │   │   │ ││   └──────── VariableName · variableName   in ConfigFile › Attribute › String › TemplateInterpolation › GetAttr
+   │     │   │   │ │└──────────── "~" · operator                in ConfigFile › Attribute › String › TemplateInterpolation
+   │     │   │   │ └───────────── "${" · punctuation            in ConfigFile › Attribute › String › TemplateInterpolation
+   │     │   │   └─────────────── TemplateContent · string      in ConfigFile › Attribute › String
+   │     │   │   └─────────────── String · string               in ConfigFile › Attribute
+   │     │   └─────────────────── "=" · operator                in ConfigFile › Attribute
+   │     └─────────────────────── PropertyName · propertyName   in ConfigFile › Attribute
+ 5 │ nested  = "outer ${"inner ${var.x}"} done"
+   │ └────┤  │ └└────┤└┤└└────┤└┤└─┤│││││└───┴─ TemplateContent · string      in ConfigFile › Attribute › String
+   │      │  │       │ │      │ │  │││││└────── "}" · punctuation             in ConfigFile › Attribute › String › TemplateInterpolation
+   │      │  │       │ │      │ │  ││││└─────── String · string               in ConfigFile › Attribute › String › TemplateInterpolation
+   │      │  │       │ │      │ │  │││└──────── "}" · punctuation             in ConfigFile › Attribute › String › TemplateInterpolation › String › TemplateInterpolation
+   │      │  │       │ │      │ │  ││└───────── PropertyName · propertyName   in ConfigFile › Attribute › String › TemplateInterpolation › String › TemplateInterpolation › GetAttr
+   │      │  │       │ │      │ │  │└────────── "." · operator                in ConfigFile › Attribute › String › TemplateInterpolation › String › TemplateInterpolation › GetAttr
+   │      │  │       │ │      │ │  └─────────── VariableName · variableName   in ConfigFile › Attribute › String › TemplateInterpolation › String › TemplateInterpolation › GetAttr
+   │      │  │       │ │      │ └────────────── "${" · punctuation            in ConfigFile › Attribute › String › TemplateInterpolation › String › TemplateInterpolation
+   │      │  │       │ │      └──────────────── TemplateContent · string      in ConfigFile › Attribute › String › TemplateInterpolation › String
+   │      │  │       │ │      └──────────────── String · string               in ConfigFile › Attribute › String › TemplateInterpolation
+   │      │  │       │ └─────────────────────── "${" · punctuation            in ConfigFile › Attribute › String › TemplateInterpolation
+   │      │  │       └───────────────────────── TemplateContent · string      in ConfigFile › Attribute › String
+   │      │  │       └───────────────────────── String · string               in ConfigFile › Attribute
+   │      │  └───────────────────────────────── "=" · operator                in ConfigFile › Attribute
+   │      └──────────────────────────────────── PropertyName · propertyName   in ConfigFile › Attribute
+ 6 │ cond    = "%{ if var.ok }yes%{ else }no%{ endif }"
+   │ └──┤    │ │└┤ └┤ └─┤│└┤ │└─┤└┤ └──┤ │└┤└┤ └───┤ │└─ String · string               in ConfigFile › Attribute
+   │    │    │ │ │  │   ││ │ │  │ │    │ │ │ │     │ └── "}" · punctuation             in ConfigFile › Attribute › String › TemplateIf › TemplateEndifDirective
+   │    │    │ │ │  │   ││ │ │  │ │    │ │ │ │     └──── endif · keyword               in ConfigFile › Attribute › String › TemplateIf › TemplateEndifDirective
+   │    │    │ │ │  │   ││ │ │  │ │    │ │ │ └────────── "%{" · punctuation            in ConfigFile › Attribute › String › TemplateIf › TemplateEndifDirective
+   │    │    │ │ │  │   ││ │ │  │ │    │ │ └──────────── TemplateContent · string      in ConfigFile › Attribute › String › TemplateIf
+   │    │    │ │ │  │   ││ │ │  │ │    │ └────────────── "}" · punctuation             in ConfigFile › Attribute › String › TemplateIf › TemplateElseDirective
+   │    │    │ │ │  │   ││ │ │  │ │    └──────────────── else · keyword                in ConfigFile › Attribute › String › TemplateIf › TemplateElseDirective
+   │    │    │ │ │  │   ││ │ │  │ └───────────────────── "%{" · punctuation            in ConfigFile › Attribute › String › TemplateIf › TemplateElseDirective
+   │    │    │ │ │  │   ││ │ │  └─────────────────────── TemplateContent · string      in ConfigFile › Attribute › String › TemplateIf
+   │    │    │ │ │  │   ││ │ └────────────────────────── "}" · punctuation             in ConfigFile › Attribute › String › TemplateIf › TemplateIfDirective
+   │    │    │ │ │  │   ││ └──────────────────────────── PropertyName · propertyName   in ConfigFile › Attribute › String › TemplateIf › TemplateIfDirective › GetAttr
+   │    │    │ │ │  │   │└────────────────────────────── "." · operator                in ConfigFile › Attribute › String › TemplateIf › TemplateIfDirective › GetAttr
+   │    │    │ │ │  │   └─────────────────────────────── VariableName · variableName   in ConfigFile › Attribute › String › TemplateIf › TemplateIfDirective › GetAttr
+   │    │    │ │ │  └─────────────────────────────────── if · keyword                  in ConfigFile › Attribute › String › TemplateIf › TemplateIfDirective
+   │    │    │ │ └────────────────────────────────────── "%{" · punctuation            in ConfigFile › Attribute › String › TemplateIf › TemplateIfDirective
+   │    │    │ └──────────────────────────────────────── String · string               in ConfigFile › Attribute
+   │    │    └────────────────────────────────────────── "=" · operator                in ConfigFile › Attribute
+   │    └─────────────────────────────────────────────── PropertyName · propertyName   in ConfigFile › Attribute
+ 7 │ loop    = "%{ for i, x in var.list }${i}:${x} %{ endfor }"
+   │ └──┤    │ │└┤ └─┤ ││ │ └┤ └─┤│└──┤ │└┤│││└┤│││└┤ └────┤ │└─ String · string               in ConfigFile › Attribute
+   │    │    │ │ │   │ ││ │  │   ││   │ │ ││││ ││││ │      │ └── "}" · punctuation             in ConfigFile › Attribute › String › TemplateFor › TemplateEndforDirective
+   │    │    │ │ │   │ ││ │  │   ││   │ │ ││││ ││││ │      └──── endfor · keyword              in ConfigFile › Attribute › String › TemplateFor › TemplateEndforDirective
+   │    │    │ │ │   │ ││ │  │   ││   │ │ ││││ ││││ └─────────── "%{" · punctuation            in ConfigFile › Attribute › String › TemplateFor › TemplateEndforDirective
+   │    │    │ │ │   │ ││ │  │   ││   │ │ ││││ │││└───────────── TemplateContent · string      in ConfigFile › Attribute › String › TemplateFor
+   │    │    │ │ │   │ ││ │  │   ││   │ │ ││││ ││└────────────── "}" · punctuation             in ConfigFile › Attribute › String › TemplateFor › TemplateInterpolation
+   │    │    │ │ │   │ ││ │  │   ││   │ │ ││││ │└─────────────── VariableName · variableName   in ConfigFile › Attribute › String › TemplateFor › TemplateInterpolation
+   │    │    │ │ │   │ ││ │  │   ││   │ │ ││││ └──────────────── "${" · punctuation            in ConfigFile › Attribute › String › TemplateFor › TemplateInterpolation
+   │    │    │ │ │   │ ││ │  │   ││   │ │ │││└────────────────── TemplateContent · string      in ConfigFile › Attribute › String › TemplateFor
+   │    │    │ │ │   │ ││ │  │   ││   │ │ ││└─────────────────── "}" · punctuation             in ConfigFile › Attribute › String › TemplateFor › TemplateInterpolation
+   │    │    │ │ │   │ ││ │  │   ││   │ │ │└──────────────────── VariableName · variableName   in ConfigFile › Attribute › String › TemplateFor › TemplateInterpolation
+   │    │    │ │ │   │ ││ │  │   ││   │ │ └───────────────────── "${" · punctuation            in ConfigFile › Attribute › String › TemplateFor › TemplateInterpolation
+   │    │    │ │ │   │ ││ │  │   ││   │ └─────────────────────── "}" · punctuation             in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective
+   │    │    │ │ │   │ ││ │  │   ││   └───────────────────────── PropertyName · propertyName   in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective › GetAttr
+   │    │    │ │ │   │ ││ │  │   │└───────────────────────────── "." · operator                in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective › GetAttr
+   │    │    │ │ │   │ ││ │  │   └────────────────────────────── VariableName · variableName   in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective › GetAttr
+   │    │    │ │ │   │ ││ │  └────────────────────────────────── in · keyword                  in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective
+   │    │    │ │ │   │ ││ └───────────────────────────────────── VariableName · variableName   in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective
+   │    │    │ │ │   │ │└─────────────────────────────────────── "," · punctuation             in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective
+   │    │    │ │ │   │ └──────────────────────────────────────── VariableName · variableName   in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective
+   │    │    │ │ │   └────────────────────────────────────────── for · keyword                 in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective
+   │    │    │ │ └────────────────────────────────────────────── "%{" · punctuation            in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective
+   │    │    │ └──────────────────────────────────────────────── String · string               in ConfigFile › Attribute
+   │    │    └────────────────────────────────────────────────── "=" · operator                in ConfigFile › Attribute
+   │    └─────────────────────────────────────────────────────── PropertyName · propertyName   in ConfigFile › Attribute
+ 8 │ deep    = "%{ for x in var.xs }%{ if x > 1 }${x}%{ endif }%{ endfor }"
+   │ └──┤    │ │└┤ └─┤ │ └┤ └─┤│└┤ │└┤ └┤ │ │ │ │└┤││└┤ └───┤ │└┤ └────┤ │└─ String · string               in ConfigFile › Attribute
+   │    │    │ │ │   │ │  │   ││ │ │ │  │ │ │ │ │ │││ │     │ │ │      │ └── "}" · punctuation             in ConfigFile › Attribute › String › TemplateFor › TemplateEndforDirective
+   │    │    │ │ │   │ │  │   ││ │ │ │  │ │ │ │ │ │││ │     │ │ │      └──── endfor · keyword              in ConfigFile › Attribute › String › TemplateFor › TemplateEndforDirective
+   │    │    │ │ │   │ │  │   ││ │ │ │  │ │ │ │ │ │││ │     │ │ └─────────── "%{" · punctuation            in ConfigFile › Attribute › String › TemplateFor › TemplateEndforDirective
+   │    │    │ │ │   │ │  │   ││ │ │ │  │ │ │ │ │ │││ │     │ └───────────── "}" · punctuation             in ConfigFile › Attribute › String › TemplateFor › TemplateIf › TemplateEndifDirective
+   │    │    │ │ │   │ │  │   ││ │ │ │  │ │ │ │ │ │││ │     └─────────────── endif · keyword               in ConfigFile › Attribute › String › TemplateFor › TemplateIf › TemplateEndifDirective
+   │    │    │ │ │   │ │  │   ││ │ │ │  │ │ │ │ │ │││ └───────────────────── "%{" · punctuation            in ConfigFile › Attribute › String › TemplateFor › TemplateIf › TemplateEndifDirective
+   │    │    │ │ │   │ │  │   ││ │ │ │  │ │ │ │ │ ││└─────────────────────── "}" · punctuation             in ConfigFile › Attribute › String › TemplateFor › TemplateIf › TemplateInterpolation
+   │    │    │ │ │   │ │  │   ││ │ │ │  │ │ │ │ │ │└──────────────────────── VariableName · variableName   in ConfigFile › Attribute › String › TemplateFor › TemplateIf › TemplateInterpolation
+   │    │    │ │ │   │ │  │   ││ │ │ │  │ │ │ │ │ └───────────────────────── "${" · punctuation            in ConfigFile › Attribute › String › TemplateFor › TemplateIf › TemplateInterpolation
+   │    │    │ │ │   │ │  │   ││ │ │ │  │ │ │ │ └─────────────────────────── "}" · punctuation             in ConfigFile › Attribute › String › TemplateFor › TemplateIf › TemplateIfDirective
+   │    │    │ │ │   │ │  │   ││ │ │ │  │ │ │ └───────────────────────────── Number · number               in ConfigFile › Attribute › String › TemplateFor › TemplateIf › TemplateIfDirective › BinaryExpression
+   │    │    │ │ │   │ │  │   ││ │ │ │  │ │ └─────────────────────────────── ">" · operator                in ConfigFile › Attribute › String › TemplateFor › TemplateIf › TemplateIfDirective › BinaryExpression
+   │    │    │ │ │   │ │  │   ││ │ │ │  │ └───────────────────────────────── VariableName · variableName   in ConfigFile › Attribute › String › TemplateFor › TemplateIf › TemplateIfDirective › BinaryExpression
+   │    │    │ │ │   │ │  │   ││ │ │ │  └─────────────────────────────────── if · keyword                  in ConfigFile › Attribute › String › TemplateFor › TemplateIf › TemplateIfDirective
+   │    │    │ │ │   │ │  │   ││ │ │ └────────────────────────────────────── "%{" · punctuation            in ConfigFile › Attribute › String › TemplateFor › TemplateIf › TemplateIfDirective
+   │    │    │ │ │   │ │  │   ││ │ └──────────────────────────────────────── "}" · punctuation             in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective
+   │    │    │ │ │   │ │  │   ││ └────────────────────────────────────────── PropertyName · propertyName   in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective › GetAttr
+   │    │    │ │ │   │ │  │   │└──────────────────────────────────────────── "." · operator                in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective › GetAttr
+   │    │    │ │ │   │ │  │   └───────────────────────────────────────────── VariableName · variableName   in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective › GetAttr
+   │    │    │ │ │   │ │  └───────────────────────────────────────────────── in · keyword                  in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective
+   │    │    │ │ │   │ └──────────────────────────────────────────────────── VariableName · variableName   in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective
+   │    │    │ │ │   └────────────────────────────────────────────────────── for · keyword                 in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective
+   │    │    │ │ └────────────────────────────────────────────────────────── "%{" · punctuation            in ConfigFile › Attribute › String › TemplateFor › TemplateForDirective
+   │    │    │ └──────────────────────────────────────────────────────────── String · string               in ConfigFile › Attribute
+   │    │    └────────────────────────────────────────────────────────────── "=" · operator                in ConfigFile › Attribute
+   │    └─────────────────────────────────────────────────────────────────── PropertyName · propertyName   in ConfigFile › Attribute
+ 9 │ trim    = "%{~ if true ~} kept %{~ endif ~}"
+   │ └──┤    │ │└┤│ └┤ └──┤ ││└────┤└┤│ └───┤ ││└─ String · string               in ConfigFile › Attribute
+   │    │    │ │ ││  │    │ ││     │ ││     │ │└── "}" · punctuation             in ConfigFile › Attribute › String › TemplateIf › TemplateEndifDirective
+   │    │    │ │ ││  │    │ ││     │ ││     │ └─── "~" · operator                in ConfigFile › Attribute › String › TemplateIf › TemplateEndifDirective
+   │    │    │ │ ││  │    │ ││     │ ││     └───── endif · keyword               in ConfigFile › Attribute › String › TemplateIf › TemplateEndifDirective
+   │    │    │ │ ││  │    │ ││     │ │└─────────── "~" · operator                in ConfigFile › Attribute › String › TemplateIf › TemplateEndifDirective
+   │    │    │ │ ││  │    │ ││     │ └──────────── "%{" · punctuation            in ConfigFile › Attribute › String › TemplateIf › TemplateEndifDirective
+   │    │    │ │ ││  │    │ ││     └────────────── TemplateContent · string      in ConfigFile › Attribute › String › TemplateIf
+   │    │    │ │ ││  │    │ │└──────────────────── "}" · punctuation             in ConfigFile › Attribute › String › TemplateIf › TemplateIfDirective
+   │    │    │ │ ││  │    │ └───────────────────── "~" · operator                in ConfigFile › Attribute › String › TemplateIf › TemplateIfDirective
+   │    │    │ │ ││  │    └─────────────────────── BooleanLiteral · bool         in ConfigFile › Attribute › String › TemplateIf › TemplateIfDirective
+   │    │    │ │ ││  └──────────────────────────── if · keyword                  in ConfigFile › Attribute › String › TemplateIf › TemplateIfDirective
+   │    │    │ │ │└─────────────────────────────── "~" · operator                in ConfigFile › Attribute › String › TemplateIf › TemplateIfDirective
+   │    │    │ │ └──────────────────────────────── "%{" · punctuation            in ConfigFile › Attribute › String › TemplateIf › TemplateIfDirective
+   │    │    │ └────────────────────────────────── String · string               in ConfigFile › Attribute
+   │    │    └──────────────────────────────────── "=" · operator                in ConfigFile › Attribute
+   │    └───────────────────────────────────────── PropertyName · propertyName   in ConfigFile › Attribute
+10 │ percent = "100% and $5"
+   │ └─────┤ │ └└─────────┴─ TemplateContent · string      in ConfigFile › Attribute › String
+   │       │ │             └ String · string               in ConfigFile › Attribute
+   │       │ └────────────── "=" · operator                in ConfigFile › Attribute
+   │       └──────────────── PropertyName · propertyName   in ConfigFile › Attribute
