@@ -24,3 +24,7 @@ import { parser } from '@lezer-grammars/ini'
 
 const ini = new LanguageSupport(LRLanguage.define({ parser }))
 ```
+
+## License
+
+MIT

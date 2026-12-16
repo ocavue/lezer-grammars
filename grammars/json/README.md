@@ -28,3 +28,7 @@ const json = new LanguageSupport(LRLanguage.define({ parser }))
 ## Credits
 
 The grammar is written by the authors of [`@lezer/json`](https://www.npmjs.com/package/@lezer/json) (MIT).
+
+## License
+
+MIT
