@@ -1,0 +1,17 @@
+model Example {
+  id       BigInt   @id @default(autoincrement())
+  uid      String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cuid     String   @default(cuid())
+  price    Decimal  @db.Decimal(10, 2)
+  data     Json?
+  blob     Bytes
+  location Unsupported("geometry(Point, 4326)")?
+  list     Int[]    @default([1, 2, 3])
+  negative Int      @default(-1)
+  big      Float    @default(1.5e10)
+  escaped  String   @default("say \"hi\"")
+  empty    String   @default("")
+  type     String
+  model    String
+  enum     String
+}
