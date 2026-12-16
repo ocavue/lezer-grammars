@@ -16,19 +16,22 @@ entry { Property | Argument }
 Property { PropertyName "=" Argument }
 Argument { Annotation? (String | Number | Boolean | Null) }
 Annotation { "(" TypeName ")" }
-NodeName { name }
-PropertyName { name }
-TypeName { name }
+NodeName { key }
+PropertyName { key }
+TypeName { key }
 String { name }
+key { name | legacyIdentifier | legacyWord }
 name { identifier | quoted | unclosed closing }
 
-Boolean { "#true" | "#false" | @specialize<identifier, "true" | "false"> }
-Null { "#null" | @specialize<identifier, "null"> }
-Number { numeric | "#inf" | "#-inf" | "#nan" }
+Boolean { "#true" | "#false" | booleanWord }
+Null { "#null" | nullWord }
+Number { numeric | specialNumber }
 
+@skip {} { specialNumber { "#" reserved } }
 @skip {} { continuation { LineContinuation (space | BlockComment)* LineComment? (newline | end) } }
 LineContinuation { "\\" }
 @skip { space | LineComment | BlockComment | continuation }
+@external specialize { identifier } specialize from "./tokens.ts" { reserved, legacyWord, booleanWord, nullWord }
 @external tokens boundary from "./tokens.ts" { gap }
 @external tokens eof from "./tokens.ts" { end }
 @external tokens literals from "./tokens.ts" { quoted, unclosed, BlockComment }
@@ -45,8 +48,9 @@ LineContinuation { "\\" }
   sign { $[+\-] }
   following { initial | sign }
   identifier { initial char* | sign (following char*)? | sign? "." ((following | ".") char*)? }
+  legacyIdentifier[@dialect=v1] { (identifier? "#" | sign? "." @digit) (char | "#")* }
   digits { @digit $[0-9_]* }
-  @precedence { numeric, identifier }
+  @precedence { legacyIdentifier, numeric, identifier, "#null", "#true", "#false", "#" }
   numeric { sign? ("0x" $[0-9a-fA-F] $[0-9a-fA-F_]* | "0o" $[0-7] $[0-7_]* | "0b" $[01] $[01_]* | digits ("." digits)? ($[eE] sign? digits)?) }
 }
 

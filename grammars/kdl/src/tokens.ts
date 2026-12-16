@@ -1,4 +1,4 @@
-import { ExternalTokenizer } from '@lezer/lr'
+import { ExternalTokenizer, type Stack } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
@@ -88,3 +88,19 @@ export const boundary: ExternalTokenizer = new ExternalTokenizer(
   },
   { contextual: true },
 )
+
+export function specialize(value: unknown, stack: unknown): number {
+  switch (value) {
+    case 'true':
+    case 'false':
+      return terms.booleanWord
+    case 'null':
+      return terms.nullWord
+    case 'inf':
+    case 'nan':
+    case '-inf':
+      return (stack as Stack).dialectEnabled(terms.Dialect_v1) ? terms.legacyWord : terms.reserved
+    default:
+      return -1
+  }
+}
