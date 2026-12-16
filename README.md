@@ -6,7 +6,7 @@ A collection of [Lezer](https://lezer.codemirror.net/) grammars.
 
 | Package                                                                                    | Description |
 | ------------------------------------------------------------------------------------------ | ----------- |
-| [`@lezer-grammars/ini`](https://github.com/ocavue/lezer-grammars/tree/master/grammars/ini) | INI files.  |
+| [`@lezer-grammars/ini`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ini) | INI files.  |
 
 ## Development
 
