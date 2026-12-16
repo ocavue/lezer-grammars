@@ -1,0 +1,77 @@
+ 1 │ raw := 'no \escapes here'
+   │ └─┤ └┤ └────────────────┴─ String · string
+   │   │  └──────────────────── ":=" · operator
+   │   └─────────────────────── VariableDefinition · variableName.definition
+   │                            in Justfile › Assignment
+ 2 │ cooked := "tab\tnewline\n quote\" backslash\\ unicode\u{1F600}"
+   │ └────┤ └┤ └───────────────────────────────────────────────────┴─ String · string
+   │      │  └─────────────────────────────────────────────────────── ":=" · operator
+   │      └────────────────────────────────────────────────────────── VariableDefinition · variableName.definition
+   │                                                                  in Justfile › Assignment
+ 3 │ indented_raw := '''
+   │ └──────────┤ └┤ └─┴─ String · string
+   │            │  └───── ":=" · operator
+   │            └──────── VariableDefinition · variableName.definition
+   │                      in Justfile › Assignment
+ 4 │     first line
+   │ └────────────┴─ String · string
+   │                 in Justfile › Assignment
+ 5 │     second 'quoted' line
+   │ └──────────────────────┴─ String · string
+   │                           in Justfile › Assignment
+ 6 │ '''
+   │ └─┴─ String · string
+   │      in Justfile › Assignment
+ 7 │ indented := """
+   │ └──────┤ └┤ └─┴─ String · string
+   │        │  └───── ":=" · operator
+   │        └──────── VariableDefinition · variableName.definition
+   │                  in Justfile › Assignment
+ 8 │     keeps "quotes"
+   │ └────────────────┴─ String · string
+   │                     in Justfile › Assignment
+ 9 │     and \t escapes
+   │ └────────────────┴─ String · string
+   │                     in Justfile › Assignment
+10 │ """
+   │ └─┴─ String · string
+   │      in Justfile › Assignment
+11 │ shell_expanded := x'~/$HOME/${USER}'
+   │ └────────────┤ └┤ └────────────────┴─ String · string
+   │              │  └──────────────────── ":=" · operator
+   │              └─────────────────────── VariableDefinition · variableName.definition
+   │                                       in Justfile › Assignment
+12 │ format := f'{{ raw }} and {{ cooked }}'
+   │ └────┤ └┤ └───────────────────────────┴─ String · string
+   │      │  └─────────────────────────────── ":=" · operator
+   │      └────────────────────────────────── VariableDefinition · variableName.definition
+   │                                          in Justfile › Assignment
+13 │ format_double := f"value: {{ raw }}"
+   │ └───────────┤ └┤ └─────────────────┴─ String · string
+   │             │  └───────────────────── ":=" · operator
+   │             └──────────────────────── VariableDefinition · variableName.definition
+   │                                       in Justfile › Assignment
+14 │ cmd := `date +%s`
+   │ └─┤ └┤ └────────┴─ Command · string2
+   │   │  └──────────── ":=" · operator
+   │   └─────────────── VariableDefinition · variableName.definition
+   │                    in Justfile › Assignment
+15 │ block := ```
+   │ └───┤ └┤ └─┴─ Command · string2
+   │     │  └───── ":=" · operator
+   │     └──────── VariableDefinition · variableName.definition
+   │               in Justfile › Assignment
+16 │     echo one
+   │ └──────────┴─ Command · string2
+   │               in Justfile › Assignment
+17 │     echo two
+   │ └──────────┴─ Command · string2
+   │               in Justfile › Assignment
+18 │ ```
+   │ └─┴─ Command · string2
+   │      in Justfile › Assignment
+19 │ hash_in_string := "# not a comment"  # a comment
+   │ └────────────┤ └┤ └───────────────┤  └─────────┴─ Comment · comment                              in Justfile
+   │              │  │                 └────────────── String · string                                in Justfile › Assignment
+   │              │  └──────────────────────────────── ":=" · operator                                in Justfile › Assignment
+   │              └─────────────────────────────────── VariableDefinition · variableName.definition   in Justfile › Assignment

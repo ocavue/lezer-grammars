@@ -1,0 +1,75 @@
+ 1 │ name := "world"
+   │ └──┤ └┤ └─────┴─ String · string
+   │    │  └───────── ":=" · operator
+   │    └──────────── VariableDefinition · variableName.definition
+   │                  in Justfile › Assignment
+ 2 │
+ 3 │ greet:
+   │ └───┤└─ ":" · punctuation
+   │     └── RecipeName · variableName.definition
+   │         in Justfile › Recipe
+ 4 │     echo "hello {{ name }}"
+   │     └──────────┤└┤ └──┤ └┤└─ Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+   │                │ │    │  └── "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                │ │    └───── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                │ └────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                └──────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+ 5 │     echo {{name}}{{name}}
+   │     └───┤└┤└──┤└┤└┤└──┤└┴─ "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │   │ │ │   └─── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │   │ │ └─────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │   │ └───────── "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │   └─────────── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ └─────────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         └───────────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+ 6 │     echo '{{{{ not interpolated }}'
+   │     └─────────────────────────────┴─ Text
+   │                                      in Justfile › Recipe › RecipeBody › RecipeLine
+ 7 │     echo {{ if name == "world" { "earth" } else { name } }}
+   │     └───┤└┤ └┤ └──┤ └┤ └─────┤ │ └─────┤ │ └──┤ │ └──┤ │ └┴─ "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │  │    │  │       │ │       │ │    │ │    │ └──── "}" · punctuation             in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › IfExpression › Block
+   │         │ │  │    │  │       │ │       │ │    │ │    └────── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › IfExpression › Block
+   │         │ │  │    │  │       │ │       │ │    │ └─────────── "{" · punctuation             in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › IfExpression › Block
+   │         │ │  │    │  │       │ │       │ │    └───────────── else · keyword                in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › IfExpression
+   │         │ │  │    │  │       │ │       │ └────────────────── "}" · punctuation             in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › IfExpression › Block
+   │         │ │  │    │  │       │ │       └──────────────────── String · string               in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › IfExpression › Block
+   │         │ │  │    │  │       │ └──────────────────────────── "{" · punctuation             in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › IfExpression › Block
+   │         │ │  │    │  │       └────────────────────────────── String · string               in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › IfExpression › BinaryExpression
+   │         │ │  │    │  └────────────────────────────────────── CompareOp · operator          in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › IfExpression › BinaryExpression
+   │         │ │  │    └───────────────────────────────────────── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › IfExpression › BinaryExpression
+   │         │ │  └────────────────────────────────────────────── if · keyword                  in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › IfExpression
+   │         │ └───────────────────────────────────────────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         └─────────────────────────────────────────────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+ 8 │     echo {{ "a" + "b" }} {{ join("a", "b") }}
+   │     └───┤└┤ └─┤ │ └─┤ └┤│└┤ └──┤│└─┤│ └─┤│ └┴─ "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │   │ │   │  ││ │    ││  ││   │└──── ")" · punctuation             in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › CallExpression › ArgList
+   │         │ │   │ │   │  ││ │    ││  ││   └───── String · string               in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › CallExpression › ArgList
+   │         │ │   │ │   │  ││ │    ││  │└───────── "," · punctuation             in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › CallExpression › ArgList
+   │         │ │   │ │   │  ││ │    ││  └────────── String · string               in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › CallExpression › ArgList
+   │         │ │   │ │   │  ││ │    │└───────────── "(" · punctuation             in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › CallExpression › ArgList
+   │         │ │   │ │   │  ││ │    └────────────── FunctionName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › CallExpression
+   │         │ │   │ │   │  ││ └─────────────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │   │ │   │  │└───────────────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+   │         │ │   │ │   │  └────────────────────── "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │   │ │   └───────────────────────── String · string               in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › BinaryExpression
+   │         │ │   │ └───────────────────────────── "+" · operator                in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › BinaryExpression
+   │         │ │   └─────────────────────────────── String · string               in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation › BinaryExpression
+   │         │ └─────────────────────────────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         └───────────────────────────────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+ 9 │     echo {{ `whoami` }}
+   │     └───┤└┤ └──────┤ └┴─ "}}" · meta         in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ │        └──── Command · string2   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         │ └───────────── "{{" · meta         in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │         └─────────────── Text                in Justfile › Recipe › RecipeBody › RecipeLine
+10 │     echo trailing {{ name }} text # shell comment
+   │     └────────────┤└┤ └──┤ └┤└───────────────────┴─ Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+   │                  │ │    │  └────────────────────── "}}" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                  │ │    └───────────────────────── VariableName · variableName   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                  │ └────────────────────────────── "{{" · meta                   in Justfile › Recipe › RecipeBody › RecipeLine › Interpolation
+   │                  └──────────────────────────────── Text                          in Justfile › Recipe › RecipeBody › RecipeLine
+11 │     # shell comment line
+   │     └──────────────────┴─ Text
+   │                           in Justfile › Recipe › RecipeBody › RecipeLine
+12 │     echo "} } { not an interpolation"
+   │     └───────────────────────────────┴─ Text
+   │                                        in Justfile › Recipe › RecipeBody › RecipeLine
