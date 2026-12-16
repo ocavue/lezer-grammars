@@ -4,7 +4,7 @@ import { styleTags, tags } from '@lezer/highlight'
 export const hlslHighlighting: NodePropSource = styleTags({
   'struct class interface enum cbuffer tbuffer namespace typedef template typename using technique pass':
     tags.definitionKeyword,
-  'register packoffset compile sampler_state operator': tags.keyword,
+  'register packoffset compile sampler_state operator sizeof': tags.keyword,
   'if else switch case default while do for break continue return discard': tags.controlKeyword,
   Qualifier: tags.modifier,
   'true false': tags.bool,

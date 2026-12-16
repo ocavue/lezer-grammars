@@ -1,7 +1,7 @@
 import { ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { GREATER_THAN } from './unicode.ts'
+import { EQUALS, GREATER_THAN } from './unicode.ts'
 
 const numericType =
   /^(?:bool|u?int|half|float|double|min16float|min10float|min16u?int|min12int|u?int(?:16|32|64)_t|float(?:16|32|64)_t)(?:[1-4](?:x[1-4])?)?$/
@@ -58,9 +58,7 @@ const objectTypes: ReadonlySet<string> = new Set([
   'LineStream',
   'TriangleStream',
   'RaytracingAccelerationStructure',
-  'RayDesc',
   'RayQuery',
-  'BuiltInTriangleIntersectionAttributes',
   'BlendState',
   'DepthStencilState',
   'RasterizerState',
@@ -121,12 +119,19 @@ const softQualifiers: ReadonlySet<string> = new Set([
 
 export function extendIdentifier(value: unknown, _stack: unknown): number {
   if (value === 'pass') return terms.passKeyword
+  if (value === 'RayDesc' || value === 'BuiltInTriangleIntersectionAttributes')
+    return terms.libraryType
   return typeof value === 'string' && softQualifiers.has(value) ? terms.softQualifier : -1
 }
 
 export const templateEndToken: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
-    if (input.next === GREATER_THAN && stack.canShift(terms.templateEnd)) {
+    if (
+      input.next === GREATER_THAN &&
+      input.peek(1) !== GREATER_THAN &&
+      input.peek(1) !== EQUALS &&
+      stack.canShift(terms.templateEnd)
+    ) {
       input.acceptToken(terms.templateEnd, 1)
     }
   },

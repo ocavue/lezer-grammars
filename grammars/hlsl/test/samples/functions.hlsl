@@ -71,3 +71,12 @@ float LoadTemplated(uint addr)
     float4 v = buf.Load<float4>(addr);
     return vk::RawBufferLoad<float>(addr) + Utils::Square(v.x) + Mode::On;
 }
+
+[RootSignature("RootFlags(0), "
+               "CBV(b0)")]
+float4 Concat() : SV_Target { return 0; }
+
+template<typename T> struct B { T value; };
+template<> struct B<SamplerState> { SamplerState value; };
+
+struct RayDesc { float3 Origin; };

@@ -16,3 +16,5 @@ static const uint64_t o = 1ull;
 static const bool p = true;
 static const bool q = false;
 static const string s = "text with \"escapes\"";
+static const float r = 0x1.0p-24f;
+static const float t = 0x1p+3;

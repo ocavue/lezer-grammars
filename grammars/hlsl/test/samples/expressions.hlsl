@@ -32,3 +32,12 @@ void Expressions()
     InterlockedAdd(counter[0], 1, previous);
     GroupMemoryBarrierWithGroupSync();
 }
+
+uint Shifts(uint a, uint b)
+{
+    bool c = a<b>>1;
+    while (a < 3 >> 1) a++;
+    float2 const r = 1;
+    uint size = sizeof(uint2) + sizeof(Particle);
+    return a < b >> 1;
+}

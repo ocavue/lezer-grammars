@@ -102,7 +102,7 @@ templateOperand { Identifier ~type | Number ~num }
 TypeIdentifier { Scope* identifier ~type }
 
 StructSpecifier {
-  (structKeyword | classKeyword | interfaceKeyword) Attribute* TypeIdentifier? (":" TypeIdentifier)? FieldDeclarationList
+  (structKeyword | classKeyword | interfaceKeyword) Attribute* (TypeIdentifier TemplateArguments?)? (":" TypeIdentifier)? FieldDeclarationList
 }
 
 FieldDeclarationList { "{" (FieldDeclaration | FunctionDefinition | TemplateDeclaration | ";")* "}" }
@@ -147,7 +147,7 @@ TemplateParameter {
 TypeDefinition { typedefKeyword qualifier* TypeSpecifier commaSep1<TypeIdentifier ArraySpecifier*> ";" }
 
 Declaration {
-  qualifier* TypeSpecifier commaSep1<Declarator> ";" |
+  qualifier* TypeSpecifier Qualifier* commaSep1<Declarator> ";" |
   qualifier* (StructSpecifier | EnumSpecifier) ";"
 }
 
@@ -159,9 +159,7 @@ declaratorName { VariableName | ScopedVariableName { Scope+ identifier } }
 
 initializer { assignmentExpression | InitializerList | SamplerStateExpression }
 
-InitializerList { "{" initializerItems? "}" }
-
-initializerItems { initializer ("," initializerItems?)? }
+InitializerList { "{" (initializer ("," initializer?)*)? "}" }
 
 SamplerStateExpression { samplerStateKeyword StateBlock }
 
@@ -233,13 +231,14 @@ CommaExpression { expression !comma "," assignmentExpression }
 assignmentExpression {
   Identifier ~type |
   Number ~num |
-  String |
+  String+ |
   True |
   False |
   ParenthesizedExpression |
   CastExpression |
   CallExpression |
   CompileExpression |
+  SizeofExpression |
   FieldExpression |
   SubscriptExpression |
   UpdateExpression |
@@ -262,6 +261,8 @@ CastExpression { "(" TypeSpecifier ArraySpecifier* ")" !cast assignmentExpressio
 CallExpression {
   (assignmentExpression TemplateArguments? | PrimitiveType TemplateArguments?) !postfix ArgumentList
 }
+
+SizeofExpression { sizeofKeyword "(" TypeSpecifier ArraySpecifier* ")" }
 
 CompileExpression { compileKeyword ShaderProfile passCall }
 
@@ -320,6 +321,7 @@ enumKeyword[@name=enum] { @specialize<identifier, "enum"> }
 elseKeyword[@name=else] { @specialize<identifier, "else"> }
 falseKeyword[@name=false] { @specialize<identifier, "false"> }
 forKeyword[@name=for] { @specialize<identifier, "for"> }
+sizeofKeyword[@name=sizeof] { @specialize<identifier, "sizeof"> }
 ifKeyword[@name=if] { @specialize<identifier, "if"> }
 operatorKeyword[@name=operator] { @specialize<identifier, "operator"> }
 interfaceKeyword[@name=interface] { @specialize<identifier, "interface"> }
@@ -346,7 +348,8 @@ whileKeyword[@name=while] { @specialize<identifier, "while"> }
 
 @external extend { identifier } extendIdentifier from "./tokens.ts" {
   softQualifier[@name=Qualifier],
-  passKeyword[@name=pass]
+  passKeyword[@name=pass],
+  libraryType[@name=PrimitiveType]
 }
 
 @external tokens templateEndToken from "./tokens.ts" { templateEnd[@name=">"] }
@@ -400,6 +403,7 @@ whileKeyword[@name=while] { @specialize<identifier, "while"> }
 
   Number {
     ("0" $[xX] $[0-9a-fA-F]+ | digit+) $[uUlL]* |
+    "0" $[xX] $[0-9a-fA-F]* ("." $[0-9a-fA-F]*)? $[pP] $[+\-]? digit+ floatSuffix? |
     (digit+ "." digit* | "." digit+) exponent? floatSuffix? |
     digit+ exponent floatSuffix?
   }
