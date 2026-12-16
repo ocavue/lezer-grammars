@@ -26,15 +26,16 @@ function pickParser(message: SyntaxNode, input: Input, first: string): Parser | 
   const contentType = readHeader(message, input, 'content-type')
   if (contentType === 'text/html') return htmlParser
   if (/[/+]xml$/.test(contentType)) return xmlParser
-  if (first === '{' || first === '[') return jsonParser
-  return null
+  if (/[/+]json$/.test(contentType)) return jsonParser
+  if (contentType !== '' && !contentType.startsWith('{{')) return null
+  return first === '{' || first === '[' ? jsonParser : null
 }
 
 function nest(node: SyntaxNodeRef, input: Input) {
   if (node.type.id !== terms.Body) return null
   const message = node.node.parent
   if (!message) return null
-  const parser = pickParser(message, input, input.read(node.from, node.from + 1))
+  const parser = pickParser(message, input, input.read(node.from, node.from + 1).trim())
   return parser ? { parser } : null
 }
 
