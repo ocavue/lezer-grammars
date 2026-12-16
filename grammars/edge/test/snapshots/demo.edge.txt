@@ -1,0 +1,122 @@
+ 1 │ <section class="inbox">
+   │ └─────────────────────┴─ Text · punctuation
+   │                          in Template › Body
+ 2 │   <header>
+   │ └────────┴─ Text · punctuation
+   │             in Template › Body
+ 3 │     <h1>{{ account.name }}’s inbox</h1>
+   │ └──────┤└┤ └─────┤│└──┤ └┤└───────────┴─ Text                          in Template › Body
+   │        │ │       ││   │  └────────────── Close · meta                  in Template › Body › Interpolation
+   │        │ │       ││   └───────────────── PropertyName · propertyName   in Template › Body › Interpolation › SingleExpression › MemberExpression
+   │        │ │       │└───────────────────── "." · operator                in Template › Body › Interpolation › SingleExpression › MemberExpression
+   │        │ │       └────────────────────── VariableName · variableName   in Template › Body › Interpolation › SingleExpression › MemberExpression
+   │        │ └────────────────────────────── Open · meta                   in Template › Body › Interpolation
+   │        └──────────────────────────────── Text · punctuation            in Template › Body
+ 4 │     @if(unread > 0)
+   │ └──┤└─┤│└────┤ │ │└─ ParenClose · punctuation      in Template › Body › Tag › Arguments
+   │    │  ││     │ │ └── Number · number               in Template › Body › Tag › Arguments › SingleExpression › BinaryExpression
+   │    │  ││     │ └──── CompareOp · operator          in Template › Body › Tag › Arguments › SingleExpression › BinaryExpression
+   │    │  ││     └────── VariableName · variableName   in Template › Body › Tag › Arguments › SingleExpression › BinaryExpression
+   │    │  │└──────────── ParenOpen · punctuation       in Template › Body › Tag › Arguments
+   │    │  └───────────── TagName · keyword             in Template › Body › Tag
+   │    └──────────────── Text                          in Template › Body
+ 5 │       <span class="badge">{{ unread }} new</span>
+   │ └────────────────────────┤└┤ └────┤ └┤└─────────┴─ Text                          in Template › Body
+   │                          │ │      │  └──────────── Close · meta                  in Template › Body › Interpolation
+   │                          │ │      └─────────────── VariableName · variableName   in Template › Body › Interpolation › SingleExpression
+   │                          │ └────────────────────── Open · meta                   in Template › Body › Interpolation
+   │                          └──────────────────────── Text                          in Template › Body
+ 6 │     @end
+   │ └──┤└──┴─ TagName · keyword   in Template › Body › Tag
+   │    └───── Text                in Template › Body
+ 7 │   </header>
+   │ └─────────┴─ Text
+   │              in Template › Body
+ 8 │
+ 9 │   {{-- Show the latest messages first --}}
+   │ └┤└──────────────────────────────────────┴─ Comment · comment
+   │  └───────────────────────────────────────── Text
+   │                                             in Template › Body
+10 │   <ol>
+   │ └────┴─ Text
+   │         in Template › Body
+11 │     @each(message in messages)
+   │ └──┤└───┤│└─────┤ └┤ └──────┤└─ ParenClose · punctuation      in Template › Body › Tag › Arguments
+   │    │    ││      │  │        └── VariableName · variableName   in Template › Body › Tag › Arguments › SingleExpression › BinaryExpression
+   │    │    ││      │  └─────────── in · keyword                  in Template › Body › Tag › Arguments › SingleExpression › BinaryExpression
+   │    │    ││      └────────────── VariableName · variableName   in Template › Body › Tag › Arguments › SingleExpression › BinaryExpression
+   │    │    │└───────────────────── ParenOpen · punctuation       in Template › Body › Tag › Arguments
+   │    │    └────────────────────── TagName · keyword             in Template › Body › Tag
+   │    └─────────────────────────── Text                          in Template › Body
+12 │       <li class="{{ message.read ? 'read' : 'new' }}">
+   │ └───────────────┤└┤ └─────┤│└──┤ │ └────┤ │ └───┤ └┤└┴─ Text · string                 in Template › Body
+   │                 │ │       ││   │ │      │ │     │  └─── Close · meta                  in Template › Body › Interpolation
+   │                 │ │       ││   │ │      │ │     └────── String · string               in Template › Body › Interpolation › SingleExpression › ConditionalExpression
+   │                 │ │       ││   │ │      │ └──────────── LogicOp · operator            in Template › Body › Interpolation › SingleExpression › ConditionalExpression
+   │                 │ │       ││   │ │      └────────────── String · string               in Template › Body › Interpolation › SingleExpression › ConditionalExpression
+   │                 │ │       ││   │ └───────────────────── LogicOp · operator            in Template › Body › Interpolation › SingleExpression › ConditionalExpression
+   │                 │ │       ││   └─────────────────────── PropertyName · propertyName   in Template › Body › Interpolation › SingleExpression › ConditionalExpression › MemberExpression
+   │                 │ │       │└─────────────────────────── "." · operator                in Template › Body › Interpolation › SingleExpression › ConditionalExpression › MemberExpression
+   │                 │ │       └──────────────────────────── VariableName · variableName   in Template › Body › Interpolation › SingleExpression › ConditionalExpression › MemberExpression
+   │                 │ └──────────────────────────────────── Open · meta                   in Template › Body › Interpolation
+   │                 └────────────────────────────────────── Text                          in Template › Body
+13 │         <a href="/messages/{{ message.id }}">
+   │ └─────────────────────────┤└┤ └─────┤│└┤ └┤└┴─ Text · string                 in Template › Body
+   │                           │ │       ││ │  └─── Close · meta                  in Template › Body › Interpolation
+   │                           │ │       ││ └────── PropertyName · propertyName   in Template › Body › Interpolation › SingleExpression › MemberExpression
+   │                           │ │       │└──────── "." · operator                in Template › Body › Interpolation › SingleExpression › MemberExpression
+   │                           │ │       └───────── VariableName · variableName   in Template › Body › Interpolation › SingleExpression › MemberExpression
+   │                           │ └───────────────── Open · meta                   in Template › Body › Interpolation
+   │                           └─────────────────── Text · string                 in Template › Body
+14 │           {{ message.subject }}
+   │ └────────┤└┤ └─────┤│└─────┤ └┴─ Close · meta                  in Template › Body › Interpolation
+   │          │ │       ││      └──── PropertyName · propertyName   in Template › Body › Interpolation › SingleExpression › MemberExpression
+   │          │ │       │└─────────── "." · operator                in Template › Body › Interpolation › SingleExpression › MemberExpression
+   │          │ │       └──────────── VariableName · variableName   in Template › Body › Interpolation › SingleExpression › MemberExpression
+   │          │ └──────────────────── Open · meta                   in Template › Body › Interpolation
+   │          └────────────────────── Text · string                 in Template › Body
+15 │         </a>
+   │ └──────────┴─ Text
+   │               in Template › Body
+16 │         <time>{{ formatDate(message.sentAt) }}</time>
+   │ └────────────┤└┤ └────────┤│└─────┤│└────┤│ └┤└─────┴─ Text · punctuation            in Template › Body
+   │              │ │          ││      ││     ││  └──────── Close · meta                  in Template › Body › Interpolation
+   │              │ │          ││      ││     │└─────────── ")" · punctuation             in Template › Body › Interpolation › SingleExpression › CallExpression › ArgList
+   │              │ │          ││      ││     └──────────── PropertyName · propertyName   in Template › Body › Interpolation › SingleExpression › CallExpression › ArgList › MemberExpression
+   │              │ │          ││      │└────────────────── "." · operator                in Template › Body › Interpolation › SingleExpression › CallExpression › ArgList › MemberExpression
+   │              │ │          ││      └─────────────────── VariableName · variableName   in Template › Body › Interpolation › SingleExpression › CallExpression › ArgList › MemberExpression
+   │              │ │          │└────────────────────────── "(" · punctuation             in Template › Body › Interpolation › SingleExpression › CallExpression › ArgList
+   │              │ │          └─────────────────────────── VariableName · variableName   in Template › Body › Interpolation › SingleExpression › CallExpression
+   │              │ └────────────────────────────────────── Open · meta                   in Template › Body › Interpolation
+   │              └──────────────────────────────────────── Text                          in Template › Body
+17 │       </li>
+   │ └─────────┴─ Text · punctuation
+   │              in Template › Body
+18 │     @else
+   │ └──┤└───┴─ TagName · keyword    in Template › Body › Tag
+   │    └────── Text · punctuation   in Template › Body
+19 │       <li>No messages yet.</li>
+   │ └─────────────────────────────┴─ Text
+   │                                  in Template › Body
+20 │     @end
+   │ └──┤└──┴─ TagName · keyword   in Template › Body › Tag
+   │    └───── Text                in Template › Body
+21 │   </ol>
+   │ └─────┴─ Text
+   │          in Template › Body
+22 │
+23 │   @include('partials/pagination', { page, total })
+   │ └┤└──────┤│└───────────────────┤│ │ └──┤│ └───┤ │└─ ParenClose · punctuation                       in Template › Body › Tag › Arguments
+   │  │       ││                    ││ │    ││     │ └── "}" · punctuation                              in Template › Body › Tag › Arguments › SingleExpression › SequenceExpression › ObjectExpression
+   │  │       ││                    ││ │    ││     └──── PropertyDefinition · propertyName.definition   in Template › Body › Tag › Arguments › SingleExpression › SequenceExpression › ObjectExpression › Property
+   │  │       ││                    ││ │    │└────────── "," · punctuation                              in Template › Body › Tag › Arguments › SingleExpression › SequenceExpression › ObjectExpression
+   │  │       ││                    ││ │    └─────────── PropertyDefinition · propertyName.definition   in Template › Body › Tag › Arguments › SingleExpression › SequenceExpression › ObjectExpression › Property
+   │  │       ││                    ││ └──────────────── "{" · punctuation                              in Template › Body › Tag › Arguments › SingleExpression › SequenceExpression › ObjectExpression
+   │  │       ││                    │└────────────────── "," · punctuation                              in Template › Body › Tag › Arguments › SingleExpression › SequenceExpression
+   │  │       ││                    └─────────────────── String · string                                in Template › Body › Tag › Arguments › SingleExpression › SequenceExpression
+   │  │       │└──────────────────────────────────────── ParenOpen · punctuation                        in Template › Body › Tag › Arguments
+   │  │       └───────────────────────────────────────── TagName · keyword                              in Template › Body › Tag
+   │  └───────────────────────────────────────────────── Text                                           in Template › Body
+24 │ </section>
+   │ └────────┴─ Text
+   │             in Template › Body
