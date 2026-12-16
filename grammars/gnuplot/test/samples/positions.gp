@@ -8,3 +8,5 @@ plot "d" using 1:2:3 with labels offset 1,2 rotate by 45, x
 plot "d" with labels offset 1,2 font "Arial", x
 plot "d" with labels offset 1,2 textcolor rgb "blue", x
 plot "d" with labels offset -f(x),graph (y+1)*scale[2] rotate by 30, x
+plot "d" with labels rotate by 45 offset 1,2, x
+plot "d" with labels font "Arial" textcolor rgb "blue" offset 1,2 rotate by 30, x

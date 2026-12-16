@@ -28,10 +28,12 @@ PlotCommand { Plot (PlotElement ("," PlotElement)*)? }
 PlotElement { (For? BracketExpression)* operator* value (plotItem | option | Title | Labels)* operator* }
 plotItem { operator* atom }
 Title { TitleKeyword (!more item)* (At (Location | Coordinates))? }
-Labels { LabelsKeyword (!more item)* (Offset Coordinates)? }
+Labels { LabelsKeyword (!more (item | option))* (Offset Coordinates)? }
 Coordinates { Coordinate "," Coordinate }
 Coordinate { System? plotItem (!more operator+ atom | !more BracketExpression | !more Bang)* }
-option[@dynamicPrecedence=1] { Option | ValueOption }
+option { simpleOption | optionValue }
+simpleOption[@dynamicPrecedence=1] { Option }
+optionValue[@dynamicPrecedence=3] { ValueOption (plotItem | simpleOption) }
 
 SetCommand { SetKeyword (argument | option)* }
 Command { (CommandName | Macro) argument* }
@@ -57,10 +59,10 @@ ComplexNumber { "{" argument+ "}" }
 
 @external tokens data from "./tokens.ts" { DataBody }
 @external specialize {word} keyword from "./tokens.ts" {
-  Plot, SetKeyword, ValueOption[@name=Option], TitleKeyword, LabelsKeyword, At, Location, Offset, System,
+  Plot, SetKeyword, TitleKeyword, LabelsKeyword, At, Location, Offset, System,
   StringOperator[@name=Operator]
 }
-@external extend {word} optionName from "./tokens.ts" { Option }
+@external extend {word} optionName from "./tokens.ts" { Option, ValueOption[@name=Option] }
 
 @tokens {
   space { $[ \t\u{feff}]+ }

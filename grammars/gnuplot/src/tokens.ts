@@ -4,7 +4,13 @@ import * as terms from './parser.gen.terms.ts'
 import { LESS, LF, CR, SPACE, TAB } from './unicode.ts'
 
 const options = new Set(
-  'title labels offset with w lines points linespoints lp dots impulses boxes vectors filledcurves notitle axes axis rotate by font textcolor tc ls lt lc pt ps linecolor linestyle dashtype rgb variable palette smooth every index matrix binary via errors nooutput in sum grid key xlabel ylabel zlabel xrange yrange zrange logscale terminal term output samples isosamples style data function size origin multiplot layout view border xtics ytics label arrow object format left right top bottom center'.split(
+  'title labels offset with w lines points linespoints lp dots impulses boxes vectors filledcurves notitle axes axis rotate rgb variable palette smooth every index matrix binary via errors nooutput in sum grid key xlabel ylabel zlabel xrange yrange zrange logscale terminal term output samples isosamples style data function size origin multiplot layout view border xtics ytics label arrow object format left right top bottom center'.split(
+    ' ',
+  ),
+)
+
+const valueOptions = new Set(
+  'lc linecolor tc textcolor using u linewidth lw linetype lt linestyle ls pointsize ps pointtype pt pointinterval pi pointnumber pn dashtype dt by font'.split(
     ' ',
   ),
 )
@@ -19,10 +25,6 @@ const keywords = new Map<string, number>([
   ['title', terms.TitleKeyword],
   ['t', terms.TitleKeyword],
   ['labels', terms.LabelsKeyword],
-  ['using', terms.ValueOption],
-  ['u', terms.ValueOption],
-  ['linewidth', terms.ValueOption],
-  ['lw', terms.ValueOption],
   ['at', terms.At],
   ['offset', terms.Offset],
   ['beginning', terms.Location],
@@ -44,6 +46,7 @@ export function keyword(value: unknown, stack: unknown): number {
 }
 
 export function optionName(value: unknown, _stack: unknown): number {
+  if (valueOptions.has(String(value))) return terms.ValueOption
   return options.has(String(value)) ? terms.Option : -1
 }
 
