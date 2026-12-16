@@ -1,0 +1,112 @@
+# Equals separator
+
+key = value
+
+==>
+
+Document(Property(Key, "=", Value))
+
+# Colon separator
+
+key: value
+
+==>
+
+Document(Property(Key, ":", Value))
+
+# No spaces around separator
+
+key=value
+
+==>
+
+Document(Property(Key, "=", Value))
+
+# Empty value
+
+key =
+
+==>
+
+Document(Property(Key, "="))
+
+# Key without separator
+
+skip-name-resolve
+
+==>
+
+Document(Property(Key))
+
+# Key with spaces
+
+user name = Alice
+
+==>
+
+Document(Property(Key, "=", Value))
+
+# Key with brackets
+
+paths[] = /usr/bin
+
+==>
+
+Document(Property(Key, "=", Value))
+
+# Indented property
+
+  key = value
+
+==>
+
+Document(Property(Key, "=", Value))
+
+# Value with separators
+
+url = https://example.com/?a=b
+
+==>
+
+Document(Property(Key, "=", Value))
+
+# Value that starts with a comment character
+
+color = #fff
+
+==>
+
+Document(Property(Key, "=", Value))
+
+# Value with a semicolon
+
+command = a ; b
+
+==>
+
+Document(Property(Key, "=", Value))
+
+# Value that starts with a bracket
+
+list = [1, 2]
+
+==>
+
+Document(Property(Key, "=", Value))
+
+# Multiple properties
+
+a = 1
+b = 2
+
+==>
+
+Document(Property(Key, "=", Value), Property(Key, "=", Value))
+
+# Missing key
+
+= value
+
+==>
+
+Document(⚠("="), Property(Key))

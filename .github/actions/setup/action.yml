@@ -1,0 +1,28 @@
+name: Setup
+description: Setup the environment
+
+runs:
+  using: composite
+  steps:
+    - name: Set up environment variables
+      shell: bash
+      run: |
+        echo "FORCE_COLOR=1" >> $GITHUB_ENV
+        echo "DO_NOT_TRACK=1" >> $GITHUB_ENV
+        echo "NO_UPDATE_NOTIFIER=1" >> $GITHUB_ENV
+        echo "TURBO_LOG_ORDER=stream" >> $GITHUB_ENV
+        echo "TURBO_CONCURRENCY=1" >> $GITHUB_ENV
+
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .node-version
+
+    - name: Install pnpm
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with:
+        run_install: false
+        cache: false
+
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install

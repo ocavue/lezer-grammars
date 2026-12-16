@@ -1,0 +1,33 @@
+@top Document { line* Section* }
+
+Section { SectionHeader line* }
+
+SectionHeader { "[" SectionName? "]" }
+
+line { Property | Comment | newline }
+
+Property { Key (separator Value?)? }
+
+separator { "=" | ":" }
+
+@skip { space }
+
+@tokens {
+  space { $[ \t]+ }
+
+  newline { "\r"? "\n" }
+
+  Comment { $[;#] ![\n\r]* }
+
+  Key { ![\n\r \t=:;#[] (![\n\r=:]* ![\n\r \t=:])? }
+
+  SectionName { ![\n\r \t\]] (![\n\r\]]* ![\n\r \t\]])? }
+
+  Value { ![\n\r \t] (![\n\r]* ![\n\r \t])? }
+
+  "[" "]" "=" ":"
+
+  @precedence { Value, Key, Comment, "[" }
+}
+
+@external propSource iniHighlighting from "./highlight.ts"
