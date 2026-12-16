@@ -8,3 +8,4 @@ export const MINUS = 45
 export const LESS = 60
 export const EQUALS = 61
 export const GREATER = 62
+export const LETTER_X = 120
