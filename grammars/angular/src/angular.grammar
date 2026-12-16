@@ -1,0 +1,59 @@
+// Copied from https://github.com/codemirror/lang-angular/blob/55bf1cdebf806484d223c694f8b84584a54d5794/src/angular.grammar#L1-L55
+
+@top Content {
+  (Text | Interpolation | Entity | InvalidEntity)+
+}
+
+@skip { space } {
+  @top Attribute {
+    (BoundAttributeName { "[" Identifier ("." Identifier)* "]" | "[" "(" Identifier ("." Identifier)* ")" "]" } |
+     ReferenceName { "#" Identifier })
+      (Is ExpressionAttributeValue[isolate] { scriptAttributeValue })? |
+    (EventName { "(" Identifier ")" } | DirectiveName { "*" Identifier })
+      (Is StatementAttributeValue[isolate] { scriptAttributeValue })? |
+    AttributeName { Identifier } (Is AttributeValue)?
+  }
+}
+
+AttributeValue[isolate] {
+  '"' (attributeContentDouble | Entity | InvalidEntity | Interpolation)* '"' |
+  "'" (attributeContentSingle | Entity | InvalidEntity | Interpolation)* "'"
+}
+
+scriptAttributeValue {
+  '"' AttributeInterpolation { scriptAttributeContentDouble } '"' |
+  "'" AttributeInterpolation { scriptAttributeContentSingle } "'"
+}
+
+Interpolation[isolate] {
+  "{{" InterpolationContent? "}}"
+}
+
+@external tokens text from "./tokens.ts" { Text }
+
+@external tokens attrSingle from "./tokens.ts" { attributeContentSingle }
+@external tokens attrDouble from "./tokens.ts" { attributeContentDouble }
+
+@external tokens scriptAttrSingle from "./tokens.ts" { scriptAttributeContentSingle }
+@external tokens scriptAttrDouble from "./tokens.ts" { scriptAttributeContentDouble }
+
+@tokens {
+  Entity { "&" ![; ]+ ";" }
+
+  InvalidEntity { "&" }
+
+  InterpolationContent { (![}] | "}" ![}]) InterpolationContent? }
+
+  Identifier { (":" | "-" | @asciiLetter | @digit | "_" | $[\u00C0-\u{EFFFF}])+ }
+
+  space { (" " | "\t" | "\r" | "\n")+ }
+
+  Is { "=" }
+
+  "{{" "}}" "[" "]" "(" ")"
+  "*" "#"
+}
+
+@detectDelim
+
+@external propSource angularHighlighting from "./highlight.ts"
