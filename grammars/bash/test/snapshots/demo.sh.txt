@@ -1,0 +1,258 @@
+ 1 │ #!/usr/bin/env bash
+   │ └─────────────────┴─ Shebang · meta
+   │                      in Script
+ 2 │ # Back up a directory and keep the newest archives.
+   │ └─────────────────────────────────────────────────┴─ Comment · comment
+   │                                                      in Script
+ 3 │ set -euo pipefail
+   │ └─┤ └──┤ └──────┴─ Word                    in Script › Command
+   │   │    └────────── Option · propertyName   in Script › Command
+   │   └─────────────── Word · variableName     in Script › Command › CommandName
+ 4 │
+ 5 │ readonly KEEP=5
+   │ └──────┤ └──┤│└─ Word                                     in Script › DeclarationCommand › Assignment
+   │        │    │└── "=" · operator                           in Script › DeclarationCommand › Assignment
+   │        │    └─── VariableName · variableName.definition   in Script › DeclarationCommand › Assignment
+   │        └──────── DeclarationKeyword · keyword             in Script › DeclarationCommand
+ 6 │ dest="${BACKUP_DIR:-$HOME/backups}"
+   │ └──┤││└┤└────────┤└┤└───┤        │└─ "\"" · string                            in Script › Command › Assignment › String
+   │    │││ │         │ │    │        └── "}" · punctuation                        in Script › Command › Assignment › String › ParameterExpansion
+   │    │││ │         │ │    └─────────── Variable · variableName                  in Script › Command › Assignment › String › ParameterExpansion
+   │    │││ │         │ └──────────────── ExpansionOperator · operator             in Script › Command › Assignment › String › ParameterExpansion
+   │    │││ │         └────────────────── VariableName · variableName              in Script › Command › Assignment › String › ParameterExpansion
+   │    │││ └──────────────────────────── "${" · punctuation                       in Script › Command › Assignment › String › ParameterExpansion
+   │    ││└────────────────────────────── "\"" · string                            in Script › Command › Assignment › String
+   │    │└─────────────────────────────── "=" · operator                           in Script › Command › Assignment
+   │    └──────────────────────────────── VariableName · variableName.definition   in Script › Command › Assignment
+ 7 │ declare -a skipped=()
+   │ └─────┤ └┤ └─────┤││└─ ")" · punctuation                        in Script › DeclarationCommand › Assignment › Array
+   │       │  │       ││└── "(" · punctuation                        in Script › DeclarationCommand › Assignment › Array
+   │       │  │       │└─── "=" · operator                           in Script › DeclarationCommand › Assignment
+   │       │  │       └──── VariableName · variableName.definition   in Script › DeclarationCommand › Assignment
+   │       │  └──────────── Option · propertyName                    in Script › DeclarationCommand
+   │       └─────────────── DeclarationKeyword · keyword             in Script › DeclarationCommand
+ 8 │
+ 9 │ log() {
+   │ └─┤││ └─ "{" · punctuation                        in Script › FunctionDefinition › Group
+   │   ││└─── ")" · punctuation                        in Script › FunctionDefinition
+   │   │└──── "(" · punctuation                        in Script › FunctionDefinition
+   │   └───── FunctionName · variableName.definition   in Script › FunctionDefinition
+10 │   local level=$1; shift
+   │   └───┤ └───┤│└┤│ └───┴─ Word · variableName                      in Script › FunctionDefinition › Group › Command › CommandName
+   │       │     ││ │└─────── ";" · punctuation                        in Script › FunctionDefinition › Group
+   │       │     ││ └──────── Variable · variableName                  in Script › FunctionDefinition › Group › DeclarationCommand › Assignment
+   │       │     │└────────── "=" · operator                           in Script › FunctionDefinition › Group › DeclarationCommand › Assignment
+   │       │     └─────────── VariableName · variableName.definition   in Script › FunctionDefinition › Group › DeclarationCommand › Assignment
+   │       └───────────────── DeclarationKeyword · keyword             in Script › FunctionDefinition › Group › DeclarationCommand
+11 │   printf '[%s] %s\n' "$level" "$*" >&2
+   │   └────┤ └─────────┤ │└────┤│ │└┤│ └┤└─ Word                      in Script › FunctionDefinition › Group › Command › Redirect
+   │        │           │ │     ││ │ ││  └── ">&" · operator           in Script › FunctionDefinition › Group › Command › Redirect
+   │        │           │ │     ││ │ │└───── "\"" · string             in Script › FunctionDefinition › Group › Command › String
+   │        │           │ │     ││ │ └────── Variable · variableName   in Script › FunctionDefinition › Group › Command › String
+   │        │           │ │     ││ └──────── "\"" · string             in Script › FunctionDefinition › Group › Command › String
+   │        │           │ │     │└────────── "\"" · string             in Script › FunctionDefinition › Group › Command › String
+   │        │           │ │     └─────────── Variable · variableName   in Script › FunctionDefinition › Group › Command › String
+   │        │           │ └───────────────── "\"" · string             in Script › FunctionDefinition › Group › Command › String
+   │        │           └─────────────────── RawString · string        in Script › FunctionDefinition › Group › Command
+   │        └─────────────────────────────── Word · variableName       in Script › FunctionDefinition › Group › Command › CommandName
+12 │ }
+   │ └─ "}" · punctuation
+   │    in Script › FunctionDefinition › Group
+13 │
+14 │ backup() {
+   │ └────┤││ └─ "{" · punctuation                        in Script › FunctionDefinition › Group
+   │      ││└─── ")" · punctuation                        in Script › FunctionDefinition
+   │      │└──── "(" · punctuation                        in Script › FunctionDefinition
+   │      └───── FunctionName · variableName.definition   in Script › FunctionDefinition
+15 │   local src=$1 name stamp
+   │   └───┤ └─┤│└┤ └──┤ └───┴─ Word                                     in Script › FunctionDefinition › Group › DeclarationCommand
+   │       │   ││ │    └─────── Word                                     in Script › FunctionDefinition › Group › DeclarationCommand
+   │       │   ││ └──────────── Variable · variableName                  in Script › FunctionDefinition › Group › DeclarationCommand › Assignment
+   │       │   │└────────────── "=" · operator                           in Script › FunctionDefinition › Group › DeclarationCommand › Assignment
+   │       │   └─────────────── VariableName · variableName.definition   in Script › FunctionDefinition › Group › DeclarationCommand › Assignment
+   │       └─────────────────── DeclarationKeyword · keyword             in Script › FunctionDefinition › Group › DeclarationCommand
+16 │   name=$(basename "$src")
+   │   └──┤│└┤└──────┤ │└──┤│└─ ")" · punctuation                        in Script › FunctionDefinition › Group › Command › Assignment › CommandSubstitution
+   │      ││ │       │ │   │└── "\"" · string                            in Script › FunctionDefinition › Group › Command › Assignment › CommandSubstitution › Command › String
+   │      ││ │       │ │   └─── Variable · variableName                  in Script › FunctionDefinition › Group › Command › Assignment › CommandSubstitution › Command › String
+   │      ││ │       │ └─────── "\"" · string                            in Script › FunctionDefinition › Group › Command › Assignment › CommandSubstitution › Command › String
+   │      ││ │       └───────── Word · variableName                      in Script › FunctionDefinition › Group › Command › Assignment › CommandSubstitution › Command › CommandName
+   │      ││ └───────────────── "$(" · punctuation                       in Script › FunctionDefinition › Group › Command › Assignment › CommandSubstitution
+   │      │└─────────────────── "=" · operator                           in Script › FunctionDefinition › Group › Command › Assignment
+   │      └──────────────────── VariableName · variableName.definition   in Script › FunctionDefinition › Group › Command › Assignment
+17 │   stamp=$(date +%Y%m%d-%H%M%S)
+   │   └───┤│└┤└──┤ └────────────┤└─ ")" · punctuation                        in Script › FunctionDefinition › Group › Command › Assignment › CommandSubstitution
+   │       ││ │   │              └── Word                                     in Script › FunctionDefinition › Group › Command › Assignment › CommandSubstitution › Command
+   │       ││ │   └───────────────── Word · variableName                      in Script › FunctionDefinition › Group › Command › Assignment › CommandSubstitution › Command › CommandName
+   │       ││ └───────────────────── "$(" · punctuation                       in Script › FunctionDefinition › Group › Command › Assignment › CommandSubstitution
+   │       │└─────────────────────── "=" · operator                           in Script › FunctionDefinition › Group › Command › Assignment
+   │       └──────────────────────── VariableName · variableName.definition   in Script › FunctionDefinition › Group › Command › Assignment
+18 │   tar -czf "$dest/${name}-${stamp}.tar.gz" -C "$src" . 2>/dev/null
+   │   └─┤ └──┤ │└───┤│└┤└──┤││└┤└───┤│└──────│ └┤ │└──┤│ │ ││└───────┴─ Word                          in Script › FunctionDefinition › Group › Command › Redirect
+   │     │    │ │    ││ │   │││ │    ││       │  │ │   ││ │ │└────────── ">" · operator                in Script › FunctionDefinition › Group › Command › Redirect
+   │     │    │ │    ││ │   │││ │    ││       │  │ │   ││ │ └─────────── FileDescriptor · number       in Script › FunctionDefinition › Group › Command › Redirect
+   │     │    │ │    ││ │   │││ │    ││       │  │ │   ││ └───────────── Word                          in Script › FunctionDefinition › Group › Command
+   │     │    │ │    ││ │   │││ │    ││       │  │ │   │└─────────────── "\"" · string                 in Script › FunctionDefinition › Group › Command › String
+   │     │    │ │    ││ │   │││ │    ││       │  │ │   └──────────────── Variable · variableName       in Script › FunctionDefinition › Group › Command › String
+   │     │    │ │    ││ │   │││ │    ││       │  │ └──────────────────── "\"" · string                 in Script › FunctionDefinition › Group › Command › String
+   │     │    │ │    ││ │   │││ │    ││       │  └────────────────────── Option · propertyName         in Script › FunctionDefinition › Group › Command
+   │     │    │ │    ││ │   │││ │    ││       └───────────────────────── "\"" · string                 in Script › FunctionDefinition › Group › Command › String
+   │     │    │ │    ││ │   │││ │    ││       └───────────────────────── String · string               in Script › FunctionDefinition › Group › Command
+   │     │    │ │    ││ │   │││ │    │└───────────────────────────────── "}" · punctuation             in Script › FunctionDefinition › Group › Command › String › ParameterExpansion
+   │     │    │ │    ││ │   │││ │    └────────────────────────────────── VariableName · variableName   in Script › FunctionDefinition › Group › Command › String › ParameterExpansion
+   │     │    │ │    ││ │   │││ └─────────────────────────────────────── "${" · punctuation            in Script › FunctionDefinition › Group › Command › String › ParameterExpansion
+   │     │    │ │    ││ │   ││└───────────────────────────────────────── String · string               in Script › FunctionDefinition › Group › Command
+   │     │    │ │    ││ │   │└────────────────────────────────────────── "}" · punctuation             in Script › FunctionDefinition › Group › Command › String › ParameterExpansion
+   │     │    │ │    ││ │   └─────────────────────────────────────────── VariableName · variableName   in Script › FunctionDefinition › Group › Command › String › ParameterExpansion
+   │     │    │ │    ││ └─────────────────────────────────────────────── "${" · punctuation            in Script › FunctionDefinition › Group › Command › String › ParameterExpansion
+   │     │    │ │    │└───────────────────────────────────────────────── String · string               in Script › FunctionDefinition › Group › Command
+   │     │    │ │    └────────────────────────────────────────────────── Variable · variableName       in Script › FunctionDefinition › Group › Command › String
+   │     │    │ └─────────────────────────────────────────────────────── "\"" · string                 in Script › FunctionDefinition › Group › Command › String
+   │     │    └───────────────────────────────────────────────────────── Option · propertyName         in Script › FunctionDefinition › Group › Command
+   │     └────────────────────────────────────────────────────────────── Word · variableName           in Script › FunctionDefinition › Group › Command › CommandName
+19 │   log INFO "saved ${name} at $stamp"
+   │   └─┤ └──┤ │      └┤└──┤│└──┤└────┤└─ "\"" · string                 in Script › FunctionDefinition › Group › Command › String
+   │     │    │ │       │   ││   │     └── Variable · variableName       in Script › FunctionDefinition › Group › Command › String
+   │     │    │ │       │   ││   └──────── String · string               in Script › FunctionDefinition › Group › Command
+   │     │    │ │       │   │└──────────── "}" · punctuation             in Script › FunctionDefinition › Group › Command › String › ParameterExpansion
+   │     │    │ │       │   └───────────── VariableName · variableName   in Script › FunctionDefinition › Group › Command › String › ParameterExpansion
+   │     │    │ │       └───────────────── "${" · punctuation            in Script › FunctionDefinition › Group › Command › String › ParameterExpansion
+   │     │    │ └───────────────────────── "\"" · string                 in Script › FunctionDefinition › Group › Command › String
+   │     │    └─────────────────────────── Word                          in Script › FunctionDefinition › Group › Command
+   │     └──────────────────────────────── Word · variableName           in Script › FunctionDefinition › Group › Command › CommandName
+20 │ }
+   │ └─ "}" · punctuation
+   │    in Script › FunctionDefinition › Group
+21 │
+22 │ mkdir -p "$dest"
+   │ └───┤ └┤ │└───┤└─ "\"" · string             in Script › Command › String
+   │     │  │ │    └── Variable · variableName   in Script › Command › String
+   │     │  │ └─────── "\"" · string             in Script › Command › String
+   │     │  └───────── Option · propertyName     in Script › Command
+   │     └──────────── Word · variableName       in Script › Command › CommandName
+23 │
+24 │ for dir in "$@"; do
+   │ └─┤ └─┤ └┤ │└┤││ └┴─ do · keyword                             in Script › ForStatement › DoGroup
+   │   │   │  │ │ ││└──── ";" · punctuation                        in Script › ForStatement
+   │   │   │  │ │ │└───── "\"" · string                            in Script › ForStatement › String
+   │   │   │  │ │ └────── Variable · variableName                  in Script › ForStatement › String
+   │   │   │  │ └──────── "\"" · string                            in Script › ForStatement › String
+   │   │   │  └────────── in · keyword                             in Script › ForStatement
+   │   │   └───────────── VariableName · variableName.definition   in Script › ForStatement
+   │   └───────────────── for · keyword                            in Script › ForStatement
+25 │   if [[ ! -d $dir ]]; then
+   │   └┤ └┤ │ └┤ └──┤ └┤│ └──┴─ then · keyword            in Script › ForStatement › DoGroup › IfStatement
+   │    │  │ │  │    │  │└────── ";" · punctuation         in Script › ForStatement › DoGroup › IfStatement
+   │    │  │ │  │    │  └─────── "]]" · punctuation        in Script › ForStatement › DoGroup › IfStatement › TestCommand
+   │    │  │ │  │    └────────── Variable · variableName   in Script › ForStatement › DoGroup › IfStatement › TestCommand
+   │    │  │ │  └─────────────── TestOperator · operator   in Script › ForStatement › DoGroup › IfStatement › TestCommand
+   │    │  │ └────────────────── TestOperator · operator   in Script › ForStatement › DoGroup › IfStatement › TestCommand
+   │    │  └──────────────────── "[[" · punctuation        in Script › ForStatement › DoGroup › IfStatement › TestCommand
+   │    └─────────────────────── if · keyword              in Script › ForStatement › DoGroup › IfStatement
+26 │     skipped+=("$dir")
+   │     └─────┤└┤││└──┤│└─ ")" · punctuation                        in Script › ForStatement › DoGroup › IfStatement › Command › Assignment › Array
+   │           │ │││   │└── "\"" · string                            in Script › ForStatement › DoGroup › IfStatement › Command › Assignment › Array › String
+   │           │ │││   └─── Variable · variableName                  in Script › ForStatement › DoGroup › IfStatement › Command › Assignment › Array › String
+   │           │ ││└─────── "\"" · string                            in Script › ForStatement › DoGroup › IfStatement › Command › Assignment › Array › String
+   │           │ │└──────── "(" · punctuation                        in Script › ForStatement › DoGroup › IfStatement › Command › Assignment › Array
+   │           │ └───────── "+=" · operator                          in Script › ForStatement › DoGroup › IfStatement › Command › Assignment
+   │           └─────────── VariableName · variableName.definition   in Script › ForStatement › DoGroup › IfStatement › Command › Assignment
+27 │     continue
+   │     └──────┴─ Word · variableName
+   │               in Script › ForStatement › DoGroup › IfStatement › Command › CommandName
+28 │   fi
+   │   └┴─ fi · keyword
+   │       in Script › ForStatement › DoGroup › IfStatement
+29 │   case "$dir" in
+   │   └──┤ │└──┤│ └┴─ in · keyword              in Script › ForStatement › DoGroup › CaseStatement
+   │      │ │   │└──── "\"" · string             in Script › ForStatement › DoGroup › CaseStatement › String
+   │      │ │   └───── Variable · variableName   in Script › ForStatement › DoGroup › CaseStatement › String
+   │      │ └───────── "\"" · string             in Script › ForStatement › DoGroup › CaseStatement › String
+   │      └─────────── case · keyword            in Script › ForStatement › DoGroup › CaseStatement
+30 │     /tmp/*) log WARN 'temporary path' ;;
+   │     └────┤│ └─┤ └──┤ └──────────────┤ └┴─ ";;" · punctuation    in Script › ForStatement › DoGroup › CaseStatement › CaseItem
+   │          ││   │    │                └──── RawString · string    in Script › ForStatement › DoGroup › CaseStatement › CaseItem › Command
+   │          ││   │    └───────────────────── Word                  in Script › ForStatement › DoGroup › CaseStatement › CaseItem › Command
+   │          ││   └────────────────────────── Word · variableName   in Script › ForStatement › DoGroup › CaseStatement › CaseItem › Command › CommandName
+   │          │└────────────────────────────── ")" · punctuation     in Script › ForStatement › DoGroup › CaseStatement › CaseItem
+   │          └─────────────────────────────── Word                  in Script › ForStatement › DoGroup › CaseStatement › CaseItem
+31 │     *) backup "$dir" ;;
+   │     ││ └────┤ │└──┤│ └┴─ ";;" · punctuation        in Script › ForStatement › DoGroup › CaseStatement › CaseItem
+   │     ││      │ │   │└──── "\"" · string             in Script › ForStatement › DoGroup › CaseStatement › CaseItem › Command › String
+   │     ││      │ │   └───── Variable · variableName   in Script › ForStatement › DoGroup › CaseStatement › CaseItem › Command › String
+   │     ││      │ └───────── "\"" · string             in Script › ForStatement › DoGroup › CaseStatement › CaseItem › Command › String
+   │     ││      └─────────── Word · variableName       in Script › ForStatement › DoGroup › CaseStatement › CaseItem › Command › CommandName
+   │     │└────────────────── ")" · punctuation         in Script › ForStatement › DoGroup › CaseStatement › CaseItem
+   │     └─────────────────── Word                      in Script › ForStatement › DoGroup › CaseStatement › CaseItem
+32 │   esac
+   │   └──┴─ esac · keyword
+   │         in Script › ForStatement › DoGroup › CaseStatement
+33 │ done
+   │ └──┴─ done · keyword
+   │       in Script › ForStatement › DoGroup
+34 │
+35 │ ls -1t "$dest" | tail -n +$((KEEP + 1)) | while read -r old; do
+   │ └┤ └─┤ │└───┤│ │ └──┤ └┤ │└─┤└──┤ │ │└┤ │ └───┤ └──┤ └┤ └─┤│ └┴─ do · keyword                    in Script › Pipeline › WhileStatement › DoGroup
+   │  │   │ │    ││ │    │  │ │  │   │ │ │ │ │     │    │  │   │└──── ";" · punctuation               in Script › Pipeline › WhileStatement
+   │  │   │ │    ││ │    │  │ │  │   │ │ │ │ │     │    │  │   └───── Word                            in Script › Pipeline › WhileStatement › Command
+   │  │   │ │    ││ │    │  │ │  │   │ │ │ │ │     │    │  └───────── Option · propertyName           in Script › Pipeline › WhileStatement › Command
+   │  │   │ │    ││ │    │  │ │  │   │ │ │ │ │     │    └──────────── Word · variableName             in Script › Pipeline › WhileStatement › Command › CommandName
+   │  │   │ │    ││ │    │  │ │  │   │ │ │ │ │     └───────────────── while · keyword                 in Script › Pipeline › WhileStatement
+   │  │   │ │    ││ │    │  │ │  │   │ │ │ │ └─────────────────────── "|" · operator                  in Script › Pipeline
+   │  │   │ │    ││ │    │  │ │  │   │ │ │ └───────────────────────── "))" · punctuation              in Script › Pipeline › Command › ArithmeticExpansion
+   │  │   │ │    ││ │    │  │ │  │   │ │ └─────────────────────────── Number · number                 in Script › Pipeline › Command › ArithmeticExpansion
+   │  │   │ │    ││ │    │  │ │  │   │ └───────────────────────────── ArithmeticOperator · operator   in Script › Pipeline › Command › ArithmeticExpansion
+   │  │   │ │    ││ │    │  │ │  │   └─────────────────────────────── VariableName · variableName     in Script › Pipeline › Command › ArithmeticExpansion
+   │  │   │ │    ││ │    │  │ │  └─────────────────────────────────── "$((" · punctuation             in Script › Pipeline › Command › ArithmeticExpansion
+   │  │   │ │    ││ │    │  │ └────────────────────────────────────── Word                            in Script › Pipeline › Command
+   │  │   │ │    ││ │    │  └──────────────────────────────────────── Option · propertyName           in Script › Pipeline › Command
+   │  │   │ │    ││ │    └─────────────────────────────────────────── Word · variableName             in Script › Pipeline › Command › CommandName
+   │  │   │ │    ││ └──────────────────────────────────────────────── "|" · operator                  in Script › Pipeline
+   │  │   │ │    │└────────────────────────────────────────────────── "\"" · string                   in Script › Pipeline › Command › String
+   │  │   │ │    └─────────────────────────────────────────────────── Variable · variableName         in Script › Pipeline › Command › String
+   │  │   │ └──────────────────────────────────────────────────────── "\"" · string                   in Script › Pipeline › Command › String
+   │  │   └────────────────────────────────────────────────────────── Option · propertyName           in Script › Pipeline › Command
+   │  └────────────────────────────────────────────────────────────── Word · variableName             in Script › Pipeline › Command › CommandName
+36 │   rm -f -- "$dest/$old"
+   │   └┤ └┤ └┤ │└───┤│└──┤└─ "\"" · string             in Script › Pipeline › WhileStatement › DoGroup › Command › String
+   │    │  │  │ │    ││   └── Variable · variableName   in Script › Pipeline › WhileStatement › DoGroup › Command › String
+   │    │  │  │ │    │└────── String · string           in Script › Pipeline › WhileStatement › DoGroup › Command
+   │    │  │  │ │    └─────── Variable · variableName   in Script › Pipeline › WhileStatement › DoGroup › Command › String
+   │    │  │  │ └──────────── "\"" · string             in Script › Pipeline › WhileStatement › DoGroup › Command › String
+   │    │  │  └────────────── Option · propertyName     in Script › Pipeline › WhileStatement › DoGroup › Command
+   │    │  └───────────────── Option · propertyName     in Script › Pipeline › WhileStatement › DoGroup › Command
+   │    └──────────────────── Word · variableName       in Script › Pipeline › WhileStatement › DoGroup › Command › CommandName
+37 │ done
+   │ └──┴─ done · keyword
+   │       in Script › Pipeline › WhileStatement › DoGroup
+38 │
+39 │ cat <<EOT > "$dest/report.txt"
+   │ └─┤ └┤└─┤ │ │└───┤└──────────└─ "\"" · string                in Script › Command › Redirect › String
+   │   │  │  │ │ │    │           └─ String · string              in Script › Command › Redirect
+   │   │  │  │ │ │    └───────────── Variable · variableName      in Script › Command › Redirect › String
+   │   │  │  │ │ └────────────────── "\"" · string                in Script › Command › Redirect › String
+   │   │  │  │ └──────────────────── ">" · operator               in Script › Command › Redirect
+   │   │  │  └────────────────────── HeredocMarker · labelName    in Script › Command › HeredocRedirect
+   │   │  └───────────────────────── HeredocOperator · operator   in Script › Command › HeredocRedirect
+   │   └──────────────────────────── Word · variableName          in Script › Command › CommandName
+40 │ Skipped ${#skipped[@]} paths:
+   │ └──────┤└┤│└─────┤││││└─────┴─ HeredocContent · string        in Script › HeredocBody
+   │        │ ││      ││││└──────── "}" · punctuation              in Script › HeredocBody › ParameterExpansion
+   │        │ ││      │││└───────── "]" · punctuation              in Script › HeredocBody › ParameterExpansion › Subscript
+   │        │ ││      ││└────────── "@" · operator                 in Script › HeredocBody › ParameterExpansion › Subscript
+   │        │ ││      │└─────────── "[" · punctuation              in Script › HeredocBody › ParameterExpansion › Subscript
+   │        │ ││      └──────────── VariableName · variableName    in Script › HeredocBody › ParameterExpansion
+   │        │ │└─────────────────── ExpansionOperator · operator   in Script › HeredocBody › ParameterExpansion
+   │        │ └──────────────────── "${" · punctuation             in Script › HeredocBody › ParameterExpansion
+   │        └────────────────────── HeredocContent · string        in Script › HeredocBody
+41 │ ${skipped[*]:-none}
+   │ └┤└─────┤│││└┤    └─ "}" · punctuation               in Script › HeredocBody › ParameterExpansion
+   │  │      ││││ └────── ExpansionOperator · operator    in Script › HeredocBody › ParameterExpansion
+   │  │      │││└──────── "]" · punctuation               in Script › HeredocBody › ParameterExpansion › Subscript
+   │  │      ││└───────── ArithmeticOperator · operator   in Script › HeredocBody › ParameterExpansion › Subscript
+   │  │      │└────────── "[" · punctuation               in Script › HeredocBody › ParameterExpansion › Subscript
+   │  │      └─────────── VariableName · variableName     in Script › HeredocBody › ParameterExpansion
+   │  └────────────────── "${" · punctuation              in Script › HeredocBody › ParameterExpansion
+42 │ EOT
+   │ └─┴─ HeredocEnd · labelName
+   │      in Script › HeredocBody
