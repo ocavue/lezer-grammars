@@ -7,4 +7,5 @@ export const media = stylex.defineConsts({
   hover: '@media (hover: hover)',
   coarse: '@media (pointer: coarse)',
   reducedMotion: '@media (prefers-reduced-motion: reduce)',
+  dark: '@media (prefers-color-scheme: dark)',
 })

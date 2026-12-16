@@ -1,15 +1,29 @@
 import * as stylex from '@stylexjs/stylex'
 
-const schemes = stylex.create({
-  system: { colorScheme: 'light dark' },
-  light: { colorScheme: 'light' },
-  dark: { colorScheme: 'dark' },
+import { media } from './media.stylex.ts'
+
+export const themeStyles = stylex.create({
+  root: {
+    colorScheme: {
+      default: 'light dark',
+      ':is([data-theme="light"])': 'light',
+      ':is([data-theme="dark"])': 'dark',
+    },
+  },
+  lightIcon: {
+    display: {
+      default: 'block',
+      [stylex.when.ancestor(':is([data-theme="dark"])')]: 'none',
+      [media.dark]: { default: 'none', [stylex.when.ancestor(':is([data-theme="light"])')]: 'block' },
+    },
+  },
+  darkIcon: {
+    display: {
+      default: 'none',
+      [stylex.when.ancestor(':is([data-theme="dark"])')]: 'block',
+      [media.dark]: { default: 'block', [stylex.when.ancestor(':is([data-theme="light"])')]: 'none' },
+    },
+  },
 })
 
-export type Theme = keyof typeof schemes
-
-export const THEME_CLASSES: Record<Theme, string> = {
-  system: stylex.props(schemes.system).className ?? '',
-  light: stylex.props(schemes.light).className ?? '',
-  dark: stylex.props(schemes.dark).className ?? '',
-}
+export const themeRoot = [themeStyles.root, stylex.defaultMarker()] as const
