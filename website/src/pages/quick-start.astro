@@ -1,13 +1,202 @@
 ---
-import QuickStart from '../components/QuickStart.astro'
+import * as stylex from '@stylexjs/stylex'
+
+import CodeBlock from '../components/CodeBlock.astro'
+import CopyButton from '../components/CopyButton.astro'
+import Icon from '../components/Icon.astro'
 import Layout from '../layouts/Layout.astro'
+import { findLanguage, languages } from '../lib/languages.ts'
+import { REQUEST_URL } from '../lib/links.ts'
+import { LANG } from '../lib/placeholder.ts'
+import { quickStartStyles as styles } from '../styles/pages/quick-start.styles.ts'
+import { focus, section } from '../styles/shared.ts'
+
+const initial = findLanguage('javascript') ?? languages[0]!
+
+const PARSE = `import { parser } from '@lezer-grammars/${LANG}'
+
+const tree = parser.parse(source)
+console.log(tree.toString())`
+
+const INTEGRATIONS = [
+  {
+    id: 'codemirror',
+    title: 'CodeMirror 6',
+    text: 'Wrap the parser in an LRLanguage. CodeMirror then parses on every edit, reuses the unchanged tree, and highlights with your theme.',
+    install: 'npm install @codemirror/language',
+    code: `import { LanguageSupport, LRLanguage } from '@codemirror/language'
+import { parser } from '@lezer-grammars/${LANG}'
+
+const language = new LanguageSupport(LRLanguage.define({ parser }))`,
+  },
+  {
+    id: 'prosemirror',
+    title: 'ProseMirror',
+    text: 'prosemirror-highlight runs the parser on every code block and turns the tree into decorations.',
+    install: 'npm install prosemirror-highlight @lezer/highlight',
+    code: `import { classHighlighter } from '@lezer/highlight'
+import { createHighlightPlugin } from 'prosemirror-highlight'
+import { createParser } from 'prosemirror-highlight/lezer'
+
+import { parser } from '@lezer-grammars/${LANG}'
+
+const highlightPlugin = createHighlightPlugin({
+  parser: createParser({
+    highlighter: classHighlighter,
+    parse: ({ content }) => parser.parse(content),
+  }),
+})`,
+  },
+  {
+    id: 'highlight',
+    title: '@lezer/highlight',
+    text: 'Without an editor, walk the tree yourself. highlightTree calls you once for each highlighted range.',
+    install: 'npm install @lezer/highlight',
+    code: `import { classHighlighter, highlightTree } from '@lezer/highlight'
+import { parser } from '@lezer-grammars/${LANG}'
+
+const tree = parser.parse(source)
+highlightTree(tree, classHighlighter, (from, to, classes) => {
+  console.log(source.slice(from, to), classes)
+})`,
+  },
+]
+
+const PLAYGROUND = `/langs/${LANG}/`
+const SOURCE = initial.sourceURL.replace(initial.id, LANG)
 ---
 
 <Layout
   title="Quick start · lezer-grammars"
-  description="Install a Lezer grammar and use it with CodeMirror 6, ProseMirror, or @lezer/highlight."
+  description="Install a Lezer grammar, parse code, and highlight it in CodeMirror 6, ProseMirror, or with @lezer/highlight."
 >
-  <main id="main">
-    <QuickStart />
+  <main id="main" data-quick-start {...stylex.props(styles.page)}>
+    <header {...stylex.props(styles.intro)}>
+      <p {...stylex.props(section.eyebrow)}>Quick start</p>
+      <h1 {...stylex.props(styles.title)}>From npm install to highlighted code</h1>
+      <p {...stylex.props(section.lead)}>
+        Every grammar is a small npm package that exports a Lezer parser. Pick a language, and every
+        example on this page follows it.
+      </p>
+    </header>
+
+    <div {...stylex.props(styles.picker)}>
+      <label {...stylex.props(styles.pickerLabel)}>
+        Language
+        <select data-quick-start-select {...stylex.props(styles.select, focus.outer)}>
+          {languages.map((language) => (
+            <option value={language.id} selected={language.id === initial.id}>
+              {language.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <a
+        href={initial.href}
+        data-href-template={PLAYGROUND}
+        {...stylex.props(styles.pickerLink, focus.outer)}
+      >
+        Playground
+        <Icon name="arrow" size="sm" />
+      </a>
+    </div>
+
+    <ol {...stylex.props(styles.steps)}>
+      <li {...stylex.props(styles.step)}>
+        <span {...stylex.props(styles.stepNumber)} aria-hidden="true">
+          1
+        </span>
+        <div {...stylex.props(styles.stepBody)}>
+          <h2 {...stylex.props(styles.stepTitle)}>Install</h2>
+          <CopyButton text={`npm install @lezer-grammars/${LANG}`} lang={initial.id} />
+          <p {...stylex.props(styles.note)}>
+            Want every language from one package? Install
+            <code {...stylex.props(section.inlineCode)}>lezer-grammars</code> and import from
+            <code {...stylex.props(section.inlineCode)}>
+              lezer-grammars/<span data-lang>{initial.id}</span>
+            </code>{' '}
+            instead.
+          </p>
+        </div>
+      </li>
+      <li {...stylex.props(styles.step)}>
+        <span {...stylex.props(styles.stepNumber)} aria-hidden="true">
+          2
+        </span>
+        <div {...stylex.props(styles.stepBody)}>
+          <h2 {...stylex.props(styles.stepTitle)}>Parse</h2>
+          <p {...stylex.props(styles.note)}>
+            <code {...stylex.props(section.inlineCode)}>parser.parse</code> returns a syntax tree.
+            It never throws: broken code gets error nodes, and the rest of the tree stays intact.
+          </p>
+          <CodeBlock code={PARSE} lang={initial.id} />
+        </div>
+      </li>
+      <li {...stylex.props(styles.step)}>
+        <span {...stylex.props(styles.stepNumber)} aria-hidden="true">
+          3
+        </span>
+        <div {...stylex.props(styles.stepBody)}>
+          <h2 {...stylex.props(styles.stepTitle)}>Highlight</h2>
+          <p {...stylex.props(styles.note)}>Pick the setup that matches your editor.</p>
+          {INTEGRATIONS.map((integration) => (
+            <section
+              id={integration.id}
+              aria-labelledby={`${integration.id}-heading`}
+              {...stylex.props(styles.integration)}
+            >
+              <h3 id={`${integration.id}-heading`} {...stylex.props(styles.integrationTitle)}>
+                {integration.title}
+              </h3>
+              <p {...stylex.props(styles.note)}>{integration.text}</p>
+              <CopyButton text={integration.install} />
+              <CodeBlock code={integration.code} lang={initial.id} />
+            </section>
+          ))}
+        </div>
+      </li>
+    </ol>
+
+    <nav aria-label="Next steps" {...stylex.props(styles.next)}>
+      <a
+        href={initial.href}
+        data-href-template={PLAYGROUND}
+        {...stylex.props(styles.nextLink, focus.outer)}
+      >
+        <span {...stylex.props(styles.nextTitle)}>Playground</span>
+        <span {...stylex.props(styles.nextText)}>Edit a sample and inspect its syntax tree.</span>
+      </a>
+      <a
+        href={initial.sourceURL}
+        data-href-template={SOURCE}
+        target="_blank"
+        rel="noopener"
+        {...stylex.props(styles.nextLink, focus.outer)}
+      >
+        <span {...stylex.props(styles.nextTitle)}>
+          Grammar source <Icon name="external" size="sm" />
+        </span>
+        <span {...stylex.props(styles.nextText)}>
+          Read the grammar, its tests, and its samples.
+        </span>
+      </a>
+      <a
+        href={REQUEST_URL}
+        target="_blank"
+        rel="noopener"
+        {...stylex.props(styles.nextLink, focus.outer)}
+      >
+        <span {...stylex.props(styles.nextTitle)}>
+          Request a grammar <Icon name="external" size="sm" />
+        </span>
+        <span {...stylex.props(styles.nextText)}>Missing a language? Let us know.</span>
+      </a>
+    </nav>
   </main>
 </Layout>
+
+<script>
+  import { setupQuickStart } from '../client/quick-start.ts'
+
+  setupQuickStart()
+</script>
