@@ -1,0 +1,119 @@
+---
+import * as stylex from '@stylexjs/stylex'
+
+import { findLanguage, languages } from '../lib/languages.ts'
+import { LANG, SNIPPETS } from '../lib/quick-start.ts'
+import { focus, section } from '../styles/shared.ts'
+import CodeBlock from './CodeBlock.astro'
+import CopyButton from './CopyButton.astro'
+import Icon from './Icon.astro'
+import { quickStartStyles as styles } from './QuickStart.styles.ts'
+
+const initial = findLanguage('javascript') ?? languages[0]!
+---
+
+<section
+  id="quick-start"
+  aria-labelledby="quick-start-heading"
+  data-quick-start
+  {...stylex.props(section.container)}
+>
+  <div {...stylex.props(styles.layout)}>
+    <div {...stylex.props(styles.intro)}>
+      <div {...stylex.props(section.head)}>
+        <p {...stylex.props(section.eyebrow)}>Quick start</p>
+        <h2 id="quick-start-heading" {...stylex.props(section.title)}>
+          Add a grammar in seconds.
+        </h2>
+        <p {...stylex.props(section.lead)}>
+          Install one <code {...stylex.props(section.inlineCode)}>@lezer-grammars/*</code> package,
+          or install <code {...stylex.props(section.inlineCode)}>lezer-grammars</code> and import
+          from a subpath. Every entry exports the same Lezer
+          <code {...stylex.props(section.inlineCode)}>parser</code>.
+        </p>
+      </div>
+
+      <div {...stylex.props(styles.facts)}>
+        <label {...stylex.props(styles.field)}>
+          <span {...stylex.props(styles.fieldLabel)}>Language</span>
+          <select data-quick-start-select {...stylex.props(styles.select, focus.outer)}>
+            {languages.map((language) => (
+              <option value={language.id} selected={language.id === initial.id}>
+                {language.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <dl {...stylex.props(styles.list)}>
+          <div {...stylex.props(styles.row)}>
+            <dt {...stylex.props(styles.term)}>Package</dt>
+            <dd {...stylex.props(styles.value)}>
+              @lezer-grammars/<span data-lang>{initial.id}</span>
+            </dd>
+          </div>
+          <div {...stylex.props(styles.row)}>
+            <dt {...stylex.props(styles.term)}>Subpath</dt>
+            <dd {...stylex.props(styles.value)}>
+              lezer-grammars/<span data-lang>{initial.id}</span>
+            </dd>
+          </div>
+        </dl>
+        <div {...stylex.props(styles.links)}>
+          <a
+            href={initial.href}
+            data-href-template={`/langs/${LANG}/`}
+            {...stylex.props(styles.link, focus.outer)}
+          >
+            Open the playground
+            <Icon name="arrow" size="sm" />
+          </a>
+          <a
+            href={initial.sourceURL}
+            data-href-template={initial.sourceURL.replace(initial.id, LANG)}
+            {...stylex.props(styles.link, focus.outer)}
+          >
+            Grammar source
+            <Icon name="github" size="sm" />
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div {...stylex.props(styles.card)}>
+      <div role="tablist" aria-label="Examples" {...stylex.props(styles.tabs)}>
+        {SNIPPETS.map((snippet, index) => (
+          <button
+            type="button"
+            role="tab"
+            id={`quick-start-tab-${snippet.id}`}
+            aria-controls={`quick-start-panel-${snippet.id}`}
+            aria-selected={index === 0 ? 'true' : 'false'}
+            tabindex={index === 0 ? 0 : -1}
+            data-tab={snippet.id}
+            {...stylex.props(styles.tab, focus.inset)}
+          >
+            {snippet.label}
+          </button>
+        ))}
+      </div>
+      {SNIPPETS.map((snippet, index) => (
+        <div
+          role="tabpanel"
+          id={`quick-start-panel-${snippet.id}`}
+          aria-labelledby={`quick-start-tab-${snippet.id}`}
+          hidden={index !== 0}
+          {...stylex.props(styles.panel)}
+        >
+          <CopyButton text={snippet.install} lang={initial.id} />
+          <CodeBlock code={snippet.code} lang={initial.id} />
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setupQuickStart } from '../client/quick-start.ts'
+
+  setupQuickStart()
+</script>

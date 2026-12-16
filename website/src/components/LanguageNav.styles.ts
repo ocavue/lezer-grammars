@@ -180,4 +180,21 @@ export const languageNavStyles = stylex.create({
     color: colors.textMuted,
     fontSize: fontSizes.sm,
   },
+  request: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: space.sm,
+    flexShrink: 0,
+    minHeight: sizes.control,
+    paddingInline: space.md,
+    borderTopWidth: sizes.hairline,
+    borderTopStyle: 'solid',
+    borderTopColor: colors.border,
+    color: {
+      default: colors.textMuted,
+      ':hover': colors.accent,
+    },
+    fontSize: fontSizes.sm,
+    textDecorationLine: 'none',
+  },
 })

@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 
-import { media } from '../styles/media.stylex.ts'
+import { media } from './media.stylex.ts'
 import {
   colors,
   fonts,
@@ -11,7 +11,7 @@ import {
   sizes,
   space,
   syntax,
-} from '../styles/tokens.stylex.ts'
+} from './tokens.stylex.ts'
 
 export const treeStyles = stylex.create({
   list: {
@@ -74,10 +74,10 @@ export const treeStyles = stylex.create({
   badge: {
     alignSelf: 'center',
     marginInline: space.xs,
-    lineHeight: 1.4,
+    lineHeight: lineHeights.badge,
     paddingInline: space.xxs,
     borderRadius: radii.sm,
-    fontSize: '0.85em',
+    fontSize: fontSizes.xxs,
     backgroundColor: colors.surfaceSunken,
   },
   truncated: {

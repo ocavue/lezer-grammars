@@ -2,15 +2,20 @@ import { TreeFragment, type Parser, type Tree } from '@lezer/common'
 
 import { playgroundStyles as styles } from '../components/Playground.styles.ts'
 import {
-  collectErrors,
+  countLines,
   describeErrors,
-  escapeHTML,
-  collectTokens,
-  renderHighlight,
+  diff,
+  formatDuration,
+  getColumn,
   renderLineNumbers,
+} from '../lib/editor.ts'
+import {
+  collectErrors,
+  collectTokens,
+  escapeHTML,
+  renderHighlight,
   type ErrorRange,
 } from '../lib/highlight.ts'
-import { syntaxStyles, type TokenName } from '../lib/syntax.styles.ts'
 import {
   ACTIVE_ROW_CLASS,
   findPath,
@@ -20,6 +25,7 @@ import {
   type TreeRow,
 } from '../lib/tree.ts'
 import { focus, getClassName } from '../styles/shared.ts'
+import { syntaxStyles, type TokenName } from '../styles/syntax.styles.ts'
 
 const HIGHLIGHTS = new Map<TokenName, Highlight>()
 if ('highlights' in CSS) {
@@ -46,41 +52,6 @@ function query<T extends Element>(root: Element, selector: string): T {
     throw new Error(`Missing ${selector}`)
   }
   return element
-}
-
-function formatDuration(ms: number): string {
-  if (ms < 0.1) {
-    return '<0.1 ms'
-  }
-  return `${ms < 10 ? ms.toFixed(1) : Math.round(ms)} ms`
-}
-
-function countLines(text: string, end: number): number {
-  let lines = 1
-  for (
-    let index = text.indexOf('\n');
-    index !== -1 && index < end;
-    index = text.indexOf('\n', index + 1)
-  ) {
-    lines++
-  }
-  return lines
-}
-
-function diff(before: string, after: string) {
-  const max = Math.min(before.length, after.length)
-  let start = 0
-  while (start < max && before.charCodeAt(start) === after.charCodeAt(start)) {
-    start++
-  }
-  let end = 0
-  while (
-    end < max - start &&
-    before.charCodeAt(before.length - 1 - end) === after.charCodeAt(after.length - 1 - end)
-  ) {
-    end++
-  }
-  return { fromA: start, toA: before.length - end, fromB: start, toB: after.length - end }
 }
 
 class Playground {
@@ -290,7 +261,7 @@ class Playground {
     const pos = this.input.selectionStart
     const line = countLines(this.text, pos) - 1
     this.activeLine.style.translate = `0 ${line}lh`
-    this.caret.style.translate = `${this.getColumn(pos)}ch ${line}lh`
+    this.caret.style.translate = `${getColumn(this.text, pos, this.tabSize)}ch ${line}lh`
 
     this.path.innerHTML = findPath(this.tree, pos)
       .map((node, index) => {
@@ -324,17 +295,6 @@ class Playground {
       }
       this.revealRow(next)
     }
-  }
-
-  private getColumn(pos: number): number {
-    let column = 0
-    for (let index = this.text.lastIndexOf('\n', pos - 1) + 1; index < pos; index++) {
-      column =
-        this.text[index] === '\t'
-          ? (Math.floor(column / this.tabSize) + 1) * this.tabSize
-          : column + 1
-    }
-    return column
   }
 
   private getRowButton(index: number): HTMLElement | undefined {

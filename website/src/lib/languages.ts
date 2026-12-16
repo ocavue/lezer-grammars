@@ -2,6 +2,8 @@ import { basename, extname } from 'node:path'
 
 import type { Parser } from '@lezer/common'
 
+import { REPO_URL } from './links.ts'
+
 interface PackageJSON {
   name: string
   version: string
@@ -21,6 +23,7 @@ interface Sample {
 export interface Language {
   id: string
   href: string
+  sourceURL: string
   name: string
   packageName: string
   version: string
@@ -50,6 +53,7 @@ const parsers = import.meta.glob<Parser>('../../../grammars/*/src/index.ts', {
 })
 
 const DIR = /\/grammars\/([^/]+)\//
+const DESCRIPTION = /^(.+) grammar for Lezer$/
 
 function getId(path: string): string {
   const id = DIR.exec(path)?.[1]
@@ -104,10 +108,15 @@ function loadLanguage(packagePath: string, pkg: PackageJSON): Language {
   if (!parser) {
     throw new Error(`grammars/${id}/src/index.ts must export a parser`)
   }
+  const name = DESCRIPTION.exec(pkg.description)?.[1]
+  if (!name) {
+    throw new Error(`grammars/${id}/package.json: description must be "<Name> grammar for Lezer"`)
+  }
   return {
     id,
     href: `/langs/${id}/`,
-    name: pkg.description.replace(/ grammar for Lezer$/, ''),
+    sourceURL: `${REPO_URL}/tree/master/grammars/${id}`,
+    name,
     packageName: pkg.name,
     version: pkg.version,
     extension: extname(languageSamples[0].file),

@@ -3,9 +3,12 @@ import * as stylex from '@stylexjs/stylex'
 
 import CopyButton from '../components/CopyButton.astro'
 import Icon from '../components/Icon.astro'
+import QuickStart from '../components/QuickStart.astro'
+import WhyLezer from '../components/WhyLezer.astro'
 import Layout from '../layouts/Layout.astro'
 import { renderHighlight } from '../lib/highlight.ts'
 import { findLanguage, languages } from '../lib/languages.ts'
+import { REQUEST_URL } from '../lib/links.ts'
 import { flattenTree, renderTreeRows, TREE_LIST_CLASS } from '../lib/tree.ts'
 import { homeStyles as styles } from '../styles/pages/home.styles.ts'
 import { focus, search } from '../styles/shared.ts'
@@ -76,26 +79,7 @@ const cards = languages.map((language) => {
       </div>
     </section>
 
-    <section {...stylex.props(styles.features)} aria-label="Features">
-      <div {...stylex.props(styles.feature)}>
-        <h2 {...stylex.props(styles.featureTitle)}>Incremental</h2>
-        <p {...stylex.props(styles.featureText)}>
-          After an edit, Lezer re-parses only the changed region and reuses the rest of the tree.
-        </p>
-      </div>
-      <div {...stylex.props(styles.feature)}>
-        <h2 {...stylex.props(styles.featureTitle)}>Error-tolerant</h2>
-        <p {...stylex.props(styles.featureText)}>
-          Broken code still gets a full tree, so the highlighting stays stable while you type.
-        </p>
-      </div>
-      <div {...stylex.props(styles.feature)}>
-        <h2 {...stylex.props(styles.featureTitle)}>Tested</h2>
-        <p {...stylex.props(styles.featureText)}>
-          Every grammar has snapshot tests, and every package is tree-shakable.
-        </p>
-      </div>
-    </section>
+    <WhyLezer />
 
     <section
       id="languages"
@@ -142,18 +126,25 @@ const cards = languages.map((language) => {
             </a>
           </li>
         ))}
+        <li {...stylex.props(styles.cardItem)}>
+          <a href={REQUEST_URL} {...stylex.props(styles.card, styles.requestCard, focus.outer)}>
+            <span {...stylex.props(styles.requestIcon)} aria-hidden="true">
+              <Icon name="plus" />
+            </span>
+            <span {...stylex.props(styles.cardName)}>Request a grammar</span>
+            <span {...stylex.props(styles.requestText)}>
+              Missing a language? Open an issue, or send a pull request. The site picks up every
+              package in grammars/ by itself.
+            </span>
+          </a>
+        </li>
       </ul>
       <p data-filter-empty hidden {...stylex.props(styles.empty)}>
-        No languages match. Missing one?{' '}
-        <a
-          href="https://github.com/prosekit/lezer-grammars/issues"
-          {...stylex.props(styles.emptyLink, focus.outer)}
-        >
-          Open an issue
-        </a>
-        .
+        No languages match.
       </p>
     </section>
+
+    <QuickStart />
   </main>
 </Layout>
 

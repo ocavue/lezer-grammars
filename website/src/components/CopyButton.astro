@@ -1,15 +1,18 @@
 ---
 import * as stylex from '@stylexjs/stylex'
 
-import { controls, focus } from '../styles/shared.ts'
+import { escapeHTML } from '../lib/highlight.ts'
+import { fillHTML, fillText } from '../lib/quick-start.ts'
 import { copyStyles as styles } from './CopyButton.styles.ts'
-import Icon from './Icon.astro'
+import CopyIconButton from './CopyIconButton.astro'
 
 interface Props {
   text: string
+  lang?: string
 }
 
-const { text } = Astro.props
+const { text, lang } = Astro.props
+const filled = lang ? fillText(text, lang) : text
 ---
 
 <div {...stylex.props(styles.command)}>
@@ -17,25 +20,11 @@ const { text } = Astro.props
     <span {...stylex.props(styles.prompt)} aria-hidden="true">
       {'$ '}
     </span>
-    {text}
+    {lang ? <Fragment set:html={fillHTML(escapeHTML(text), lang)} /> : text}
   </code>
-  <button
-    type="button"
-    data-copy={text}
-    aria-label={`Copy “${text}”`}
-    {...stylex.props(controls.iconButton, focus.inset)}
-  >
-    <span data-copy-idle>
-      <Icon name="copy" size="sm" />
-    </span>
-    <span data-copy-done hidden>
-      <Icon name="check" size="sm" />
-    </span>
-  </button>
+  <CopyIconButton
+    text={filled}
+    template={lang ? text : undefined}
+    label={lang ? 'Copy install command' : `Copy “${text}”`}
+  />
 </div>
-
-<script>
-  import { setupCopyButtons } from '../client/copy.ts'
-
-  setupCopyButtons()
-</script>

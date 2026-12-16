@@ -2,9 +2,6 @@ import * as stylex from '@stylexjs/stylex'
 
 import { media } from './media.stylex.ts'
 
-const REDUCED_MOTION = '@media (prefers-reduced-motion: reduce)'
-const COARSE_POINTER = '@media (pointer: coarse)'
-
 export const colors = stylex.defineVars({
   canvas: 'light-dark(#f7f6f2, #0d0f11)',
   surface: 'light-dark(#ffffff, #15181b)',
@@ -51,6 +48,7 @@ export const fonts = stylex.defineVars({
 })
 
 export const fontSizes = stylex.defineVars({
+  xxs: '0.6875rem',
   xs: '0.75rem',
   sm: '0.875rem',
   md: '1rem',
@@ -58,11 +56,12 @@ export const fontSizes = stylex.defineVars({
   xl: '1.375rem',
   xxl: '1.75rem',
   display: 'clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem)',
-  code: { default: '0.875rem', [COARSE_POINTER]: '1rem' },
+  code: { default: '0.875rem', [media.coarse]: '1rem' },
 })
 
 export const lineHeights = stylex.defineVars({
   tight: '1.1',
+  badge: '1.4',
   snug: '1.3',
   normal: '1.55',
   code: '1.65',
@@ -128,8 +127,8 @@ export const shadows = stylex.defineVars({
 })
 
 export const motion = stylex.defineVars({
-  fast: { default: '120ms', [REDUCED_MOTION]: '0ms' },
-  normal: { default: '200ms', [REDUCED_MOTION]: '0ms' },
+  fast: { default: '120ms', [media.reducedMotion]: '0ms' },
+  normal: { default: '200ms', [media.reducedMotion]: '0ms' },
   ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
 })
 

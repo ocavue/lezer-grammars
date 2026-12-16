@@ -2,10 +2,10 @@ import type { SyntaxNode, Tree } from '@lezer/common'
 import * as stylex from '@stylexjs/stylex'
 
 import { focus, getClassName } from '../styles/shared.ts'
+import type { TokenName } from '../styles/syntax.styles.ts'
+import { treeStyles as styles } from '../styles/tree.styles.ts'
 
 import { escapeHTML, getTokenNames, TOKEN_CLASSES } from './highlight.ts'
-import type { TokenName } from './syntax.styles.ts'
-import { treeStyles as styles } from './tree.styles.ts'
 
 export interface TreeRow {
   name: string

@@ -1,0 +1,157 @@
+---
+import * as stylex from '@stylexjs/stylex'
+
+import { findLanguage, languages } from '../lib/languages.ts'
+import { measureReuse, renderRecovery } from '../lib/why.ts'
+import { focus, section } from '../styles/shared.ts'
+import Icon from './Icon.astro'
+import { whyLezerStyles as styles } from './WhyLezer.styles.ts'
+
+const BROKEN = 'const port = 8080\nconst host = "localhost\nexport { port }\n'
+const INTEGRATIONS = [
+  { tab: 'codemirror', label: 'CodeMirror 6' },
+  { tab: 'prosemirror', label: 'ProseMirror' },
+  { tab: 'highlight', label: '@lezer/highlight' },
+]
+
+const javascript = findLanguage('javascript')!
+const reuse = measureReuse(javascript)
+const recovery = renderRecovery(javascript, BROKEN)
+const packageExamples = ['json', 'python', 'rust']
+  .map((id) => findLanguage(id))
+  .filter((language) => language !== undefined)
+---
+
+<section id="why-lezer" aria-labelledby="why-lezer-heading" {...stylex.props(section.container)}>
+  <div {...stylex.props(section.head)}>
+    <p {...stylex.props(section.eyebrow)}>Why Lezer</p>
+    <h2 id="why-lezer-heading" {...stylex.props(section.title)}>
+      Built for live editors, not batch compilers.
+    </h2>
+    <p {...stylex.props(section.lead)}>
+      Every grammar here produces compact syntax trees that stay fast on every keystroke and stay
+      useful while the code is still broken.
+    </p>
+  </div>
+
+  <div {...stylex.props(styles.grid)}>
+    <article {...stylex.props(styles.card, styles.wide)}>
+      <div {...stylex.props(styles.cardText)}>
+        <span {...stylex.props(styles.icon)} aria-hidden="true">
+          <Icon name="bolt" />
+        </span>
+        <h3 {...stylex.props(styles.cardTitle)}>Incremental by design</h3>
+        <p {...stylex.props(styles.cardBody)}>
+          After an edit, Lezer reuses the unchanged parts of the previous tree and parses only the
+          region around the change.
+        </p>
+      </div>
+      <figure {...stylex.props(styles.artifact)}>
+        <figcaption {...stylex.props(styles.artifactHead)}>
+          <span>One keystroke in the middle of the JavaScript demo</span>
+          <span {...stylex.props(styles.accentValue)}>{reuse.reusedPercent}% reusable</span>
+        </figcaption>
+        <div
+          {...stylex.props(styles.bar)}
+          role="img"
+          aria-label={`${reuse.reusedPercent}% of the tree can be reused`}
+        >
+          {reuse.segments.map((segment) => (
+            <span
+              {...stylex.props(
+                styles.segment(segment.to - segment.from),
+                segment.reused ? styles.reused : styles.reparsed,
+              )}
+            />
+          ))}
+        </div>
+        <div {...stylex.props(styles.legend)} aria-hidden="true">
+          <span {...stylex.props(styles.legendItem)}>
+            <span {...stylex.props(styles.dot, styles.reused)}></span>
+            Reused subtrees
+          </span>
+          <span {...stylex.props(styles.legendItem)}>
+            <span {...stylex.props(styles.dot, styles.reparsed)}></span>
+            Parsed again
+          </span>
+        </div>
+      </figure>
+    </article>
+
+    <article {...stylex.props(styles.card, styles.narrow)}>
+      <div {...stylex.props(styles.cardText)}>
+        <span {...stylex.props(styles.icon)} aria-hidden="true">
+          <Icon name="shield" />
+        </span>
+        <h3 {...stylex.props(styles.cardTitle)}>Error recovery</h3>
+        <p {...stylex.props(styles.cardBody)}>
+          Unfinished code never breaks the highlighting. The parser marks the broken region and
+          continues with the code after it.
+        </p>
+      </div>
+      <figure {...stylex.props(styles.artifact)}>
+        <ol {...stylex.props(styles.recovery)}>
+          {recovery.map((row) => (
+            <li {...stylex.props(styles.recoveryRow, row.isError && styles.recoveryRowError)}>
+              <code {...stylex.props(styles.recoveryCode)} set:html={row.html} />
+              <span {...stylex.props(styles.nodeBadge, row.isError && styles.nodeBadgeError)}>
+                {row.isError ? `⚠ ${row.node}` : row.node}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </figure>
+    </article>
+
+    <article {...stylex.props(styles.card, styles.narrow)}>
+      <div {...stylex.props(styles.cardText)}>
+        <span {...stylex.props(styles.icon)} aria-hidden="true">
+          <Icon name="package" />
+        </span>
+        <h3 {...stylex.props(styles.cardTitle)}>One small package per language</h3>
+        <p {...stylex.props(styles.cardBody)}>
+          Install only the languages you need, or all {languages.length} from one package. Plain ES
+          modules, no WebAssembly, and no fetches at runtime.
+        </p>
+      </div>
+      <figure {...stylex.props(styles.artifact)}>
+        <ul {...stylex.props(styles.packages)}>
+          {packageExamples.map((language) => (
+            <li {...stylex.props(styles.packageRow)}>
+              <code>{language.packageName}</code>
+              <code {...stylex.props(styles.packageAlt)}>lezer-grammars/{language.id}</code>
+            </li>
+          ))}
+        </ul>
+      </figure>
+    </article>
+
+    <article {...stylex.props(styles.card, styles.wide)}>
+      <div {...stylex.props(styles.cardText)}>
+        <span {...stylex.props(styles.icon)} aria-hidden="true">
+          <Icon name="plug" />
+        </span>
+        <h3 {...stylex.props(styles.cardTitle)}>The standard Lezer interface</h3>
+        <p {...stylex.props(styles.cardBody)}>
+          Every package exports a Lezer <code {...stylex.props(section.inlineCode)}>parser</code>.
+          It works with CodeMirror 6, ProseMirror, and @lezer/highlight without glue code.
+        </p>
+      </div>
+      <figure {...stylex.props(styles.artifact)}>
+        <figcaption {...stylex.props(styles.artifactHead)}>Jump to an example</figcaption>
+        <div {...stylex.props(styles.chips)}>
+          {INTEGRATIONS.map((item) => (
+            <a
+              href="#quick-start"
+              data-quick-start-tab={item.tab}
+              {...stylex.props(styles.chip, focus.outer)}
+            >
+              {item.label}
+              <Icon name="arrow" size="sm" />
+            </a>
+          ))}
+        </div>
+      </figure>
+    </article>
+  </div>
+</section>

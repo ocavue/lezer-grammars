@@ -174,35 +174,6 @@ export const homeStyles = stylex.create({
       [media.md]: 'none',
     },
   },
-  features: {
-    ...section,
-    display: 'grid',
-    gridTemplateColumns: {
-      default: 'minmax(0, 1fr)',
-      [media.md]: 'repeat(3, minmax(0, 1fr))',
-    },
-    gap: space.xl,
-    paddingBlock: space.xxl,
-  },
-  feature: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: space.xs,
-    paddingInlineStart: space.lg,
-    borderInlineStartWidth: sizes.ring,
-    borderInlineStartStyle: 'solid',
-    borderInlineStartColor: colors.accent,
-  },
-  featureTitle: {
-    margin: 0,
-    fontSize: fontSizes.md,
-    fontWeight: fontWeights.semibold,
-  },
-  featureText: {
-    margin: 0,
-    color: colors.textMuted,
-    fontSize: fontSizes.sm,
-  },
   languages: {
     ...section,
     display: 'flex',
@@ -319,8 +290,26 @@ export const homeStyles = stylex.create({
     margin: 0,
     color: colors.textMuted,
   },
-  emptyLink: {
-    borderRadius: radii.sm,
+  requestCard: {
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    gap: space.sm,
+    padding: space.xl,
+    borderStyle: 'dashed',
+    backgroundColor: colors.surfaceSunken,
+    boxShadow: 'none',
+  },
+  requestIcon: {
+    display: 'grid',
+    placeItems: 'center',
+    width: sizes.control,
+    height: sizes.control,
+    borderRadius: radii.full,
+    backgroundColor: colors.accentSoft,
     color: colors.accent,
+  },
+  requestText: {
+    color: colors.textMuted,
+    fontSize: fontSizes.sm,
   },
 })
