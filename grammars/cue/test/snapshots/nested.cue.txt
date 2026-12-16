@@ -1,0 +1,72 @@
+ 1 │ #Job~J: {}
+   │ └──┤│││ │└─ "}" · punctuation           in SourceFile › Field › Struct
+   │    ││││ └── "{" · punctuation           in SourceFile › Field › Struct
+   │    │││└──── ":" · punctuation           in SourceFile › Field
+   │    ││└───── AliasName · variableName    in SourceFile › Field › Label › Alias
+   │    │└────── "~" · operator              in SourceFile › Field › Label › Alias
+   │    └─────── Identifier · propertyName   in SourceFile › Field › Label › Alias
+ 2 │ raw: #"abc\#"#def"#
+   │ └─┤│ └────────────┴─ RawString · string          in SourceFile › Field › String
+   │   │└──────────────── ":" · punctuation           in SourceFile › Field
+   │   └───────────────── Identifier · propertyName   in SourceFile › Field › Label
+ 3 │ data: '\('x')'
+   │ └──┤│ └──────┴─ Bytes · string              in SourceFile › Field › String
+   │    │└────────── ":" · punctuation           in SourceFile › Field
+   │    └─────────── Identifier · propertyName   in SourceFile › Field › Label
+ 4 │ tagged: "x" @tag(#"a"b"#)
+   │ └────┤│ │││ └───────────┴─ Attribute · meta            in SourceFile › Field
+   │      ││ ││└─────────────── CloseQuote · string         in SourceFile › Field › String › QuotedString
+   │      ││ │└──────────────── Text · string               in SourceFile › Field › String › QuotedString
+   │      ││ └───────────────── "\"" · string               in SourceFile › Field › String › QuotedString
+   │      │└─────────────────── ":" · punctuation           in SourceFile › Field
+   │      └──────────────────── Identifier · propertyName   in SourceFile › Field › Label
+ 5 │ note: "\( // hi
+   │ └──┤│ │└┤ └───┴─ Comment · comment                  in SourceFile › Field › String › QuotedString › Interpolation
+   │    ││ │ └─────── InterpolationStart · punctuation   in SourceFile › Field › String › QuotedString › Interpolation
+   │    ││ └───────── "\"" · string                      in SourceFile › Field › String › QuotedString
+   │    │└─────────── ":" · punctuation                  in SourceFile › Field
+   │    └──────────── Identifier · propertyName          in SourceFile › Field › Label
+ 6 │ →x)"
+   │  ││└─ CloseQuote · string         in SourceFile › Field › String › QuotedString
+   │  │└── ")" · punctuation           in SourceFile › Field › String › QuotedString › Interpolation
+   │  └─── Identifier · variableName   in SourceFile › Field › String › QuotedString › Interpolation
+ 7 │ pad: "\(  x)"
+   │ └─┤│ │└┤  ││└─ CloseQuote · string                in SourceFile › Field › String › QuotedString
+   │   ││ │ │  │└── ")" · punctuation                  in SourceFile › Field › String › QuotedString › Interpolation
+   │   ││ │ │  └─── Identifier · variableName          in SourceFile › Field › String › QuotedString › Interpolation
+   │   ││ │ └────── InterpolationStart · punctuation   in SourceFile › Field › String › QuotedString › Interpolation
+   │   ││ └──────── "\"" · string                      in SourceFile › Field › String › QuotedString
+   │   │└────────── ":" · punctuation                  in SourceFile › Field
+   │   └─────────── Identifier · propertyName          in SourceFile › Field › Label
+ 8 │ mix: [##"a\##"##b"##, '\(f(')', "\(x)"))', 3]
+   │ └─┤│ │└────────────┤│ └─────────────────┤│ │└─ "]" · punctuation           in SourceFile › Field › List
+   │   ││ │             ││                   ││ └── Number · number             in SourceFile › Field › List
+   │   ││ │             ││                   │└──── "," · punctuation           in SourceFile › Field › List
+   │   ││ │             ││                   └───── Bytes · string              in SourceFile › Field › List › String
+   │   ││ │             │└───────────────────────── "," · punctuation           in SourceFile › Field › List
+   │   ││ │             └────────────────────────── RawString · string          in SourceFile › Field › List › String
+   │   ││ └──────────────────────────────────────── "[" · punctuation           in SourceFile › Field › List
+   │   │└────────────────────────────────────────── ":" · punctuation           in SourceFile › Field
+   │   └─────────────────────────────────────────── Identifier · propertyName   in SourceFile › Field › Label
+ 9 │ attrs: 1 @meta(fn(#")"#), "x") @next(y)
+   │ └───┤│ │ └───────────────────┤ └──────┴─ Attribute · meta            in SourceFile › Field
+   │     ││ │                     └────────── Attribute · meta            in SourceFile › Field
+   │     ││ └──────────────────────────────── Number · number             in SourceFile › Field
+   │     │└────────────────────────────────── ":" · punctuation           in SourceFile › Field
+   │     └─────────────────────────────────── Identifier · propertyName   in SourceFile › Field › Label
+10 │ pair: "\(f("a"))\(x)"
+   │ └──┤│ │└┤│││││││└┤││└─ CloseQuote · string                in SourceFile › Field › String › QuotedString
+   │    ││ │ ││││││││ ││└── ")" · punctuation                  in SourceFile › Field › String › QuotedString › Interpolation
+   │    ││ │ ││││││││ │└─── Identifier · variableName          in SourceFile › Field › String › QuotedString › Interpolation
+   │    ││ │ ││││││││ └──── InterpolationStart · punctuation   in SourceFile › Field › String › QuotedString › Interpolation
+   │    ││ │ │││││││└────── ")" · punctuation                  in SourceFile › Field › String › QuotedString › Interpolation
+   │    ││ │ ││││││└─────── ")" · punctuation                  in SourceFile › Field › String › QuotedString › Interpolation › CallExpression
+   │    ││ │ │││││└──────── CloseQuote · string                in SourceFile › Field › String › QuotedString › Interpolation › CallExpression › String › QuotedString
+   │    ││ │ ││││└───────── Text · string                      in SourceFile › Field › String › QuotedString › Interpolation › CallExpression › String › QuotedString
+   │    ││ │ │││└────────── "\"" · string                      in SourceFile › Field › String › QuotedString › Interpolation › CallExpression › String › QuotedString
+   │    ││ │ ││└─────────── "(" · punctuation                  in SourceFile › Field › String › QuotedString › Interpolation › CallExpression
+   │    ││ │ │└──────────── Identifier · variableName          in SourceFile › Field › String › QuotedString › Interpolation › CallExpression
+   │    ││ │ └───────────── InterpolationStart · punctuation   in SourceFile › Field › String › QuotedString › Interpolation
+   │    ││ └─────────────── "\"" · string                      in SourceFile › Field › String › QuotedString
+   │    │└───────────────── ":" · punctuation                  in SourceFile › Field
+   │    └────────────────── Identifier · propertyName          in SourceFile › Field › Label
