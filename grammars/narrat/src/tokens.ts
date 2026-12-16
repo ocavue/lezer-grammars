@@ -18,6 +18,7 @@ import {
 interface Indentation {
   unit: number
   depth: number
+  continued?: boolean
 }
 
 function width(input: InputStream, offset = 0) {
@@ -30,16 +31,19 @@ export const indentation: ContextTracker<Indentation> = new ContextTracker<Inden
   start: { unit: 0, depth: 0 },
   shift(context, term, _stack, input) {
     const { unit, depth } = context
+    if (term === terms.LineContinuation) return { unit, depth, continued: true }
     if (term === terms.indent && width(input))
       return { unit: unit || width(input), depth: depth + 1 }
     if (term === terms.dedent && depth) return { unit, depth: depth - 1 }
-    return context
+    return context.continued ? { unit, depth } : context
   },
-  hash({ unit, depth }) {
-    return Math.imul(unit, 65537) + depth
+  hash({ unit, depth, continued }) {
+    const hash = Math.imul(unit, 65537) + depth
+    return continued ? ~hash : hash
   },
   reuse(context, node, _stack, input) {
-    if (context.unit) return context
+    if (context.unit)
+      return context.continued ? { unit: context.unit, depth: context.depth } : context
     let unit = 0
     node.iterate({
       enter(child) {
@@ -60,10 +64,9 @@ export const layout: ExternalTokenizer = new ExternalTokenizer(
     const size = width(input)
     const next = input.peek(size)
     const blank = next === LF || next === CR || (next === SLASH && input.peek(size + 1) === SLASH)
-    const lineStart =
-      input.peek(-1) === LF && input.peek(input.peek(-2) === CR ? -3 : -2) !== BACKSLASH
+    const { unit, depth, continued } = stack.context as Indentation
+    const lineStart = input.peek(-1) === LF && !continued
     if (!blank && (input.pos === 0 || lineStart || input.next === -1)) {
-      const { unit, depth } = stack.context as Indentation
       const current = unit * depth
       if ((next === -1 || size < current) && depth && stack.canShift(terms.dedent)) {
         input.acceptToken(terms.dedent)
