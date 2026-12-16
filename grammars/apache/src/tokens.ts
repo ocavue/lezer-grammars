@@ -14,10 +14,6 @@ import {
   TAB,
 } from './unicode.ts'
 
-function peek(input: InputStream, offset: number): number {
-  return input.peek(offset)
-}
-
 function isSpace(char: number): boolean {
   return char === SPACE || char === TAB
 }
@@ -27,16 +23,16 @@ function isLineEnd(char: number): boolean {
 }
 
 function isContinuation(input: InputStream, offset: number): boolean {
-  if (peek(input, offset) !== BACKSLASH) return false
-  const next = peek(input, offset + 1)
-  return next === NEWLINE || (next === CARRIAGE_RETURN && peek(input, offset + 2) === NEWLINE)
+  if (input.peek(offset) !== BACKSLASH) return false
+  const next = input.peek(offset + 1)
+  return next === NEWLINE || (next === CARRIAGE_RETURN && input.peek(offset + 2) === NEWLINE)
 }
 
 function isTagEnd(input: InputStream, offset: number): boolean {
-  if (peek(input, offset) !== ANGLE_CLOSE) return false
+  if (input.peek(offset) !== ANGLE_CLOSE) return false
   let next = offset + 1
-  while (isSpace(peek(input, next))) next++
-  return isLineEnd(peek(input, next))
+  while (isSpace(input.peek(next))) next++
+  return isLineEnd(input.peek(next))
 }
 
 export function specializeDirective(value: unknown, _stack: unknown): number {
@@ -60,17 +56,17 @@ export function specializeText(value: unknown, stack: unknown): number {
 export const commentTokenizer: ExternalTokenizer = new ExternalTokenizer((input) => {
   if (input.next !== HASH) return
   for (let offset = -1; ; offset--) {
-    const before = peek(input, offset)
+    const before = input.peek(offset)
     if (isLineEnd(before)) break
     if (!isSpace(before)) return
   }
   let length = 1
   while (true) {
     if (isContinuation(input, length)) {
-      length += peek(input, length + 1) === CARRIAGE_RETURN ? 3 : 2
+      length += input.peek(length + 1) === CARRIAGE_RETURN ? 3 : 2
       continue
     }
-    if (isLineEnd(peek(input, length))) break
+    if (isLineEnd(input.peek(length))) break
     length++
   }
   input.acceptToken(terms.Comment, length)
@@ -78,7 +74,7 @@ export const commentTokenizer: ExternalTokenizer = new ExternalTokenizer((input)
 
 export const concatTokenizer: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
-    const before = peek(input, -1)
+    const before = input.peek(-1)
     if (isSpace(before) || isLineEnd(before)) return
     const next = input.next
     if (isSpace(next) || isLineEnd(next) || isContinuation(input, 0)) return
@@ -92,12 +88,12 @@ export const flagsTokenizer: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     if (input.next !== BRACKET_OPEN || !stack.canShift(terms.flagsOpen)) return
     let offset = 1
-    while (peek(input, offset) !== BRACKET_CLOSE) {
-      const char = peek(input, offset)
+    while (input.peek(offset) !== BRACKET_CLOSE) {
+      const char = input.peek(offset)
       if (isSpace(char) || isLineEnd(char)) return
       offset++
     }
-    const after = peek(input, offset + 1)
+    const after = input.peek(offset + 1)
     if (!isSpace(after) && !isLineEnd(after) && !isContinuation(input, offset + 1)) return
     input.acceptToken(terms.flagsOpen, 1)
   },
@@ -107,6 +103,13 @@ export const flagsTokenizer: ExternalTokenizer = new ExternalTokenizer(
 export const tagEndTokenizer: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     if (isTagEnd(input, 0) && stack.canShift(terms.tagEnd)) input.acceptToken(terms.tagEnd, 1)
+  },
+  { contextual: true },
+)
+
+export const stringEndTokenizer: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
+    if (isLineEnd(input.next) && stack.canShift(terms.stringEnd)) input.acceptToken(terms.stringEnd)
   },
   { contextual: true },
 )

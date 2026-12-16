@@ -3,6 +3,7 @@ export const
   Comment = 1,
   concat = 47,
   tagEnd = 2,
+  stringEnd = 48,
   flagsOpen = 3,
   rewriteRuleName = 4,
   rewriteCondName = 5,

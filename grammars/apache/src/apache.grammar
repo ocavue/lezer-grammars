@@ -28,8 +28,8 @@ tagText[@name=Text] { tagTextToken }
 
 @skip {} {
   String {
-    '"' (doubleContent | Escape | Variable)* '"' |
-    "'" (singleContent | Escape | Variable)* "'"
+    '"' (doubleContent | Escape | Variable)* ('"' | stringEnd) |
+    "'" (singleContent | Escape | Variable)* ("'" | stringEnd)
   }
 
   Flags { flagsOpen Flag ("," Flag)* "]" }
@@ -46,6 +46,8 @@ tagText[@name=Text] { tagTextToken }
 @external tokens concatTokenizer from "./tokens.ts" { concat }
 
 @external tokens tagEndTokenizer from "./tokens.ts" { tagEnd[@name=">"] }
+
+@external tokens stringEndTokenizer from "./tokens.ts" { stringEnd }
 
 @external tokens flagsTokenizer from "./tokens.ts" { flagsOpen[@name="["] }
 
