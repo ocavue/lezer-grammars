@@ -1,0 +1,174 @@
+@top Program { topForm* }
+
+@skip { space | Comment | AutoloadCookie }
+
+topForm { form }
+
+form { formNoString | String }
+
+atom {
+  Symbol |
+  Keyword |
+  Number |
+  Character |
+  Nil |
+  T |
+  LabelReference |
+  BoolVector |
+  Vector |
+  ByteCode |
+  Record |
+  PropertizedString |
+  CharTable |
+  Quote |
+  Backquote |
+  Unquote |
+  UnquoteSplicing |
+  FunctionQuote |
+  Label
+}
+
+formNoString {
+  atom |
+  List |
+  defList1 |
+  defunList |
+  defvarList |
+  defList3 |
+  lambdaList |
+  letList |
+  methodList
+}
+
+formNoList { atom | String }
+
+dataForm { atom | String | DataList }
+
+nameSlot { DefName | form }
+
+docSlot { DocString | formNoString }
+
+body { DocString form+ | String | formNoString form* }
+
+List {
+  "(" (Operator | SpecialKeyword | DefKeyword DefName?)? form* (Dot form)? ")"
+}
+
+DataList[@name=List] { "(" dataForm* (Dot dataForm)? ")" }
+
+defList1[@name=List] {
+  "(" DefKeyword1 (nameSlot (docSlot form*)?)? ")"
+}
+
+defunList[@name=List] {
+  "(" DefunKeyword (nameSlot (dataForm body?)?)? ")"
+}
+
+defvarList[@name=List] {
+  "(" DefvarKeyword (nameSlot (form (docSlot form*)?)?)? ")"
+}
+
+defList3[@name=List] {
+  "(" DefKeyword3 (nameSlot (form (form (docSlot form*)?)?)?)? ")"
+}
+
+lambdaList[@name=List] { "(" LambdaKeyword (dataForm body?)? ")" }
+
+letList[@name=List] { "(" LetKeyword ((Bindings | formNoList) form*)? ")" }
+
+Bindings[@name=List] { "(" (Binding | formNoList)* ")" }
+
+Binding[@name=List] { "(" form* ")" }
+
+methodList[@name=List] {
+  "(" MethodKeyword (nameSlot (Keyword | String)* (DataList form*)?)? ")"
+}
+
+Vector { "[" dataForm* "]" }
+
+ByteCode { "#[" dataForm* "]" }
+
+Record { "#s(" dataForm* ")" }
+
+PropertizedString { "#(" dataForm* ")" }
+
+CharTable { ("#^[" | "#^^[") dataForm* "]" }
+
+Quote { "'" dataForm }
+
+Backquote { "`" dataForm }
+
+Unquote { "," form }
+
+UnquoteSplicing { ",@" form }
+
+FunctionQuote { "#'" form }
+
+Label { labelStart form }
+
+DocString { stringBody }
+
+String { stringBody }
+
+@skip {} {
+  stringBody { stringStart stringContents }
+
+  BoolVector { boolVectorStart stringContents }
+
+  stringContents { (stringContent | Escape)* stringEnd }
+}
+
+@local tokens {
+  stringEnd[@name='"'] { '"' }
+  Escape {
+    "\\" (
+      (modifier ("\\" modifier)* ("\\" _ | _)) |
+      $[0-7] $[0-7]? $[0-7]? |
+      "x" hex* |
+      "u" hex hex hex hex |
+      "U" hex hex hex hex hex hex hex hex |
+      "N{" ![}\n]* "}" |
+      _
+    )
+  }
+  modifier { $[CMSHsA] "-" | "^" }
+  hex { $[0-9a-fA-F] }
+  stringContent { !["\\\n]+ | "\n" }
+}
+
+@external tokens atoms from "./tokens.ts" {
+  Comment,
+  AutoloadCookie,
+  Symbol,
+  Keyword,
+  Number,
+  Character,
+  Nil,
+  T,
+  Dot,
+  Operator,
+  SpecialKeyword,
+  DefKeyword,
+  DefKeyword1[@name=DefKeyword],
+  DefunKeyword[@name=DefKeyword],
+  DefvarKeyword[@name=DefKeyword],
+  MethodKeyword[@name=DefKeyword],
+  LambdaKeyword[@name=SpecialKeyword],
+  LetKeyword[@name=SpecialKeyword],
+  DefKeyword3[@name=DefKeyword],
+  DefName,
+  labelStart[@name=LabelStart],
+  LabelReference
+}
+
+@tokens {
+  space { ($[ \t\n\r] | "\u{C}" | "\u{FEFF}")+ }
+
+  stringStart[@name='"'] { '"' }
+
+  boolVectorStart[@name=BoolVectorStart] { "#&" @digit+ '"' }
+
+  "(" ")" "[" "]" "#[" "#s(" "#(" "#^[" "#^^[" "'" "`" "," ",@" "#'"
+}
+
+@external propSource emacsLispHighlighting from "./highlight.ts"

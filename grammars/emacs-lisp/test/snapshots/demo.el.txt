@@ -1,0 +1,261 @@
+ 1 │ ;;; todo-list.el --- A tiny to-do list -*- lexical-binding: t; -*-
+   │ └────────────────────────────────────────────────────────────────┴─ Comment · comment
+   │                                                                     in Program
+ 2 │
+ 3 │ ;;; Commentary:
+   │ └─────────────┴─ Comment · comment
+   │                  in Program
+ 4 │ ;; Keep a list of tasks in a buffer.
+   │ └──────────────────────────────────┴─ Comment · comment
+   │                                       in Program
+ 5 │
+ 6 │ ;;; Code:
+   │ └───────┴─ Comment · comment
+   │            in Program
+ 7 │
+ 8 │ (require 'cl-lib)
+   │ │└─────┤ │└────┤└─ ")" · punctuation         in Program › List
+   │ │      │ │     └── Symbol · variableName     in Program › List › Quote
+   │ │      │ └──────── "'" · operator            in Program › List › Quote
+   │ │      └────────── Operator · variableName   in Program › List
+   │ └───────────────── "(" · punctuation         in Program › List
+ 9 │
+10 │ (defgroup todo-list nil
+   │ │└──────┤ └───────┤ └─┴─ Nil · keyword
+   │ │       │         └───── DefName · variableName.definition
+   │ │       └─────────────── DefKeyword · keyword
+   │ └─────────────────────── "(" · punctuation
+   │                          in Program › List
+11 │   "A tiny to-do list."
+   │   │                  └─ "\"" · string
+   │   └──────────────────── "\"" · string
+   │                         in Program › List › DocString
+12 │   :group 'tools)
+   │   └────┤ │└───┤└─ ")" · punctuation       in Program › List
+   │        │ │    └── Symbol · variableName   in Program › List › Quote
+   │        │ └─────── "'" · operator          in Program › List › Quote
+   │        └───────── Keyword · atom          in Program › List
+13 │
+14 │ (defcustom todo-list-file "~/todo.eld"
+   │ │└───────┤ └────────────┤ │          └─ "\"" · string                       in Program › List › String
+   │ │        │              │ └──────────── "\"" · string                       in Program › List › String
+   │ │        │              └────────────── DefName · variableName.definition   in Program › List
+   │ │        └───────────────────────────── DefKeyword · keyword                in Program › List
+   │ └────────────────────────────────────── "(" · punctuation                   in Program › List
+15 │   "File that stores the to-do items."
+   │   │                                 └─ "\"" · string
+   │   └─────────────────────────────────── "\"" · string
+   │                                        in Program › List › DocString
+16 │   :type 'file)
+   │   └───┤ │└──┤└─ ")" · punctuation       in Program › List
+   │       │ │   └── Symbol · variableName   in Program › List › Quote
+   │       │ └────── "'" · operator          in Program › List › Quote
+   │       └──────── Keyword · atom          in Program › List
+17 │
+18 │ (defvar todo-list--items '((1 . "Buy milk") (2 . "Write tests"))
+   │ │└────┤ └──────────────┤ ││││ │ │        ││ ││ │ │           ││└─ ")" · punctuation                   in Program › List › Quote › List
+   │ │     │                │ ││││ │ │        ││ ││ │ │           │└── ")" · punctuation                   in Program › List › Quote › List › List
+   │ │     │                │ ││││ │ │        ││ ││ │ │           └─── "\"" · string                       in Program › List › Quote › List › List › String
+   │ │     │                │ ││││ │ │        ││ ││ │ └─────────────── "\"" · string                       in Program › List › Quote › List › List › String
+   │ │     │                │ ││││ │ │        ││ ││ └───────────────── Dot · punctuation                   in Program › List › Quote › List › List
+   │ │     │                │ ││││ │ │        ││ │└─────────────────── Number · number                     in Program › List › Quote › List › List
+   │ │     │                │ ││││ │ │        ││ └──────────────────── "(" · punctuation                   in Program › List › Quote › List › List
+   │ │     │                │ ││││ │ │        │└────────────────────── ")" · punctuation                   in Program › List › Quote › List › List
+   │ │     │                │ ││││ │ │        └─────────────────────── "\"" · string                       in Program › List › Quote › List › List › String
+   │ │     │                │ ││││ │ └──────────────────────────────── "\"" · string                       in Program › List › Quote › List › List › String
+   │ │     │                │ ││││ └────────────────────────────────── Dot · punctuation                   in Program › List › Quote › List › List
+   │ │     │                │ │││└──────────────────────────────────── Number · number                     in Program › List › Quote › List › List
+   │ │     │                │ ││└───────────────────────────────────── "(" · punctuation                   in Program › List › Quote › List › List
+   │ │     │                │ │└────────────────────────────────────── "(" · punctuation                   in Program › List › Quote › List
+   │ │     │                │ └─────────────────────────────────────── "'" · operator                      in Program › List › Quote
+   │ │     │                └───────────────────────────────────────── DefName · variableName.definition   in Program › List
+   │ │     └────────────────────────────────────────────────────────── DefKeyword · keyword                in Program › List
+   │ └──────────────────────────────────────────────────────────────── "(" · punctuation                   in Program › List
+19 │   "Alist of (ID . TITLE) pairs.")
+   │   │                            │└─ ")" · punctuation   in Program › List
+   │   │                            └── "\"" · string       in Program › List › DocString
+   │   └─────────────────────────────── "\"" · string       in Program › List › DocString
+20 │
+21 │ (cl-defstruct todo-item id title (done nil))
+   │ │└──────────┤ └───────┤ └┤ └───┤ │└──┤ └─┤│└─ ")" · punctuation                   in Program › List
+   │ │           │         │  │     │ │   │   │└── ")" · punctuation                   in Program › List › List
+   │ │           │         │  │     │ │   │   └─── Nil · keyword                       in Program › List › List
+   │ │           │         │  │     │ │   └─────── Operator · variableName             in Program › List › List
+   │ │           │         │  │     │ └─────────── "(" · punctuation                   in Program › List › List
+   │ │           │         │  │     └───────────── Symbol · variableName               in Program › List
+   │ │           │         │  └─────────────────── Symbol · variableName               in Program › List
+   │ │           │         └────────────────────── DefName · variableName.definition   in Program › List
+   │ │           └──────────────────────────────── DefKeyword · keyword                in Program › List
+   │ └──────────────────────────────────────────── "(" · punctuation                   in Program › List
+22 │
+23 │ ;;;###autoload
+   │ └────────────┴─ AutoloadCookie · meta
+   │                 in Program
+24 │ (defun todo-list-add (title &optional priority)
+   │ │└───┤ └───────────┤ │└───┤ └───────┤ └──────┤└─ ")" · punctuation                   in Program › List › List
+   │ │    │             │ │    │         │        └── Symbol · variableName               in Program › List › List
+   │ │    │             │ │    │         └─────────── Symbol · variableName               in Program › List › List
+   │ │    │             │ │    └───────────────────── Symbol · variableName               in Program › List › List
+   │ │    │             │ └────────────────────────── "(" · punctuation                   in Program › List › List
+   │ │    │             └──────────────────────────── DefName · variableName.definition   in Program › List
+   │ │    └────────────────────────────────────────── DefKeyword · keyword                in Program › List
+   │ └─────────────────────────────────────────────── "(" · punctuation                   in Program › List
+25 │   "Add a task called TITLE with PRIORITY."
+   │   │                                      └─ "\"" · string
+   │   └──────────────────────────────────────── "\"" · string
+   │                                             in Program › List › DocString
+26 │   (interactive "sTitle: ")
+   │   │└─────────┤ │        │└─ ")" · punctuation          in Program › List › List
+   │   │          │ │        └── "\"" · string              in Program › List › List › String
+   │   │          │ └─────────── "\"" · string              in Program › List › List › String
+   │   │          └───────────── SpecialKeyword · keyword   in Program › List › List
+   │   └──────────────────────── "(" · punctuation          in Program › List › List
+27 │   (let* ((id (1+ (length todo-list--items)))
+   │   │└──┤ ││└┤ │└┤ │└────┤ └──────────────┤││└─ ")" · punctuation          in Program › List › List › List › List
+   │   │   │ ││ │ │ │ │     │                ││└── ")" · punctuation          in Program › List › List › List › List › List
+   │   │   │ ││ │ │ │ │     │                │└─── ")" · punctuation          in Program › List › List › List › List › List › List
+   │   │   │ ││ │ │ │ │     │                └──── Symbol · variableName      in Program › List › List › List › List › List › List
+   │   │   │ ││ │ │ │ │     └───────────────────── Operator · variableName    in Program › List › List › List › List › List › List
+   │   │   │ ││ │ │ │ └─────────────────────────── "(" · punctuation          in Program › List › List › List › List › List › List
+   │   │   │ ││ │ │ └───────────────────────────── Operator · variableName    in Program › List › List › List › List › List
+   │   │   │ ││ │ └─────────────────────────────── "(" · punctuation          in Program › List › List › List › List › List
+   │   │   │ ││ └───────────────────────────────── Symbol · variableName      in Program › List › List › List › List
+   │   │   │ │└─────────────────────────────────── "(" · punctuation          in Program › List › List › List › List
+   │   │   │ └──────────────────────────────────── "(" · punctuation          in Program › List › List › List
+   │   │   └────────────────────────────────────── SpecialKeyword · keyword   in Program › List › List
+   │   └────────────────────────────────────────── "(" · punctuation          in Program › List › List
+28 │          (item (cons id title)))
+   │          │└──┤ │└──┤ └┤ └───┤││└─ ")" · punctuation         in Program › List › List › List
+   │          │   │ │   │  │     ││└── ")" · punctuation         in Program › List › List › List › List
+   │          │   │ │   │  │     │└─── ")" · punctuation         in Program › List › List › List › List › List
+   │          │   │ │   │  │     └──── Symbol · variableName     in Program › List › List › List › List › List
+   │          │   │ │   │  └────────── Symbol · variableName     in Program › List › List › List › List › List
+   │          │   │ │   └───────────── Operator · variableName   in Program › List › List › List › List › List
+   │          │   │ └───────────────── "(" · punctuation         in Program › List › List › List › List › List
+   │          │   └─────────────────── Symbol · variableName     in Program › List › List › List › List
+   │          └─────────────────────── "(" · punctuation         in Program › List › List › List › List
+29 │     (when (and priority (> priority #x0F))
+   │     │└──┤ │└─┤ └──────┤ ││ └──────┤ └──┤│└─ ")" · punctuation          in Program › List › List › List › List
+   │     │   │ │  │        │ ││        │    │└── ")" · punctuation          in Program › List › List › List › List › List
+   │     │   │ │  │        │ ││        │    └─── Number · number            in Program › List › List › List › List › List
+   │     │   │ │  │        │ ││        └──────── Symbol · variableName      in Program › List › List › List › List › List
+   │     │   │ │  │        │ │└───────────────── Operator · variableName    in Program › List › List › List › List › List
+   │     │   │ │  │        │ └────────────────── "(" · punctuation          in Program › List › List › List › List › List
+   │     │   │ │  │        └──────────────────── Symbol · variableName      in Program › List › List › List › List
+   │     │   │ │  └───────────────────────────── SpecialKeyword · keyword   in Program › List › List › List › List
+   │     │   │ └──────────────────────────────── "(" · punctuation          in Program › List › List › List › List
+   │     │   └────────────────────────────────── SpecialKeyword · keyword   in Program › List › List › List
+   │     └────────────────────────────────────── "(" · punctuation          in Program › List › List › List
+30 │       (message "Priority %d is high" priority))
+   │       │└─────┤ │                   │ └──────┤│└─ ")" · punctuation         in Program › List › List › List
+   │       │      │ │                   │        │└── ")" · punctuation         in Program › List › List › List › List
+   │       │      │ │                   │        └─── Symbol · variableName     in Program › List › List › List › List
+   │       │      │ │                   └──────────── "\"" · string             in Program › List › List › List › List › String
+   │       │      │ └──────────────────────────────── "\"" · string             in Program › List › List › List › List › String
+   │       │      └────────────────────────────────── Operator · variableName   in Program › List › List › List › List
+   │       └───────────────────────────────────────── "(" · punctuation         in Program › List › List › List › List
+31 │     (push item todo-list--items)
+   │     │└──┤ └──┤ └──────────────┤└─ ")" · punctuation
+   │     │   │    │                └── Symbol · variableName
+   │     │   │    └─────────────────── Symbol · variableName
+   │     │   └──────────────────────── Operator · variableName
+   │     └──────────────────────────── "(" · punctuation
+   │                                   in Program › List › List › List
+32 │     (run-hook-with-args 'todo-list-hook item)
+   │     │└────────────────┤ │└────────────┤ └──┤└─ ")" · punctuation         in Program › List › List › List
+   │     │                 │ │             │    └── Symbol · variableName     in Program › List › List › List
+   │     │                 │ │             └─────── Symbol · variableName     in Program › List › List › List › Quote
+   │     │                 │ └───────────────────── "'" · operator            in Program › List › List › List › Quote
+   │     │                 └─────────────────────── Operator · variableName   in Program › List › List › List
+   │     └───────────────────────────────────────── "(" · punctuation         in Program › List › List › List
+33 │     id))
+   │     └┤│└─ ")" · punctuation       in Program › List
+   │      │└── ")" · punctuation       in Program › List › List
+   │      └─── Symbol · variableName   in Program › List › List
+34 │
+35 │ (defun todo-list-done-p (item)
+   │ │└───┤ └──────────────┤ │└──┤└─ ")" · punctuation                   in Program › List › List
+   │ │    │                │ │   └── Symbol · variableName               in Program › List › List
+   │ │    │                │ └────── "(" · punctuation                   in Program › List › List
+   │ │    │                └──────── DefName · variableName.definition   in Program › List
+   │ │    └───────────────────────── DefKeyword · keyword                in Program › List
+   │ └────────────────────────────── "(" · punctuation                   in Program › List
+36 │   (pcase item
+   │   │└───┤ └──┴─ Symbol · variableName
+   │   │    └────── SpecialKeyword · keyword
+   │   └─────────── "(" · punctuation
+   │                in Program › List › List
+37 │     (`(,_ . ,(pred stringp)) t)
+   │     │││││ │ ││└──┤ └─────┤││ │└─ ")" · punctuation         in Program › List › List › List
+   │     │││││ │ ││   │       │││ └── T · bool                  in Program › List › List › List
+   │     │││││ │ ││   │       ││└──── ")" · punctuation         in Program › List › List › List › Backquote › List
+   │     │││││ │ ││   │       │└───── ")" · punctuation         in Program › List › List › List › Backquote › List › Unquote › List
+   │     │││││ │ ││   │       └────── Symbol · variableName     in Program › List › List › List › Backquote › List › Unquote › List
+   │     │││││ │ ││   └────────────── Operator · variableName   in Program › List › List › List › Backquote › List › Unquote › List
+   │     │││││ │ │└────────────────── "(" · punctuation         in Program › List › List › List › Backquote › List › Unquote › List
+   │     │││││ │ └─────────────────── "," · operator            in Program › List › List › List › Backquote › List › Unquote
+   │     │││││ └───────────────────── Dot · punctuation         in Program › List › List › List › Backquote › List
+   │     ││││└─────────────────────── Symbol · variableName     in Program › List › List › List › Backquote › List › Unquote
+   │     │││└──────────────────────── "," · operator            in Program › List › List › List › Backquote › List › Unquote
+   │     ││└───────────────────────── "(" · punctuation         in Program › List › List › List › Backquote › List
+   │     │└────────────────────────── "`" · operator            in Program › List › List › List › Backquote
+   │     └─────────────────────────── "(" · punctuation         in Program › List › List › List
+38 │     (_ nil)))
+   │     ││ └─┤││└─ ")" · punctuation         in Program › List
+   │     ││   ││└── ")" · punctuation         in Program › List › List
+   │     ││   │└─── ")" · punctuation         in Program › List › List › List
+   │     ││   └──── Nil · keyword             in Program › List › List › List
+   │     │└──────── Operator · variableName   in Program › List › List › List
+   │     └───────── "(" · punctuation         in Program › List › List › List
+39 │
+40 │ (define-minor-mode todo-list-mode
+   │ │└───────────────┤ └────────────┴─ DefName · variableName.definition
+   │ │                └──────────────── DefKeyword · keyword
+   │ └───────────────────────────────── "(" · punctuation
+   │                                    in Program › List
+41 │   "Show the to-do list in the mode line."
+   │   │                                     └─ "\"" · string
+   │   └─────────────────────────────────────── "\"" · string
+   │                                            in Program › List › DocString
+42 │   :lighter " Todo"
+   │   └──────┤ │     └─ "\"" · string    in Program › List › String
+   │          │ └─────── "\"" · string    in Program › List › String
+   │          └───────── Keyword · atom   in Program › List
+43 │   :keymap (let ((map (make-sparse-keymap)))
+   │   └─────┤ │└─┤ ││└─┤ │└────────────────┤││└─ ")" · punctuation          in Program › List › List › List
+   │         │ │  │ ││  │ │                 ││└── ")" · punctuation          in Program › List › List › List › List
+   │         │ │  │ ││  │ │                 │└─── ")" · punctuation          in Program › List › List › List › List › List
+   │         │ │  │ ││  │ │                 └──── Operator · variableName    in Program › List › List › List › List › List
+   │         │ │  │ ││  │ └────────────────────── "(" · punctuation          in Program › List › List › List › List › List
+   │         │ │  │ ││  └──────────────────────── Symbol · variableName      in Program › List › List › List › List
+   │         │ │  │ │└─────────────────────────── "(" · punctuation          in Program › List › List › List › List
+   │         │ │  │ └──────────────────────────── "(" · punctuation          in Program › List › List › List
+   │         │ │  └────────────────────────────── SpecialKeyword · keyword   in Program › List › List
+   │         │ └───────────────────────────────── "(" · punctuation          in Program › List › List
+   │         └─────────────────────────────────── Keyword · atom             in Program › List
+44 │             (define-key map (kbd "C-c t") #'todo-list-add)
+   │             │└────────┤ └─┤ │└─┤ │     ││ └┤└───────────┤└─ ")" · punctuation         in Program › List › List › List
+   │             │         │   │ │  │ │     ││  │            └── Symbol · variableName     in Program › List › List › List › FunctionQuote
+   │             │         │   │ │  │ │     ││  └─────────────── "#'" · operator           in Program › List › List › List › FunctionQuote
+   │             │         │   │ │  │ │     │└────────────────── ")" · punctuation         in Program › List › List › List › List
+   │             │         │   │ │  │ │     └─────────────────── "\"" · string             in Program › List › List › List › List › String
+   │             │         │   │ │  │ └───────────────────────── "\"" · string             in Program › List › List › List › List › String
+   │             │         │   │ │  └─────────────────────────── Operator · variableName   in Program › List › List › List › List
+   │             │         │   │ └────────────────────────────── "(" · punctuation         in Program › List › List › List › List
+   │             │         │   └──────────────────────────────── Symbol · variableName     in Program › List › List › List
+   │             │         └──────────────────────────────────── Operator · variableName   in Program › List › List › List
+   │             └────────────────────────────────────────────── "(" · punctuation         in Program › List › List › List
+45 │             map))
+   │             └─┤│└─ ")" · punctuation       in Program › List
+   │               │└── ")" · punctuation       in Program › List › List
+   │               └─── Symbol · variableName   in Program › List › List
+46 │
+47 │ (provide 'todo-list)
+   │ │└─────┤ │└───────┤└─ ")" · punctuation         in Program › List
+   │ │      │ │        └── Symbol · variableName     in Program › List › Quote
+   │ │      │ └─────────── "'" · operator            in Program › List › Quote
+   │ │      └───────────── Operator · variableName   in Program › List
+   │ └──────────────────── "(" · punctuation         in Program › List
+48 │ ;;; todo-list.el ends here
+   │ └────────────────────────┴─ Comment · comment
+   │                             in Program
