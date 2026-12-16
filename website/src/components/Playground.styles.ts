@@ -21,7 +21,7 @@ export const playgroundStyles = stylex.create({
     display: 'grid',
     gridTemplateColumns: {
       default: 'minmax(0, 1fr)',
-      [media.xl]: `minmax(0, 1fr) ${sizes.inspector}`,
+      [media.wide]: `minmax(0, 1fr) ${sizes.inspector}`,
     },
     alignItems: 'start',
     gap: space.lg,
@@ -218,7 +218,7 @@ export const playgroundStyles = stylex.create({
   inspector: {
     position: {
       default: 'static',
-      [media.xl]: 'sticky',
+      [media.wide]: 'sticky',
     },
     top: `calc(${sizes.header} + ${space.lg})`,
     display: 'flex',
@@ -289,7 +289,7 @@ export const playgroundStyles = stylex.create({
     position: 'relative',
     maxHeight: {
       default: sizes.treeMax,
-      [media.xl]: sizes.inspectorTreeMax,
+      [media.wide]: sizes.inspectorTreeMax,
     },
     paddingBlock: space.sm,
     paddingInline: space.xs,

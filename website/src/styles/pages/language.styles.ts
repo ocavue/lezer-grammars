@@ -37,6 +37,7 @@ export const languagePageStyles = stylex.create({
     paddingInline: space.page,
   },
   main: {
+    containerType: 'inline-size',
     display: 'flex',
     flexDirection: 'column',
     gap: space.xl,
