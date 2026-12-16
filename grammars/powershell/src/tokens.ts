@@ -477,7 +477,7 @@ function readBareword(input: InputStream, stack: Stack): void {
   if (identifierEnd === 0) return
   if (stack.canShift(terms.LabelName)) input.acceptToken(terms.LabelName, identifierEnd)
   else if (stack.canShift(terms.ClassName)) input.acceptToken(terms.ClassName, identifierEnd)
-  else if (stack.canShift(terms.PropertyName) && !isDigit(char)) {
+  else if (stack.canShift(terms.PropertyName) && (!isDigit(char) || peek(input, -1) === DOT)) {
     input.acceptToken(terms.PropertyName, identifierEnd)
   } else if (stack.canShift(terms.typeNameWord)) {
     let i = identifierEnd
