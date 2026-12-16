@@ -4,9 +4,9 @@ Formula { VariableName VariableName+ "=" expression | VariableName ~formula "=" 
 Query { (Define definition+)? EvaluateStatement+ }
 definition {
   VariableDeclaration | FunctionDefinition |
-  MeasureDefinition { Measure reference "=" expression } |
-  ColumnDefinition { Column reference "=" expression } |
-  TableDefinition { Table VariableName "=" expression }
+  MeasureDefinition { Measure MemberExpression "=" expression } |
+  ColumnDefinition { Column MemberExpression "=" expression } |
+  TableDefinition { Table (VariableName | QuotedName) "=" expression }
 }
 FunctionDefinition { FunctionKeyword FunctionName "=" ParameterList "=>" expression }
 ParameterList { "(" (Parameter ("," Parameter)*)? ")" }
@@ -15,7 +15,9 @@ TypeName { identifier | Table | Column | Measure }
 EvaluateStatement { Evaluate expression (OrderBy StartAt?)? }
 OrderBy { Order By SortKey ("," SortKey)* }
 SortKey { expression Direction? }
-StartAt { Start At expression ("," expression)* }
+StartAt { Start At startValue ("," startValue)* }
+
+startValue { ("+" | "-")? Number | String | DateTime | Boolean | QueryParameter }
 
 expression { VariableExpression | expr }
 VariableExpression { VariableDeclaration+ Return expression }
@@ -27,7 +29,7 @@ VariableDeclaration { Var VariableName "=" expression }
 }
 
 expr {
-  Direction | Number | String | DateTime | Boolean | reference | CallExpression |
+  Direction | QueryParameter | Number | String | DateTime | Boolean | reference | CallExpression |
   TableConstructor | ParenthesizedExpression | Tuple | UnaryExpression | BinaryExpression
 }
 UnaryExpression { ("+" | "-") !unary expr | Not !negate expr }
@@ -58,6 +60,7 @@ ParenthesizedExpression { "(" expression ")" }
   Comment { ("//" | "--") ![\n\r]* }
   BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
   identifier { $[a-zA-Z_\u{c0}-\u{167f}\u{1681}-\u{1fff}\u{3001}-\u{fefe}] $[a-zA-Z_0-9\u{c0}-\u{167f}\u{1681}-\u{1fff}\u{3001}-\u{fefe}]* }
+  QueryParameter { "@" identifier }
   QuotedName { "'" (!['\n\r] | "''")+ "'" }
   Property { "[" (![\]\n\r] | "]]")+ "]" }
   String { '"' (!["] | '""')* '"' }

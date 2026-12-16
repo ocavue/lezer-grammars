@@ -7,7 +7,7 @@ export const daxHighlighting: NodePropSource = styleTags({
   'Not In': tags.operatorKeyword,
   Comment: tags.lineComment,
   BlockComment: tags.blockComment,
-  VariableName: tags.variableName,
+  'VariableName QueryParameter': tags.variableName,
   'TypeName QuotedName': tags.typeName,
   Property: tags.propertyName,
   FunctionName: tags.function(tags.variableName),
