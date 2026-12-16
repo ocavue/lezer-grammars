@@ -1,0 +1,42 @@
+{{!-- Blog post list --}}
+<!DOCTYPE html>
+<html lang="{{@site.locale}}">
+<head>
+  <title>{{meta_title}}</title>
+  <link rel="stylesheet" href="{{asset "built/screen.css"}}">
+  <style>
+    :root { --accent: {{@site.accent_color}}; }
+  </style>
+</head>
+<body class="{{body_class}} {{#if @custom.dark}}dark{{/if}}">
+  {{> "site-header" title=@site.title}}
+
+  {{#each posts as |post index|}}
+    <article class="post {{#unless post.feature_image}}no-image{{/unless}}">
+      <h2><a href="{{post.url}}">{{post.title}}</a></h2>
+      {{#if post.excerpt}}
+        <p>{{excerpt words="30"}}</p>
+      {{else if post.custom_excerpt}}
+        <p>{{{post.custom_excerpt}}}</p>
+      {{else}}
+        <p>No excerpt.</p>
+      {{/if}}
+      <span>{{date post.published_at format="MMM D, YYYY"}} · #{{add index 1}}</span>
+      {{#with post.author}}
+        <img src="{{img_url profile_image size="s"}}" alt="{{name}}">
+      {{/with}}
+    </article>
+  {{^}}
+    <p>No posts yet.</p>
+  {{/each}}
+
+  {{#> layout/footer year=(year) }}
+    {{~! the default footer ~}}
+    <p>&copy; {{@root.site.title}}</p>
+  {{/layout/footer}}
+
+  <script>
+    window.config = { page: {{pagination.page}} };
+  </script>
+</body>
+</html>
