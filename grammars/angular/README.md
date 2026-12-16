@@ -1,5 +1,7 @@
 # @lezer-grammars/angular
 
+[![NPM version](https://img.shields.io/npm/v/@lezer-grammars/angular)](https://www.npmjs.com/package/@lezer-grammars/angular)
+
 An [Angular template](https://angular.dev/guide/templates) grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
@@ -25,9 +27,34 @@ import { parser } from '@lezer-grammars/angular'
 const angular = new LanguageSupport(LRLanguage.define({ parser }))
 ```
 
+With [ProseMirror](https://prosemirror.net/) + [prosemirror-highlight](https://github.com/ocavue/prosemirror-highlight):
+
+```ts
+import { classHighlighter } from '@lezer/highlight'
+import { createHighlightPlugin } from 'prosemirror-highlight'
+import { createParser } from 'prosemirror-highlight/lezer'
+
+import { parser as angular } from '@lezer-grammars/angular'
+
+const parsers = new Map([
+  ['angular', angular],
+  // ... more languages
+])
+
+const highlightPlugin = createHighlightPlugin({
+  parser: createParser({
+    highlighter: classHighlighter,
+    parse: ({ content, language }) => {
+      const parser = language ? parsers.get(language) : null
+      return parser?.parse(content)
+    },
+  }),
+})
+```
+
 ## Credits
 
-This package only re-exports the parser of the official [`@codemirror/lang-angular`](https://www.npmjs.com/package/@codemirror/lang-angular) (MIT), written by its authors.
+A re-export of [`@codemirror/lang-angular`](https://www.npmjs.com/package/@codemirror/lang-angular). MIT, © Marijn Haverbeke and others.
 
 ## License
 
