@@ -70,11 +70,7 @@ function isCommand(text: string, next: string): boolean {
   } else if (!/^diff -[^-]/.test(text) && !text.startsWith('diff --unified')) {
     return false
   }
-  return (
-    isMetaLine(next) ||
-    next.startsWith('--- ') ||
-    next.startsWith('Binary files ')
-  )
+  return isMetaLine(next) || next.startsWith('--- ') || next.startsWith('Binary files ')
 }
 
 function char(input: InputStream, offset: number): number {
