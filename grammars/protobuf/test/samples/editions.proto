@@ -1,0 +1,22 @@
+edition = "2024";
+
+package editions.example;
+
+import option "custom_options.proto";
+
+option features.field_presence = IMPLICIT;
+option features.(pb.java).legacy_closed_enum = true;
+
+export message Point {
+  int32 x = 1 [features.field_presence = EXPLICIT];
+  int32 y = 2;
+  reserved foo, bar;
+
+  local message Hidden {}
+}
+
+local enum Color {
+  option features.enum_type = CLOSED;
+  COLOR_UNKNOWN = 0;
+  COLOR_RED = 1;
+}
