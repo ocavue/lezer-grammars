@@ -1,0 +1,50 @@
+@top Document { command? (newline command?)* }
+
+@skip { space | Comment }
+
+command {
+  ModuleDeclaration | PluginDeclaration | ClassNameDeclaration |
+  TypeInfoDeclaration | LinkTargetDeclaration | PreferDeclaration |
+  ImportDeclaration | DependencyDeclaration | ExportDeclaration |
+  Flag | TypeDeclaration
+}
+
+kw<name> { @specialize[@name={name}]<head, name> }
+
+ModuleDeclaration { kw<"module"> ModuleName }
+PluginDeclaration { kw<"optional">? kw<"plugin"> PluginName Path? }
+ClassNameDeclaration { kw<"classname"> ClassName }
+TypeInfoDeclaration { kw<"typeinfo"> Path }
+LinkTargetDeclaration { kw<"linktarget"> TargetName }
+PreferDeclaration { kw<"prefer"> Path }
+ImportDeclaration { (kw<"optional"> | kw<"default">)? kw<"import"> ModuleName revision? }
+DependencyDeclaration { kw<"depends"> ModuleName revision? }
+ExportDeclaration { kw<"export"> Version (MajorVersion MajorVersion?)? }
+Flag { kw<"designersupported"> | kw<"static"> | kw<"system"> }
+TypeDeclaration {
+  (TypeName | (kw<"singleton"> | kw<"internal">) modifiedName) Version? Path
+}
+
+revision { Version | Auto }
+Auto { "auto" }
+TypeName { head }
+modifiedName[@name=TypeName] { argument }
+ModuleName { argument }
+PluginName { argument }
+ClassName { argument }
+TargetName { argument }
+Path { argument | numericPath }
+
+@tokens {
+  space { $[ \t\u{B}\u{C}\u{feff}]+ }
+  newline { "\r\n" | $[\r\n] }
+  Comment { "#" ![\r\n]* }
+  head { ![ \t\u{B}\u{C}\r\n#\u{feff}]+ }
+  argument { ![ \t\u{B}\u{C}\r\n#\u{feff}]+ }
+  Version { @digit+ "." @digit+ }
+  MajorVersion { @digit+ }
+  numericPath { Version ![0-9 \t\u{B}\u{C}\r\n#\u{feff}] argument? }
+  @precedence { numericPath, Version, argument }
+}
+
+@external propSource qmldirHighlighting from "./highlight.ts"
