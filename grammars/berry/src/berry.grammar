@@ -1,0 +1,168 @@
+@top Script { statement* }
+@skip { space | Comment | BlockComment }
+@precedence {
+  member @left, unary, mul @left, add @left, shift @left, and @left, xor @left,
+  or @left, range @left, compare @left, equal @left, both @left, either @left,
+  conditional @right, assign @right, lambda @right, value, finish
+}
+
+statement {
+  VariableDeclaration | FunctionDeclaration | ClassDeclaration | ImportStatement |
+  IfStatement | ForStatement | WhileStatement | DoStatement | TryStatement |
+  ReturnStatement | RaiseStatement | BreakStatement | ContinueStatement |
+  ExpressionStatement | ";"
+}
+
+asKeyword[@name=as] { @specialize<identifier, "as"> }
+breakKeyword[@name=break] { @specialize<identifier, "break"> }
+classKeyword[@name=class] { @specialize<identifier, "class"> }
+continueKeyword[@name=continue] { @specialize<identifier, "continue"> }
+defKeyword[@name=def] { @specialize<identifier, "def"> }
+doKeyword[@name=do] { @specialize<identifier, "do"> }
+elifKeyword[@name=elif] { @specialize<identifier, "elif"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+endKeyword[@name=end] { @specialize<identifier, "end"> }
+exceptKeyword[@name=except] { @specialize<identifier, "except"> }
+falseKeyword[@name=false] { @specialize<identifier, "false"> }
+forKeyword[@name=for] { @specialize<identifier, "for"> }
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+importKeyword[@name=import] { @specialize<identifier, "import"> }
+nilKeyword[@name=nil] { @specialize<identifier, "nil"> }
+raiseKeyword[@name=raise] { @specialize<identifier, "raise"> }
+returnKeyword[@name=return] { @specialize<identifier, "return"> }
+staticKeyword[@name=static] { @specialize<identifier, "static"> }
+trueKeyword[@name=true] { @specialize<identifier, "true"> }
+tryKeyword[@name=try] { @specialize<identifier, "try"> }
+varKeyword[@name=var] { @specialize<identifier, "var"> }
+whileKeyword[@name=while] { @specialize<identifier, "while"> }
+VariableName { identifier }
+Property { identifier }
+VariableDefinition { identifier }
+VariableDeclaration { varKeyword bindings }
+bindings { Binding ("," Binding)* }
+Binding { VariableDefinition ("=" expression)? }
+FunctionDeclaration { defKeyword VariableDefinition functionBody }
+functionBody { ParamList statement* endKeyword }
+ParamList { "(" (param ("," param)*)? ")" }
+param { "*"? VariableDefinition }
+ClassDeclaration {
+  classKeyword VariableDefinition (":" expression)?
+  (VariableDeclaration | MethodDeclaration | StaticDeclaration | ";")* endKeyword
+}
+MethodDeclaration { defKeyword (Property | "(" ")" | binaryOp | "-" "*" | "~") functionBody }
+StaticDeclaration { staticKeyword (ClassDeclaration | MethodDeclaration | varKeyword? bindings) }
+ImportStatement { importKeyword ((VariableName (asKeyword VariableDefinition)?) | String asKeyword VariableDefinition) ("," VariableName)* }
+Condition { expression !finish }
+IfStatement {
+  ifKeyword Condition statement* (elifKeyword Condition statement*)*
+  (elseKeyword statement*)? endKeyword
+}
+ForStatement { forKeyword VariableDefinition ":" Condition statement* endKeyword }
+WhileStatement { whileKeyword Condition statement* endKeyword }
+DoStatement { doKeyword statement* endKeyword }
+TryStatement { tryKeyword statement* ExceptClause+ endKeyword }
+ExceptClause { exceptKeyword (".." | Condition ("," Condition)*) (asKeyword VariableDefinition ("," VariableDefinition)?)? statement* }
+ReturnStatement { returnKeyword (!value expression)? !finish }
+RaiseStatement { raiseKeyword expression ("," expression)? !finish }
+BreakStatement { breakKeyword }
+ContinueStatement { continueKeyword }
+ExpressionStatement { expression (AssignOp expression)? }
+AssignOp { "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "|=" | "^=" | "<<=" | ">>=" }
+
+expression {
+  VariableName | trailingDot | Number | String | Boolean | Nil | ParenthesizedExpression |
+  ArrayExpression | MapExpression | FunctionExpression | LambdaExpression |
+  MemberExpression | CallExpression | UnaryExpression | BinaryExpression |
+  RangeExpression | ConditionalExpression | AssignmentExpression
+}
+Boolean { trueKeyword | falseKeyword }
+Nil { nilKeyword }
+ParenthesizedExpression { "(" expression ")" }
+list<item> { (item ("," item)* ","?)? }
+ArrayExpression { "[" list<expression> "]" }
+MapExpression { "{" list<Pair> "}" }
+Pair { expression ":" expression }
+FunctionExpression { defKeyword functionBody }
+LambdaExpression { "/" (param (","? param)*)? "->" !lambda expression }
+MemberExpression { expression !member ("." (Property | ParenthesizedExpression) | "[" expression "]") }
+CallExpression { expression !member ArgList }
+ArgList { callOpen list<expression> ")" }
+UnaryExpression { ("-" | "!" | "~") !unary expression }
+binaryOp { "+" | "-" | "*" | "/" | "%" | "<<" | ">>" | "&" | "^" | "|" | ".." | "<" | ">" | "<=" | ">=" | "==" | "!=" }
+BinaryExpression {
+  expression !mul ("*" | "/" | "%") expression |
+  expression !add ("+" | "-") expression |
+  expression !shift ("<<" | ">>") expression |
+  expression !and "&" expression |
+  expression !xor "^" expression |
+  expression !or "|" expression |
+  expression !compare ("<" | ">" | "<=" | ">=") expression |
+  expression !equal ("==" | "!=") expression |
+  expression !both "&&" expression |
+  expression !either "||" expression
+}
+RangeExpression { expression !range rangeTail }
+rangeTail { ".." (!range expression)? !finish }
+ConditionalExpression { expression !conditional "?" expression ":" expression }
+AssignmentExpression { expression !assign ":=" expression }
+
+@external tokens specialTokens from "./tokens.ts" { callOpen[@name="("], trailingDot[@name=Number] }
+@tokens {
+  "!"
+  "!="
+  "%"
+  "%="
+  "&"
+  "&&"
+  "&="
+  "("
+  ")"
+  "*"
+  "*="
+  "+"
+  "+="
+  ","
+  "-"
+  "-="
+  "->"
+  "."
+  ".."
+  "/"
+  "/="
+  ":"
+  ":="
+  ";"
+  "<"
+  "<<"
+  "<<="
+  "<="
+  "="
+  "=="
+  ">"
+  ">="
+  ">>"
+  ">>="
+  "?"
+  "["
+  "]"
+  "^"
+  "^="
+  "{"
+  "|"
+  "|="
+  "||"
+  "}"
+  "~"
+  @precedence { Number, "." }
+  space { @whitespace+ }
+  Comment { "#" (![-\n\r] ![\n\r]*)? }
+  BlockComment { "#-" (![\-] | "-"+ ![\-#])* "-"+ "#" }
+  identifier { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  Number { @digit+ "." exponent | "0" $[xX] $[a-fA-F0-9]+ | (@digit+ ("." @digit+)? | "." @digit+) exponent? }
+  exponent { $[eE] $[+\-]? @digit+ }
+  String { "f"? ("'" (!['\\\r\n] | "\\" _)* "'" | '"' (!["\\\r\n] | "\\" _)* '"') }
+  @precedence { String, identifier }
+  @precedence { BlockComment, Comment }
+}
+@detectDelim
+@external propSource berryHighlighting from "./highlight.ts"
