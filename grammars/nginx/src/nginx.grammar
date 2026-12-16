@@ -1,0 +1,98 @@
+@top Config { statement* }
+
+statement[@isGroup=Statement] {
+  Directive |
+  Location |
+  If |
+  Rewrite |
+  MapDirective |
+  LuaDirective
+}
+
+Directive { DirectiveName value* (";" | Block | missingSemicolon) }
+
+Block { "{" statement* "}" }
+
+value { Word | Variable | String | Regex | Number | Boolean }
+
+regexArg { Regex | String }
+
+Location[@name=Directive] {
+  locationKeyword (RegexOperator regexArg | Operator? value*) Block
+}
+
+If[@name=Directive] { ifKeyword Condition Block }
+
+Condition { "(" (conditionValue | Operator | RegexOperator conditionRegex)* ")" }
+
+conditionValue { conditionWord | Variable | String }
+
+conditionRegex { conditionRegexWord | String }
+
+Rewrite[@name=Directive] { rewriteKeyword regexArg value* ";" }
+
+MapDirective[@name=Directive] { mapKeyword value* MapBlock }
+
+MapBlock[@name=Block] { "{" Entry* "}" }
+
+Entry { value+ ";" }
+
+LuaDirective[@name=Directive] { luaKeyword value* "{" LuaCode? "}" }
+
+@skip {} {
+  String {
+    doubleStart (doubleEscape | doubleVariable | doubleContent)* doubleEnd |
+    singleStart (singleEscape | singleVariable | singleContent)* singleEnd
+  }
+}
+
+@external tokens luaTokenizer from "./tokens.ts" { LuaCode }
+
+@external tokens semicolonTokenizer from "./tokens.ts" { missingSemicolon[@name="⚠"] }
+
+@external tokens nameTokenizer from "./tokens.ts" {
+  DirectiveName,
+  locationKeyword[@name=DirectiveName],
+  ifKeyword[@name=if],
+  rewriteKeyword[@name=DirectiveName],
+  mapKeyword[@name=DirectiveName],
+  luaKeyword[@name=DirectiveName]
+}
+
+@external tokens wordTokenizer from "./tokens.ts" {
+  Word,
+  Regex,
+  Number,
+  Boolean,
+  Operator,
+  RegexOperator[@name=Operator],
+  conditionWord[@name=Word],
+  conditionRegexWord[@name=Regex]
+}
+
+@skip { space | Comment }
+
+@local tokens {
+  doubleEnd { '"' }
+  doubleEscape[@name=Escape] { "\\" _ }
+  doubleVariable[@name=Variable] { "$" ($[a-zA-Z0-9_]+ | "{" $[a-zA-Z0-9_]+ "}") }
+  @else doubleContent
+}
+
+@local tokens {
+  singleEnd { "'" }
+  singleEscape[@name=Escape] { "\\" _ }
+  singleVariable[@name=Variable] { "$" ($[a-zA-Z0-9_]+ | "{" $[a-zA-Z0-9_]+ "}") }
+  @else singleContent
+}
+
+@tokens {
+  space { $[ \t\r\n\f]+ }
+  Comment { "#" ![\n]* }
+  Variable { "$" ($[a-zA-Z0-9_]+ | "{" $[a-zA-Z0-9_]+ "}") }
+  doubleStart { '"' }
+  singleStart { "'" }
+  "{" "}" "(" ")" ";"
+}
+
+@external propSource nginxHighlighting from "./highlight.ts"

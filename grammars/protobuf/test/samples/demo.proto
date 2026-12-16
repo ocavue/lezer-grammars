@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package library.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option java_package = "com.example.library.v1";
+option go_package = "example.com/library/v1;libraryv1";
+
+// A book in the catalog.
+message Book {
+  enum Genre {
+    GENRE_UNSPECIFIED = 0;
+    FICTION = 1;
+    SCIENCE = 2;
+  }
+
+  message Author {
+    string name = 1;
+    repeated string aliases = 2;
+  }
+
+  string id = 1;
+  string title = 2;
+  Author author = 3;
+  Genre genre = 4;
+  repeated string tags = 5 [deprecated = true];
+  map<string, int32> ratings = 6;
+  google.protobuf.Timestamp published_at = 7;
+
+  oneof availability {
+    int32 copies = 8;
+    bool out_of_print = 9;
+  }
+
+  reserved 10 to 12;
+  reserved "isbn";
+}
+
+message GetBookRequest {
+  string id = 1;
+}
+
+message ListBooksRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListBooksResponse {
+  repeated Book books = 1;
+  string next_page_token = 2;
+}
+
+service Library {
+  rpc GetBook(GetBookRequest) returns (Book);
+  rpc ListBooks(ListBooksRequest) returns (ListBooksResponse);
+  rpc WatchBooks(ListBooksRequest) returns (stream Book);
+}

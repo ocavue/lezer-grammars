@@ -1,0 +1,122 @@
+ 1 │ # REST Client file for the items API
+   │ └──────────────────────────────────┴─ Comment · comment
+   │                                       in Document
+ 2 │
+ 3 │ ### List items
+   │ └────────────┴─ Separator · comment
+   │                 in Document
+ 4 │ GET https://api.example.com/items?limit=20 HTTP/1.1
+   │ └─┤ └────────────────────────────────────┤ └──────┴─ HttpVersion · meta
+   │   │                                      └────────── RequestTarget · url
+   │   └───────────────────────────────────────────────── Method · keyword
+   │                                                      in Document › Message › RequestLine
+ 5 │ Accept: application/json
+   │ └────┤│ └──────────────┴─ HeaderValue · string
+   │      │└────────────────── ":" · punctuation
+   │      └─────────────────── HeaderName · propertyName
+   │                           in Document › Message › Header
+ 6 │ Authorization: Bearer abc.def.ghi
+   │ └───────────┤│ └────────────────┴─ HeaderValue · string
+   │             │└──────────────────── ":" · punctuation
+   │             └───────────────────── HeaderName · propertyName
+   │                                    in Document › Message › Header
+ 7 │
+ 8 │ ### Create an item
+   │ └────────────────┴─ Separator · comment
+   │                     in Document
+ 9 │ POST https://api.example.com/items HTTP/1.1
+   │ └──┤ └───────────────────────────┤ └──────┴─ HttpVersion · meta
+   │    │                             └────────── RequestTarget · url
+   │    └──────────────────────────────────────── Method · keyword
+   │                                              in Document › Message › RequestLine
+10 │ Content-Type: application/json; charset=utf-8
+   │ └──────────┤│ └─────────────────────────────┴─ HeaderValue · string
+   │            │└───────────────────────────────── ":" · punctuation
+   │            └────────────────────────────────── HeaderName · propertyName
+   │                                                in Document › Message › Header
+11 │ Accept: application/json
+   │ └────┤│ └──────────────┴─ HeaderValue · string
+   │      │└────────────────── ":" · punctuation
+   │      └─────────────────── HeaderName · propertyName
+   │                           in Document › Message › Header
+12 │
+13 │ {
+   │ └─ "{" · punctuation
+   │    in Document › Message › JsonText › Object
+14 │   "name": "Lamp",
+   │   └────┤│ └────┤└─ "," · punctuation             in Document › Message › JsonText › Object
+   │        ││      └── String · string               in Document › Message › JsonText › Object › Property
+   │        │└───────── ":" · punctuation             in Document › Message › JsonText › Object › Property
+   │        └────────── PropertyName · propertyName   in Document › Message › JsonText › Object › Property
+15 │   "price": 19.5,
+   │   └─────┤│ └──┤└─ "," · punctuation             in Document › Message › JsonText › Object
+   │         ││    └── Number · number               in Document › Message › JsonText › Object › Property
+   │         │└─────── ":" · punctuation             in Document › Message › JsonText › Object › Property
+   │         └──────── PropertyName · propertyName   in Document › Message › JsonText › Object › Property
+16 │   "tags": ["home", "light"]
+   │   └────┤│ │└────┤│ └─────┤└─ "]" · punctuation             in Document › Message › JsonText › Object › Property › Array
+   │        ││ │     ││       └── String · string               in Document › Message › JsonText › Object › Property › Array
+   │        ││ │     │└────────── "," · punctuation             in Document › Message › JsonText › Object › Property › Array
+   │        ││ │     └─────────── String · string               in Document › Message › JsonText › Object › Property › Array
+   │        ││ └───────────────── "[" · punctuation             in Document › Message › JsonText › Object › Property › Array
+   │        │└─────────────────── ":" · punctuation             in Document › Message › JsonText › Object › Property
+   │        └──────────────────── PropertyName · propertyName   in Document › Message › JsonText › Object › Property
+17 │ }
+   │ └─ "}" · punctuation
+   │    in Document › Message › JsonText › Object
+18 │
+19 │ ### Upload a form
+   │ └───────────────┴─ Separator · comment
+   │                    in Document
+20 │ POST https://api.example.com/upload HTTP/1.1
+   │ └──┤ └────────────────────────────┤ └──────┴─ HttpVersion · meta
+   │    │                              └────────── RequestTarget · url
+   │    └───────────────────────────────────────── Method · keyword
+   │                                               in Document › Message › RequestLine
+21 │ Content-Type: application/x-www-form-urlencoded
+   │ └──────────┤│ └───────────────────────────────┴─ HeaderValue · string
+   │            │└─────────────────────────────────── ":" · punctuation
+   │            └──────────────────────────────────── HeaderName · propertyName
+   │                                                  in Document › Message › Header
+22 │
+23 │ name=Lamp&price=19.5
+   │ └──────────────────┴─ Body
+   │                       in Document › Message
+24 │
+25 │ ### Example response
+   │ └──────────────────┴─ Separator · comment
+   │                       in Document
+26 │ HTTP/1.1 201 Created
+   │ └──────┤ └─┤ └─────┴─ ReasonPhrase · string
+   │        │   └───────── StatusCode · number
+   │        └───────────── HttpVersion · meta
+   │                       in Document › Message › StatusLine
+27 │ Location: /items/42
+   │ └──────┤│ └───────┴─ HeaderValue · string
+   │        │└─────────── ":" · punctuation
+   │        └──────────── HeaderName · propertyName
+   │                      in Document › Message › Header
+28 │ Cache-Control: no-cache,
+   │ └───────────┤│ └───────┴─ HeaderValue · string
+   │             │└─────────── ":" · punctuation
+   │             └──────────── HeaderName · propertyName
+   │                           in Document › Message › Header
+29 │   no-store
+   │ └────────┴─ HeaderValue · string
+   │             in Document › Message › Header
+30 │ Content-Type: application/json
+   │ └──────────┤│ └──────────────┴─ HeaderValue · string
+   │            │└────────────────── ":" · punctuation
+   │            └─────────────────── HeaderName · propertyName
+   │                                 in Document › Message › Header
+31 │
+32 │ {"id": 42, "name": "Lamp"}
+   │ │└──┤│ └┤│ └────┤│ └────┤└─ "}" · punctuation             in Document › Message › JsonText › Object
+   │ │   ││  ││      ││      └── String · string               in Document › Message › JsonText › Object › Property
+   │ │   ││  ││      │└───────── ":" · punctuation             in Document › Message › JsonText › Object › Property
+   │ │   ││  ││      └────────── PropertyName · propertyName   in Document › Message › JsonText › Object › Property
+   │ │   ││  │└───────────────── "," · punctuation             in Document › Message › JsonText › Object
+   │ │   ││  └────────────────── Number · number               in Document › Message › JsonText › Object › Property
+   │ │   │└───────────────────── ":" · punctuation             in Document › Message › JsonText › Object › Property
+   │ │   └────────────────────── PropertyName · propertyName   in Document › Message › JsonText › Object › Property
+   │ └────────────────────────── "{" · punctuation             in Document › Message › JsonText › Object
