@@ -112,6 +112,10 @@ export const stringTokenizer: ExternalTokenizer = new ExternalTokenizer(
       input.acceptToken(terms.interpolationIdentifier, length)
       return
     }
+    if (input.next === RIGHT_BRACE && stack.canShift(terms.interpolationEnd)) {
+      input.acceptToken(terms.interpolationEnd, 1)
+      return
+    }
     const kind = kinds.find((candidate) => stack.canShift(candidate.end))
     if (!kind) return
     const next = input.next

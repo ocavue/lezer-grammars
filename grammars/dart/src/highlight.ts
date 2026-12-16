@@ -27,6 +27,8 @@ export const dartHighlighting: NodePropSource = styleTags({
   TypeName: tags.typeName,
   TypeDefinition: tags.definition(tags.typeName),
   PropertyName: tags.propertyName,
+  'PropertyName/as': tags.propertyName,
+  'FunctionDefinition/as': tags.function(tags.definition(tags.variableName)),
   PropertyDefinition: tags.definition(tags.propertyName),
   FunctionDefinition: tags.function(tags.definition(tags.variableName)),
   'CallExpression/VariableName': tags.function(tags.variableName),

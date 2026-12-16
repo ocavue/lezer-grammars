@@ -144,7 +144,7 @@ methodSignature {
   operatorKeyword operatorName FormalParameters |
   factoryKeyword (FunctionDefinition ("." FunctionDefinition)?)? FormalParameters |
   newKeyword FunctionDefinition? FormalParameters |
-  FunctionDefinition ("." FunctionDefinition)? TypeParameters? FormalParameters
+  (FunctionDefinition ("." FunctionDefinition)? | asFunctionDefinition) TypeParameters? FormalParameters
 }
 
 operatorName {
@@ -467,7 +467,7 @@ SwitchExpressionCase { pattern Guard? "=>" expression }
 
 postfixExpression {
   primary |
-  MemberExpression { postfixExpression !member ("." | "?.") (PropertyName | newKeyword) } |
+  MemberExpression { postfixExpression !member ("." | "?.") (PropertyName | newKeyword | asPropertyName) } |
   CallExpression { postfixExpression !call TypeArguments? ArgumentList } |
   IndexExpression { postfixExpression !member ("[" | "?[") expression "]" } |
   NonNullAssertion { postfixExpression !member "!" } |
@@ -613,6 +613,8 @@ VariableDefinition { identifier ~id }
 TypeName { identifier ~id }
 TypeDefinition { identifier }
 PropertyName { identifier }
+asPropertyName[@name=PropertyName] { asKeyword }
+asFunctionDefinition[@name=FunctionDefinition] { asKeyword }
 PropertyDefinition { identifier }
 FunctionDefinition { identifier ~id }
 
@@ -679,7 +681,7 @@ yieldKeyword[@name=yield,@dynamicPrecedence=1] { @extend<identifier, "yield"> }
 }
 
 Interpolation {
-  interpolationStart expression "}" |
+  interpolationStart expression interpolationEnd |
   interpolationDollar interpolatedName
 }
 
@@ -687,7 +689,7 @@ interpolatedName[@name=VariableName] { interpolationIdentifier }
 
 @external tokens stringTokenizer from "./tokens.ts" {
   sqContent, sqEnd, dqContent, dqEnd, tsqContent, tsqEnd, tdqContent, tdqEnd,
-  Escape, interpolationStart, interpolationDollar, interpolationIdentifier
+  Escape, interpolationStart, interpolationEnd, interpolationDollar, interpolationIdentifier
 }
 
 @external tokens contextualKeywordTokenizer from "./tokens.ts" {
