@@ -1,0 +1,303 @@
+ 1 │ # Summarise a data set with base R and the native pipe
+   │ └────────────────────────────────────────────────────┴─ Comment · comment
+   │                                                         in Program
+ 2 │ library(stats)
+   │ └─────┤│└───┤└─ ")" · punctuation             in Program › CallExpression › ArgList
+   │       ││    └── VariableName · variableName   in Program › CallExpression › ArgList › Argument
+   │       │└─────── "(" · punctuation             in Program › CallExpression › ArgList
+   │       └──────── VariableName · variableName   in Program › CallExpression
+ 3 │
+ 4 │ #' Compute summary statistics
+   │ └───────────────────────────┴─ Comment · comment
+   │                                in Program
+ 5 │ #' @param x a numeric vector
+   │ └──────────────────────────┴─ Comment · comment
+   │                               in Program
+ 6 │ summarise <- function(x, na.rm = TRUE, ...) {
+   │ └───────┤ └┤ └──────┤│││ └───┤ │ └──┤│ └─┤│ └─ "{" · punctuation                        in Program › BinaryExpression › FunctionDefinition › Block
+   │         │  │        ││││     │ │    ││   │└─── ")" · punctuation                        in Program › BinaryExpression › FunctionDefinition › ParamList
+   │         │  │        ││││     │ │    ││   └──── Dots · variableName2                     in Program › BinaryExpression › FunctionDefinition › ParamList › Parameter
+   │         │  │        ││││     │ │    │└──────── "," · punctuation                        in Program › BinaryExpression › FunctionDefinition › ParamList
+   │         │  │        ││││     │ │    └───────── TRUE · bool                              in Program › BinaryExpression › FunctionDefinition › ParamList › Parameter › Boolean
+   │         │  │        ││││     │ └────────────── "=" · operator                           in Program › BinaryExpression › FunctionDefinition › ParamList › Parameter
+   │         │  │        ││││     └──────────────── VariableName · variableName.definition   in Program › BinaryExpression › FunctionDefinition › ParamList › Parameter
+   │         │  │        │││└────────────────────── "," · punctuation                        in Program › BinaryExpression › FunctionDefinition › ParamList
+   │         │  │        ││└─────────────────────── VariableName · variableName.definition   in Program › BinaryExpression › FunctionDefinition › ParamList › Parameter
+   │         │  │        │└──────────────────────── "(" · punctuation                        in Program › BinaryExpression › FunctionDefinition › ParamList
+   │         │  │        └───────────────────────── function · keyword                       in Program › BinaryExpression › FunctionDefinition
+   │         │  └────────────────────────────────── "<-" · operator                          in Program › BinaryExpression
+   │         └───────────────────────────────────── FunctionName · variableName.definition   in Program › BinaryExpression
+ 7 │   if (!is.numeric(x)) {
+   │   └┤ ││└────────┤││││ └─ "{" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › Block
+   │    │ ││         ││││└─── ")" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › IfStatement
+   │    │ ││         │││└──── ")" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › UnaryExpression › CallExpression › ArgList
+   │    │ ││         ││└───── VariableName · variableName   in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › UnaryExpression › CallExpression › ArgList › Argument
+   │    │ ││         │└────── "(" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › UnaryExpression › CallExpression › ArgList
+   │    │ ││         └─────── VariableName · variableName   in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › UnaryExpression › CallExpression
+   │    │ │└───────────────── "!" · operator                in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › UnaryExpression
+   │    │ └────────────────── "(" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › IfStatement
+   │    └──────────────────── if · keyword                  in Program › BinaryExpression › FunctionDefinition › Block › IfStatement
+ 8 │     stop("`x` must be numeric")
+   │     └──┤│└───────────────────┤└─ ")" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › Block › CallExpression › ArgList
+   │        ││                    └── String · string               in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › Block › CallExpression › ArgList › Argument
+   │        │└─────────────────────── "(" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › Block › CallExpression › ArgList
+   │        └──────────────────────── VariableName · variableName   in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › Block › CallExpression
+ 9 │   } else if (length(x) == 0L) {
+   │   │ └──┤ └┤ │└────┤│││ └┤ └┤│ └─ "{" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › IfStatement › Block
+   │   │    │  │ │     ││││  │  │└─── ")" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › IfStatement
+   │   │    │  │ │     ││││  │  └──── Number · number               in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › IfStatement › BinaryExpression
+   │   │    │  │ │     ││││  └─────── "==" · operator               in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › IfStatement › BinaryExpression
+   │   │    │  │ │     │││└────────── ")" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › IfStatement › BinaryExpression › CallExpression › ArgList
+   │   │    │  │ │     ││└─────────── VariableName · variableName   in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › IfStatement › BinaryExpression › CallExpression › ArgList › Argument
+   │   │    │  │ │     │└──────────── "(" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › IfStatement › BinaryExpression › CallExpression › ArgList
+   │   │    │  │ │     └───────────── VariableName · variableName   in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › IfStatement › BinaryExpression › CallExpression
+   │   │    │  │ └─────────────────── "(" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › IfStatement
+   │   │    │  └───────────────────── if · keyword                  in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › IfStatement
+   │   │    └──────────────────────── else · keyword                in Program › BinaryExpression › FunctionDefinition › Block › IfStatement
+   │   └───────────────────────────── "}" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › Block
+10 │     return(NULL)
+   │     └────┤│└──┤└─ ")" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › IfStatement › Block › CallExpression › ArgList
+   │          ││   └── NULL · keyword                in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › IfStatement › Block › CallExpression › ArgList › Argument › Null
+   │          │└────── "(" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › IfStatement › Block › CallExpression › ArgList
+   │          └─────── VariableName · variableName   in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › IfStatement › Block › CallExpression
+11 │   }
+   │   └─ "}" · punctuation
+   │      in Program › BinaryExpression › FunctionDefinition › Block › IfStatement › IfStatement › Block
+12 │   list(
+   │   └──┤└─ "(" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList
+   │      └── VariableName · variableName   in Program › BinaryExpression › FunctionDefinition › Block › CallExpression
+13 │     mean = mean(x, na.rm = na.rm),
+   │     └──┤ │ └──┤│││ └───┤ │ └───┤│└─ "," · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList
+   │        │ │    ││││     │ │     │└── ")" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList
+   │        │ │    ││││     │ │     └─── VariableName · variableName   in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument
+   │        │ │    ││││     │ └───────── "=" · operator                in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument
+   │        │ │    ││││     └─────────── ArgumentName · propertyName   in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument
+   │        │ │    │││└───────────────── "," · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList
+   │        │ │    ││└────────────────── VariableName · variableName   in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument
+   │        │ │    │└─────────────────── "(" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList
+   │        │ │    └──────────────────── VariableName · variableName   in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression
+   │        │ └───────────────────────── "=" · operator                in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument
+   │        └─────────────────────────── ArgumentName · propertyName   in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument
+14 │     sd = stats::sd(x, na.rm = na.rm),
+   │     └┤ │ └───┤└┤└┤│││ └───┤ │ └───┤│└─ "," · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList
+   │      │ │     │ │ ││││     │ │     │└── ")" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList
+   │      │ │     │ │ ││││     │ │     └─── VariableName · variableName   in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument
+   │      │ │     │ │ ││││     │ └───────── "=" · operator                in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument
+   │      │ │     │ │ ││││     └─────────── ArgumentName · propertyName   in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument
+   │      │ │     │ │ │││└───────────────── "," · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList
+   │      │ │     │ │ ││└────────────────── VariableName · variableName   in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument
+   │      │ │     │ │ │└─────────────────── "(" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList
+   │      │ │     │ │ └──────────────────── VariableName · variableName   in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › NamespaceExpression
+   │      │ │     │ └────────────────────── "::" · operator               in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › NamespaceExpression
+   │      │ │     └──────────────────────── Namespace · namespace         in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › NamespaceExpression
+   │      │ └────────────────────────────── "=" · operator                in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument
+   │      └──────────────────────────────── ArgumentName · propertyName   in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument
+15 │     range = range(x, na.rm = na.rm, ...)
+   │     └───┤ │ └───┤│││ └───┤ │ └───┤│ └─┤└─ ")" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList
+   │         │ │     ││││     │ │     ││   └── Dots · variableName2          in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument
+   │         │ │     ││││     │ │     │└────── "," · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList
+   │         │ │     ││││     │ │     └─────── VariableName · variableName   in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument
+   │         │ │     ││││     │ └───────────── "=" · operator                in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument
+   │         │ │     ││││     └─────────────── ArgumentName · propertyName   in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument
+   │         │ │     │││└───────────────────── "," · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList
+   │         │ │     ││└────────────────────── VariableName · variableName   in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument
+   │         │ │     │└─────────────────────── "(" · punctuation             in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression › ArgList
+   │         │ │     └──────────────────────── VariableName · variableName   in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument › CallExpression
+   │         │ └────────────────────────────── "=" · operator                in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument
+   │         └──────────────────────────────── ArgumentName · propertyName   in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList › Argument
+16 │   )
+   │   └─ ")" · punctuation
+   │      in Program › BinaryExpression › FunctionDefinition › Block › CallExpression › ArgList
+17 │ }
+   │ └─ "}" · punctuation
+   │    in Program › BinaryExpression › FunctionDefinition › Block
+18 │
+19 │ scores <- c(alice = 91.5, bob = 78, carol = NA, dave = 1e2)
+   │ └────┤ └┤ ││└───┤ │ └──┤│ └─┤ │ └┤│ └───┤ │ └┤│ └──┤ │ └─┤└─ ")" · punctuation             in Program › BinaryExpression › CallExpression › ArgList
+   │      │  │ ││    │ │    ││   │ │  ││     │ │  ││    │ │   └── Number · number               in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │ ││    │ │    ││   │ │  ││     │ │  ││    │ └────── "=" · operator                in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │ ││    │ │    ││   │ │  ││     │ │  ││    └──────── ArgumentName · propertyName   in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │ ││    │ │    ││   │ │  ││     │ │  │└───────────── "," · punctuation             in Program › BinaryExpression › CallExpression › ArgList
+   │      │  │ ││    │ │    ││   │ │  ││     │ │  └────────────── NA · atom                     in Program › BinaryExpression › CallExpression › ArgList › Argument › Constant
+   │      │  │ ││    │ │    ││   │ │  ││     │ └───────────────── "=" · operator                in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │ ││    │ │    ││   │ │  ││     └─────────────────── ArgumentName · propertyName   in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │ ││    │ │    ││   │ │  │└───────────────────────── "," · punctuation             in Program › BinaryExpression › CallExpression › ArgList
+   │      │  │ ││    │ │    ││   │ │  └────────────────────────── Number · number               in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │ ││    │ │    ││   │ └───────────────────────────── "=" · operator                in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │ ││    │ │    ││   └─────────────────────────────── ArgumentName · propertyName   in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │ ││    │ │    │└─────────────────────────────────── "," · punctuation             in Program › BinaryExpression › CallExpression › ArgList
+   │      │  │ ││    │ │    └──────────────────────────────────── Number · number               in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │ ││    │ └───────────────────────────────────────── "=" · operator                in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │ ││    └─────────────────────────────────────────── ArgumentName · propertyName   in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │ │└──────────────────────────────────────────────── "(" · punctuation             in Program › BinaryExpression › CallExpression › ArgList
+   │      │  │ └───────────────────────────────────────────────── VariableName · variableName   in Program › BinaryExpression › CallExpression
+   │      │  └─────────────────────────────────────────────────── "<-" · operator               in Program › BinaryExpression
+   │      └────────────────────────────────────────────────────── VariableName · variableName   in Program › BinaryExpression
+20 │ passed <- names(scores)[!is.na(scores) & scores >= 80]
+   │ └────┤ └┤ └───┤│└────┤│││└───┤│└────┤│ │ └────┤ └┤ └┤└─ "]" · punctuation             in Program › BinaryExpression › Subset
+   │      │  │     ││     ││││    ││     ││ │      │  │  └── Number · number               in Program › BinaryExpression › Subset › Argument › BinaryExpression › BinaryExpression
+   │      │  │     ││     ││││    ││     ││ │      │  └───── ">=" · operator               in Program › BinaryExpression › Subset › Argument › BinaryExpression › BinaryExpression
+   │      │  │     ││     ││││    ││     ││ │      └──────── VariableName · variableName   in Program › BinaryExpression › Subset › Argument › BinaryExpression › BinaryExpression
+   │      │  │     ││     ││││    ││     ││ └─────────────── "&" · operator                in Program › BinaryExpression › Subset › Argument › BinaryExpression
+   │      │  │     ││     ││││    ││     │└───────────────── ")" · punctuation             in Program › BinaryExpression › Subset › Argument › BinaryExpression › UnaryExpression › CallExpression › ArgList
+   │      │  │     ││     ││││    ││     └────────────────── VariableName · variableName   in Program › BinaryExpression › Subset › Argument › BinaryExpression › UnaryExpression › CallExpression › ArgList › Argument
+   │      │  │     ││     ││││    │└──────────────────────── "(" · punctuation             in Program › BinaryExpression › Subset › Argument › BinaryExpression › UnaryExpression › CallExpression › ArgList
+   │      │  │     ││     ││││    └───────────────────────── VariableName · variableName   in Program › BinaryExpression › Subset › Argument › BinaryExpression › UnaryExpression › CallExpression
+   │      │  │     ││     │││└────────────────────────────── "!" · operator                in Program › BinaryExpression › Subset › Argument › BinaryExpression › UnaryExpression
+   │      │  │     ││     ││└─────────────────────────────── "[" · punctuation             in Program › BinaryExpression › Subset
+   │      │  │     ││     │└──────────────────────────────── ")" · punctuation             in Program › BinaryExpression › Subset › CallExpression › ArgList
+   │      │  │     ││     └───────────────────────────────── VariableName · variableName   in Program › BinaryExpression › Subset › CallExpression › ArgList › Argument
+   │      │  │     │└─────────────────────────────────────── "(" · punctuation             in Program › BinaryExpression › Subset › CallExpression › ArgList
+   │      │  │     └──────────────────────────────────────── VariableName · variableName   in Program › BinaryExpression › Subset › CallExpression
+   │      │  └────────────────────────────────────────────── "<-" · operator               in Program › BinaryExpression
+   │      └───────────────────────────────────────────────── VariableName · variableName   in Program › BinaryExpression
+21 │
+22 │ for (name in passed) {
+   │ └─┤ │└──┤ └┤ └────┤│ └─ "{" · punctuation                        in Program › ForStatement › Block
+   │   │ │   │  │      │└─── ")" · punctuation                        in Program › ForStatement
+   │   │ │   │  │      └──── VariableName · variableName.definition   in Program › ForStatement
+   │   │ │   │  └─────────── in · keyword                             in Program › ForStatement
+   │   │ │   └────────────── VariableName · variableName.definition   in Program › ForStatement
+   │   │ └────────────────── "(" · punctuation                        in Program › ForStatement
+   │   └──────────────────── for · keyword                            in Program › ForStatement
+23 │   cat(sprintf("%s passed with %.1f\n", name, scores[[name]]))
+   │   └─┤│└─────┤│└─────────────────────┤│ └──┤│ └────┤└┤└──┤│││└─ ")" · punctuation             in Program › ForStatement › Block › CallExpression › ArgList
+   │     ││      ││                      ││    ││      │ │   │││└── ")" · punctuation             in Program › ForStatement › Block › CallExpression › ArgList › Argument › CallExpression › ArgList
+   │     ││      ││                      ││    ││      │ │   ││└─── "]" · punctuation             in Program › ForStatement › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument › Subset2
+   │     ││      ││                      ││    ││      │ │   │└──── "]" · punctuation             in Program › ForStatement › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument › Subset2
+   │     ││      ││                      ││    ││      │ │   └───── VariableName · variableName   in Program › ForStatement › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument › Subset2 › Argument
+   │     ││      ││                      ││    ││      │ └───────── "[[" · punctuation            in Program › ForStatement › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument › Subset2
+   │     ││      ││                      ││    ││      └─────────── VariableName · variableName   in Program › ForStatement › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument › Subset2
+   │     ││      ││                      ││    │└────────────────── "," · punctuation             in Program › ForStatement › Block › CallExpression › ArgList › Argument › CallExpression › ArgList
+   │     ││      ││                      ││    └─────────────────── VariableName · variableName   in Program › ForStatement › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument
+   │     ││      ││                      │└──────────────────────── "," · punctuation             in Program › ForStatement › Block › CallExpression › ArgList › Argument › CallExpression › ArgList
+   │     ││      ││                      └───────────────────────── String · string               in Program › ForStatement › Block › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument
+   │     ││      │└──────────────────────────────────────────────── "(" · punctuation             in Program › ForStatement › Block › CallExpression › ArgList › Argument › CallExpression › ArgList
+   │     ││      └───────────────────────────────────────────────── VariableName · variableName   in Program › ForStatement › Block › CallExpression › ArgList › Argument › CallExpression
+   │     │└──────────────────────────────────────────────────────── "(" · punctuation             in Program › ForStatement › Block › CallExpression › ArgList
+   │     └───────────────────────────────────────────────────────── VariableName · variableName   in Program › ForStatement › Block › CallExpression
+24 │ }
+   │ └─ "}" · punctuation
+   │    in Program › ForStatement › Block
+25 │
+26 │ squares <- vapply(1:10, \(i) i^2, numeric(1))
+   │ └─────┤ └┤ └────┤│││└┤│ ││││ ││││ └─────┤│││└─ ")" · punctuation                        in Program › BinaryExpression › CallExpression › ArgList
+   │       │  │      ││││ ││ ││││ ││││       │││└── ")" · punctuation                        in Program › BinaryExpression › CallExpression › ArgList › Argument › CallExpression › ArgList
+   │       │  │      ││││ ││ ││││ ││││       ││└─── Number · number                          in Program › BinaryExpression › CallExpression › ArgList › Argument › CallExpression › ArgList › Argument
+   │       │  │      ││││ ││ ││││ ││││       │└──── "(" · punctuation                        in Program › BinaryExpression › CallExpression › ArgList › Argument › CallExpression › ArgList
+   │       │  │      ││││ ││ ││││ ││││       └───── VariableName · variableName              in Program › BinaryExpression › CallExpression › ArgList › Argument › CallExpression
+   │       │  │      ││││ ││ ││││ │││└───────────── "," · punctuation                        in Program › BinaryExpression › CallExpression › ArgList
+   │       │  │      ││││ ││ ││││ ││└────────────── Number · number                          in Program › BinaryExpression › CallExpression › ArgList › Argument › FunctionDefinition › BinaryExpression
+   │       │  │      ││││ ││ ││││ │└─────────────── "^" · operator                           in Program › BinaryExpression › CallExpression › ArgList › Argument › FunctionDefinition › BinaryExpression
+   │       │  │      ││││ ││ ││││ └──────────────── VariableName · variableName              in Program › BinaryExpression › CallExpression › ArgList › Argument › FunctionDefinition › BinaryExpression
+   │       │  │      ││││ ││ │││└────────────────── ")" · punctuation                        in Program › BinaryExpression › CallExpression › ArgList › Argument › FunctionDefinition › ParamList
+   │       │  │      ││││ ││ ││└─────────────────── VariableName · variableName.definition   in Program › BinaryExpression › CallExpression › ArgList › Argument › FunctionDefinition › ParamList › Parameter
+   │       │  │      ││││ ││ │└──────────────────── "(" · punctuation                        in Program › BinaryExpression › CallExpression › ArgList › Argument › FunctionDefinition › ParamList
+   │       │  │      ││││ ││ └───────────────────── "\\" · keyword                           in Program › BinaryExpression › CallExpression › ArgList › Argument › FunctionDefinition
+   │       │  │      ││││ │└─────────────────────── "," · punctuation                        in Program › BinaryExpression › CallExpression › ArgList
+   │       │  │      ││││ └──────────────────────── Number · number                          in Program › BinaryExpression › CallExpression › ArgList › Argument › BinaryExpression
+   │       │  │      │││└────────────────────────── ":" · operator                           in Program › BinaryExpression › CallExpression › ArgList › Argument › BinaryExpression
+   │       │  │      ││└─────────────────────────── Number · number                          in Program › BinaryExpression › CallExpression › ArgList › Argument › BinaryExpression
+   │       │  │      │└──────────────────────────── "(" · punctuation                        in Program › BinaryExpression › CallExpression › ArgList
+   │       │  │      └───────────────────────────── VariableName · variableName              in Program › BinaryExpression › CallExpression
+   │       │  └──────────────────────────────────── "<-" · operator                          in Program › BinaryExpression
+   │       └─────────────────────────────────────── VariableName · variableName              in Program › BinaryExpression
+27 │ odd <- squares[squares %% 2 == 1]
+   │ └─┤ └┤ └─────┤│└─────┤ └┤ │ └┤ │└─ "]" · punctuation             in Program › BinaryExpression › Subset
+   │   │  │       ││      │  │ │  │ └── Number · number               in Program › BinaryExpression › Subset › Argument › BinaryExpression
+   │   │  │       ││      │  │ │  └──── "==" · operator               in Program › BinaryExpression › Subset › Argument › BinaryExpression
+   │   │  │       ││      │  │ └─────── Number · number               in Program › BinaryExpression › Subset › Argument › BinaryExpression › BinaryExpression
+   │   │  │       ││      │  └───────── SpecialOperator · operator    in Program › BinaryExpression › Subset › Argument › BinaryExpression › BinaryExpression
+   │   │  │       ││      └──────────── VariableName · variableName   in Program › BinaryExpression › Subset › Argument › BinaryExpression › BinaryExpression
+   │   │  │       │└─────────────────── "[" · punctuation             in Program › BinaryExpression › Subset
+   │   │  │       └──────────────────── VariableName · variableName   in Program › BinaryExpression › Subset
+   │   │  └──────────────────────────── "<-" · operator               in Program › BinaryExpression
+   │   └─────────────────────────────── VariableName · variableName   in Program › BinaryExpression
+28 │
+29 │ model <- lm(mpg ~ wt + hp, data = mtcars)
+   │ └───┤ └┤ └┤│└─┤ │ └┤ │ └┤│ └──┤ │ └────┤└─ ")" · punctuation             in Program › BinaryExpression › CallExpression › ArgList
+   │     │  │  ││  │ │  │ │  ││    │ │      └── VariableName · variableName   in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │     │  │  ││  │ │  │ │  ││    │ └───────── "=" · operator                in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │     │  │  ││  │ │  │ │  ││    └─────────── ArgumentName · propertyName   in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │     │  │  ││  │ │  │ │  │└──────────────── "," · punctuation             in Program › BinaryExpression › CallExpression › ArgList
+   │     │  │  ││  │ │  │ │  └───────────────── VariableName · variableName   in Program › BinaryExpression › CallExpression › ArgList › Argument › BinaryExpression › BinaryExpression
+   │     │  │  ││  │ │  │ └──────────────────── "+" · operator                in Program › BinaryExpression › CallExpression › ArgList › Argument › BinaryExpression › BinaryExpression
+   │     │  │  ││  │ │  └────────────────────── VariableName · variableName   in Program › BinaryExpression › CallExpression › ArgList › Argument › BinaryExpression › BinaryExpression
+   │     │  │  ││  │ └───────────────────────── "~" · operator                in Program › BinaryExpression › CallExpression › ArgList › Argument › BinaryExpression
+   │     │  │  ││  └─────────────────────────── VariableName · variableName   in Program › BinaryExpression › CallExpression › ArgList › Argument › BinaryExpression
+   │     │  │  │└────────────────────────────── "(" · punctuation             in Program › BinaryExpression › CallExpression › ArgList
+   │     │  │  └─────────────────────────────── VariableName · variableName   in Program › BinaryExpression › CallExpression
+   │     │  └────────────────────────────────── "<-" · operator               in Program › BinaryExpression
+   │     └───────────────────────────────────── VariableName · variableName   in Program › BinaryExpression
+30 │ coefs <- model |>
+   │ └───┤ └┤ └───┤ └┴─ "|>" · operator               in Program › BinaryExpression › BinaryExpression › BinaryExpression
+   │     │  │     └──── VariableName · variableName   in Program › BinaryExpression › BinaryExpression › BinaryExpression
+   │     │  └────────── "<-" · operator               in Program › BinaryExpression
+   │     └───────────── VariableName · variableName   in Program › BinaryExpression
+31 │   coef() |>
+   │   └──┤││ └┴─ "|>" · operator               in Program › BinaryExpression › BinaryExpression
+   │      ││└──── ")" · punctuation             in Program › BinaryExpression › BinaryExpression › BinaryExpression › CallExpression › ArgList
+   │      │└───── "(" · punctuation             in Program › BinaryExpression › BinaryExpression › BinaryExpression › CallExpression › ArgList
+   │      └────── VariableName · variableName   in Program › BinaryExpression › BinaryExpression › BinaryExpression › CallExpression
+32 │   round(digits = 3)
+   │   └───┤│└────┤ │ │└─ ")" · punctuation             in Program › BinaryExpression › BinaryExpression › CallExpression › ArgList
+   │       ││     │ │ └── Number · number               in Program › BinaryExpression › BinaryExpression › CallExpression › ArgList › Argument
+   │       ││     │ └──── "=" · operator                in Program › BinaryExpression › BinaryExpression › CallExpression › ArgList › Argument
+   │       ││     └────── ArgumentName · propertyName   in Program › BinaryExpression › BinaryExpression › CallExpression › ArgList › Argument
+   │       │└──────────── "(" · punctuation             in Program › BinaryExpression › BinaryExpression › CallExpression › ArgList
+   │       └───────────── VariableName · variableName   in Program › BinaryExpression › BinaryExpression › CallExpression
+33 │
+34 │ path <- r"(C:\Users\data\scores.csv)"
+   │ └──┤ └┤ └───────────────────────────┴─ RawString · string
+   │    │  └─────────────────────────────── "<-" · operator
+   │    └────────────────────────────────── VariableName · variableName
+   │                                        in Program › BinaryExpression
+35 │ config <- list(retries = 3L, verbose = FALSE, scale = 0x1p3)
+   │ └────┤ └┤ └──┤│└─────┤ │ └┤│ └─────┤ │ └───┤│ └───┤ │ └───┤└─ ")" · punctuation             in Program › BinaryExpression › CallExpression › ArgList
+   │      │  │    ││      │ │  ││       │ │     ││     │ │     └── Number · number               in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │    ││      │ │  ││       │ │     ││     │ └──────── "=" · operator                in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │    ││      │ │  ││       │ │     ││     └────────── ArgumentName · propertyName   in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │    ││      │ │  ││       │ │     │└──────────────── "," · punctuation             in Program › BinaryExpression › CallExpression › ArgList
+   │      │  │    ││      │ │  ││       │ │     └───────────────── FALSE · bool                  in Program › BinaryExpression › CallExpression › ArgList › Argument › Boolean
+   │      │  │    ││      │ │  ││       │ └─────────────────────── "=" · operator                in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │    ││      │ │  ││       └───────────────────────── ArgumentName · propertyName   in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │    ││      │ │  │└───────────────────────────────── "," · punctuation             in Program › BinaryExpression › CallExpression › ArgList
+   │      │  │    ││      │ │  └────────────────────────────────── Number · number               in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │    ││      │ └───────────────────────────────────── "=" · operator                in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │    ││      └─────────────────────────────────────── ArgumentName · propertyName   in Program › BinaryExpression › CallExpression › ArgList › Argument
+   │      │  │    │└────────────────────────────────────────────── "(" · punctuation             in Program › BinaryExpression › CallExpression › ArgList
+   │      │  │    └─────────────────────────────────────────────── VariableName · variableName   in Program › BinaryExpression › CallExpression
+   │      │  └──────────────────────────────────────────────────── "<-" · operator               in Program › BinaryExpression
+   │      └─────────────────────────────────────────────────────── VariableName · variableName   in Program › BinaryExpression
+36 │ config$retries -> attempts
+   │ └────┤│└─────┤ └┤ └──────┴─ VariableName · variableName   in Program › BinaryExpression
+   │      ││      │  └────────── "->" · operator               in Program › BinaryExpression
+   │      ││      └───────────── PropertyName · propertyName   in Program › BinaryExpression › ExtractExpression
+   │      │└──────────────────── "$" · operator                in Program › BinaryExpression › ExtractExpression
+   │      └───────────────────── VariableName · variableName   in Program › BinaryExpression › ExtractExpression
+37 │
+38 │ i <- 0
+   │ │ └┤ └─ Number · number
+   │ │  └─── "<-" · operator
+   │ └────── VariableName · variableName
+   │         in Program › BinaryExpression
+39 │ repeat {
+   │ └────┤ └─ "{" · punctuation   in Program › RepeatStatement › Block
+   │      └─── repeat · keyword    in Program › RepeatStatement
+40 │   i <- i + 1
+   │   │ └┤ │ │ └─ Number · number               in Program › RepeatStatement › Block › BinaryExpression › BinaryExpression
+   │   │  │ │ └─── "+" · operator                in Program › RepeatStatement › Block › BinaryExpression › BinaryExpression
+   │   │  │ └───── VariableName · variableName   in Program › RepeatStatement › Block › BinaryExpression › BinaryExpression
+   │   │  └─────── "<-" · operator               in Program › RepeatStatement › Block › BinaryExpression
+   │   └────────── VariableName · variableName   in Program › RepeatStatement › Block › BinaryExpression
+41 │   if (i >= attempts) break
+   │   └┤ ││ └┤ └──────┤│ └───┴─ break · keyword               in Program › RepeatStatement › Block › IfStatement › Break
+   │    │ ││  │        │└─────── ")" · punctuation             in Program › RepeatStatement › Block › IfStatement
+   │    │ ││  │        └──────── VariableName · variableName   in Program › RepeatStatement › Block › IfStatement › BinaryExpression
+   │    │ ││  └───────────────── ">=" · operator               in Program › RepeatStatement › Block › IfStatement › BinaryExpression
+   │    │ │└──────────────────── VariableName · variableName   in Program › RepeatStatement › Block › IfStatement › BinaryExpression
+   │    │ └───────────────────── "(" · punctuation             in Program › RepeatStatement › Block › IfStatement
+   │    └─────────────────────── if · keyword                  in Program › RepeatStatement › Block › IfStatement
+42 │ }
+   │ └─ "}" · punctuation
+   │    in Program › RepeatStatement › Block
