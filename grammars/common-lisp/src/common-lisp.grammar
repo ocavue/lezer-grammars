@@ -39,10 +39,12 @@ Label { LabelStart form }
   content { !["\\\n]+ | "\n" }
 }
 
-@external tokens comments from "./tokens.ts" { BlockComment }
+@external tokens comments from "./tokens.ts" { BlockComment, UnclosedComment }
+
+@external specialize { BitVector } classifyBits from "./tokens.ts" { InvalidBits }
 
 @external specialize { Symbol } classify from "./tokens.ts" {
-  Dot, Keyword, LambdaKeyword, Number, Boolean, Nil, Operator, SpecialKeyword, DefKeyword, DefName
+  InvalidDots, Dot, Keyword, LambdaKeyword, Number, Boolean, Nil, Operator, SpecialKeyword, DefKeyword, DefName
 }
 
 @tokens {
@@ -56,7 +58,7 @@ Label { LabelStart form }
   UninternedSymbol { "#:" rest* }
   Character { "#\\" _ rest* }
   VectorStart { "#" @digit* "(" | "#" @digit+ "@(" }
-  BitVector { "#" @digit* "*" $[01]* }
+  BitVector { "#" @digit* "*" rest* }
   ArrayPrefix { "#" @digit* $[aA] }
   StructurePrefix { "#" $[sS] }
   ComplexPrefix { "#" $[cC] }

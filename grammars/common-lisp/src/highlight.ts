@@ -3,7 +3,7 @@ import { styleTags, tags } from '@lezer/highlight'
 
 export const commonLispHighlighting: NodePropSource = styleTags({
   Comment: tags.lineComment,
-  BlockComment: tags.blockComment,
+  'BlockComment UnclosedComment': tags.blockComment,
   'Symbol UninternedSymbol': tags.variableName,
   Operator: tags.function(tags.variableName),
   DefName: tags.definition(tags.variableName),
@@ -17,6 +17,7 @@ export const commonLispHighlighting: NodePropSource = styleTags({
   Escape: tags.escape,
   'LabelStart LabelReference': tags.labelName,
   Dot: tags.punctuation,
+  'InvalidBits InvalidDots': tags.invalid,
   '"\'" "`" "," ",@" ",." "#\'" "#+" "#-" "#."': tags.operator,
   'ArrayPrefix StructurePrefix ComplexPrefix PathPrefix': tags.meta,
   '"(" ")" VectorStart': tags.paren,

@@ -21,7 +21,17 @@ export const comments: ExternalTokenizer = new ExternalTokenizer((input) => {
       }
     }
   }
+  input.acceptToken(terms.UnclosedComment)
 })
+
+export function classifyBits(value: unknown, _stack: unknown): number {
+  const match = /^#(\d*)\*([01]*)$/.exec(String(value))
+  if (!match) return terms.InvalidBits
+  const size = match[1]
+  const bits = match[2].length
+  if (size && (bits === 0 ? Number(size) !== 0 : bits > Number(size))) return terms.InvalidBits
+  return -1
+}
 
 const definitions = new Set(
   'defun defmacro defvar defparameter defconstant defclass defstruct defmethod defgeneric defpackage deftype defsetf define-condition define-compiler-macro define-modify-macro define-setf-expander define-symbol-macro'.split(
@@ -37,6 +47,7 @@ const special = new Set(
 export function classify(value: unknown, context: unknown): number {
   const word = String(value)
   if (word === '.') return terms.Dot
+  if (/^\.{2,}$/.test(word)) return terms.InvalidDots
   if (word.startsWith(':')) return terms.Keyword
   if (/^[+-]?(?:\d+\.?|\d+\/\d+|(?:\d*\.\d+|\d+\.?)[esfdl][+-]?\d+|\d*\.\d+)$/i.test(word))
     return terms.Number
