@@ -90,3 +90,12 @@ defer { cleanup() }
 func f() -> Int {
     return 1
 }
+
+for yield in yields {}
+
+switch result {
+case .failure(is CancellationError):
+  break
+default:
+  break
+}

@@ -581,3 +581,54 @@
 46 │ }
    │ └─ "}" · punctuation
    │    in SourceFile › PropertyDeclaration › SwitchExpression
+47 │
+48 │ f(x = 1)
+   │ │││ │ │└─ ")" · punctuation             in SourceFile › CallExpression › ValueArguments
+   │ │││ │ └── Number · number               in SourceFile › CallExpression › ValueArguments › Assignment
+   │ │││ └──── "=" · operator                in SourceFile › CallExpression › ValueArguments › Assignment
+   │ ││└────── VariableName · variableName   in SourceFile › CallExpression › ValueArguments › Assignment
+   │ │└─────── "(" · punctuation             in SourceFile › CallExpression › ValueArguments
+   │ └──────── VariableName · variableName   in SourceFile › CallExpression
+49 │ print((x = 2))
+   │ └───┤│││ │ ││└─ ")" · punctuation             in SourceFile › CallExpression › ValueArguments
+   │     ││││ │ │└── ")" · punctuation             in SourceFile › CallExpression › ValueArguments › TupleExpression
+   │     ││││ │ └─── Number · number               in SourceFile › CallExpression › ValueArguments › TupleExpression › Assignment
+   │     ││││ └───── "=" · operator                in SourceFile › CallExpression › ValueArguments › TupleExpression › Assignment
+   │     │││└─────── VariableName · variableName   in SourceFile › CallExpression › ValueArguments › TupleExpression › Assignment
+   │     ││└──────── "(" · punctuation             in SourceFile › CallExpression › ValueArguments › TupleExpression
+   │     │└───────── "(" · punctuation             in SourceFile › CallExpression › ValueArguments
+   │     └────────── VariableName · variableName   in SourceFile › CallExpression
+50 │ XCTAssertNoThrow(channel = try makeChannel())
+   │ └──────────────┤│└─────┤ │ └─┤ └─────────┤││└─ ")" · punctuation             in SourceFile › CallExpression › ValueArguments
+   │                ││      │ │   │           ││└── ")" · punctuation             in SourceFile › CallExpression › ValueArguments › Assignment › TryExpression › CallExpression › ValueArguments
+   │                ││      │ │   │           │└─── "(" · punctuation             in SourceFile › CallExpression › ValueArguments › Assignment › TryExpression › CallExpression › ValueArguments
+   │                ││      │ │   │           └──── VariableName · variableName   in SourceFile › CallExpression › ValueArguments › Assignment › TryExpression › CallExpression
+   │                ││      │ │   └──────────────── try · keyword                 in SourceFile › CallExpression › ValueArguments › Assignment › TryExpression
+   │                ││      │ └──────────────────── "=" · operator                in SourceFile › CallExpression › ValueArguments › Assignment
+   │                ││      └────────────────────── VariableName · variableName   in SourceFile › CallExpression › ValueArguments › Assignment
+   │                │└───────────────────────────── "(" · punctuation             in SourceFile › CallExpression › ValueArguments
+   │                └────────────────────────────── VariableName · variableName   in SourceFile › CallExpression
+51 │ XCTAssertNoThrow(_ = try f())
+   │ └──────────────┤││ │ └─┤ │││└─ ")" · punctuation             in SourceFile › CallExpression › ValueArguments
+   │                │││ │   │ ││└── ")" · punctuation             in SourceFile › CallExpression › ValueArguments › Assignment › TryExpression › CallExpression › ValueArguments
+   │                │││ │   │ │└─── "(" · punctuation             in SourceFile › CallExpression › ValueArguments › Assignment › TryExpression › CallExpression › ValueArguments
+   │                │││ │   │ └──── VariableName · variableName   in SourceFile › CallExpression › ValueArguments › Assignment › TryExpression › CallExpression
+   │                │││ │   └────── try · keyword                 in SourceFile › CallExpression › ValueArguments › Assignment › TryExpression
+   │                │││ └────────── "=" · operator                in SourceFile › CallExpression › ValueArguments › Assignment
+   │                ││└──────────── VariableName · variableName   in SourceFile › CallExpression › ValueArguments › Assignment
+   │                │└───────────── "(" · punctuation             in SourceFile › CallExpression › ValueArguments
+   │                └────────────── VariableName · variableName   in SourceFile › CallExpression
+52 │ a = b = c
+   │ │ │ │ │ └─ VariableName · variableName   in SourceFile › Assignment › Assignment
+   │ │ │ │ └─── "=" · operator                in SourceFile › Assignment › Assignment
+   │ │ │ └───── VariableName · variableName   in SourceFile › Assignment › Assignment
+   │ │ └─────── "=" · operator                in SourceFile › Assignment
+   │ └───────── VariableName · variableName   in SourceFile › Assignment
+53 │ let path = \Self.member
+   │ └─┤ └──┤ │ │└──┤│└────┴─ PropertyName · propertyName                    in SourceFile › PropertyDeclaration › KeyPathExpression
+   │   │    │ │ │   │└─────── "." · operator                                 in SourceFile › PropertyDeclaration › KeyPathExpression
+   │   │    │ │ │   └──────── Self · keyword                                 in SourceFile › PropertyDeclaration › KeyPathExpression
+   │   │    │ │ └──────────── "\\" · operator                                in SourceFile › PropertyDeclaration › KeyPathExpression
+   │   │    │ └────────────── "=" · operator                                 in SourceFile › PropertyDeclaration
+   │   │    └──────────────── VariableDefinition · variableName.definition   in SourceFile › PropertyDeclaration
+   │   └───────────────────── let · keyword                                  in SourceFile › PropertyDeclaration

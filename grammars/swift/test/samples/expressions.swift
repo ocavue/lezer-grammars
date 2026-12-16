@@ -44,3 +44,10 @@ let switchValue = switch x {
 case 0: "zero"
 default: "other"
 }
+
+f(x = 1)
+print((x = 2))
+XCTAssertNoThrow(channel = try makeChannel())
+XCTAssertNoThrow(_ = try f())
+a = b = c
+let path = \Self.member

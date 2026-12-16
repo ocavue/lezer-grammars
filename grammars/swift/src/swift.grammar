@@ -17,6 +17,7 @@
   ternary @right,
   effect,
   jump,
+  caseBind,
   assign @right,
   typePostfix,
   typeAnd @left,
@@ -32,14 +33,13 @@ statements { sep* (statement sep+)* statement? }
 
 statement[@isGroup=Statement] {
   declaration |
-  Assignment |
   ForStatement |
   WhileStatement |
   RepeatWhileStatement |
   GuardStatement |
   DoStatement |
   DeferStatement |
-  ReturnStatement { returnKeyword (!jump (expression | Assignment))? } |
+  ReturnStatement { returnKeyword (!jump expression)? } |
   ThrowStatement { throwKeyword expression } |
   BreakStatement { breakKeyword Label? } |
   ContinueStatement { continueKeyword Label? } |
@@ -257,6 +257,7 @@ expression[@isGroup=Expression] {
   PostfixExpression { expression !postfix (postfixQuestion | postfixBang | PostfixOperator) } |
   PrefixExpression { !prefix PrefixOperator expression } |
   BinaryExpression |
+  Assignment |
   TernaryExpression { expression !ternary ternaryQuestion expression ":" expression } |
   CastExpression { expression !cast (asKeyword (postfixQuestion | postfixBang)? | isKeyword) type } |
   TryExpression { tryKeyword (postfixQuestion | postfixBang)? !effect expression } |
@@ -280,7 +281,7 @@ TupleExpression { "(" (argument ("," argument)* ","?)? ")" }
 
 argument { (ArgumentLabel ":")+ argumentValue? | argumentValue }
 
-argumentValue { expression | (letKeyword | varKeyword) expression | OperatorReference }
+argumentValue { expression | (letKeyword | varKeyword) expression | isKeyword type | OperatorReference }
 
 OperatorReference { binaryOperator | PrefixOperator | PostfixOperator }
 
@@ -289,7 +290,7 @@ ArgumentLabel { argLabel }
 ImplicitMemberExpression { "." PropertyName }
 
 KeyPathExpression {
-  "\\" (TypeName (!keypath TypeArguments)?)? keyPathComponent+
+  "\\" ((TypeName | selfTypeKeyword) (!keypath TypeArguments)?)? keyPathComponent+
 }
 
 keyPathComponent {
@@ -349,7 +350,7 @@ ClosureSignature {
 
 CaptureList { "[" (CaptureItem ("," CaptureItem)* ","?)? "]" }
 
-CaptureItem { Modifier? expression (equals expression)? }
+CaptureItem { Modifier? expression !caseBind (equals expression)? }
 
 ClosureParameters { "(" (ClosureParameter ("," ClosureParameter)* ","?)? ")" }
 
@@ -366,10 +367,12 @@ conditionList { condition ("," condition)* }
 condition {
   expression |
   OptionalBinding { (letKeyword | varKeyword) bindingPattern TypeAnnotation? (equals expression)? } |
-  CaseCondition { caseKeyword pattern equals expression }
+  CaseCondition { caseKeyword casePatternValue equals expression }
 }
 
 pattern { (letKeyword | varKeyword)? expression }
+
+casePatternValue { (letKeyword | varKeyword)? expression !caseBind }
 
 ControlBlock { blockOpen statements "}" }
 

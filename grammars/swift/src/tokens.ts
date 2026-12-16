@@ -804,7 +804,8 @@ export const words: ExternalTokenizer = new ExternalTokenizer(
       prefixKeywords.has(word) &&
       stack.canShift(terms.prefixKeyword) &&
       startsOperand(next) &&
-      isSpace(peek(input, length))
+      isSpace(peek(input, length)) &&
+      readWord(input, skipSpaces(input, length)) !== 'in'
     ) {
       input.acceptToken(terms.prefixKeyword, length)
       return
