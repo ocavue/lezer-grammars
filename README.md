@@ -66,6 +66,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/bash`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/bash)
 - [`@lezer-grammars/batch`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/batch)
 - [`@lezer-grammars/beancount`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/beancount)
+- [`@lezer-grammars/berry`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/berry)
 - [`@lezer-grammars/bibtex`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/bibtex)
 - [`@lezer-grammars/bird2`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/bird2)
 - [`@lezer-grammars/clarity`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/clarity)
