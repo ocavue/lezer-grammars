@@ -1,0 +1,27 @@
+@dialects { tsv }
+
+@top Document { Record? (newline Record?)* }
+
+Record { cycle* lastCycle | cycle+ }
+
+cycle { Field1? Delimiter Field2? Delimiter Field3? Delimiter Field4? Delimiter Field5? Delimiter Field6? Delimiter }
+
+lastCycle {
+  Field1 |
+  Field1? Delimiter (Field2? (Delimiter (Field3? (Delimiter (Field4? (Delimiter (Field5? (Delimiter Field6?)?))?))?))?)
+}
+
+Delimiter { delimiter }
+
+@external tokens fieldTokens from "./tokens.ts" {
+  Field1,
+  Field2,
+  Field3,
+  Field4,
+  Field5,
+  Field6,
+  delimiter,
+  newline
+}
+
+@external propSource csvHighlighting from "./highlight.ts"
