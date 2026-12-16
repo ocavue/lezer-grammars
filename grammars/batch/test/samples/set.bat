@@ -16,3 +16,6 @@ set /a "x+=1"
 set /a y*=2
 <nul set /p =abc
 set msg=done %%
+set X=%A% 2>nul
+set X=%A% 1>&2
+set X=a 2>nul

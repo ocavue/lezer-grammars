@@ -248,7 +248,11 @@ function readText(input: InputStream, stack: Stack, condition: boolean): number 
 
 function readValue(input: InputStream, stack: Stack): number {
   let end = 0
-  while (isBlank(input.peek(end)) || !stopsText(input, stack, end, false)) end++
+  while (
+    (isBlank(input.peek(end)) || !stopsText(input, stack, end, false)) &&
+    !isHandleRedirect(input, end)
+  )
+    end++
   const next = input.peek(end)
   if (next === DOUBLE_QUOTE || next === CARET || variableLength(input, end) > 0) return end
   if (next === PERCENT && input.peek(end + 1) === PERCENT) return end
@@ -309,8 +313,18 @@ function assignLength(input: InputStream): number {
   return input.peek(end) === EQUALS && end < 2 ? end + 1 : 0
 }
 
+function isHandleRedirect(input: InputStream, offset: number): boolean {
+  const after = input.peek(offset + 1)
+  return (
+    isBlank(input.peek(offset - 1)) &&
+    isDigit(input.peek(offset)) &&
+    (after === LESS_THAN || after === GREATER_THAN)
+  )
+}
+
 function startsValue(input: InputStream, stack: Stack, start: number): boolean {
   const next = input.peek(start)
+  if (isHandleRedirect(input, start)) return false
   return (
     !stopsText(input, stack, start, false) ||
     variableLength(input, start) > 0 ||
