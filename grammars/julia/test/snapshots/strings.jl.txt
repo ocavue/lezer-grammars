@@ -1,0 +1,214 @@
+ 1 │ s = "plain string"
+   │ │ │ └────────────┴─ String · string               in Program › Assignment
+   │ │ └──────────────── "=" · operator                in Program › Assignment
+   │ └────────────────── VariableName · variableName   in Program › Assignment › AssignTarget
+ 2 │ t = "escape \" and \n and \$ and \\"
+   │ │ │ └──────┤└┤└───┤└┤└───┤└┤└───┤└┤└─ String · string               in Program › Assignment
+   │ │ │        │ │    │ │    │ │    │ └── Escape · string2              in Program › Assignment › String
+   │ │ │        │ │    │ │    │ │    └──── String · string               in Program › Assignment
+   │ │ │        │ │    │ │    │ └───────── Escape · string2              in Program › Assignment › String
+   │ │ │        │ │    │ │    └─────────── String · string               in Program › Assignment
+   │ │ │        │ │    │ └──────────────── Escape · string2              in Program › Assignment › String
+   │ │ │        │ │    └────────────────── String · string               in Program › Assignment
+   │ │ │        │ └─────────────────────── Escape · string2              in Program › Assignment › String
+   │ │ │        └───────────────────────── String · string               in Program › Assignment
+   │ │ └────────────────────────────────── "=" · operator                in Program › Assignment
+   │ └──────────────────────────────────── VariableName · variableName   in Program › Assignment › AssignTarget
+ 3 │ u = "Hello, $name! You are $(age + 1) years old."
+   │ │ │ └──────┤└───┤└────────┤└┤└─┤ │ ││└──────────┴─ String · string                         in Program › Assignment
+   │ │ │        │    │         │ │  │ │ │└───────────── ")" · punctuation                       in Program › Assignment › String › Interpolation
+   │ │ │        │    │         │ │  │ │ └────────────── Number · number                         in Program › Assignment › String › Interpolation › BinaryExpression
+   │ │ │        │    │         │ │  │ └──────────────── PlusOp · operator                       in Program › Assignment › String › Interpolation › BinaryExpression
+   │ │ │        │    │         │ │  └────────────────── VariableName · variableName             in Program › Assignment › String › Interpolation › BinaryExpression
+   │ │ │        │    │         │ └───────────────────── "$(" · punctuation                      in Program › Assignment › String › Interpolation
+   │ │ │        │    │         └─────────────────────── String · string                         in Program › Assignment
+   │ │ │        │    └───────────────────────────────── InterpolationVariable · variableName2   in Program › Assignment › String
+   │ │ │        └────────────────────────────────────── String · string                         in Program › Assignment
+   │ │ └─────────────────────────────────────────────── "=" · operator                          in Program › Assignment
+   │ └───────────────────────────────────────────────── VariableName · variableName             in Program › Assignment › AssignTarget
+ 4 │ v = """
+   │ │ │ └─┴─ String · string               in Program › Assignment
+   │ │ └───── "=" · operator                in Program › Assignment
+   │ └─────── VariableName · variableName   in Program › Assignment › AssignTarget
+ 5 │     Triple quoted with "quotes" inside
+   │ └────────────────────────────────────┴─ String · string
+   │                                         in Program › Assignment
+ 6 │     and $(interpolation) too.
+   │ └──────┤└┤└───────────┤│└───┴─ String · string               in Program › Assignment
+   │        │ │            │└────── ")" · punctuation             in Program › Assignment › String › Interpolation
+   │        │ │            └─────── VariableName · variableName   in Program › Assignment › String › Interpolation
+   │        │ └──────────────────── "$(" · punctuation            in Program › Assignment › String › Interpolation
+   │        └────────────────────── String · string               in Program › Assignment
+ 7 │     """
+   │ └─────┴─ String · string
+   │          in Program › Assignment
+ 8 │ c1 = 'a'
+   │ └┤ │ └─┴─ Character · string            in Program › Assignment
+   │  │ └───── "=" · operator                in Program › Assignment
+   │  └─────── VariableName · variableName   in Program › Assignment › AssignTarget
+ 9 │ c2 = '\n'
+   │ └┤ │ └──┴─ Character · string            in Program › Assignment
+   │  │ └────── "=" · operator                in Program › Assignment
+   │  └──────── VariableName · variableName   in Program › Assignment › AssignTarget
+10 │ c3 = '\''
+   │ └┤ │ └──┴─ Character · string            in Program › Assignment
+   │  │ └────── "=" · operator                in Program › Assignment
+   │  └──────── VariableName · variableName   in Program › Assignment › AssignTarget
+11 │ c4 = '∀'
+   │ └┤ │ └─┴─ Character · string            in Program › Assignment
+   │  │ └───── "=" · operator                in Program › Assignment
+   │  └─────── VariableName · variableName   in Program › Assignment › AssignTarget
+12 │ c5 = '\u2200'
+   │ └┤ │ └──────┴─ Character · string            in Program › Assignment
+   │  │ └────────── "=" · operator                in Program › Assignment
+   │  └──────────── VariableName · variableName   in Program › Assignment › AssignTarget
+13 │ At = A'
+   │ └┤ │ │└─ "'" · operator                in Program › Assignment › PostfixExpression
+   │  │ │ └── VariableName · variableName   in Program › Assignment › PostfixExpression
+   │  │ └──── "=" · operator                in Program › Assignment
+   │  └────── VariableName · variableName   in Program › Assignment › AssignTarget
+14 │ xt = x' * y'
+   │ └┤ │ ││ │ │└─ "'" · operator                in Program › Assignment › BinaryExpression › PostfixExpression
+   │  │ │ ││ │ └── VariableName · variableName   in Program › Assignment › BinaryExpression › PostfixExpression
+   │  │ │ ││ └──── TimesOp · operator            in Program › Assignment › BinaryExpression
+   │  │ │ │└────── "'" · operator                in Program › Assignment › BinaryExpression › PostfixExpression
+   │  │ │ └─────── VariableName · variableName   in Program › Assignment › BinaryExpression › PostfixExpression
+   │  │ └───────── "=" · operator                in Program › Assignment
+   │  └─────────── VariableName · variableName   in Program › Assignment › AssignTarget
+15 │ z = (a + b)'
+   │ │ │ ││ │ ││└─ "'" · operator                in Program › Assignment › PostfixExpression
+   │ │ │ ││ │ │└── ")" · punctuation             in Program › Assignment › PostfixExpression › ParenthesizedExpression
+   │ │ │ ││ │ └─── VariableName · variableName   in Program › Assignment › PostfixExpression › ParenthesizedExpression › BinaryExpression
+   │ │ │ ││ └───── PlusOp · operator             in Program › Assignment › PostfixExpression › ParenthesizedExpression › BinaryExpression
+   │ │ │ │└─────── VariableName · variableName   in Program › Assignment › PostfixExpression › ParenthesizedExpression › BinaryExpression
+   │ │ │ └──────── "(" · punctuation             in Program › Assignment › PostfixExpression › ParenthesizedExpression
+   │ │ └────────── "=" · operator                in Program › Assignment
+   │ └──────────── VariableName · variableName   in Program › Assignment › AssignTarget
+16 │ w = [1 2]'
+   │ │ │ ││ ││└─ "'" · operator                in Program › Assignment › PostfixExpression
+   │ │ │ ││ │└── "]" · punctuation             in Program › Assignment › PostfixExpression › ArrayExpression
+   │ │ │ ││ └─── Number · number               in Program › Assignment › PostfixExpression › ArrayExpression
+   │ │ │ │└───── Number · number               in Program › Assignment › PostfixExpression › ArrayExpression
+   │ │ │ └────── "[" · punctuation             in Program › Assignment › PostfixExpression › ArrayExpression
+   │ │ └──────── "=" · operator                in Program › Assignment
+   │ └────────── VariableName · variableName   in Program › Assignment › AssignTarget
+17 │ v2 = xs[1]'
+   │ └┤ │ └┤│││└─ "'" · operator                in Program › Assignment › PostfixExpression
+   │  │ │  │││└── "]" · punctuation             in Program › Assignment › PostfixExpression › IndexExpression
+   │  │ │  ││└─── Number · number               in Program › Assignment › PostfixExpression › IndexExpression
+   │  │ │  │└──── "[" · punctuation             in Program › Assignment › PostfixExpression › IndexExpression
+   │  │ │  └───── VariableName · variableName   in Program › Assignment › PostfixExpression › IndexExpression
+   │  │ └──────── "=" · operator                in Program › Assignment
+   │  └────────── VariableName · variableName   in Program › Assignment › AssignTarget
+18 │ cmd = `ls -la $dir`
+   │ └─┤ │ └──────┤└──┤└─ Command · string                        in Program › Assignment
+   │   │ │        │   └── InterpolationVariable · variableName2   in Program › Assignment › Command
+   │   │ │        └────── Command · string                        in Program › Assignment
+   │   │ └─────────────── "=" · operator                          in Program › Assignment
+   │   └───────────────── VariableName · variableName             in Program › Assignment › AssignTarget
+19 │ run(`echo $(name)`)
+   │ └─┤│└────┤└┤└──┤││└─ ")" · punctuation             in Program › CallExpression › ArgList
+   │   ││     │ │   ││└── Command · string              in Program › CallExpression › ArgList
+   │   ││     │ │   │└─── ")" · punctuation             in Program › CallExpression › ArgList › Command › Interpolation
+   │   ││     │ │   └──── VariableName · variableName   in Program › CallExpression › ArgList › Command › Interpolation
+   │   ││     │ └──────── "$(" · punctuation            in Program › CallExpression › ArgList › Command › Interpolation
+   │   ││     └────────── Command · string              in Program › CallExpression › ArgList
+   │   │└──────────────── "(" · punctuation             in Program › CallExpression › ArgList
+   │   └───────────────── VariableName · variableName   in Program › CallExpression
+20 │ re = r"^\d+$"i
+   │ └┤ │ │└──────┴─ PrefixedString · string       in Program › Assignment
+   │  │ │ └───────── MacroName · macroName         in Program › Assignment › PrefixedString
+   │  │ └─────────── "=" · operator                in Program › Assignment
+   │  └───────────── VariableName · variableName   in Program › Assignment › AssignTarget
+21 │ bs = b"bytes"
+   │ └┤ │ │└─────┴─ PrefixedString · string       in Program › Assignment
+   │  │ │ └──────── MacroName · macroName         in Program › Assignment › PrefixedString
+   │  │ └────────── "=" · operator                in Program › Assignment
+   │  └──────────── VariableName · variableName   in Program › Assignment › AssignTarget
+22 │ rw = raw"C:\path\$x"
+   │ └┤ │ └─┤└──────────┴─ PrefixedString · string       in Program › Assignment
+   │  │ │   └───────────── MacroName · macroName         in Program › Assignment › PrefixedString
+   │  │ └───────────────── "=" · operator                in Program › Assignment
+   │  └─────────────────── VariableName · variableName   in Program › Assignment › AssignTarget
+23 │ h = html"<b>bold</b>"
+   │ │ │ └──┤└───────────┴─ PrefixedString · string       in Program › Assignment
+   │ │ │    └────────────── MacroName · macroName         in Program › Assignment › PrefixedString
+   │ │ └─────────────────── "=" · operator                in Program › Assignment
+   │ └───────────────────── VariableName · variableName   in Program › Assignment › AssignTarget
+24 │ doc = md"""
+   │ └─┤ │ └┤└─┴─ PrefixedString · string       in Program › Assignment
+   │   │ │  └──── MacroName · macroName         in Program › Assignment › PrefixedString
+   │   │ └─────── "=" · operator                in Program › Assignment
+   │   └───────── VariableName · variableName   in Program › Assignment › AssignTarget
+25 │ # Title
+   │ └─────┴─ PrefixedString · string
+   │          in Program › Assignment
+26 │
+27 │ Some *markdown*.
+   │ └──────────────┴─ PrefixedString · string
+   │                   in Program › Assignment
+28 │ """
+   │ └─┴─ PrefixedString · string
+   │      in Program › Assignment
+29 │ version = v"1.10.0"
+   │ └─────┤ │ │└──────┴─ PrefixedString · string       in Program › Assignment
+   │       │ │ └───────── MacroName · macroName         in Program › Assignment › PrefixedString
+   │       │ └─────────── "=" · operator                in Program › Assignment
+   │       └───────────── VariableName · variableName   in Program › Assignment › AssignTarget
+30 │ cmd2 = raw`echo hi`
+   │ └──┤ │ └─┤└───────┴─ PrefixedCommand · string      in Program › Assignment
+   │    │ │   └────────── MacroName · macroName         in Program › Assignment › PrefixedCommand
+   │    │ └────────────── "=" · operator                in Program › Assignment
+   │    └──────────────── VariableName · variableName   in Program › Assignment › AssignTarget
+31 │ empty = ""
+   │ └───┤ │ └┴─ String · string               in Program › Assignment
+   │     │ └──── "=" · operator                in Program › Assignment
+   │     └────── VariableName · variableName   in Program › Assignment › AssignTarget
+32 │ dollar = "\$"
+   │ └────┤ │ │└┤└─ String · string               in Program › Assignment
+   │      │ │ │ └── Escape · string2              in Program › Assignment › String
+   │      │ │ └──── String · string               in Program › Assignment
+   │      │ └────── "=" · operator                in Program › Assignment
+   │      └──────── VariableName · variableName   in Program › Assignment › AssignTarget
+33 │ nested = "outer $(f("inner $(x)")) end"
+   │ └────┤ │ └─────┤└┤││└─────┤└┤│││││└───┴─ String · string               in Program › Assignment
+   │      │ │       │ │││      │ │││││└────── ")" · punctuation             in Program › Assignment › String › Interpolation
+   │      │ │       │ │││      │ ││││└─────── ")" · punctuation             in Program › Assignment › String › Interpolation › CallExpression › ArgList
+   │      │ │       │ │││      │ │││└──────── String · string               in Program › Assignment › String › Interpolation › CallExpression › ArgList
+   │      │ │       │ │││      │ ││└───────── ")" · punctuation             in Program › Assignment › String › Interpolation › CallExpression › ArgList › String › Interpolation
+   │      │ │       │ │││      │ │└────────── VariableName · variableName   in Program › Assignment › String › Interpolation › CallExpression › ArgList › String › Interpolation
+   │      │ │       │ │││      │ └─────────── "$(" · punctuation            in Program › Assignment › String › Interpolation › CallExpression › ArgList › String › Interpolation
+   │      │ │       │ │││      └───────────── String · string               in Program › Assignment › String › Interpolation › CallExpression › ArgList
+   │      │ │       │ ││└──────────────────── "(" · punctuation             in Program › Assignment › String › Interpolation › CallExpression › ArgList
+   │      │ │       │ │└───────────────────── VariableName · variableName   in Program › Assignment › String › Interpolation › CallExpression
+   │      │ │       │ └────────────────────── "$(" · punctuation            in Program › Assignment › String › Interpolation
+   │      │ │       └──────────────────────── String · string               in Program › Assignment
+   │      │ └──────────────────────────────── "=" · operator                in Program › Assignment
+   │      └────────────────────────────────── VariableName · variableName   in Program › Assignment › AssignTarget
+34 │ sym = :symbol
+   │ └─┤ │ └─────┴─ Symbol · atom                 in Program › Assignment
+   │   │ └───────── "=" · operator                in Program › Assignment
+   │   └─────────── VariableName · variableName   in Program › Assignment › AssignTarget
+35 │ syms = [:a, :b, :c]
+   │ └──┤ │ │└┤│ └┤│ └┤└─ "]" · punctuation             in Program › Assignment › ArrayExpression
+   │    │ │ │ ││  ││  └── Symbol · atom                 in Program › Assignment › ArrayExpression
+   │    │ │ │ ││  │└───── "," · punctuation             in Program › Assignment › ArrayExpression
+   │    │ │ │ ││  └────── Symbol · atom                 in Program › Assignment › ArrayExpression
+   │    │ │ │ │└───────── "," · punctuation             in Program › Assignment › ArrayExpression
+   │    │ │ │ └────────── Symbol · atom                 in Program › Assignment › ArrayExpression
+   │    │ │ └──────────── "[" · punctuation             in Program › Assignment › ArrayExpression
+   │    │ └────────────── "=" · operator                in Program › Assignment
+   │    └──────────────── VariableName · variableName   in Program › Assignment › AssignTarget
+36 │ quoted = :(a + b)
+   │ └────┤ │ │││ │ │└─ ")" · punctuation             in Program › Assignment › QuoteExpression › ParenthesizedExpression
+   │      │ │ │││ │ └── VariableName · variableName   in Program › Assignment › QuoteExpression › ParenthesizedExpression › BinaryExpression
+   │      │ │ │││ └──── PlusOp · operator             in Program › Assignment › QuoteExpression › ParenthesizedExpression › BinaryExpression
+   │      │ │ ││└────── VariableName · variableName   in Program › Assignment › QuoteExpression › ParenthesizedExpression › BinaryExpression
+   │      │ │ │└─────── "(" · punctuation             in Program › Assignment › QuoteExpression › ParenthesizedExpression
+   │      │ │ └──────── ":" · operator                in Program › Assignment › QuoteExpression
+   │      │ └────────── "=" · operator                in Program › Assignment
+   │      └──────────── VariableName · variableName   in Program › Assignment › AssignTarget
+37 │ op = :+
+   │ └┤ │ └┴─ Symbol · atom                 in Program › Assignment
+   │  │ └──── "=" · operator                in Program › Assignment
+   │  └────── VariableName · variableName   in Program › Assignment › AssignTarget
