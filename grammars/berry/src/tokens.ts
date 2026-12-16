@@ -1,11 +1,16 @@
 import { ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { DOT, NINE, OPEN_PAREN, SPACE, ZERO, UPPER_E, LOWER_E } from './unicode.ts'
+import { HASH, DOT, NINE, OPEN_PAREN, SPACE, ZERO, UPPER_E, LOWER_E } from './unicode.ts'
 
 export const specialTokens: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
-    if (input.next === OPEN_PAREN && input.peek(-1) > SPACE && stack.canShift(terms.callOpen)) {
+    if (
+      input.next === OPEN_PAREN &&
+      input.peek(-1) > SPACE &&
+      input.peek(-1) !== HASH &&
+      stack.canShift(terms.callOpen)
+    ) {
       input.advance()
       input.acceptToken(terms.callOpen)
     } else if (input.next >= ZERO && input.next <= NINE && stack.canShift(terms.trailingDot)) {

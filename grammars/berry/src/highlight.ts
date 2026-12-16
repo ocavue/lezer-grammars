@@ -13,7 +13,7 @@ export const berryHighlighting: NodePropSource = styleTags({
   'true false': tags.bool,
   nil: tags.null,
   Number: tags.number,
-  String: tags.string,
+  'StringLiteral FormatString': tags.string,
   '"+" "-" "*" "/" "%" "<<" ">>" "&" "^" "|" ".." "<" ">" "<=" ">=" "==" "!=" "&&" "||" "!" "~" "?" "->"':
     tags.operator,
   '"=" ":=" "+=" "-=" "*=" "/=" "%=" "&=" "|=" "^=" "<<=" ">>="': tags.definitionOperator,

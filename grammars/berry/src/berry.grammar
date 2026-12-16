@@ -3,7 +3,7 @@
 @precedence {
   member @left, unary, mul @left, add @left, shift @left, and @left, xor @left,
   or @left, range @left, compare @left, equal @left, both @left, either @left,
-  conditional @right, assign @right, lambda @right, value, finish
+  assign @right, lambda @right, value, finish
 }
 
 statement {
@@ -43,15 +43,15 @@ bindings { Binding ("," Binding)* }
 Binding { VariableDefinition ("=" expression)? }
 FunctionDeclaration { defKeyword VariableDefinition functionBody }
 functionBody { ParamList statement* endKeyword }
-ParamList { "(" (param ("," param)*)? ")" }
-param { "*"? VariableDefinition }
+ParamList { "(" (variadic | VariableDefinition ("," VariableDefinition)* ("," variadic)?)? ")" }
+variadic { "*" VariableDefinition }
 ClassDeclaration {
   classKeyword VariableDefinition (":" expression)?
   (VariableDeclaration | MethodDeclaration | StaticDeclaration | ";")* endKeyword
 }
 MethodDeclaration { defKeyword (Property | "(" ")" | binaryOp | "-" "*" | "~") functionBody }
 StaticDeclaration { staticKeyword (ClassDeclaration | MethodDeclaration | varKeyword? bindings) }
-ImportStatement { importKeyword ((VariableName (asKeyword VariableDefinition)?) | String asKeyword VariableDefinition) ("," VariableName)* }
+ImportStatement { importKeyword (VariableName ("," VariableName)* | (VariableName | String) asKeyword VariableDefinition) }
 Condition { expression !finish }
 IfStatement {
   ifKeyword Condition statement* (elifKeyword Condition statement*)*
@@ -75,6 +75,7 @@ expression {
   MemberExpression | CallExpression | UnaryExpression | BinaryExpression |
   RangeExpression | ConditionalExpression | AssignmentExpression
 }
+String { (StringLiteral | FormatString) (!member StringLiteral)* !finish }
 Boolean { trueKeyword | falseKeyword }
 Nil { nilKeyword }
 ParenthesizedExpression { "(" expression ")" }
@@ -83,7 +84,7 @@ ArrayExpression { "[" list<expression> "]" }
 MapExpression { "{" list<Pair> "}" }
 Pair { expression ":" expression }
 FunctionExpression { defKeyword functionBody }
-LambdaExpression { "/" (param (","? param)*)? "->" !lambda expression }
+LambdaExpression { "/" (VariableDefinition* | VariableDefinition ("," VariableDefinition)+) "->" !lambda expression }
 MemberExpression { expression !member ("." (Property | ParenthesizedExpression) | "[" expression "]") }
 CallExpression { expression !member ArgList }
 ArgList { callOpen list<expression> ")" }
@@ -103,7 +104,7 @@ BinaryExpression {
 }
 RangeExpression { expression !range rangeTail }
 rangeTail { ".." (!range expression)? !finish }
-ConditionalExpression { expression !conditional "?" expression ":" expression }
+ConditionalExpression { expression !assign "?" expression ":" expression }
 AssignmentExpression { expression !assign ":=" expression }
 
 @external tokens specialTokens from "./tokens.ts" { callOpen[@name="("], trailingDot[@name=Number] }
@@ -160,8 +161,9 @@ AssignmentExpression { expression !assign ":=" expression }
   identifier { $[a-zA-Z_] $[a-zA-Z_0-9]* }
   Number { @digit+ "." exponent | "0" $[xX] $[a-fA-F0-9]+ | (@digit+ ("." @digit+)? | "." @digit+) exponent? }
   exponent { $[eE] $[+\-]? @digit+ }
-  String { "f"? ("'" (!['\\\r\n] | "\\" _)* "'" | '"' (!["\\\r\n] | "\\" _)* '"') }
-  @precedence { String, identifier }
+  FormatString { "f" StringLiteral }
+  StringLiteral { ("'" (!['\\\r\n] | "\\" _)* "'" | '"' (!["\\\r\n] | "\\" _)* '"') }
+  @precedence { FormatString, identifier }
   @precedence { BlockComment, Comment }
 }
 @detectDelim
