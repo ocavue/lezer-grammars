@@ -4,9 +4,10 @@ A collection of [Lezer](https://lezer.codemirror.net/) grammars.
 
 ## Packages
 
-| Package                                                                                      | Description |
-| -------------------------------------------------------------------------------------------- | ----------- |
-| [`@lezer-grammars/ini`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ini) | INI files.  |
+| Package                                                                                        | Description                           |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------- |
+| [`@lezer-grammars/ini`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ini)   | INI files.                            |
+| [`@lezer-grammars/json`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/json) | JSON files. Re-exports `@lezer/json`. |
 
 ## Development
 
