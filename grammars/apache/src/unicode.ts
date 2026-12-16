@@ -1,0 +1,9 @@
+export const TAB = 9
+export const NEWLINE = 10
+export const CARRIAGE_RETURN = 13
+export const SPACE = 32
+export const HASH = 35
+export const BACKSLASH = 92
+export const BRACKET_OPEN = 91
+export const BRACKET_CLOSE = 93
+export const ANGLE_CLOSE = 62
