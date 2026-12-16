@@ -1,0 +1,217 @@
+ 1 │ # Prompt and helpers for an interactive fish session
+   │ └──────────────────────────────────────────────────┴─ Comment · comment
+   │                                                       in Program
+ 2 │ set -gx EDITOR nvim
+   │ └─┤ └─┤ └────┤ └──┴─ Word                    in Program › Command
+   │   │   │      └────── Word                    in Program › Command
+   │   │   └───────────── Option · propertyName   in Program › Command
+   │   └───────────────── Word · variableName     in Program › Command › CommandName
+ 3 │ set -gx PATH ~/.local/bin $PATH
+   │ └─┤ └─┤ └──┤ └──────────┤ └───┴─ Variable · variableName   in Program › Command
+   │   │   │    │            └─────── Word                      in Program › Command
+   │   │   │    └──────────────────── Word                      in Program › Command
+   │   │   └───────────────────────── Option · propertyName     in Program › Command
+   │   └───────────────────────────── Word · variableName       in Program › Command › CommandName
+ 4 │ set -l fish_greeting
+   │ └─┤ └┤ └───────────┴─ Word                    in Program › Command
+   │   │  └─────────────── Option · propertyName   in Program › Command
+   │   └────────────────── Word · variableName     in Program › Command › CommandName
+ 5 │
+ 6 │ abbr --add gco 'git checkout'
+   │ └──┤ └───┤ └─┤ │            └─ "'" · string            in Program › Command › RawString
+   │    │     │   │ └────────────── "'" · string            in Program › Command › RawString
+   │    │     │   └──────────────── Word                    in Program › Command
+   │    │     └──────────────────── Option · propertyName   in Program › Command
+   │    └────────────────────────── Word · variableName     in Program › Command › CommandName
+ 7 │ abbr --add gst 'git status --short'
+   │ └──┤ └───┤ └─┤ │                  └─ "'" · string            in Program › Command › RawString
+   │    │     │   │ └──────────────────── "'" · string            in Program › Command › RawString
+   │    │     │   └────────────────────── Word                    in Program › Command
+   │    │     └────────────────────────── Option · propertyName   in Program › Command
+   │    └──────────────────────────────── Word · variableName     in Program › Command › CommandName
+ 8 │
+ 9 │ function mkcd --argument-names dir --description 'Create a directory and enter it'
+   │ └──────┤ └──┤ └──────────────┤ └─┤ └───────────┤ │                               └─ "'" · string                             in Program › FunctionDefinition › RawString
+   │        │    │                │   │             │ └───────────────────────────────── "'" · string                             in Program › FunctionDefinition › RawString
+   │        │    │                │   │             └─────────────────────────────────── Option · propertyName                    in Program › FunctionDefinition
+   │        │    │                │   └───────────────────────────────────────────────── Word                                     in Program › FunctionDefinition
+   │        │    │                └───────────────────────────────────────────────────── Option · propertyName                    in Program › FunctionDefinition
+   │        │    └────────────────────────────────────────────────────────────────────── FunctionName · variableName.definition   in Program › FunctionDefinition
+   │        └─────────────────────────────────────────────────────────────────────────── function · keyword                       in Program › FunctionDefinition
+10 │     if test -z "$dir"
+   │     └┤ └──┤ └┤ │└──┤└─ "\"" · string             in Program › FunctionDefinition › IfStatement › Command › String
+   │      │    │  │ │   └── Variable · variableName   in Program › FunctionDefinition › IfStatement › Command › String
+   │      │    │  │ └────── "\"" · string             in Program › FunctionDefinition › IfStatement › Command › String
+   │      │    │  └──────── Option · propertyName     in Program › FunctionDefinition › IfStatement › Command
+   │      │    └─────────── Word · variableName       in Program › FunctionDefinition › IfStatement › Command › CommandName
+   │      └──────────────── if · keyword              in Program › FunctionDefinition › IfStatement
+11 │         echo "usage: mkcd DIR" >&2
+   │         └──┤ │               │ └┤└─ Word                  in Program › FunctionDefinition › IfStatement › Command › Redirect
+   │            │ │               │  └── ">&" · operator       in Program › FunctionDefinition › IfStatement › Command › Redirect
+   │            │ │               └───── "\"" · string         in Program › FunctionDefinition › IfStatement › Command › String
+   │            │ └───────────────────── "\"" · string         in Program › FunctionDefinition › IfStatement › Command › String
+   │            └─────────────────────── Word · variableName   in Program › FunctionDefinition › IfStatement › Command › CommandName
+12 │         return 1
+   │         └────┤ └─ Word               in Program › FunctionDefinition › IfStatement › Command
+   │              └─── return · keyword   in Program › FunctionDefinition › IfStatement › Command › CommandName
+13 │     end
+   │     └─┴─ end · keyword
+   │          in Program › FunctionDefinition › IfStatement
+14 │     mkdir -p -- $dir; and cd $dir
+   │     └───┤ └┤ └┤ └──┤│ └─┤ └┤ └──┴─ Variable · variableName   in Program › FunctionDefinition › Pipeline › Command
+   │         │  │  │    ││   │  └────── Word · variableName       in Program › FunctionDefinition › Pipeline › Command › CommandName
+   │         │  │  │    ││   └───────── and · keyword             in Program › FunctionDefinition › Pipeline
+   │         │  │  │    │└───────────── ";" · punctuation         in Program › FunctionDefinition
+   │         │  │  │    └────────────── Variable · variableName   in Program › FunctionDefinition › Command
+   │         │  │  └─────────────────── Option · propertyName     in Program › FunctionDefinition › Command
+   │         │  └────────────────────── Option · propertyName     in Program › FunctionDefinition › Command
+   │         └───────────────────────── Word · variableName       in Program › FunctionDefinition › Command › CommandName
+15 │ end
+   │ └─┴─ end · keyword
+   │      in Program › FunctionDefinition
+16 │
+17 │ function fish_prompt
+   │ └──────┤ └─────────┴─ FunctionName · variableName.definition
+   │        └───────────── function · keyword
+   │                       in Program › FunctionDefinition
+18 │     set -l last_status $status
+   │     └─┤ └┤ └─────────┤ └─────┴─ Variable · variableName   in Program › FunctionDefinition › Command
+   │       │  │           └───────── Word                      in Program › FunctionDefinition › Command
+   │       │  └───────────────────── Option · propertyName     in Program › FunctionDefinition › Command
+   │       └──────────────────────── Word · variableName       in Program › FunctionDefinition › Command › CommandName
+19 │     set -l branch (git branch --show-current 2>/dev/null)
+   │     └─┤ └┤ └────┤ │└─┤ └────┤ └────────────┤ ││└───────┤└─ ")" · punctuation         in Program › FunctionDefinition › Command › CommandSubstitution
+   │       │  │      │ │  │      │              │ ││        └── Word                      in Program › FunctionDefinition › Command › CommandSubstitution › Command › Redirect
+   │       │  │      │ │  │      │              │ │└─────────── ">" · operator            in Program › FunctionDefinition › Command › CommandSubstitution › Command › Redirect
+   │       │  │      │ │  │      │              │ └──────────── FileDescriptor · number   in Program › FunctionDefinition › Command › CommandSubstitution › Command › Redirect
+   │       │  │      │ │  │      │              └────────────── Option · propertyName     in Program › FunctionDefinition › Command › CommandSubstitution › Command
+   │       │  │      │ │  │      └───────────────────────────── Word                      in Program › FunctionDefinition › Command › CommandSubstitution › Command
+   │       │  │      │ │  └──────────────────────────────────── Word · variableName       in Program › FunctionDefinition › Command › CommandSubstitution › Command › CommandName
+   │       │  │      │ └─────────────────────────────────────── "(" · punctuation         in Program › FunctionDefinition › Command › CommandSubstitution
+   │       │  │      └───────────────────────────────────────── Word                      in Program › FunctionDefinition › Command
+   │       │  └──────────────────────────────────────────────── Option · propertyName     in Program › FunctionDefinition › Command
+   │       └─────────────────────────────────────────────────── Word · variableName       in Program › FunctionDefinition › Command › CommandName
+20 │     if test $last_status -ne 0
+   │     └┤ └──┤ └──────────┤ └─┤ └─ Word                      in Program › FunctionDefinition › IfStatement › Command
+   │      │    │            │   └─── Option · propertyName     in Program › FunctionDefinition › IfStatement › Command
+   │      │    │            └─────── Variable · variableName   in Program › FunctionDefinition › IfStatement › Command
+   │      │    └──────────────────── Word · variableName       in Program › FunctionDefinition › IfStatement › Command › CommandName
+   │      └───────────────────────── if · keyword              in Program › FunctionDefinition › IfStatement
+21 │         set_color red
+   │         └───────┤ └─┴─ Word                  in Program › FunctionDefinition › IfStatement › Command
+   │                 └───── Word · variableName   in Program › FunctionDefinition › IfStatement › Command › CommandName
+22 │     else if set -q SSH_TTY
+   │     └──┤ └┤ └─┤ └┤ └─────┴─ Word                    in Program › FunctionDefinition › IfStatement › ElseIfClause › Command
+   │        │  │   │  └───────── Option · propertyName   in Program › FunctionDefinition › IfStatement › ElseIfClause › Command
+   │        │  │   └──────────── Word · variableName     in Program › FunctionDefinition › IfStatement › ElseIfClause › Command › CommandName
+   │        │  └──────────────── if · keyword            in Program › FunctionDefinition › IfStatement › ElseIfClause
+   │        └─────────────────── else · keyword          in Program › FunctionDefinition › IfStatement › ElseIfClause
+23 │         set_color yellow
+   │         └───────┤ └────┴─ Word                  in Program › FunctionDefinition › IfStatement › ElseIfClause › Command
+   │                 └──────── Word · variableName   in Program › FunctionDefinition › IfStatement › ElseIfClause › Command › CommandName
+24 │     else
+   │     └──┴─ else · keyword
+   │           in Program › FunctionDefinition › IfStatement › ElseClause
+25 │         set_color green
+   │         └───────┤ └───┴─ Word                  in Program › FunctionDefinition › IfStatement › ElseClause › Command
+   │                 └─────── Word · variableName   in Program › FunctionDefinition › IfStatement › ElseClause › Command › CommandName
+26 │     end
+   │     └─┴─ end · keyword
+   │          in Program › FunctionDefinition › IfStatement
+27 │     echo -n (prompt_pwd)
+   │     └──┤ └┤ │└────────┤└─ ")" · punctuation       in Program › FunctionDefinition › Command › CommandSubstitution
+   │        │  │ │         └── Word · variableName     in Program › FunctionDefinition › Command › CommandSubstitution › Command › CommandName
+   │        │  │ └──────────── "(" · punctuation       in Program › FunctionDefinition › Command › CommandSubstitution
+   │        │  └────────────── Option · propertyName   in Program › FunctionDefinition › Command
+   │        └───────────────── Word · variableName     in Program › FunctionDefinition › Command › CommandName
+28 │     test -n "$branch"; and echo -n " ($branch)"
+   │     └──┤ └┤ │└─────┤││ └─┤ └──┤ └┤ │  └─────┤└└─ "\"" · string             in Program › FunctionDefinition › Pipeline › Command › String
+   │        │  │ │      │││   │    │  │ │        │ └─ String · string           in Program › FunctionDefinition › Pipeline › Command
+   │        │  │ │      │││   │    │  │ │        └─── Variable · variableName   in Program › FunctionDefinition › Pipeline › Command › String
+   │        │  │ │      │││   │    │  │ └──────────── "\"" · string             in Program › FunctionDefinition › Pipeline › Command › String
+   │        │  │ │      │││   │    │  └────────────── Option · propertyName     in Program › FunctionDefinition › Pipeline › Command
+   │        │  │ │      │││   │    └───────────────── Word · variableName       in Program › FunctionDefinition › Pipeline › Command › CommandName
+   │        │  │ │      │││   └────────────────────── and · keyword             in Program › FunctionDefinition › Pipeline
+   │        │  │ │      ││└────────────────────────── ";" · punctuation         in Program › FunctionDefinition
+   │        │  │ │      │└─────────────────────────── "\"" · string             in Program › FunctionDefinition › Command › String
+   │        │  │ │      └──────────────────────────── Variable · variableName   in Program › FunctionDefinition › Command › String
+   │        │  │ └─────────────────────────────────── "\"" · string             in Program › FunctionDefinition › Command › String
+   │        │  └───────────────────────────────────── Option · propertyName     in Program › FunctionDefinition › Command
+   │        └──────────────────────────────────────── Word · variableName       in Program › FunctionDefinition › Command › CommandName
+29 │     set_color normal
+   │     └───────┤ └────┴─ Word                  in Program › FunctionDefinition › Command
+   │             └──────── Word · variableName   in Program › FunctionDefinition › Command › CommandName
+30 │     echo -n ' $ '
+   │     └──┤ └┤ │   └─ "'" · string            in Program › FunctionDefinition › Command › RawString
+   │        │  │ └───── "'" · string            in Program › FunctionDefinition › Command › RawString
+   │        │  └─────── Option · propertyName   in Program › FunctionDefinition › Command
+   │        └────────── Word · variableName     in Program › FunctionDefinition › Command › CommandName
+31 │ end
+   │ └─┴─ end · keyword
+   │      in Program › FunctionDefinition
+32 │
+33 │ for file in *.fish conf.d/{aliases,paths}.fish
+   │ └─┤ └──┤ └┤ └────┤ └─────┤│             │└───┴─ Word                                     in Program › ForStatement
+   │   │    │  │      │       ││             └────── "}" · punctuation                        in Program › ForStatement › BraceExpansion
+   │   │    │  │      │       │└──────────────────── "{" · punctuation                        in Program › ForStatement › BraceExpansion
+   │   │    │  │      │       └───────────────────── Word                                     in Program › ForStatement
+   │   │    │  │      └───────────────────────────── Word                                     in Program › ForStatement
+   │   │    │  └──────────────────────────────────── in · keyword                             in Program › ForStatement
+   │   │    └─────────────────────────────────────── VariableName · variableName.definition   in Program › ForStatement
+   │   └──────────────────────────────────────────── for · keyword                            in Program › ForStatement
+34 │     switch $file
+   │     └────┤ └───┴─ Variable · variableName
+   │          └─────── switch · keyword
+   │                   in Program › ForStatement › SwitchStatement
+35 │         case '*_test.fish'
+   │         └──┤ │           └─ "'" · string     in Program › ForStatement › SwitchStatement › CaseClause › RawString
+   │            │ └───────────── "'" · string     in Program › ForStatement › SwitchStatement › CaseClause › RawString
+   │            └─────────────── case · keyword   in Program › ForStatement › SwitchStatement › CaseClause
+36 │             continue
+   │             └──────┴─ continue · keyword
+   │                       in Program › ForStatement › SwitchStatement › CaseClause › Command › CommandName
+37 │         case '*'
+   │         └──┤ │ └─ "'" · string     in Program › ForStatement › SwitchStatement › CaseClause › RawString
+   │            │ └─── "'" · string     in Program › ForStatement › SwitchStatement › CaseClause › RawString
+   │            └───── case · keyword   in Program › ForStatement › SwitchStatement › CaseClause
+38 │             source $file 2>/dev/null || echo "skipped $file"
+   │             └────┤ └───┤ ││└───────┤ └┤ └──┤ │        └───┤└─ "\"" · string             in Program › ForStatement › SwitchStatement › CaseClause › List › Command › String
+   │                  │     │ ││        │  │    │ │            └── Variable · variableName   in Program › ForStatement › SwitchStatement › CaseClause › List › Command › String
+   │                  │     │ ││        │  │    │ └─────────────── "\"" · string             in Program › ForStatement › SwitchStatement › CaseClause › List › Command › String
+   │                  │     │ ││        │  │    └───────────────── Word · variableName       in Program › ForStatement › SwitchStatement › CaseClause › List › Command › CommandName
+   │                  │     │ ││        │  └────────────────────── "||" · operator           in Program › ForStatement › SwitchStatement › CaseClause › List
+   │                  │     │ ││        └───────────────────────── Word                      in Program › ForStatement › SwitchStatement › CaseClause › List › Command › Redirect
+   │                  │     │ │└────────────────────────────────── ">" · operator            in Program › ForStatement › SwitchStatement › CaseClause › List › Command › Redirect
+   │                  │     │ └─────────────────────────────────── FileDescriptor · number   in Program › ForStatement › SwitchStatement › CaseClause › List › Command › Redirect
+   │                  │     └───────────────────────────────────── Variable · variableName   in Program › ForStatement › SwitchStatement › CaseClause › List › Command
+   │                  └─────────────────────────────────────────── Word · variableName       in Program › ForStatement › SwitchStatement › CaseClause › List › Command › CommandName
+39 │     end
+   │     └─┴─ end · keyword
+   │          in Program › ForStatement › SwitchStatement
+40 │ end
+   │ └─┴─ end · keyword
+   │      in Program › ForStatement
+41 │
+42 │ set -l count (count $argv)
+   │ └─┤ └┤ └───┤ │└───┤ └───┤└─ ")" · punctuation         in Program › Command › CommandSubstitution
+   │   │  │     │ │    │     └── Variable · variableName   in Program › Command › CommandSubstitution › Command
+   │   │  │     │ │    └──────── Word · variableName       in Program › Command › CommandSubstitution › Command › CommandName
+   │   │  │     │ └───────────── "(" · punctuation         in Program › Command › CommandSubstitution
+   │   │  │     └─────────────── Word                      in Program › Command
+   │   │  └───────────────────── Option · propertyName     in Program › Command
+   │   └──────────────────────── Word · variableName       in Program › Command › CommandName
+43 │ echo "Arguments: $argv[1..2] of $count" | string upper
+   │ └──┤ │           └───┤││└┤││└──┤└────┤│ │ └────┤ └───┴─ Word                      in Program › Pipeline › Command
+   │    │ │               │││ │││   │     ││ │      └─────── Word · variableName       in Program › Pipeline › Command › CommandName
+   │    │ │               │││ │││   │     ││ └────────────── "|" · operator            in Program › Pipeline
+   │    │ │               │││ │││   │     │└──────────────── "\"" · string             in Program › Pipeline › Command › String
+   │    │ │               │││ │││   │     └───────────────── Variable · variableName   in Program › Pipeline › Command › String
+   │    │ │               │││ │││   └─────────────────────── String · string           in Program › Pipeline › Command
+   │    │ │               │││ ││└─────────────────────────── "]" · punctuation         in Program › Pipeline › Command › String › Index
+   │    │ │               │││ │└──────────────────────────── Number · number           in Program › Pipeline › Command › String › Index
+   │    │ │               │││ └───────────────────────────── ".." · operator           in Program › Pipeline › Command › String › Index
+   │    │ │               ││└─────────────────────────────── Number · number           in Program › Pipeline › Command › String › Index
+   │    │ │               │└──────────────────────────────── "[" · punctuation         in Program › Pipeline › Command › String › Index
+   │    │ │               └───────────────────────────────── Variable · variableName   in Program › Pipeline › Command › String
+   │    │ └───────────────────────────────────────────────── "\"" · string             in Program › Pipeline › Command › String
+   │    └─────────────────────────────────────────────────── Word · variableName       in Program › Pipeline › Command › CommandName

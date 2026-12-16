@@ -1,0 +1,116 @@
+ 1 │ echo out > file.txt
+   │ └──┤ └─┤ │ └──────┴─ Word                  in Program › Command › Redirect
+   │    │   │ └────────── ">" · operator        in Program › Command › Redirect
+   │    │   └──────────── Word                  in Program › Command
+   │    └──────────────── Word · variableName   in Program › Command › CommandName
+ 2 │ echo more >> file.txt
+   │ └──┤ └──┤ └┤ └──────┴─ Word                  in Program › Command › Redirect
+   │    │    │  └────────── ">>" · operator       in Program › Command › Redirect
+   │    │    └───────────── Word                  in Program › Command
+   │    └────────────────── Word · variableName   in Program › Command › CommandName
+ 3 │ echo noclobber >? file.txt
+   │ └──┤ └───────┤ └┤ └──────┴─ Word                  in Program › Command › Redirect
+   │    │         │  └────────── ">?" · operator       in Program › Command › Redirect
+   │    │         └───────────── Word                  in Program › Command
+   │    └─────────────────────── Word · variableName   in Program › Command › CommandName
+ 4 │ cat < input.txt
+   │ └─┤ │ └───────┴─ Word                  in Program › Command › Redirect
+   │   │ └─────────── "<" · operator        in Program › Command › Redirect
+   │   └───────────── Word · variableName   in Program › Command › CommandName
+ 5 │ echo error 2> errors.log
+   │ └──┤ └───┤ ││ └────────┴─ Word                      in Program › Command › Redirect
+   │    │     │ │└──────────── ">" · operator            in Program › Command › Redirect
+   │    │     │ └───────────── FileDescriptor · number   in Program › Command › Redirect
+   │    │     └─────────────── Word                      in Program › Command
+   │    └───────────────────── Word · variableName       in Program › Command › CommandName
+ 6 │ echo both &> all.log
+   │ └──┤ └──┤ └┤ └─────┴─ Word                  in Program › Command › Redirect
+   │    │    │  └───────── "&>" · operator       in Program › Command › Redirect
+   │    │    └──────────── Word                  in Program › Command
+   │    └───────────────── Word · variableName   in Program › Command › CommandName
+ 7 │ echo append &>> all.log
+   │ └──┤ └────┤ └─┤ └─────┴─ Word                  in Program › Command › Redirect
+   │    │      │   └───────── "&>>" · operator      in Program › Command › Redirect
+   │    │      └───────────── Word                  in Program › Command
+   │    └──────────────────── Word · variableName   in Program › Command › CommandName
+ 8 │ echo to stderr >&2
+   │ └──┤ └┤ └────┤ └┤└─ Word                  in Program › Command › Redirect
+   │    │  │      │  └── ">&" · operator       in Program › Command › Redirect
+   │    │  │      └───── Word                  in Program › Command
+   │    │  └──────────── Word                  in Program › Command
+   │    └─────────────── Word · variableName   in Program › Command › CommandName
+ 9 │ command 2>&1 | less
+   │ └─────┤ │└┤│ │ └──┴─ Word · variableName   in Program › Pipeline › Command › CommandName
+   │       │ │ ││ └────── "|" · operator        in Program › Pipeline
+   │       │ │ │└──────── Word                  in Program › Pipeline › Command › Redirect
+   │       │ │ └───────── ">&" · operator       in Program › Pipeline › Command › Redirect
+   │       │ └─────────── Word · variableName   in Program › Pipeline › Command › CommandName
+   │       └───────────── command · keyword     in Program › Pipeline › Command
+10 │ command 2>/dev/null
+   │ └─────┤ ││└───────┴─ Word                  in Program › Command › Redirect
+   │       │ │└────────── ">" · operator        in Program › Command › Redirect
+   │       │ └─────────── Word · variableName   in Program › Command › CommandName
+   │       └───────────── command · keyword     in Program › Command
+11 │ echo close 3>&-
+   │ └──┤ └───┤ │└┤└─ Word                      in Program › Command › Redirect
+   │    │     │ │ └── ">&" · operator           in Program › Command › Redirect
+   │    │     │ └──── FileDescriptor · number   in Program › Command › Redirect
+   │    │     └────── Word                      in Program › Command
+   │    └──────────── Word · variableName       in Program › Command › CommandName
+12 │ echo stderr 2>| grep x
+   │ └──┤ └────┤ └─┤ └──┤ └─ Word                  in Program › Pipeline › Command
+   │    │      │   │    └─── Word · variableName   in Program › Pipeline › Command › CommandName
+   │    │      │   └──────── "|" · operator        in Program › Pipeline
+   │    │      └──────────── Word                  in Program › Pipeline › Command
+   │    └─────────────────── Word · variableName   in Program › Pipeline › Command › CommandName
+13 │ echo all &| tee log
+   │ └──┤ └─┤ └┤ └─┤ └─┴─ Word                  in Program › Pipeline › Command
+   │    │   │  │   └───── Word · variableName   in Program › Pipeline › Command › CommandName
+   │    │   │  └───────── "&|" · operator       in Program › Pipeline
+   │    │   └──────────── Word                  in Program › Pipeline › Command
+   │    └──────────────── Word · variableName   in Program › Pipeline › Command › CommandName
+14 │ make |& tee build.log
+   │ └──┤ └┤ └─┤ └───────┴─ Word                  in Program › Pipeline › Command
+   │    │  │   └─────────── Word · variableName   in Program › Pipeline › Command › CommandName
+   │    │  └─────────────── "|&" · operator       in Program › Pipeline
+   │    └────────────────── Word · variableName   in Program › Pipeline › Command › CommandName
+15 │ echo a | tr a b | cat
+   │ └──┤ │ │ └┤ │ │ │ └─┴─ Word · variableName   in Program › Pipeline › Command › CommandName
+   │    │ │ │  │ │ │ └───── "|" · operator        in Program › Pipeline
+   │    │ │ │  │ │ └─────── Word                  in Program › Pipeline › Command
+   │    │ │ │  │ └───────── Word                  in Program › Pipeline › Command
+   │    │ │ │  └─────────── Word · variableName   in Program › Pipeline › Command › CommandName
+   │    │ │ └────────────── "|" · operator        in Program › Pipeline
+   │    │ └──────────────── Word                  in Program › Pipeline › Command
+   │    └────────────────── Word · variableName   in Program › Pipeline › Command › CommandName
+16 │ echo a |
+   │ └──┤ │ └─ "|" · operator        in Program › Pipeline
+   │    │ └─── Word                  in Program › Pipeline › Command
+   │    └───── Word · variableName   in Program › Pipeline › Command › CommandName
+17 │     cat
+   │     └─┴─ Word · variableName
+   │          in Program › Pipeline › Command › CommandName
+18 │ echo a &&
+   │ └──┤ │ └┴─ "&&" · operator       in Program › List
+   │    │ └──── Word                  in Program › List › Command
+   │    └────── Word · variableName   in Program › List › Command › CommandName
+19 │     echo b ||
+   │     └──┤ │ └┴─ "||" · operator       in Program › List
+   │        │ └──── Word                  in Program › List › Command
+   │        └────── Word · variableName   in Program › List › Command › CommandName
+20 │     echo c
+   │     └──┤ └─ Word                  in Program › List › Command
+   │        └─── Word · variableName   in Program › List › Command › CommandName
+21 │ sleep 10 &
+   │ └───┤ └┤ └─ "&" · punctuation     in Program
+   │     │  └─── Word                  in Program › Command
+   │     └────── Word · variableName   in Program › Command › CommandName
+22 │ echo a \
+   │ └──┤ └─ Word                  in Program › Pipeline › Command
+   │    └─── Word · variableName   in Program › Pipeline › Command › CommandName
+23 │     # a comment line keeps the continuation
+   │     └─────────────────────────────────────┴─ Comment · comment
+   │                                              in Program › Pipeline
+24 │     | cat
+   │     │ └─┴─ Word · variableName   in Program › Pipeline › Command › CommandName
+   │     └───── "|" · operator        in Program › Pipeline

@@ -1,0 +1,89 @@
+ 1 │ echo hello world
+   │ └──┤ └───┤ └───┴─ Word                  in Program › Command
+   │    │     └─────── Word                  in Program › Command
+   │    └───────────── Word · variableName   in Program › Command › CommandName
+ 2 │ ls -la --color=auto ~/projects
+   │ └┤ └─┤ └──────────┤ └────────┴─ Word                    in Program › Command
+   │  │   │            └──────────── Option · propertyName   in Program › Command
+   │  │   └───────────────────────── Option · propertyName   in Program › Command
+   │  └───────────────────────────── Word · variableName     in Program › Command › CommandName
+ 3 │ set -gx PATH /usr/local/bin $PATH
+   │ └─┤ └─┤ └──┤ └────────────┤ └───┴─ Variable · variableName   in Program › Command
+   │   │   │    │              └─────── Word                      in Program › Command
+   │   │   │    └────────────────────── Word                      in Program › Command
+   │   │   └─────────────────────────── Option · propertyName     in Program › Command
+   │   └─────────────────────────────── Word · variableName       in Program › Command › CommandName
+ 4 │ set -e fish_user_paths[1]
+   │ └─┤ └┤ └────────────────┴─ Word                    in Program › Command
+   │   │  └──────────────────── Option · propertyName   in Program › Command
+   │   └─────────────────────── Word · variableName     in Program › Command › CommandName
+ 5 │ set -U fish_color_command blue
+   │ └─┤ └┤ └────────────────┤ └──┴─ Word                    in Program › Command
+   │   │  │                  └────── Word                    in Program › Command
+   │   │  └───────────────────────── Option · propertyName   in Program › Command
+   │   └──────────────────────────── Word · variableName     in Program › Command › CommandName
+ 6 │ FOO=1 BAR=two env
+   │ └─┤││ └─┤│└─┤ └─┴─ Word · variableName                      in Program › Command › CommandName
+   │   │││   ││  └───── Word                                     in Program › Assignment
+   │   │││   │└──────── "=" · operator                           in Program › Assignment
+   │   │││   └───────── VariableName · variableName.definition   in Program › Assignment
+   │   ││└───────────── Word                                     in Program › Assignment
+   │   │└────────────── "=" · operator                           in Program › Assignment
+   │   └─────────────── VariableName · variableName.definition   in Program › Assignment
+ 7 │ command ls -l
+   │ └─────┤ └┤ └┴─ Option · propertyName   in Program › Command
+   │       │  └──── Word · variableName     in Program › Command › CommandName
+   │       └─────── command · keyword       in Program › Command
+ 8 │ command -v git
+   │ └─────┤ └┤ └─┴─ Word                    in Program › Command
+   │       │  └───── Option · propertyName   in Program › Command
+   │       └──────── Word · variableName     in Program › Command › CommandName
+ 9 │ builtin echo builtin
+   │ └─────┤ └──┤ └─────┴─ Word                  in Program › Command
+   │       │    └───────── Word · variableName   in Program › Command › CommandName
+   │       └────────────── builtin · keyword     in Program › Command
+10 │ exec fish -l
+   │ └──┤ └──┤ └┴─ Option · propertyName   in Program › Command
+   │    │    └──── Word · variableName     in Program › Command › CommandName
+   │    └───────── exec · keyword          in Program › Command
+11 │ time sleep 1
+   │ └──┤ └───┤ └─ Word                  in Program › Pipeline › Command
+   │    │     └─── Word · variableName   in Program › Pipeline › Command › CommandName
+   │    └───────── time · keyword        in Program › Pipeline
+12 │ string split , a,b,c
+   │ └────┤ └───┤ │ └───┴─ Word                  in Program › Command
+   │      │     │ └─────── Word                  in Program › Command
+   │      │     └───────── Word                  in Program › Command
+   │      └─────────────── Word · variableName   in Program › Command › CommandName
+13 │ math 1 + 2 '*' 3
+   │ └──┤ │ │ │ │ │ └─ Word                  in Program › Command
+   │    │ │ │ │ │ └─── "'" · string          in Program › Command › RawString
+   │    │ │ │ │ └───── "'" · string          in Program › Command › RawString
+   │    │ │ │ └─────── Word                  in Program › Command
+   │    │ │ └───────── Word                  in Program › Command
+   │    │ └─────────── Word                  in Program › Command
+   │    └───────────── Word · variableName   in Program › Command › CommandName
+14 │ complete -c mytool -s h -l help -d 'Show help'
+   │ └──────┤ └┤ └────┤ └┤ │ └┤ └──┤ └┤ │         └─ "'" · string            in Program › Command › RawString
+   │        │  │      │  │ │  │    │  │ └─────────── "'" · string            in Program › Command › RawString
+   │        │  │      │  │ │  │    │  └───────────── Option · propertyName   in Program › Command
+   │        │  │      │  │ │  │    └──────────────── Word                    in Program › Command
+   │        │  │      │  │ │  └───────────────────── Option · propertyName   in Program › Command
+   │        │  │      │  │ └──────────────────────── Word                    in Program › Command
+   │        │  │      │  └────────────────────────── Option · propertyName   in Program › Command
+   │        │  │      └───────────────────────────── Word                    in Program › Command
+   │        │  └──────────────────────────────────── Option · propertyName   in Program › Command
+   │        └─────────────────────────────────────── Word · variableName     in Program › Command › CommandName
+15 │ bind \cr history-search
+   │ └──┤ └─┤ └────────────┴─ Word                  in Program › Command
+   │    │   └──────────────── Escape · string2      in Program › Command
+   │    └──────────────────── Word · variableName   in Program › Command › CommandName
+16 │ status is-interactive
+   │ └────┤ └────────────┴─ Word                  in Program › Command
+   │      └──────────────── Word · variableName   in Program › Command › CommandName
+17 │ echo a&b a=b [ok] x,y
+   │ └──┤ └─┤ └─┤ └──┤ └─┴─ Word                  in Program › Command
+   │    │   │   │    └───── Word                  in Program › Command
+   │    │   │   └────────── Word                  in Program › Command
+   │    │   └────────────── Word                  in Program › Command
+   │    └────────────────── Word · variableName   in Program › Command › CommandName
