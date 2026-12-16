@@ -1,0 +1,292 @@
+ 1 │ let x = 5
+   │ └─┤ │ │ └─ Number · number
+   │   │ │ └─── "=" · operator
+   │   │ └───── VariableName · variableName.definition
+   │   └─────── let · keyword
+   │            in Program › LetStatement
+ 2 │ mut y: int = 0
+   │ └─┤ ││ └─┤ │ └─ Number · number                          in Program › LetStatement
+   │   │ ││   │ └─── "=" · operator                           in Program › LetStatement
+   │   │ ││   └───── TypeName · typeName                      in Program › LetStatement › Type
+   │   │ │└───────── ":" · punctuation                        in Program › LetStatement
+   │   │ └────────── VariableName · variableName.definition   in Program › LetStatement
+   │   └──────────── mut · keyword                            in Program › LetStatement
+ 3 │ const NAME = "nu"
+   │ └───┤ └──┤ │ │  └─ "\"" · string                            in Program › LetStatement › String
+   │     │    │ │ └──── "\"" · string                            in Program › LetStatement › String
+   │     │    │ └────── "=" · operator                           in Program › LetStatement
+   │     │    └──────── VariableName · variableName.definition   in Program › LetStatement
+   │     └───────────── const · keyword                          in Program › LetStatement
+ 4 │ let files = ls | length
+   │ └─┤ └───┤ │ └┤ │ └────┴─ CommandName · variableName               in Program › LetStatement › Pipeline › Command
+   │   │     │ │  │ └──────── "|" · operator                           in Program › LetStatement › Pipeline
+   │   │     │ │  └────────── CommandName · variableName               in Program › LetStatement › Pipeline › Command
+   │   │     │ └───────────── "=" · operator                           in Program › LetStatement
+   │   │     └─────────────── VariableName · variableName.definition   in Program › LetStatement
+   │   └───────────────────── let · keyword                            in Program › LetStatement
+ 5 │
+ 6 │ if $x > 3 {
+   │ └┤ └┤ │ │ └─ "{" · punctuation         in Program › IfExpression › Block
+   │  │  │ │ └─── Number · number           in Program › IfExpression › BinaryExpression
+   │  │  │ └───── CompareOp · operator      in Program › IfExpression › BinaryExpression
+   │  │  └─────── Variable · variableName   in Program › IfExpression › BinaryExpression
+   │  └────────── if · keyword              in Program › IfExpression
+ 7 │   print "big"
+   │   └───┤ │   └─ "\"" · string                in Program › IfExpression › Block › Command › String
+   │       │ └───── "\"" · string                in Program › IfExpression › Block › Command › String
+   │       └─────── CommandName · variableName   in Program › IfExpression › Block › Command
+ 8 │ } else if $x == 3 {
+   │ │ └──┤ └┤ └┤ └┤ │ └─ "{" · punctuation         in Program › IfExpression › IfExpression › Block
+   │ │    │  │  │  │ └─── Number · number           in Program › IfExpression › IfExpression › BinaryExpression
+   │ │    │  │  │  └───── CompareOp · operator      in Program › IfExpression › IfExpression › BinaryExpression
+   │ │    │  │  └──────── Variable · variableName   in Program › IfExpression › IfExpression › BinaryExpression
+   │ │    │  └─────────── if · keyword              in Program › IfExpression › IfExpression
+   │ │    └────────────── else · keyword            in Program › IfExpression
+   │ └─────────────────── "}" · punctuation         in Program › IfExpression › Block
+ 9 │   print "three"
+   │   └───┤ │     └─ "\"" · string                in Program › IfExpression › IfExpression › Block › Command › String
+   │       │ └─────── "\"" · string                in Program › IfExpression › IfExpression › Block › Command › String
+   │       └───────── CommandName · variableName   in Program › IfExpression › IfExpression › Block › Command
+10 │ } else {
+   │ │ └──┤ └─ "{" · punctuation   in Program › IfExpression › IfExpression › Block
+   │ │    └─── else · keyword      in Program › IfExpression › IfExpression
+   │ └──────── "}" · punctuation   in Program › IfExpression › IfExpression › Block
+11 │   print "small"
+   │   └───┤ │     └─ "\"" · string                in Program › IfExpression › IfExpression › Block › Command › String
+   │       │ └─────── "\"" · string                in Program › IfExpression › IfExpression › Block › Command › String
+   │       └───────── CommandName · variableName   in Program › IfExpression › IfExpression › Block › Command
+12 │ }
+   │ └─ "}" · punctuation
+   │    in Program › IfExpression › IfExpression › Block
+13 │
+14 │ let label = if $x mod 2 == 0 { "even" } else { "odd" }
+   │ └─┤ └───┤ │ └┤ └┤ └─┤ │ └┤ │ │ │    │ │ └──┤ │ │   │ └─ "}" · punctuation                        in Program › LetStatement › IfExpression › Block
+   │   │     │ │  │  │   │ │  │ │ │ │    │ │    │ │ │   └─── "\"" · string                            in Program › LetStatement › IfExpression › Block › String
+   │   │     │ │  │  │   │ │  │ │ │ │    │ │    │ │ └─────── "\"" · string                            in Program › LetStatement › IfExpression › Block › String
+   │   │     │ │  │  │   │ │  │ │ │ │    │ │    │ └───────── "{" · punctuation                        in Program › LetStatement › IfExpression › Block
+   │   │     │ │  │  │   │ │  │ │ │ │    │ │    └─────────── else · keyword                           in Program › LetStatement › IfExpression
+   │   │     │ │  │  │   │ │  │ │ │ │    │ └──────────────── "}" · punctuation                        in Program › LetStatement › IfExpression › Block
+   │   │     │ │  │  │   │ │  │ │ │ │    └────────────────── "\"" · string                            in Program › LetStatement › IfExpression › Block › String
+   │   │     │ │  │  │   │ │  │ │ │ └─────────────────────── "\"" · string                            in Program › LetStatement › IfExpression › Block › String
+   │   │     │ │  │  │   │ │  │ │ └───────────────────────── "{" · punctuation                        in Program › LetStatement › IfExpression › Block
+   │   │     │ │  │  │   │ │  │ └─────────────────────────── Number · number                          in Program › LetStatement › IfExpression › BinaryExpression
+   │   │     │ │  │  │   │ │  └───────────────────────────── CompareOp · operator                     in Program › LetStatement › IfExpression › BinaryExpression
+   │   │     │ │  │  │   │ └──────────────────────────────── Number · number                          in Program › LetStatement › IfExpression › BinaryExpression › BinaryExpression
+   │   │     │ │  │  │   └────────────────────────────────── ArithOp · operator                       in Program › LetStatement › IfExpression › BinaryExpression › BinaryExpression
+   │   │     │ │  │  └────────────────────────────────────── Variable · variableName                  in Program › LetStatement › IfExpression › BinaryExpression › BinaryExpression
+   │   │     │ │  └───────────────────────────────────────── if · keyword                             in Program › LetStatement › IfExpression
+   │   │     │ └──────────────────────────────────────────── "=" · operator                           in Program › LetStatement
+   │   │     └────────────────────────────────────────────── VariableName · variableName.definition   in Program › LetStatement
+   │   └──────────────────────────────────────────────────── let · keyword                            in Program › LetStatement
+15 │
+16 │ match $x {
+   │ └───┤ └┤ └─ "{" · punctuation         in Program › MatchExpression › MatchBlock
+   │     │  └─── Variable · variableName   in Program › MatchExpression
+   │     └────── match · keyword           in Program › MatchExpression
+17 │   1 => "one",
+   │   │ └┤ │   │└─ "," · punctuation   in Program › MatchExpression › MatchBlock
+   │   │  │ │   └── "\"" · string       in Program › MatchExpression › MatchBlock › MatchArm › String
+   │   │  │ └────── "\"" · string       in Program › MatchExpression › MatchBlock › MatchArm › String
+   │   │  └──────── "=>" · operator     in Program › MatchExpression › MatchBlock › MatchArm
+   │   └─────────── Number · number     in Program › MatchExpression › MatchBlock › MatchArm
+18 │   2 | 3 => "few"
+   │   │ │ │ └┤ │   └─ "\"" · string     in Program › MatchExpression › MatchBlock › MatchArm › String
+   │   │ │ │  │ └───── "\"" · string     in Program › MatchExpression › MatchBlock › MatchArm › String
+   │   │ │ │  └─────── "=>" · operator   in Program › MatchExpression › MatchBlock › MatchArm
+   │   │ │ └────────── Number · number   in Program › MatchExpression › MatchBlock › MatchArm
+   │   │ └──────────── "|" · operator    in Program › MatchExpression › MatchBlock › MatchArm
+   │   └────────────── Number · number   in Program › MatchExpression › MatchBlock › MatchArm
+19 │   4..10 => "many"
+   │   │└┤└┤ └┤ │    └─ "\"" · string        in Program › MatchExpression › MatchBlock › MatchArm › String
+   │   │ │ │  │ └────── "\"" · string        in Program › MatchExpression › MatchBlock › MatchArm › String
+   │   │ │ │  └──────── "=>" · operator      in Program › MatchExpression › MatchBlock › MatchArm
+   │   │ │ └─────────── Number · number      in Program › MatchExpression › MatchBlock › MatchArm › Range
+   │   │ └───────────── RangeOp · operator   in Program › MatchExpression › MatchBlock › MatchArm › Range
+   │   └─────────────── Number · number      in Program › MatchExpression › MatchBlock › MatchArm › Range
+20 │   $n if $n < 0 => "negative"
+   │   └┤ └┤ └┤ │ │ └┤ │        └─ "\"" · string             in Program › MatchExpression › MatchBlock › MatchArm › String
+   │    │  │  │ │ │  │ └────────── "\"" · string             in Program › MatchExpression › MatchBlock › MatchArm › String
+   │    │  │  │ │ │  └──────────── "=>" · operator           in Program › MatchExpression › MatchBlock › MatchArm
+   │    │  │  │ │ └─────────────── Number · number           in Program › MatchExpression › MatchBlock › MatchArm › BinaryExpression
+   │    │  │  │ └───────────────── CompareOp · operator      in Program › MatchExpression › MatchBlock › MatchArm › BinaryExpression
+   │    │  │  └─────────────────── Variable · variableName   in Program › MatchExpression › MatchBlock › MatchArm › BinaryExpression
+   │    │  └────────────────────── if · keyword              in Program › MatchExpression › MatchBlock › MatchArm
+   │    └───────────────────────── Variable · variableName   in Program › MatchExpression › MatchBlock › MatchArm
+21 │   [$a, $b] => $a
+   │   │└┤│ └┤│ └┤ └┴─ Variable · variableName   in Program › MatchExpression › MatchBlock › MatchArm
+   │   │ ││  ││  └──── "=>" · operator           in Program › MatchExpression › MatchBlock › MatchArm
+   │   │ ││  │└─────── "]" · punctuation         in Program › MatchExpression › MatchBlock › MatchArm › List
+   │   │ ││  └──────── Variable · variableName   in Program › MatchExpression › MatchBlock › MatchArm › List
+   │   │ │└─────────── "," · punctuation         in Program › MatchExpression › MatchBlock › MatchArm › List
+   │   │ └──────────── Variable · variableName   in Program › MatchExpression › MatchBlock › MatchArm › List
+   │   └────────────── "[" · punctuation         in Program › MatchExpression › MatchBlock › MatchArm › List
+22 │   {name: $n} => $n
+   │   │└──┤│ └┤│ └┤ └┴─ Variable · variableName       in Program › MatchExpression › MatchBlock › MatchArm
+   │   │   ││  ││  └──── "=>" · operator               in Program › MatchExpression › MatchBlock › MatchArm
+   │   │   ││  │└─────── "}" · punctuation             in Program › MatchExpression › MatchBlock › MatchArm › Record
+   │   │   ││  └──────── Variable · variableName       in Program › MatchExpression › MatchBlock › MatchArm › Record › RecordEntry
+   │   │   │└─────────── ":" · punctuation             in Program › MatchExpression › MatchBlock › MatchArm › Record › RecordEntry
+   │   │   └──────────── PropertyName · propertyName   in Program › MatchExpression › MatchBlock › MatchArm › Record › RecordEntry
+   │   └──────────────── "{" · punctuation             in Program › MatchExpression › MatchBlock › MatchArm › Record
+23 │   null => "none"
+   │   └──┤ └┤ │    └─ "\"" · string     in Program › MatchExpression › MatchBlock › MatchArm › String
+   │      │  │ └────── "\"" · string     in Program › MatchExpression › MatchBlock › MatchArm › String
+   │      │  └──────── "=>" · operator   in Program › MatchExpression › MatchBlock › MatchArm
+   │      └─────────── Null · keyword    in Program › MatchExpression › MatchBlock › MatchArm
+24 │   _ => { "other" }
+   │   │ └┤ │ │     │ └─ "}" · punctuation   in Program › MatchExpression › MatchBlock › MatchArm › Block
+   │   │  │ │ │     └─── "\"" · string       in Program › MatchExpression › MatchBlock › MatchArm › Block › String
+   │   │  │ │ └───────── "\"" · string       in Program › MatchExpression › MatchBlock › MatchArm › Block › String
+   │   │  │ └─────────── "{" · punctuation   in Program › MatchExpression › MatchBlock › MatchArm › Block
+   │   │  └───────────── "=>" · operator     in Program › MatchExpression › MatchBlock › MatchArm
+   │   └──────────────── BareWord · string   in Program › MatchExpression › MatchBlock › MatchArm
+25 │ }
+   │ └─ "}" · punctuation
+   │    in Program › MatchExpression › MatchBlock
+26 │
+27 │ for item in [1 2 3] {
+   │ └─┤ └──┤ └┤ ││ │ ││ └─ "{" · punctuation                        in Program › ForStatement › Block
+   │   │    │  │ ││ │ │└─── "]" · punctuation                        in Program › ForStatement › List
+   │   │    │  │ ││ │ └──── Number · number                          in Program › ForStatement › List
+   │   │    │  │ ││ └────── Number · number                          in Program › ForStatement › List
+   │   │    │  │ │└──────── Number · number                          in Program › ForStatement › List
+   │   │    │  │ └───────── "[" · punctuation                        in Program › ForStatement › List
+   │   │    │  └─────────── in · keyword                             in Program › ForStatement
+   │   │    └────────────── VariableName · variableName.definition   in Program › ForStatement
+   │   └─────────────────── for · keyword                            in Program › ForStatement
+28 │   if $item == 2 { continue }
+   │   └┤ └───┤ └┤ │ │ └──────┤ └─ "}" · punctuation         in Program › ForStatement › Block › IfExpression › Block
+   │    │     │  │ │ │        └─── continue · keyword        in Program › ForStatement › Block › IfExpression › Block › ContinueStatement
+   │    │     │  │ │ └──────────── "{" · punctuation         in Program › ForStatement › Block › IfExpression › Block
+   │    │     │  │ └────────────── Number · number           in Program › ForStatement › Block › IfExpression › BinaryExpression
+   │    │     │  └──────────────── CompareOp · operator      in Program › ForStatement › Block › IfExpression › BinaryExpression
+   │    │     └─────────────────── Variable · variableName   in Program › ForStatement › Block › IfExpression › BinaryExpression
+   │    └───────────────────────── if · keyword              in Program › ForStatement › Block › IfExpression
+29 │   print $item
+   │   └───┤ └───┴─ Variable · variableName
+   │       └─────── CommandName · variableName
+   │                in Program › ForStatement › Block › Command
+30 │ }
+   │ └─ "}" · punctuation
+   │    in Program › ForStatement › Block
+31 │
+32 │ while $y < 10 {
+   │ └───┤ └┤ │ └┤ └─ "{" · punctuation         in Program › WhileStatement › Block
+   │     │  │ │  └─── Number · number           in Program › WhileStatement › BinaryExpression
+   │     │  │ └────── CompareOp · operator      in Program › WhileStatement › BinaryExpression
+   │     │  └──────── Variable · variableName   in Program › WhileStatement › BinaryExpression
+   │     └─────────── while · keyword           in Program › WhileStatement
+33 │   $y += 1
+   │   └┤ └┤ └─ Number · number
+   │    │  └─── UpdateOp · operator
+   │    └────── Variable · variableName
+   │            in Program › WhileStatement › Block › Assignment
+34 │ }
+   │ └─ "}" · punctuation
+   │    in Program › WhileStatement › Block
+35 │
+36 │ loop {
+   │ └──┤ └─ "{" · punctuation   in Program › LoopStatement › Block
+   │    └─── loop · keyword      in Program › LoopStatement
+37 │   if $y > 20 { break }
+   │   └┤ └┤ │ └┤ │ └───┤ └─ "}" · punctuation         in Program › LoopStatement › Block › IfExpression › Block
+   │    │  │ │  │ │     └─── break · keyword           in Program › LoopStatement › Block › IfExpression › Block › BreakStatement
+   │    │  │ │  │ └───────── "{" · punctuation         in Program › LoopStatement › Block › IfExpression › Block
+   │    │  │ │  └─────────── Number · number           in Program › LoopStatement › Block › IfExpression › BinaryExpression
+   │    │  │ └────────────── CompareOp · operator      in Program › LoopStatement › Block › IfExpression › BinaryExpression
+   │    │  └──────────────── Variable · variableName   in Program › LoopStatement › Block › IfExpression › BinaryExpression
+   │    └─────────────────── if · keyword              in Program › LoopStatement › Block › IfExpression
+38 │   $y = $y + 1
+   │   └┤ │ └┤ │ └─ Number · number           in Program › LoopStatement › Block › Assignment › BinaryExpression
+   │    │ │  │ └─── ArithOp · operator        in Program › LoopStatement › Block › Assignment › BinaryExpression
+   │    │ │  └───── Variable · variableName   in Program › LoopStatement › Block › Assignment › BinaryExpression
+   │    │ └──────── "=" · operator            in Program › LoopStatement › Block › Assignment
+   │    └────────── Variable · variableName   in Program › LoopStatement › Block › Assignment
+39 │ }
+   │ └─ "}" · punctuation
+   │    in Program › LoopStatement › Block
+40 │
+41 │ def check [] {
+   │ └─┤ └───┤ ││ └─ "{" · punctuation                        in Program › DefStatement › Block
+   │   │     │ │└─── "]" · punctuation                        in Program › DefStatement › Signature
+   │   │     │ └──── "[" · punctuation                        in Program › DefStatement › Signature
+   │   │     └────── FunctionName · variableName.definition   in Program › DefStatement
+   │   └──────────── def · keyword                            in Program › DefStatement
+42 │   return 1
+   │   └────┤ └─ Number · number
+   │        └─── return · keyword
+   │             in Program › DefStatement › Block › ReturnStatement
+43 │ }
+   │ └─ "}" · punctuation
+   │    in Program › DefStatement › Block
+44 │
+45 │ try {
+   │ └─┤ └─ "{" · punctuation   in Program › TryExpression › Block
+   │   └─── try · keyword       in Program › TryExpression
+46 │   error make {msg: "boom"}
+   │   └────────┤ │└─┤│ │    │└─ "}" · punctuation             in Program › TryExpression › Block › Command › Record
+   │            │ │  ││ │    └── "\"" · string                 in Program › TryExpression › Block › Command › Record › RecordEntry › String
+   │            │ │  ││ └─────── "\"" · string                 in Program › TryExpression › Block › Command › Record › RecordEntry › String
+   │            │ │  │└───────── ":" · punctuation             in Program › TryExpression › Block › Command › Record › RecordEntry
+   │            │ │  └────────── PropertyName · propertyName   in Program › TryExpression › Block › Command › Record › RecordEntry
+   │            │ └───────────── "{" · punctuation             in Program › TryExpression › Block › Command › Record
+   │            └─────────────── CommandName · variableName    in Program › TryExpression › Block › Command
+47 │ } catch {|e|
+   │ │ └───┤ │││└─ "|" · operator                            in Program › TryExpression › Closure › ClosureParameters
+   │ │     │ ││└── ParameterName · variableName.definition   in Program › TryExpression › Closure › ClosureParameters › Parameter
+   │ │     │ │└─── "|" · operator                            in Program › TryExpression › Closure › ClosureParameters
+   │ │     │ └──── "{" · punctuation                         in Program › TryExpression › Closure
+   │ │     └────── catch · keyword                           in Program › TryExpression
+   │ └──────────── "}" · punctuation                         in Program › TryExpression › Block
+48 │   print $e.msg
+   │   └───┤ └┤│└─┴─ PropertyName · propertyName   in Program › TryExpression › Closure › Command › CellPath
+   │       │  │└──── "." · punctuation             in Program › TryExpression › Closure › Command › CellPath
+   │       │  └───── Variable · variableName       in Program › TryExpression › Closure › Command
+   │       └──────── CommandName · variableName    in Program › TryExpression › Closure › Command
+49 │ } finally {
+   │ │ └─────┤ └─ "{" · punctuation   in Program › TryExpression › Block
+   │ │       └─── finally · keyword   in Program › TryExpression
+   │ └─────────── "}" · punctuation   in Program › TryExpression › Closure
+50 │   print done
+   │   └───┤ └──┴─ BareWord · string
+   │       └────── CommandName · variableName
+   │               in Program › TryExpression › Block › Command
+51 │ }
+   │ └─ "}" · punctuation
+   │    in Program › TryExpression › Block
+52 │
+53 │ try { risky } catch { print failed }
+   │ └─┤ │ └───┤ │ └───┤ │ └───┤ └────┤ └─ "}" · punctuation            in Program › TryExpression › Block
+   │   │ │     │ │     │ │     │      └─── BareWord · string            in Program › TryExpression › Block › Command
+   │   │ │     │ │     │ │     └────────── CommandName · variableName   in Program › TryExpression › Block › Command
+   │   │ │     │ │     │ └──────────────── "{" · punctuation            in Program › TryExpression › Block
+   │   │ │     │ │     └────────────────── catch · keyword              in Program › TryExpression
+   │   │ │     │ └──────────────────────── "}" · punctuation            in Program › TryExpression › Block
+   │   │ │     └────────────────────────── CommandName · variableName   in Program › TryExpression › Block › Command
+   │   │ └──────────────────────────────── "{" · punctuation            in Program › TryExpression › Block
+   │   └────────────────────────────────── try · keyword                in Program › TryExpression
+54 │
+55 │ if true { } else { }
+   │ └┤ └──┤ │ │ └──┤ │ └─ "}" · punctuation   in Program › IfExpression › Block
+   │  │    │ │ │    │ └─── "{" · punctuation   in Program › IfExpression › Block
+   │  │    │ │ │    └───── else · keyword      in Program › IfExpression
+   │  │    │ │ └────────── "}" · punctuation   in Program › IfExpression › Block
+   │  │    │ └──────────── "{" · punctuation   in Program › IfExpression › Block
+   │  │    └────────────── Boolean · bool      in Program › IfExpression
+   │  └─────────────────── if · keyword        in Program › IfExpression
+56 │ do { }
+   │ └┤ │ └─ "}" · punctuation            in Program › Command › Block
+   │  │ └─── "{" · punctuation            in Program › Command › Block
+   │  └───── CommandName · variableName   in Program › Command
+57 │ ls | each { }
+   │ └┤ │ └──┤ │ └─ "}" · punctuation            in Program › Pipeline › Command › Block
+   │  │ │    │ └─── "{" · punctuation            in Program › Pipeline › Command › Block
+   │  │ │    └───── CommandName · variableName   in Program › Pipeline › Command
+   │  │ └────────── "|" · operator               in Program › Pipeline
+   │  └──────────── CommandName · variableName   in Program › Pipeline › Command
+58 │ let nothing_here = {}
+   │ └─┤ └──────────┤ │ │└─ "}" · punctuation                        in Program › LetStatement › Record
+   │   │            │ │ └── "{" · punctuation                        in Program › LetStatement › Record
+   │   │            │ └──── "=" · operator                           in Program › LetStatement
+   │   │            └────── VariableName · variableName.definition   in Program › LetStatement
+   │   └─────────────────── let · keyword                            in Program › LetStatement
