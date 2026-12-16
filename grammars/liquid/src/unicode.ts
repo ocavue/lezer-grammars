@@ -12,3 +12,5 @@ export const LOWERCASE_N = 110
 export const LOWERCASE_Z = 122
 export const BRACE_OPEN = 123
 export const BRACE_CLOSE = 125
+export const SPACE_TEXT = ' '
+export const FILLER_TEXT = '_'
