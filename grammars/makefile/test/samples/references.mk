@@ -14,7 +14,7 @@ CALL = $(call map,$(1),x,y,z)
 LOOP = $(foreach d,$(DIRS),$(d)/*.c)
 NOTAFUNC = $(info)
 SPACED = $(origin  CC)
-HASHED = $(subst #,%,a#b)
 BRACES = ${patsubst %,-I%,${INCLUDES}}
 $(eval $(call template,app))
 $(foreach t,$(TARGETS),$(eval $(t): ; @echo $(t)))
+X = $(shell echo a\#b)

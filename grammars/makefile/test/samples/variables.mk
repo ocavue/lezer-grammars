@@ -23,3 +23,7 @@ export = still a variable
 debug: CFLAGS += -DDEBUG
 release: export MODE := release
 %.o: private LOCAL = 1
+all: b=c
+all: J = 3
+Y = 1
+  indented = 2

@@ -21,7 +21,7 @@ Expansion { reference+ }
 
 Rule {
   ruleMark Targets ruleSeparator
-  (VariableAssignment | ruleTail (recipeNewline recipeLine?)*)
+  (tailSpace? VariableAssignment | ruleTail (recipeNewline recipeLine?)*)
 }
 
 ruleSeparator { ruleColon | doubleColon | groupedColon | groupedDoubleColon }
@@ -55,7 +55,9 @@ recipeBody {
 
 modifier { Export | Override | Private }
 
-VariableAssignment { modifier* assignMark variableName AssignOp Value? }
+VariableAssignment { modifier+ assignment | assignment }
+
+assignment { assignMark variableName AssignOp Value? }
 
 variableName { (VariableName | reference)+ }
 
@@ -133,6 +135,7 @@ lastArgument { (lastArgumentText | reference | Escape)* }
 
 @external tokens statementTokenizer from "./tokens.ts" {
   recipeTab
+  tailSpace
   ruleMark
   assignMark
   Ifeq[@name=Keyword]

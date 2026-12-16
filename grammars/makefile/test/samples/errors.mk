@@ -9,3 +9,9 @@ endif
 all: ok
 else
 W = 4
+hello world
+OK = 2
+endef
+OK = 3
+X = $(foo # bar)
+OK = 4

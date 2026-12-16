@@ -306,6 +306,8 @@ export const statementTokenizer: ExternalTokenizer = new ExternalTokenizer(
       (hasContext(stack, IN_RULE) || stack.canShift(terms.recipeNewline))
     )
       return input.acceptToken(terms.recipeTab, 1)
+    if (isBlank(char) && stack.canShift(terms.tailSpace) && classifyLine(input, 0) === ASSIGNMENT)
+      return input.acceptToken(terms.tailSpace, skipBlank(input, 0))
     if (isWordEnd(char)) return
 
     const name = readName(input, 0)
@@ -432,10 +434,24 @@ function isTextLineEnd(input: InputStream, offset: number, multiline: boolean): 
   return isLineEnd(input.peek(offset)) || continuationLength(input, offset) > 0
 }
 
+function isCommentContext(input: InputStream, stack: Stack): boolean {
+  if (hasContext(stack, IN_DEFINE)) return false
+  if (!hasContext(stack, IN_RULE)) return true
+  let offset = -1
+  while (true) {
+    const char = input.peek(offset)
+    if (char < 0) return true
+    if (char === NEWLINE && !isEscapedLineBreak(input, offset))
+      return input.peek(offset + 1) !== TAB
+    offset--
+  }
+}
+
 function readArgument(
   input: InputStream,
   closer: number,
   stopAtComma: boolean,
+  stopAtHash: boolean,
   multiline: boolean,
 ): number {
   const opener = openerOf(closer)
@@ -446,6 +462,11 @@ function readArgument(
     if (isTextLineEnd(input, end, multiline)) break
     if (depth === 0 && (char === DOLLAR || char === closer || (stopAtComma && char === COMMA)))
       break
+    if (char === BACKSLASH && input.peek(end + 1) === HASH) {
+      end += 2
+      continue
+    }
+    if (stopAtHash && char === HASH) break
     if (char === opener) depth++
     else if (char === closer) depth--
     end++
@@ -568,18 +589,24 @@ export const textTokenizer: ExternalTokenizer = new ExternalTokenizer(
       return accept(
         input,
         terms.referenceName,
-        readUntil(
-          input,
-          (next) => isBlank(next) || next === DOLLAR || next === COLON || next === closer,
-        ),
+        readUntil(input, (next) => {
+          return (
+            isBlank(next) || next === DOLLAR || next === COLON || next === closer || next === HASH
+          )
+        }),
       )
     }
+    const comments = isCommentContext(input, stack)
     if (stack.canShift(terms.substitutionText)) {
       const closer = closerOf(stack)
       return accept(
         input,
         terms.substitutionText,
-        readText(input, (next) => next === DOLLAR || next === closer, hasContext(stack, IN_DEFINE)),
+        readText(
+          input,
+          (next) => next === DOLLAR || next === closer || (comments && next === HASH),
+          hasContext(stack, IN_DEFINE),
+        ),
       )
     }
     if (stack.canShift(terms.lastArgumentText) || stack.canShift(terms.argumentText)) {
@@ -588,7 +615,7 @@ export const textTokenizer: ExternalTokenizer = new ExternalTokenizer(
       return accept(
         input,
         last ? terms.lastArgumentText : terms.argumentText,
-        readArgument(input, closerOf(stack), !last, hasContext(stack, IN_DEFINE)),
+        readArgument(input, closerOf(stack), !last, comments, hasContext(stack, IN_DEFINE)),
       )
     }
 
@@ -678,7 +705,10 @@ export const lineTokenizer: ExternalTokenizer = new ExternalTokenizer(
     if (char === NEWLINE) {
       if (stack.canShift(terms.recipeNewline) && isRecipeAhead(input, 1))
         input.acceptToken(terms.recipeNewline, 1)
-      else input.acceptToken(terms.newline, 1)
+      else if (input.peek(1) === TAB && hasContext(stack, IN_RULE))
+        input.acceptToken(terms.newline, 1)
+      else if (hasContext(stack, IN_DEFINE)) input.acceptToken(terms.newline, 1)
+      else input.acceptToken(terms.newline, skipBlank(input, 1))
     } else if (char === HASH) {
       let end = skipLogicalLine(input, 0)
       if (input.peek(end - 1) === CARRIAGE_RETURN) end--
