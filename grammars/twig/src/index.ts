@@ -12,6 +12,8 @@ const CHUNK_SIZE = 4096
 const COMMENT_START = /^\{#/
 const NOT_LINE_BREAK = /[^\n]/g
 const NAME_CHAR = /\w/
+const CSS_STATEMENT_END = /[{};>]\s*$/
+const STYLE_BLOCK = /<style\b[^>]*>[\s\S]*?(?:<\/style|$)/gi
 
 type Range = { from: number; to: number }
 
@@ -20,11 +22,16 @@ class BlankInput implements Input {
   readonly length: number
   private readonly input: Input
   private readonly ranges: readonly Range[]
+  private readonly styleBlocks: readonly Range[]
 
   constructor(input: Input, ranges: readonly Range[]) {
     this.input = input
     this.length = input.length
     this.ranges = ranges
+    this.styleBlocks = Array.from(input.read(0, input.length).matchAll(STYLE_BLOCK), (match) => ({
+      from: match.index,
+      to: match.index + match[0].length,
+    }))
   }
 
   chunk(from: number): string {
@@ -55,6 +62,12 @@ class BlankInput implements Input {
   private fillGap(index: number): string {
     const gapStart = index > 0 ? this.ranges[index - 1].to : 0
     if (COMMENT_START.test(this.input.read(gapStart, gapStart + 2))) return SPACE_TEXT
+    if (
+      this.styleBlocks.some((block) => block.from < gapStart && gapStart < block.to) &&
+      CSS_STATEMENT_END.test(this.input.read(Math.max(0, gapStart - 200), gapStart))
+    ) {
+      return SPACE_TEXT
+    }
     return gapStart > 0 && NAME_CHAR.test(this.input.read(gapStart - 1, gapStart))
       ? SPACE_TEXT
       : FILLER_TEXT
