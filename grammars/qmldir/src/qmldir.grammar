@@ -1,0 +1,78 @@
+@top Document { command? (newline command?)* }
+
+@skip { space | Comment }
+
+command {
+  ModuleDeclaration | PluginDeclaration | ClassNameDeclaration |
+  TypeInfoDeclaration | LinkTargetDeclaration | PreferDeclaration |
+  ImportDeclaration | DependencyDeclaration | ExportDeclaration |
+  Flag | TypeDeclaration
+}
+
+ModuleDeclaration { moduleKeyword ModuleName }
+PluginDeclaration { optionalKeyword? pluginKeyword PluginName Path? }
+ClassNameDeclaration { classnameKeyword ClassName }
+TypeInfoDeclaration { typeinfoKeyword Path }
+LinkTargetDeclaration { linktargetKeyword TargetName }
+PreferDeclaration { preferKeyword Path }
+ImportDeclaration { (optionalKeyword | defaultKeyword)? importKeyword ModuleName revision? }
+DependencyDeclaration { dependsKeyword ModuleName revision? }
+ExportDeclaration { exportKeyword Version (MajorVersion MajorVersion?)? }
+Flag { designersupportedKeyword | staticKeyword | systemKeyword }
+TypeDeclaration {
+  (TypeName | (singletonKeyword | internalKeyword) modifiedName) Version? Path
+}
+
+revision { Version | Auto }
+Auto { automatic }
+MajorVersion { major }
+TypeName { head }
+modifiedName[@name=TypeName] { argument }
+ModuleName { argument }
+PluginName { argument }
+ClassName { argument }
+TargetName { argument }
+Path { argument }
+Version { versionNumber }
+argument { bare | major | versionNumber | automatic | String }
+
+@skip {} {
+  String { '"' (content | Escape)* '"' }
+}
+
+@tokens {
+  space { $[ \t\u{B}\u{C}\u{85}\u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]+ }
+  newline { "\r\n" | $[\r\n] }
+  Comment { "#" ![\r\n]* }
+  head { word | '"' (content | Escape)* '"' }
+  bare { word | '"' (@digit+ ("." @digit+)? | "auto") '"' }
+  word { first rest* }
+  first { ![ \t\r\n\u{B}\u{C}\u{85}\u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}#"] }
+  rest { first | $[#"] }
+  content { !["\\\r\n]+ }
+  Escape { "\\" $["\\] }
+  @precedence { bare, '"' }
+}
+
+@external specialize { head } classifyHead from "./tokens.ts" {
+  moduleKeyword[@name=module],
+  optionalKeyword[@name=optional],
+  pluginKeyword[@name=plugin],
+  classnameKeyword[@name=classname],
+  typeinfoKeyword[@name=typeinfo],
+  linktargetKeyword[@name=linktarget],
+  preferKeyword[@name=prefer],
+  defaultKeyword[@name=default],
+  importKeyword[@name=import],
+  dependsKeyword[@name=depends],
+  exportKeyword[@name=export],
+  designersupportedKeyword[@name=designersupported],
+  staticKeyword[@name=static],
+  systemKeyword[@name=system],
+  singletonKeyword[@name=singleton],
+  internalKeyword[@name=internal]
+}
+
+@external specialize { bare } classifyArgument from "./tokens.ts" { versionNumber, major, automatic }
+
+@external propSource qmldirHighlighting from "./highlight.ts"
