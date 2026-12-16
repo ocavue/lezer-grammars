@@ -1,0 +1,124 @@
+ 1 │ #nullable enable
+   │ └──────────────┴─ PreprocessorDirective · meta
+   │                   in Program
+ 2 │ #define TRACE_ON
+   │ └──────────────┴─ PreprocessorDirective · meta
+   │                   in Program
+ 3 │ #undef LEGACY
+   │ └───────────┴─ PreprocessorDirective · meta
+   │                in Program
+ 4 │ // A normal line comment
+   │ └──────────────────────┴─ LineComment · comment
+   │                           in Program
+ 5 │ /* A block
+   │ └────────┴─ BlockComment · comment
+   │             in Program
+ 6 │    comment */
+   │ └───────────┴─ BlockComment · comment
+   │                in Program
+ 7 │ using System;
+   │ └───┤ └────┤└─ ";" · punctuation
+   │     │      └── TypeName · typeName
+   │     └───────── using · keyword
+   │                in Program › UsingDirective
+ 8 │
+ 9 │ namespace Preprocessor;
+   │ └───────┤ └──────────┤└─ ";" · punctuation
+   │         │            └── Identifier · namespace
+   │         └─────────────── namespace · keyword
+   │                          in Program › FileScopedNamespaceDeclaration
+10 │
+11 │ #region Helpers
+   │ └─────────────┴─ PreprocessorDirective · meta
+   │                  in Program
+12 │ /// <summary>
+   │ └───────────┴─ DocComment · comment
+   │                in Program
+13 │ /// Adds two numbers. See <see cref="Math"/>.
+   │ └───────────────────────────────────────────┴─ DocComment · comment
+   │                                                in Program
+14 │ /// </summary>
+   │ └────────────┴─ DocComment · comment
+   │                 in Program
+15 │ /// <param name="a">The first number.</param>
+   │ └───────────────────────────────────────────┴─ DocComment · comment
+   │                                                in Program
+16 │ public static class Helpers
+   │ └────┤ └────┤ └───┤ └─────┴─ TypeDefinition · typeName
+   │      │      │     └───────── class · keyword
+   │      │      └─────────────── static · keyword
+   │      └────────────────────── public · keyword
+   │                              in Program › ClassDeclaration
+17 │ {
+   │ └─ "{" · punctuation
+   │    in Program › ClassDeclaration › ClassBody
+18 │ #if DEBUG && !RELEASE
+   │ └───────────────────┴─ PreprocessorDirective · meta
+   │                        in Program › ClassDeclaration › ClassBody
+19 │     public const string Mode = "debug";
+   │     └────┤ └───┤ └────┤ └──┤ │ └─────┤└─ ";" · punctuation                              in Program › ClassDeclaration › ClassBody › FieldDeclaration
+   │          │     │      │    │ │       └── String · string                                in Program › ClassDeclaration › ClassBody › FieldDeclaration › VariableDeclarator
+   │          │     │      │    │ └────────── "=" · operator                                 in Program › ClassDeclaration › ClassBody › FieldDeclaration › VariableDeclarator
+   │          │     │      │    └──────────── VariableDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › FieldDeclaration › VariableDeclarator
+   │          │     │      └───────────────── string · typeName                              in Program › ClassDeclaration › ClassBody › FieldDeclaration › PredefinedType
+   │          │     └──────────────────────── const · keyword                                in Program › ClassDeclaration › ClassBody › FieldDeclaration
+   │          └────────────────────────────── public · keyword                               in Program › ClassDeclaration › ClassBody › FieldDeclaration
+20 │ #elif RELEASE
+   │ └───────────┴─ PreprocessorDirective · meta
+   │                in Program › ClassDeclaration › ClassBody
+21 │     public const string Mode = "release";
+   │     └───────────────────────────────────┴─ DisabledText · comment
+   │                                            in Program › ClassDeclaration › ClassBody
+22 │ #else
+   │ └───┴─ PreprocessorDirective · meta
+   │        in Program › ClassDeclaration › ClassBody
+23 │     public const string Mode = "other";
+   │     └─────────────────────────────────┴─ DisabledText · comment
+   │                                          in Program › ClassDeclaration › ClassBody
+24 │ #endif
+   │ └────┴─ PreprocessorDirective · meta
+   │         in Program › ClassDeclaration › ClassBody
+25 │
+26 │ #pragma warning disable CS0168, CS0219
+   │ └────────────────────────────────────┴─ PreprocessorDirective · meta
+   │                                         in Program › ClassDeclaration › ClassBody
+27 │     public static int Add(int a, int b) => a + b; // trailing comment
+   │     └────┤ └────┤ └─┤ └─┤│└─┤ ││ └─┤ ││ └┤ │ │ ││ └─────────────────┴─ LineComment · comment                          in Program › ClassDeclaration › ClassBody
+   │          │      │   │   ││  │ ││   │ ││  │ │ │ │└───────────────────── ";" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration
+   │          │      │   │   ││  │ ││   │ ││  │ │ │ └────────────────────── VariableName · variableName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression
+   │          │      │   │   ││  │ ││   │ ││  │ │ └──────────────────────── "+" · operator                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression
+   │          │      │   │   ││  │ ││   │ ││  │ └────────────────────────── VariableName · variableName                    in Program › ClassDeclaration › ClassBody › MethodDeclaration › BinaryExpression
+   │          │      │   │   ││  │ ││   │ ││  └──────────────────────────── "=>" · operator                                in Program › ClassDeclaration › ClassBody › MethodDeclaration
+   │          │      │   │   ││  │ ││   │ │└─────────────────────────────── ")" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │          │      │   │   ││  │ ││   │ └──────────────────────────────── VariableDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter
+   │          │      │   │   ││  │ ││   └────────────────────────────────── int · typeName                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter › PredefinedType
+   │          │      │   │   ││  │ │└────────────────────────────────────── "," · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │          │      │   │   ││  │ └─────────────────────────────────────── VariableDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter
+   │          │      │   │   ││  └───────────────────────────────────────── int · typeName                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › Parameter › PredefinedType
+   │          │      │   │   │└──────────────────────────────────────────── "(" · punctuation                              in Program › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │          │      │   │   └───────────────────────────────────────────── FunctionDefinition · variableName.definition   in Program › ClassDeclaration › ClassBody › MethodDeclaration
+   │          │      │   └───────────────────────────────────────────────── int · typeName                                 in Program › ClassDeclaration › ClassBody › MethodDeclaration › PredefinedType
+   │          │      └───────────────────────────────────────────────────── static · keyword                               in Program › ClassDeclaration › ClassBody › MethodDeclaration
+   │          └──────────────────────────────────────────────────────────── public · keyword                               in Program › ClassDeclaration › ClassBody › MethodDeclaration
+28 │ #pragma warning restore CS0168
+   │ └────────────────────────────┴─ PreprocessorDirective · meta
+   │                                 in Program › ClassDeclaration › ClassBody
+29 │
+30 │ #line 200 "Generated.cs"
+   │ └──────────────────────┴─ PreprocessorDirective · meta
+   │                           in Program › ClassDeclaration › ClassBody
+31 │ #line default
+   │ └───────────┴─ PreprocessorDirective · meta
+   │                in Program › ClassDeclaration › ClassBody
+32 │ #warning This is a warning
+   │ └────────────────────────┴─ PreprocessorDirective · meta
+   │                             in Program › ClassDeclaration › ClassBody
+33 │ #error This is an error
+   │ └─────────────────────┴─ PreprocessorDirective · meta
+   │                          in Program › ClassDeclaration › ClassBody
+34 │ }
+   │ └─ "}" · punctuation
+   │    in Program › ClassDeclaration › ClassBody
+35 │ #endregion
+   │ └────────┴─ PreprocessorDirective · meta
+   │             in Program

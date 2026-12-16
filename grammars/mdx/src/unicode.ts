@@ -1,0 +1,31 @@
+export const NEWLINE = 10
+export const QUOTE = 34
+export const DOLLAR = 36
+export const APOSTROPHE = 39
+export const PAREN_OPEN = 40
+export const PAREN_CLOSE = 41
+export const ASTERISK = 42
+export const DOT = 46
+export const SLASH = 47
+export const COLON = 58
+export const LESS_THAN = 60
+export const EQUALS = 61
+export const GREATER_THAN = 62
+export const BRACKET_OPEN = 91
+export const BACKSLASH = 92
+export const BRACKET_CLOSE = 93
+export const BACKTICK = 96
+export const BRACE_OPEN = 123
+export const BRACE_CLOSE = 125
+export const TILDE = 126
+export const NEWLINE_TEXT = '\n'
+export const BACKTICK_TEXT = '`'
+export const SPREAD_TEXT = '...'
+export const COMMENT_END_TEXT = '*/'
+export const NAME_START: RegExp = /[$_\p{ID_Start}]/u
+export const NAME_PART: RegExp = /[$\p{ID_Continue}-]/u
+export const TAG_PART: RegExp = /[\s$\p{ID_Continue}\-=/.:]/u
+export const SPACE: RegExp = /\s/
+export const BLANK: RegExp = /^\s*$/
+export const COMMENTS: RegExp = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g
+export const ESM_START: RegExp = /^(?:import|export)(?=[\s{*])/

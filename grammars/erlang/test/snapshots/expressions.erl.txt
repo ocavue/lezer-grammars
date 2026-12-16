@@ -1,0 +1,518 @@
+ 1 │ -module(expressions).
+   │ └─────┤│└─────────┤│└─ "." · punctuation         in Module
+   │       ││          │└── ")" · punctuation         in Module › Attribute › ArgList
+   │       ││          └─── Atom · atom               in Module › Attribute › ArgList
+   │       │└────────────── "(" · punctuation         in Module › Attribute › ArgList
+   │       └─────────────── AttributeName · keyword   in Module › Attribute
+ 2 │ -export([run/2]).
+   │ └─────┤││└─┤││││└─ "." · punctuation         in Module
+   │       │││  ││││└── ")" · punctuation         in Module › Attribute › ArgList
+   │       │││  │││└─── "]" · punctuation         in Module › Attribute › ArgList › List
+   │       │││  ││└──── Number · number           in Module › Attribute › ArgList › List › BinaryExpression
+   │       │││  │└───── "/" · operator            in Module › Attribute › ArgList › List › BinaryExpression
+   │       │││  └────── Atom · atom               in Module › Attribute › ArgList › List › BinaryExpression
+   │       ││└───────── "[" · punctuation         in Module › Attribute › ArgList › List
+   │       │└────────── "(" · punctuation         in Module › Attribute › ArgList
+   │       └─────────── AttributeName · keyword   in Module › Attribute
+ 3 │
+ 4 │ run(X, Pid) ->
+   │ └─┤│││ └─┤│ └┴─ "->" · operator                          in Module › FunctionDeclaration › FunctionClause
+   │   ││││   │└──── ")" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │   ││││   └───── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › ArgList
+   │   │││└───────── "," · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │   ││└────────── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › ArgList
+   │   │└─────────── "(" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │   └──────────── FunctionName · variableName.definition   in Module › FunctionDeclaration › FunctionClause
+ 5 │     A = X + 1 - 2 * 3 / 4,
+   │     │ │ │ │ │ │ │ │ │ │ │└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │     │ │ │ │ │ │ │ │ │ │ └── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ │ │ │ │ │ │ │ │ └──── "/" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ │ │ │ │ │ │ │ └────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › BinaryExpression
+   │     │ │ │ │ │ │ │ └──────── "*" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › BinaryExpression
+   │     │ │ │ │ │ │ └────────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › BinaryExpression
+   │     │ │ │ │ │ └──────────── "-" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression
+   │     │ │ │ │ └────────────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ │ │ └──────────────── "+" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ │ └────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ └──────────────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │     └────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+ 6 │     B = X div 2 rem 3,
+   │     │ │ │ └─┤ │ └─┤ │└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │     │ │ │   │ │   │ └── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression
+   │     │ │ │   │ │   └──── rem · keyword             in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression
+   │     │ │ │   │ └──────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ │ │   └────────── div · keyword             in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ │ └────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ └──────────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │     └────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+ 7 │     C = X band 16#FF bor 2#1010 bxor 8#17,
+   │     │ │ │ └──┤ └───┤ └─┤ └────┤ └──┤ └──┤└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │     │ │ │    │     │   │      │    │    └── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression
+   │     │ │ │    │     │   │      │    └─────── bxor · keyword            in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression
+   │     │ │ │    │     │   │      └──────────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ │ │    │     │   └─────────────────── bor · keyword             in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ │ │    │     └─────────────────────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › BinaryExpression
+   │     │ │ │    └───────────────────────────── band · keyword            in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › BinaryExpression
+   │     │ │ └────────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › BinaryExpression
+   │     │ └──────────────────────────────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │     └────────────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+ 8 │     D = X bsl 2 bsr 1,
+   │     │ │ │ └─┤ │ └─┤ │└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │     │ │ │   │ │   │ └── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression
+   │     │ │ │   │ │   └──── bsr · keyword             in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression
+   │     │ │ │   │ └──────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ │ │   └────────── bsl · keyword             in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ │ └────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ └──────────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │     └────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+ 9 │     E = bnot X,
+   │     │ │ └──┤ │└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │     │ │    │ └── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › UnaryExpression
+   │     │ │    └──── bnot · keyword            in Module › FunctionDeclaration › FunctionClause › MatchExpression › UnaryExpression
+   │     │ └───────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │     └─────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+10 │     F = not true and false or true xor false,
+   │     │ │ └─┤ └──┤ └─┤ └───┤ └┤ └──┤ └─┤ └───┤└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │     │ │   │    │   │     │  │    │   │     └── Atom · atom               in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression
+   │     │ │   │    │   │     │  │    │   └──────── xor · keyword             in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression
+   │     │ │   │    │   │     │  │    └──────────── Atom · atom               in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ │   │    │   │     │  └───────────────── or · keyword              in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ │   │    │   │     └──────────────────── Atom · atom               in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › BinaryExpression
+   │     │ │   │    │   └────────────────────────── and · keyword             in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › BinaryExpression
+   │     │ │   │    └────────────────────────────── Atom · atom               in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › BinaryExpression › UnaryExpression
+   │     │ │   └─────────────────────────────────── not · keyword             in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › BinaryExpression › UnaryExpression
+   │     │ └─────────────────────────────────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │     └───────────────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+11 │     G = X > 1 andalso X < 10 orelse X == 0,
+   │     │ │ │ │ │ └─────┤ │ │ └┤ └────┤ │ └┤ │└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │     │ │ │ │ │       │ │ │  │      │ │  │ └── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ │ │ │ │       │ │ │  │      │ │  └──── "==" · operator           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ │ │ │ │       │ │ │  │      │ └─────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ │ │ │ │       │ │ │  │      └───────── orelse · keyword          in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression
+   │     │ │ │ │ │       │ │ │  └──────────────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › BinaryExpression
+   │     │ │ │ │ │       │ │ └─────────────────── "<" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › BinaryExpression
+   │     │ │ │ │ │       │ └───────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › BinaryExpression
+   │     │ │ │ │ │       └─────────────────────── andalso · keyword         in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ │ │ │ └─────────────────────────────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › BinaryExpression
+   │     │ │ │ └───────────────────────────────── ">" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › BinaryExpression
+   │     │ │ └─────────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › BinaryExpression
+   │     │ └───────────────────────────────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │     └─────────────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+12 │     H = [1, 2] ++ [3] -- [2],
+   │     │ │ │││ ││ └┤ │││ └┤ │││└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │     │ │ │││ ││  │ │││  │ ││└── "]" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › List
+   │     │ │ │││ ││  │ │││  │ │└─── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › List
+   │     │ │ │││ ││  │ │││  │ └──── "[" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › List
+   │     │ │ │││ ││  │ │││  └────── "--" · operator           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression
+   │     │ │ │││ ││  │ ││└───────── "]" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › List
+   │     │ │ │││ ││  │ │└────────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › List
+   │     │ │ │││ ││  │ └─────────── "[" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › BinaryExpression › List
+   │     │ │ │││ ││  └───────────── "++" · operator           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression
+   │     │ │ │││ │└──────────────── "]" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › List
+   │     │ │ │││ └───────────────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › List
+   │     │ │ ││└─────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › List
+   │     │ │ │└──────────────────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › List
+   │     │ │ └───────────────────── "[" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › List
+   │     │ └─────────────────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │     └───────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+13 │     I = {X == 1, X /= 2, X =:= 3, X =/= 4, X =< 5, X >= 6},
+   │     │ │ ││ └┤ ││ │ └┤ ││ │ └─┤ ││ │ └─┤ ││ │ └┤ ││ │ └┤ ││└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │     │ │ ││  │ ││ │  │ ││ │   │ ││ │   │ ││ │  │ ││ │  │ │└── "}" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple
+   │     │ │ ││  │ ││ │  │ ││ │   │ ││ │   │ ││ │  │ ││ │  │ └─── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ ││  │ ││ │  │ ││ │   │ ││ │   │ ││ │  │ ││ │  └───── ">=" · operator           in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ ││  │ ││ │  │ ││ │   │ ││ │   │ ││ │  │ ││ └──────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ ││  │ ││ │  │ ││ │   │ ││ │   │ ││ │  │ │└────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple
+   │     │ │ ││  │ ││ │  │ ││ │   │ ││ │   │ ││ │  │ └─────────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ ││  │ ││ │  │ ││ │   │ ││ │   │ ││ │  └───────────── "=<" · operator           in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ ││  │ ││ │  │ ││ │   │ ││ │   │ ││ └──────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ ││  │ ││ │  │ ││ │   │ ││ │   │ │└────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple
+   │     │ │ ││  │ ││ │  │ ││ │   │ ││ │   │ └─────────────────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ ││  │ ││ │  │ ││ │   │ ││ │   └───────────────────── "=/=" · operator          in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ ││  │ ││ │  │ ││ │   │ ││ └───────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ ││  │ ││ │  │ ││ │   │ │└─────────────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple
+   │     │ │ ││  │ ││ │  │ ││ │   │ └──────────────────────────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ ││  │ ││ │  │ ││ │   └────────────────────────────── "=:=" · operator          in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ ││  │ ││ │  │ ││ └────────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ ││  │ ││ │  │ │└──────────────────────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple
+   │     │ │ ││  │ ││ │  │ └───────────────────────────────────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ ││  │ ││ │  └─────────────────────────────────────── "/=" · operator           in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ ││  │ ││ └────────────────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ ││  │ │└──────────────────────────────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple
+   │     │ │ ││  │ └───────────────────────────────────────────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ ││  └─────────────────────────────────────────────── "==" · operator           in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ │└────────────────────────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple › BinaryExpression
+   │     │ │ └─────────────────────────────────────────────────── "{" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › Tuple
+   │     │ └───────────────────────────────────────────────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │     └─────────────────────────────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+14 │     Pid ! {self(), A},
+   │     └─┤ │ │└──┤│││ ││└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │       │ │ │   ││││ │└── "}" · punctuation         in Module › FunctionDeclaration › FunctionClause › SendExpression › Tuple
+   │       │ │ │   ││││ └─── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › SendExpression › Tuple
+   │       │ │ │   │││└───── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › SendExpression › Tuple
+   │       │ │ │   ││└────── ")" · punctuation         in Module › FunctionDeclaration › FunctionClause › SendExpression › Tuple › CallExpression › ArgList
+   │       │ │ │   │└─────── "(" · punctuation         in Module › FunctionDeclaration › FunctionClause › SendExpression › Tuple › CallExpression › ArgList
+   │       │ │ │   └──────── Atom · variableName       in Module › FunctionDeclaration › FunctionClause › SendExpression › Tuple › CallExpression
+   │       │ │ └──────────── "{" · punctuation         in Module › FunctionDeclaration › FunctionClause › SendExpression › Tuple
+   │       │ └────────────── "!" · operator            in Module › FunctionDeclaration › FunctionClause › SendExpression
+   │       └──────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › SendExpression
+15 │     Pid ! hello ! world,
+   │     └─┤ │ └───┤ │ └───┤└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │       │ │     │ │     └── Atom · atom               in Module › FunctionDeclaration › FunctionClause › SendExpression › SendExpression
+   │       │ │     │ └──────── "!" · operator            in Module › FunctionDeclaration › FunctionClause › SendExpression › SendExpression
+   │       │ │     └────────── Atom · atom               in Module › FunctionDeclaration › FunctionClause › SendExpression › SendExpression
+   │       │ └──────────────── "!" · operator            in Module › FunctionDeclaration › FunctionClause › SendExpression
+   │       └────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › SendExpression
+16 │     J = catch throw(oops),
+   │     │ │ └───┤ └───┤│└──┤│└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │     │ │     │     ││   │└── ")" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › CatchExpression › CallExpression › ArgList
+   │     │ │     │     ││   └─── Atom · atom               in Module › FunctionDeclaration › FunctionClause › MatchExpression › CatchExpression › CallExpression › ArgList
+   │     │ │     │     │└─────── "(" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › CatchExpression › CallExpression › ArgList
+   │     │ │     │     └──────── Atom · variableName       in Module › FunctionDeclaration › FunctionClause › MatchExpression › CatchExpression › CallExpression
+   │     │ │     └────────────── catch · keyword           in Module › FunctionDeclaration › FunctionClause › MatchExpression › CatchExpression
+   │     │ └──────────────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │     └────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+17 │     K = -X + +X,
+   │     │ │ ││ │ ││└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │     │ │ ││ │ │└── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › UnaryExpression
+   │     │ │ ││ │ └─── "+" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › UnaryExpression
+   │     │ │ ││ └───── "+" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression
+   │     │ │ │└─────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › UnaryExpression
+   │     │ │ └──────── "-" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression › BinaryExpression › UnaryExpression
+   │     │ └────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │     └──────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+18 │     {A, B, C, D, E, F, G, H, I, J, K},
+   │     │││ ││ ││ ││ ││ ││ ││ ││ ││ ││ ││└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │     │││ ││ ││ ││ ││ ││ ││ ││ ││ ││ │└── "}" · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ ││ ││ ││ ││ ││ ││ ││ ││ ││ └─── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ ││ ││ ││ ││ ││ ││ ││ ││ │└───── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ ││ ││ ││ ││ ││ ││ ││ ││ └────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ ││ ││ ││ ││ ││ ││ ││ │└──────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ ││ ││ ││ ││ ││ ││ ││ └───────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ ││ ││ ││ ││ ││ ││ │└─────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ ││ ││ ││ ││ ││ ││ └──────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ ││ ││ ││ ││ ││ │└────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ ││ ││ ││ ││ ││ └─────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ ││ ││ ││ ││ │└───────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ ││ ││ ││ ││ └────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ ││ ││ ││ │└──────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ ││ ││ ││ └───────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ ││ ││ │└─────────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ ││ ││ └──────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ ││ │└────────────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ ││ └─────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ │└───────────────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │││ └────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     ││└──────────────────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     │└───────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     └────────────────────────────────── "{" · punctuation         in Module › FunctionDeclaration › FunctionClause › Tuple
+19 │     R = case X of
+   │     │ │ └──┤ │ └┴─ of · keyword              in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression
+   │     │ │    │ └──── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression
+   │     │ │    └────── case · keyword            in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression
+   │     │ └─────────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │     └───────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+20 │         0 -> zero;
+   │         │ └┤ └──┤└─ ";" · punctuation   in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression
+   │         │  │    └── Atom · atom         in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause
+   │         │  └─────── "->" · operator     in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause
+   │         └────────── Number · number     in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause
+21 │         N when is_integer(N), N > 0 -> positive;
+   │         │ └──┤ └────────┤││││ │ │ │ └┤ └──────┤└─ ";" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression
+   │         │    │          │││││ │ │ │  │        └── Atom · atom               in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause
+   │         │    │          │││││ │ │ │  └─────────── "->" · operator           in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause
+   │         │    │          │││││ │ │ └────────────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause › Guard › BinaryExpression
+   │         │    │          │││││ │ └──────────────── ">" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause › Guard › BinaryExpression
+   │         │    │          │││││ └────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause › Guard › BinaryExpression
+   │         │    │          ││││└──────────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause › Guard
+   │         │    │          │││└───────────────────── ")" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause › Guard › CallExpression › ArgList
+   │         │    │          ││└────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause › Guard › CallExpression › ArgList
+   │         │    │          │└─────────────────────── "(" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause › Guard › CallExpression › ArgList
+   │         │    │          └──────────────────────── Atom · variableName       in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause › Guard › CallExpression
+   │         │    └─────────────────────────────────── when · keyword            in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause › Guard
+   │         └──────────────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause
+22 │         {ok, _} = T -> T;
+   │         │└┤│ ││ │ │ └┤ │└─ ";" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression
+   │         │ ││ ││ │ │  │ └── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause
+   │         │ ││ ││ │ │  └──── "->" · operator           in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause
+   │         │ ││ ││ │ └─────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause › MatchExpression
+   │         │ ││ ││ └───────── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause › MatchExpression
+   │         │ ││ │└─────────── "}" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause › MatchExpression › Tuple
+   │         │ ││ └──────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause › MatchExpression › Tuple
+   │         │ │└────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause › MatchExpression › Tuple
+   │         │ └─────────────── Atom · atom               in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause › MatchExpression › Tuple
+   │         └───────────────── "{" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause › MatchExpression › Tuple
+23 │         _ -> other
+   │         │ └┤ └───┴─ Atom · atom
+   │         │  └─────── "->" · operator
+   │         └────────── Variable · variableName
+   │                     in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression › Clause
+24 │     end,
+   │     └─┤└─ "," · punctuation   in Module › FunctionDeclaration › FunctionClause
+   │       └── end · keyword       in Module › FunctionDeclaration › FunctionClause › MatchExpression › CaseExpression
+25 │     S = if
+   │     │ │ └┴─ if · keyword              in Module › FunctionDeclaration › FunctionClause › MatchExpression › IfExpression
+   │     │ └──── "=" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression
+   │     └────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression
+26 │         X > 0 -> pos;
+   │         │ │ │ └┤ └─┤└─ ";" · punctuation         in Module › FunctionDeclaration › FunctionClause › MatchExpression › IfExpression
+   │         │ │ │  │   └── Atom · atom               in Module › FunctionDeclaration › FunctionClause › MatchExpression › IfExpression › IfClause
+   │         │ │ │  └────── "->" · operator           in Module › FunctionDeclaration › FunctionClause › MatchExpression › IfExpression › IfClause
+   │         │ │ └───────── Number · number           in Module › FunctionDeclaration › FunctionClause › MatchExpression › IfExpression › IfClause › BinaryExpression
+   │         │ └─────────── ">" · operator            in Module › FunctionDeclaration › FunctionClause › MatchExpression › IfExpression › IfClause › BinaryExpression
+   │         └───────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MatchExpression › IfExpression › IfClause › BinaryExpression
+27 │         true -> neg
+   │         └──┤ └┤ └─┴─ Atom · atom
+   │            │  └───── "->" · operator
+   │            └──────── Atom · atom
+   │                      in Module › FunctionDeclaration › FunctionClause › MatchExpression › IfExpression › IfClause
+28 │     end,
+   │     └─┤└─ "," · punctuation   in Module › FunctionDeclaration › FunctionClause
+   │       └── end · keyword       in Module › FunctionDeclaration › FunctionClause › MatchExpression › IfExpression
+29 │     receive
+   │     └─────┴─ receive · keyword
+   │              in Module › FunctionDeclaration › FunctionClause › ReceiveExpression
+30 │         {msg, M} -> M;
+   │         │└─┤│ ││ └┤ │└─ ";" · punctuation         in Module › FunctionDeclaration › FunctionClause › ReceiveExpression
+   │         │  ││ ││  │ └── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › ReceiveExpression › Clause
+   │         │  ││ ││  └──── "->" · operator           in Module › FunctionDeclaration › FunctionClause › ReceiveExpression › Clause
+   │         │  ││ │└─────── "}" · punctuation         in Module › FunctionDeclaration › FunctionClause › ReceiveExpression › Clause › Tuple
+   │         │  ││ └──────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › ReceiveExpression › Clause › Tuple
+   │         │  │└────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › ReceiveExpression › Clause › Tuple
+   │         │  └─────────── Atom · atom               in Module › FunctionDeclaration › FunctionClause › ReceiveExpression › Clause › Tuple
+   │         └────────────── "{" · punctuation         in Module › FunctionDeclaration › FunctionClause › ReceiveExpression › Clause › Tuple
+31 │         stop -> ok
+   │         └──┤ └┤ └┴─ Atom · atom
+   │            │  └──── "->" · operator
+   │            └─────── Atom · atom
+   │                     in Module › FunctionDeclaration › FunctionClause › ReceiveExpression › Clause
+32 │     after 1000 ->
+   │     └───┤ └──┤ └┴─ "->" · operator
+   │         │    └──── Number · number
+   │         └───────── after · keyword
+   │                    in Module › FunctionDeclaration › FunctionClause › ReceiveExpression › AfterClause
+33 │         timeout
+   │         └─────┴─ Atom · atom
+   │                  in Module › FunctionDeclaration › FunctionClause › ReceiveExpression › AfterClause
+34 │     end,
+   │     └─┤└─ "," · punctuation   in Module › FunctionDeclaration › FunctionClause
+   │       └── end · keyword       in Module › FunctionDeclaration › FunctionClause › ReceiveExpression
+35 │     receive after 10 -> ok end,
+   │     └─────┤ └───┤ └┤ └┤ └┤ └─┤└─ "," · punctuation   in Module › FunctionDeclaration › FunctionClause
+   │           │     │  │  │  │   └── end · keyword       in Module › FunctionDeclaration › FunctionClause › ReceiveExpression
+   │           │     │  │  │  └────── Atom · atom         in Module › FunctionDeclaration › FunctionClause › ReceiveExpression › AfterClause
+   │           │     │  │  └───────── "->" · operator     in Module › FunctionDeclaration › FunctionClause › ReceiveExpression › AfterClause
+   │           │     │  └──────────── Number · number     in Module › FunctionDeclaration › FunctionClause › ReceiveExpression › AfterClause
+   │           │     └─────────────── after · keyword     in Module › FunctionDeclaration › FunctionClause › ReceiveExpression › AfterClause
+   │           └───────────────────── receive · keyword   in Module › FunctionDeclaration › FunctionClause › ReceiveExpression
+36 │     try lists:nth(1, X) of
+   │     └─┤ └───┤│└─┤│││ ││ └┴─ of · keyword              in Module › FunctionDeclaration › FunctionClause › TryExpression
+   │       │     ││  ││││ │└──── ")" · punctuation         in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression › ArgList
+   │       │     ││  ││││ └───── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression › ArgList
+   │       │     ││  │││└─────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression › ArgList
+   │       │     ││  ││└──────── Number · number           in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression › ArgList
+   │       │     ││  │└───────── "(" · punctuation         in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression › ArgList
+   │       │     ││  └────────── Atom · variableName       in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression › RemoteExpression
+   │       │     │└───────────── ":" · punctuation         in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression › RemoteExpression
+   │       │     └────────────── ModuleName · namespace    in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression › RemoteExpression
+   │       └──────────────────── try · keyword             in Module › FunctionDeclaration › FunctionClause › TryExpression
+37 │         V -> V
+   │         │ └┤ └─ Variable · variableName
+   │         │  └─── "->" · operator
+   │         └────── Variable · variableName
+   │                 in Module › FunctionDeclaration › FunctionClause › TryExpression › Clause
+38 │     catch
+   │     └───┴─ catch · keyword
+   │            in Module › FunctionDeclaration › FunctionClause › TryExpression
+39 │         error:badarg -> bad;
+   │         └───┤│└────┤ └┤ └─┤└─ ";" · punctuation   in Module › FunctionDeclaration › FunctionClause › TryExpression
+   │             ││     │  │   └── Atom · atom         in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause
+   │             ││     │  └────── "->" · operator     in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause
+   │             ││     └───────── Atom · atom         in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › RemoteExpression
+   │             │└─────────────── ":" · punctuation   in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › RemoteExpression
+   │             └──────────────── ModuleName · atom   in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › RemoteExpression
+40 │         throw:Reason:Stack when is_list(Stack) -> {Reason, Stack};
+   │         └───┤│└────┤│└───┤ └──┤ └─────┤│└───┤│ └┤ │└────┤│ └───┤│└─ ";" · punctuation         in Module › FunctionDeclaration › FunctionClause › TryExpression
+   │             ││     ││    │    │       ││    ││  │ │     ││     │└── "}" · punctuation         in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › Tuple
+   │             ││     ││    │    │       ││    ││  │ │     ││     └─── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › Tuple
+   │             ││     ││    │    │       ││    ││  │ │     │└───────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › Tuple
+   │             ││     ││    │    │       ││    ││  │ │     └────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › Tuple
+   │             ││     ││    │    │       ││    ││  │ └──────────────── "{" · punctuation         in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › Tuple
+   │             ││     ││    │    │       ││    ││  └────────────────── "->" · operator           in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause
+   │             ││     ││    │    │       ││    │└───────────────────── ")" · punctuation         in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › Guard › CallExpression › ArgList
+   │             ││     ││    │    │       ││    └────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › Guard › CallExpression › ArgList
+   │             ││     ││    │    │       │└─────────────────────────── "(" · punctuation         in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › Guard › CallExpression › ArgList
+   │             ││     ││    │    │       └──────────────────────────── Atom · variableName       in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › Guard › CallExpression
+   │             ││     ││    │    └──────────────────────────────────── when · keyword            in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › Guard
+   │             ││     ││    └───────────────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause
+   │             ││     │└────────────────────────────────────────────── ":" · punctuation         in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause
+   │             ││     └─────────────────────────────────────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › RemoteExpression
+   │             │└───────────────────────────────────────────────────── ":" · punctuation         in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › RemoteExpression
+   │             └────────────────────────────────────────────────────── ModuleName · atom         in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › RemoteExpression
+41 │         exit:_ -> exit;
+   │         └──┤││ └┤ └──┤└─ ";" · punctuation         in Module › FunctionDeclaration › FunctionClause › TryExpression
+   │            │││  │    └── Atom · atom               in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause
+   │            │││  └─────── "->" · operator           in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause
+   │            ││└────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › RemoteExpression
+   │            │└─────────── ":" · punctuation         in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › RemoteExpression
+   │            └──────────── ModuleName · atom         in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › RemoteExpression
+42 │         Other -> Other
+   │         └───┤ └┤ └───┴─ Variable · variableName
+   │             │  └─────── "->" · operator
+   │             └────────── Variable · variableName
+   │                         in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause
+43 │     after
+   │     └───┴─ after · keyword
+   │            in Module › FunctionDeclaration › FunctionClause › TryExpression
+44 │         io:format("done~n")
+   │         └┤│└────┤││      │└─ ")" · punctuation        in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression › ArgList
+   │          ││     │││      └── "\"" · string            in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression › ArgList › String
+   │          ││     ││└───────── "\"" · string            in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression › ArgList › String
+   │          ││     │└────────── "(" · punctuation        in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression › ArgList
+   │          ││     └─────────── Atom · variableName      in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression › RemoteExpression
+   │          │└───────────────── ":" · punctuation        in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression › RemoteExpression
+   │          └────────────────── ModuleName · namespace   in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression › RemoteExpression
+45 │     end,
+   │     └─┤└─ "," · punctuation   in Module › FunctionDeclaration › FunctionClause
+   │       └── end · keyword       in Module › FunctionDeclaration › FunctionClause › TryExpression
+46 │     try
+   │     └─┴─ try · keyword
+   │          in Module › FunctionDeclaration › FunctionClause › TryExpression
+47 │         risky()
+   │         └───┤│└─ ")" · punctuation     in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression › ArgList
+   │             │└── "(" · punctuation     in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression › ArgList
+   │             └─── Atom · variableName   in Module › FunctionDeclaration › FunctionClause › TryExpression › CallExpression
+48 │     catch
+   │     └───┴─ catch · keyword
+   │            in Module › FunctionDeclaration › FunctionClause › TryExpression
+49 │         _:_ -> ok
+   │         │││ └┤ └┴─ Atom · atom               in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause
+   │         │││  └──── "->" · operator           in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause
+   │         ││└─────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › RemoteExpression
+   │         │└──────── ":" · punctuation         in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › RemoteExpression
+   │         └───────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › TryExpression › CatchClause › RemoteExpression
+50 │     end,
+   │     └─┤└─ "," · punctuation   in Module › FunctionDeclaration › FunctionClause
+   │       └── end · keyword       in Module › FunctionDeclaration › FunctionClause › TryExpression
+51 │     begin
+   │     └───┴─ begin · keyword
+   │            in Module › FunctionDeclaration › FunctionClause › BlockExpression
+52 │         R,
+   │         │└─ "," · punctuation
+   │         └── Variable · variableName
+   │             in Module › FunctionDeclaration › FunctionClause › BlockExpression
+53 │         S
+   │         └─ Variable · variableName
+   │            in Module › FunctionDeclaration › FunctionClause › BlockExpression
+54 │     end,
+   │     └─┤└─ "," · punctuation   in Module › FunctionDeclaration › FunctionClause
+   │       └── end · keyword       in Module › FunctionDeclaration › FunctionClause › BlockExpression
+55 │     maybe
+   │     └───┴─ maybe · keyword
+   │            in Module › FunctionDeclaration › FunctionClause › MaybeExpression
+56 │         {ok, P} ?= parse(X),
+   │         │└┤│ ││ └┤ └───┤│││└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause › MaybeExpression
+   │         │ ││ ││  │     │││└── ")" · punctuation         in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › CallExpression › ArgList
+   │         │ ││ ││  │     ││└─── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › CallExpression › ArgList
+   │         │ ││ ││  │     │└──── "(" · punctuation         in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › CallExpression › ArgList
+   │         │ ││ ││  │     └───── Atom · variableName       in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › CallExpression
+   │         │ ││ ││  └─────────── "?=" · operator           in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression
+   │         │ ││ │└────────────── "}" · punctuation         in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › Tuple
+   │         │ ││ └─────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › Tuple
+   │         │ │└───────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › Tuple
+   │         │ └────────────────── Atom · atom               in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › Tuple
+   │         └──────────────────── "{" · punctuation         in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › Tuple
+57 │         {ok, Q} ?= check(P),
+   │         │└┤│ ││ └┤ └───┤│││└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause › MaybeExpression
+   │         │ ││ ││  │     │││└── ")" · punctuation         in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › CallExpression › ArgList
+   │         │ ││ ││  │     ││└─── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › CallExpression › ArgList
+   │         │ ││ ││  │     │└──── "(" · punctuation         in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › CallExpression › ArgList
+   │         │ ││ ││  │     └───── Atom · variableName       in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › CallExpression
+   │         │ ││ ││  └─────────── "?=" · operator           in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression
+   │         │ ││ │└────────────── "}" · punctuation         in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › Tuple
+   │         │ ││ └─────────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › Tuple
+   │         │ │└───────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › Tuple
+   │         │ └────────────────── Atom · atom               in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › Tuple
+   │         └──────────────────── "{" · punctuation         in Module › FunctionDeclaration › FunctionClause › MaybeExpression › MatchExpression › Tuple
+58 │         Q
+   │         └─ Variable · variableName
+   │            in Module › FunctionDeclaration › FunctionClause › MaybeExpression
+59 │     else
+   │     └──┴─ else · keyword
+   │           in Module › FunctionDeclaration › FunctionClause › MaybeExpression
+60 │         {error, Why} -> Why;
+   │         │└───┤│ └─┤│ └┤ └─┤└─ ";" · punctuation         in Module › FunctionDeclaration › FunctionClause › MaybeExpression
+   │         │    ││   ││  │   └── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MaybeExpression › Clause
+   │         │    ││   ││  └────── "->" · operator           in Module › FunctionDeclaration › FunctionClause › MaybeExpression › Clause
+   │         │    ││   │└───────── "}" · punctuation         in Module › FunctionDeclaration › FunctionClause › MaybeExpression › Clause › Tuple
+   │         │    ││   └────────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › MaybeExpression › Clause › Tuple
+   │         │    │└────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › MaybeExpression › Clause › Tuple
+   │         │    └─────────────── Atom · atom               in Module › FunctionDeclaration › FunctionClause › MaybeExpression › Clause › Tuple
+   │         └──────────────────── "{" · punctuation         in Module › FunctionDeclaration › FunctionClause › MaybeExpression › Clause › Tuple
+61 │         _ -> unknown
+   │         │ └┤ └─────┴─ Atom · atom
+   │         │  └───────── "->" · operator
+   │         └──────────── Variable · variableName
+   │                       in Module › FunctionDeclaration › FunctionClause › MaybeExpression › Clause
+62 │     end,
+   │     └─┤└─ "," · punctuation   in Module › FunctionDeclaration › FunctionClause
+   │       └── end · keyword       in Module › FunctionDeclaration › FunctionClause › MaybeExpression
+63 │     erlang:apply(?MODULE, run, [X, Pid]),
+   │     └────┤│└───┤│└─────┤│ └─┤│ │││ └─┤││└─ "," · punctuation         in Module › FunctionDeclaration › FunctionClause
+   │          ││    ││      ││   ││ │││   ││└── ")" · punctuation         in Module › FunctionDeclaration › FunctionClause › CallExpression › ArgList
+   │          ││    ││      ││   ││ │││   │└─── "]" · punctuation         in Module › FunctionDeclaration › FunctionClause › CallExpression › ArgList › List
+   │          ││    ││      ││   ││ │││   └──── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › CallExpression › ArgList › List
+   │          ││    ││      ││   ││ ││└──────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › CallExpression › ArgList › List
+   │          ││    ││      ││   ││ │└───────── Variable · variableName   in Module › FunctionDeclaration › FunctionClause › CallExpression › ArgList › List
+   │          ││    ││      ││   ││ └────────── "[" · punctuation         in Module › FunctionDeclaration › FunctionClause › CallExpression › ArgList › List
+   │          ││    ││      ││   │└──────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › CallExpression › ArgList
+   │          ││    ││      ││   └───────────── Atom · atom               in Module › FunctionDeclaration › FunctionClause › CallExpression › ArgList
+   │          ││    ││      │└───────────────── "," · punctuation         in Module › FunctionDeclaration › FunctionClause › CallExpression › ArgList
+   │          ││    ││      └────────────────── Macro · macroName         in Module › FunctionDeclaration › FunctionClause › CallExpression › ArgList › MacroCall
+   │          ││    │└───────────────────────── "(" · punctuation         in Module › FunctionDeclaration › FunctionClause › CallExpression › ArgList
+   │          ││    └────────────────────────── Atom · variableName       in Module › FunctionDeclaration › FunctionClause › CallExpression › RemoteExpression
+   │          │└─────────────────────────────── ":" · punctuation         in Module › FunctionDeclaration › FunctionClause › CallExpression › RemoteExpression
+   │          └──────────────────────────────── ModuleName · namespace    in Module › FunctionDeclaration › FunctionClause › CallExpression › RemoteExpression
+64 │     (fun() -> ok end)().
+   │     │└─┤││ └┤ └┤ └─┤│││└─ "." · punctuation   in Module
+   │     │  │││  │  │   │││└── ")" · punctuation   in Module › FunctionDeclaration › FunctionClause › CallExpression › ArgList
+   │     │  │││  │  │   ││└─── "(" · punctuation   in Module › FunctionDeclaration › FunctionClause › CallExpression › ArgList
+   │     │  │││  │  │   │└──── ")" · punctuation   in Module › FunctionDeclaration › FunctionClause › CallExpression › ParenthesizedExpression
+   │     │  │││  │  │   └───── end · keyword       in Module › FunctionDeclaration › FunctionClause › CallExpression › ParenthesizedExpression › FunExpression
+   │     │  │││  │  └───────── Atom · atom         in Module › FunctionDeclaration › FunctionClause › CallExpression › ParenthesizedExpression › FunExpression › FunClause
+   │     │  │││  └──────────── "->" · operator     in Module › FunctionDeclaration › FunctionClause › CallExpression › ParenthesizedExpression › FunExpression › FunClause
+   │     │  ││└─────────────── ")" · punctuation   in Module › FunctionDeclaration › FunctionClause › CallExpression › ParenthesizedExpression › FunExpression › FunClause › ArgList
+   │     │  │└──────────────── "(" · punctuation   in Module › FunctionDeclaration › FunctionClause › CallExpression › ParenthesizedExpression › FunExpression › FunClause › ArgList
+   │     │  └───────────────── fun · keyword       in Module › FunctionDeclaration › FunctionClause › CallExpression › ParenthesizedExpression › FunExpression
+   │     └──────────────────── "(" · punctuation   in Module › FunctionDeclaration › FunctionClause › CallExpression › ParenthesizedExpression
+65 │
+66 │ risky() -> ok.
+   │ └───┤││ └┤ └┤└─ "." · punctuation                        in Module
+   │     │││  │  └── Atom · atom                              in Module › FunctionDeclaration › FunctionClause
+   │     │││  └───── "->" · operator                          in Module › FunctionDeclaration › FunctionClause
+   │     ││└──────── ")" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │     │└───────── "(" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │     └────────── FunctionName · variableName.definition   in Module › FunctionDeclaration › FunctionClause
+67 │ parse(X) -> {ok, X}.
+   │ └───┤│││ └┤ │└┤│ ││└─ "." · punctuation                        in Module
+   │     ││││  │ │ ││ │└── "}" · punctuation                        in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     ││││  │ │ ││ └─── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     ││││  │ │ │└───── "," · punctuation                        in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     ││││  │ │ └────── Atom · atom                              in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     ││││  │ └──────── "{" · punctuation                        in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     ││││  └────────── "->" · operator                          in Module › FunctionDeclaration › FunctionClause
+   │     │││└───────────── ")" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │     ││└────────────── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › ArgList
+   │     │└─────────────── "(" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │     └──────────────── FunctionName · variableName.definition   in Module › FunctionDeclaration › FunctionClause
+68 │ check(X) -> {ok, X}.
+   │ └───┤│││ └┤ │└┤│ ││└─ "." · punctuation                        in Module
+   │     ││││  │ │ ││ │└── "}" · punctuation                        in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     ││││  │ │ ││ └─── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     ││││  │ │ │└───── "," · punctuation                        in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     ││││  │ │ └────── Atom · atom                              in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     ││││  │ └──────── "{" · punctuation                        in Module › FunctionDeclaration › FunctionClause › Tuple
+   │     ││││  └────────── "->" · operator                          in Module › FunctionDeclaration › FunctionClause
+   │     │││└───────────── ")" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │     ││└────────────── Variable · variableName                  in Module › FunctionDeclaration › FunctionClause › ArgList
+   │     │└─────────────── "(" · punctuation                        in Module › FunctionDeclaration › FunctionClause › ArgList
+   │     └──────────────── FunctionName · variableName.definition   in Module › FunctionDeclaration › FunctionClause
