@@ -1,7 +1,7 @@
 import type { InputStream, Stack } from '@lezer/lr'
 import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
-import { terms } from './parser.gen.terms.ts'
+import * as terms from './parser.gen.terms.ts'
 
 const TAB = 9
 const NEWLINE = 10
