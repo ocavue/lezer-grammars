@@ -73,6 +73,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/erb`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/erb)
 - [`@lezer-grammars/git-commit`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/git-commit)
 - [`@lezer-grammars/gitignore`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/gitignore)
+- [`@lezer-grammars/glsl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/glsl)
 - [`@lezer-grammars/go`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/go)
 - [`@lezer-grammars/graphql`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/graphql)
 - [`@lezer-grammars/handlebars`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/handlebars)
