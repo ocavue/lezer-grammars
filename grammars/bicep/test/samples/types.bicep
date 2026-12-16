@@ -1,0 +1,6 @@
+type Stage = 'dev' | 'prod'
+type Config = {
+  stage: Stage
+  names: string[]?
+}
+param config Config
