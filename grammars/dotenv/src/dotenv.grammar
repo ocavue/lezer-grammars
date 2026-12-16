@@ -34,6 +34,10 @@ value { String | UnquotedValue }
   backtickContent { (![`\\] | "\\" _)+ }
 }
 
+@external tokens exportTokenizer from "./tokens.ts" { Export }
+
+@external tokens valueTokenizer from "./tokens.ts" { UnquotedValue }
+
 @tokens {
   space { $[ \t\u{feff}]+ }
 
@@ -41,19 +45,13 @@ value { String | UnquotedValue }
 
   Comment { "#" ![\n\r]* }
 
-  Export { "export" $[ \t]+ }
-
   Key { $[A-Za-z0-9_.\-]+ }
-
-  UnquotedValue { ![ \t\u{feff}\n\r#"'`] (![\n\r#]* ![ \t\u{feff}\n\r#])? }
 
   doubleStart { '"' }
   singleStart { "'" }
   backtickStart { "`" }
 
   "=" ":"
-
-  @precedence { Export, Key }
 }
 
 @external propSource dotenvHighlighting from "./highlight.ts"
