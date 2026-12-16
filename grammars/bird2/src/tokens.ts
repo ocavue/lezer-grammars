@@ -9,7 +9,7 @@ function register(term: number, list: string): void {
 register(terms.Boolean, 'true false on off yes no')
 register(
   terms.Type,
-  'bool int bytestring bgpmask string ip prefix pair quad path bgppath clist eclist lclist ec lc set',
+  'bool int bytestring bgpmask string ip mac rd enum prefix pair quad path bgppath clist eclist lclist ec lc set',
 )
 register(terms.Control, 'if then else case for in do return accept reject print printn quit')
 register(
@@ -25,5 +25,9 @@ register(
   add delete prepend len defined roa_check`,
 )
 export function classify(value: unknown, _stack: unknown): number {
-  return words.get(String(value)) ?? -1
+  const word = String(value)
+  if (word.length >= 32 && word.length % 2 === 0 && /^[a-f\d]+$/i.test(word)) {
+    return terms.CompactBytes
+  }
+  return words.get(word) ?? -1
 }

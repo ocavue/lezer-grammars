@@ -23,7 +23,7 @@ head { atom | Address }
 atom { Identifier | Keyword | QuotedName | Type | Control | Number | Group }
 argument { value | Filter | From | Protocol | Log | Debug | "=" }
 value { Address | item }
-item { atom | Boolean | String | Set | PathMask | Operator | "," | "." | ":" }
+item { atom | Boolean | CompactBytes | ByteString | String | Set | PathMask | Operator | "," | "." | ":" }
 Group { "(" (argument | ";")* ")" }
 Set { "[" (item | Address PrefixRange?)* "]" }
 PrefixRange { "{" Number "," Number "}" }
@@ -40,7 +40,7 @@ From { @specialize<Identifier, "from"> }
 Log { @specialize<Identifier, "log"> }
 
 @external specialize { Identifier } classify from "./tokens.ts" {
-  Keyword, Type, Control, Boolean
+  Keyword, Type, Control, Boolean, CompactBytes[@name=ByteString]
 }
 
 @tokens {
@@ -52,13 +52,21 @@ Log { @specialize<Identifier, "log"> }
   QuotedName { "'" !['\r\n]+ "'" }
   String { '"' (!["\\\r\n] | "\\" ![\r\n])* '"' }
   hex { $[a-fA-F0-9] }
+  octet { hex hex }
+  fourBytes { octet octet octet octet }
+  fourPairs { octet ":" octet ":" octet ":" octet }
+  ByteString {
+    "hex:" (octet (":"? octet)*)? |
+    @digit hex octet octet octet fourBytes fourBytes fourBytes octet* |
+    fourPairs ":" fourPairs ":" fourPairs ":" fourPairs (":" octet)*
+  }
   Number { "0x" hex+ | @digit+ ("." @digit+)? }
   ipv4 { @digit+ "." @digit+ "." @digit+ "." @digit+ }
   ipv6 { ("::" | hex+ ":" hex* ":") (hex | ":")* ipv4? }
   Address { (ipv4 | ipv6) ("/" @digit+ $[+\-]?)? }
   Operator { "!=" | "!~" | "<=" | ">=" | "&&" | "||" | ".." | $[+*/%<>!~&|^\-] }
   @precedence { BlockComment, "->", Operator, "." }
-  @precedence { Address, Identifier, Number, ":" }
+  @precedence { ByteString, Address, Identifier, Number, ":" }
 }
 
 @external propSource bird2Highlighting from "./highlight.ts"
