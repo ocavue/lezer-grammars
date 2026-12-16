@@ -38,3 +38,23 @@ class Products
         var handler = ValueTask<object?> (string text, int id) => default;
     }
 }
+
+class LambdaTrivia
+{
+    object _d;
+
+    void N(bool dynamic) { _d = dynamic; }
+
+    void P(int a)
+    {
+        M(a,
+          // comment
+          (s) => s);
+        M(a,
+#pragma warning disable CS0168
+          () => 1);
+        var d = void (int x) => { };
+        var f = System.Int32 (int x) => x;
+        var g = a switch { _ when F(a) => 1, _ => 0 };
+    }
+}

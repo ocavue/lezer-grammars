@@ -357,35 +357,18 @@ function followsTypeSuffix(input: InputStream): boolean {
   return peek(input, offset) === LEFT_BRACKET
 }
 
-const expressionKeywords = new Set([
-  'async',
-  'static',
-  'return',
-  'await',
-  'in',
-  'yield',
-  'throw',
-  'select',
-  'where',
-  'case',
-  'let',
-  'on',
-  'equals',
-  'by',
-  'into',
-  'orderby',
-])
-
-function followsName(input: InputStream): boolean {
+function followsWhenCall(input: InputStream): boolean {
   let offset = -1
   while (isSpace(peek(input, offset))) offset--
-  if (!isIdentifierChar(peek(input, offset))) return false
+  while (isIdentifierChar(peek(input, offset)) || peek(input, offset) === DOT) offset--
+  if (!isSpace(peek(input, offset))) return false
+  while (isSpace(peek(input, offset))) offset--
   let word = ''
-  while (isIdentifierChar(peek(input, offset)) && word.length < 12) {
+  while (isIdentifierChar(peek(input, offset)) && word.length < 5) {
     word = String.fromCharCode(peek(input, offset)) + word
     offset--
   }
-  return !predefinedTypes.has(word) && !expressionKeywords.has(word)
+  return word === 'when'
 }
 
 export const punctuationTokenizer: ExternalTokenizer = new ExternalTokenizer(
@@ -399,7 +382,9 @@ export const punctuationTokenizer: ExternalTokenizer = new ExternalTokenizer(
       if (generic && (!less || isTypeArguments(input))) input.acceptToken(terms.typeArgsOpen, 1)
       else if (less) input.acceptToken(terms.lessThan, 1)
     } else if (next === LEFT_PAREN) {
-      if (stack.canShift(terms.lambdaOpen) && !followsName(input) && isLambdaParams(input, 0)) {
+      if (stack.canShift(terms.lambdaOpen) &&
+        (stack.canShift(terms.Number) || !followsWhenCall(input)) &&
+        isLambdaParams(input, 0)) {
         input.acceptToken(terms.lambdaOpen, 1)
       } else if (stack.canShift(terms.castOpen) && isCast(input)) {
         input.acceptToken(terms.castOpen, 1)
@@ -507,7 +492,15 @@ function acceptsKeyword(input: InputStream, word: string, end: number): boolean 
       const following = peek(input, skipSpace(input, after + 1))
       return isIdentifierStart(following) || following === LEFT_PAREN || following === AT
     }
-    return next !== DOT && next !== LEFT_PAREN && next !== EQUALS
+    if (next === LEFT_PAREN) return isLambdaParams(input, after)
+    return (
+      next !== DOT &&
+      next !== EQUALS &&
+      next !== SEMICOLON &&
+      next !== RIGHT_BRACE &&
+      next !== RIGHT_BRACKET &&
+      next !== COLON
+    )
   }
   if (modifierLike.has(word)) return isIdentifierStart(next) || next === AT
   if (word === 'async') {
