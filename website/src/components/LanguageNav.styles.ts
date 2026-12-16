@@ -22,6 +22,7 @@ export const languageNavStyles = stylex.create({
     },
     flexDirection: 'column',
     gap: space.sm,
+    overflow: 'visible',
     position: {
       default: 'fixed',
       [media.lg]: 'sticky',
