@@ -1,0 +1,131 @@
+ 1 │ val a = "plain"
+   │ └─┤ │ │ │     └─ "\"" · string                            in SourceFile › PropertyDeclaration › String
+   │   │ │ │ └─────── "\"" · string                            in SourceFile › PropertyDeclaration › String
+   │   │ │ └───────── "=" · operator                           in SourceFile › PropertyDeclaration
+   │   │ └─────────── VariableName · variableName.definition   in SourceFile › PropertyDeclaration
+   │   └───────────── val · keyword                            in SourceFile › PropertyDeclaration
+ 2 │ val b = "escape \n \t \" \\ \$ \u0041"
+   │ └─┤ │ │ │       └┤│└┤│└┤│└┤│└┤│└────┤└─ "\"" · string                            in SourceFile › PropertyDeclaration › String
+   │   │ │ │ │        ││ ││ ││ ││ ││     └── Escape · string2                         in SourceFile › PropertyDeclaration › String
+   │   │ │ │ │        ││ ││ ││ ││ │└──────── String · string                          in SourceFile › PropertyDeclaration
+   │   │ │ │ │        ││ ││ ││ ││ └───────── Escape · string2                         in SourceFile › PropertyDeclaration › String
+   │   │ │ │ │        ││ ││ ││ │└─────────── String · string                          in SourceFile › PropertyDeclaration
+   │   │ │ │ │        ││ ││ ││ └──────────── Escape · string2                         in SourceFile › PropertyDeclaration › String
+   │   │ │ │ │        ││ ││ │└────────────── String · string                          in SourceFile › PropertyDeclaration
+   │   │ │ │ │        ││ ││ └─────────────── Escape · string2                         in SourceFile › PropertyDeclaration › String
+   │   │ │ │ │        ││ │└───────────────── String · string                          in SourceFile › PropertyDeclaration
+   │   │ │ │ │        ││ └────────────────── Escape · string2                         in SourceFile › PropertyDeclaration › String
+   │   │ │ │ │        │└──────────────────── String · string                          in SourceFile › PropertyDeclaration
+   │   │ │ │ │        └───────────────────── Escape · string2                         in SourceFile › PropertyDeclaration › String
+   │   │ │ │ └────────────────────────────── "\"" · string                            in SourceFile › PropertyDeclaration › String
+   │   │ │ └──────────────────────────────── "=" · operator                           in SourceFile › PropertyDeclaration
+   │   │ └────────────────────────────────── VariableName · variableName.definition   in SourceFile › PropertyDeclaration
+   │   └──────────────────────────────────── val · keyword                            in SourceFile › PropertyDeclaration
+ 3 │ val c = "name: $name, size: ${list.size + 1}"
+   │ └─┤ │ │ │      │└──┤└──────┤└┤└──┤│└──┤ │ ││└─ "\"" · string                            in SourceFile › PropertyDeclaration › String
+   │   │ │ │ │      │   │       │ │   ││   │ │ │└── "}" · punctuation                        in SourceFile › PropertyDeclaration › String › Interpolation
+   │   │ │ │ │      │   │       │ │   ││   │ │ └─── Number · number                          in SourceFile › PropertyDeclaration › String › Interpolation › BinaryExpression
+   │   │ │ │ │      │   │       │ │   ││   │ └───── "+" · operator                           in SourceFile › PropertyDeclaration › String › Interpolation › BinaryExpression
+   │   │ │ │ │      │   │       │ │   ││   └─────── PropertyName · propertyName              in SourceFile › PropertyDeclaration › String › Interpolation › BinaryExpression › MemberExpression
+   │   │ │ │ │      │   │       │ │   │└─────────── "." · operator                           in SourceFile › PropertyDeclaration › String › Interpolation › BinaryExpression › MemberExpression
+   │   │ │ │ │      │   │       │ │   └──────────── VariableName · variableName              in SourceFile › PropertyDeclaration › String › Interpolation › BinaryExpression › MemberExpression
+   │   │ │ │ │      │   │       │ └──────────────── "${" · punctuation                       in SourceFile › PropertyDeclaration › String › Interpolation
+   │   │ │ │ │      │   │       └────────────────── String · string                          in SourceFile › PropertyDeclaration
+   │   │ │ │ │      │   └────────────────────────── VariableName · variableName              in SourceFile › PropertyDeclaration › String › Interpolation
+   │   │ │ │ │      └────────────────────────────── "$" · punctuation                        in SourceFile › PropertyDeclaration › String › Interpolation
+   │   │ │ │ └───────────────────────────────────── "\"" · string                            in SourceFile › PropertyDeclaration › String
+   │   │ │ └─────────────────────────────────────── "=" · operator                           in SourceFile › PropertyDeclaration
+   │   │ └───────────────────────────────────────── VariableName · variableName.definition   in SourceFile › PropertyDeclaration
+   │   └─────────────────────────────────────────── val · keyword                            in SourceFile › PropertyDeclaration
+ 4 │ val d = "nested ${if (ok) "yes" else "no ${x}"}"
+   │ └─┤ │ │ │       └┤└┤ │└┤│ │   │ └──┤ │   └┤││││└─ "\"" · string                            in SourceFile › PropertyDeclaration › String
+   │   │ │ │ │        │ │ │ ││ │   │    │ │    ││││└── "}" · punctuation                        in SourceFile › PropertyDeclaration › String › Interpolation
+   │   │ │ │ │        │ │ │ ││ │   │    │ │    │││└─── "\"" · string                            in SourceFile › PropertyDeclaration › String › Interpolation › IfExpression › String
+   │   │ │ │ │        │ │ │ ││ │   │    │ │    ││└──── "}" · punctuation                        in SourceFile › PropertyDeclaration › String › Interpolation › IfExpression › String › Interpolation
+   │   │ │ │ │        │ │ │ ││ │   │    │ │    │└───── VariableName · variableName              in SourceFile › PropertyDeclaration › String › Interpolation › IfExpression › String › Interpolation
+   │   │ │ │ │        │ │ │ ││ │   │    │ │    └────── "${" · punctuation                       in SourceFile › PropertyDeclaration › String › Interpolation › IfExpression › String › Interpolation
+   │   │ │ │ │        │ │ │ ││ │   │    │ └─────────── "\"" · string                            in SourceFile › PropertyDeclaration › String › Interpolation › IfExpression › String
+   │   │ │ │ │        │ │ │ ││ │   │    └───────────── else · keyword                           in SourceFile › PropertyDeclaration › String › Interpolation › IfExpression
+   │   │ │ │ │        │ │ │ ││ │   └────────────────── "\"" · string                            in SourceFile › PropertyDeclaration › String › Interpolation › IfExpression › String
+   │   │ │ │ │        │ │ │ ││ └────────────────────── "\"" · string                            in SourceFile › PropertyDeclaration › String › Interpolation › IfExpression › String
+   │   │ │ │ │        │ │ │ │└──────────────────────── ")" · punctuation                        in SourceFile › PropertyDeclaration › String › Interpolation › IfExpression
+   │   │ │ │ │        │ │ │ └───────────────────────── VariableName · variableName              in SourceFile › PropertyDeclaration › String › Interpolation › IfExpression
+   │   │ │ │ │        │ │ └─────────────────────────── "(" · punctuation                        in SourceFile › PropertyDeclaration › String › Interpolation › IfExpression
+   │   │ │ │ │        │ └───────────────────────────── if · keyword                             in SourceFile › PropertyDeclaration › String › Interpolation › IfExpression
+   │   │ │ │ │        └─────────────────────────────── "${" · punctuation                       in SourceFile › PropertyDeclaration › String › Interpolation
+   │   │ │ │ └──────────────────────────────────────── "\"" · string                            in SourceFile › PropertyDeclaration › String
+   │   │ │ └────────────────────────────────────────── "=" · operator                           in SourceFile › PropertyDeclaration
+   │   │ └──────────────────────────────────────────── VariableName · variableName.definition   in SourceFile › PropertyDeclaration
+   │   └────────────────────────────────────────────── val · keyword                            in SourceFile › PropertyDeclaration
+ 5 │ val e = """
+   │ └─┤ │ │ └─┴─ "\"\"\"" · string                        in SourceFile › PropertyDeclaration › CallExpression › MemberExpression › String
+   │   │ │ └───── "=" · operator                           in SourceFile › PropertyDeclaration
+   │   │ └─────── VariableName · variableName.definition   in SourceFile › PropertyDeclaration
+   │   └───────── val · keyword                            in SourceFile › PropertyDeclaration
+ 6 │     raw ${value} and $name
+   │         └┤└───┤│└───┤│└──┴─ VariableName · variableName   in SourceFile › PropertyDeclaration › CallExpression › MemberExpression › String › Interpolation
+   │          │    ││    │└───── "$" · punctuation             in SourceFile › PropertyDeclaration › CallExpression › MemberExpression › String › Interpolation
+   │          │    ││    └────── String · string               in SourceFile › PropertyDeclaration › CallExpression › MemberExpression
+   │          │    │└─────────── "}" · punctuation             in SourceFile › PropertyDeclaration › CallExpression › MemberExpression › String › Interpolation
+   │          │    └──────────── VariableName · variableName   in SourceFile › PropertyDeclaration › CallExpression › MemberExpression › String › Interpolation
+   │          └───────────────── "${" · punctuation            in SourceFile › PropertyDeclaration › CallExpression › MemberExpression › String › Interpolation
+ 7 │     no \n escape here
+   │ └───────────────────┴─ String · string
+   │                        in SourceFile › PropertyDeclaration › CallExpression › MemberExpression
+ 8 │     """.trimIndent()
+   │ └───└─┤│└────────┤│└─ ")" · punctuation             in SourceFile › PropertyDeclaration › CallExpression › ValueArguments
+   │       ││         │└── "(" · punctuation             in SourceFile › PropertyDeclaration › CallExpression › ValueArguments
+   │       ││         └─── PropertyName · propertyName   in SourceFile › PropertyDeclaration › CallExpression › MemberExpression
+   │       │└───────────── "." · operator                in SourceFile › PropertyDeclaration › CallExpression › MemberExpression
+   │       └────────────── "\"\"\"" · string             in SourceFile › PropertyDeclaration › CallExpression › MemberExpression › String
+   │       └────────────── String · string               in SourceFile › PropertyDeclaration › CallExpression › MemberExpression
+ 9 │ val f = """quote "inside" and "" two"""
+   │ └─┤ │ │ └─┤                         └─┴─ "\"\"\"" · string                        in SourceFile › PropertyDeclaration › String
+   │   │ │ │   └───────────────────────────── "\"\"\"" · string                        in SourceFile › PropertyDeclaration › String
+   │   │ │ └───────────────────────────────── "=" · operator                           in SourceFile › PropertyDeclaration
+   │   │ └─────────────────────────────────── VariableName · variableName.definition   in SourceFile › PropertyDeclaration
+   │   └───────────────────────────────────── val · keyword                            in SourceFile › PropertyDeclaration
+10 │ val g = """ends with quotes """"
+   │ └─┤ │ │ └─┤                  └─┴─ "\"\"\"" · string                        in SourceFile › PropertyDeclaration › String
+   │   │ │ │   └────────────────────── "\"\"\"" · string                        in SourceFile › PropertyDeclaration › String
+   │   │ │ └────────────────────────── "=" · operator                           in SourceFile › PropertyDeclaration
+   │   │ └──────────────────────────── VariableName · variableName.definition   in SourceFile › PropertyDeclaration
+   │   └────────────────────────────── val · keyword                            in SourceFile › PropertyDeclaration
+11 │ val h = 'a'
+   │ └─┤ │ │ └─┴─ Character · string
+   │   │ │ └───── "=" · operator
+   │   │ └─────── VariableName · variableName.definition
+   │   └───────── val · keyword
+   │              in SourceFile › PropertyDeclaration
+12 │ val i = '\n'
+   │ └─┤ │ │ └──┴─ Character · string
+   │   │ │ └────── "=" · operator
+   │   │ └──────── VariableName · variableName.definition
+   │   └────────── val · keyword
+   │               in SourceFile › PropertyDeclaration
+13 │ val j = '\u00E9'
+   │ └─┤ │ │ └──────┴─ Character · string
+   │   │ │ └────────── "=" · operator
+   │   │ └──────────── VariableName · variableName.definition
+   │   └────────────── val · keyword
+   │                   in SourceFile › PropertyDeclaration
+14 │ val k = "$`backtick`"
+   │ └─┤ │ │ ││└────────┤└─ "\"" · string                            in SourceFile › PropertyDeclaration › String
+   │   │ │ │ ││         └── VariableName · variableName              in SourceFile › PropertyDeclaration › String › Interpolation
+   │   │ │ │ │└──────────── "$" · punctuation                        in SourceFile › PropertyDeclaration › String › Interpolation
+   │   │ │ │ └───────────── "\"" · string                            in SourceFile › PropertyDeclaration › String
+   │   │ │ └─────────────── "=" · operator                           in SourceFile › PropertyDeclaration
+   │   │ └───────────────── VariableName · variableName.definition   in SourceFile › PropertyDeclaration
+   │   └─────────────────── val · keyword                            in SourceFile › PropertyDeclaration
+15 │ val l = "price: $"
+   │ └─┤ │ │ │        └─ "\"" · string                            in SourceFile › PropertyDeclaration › String
+   │   │ │ │ └────────── "\"" · string                            in SourceFile › PropertyDeclaration › String
+   │   │ │ └──────────── "=" · operator                           in SourceFile › PropertyDeclaration
+   │   │ └────────────── VariableName · variableName.definition   in SourceFile › PropertyDeclaration
+   │   └──────────────── val · keyword                            in SourceFile › PropertyDeclaration
+16 │ val m = ""
+   │ └─┤ │ │ │└─ "\"" · string                            in SourceFile › PropertyDeclaration › String
+   │   │ │ │ └── "\"" · string                            in SourceFile › PropertyDeclaration › String
+   │   │ │ └──── "=" · operator                           in SourceFile › PropertyDeclaration
+   │   │ └────── VariableName · variableName.definition   in SourceFile › PropertyDeclaration
+   │   └──────── val · keyword                            in SourceFile › PropertyDeclaration

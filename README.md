@@ -77,6 +77,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/jinja`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/jinja)
 - [`@lezer-grammars/json5`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/json5)
 - [`@lezer-grammars/json`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/json)
+- [`@lezer-grammars/kotlin`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/kotlin)
 - [`@lezer-grammars/latex`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/latex)
 - [`@lezer-grammars/less`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/less)
 - [`@lezer-grammars/liquid`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/liquid)
