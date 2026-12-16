@@ -24,6 +24,8 @@ type Wrapped =
 
 pub const default_colour: Colour = Rgb(0, 0, 0)
 
+const holes: List(_) = []
+
 const names = ["a", "b"]
 
 const pair = #(1, "one")
