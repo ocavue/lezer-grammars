@@ -1,0 +1,109 @@
+ 1 │ {# page layout #}
+   │ └┤└───────────┤└┴─ "#}" · comment.punctuation   in Template › Comment
+   │  │            └─── Comment · comment            in Template
+   │  └──────────────── "{#" · comment.punctuation   in Template › Comment
+ 2 │ {% extends "base.html" %}
+   │ └┤ └─────┤ └─────────┤ └┴─ "%}" · punctuation
+   │  │       │           └──── StringLiteral · string
+   │  │       └──────────────── TagName · keyword
+   │  └──────────────────────── "{%" · punctuation
+   │                            in Template › Tag
+ 3 │ {% block content %}
+   │ └┤ └───┤ └─────┤ └┴─ "%}" · punctuation
+   │  │     │       └──── Definition · variableName.definition
+   │  │     └──────────── block · keyword
+   │  └────────────────── "{%" · punctuation
+   │                      in Template › BlockStatement › Tag
+ 4 │ <ul>
+   │ └──┴─ Text
+   │       in Template › BlockStatement
+ 5 │ {% for user in users if user.active %}
+   │ └┤ └─┤ └──┤ └┤ └───┤ └┤ └──┤│└────┤ └┴─ "%}" · punctuation                     in Template › BlockStatement › ForStatement › Tag
+   │  │   │    │  │     │  │    ││     └──── PropertyName · propertyName            in Template › BlockStatement › ForStatement › Tag › ConditionalExpression › MemberExpression
+   │  │   │    │  │     │  │    │└────────── "." · operator                         in Template › BlockStatement › ForStatement › Tag › ConditionalExpression › MemberExpression
+   │  │   │    │  │     │  │    └─────────── VariableName · variableName            in Template › BlockStatement › ForStatement › Tag › ConditionalExpression › MemberExpression
+   │  │   │    │  │     │  └──────────────── if · keyword                           in Template › BlockStatement › ForStatement › Tag › ConditionalExpression
+   │  │   │    │  │     └─────────────────── VariableName · variableName            in Template › BlockStatement › ForStatement › Tag › ConditionalExpression
+   │  │   │    │  └───────────────────────── in · keyword                           in Template › BlockStatement › ForStatement › Tag
+   │  │   │    └──────────────────────────── Definition · variableName.definition   in Template › BlockStatement › ForStatement › Tag
+   │  │   └───────────────────────────────── for · keyword                          in Template › BlockStatement › ForStatement › Tag
+   │  └───────────────────────────────────── "{%" · punctuation                     in Template › BlockStatement › ForStatement › Tag
+ 6 │   <li class="{{ loop.cycle('odd', 'even') }}">{{ user.name | upper }} ({{ loop.index }})</li>
+   │ └───────────┤└┤ └──┤│└───┤│└───┤│ └────┤│ └┤└┤└┤ └──┤│└──┤ │ └───┤ └┤└┤└┤ └──┤│└───┤ └┤└────┴─ Text                          in Template › BlockStatement › ForStatement
+   │             │ │    ││    ││    ││      ││  │ │ │    ││   │ │     │  │ │ │    ││    │  └─────── "}}" · punctuation            in Template › BlockStatement › ForStatement › Interpolation
+   │             │ │    ││    ││    ││      ││  │ │ │    ││   │ │     │  │ │ │    ││    └────────── PropertyName · propertyName   in Template › BlockStatement › ForStatement › Interpolation › MemberExpression
+   │             │ │    ││    ││    ││      ││  │ │ │    ││   │ │     │  │ │ │    │└─────────────── "." · operator                in Template › BlockStatement › ForStatement › Interpolation › MemberExpression
+   │             │ │    ││    ││    ││      ││  │ │ │    ││   │ │     │  │ │ │    └──────────────── loop · variableName           in Template › BlockStatement › ForStatement › Interpolation › MemberExpression
+   │             │ │    ││    ││    ││      ││  │ │ │    ││   │ │     │  │ │ └───────────────────── "{{" · punctuation            in Template › BlockStatement › ForStatement › Interpolation
+   │             │ │    ││    ││    ││      ││  │ │ │    ││   │ │     │  │ └─────────────────────── Text                          in Template › BlockStatement › ForStatement
+   │             │ │    ││    ││    ││      ││  │ │ │    ││   │ │     │  └───────────────────────── "}}" · punctuation            in Template › BlockStatement › ForStatement › Interpolation
+   │             │ │    ││    ││    ││      ││  │ │ │    ││   │ │     └──────────────────────────── FilterName · variableName2    in Template › BlockStatement › ForStatement › Interpolation › FilterExpression
+   │             │ │    ││    ││    ││      ││  │ │ │    ││   │ └────────────────────────────────── FilterOp · operator           in Template › BlockStatement › ForStatement › Interpolation › FilterExpression
+   │             │ │    ││    ││    ││      ││  │ │ │    ││   └──────────────────────────────────── PropertyName · propertyName   in Template › BlockStatement › ForStatement › Interpolation › FilterExpression › MemberExpression
+   │             │ │    ││    ││    ││      ││  │ │ │    │└──────────────────────────────────────── "." · operator                in Template › BlockStatement › ForStatement › Interpolation › FilterExpression › MemberExpression
+   │             │ │    ││    ││    ││      ││  │ │ │    └───────────────────────────────────────── VariableName · variableName   in Template › BlockStatement › ForStatement › Interpolation › FilterExpression › MemberExpression
+   │             │ │    ││    ││    ││      ││  │ │ └────────────────────────────────────────────── "{{" · punctuation            in Template › BlockStatement › ForStatement › Interpolation
+   │             │ │    ││    ││    ││      ││  │ └──────────────────────────────────────────────── Text · string                 in Template › BlockStatement › ForStatement
+   │             │ │    ││    ││    ││      ││  └────────────────────────────────────────────────── "}}" · punctuation            in Template › BlockStatement › ForStatement › Interpolation
+   │             │ │    ││    ││    ││      │└───────────────────────────────────────────────────── ")" · punctuation             in Template › BlockStatement › ForStatement › Interpolation › CallExpression › ArgumentList
+   │             │ │    ││    ││    ││      └────────────────────────────────────────────────────── StringLiteral · string        in Template › BlockStatement › ForStatement › Interpolation › CallExpression › ArgumentList
+   │             │ │    ││    ││    │└───────────────────────────────────────────────────────────── "," · punctuation             in Template › BlockStatement › ForStatement › Interpolation › CallExpression › ArgumentList
+   │             │ │    ││    ││    └────────────────────────────────────────────────────────────── StringLiteral · string        in Template › BlockStatement › ForStatement › Interpolation › CallExpression › ArgumentList
+   │             │ │    ││    │└─────────────────────────────────────────────────────────────────── "(" · punctuation             in Template › BlockStatement › ForStatement › Interpolation › CallExpression › ArgumentList
+   │             │ │    ││    └──────────────────────────────────────────────────────────────────── PropertyName · propertyName   in Template › BlockStatement › ForStatement › Interpolation › CallExpression › MemberExpression
+   │             │ │    │└───────────────────────────────────────────────────────────────────────── "." · operator                in Template › BlockStatement › ForStatement › Interpolation › CallExpression › MemberExpression
+   │             │ │    └────────────────────────────────────────────────────────────────────────── loop · variableName           in Template › BlockStatement › ForStatement › Interpolation › CallExpression › MemberExpression
+   │             │ └─────────────────────────────────────────────────────────────────────────────── "{{" · punctuation            in Template › BlockStatement › ForStatement › Interpolation
+   │             └───────────────────────────────────────────────────────────────────────────────── Text                          in Template › BlockStatement › ForStatement
+ 7 │ {% else %}
+   │ └┤ └──┤ └┴─ "%}" · punctuation
+   │  │    └──── else · keyword
+   │  └───────── "{%" · punctuation
+   │             in Template › BlockStatement › ForStatement › Tag
+ 8 │   <li>No users</li>
+   │ └─────────────────┴─ Text
+   │                      in Template › BlockStatement › ForStatement
+ 9 │ {% endfor %}
+   │ └┤ └────┤ └┴─ "%}" · punctuation
+   │  │      └──── endfor · keyword
+   │  └─────────── "{%" · punctuation
+   │               in Template › BlockStatement › ForStatement › EndTag
+10 │ </ul>
+   │ └───┴─ Text
+   │        in Template › BlockStatement
+11 │ {% set total = items | sum(attribute='price') %}
+   │ └┤ └─┤ └───┤ │ └───┤ │ └─┤│└───────┤│└─────┤│ └┴─ "%}" · punctuation                     in Template › BlockStatement › Tag
+   │  │   │     │ │     │ │   ││        ││      │└──── ")" · punctuation                      in Template › BlockStatement › Tag › FilterExpression › FilterCall › ArgumentList
+   │  │   │     │ │     │ │   ││        ││      └───── StringLiteral · string                 in Template › BlockStatement › Tag › FilterExpression › FilterCall › ArgumentList › NamedArgument
+   │  │   │     │ │     │ │   ││        │└──────────── AssignOp · operator                    in Template › BlockStatement › Tag › FilterExpression › FilterCall › ArgumentList › NamedArgument
+   │  │   │     │ │     │ │   ││        └───────────── VariableName · variableName            in Template › BlockStatement › Tag › FilterExpression › FilterCall › ArgumentList › NamedArgument
+   │  │   │     │ │     │ │   │└────────────────────── "(" · punctuation                      in Template › BlockStatement › Tag › FilterExpression › FilterCall › ArgumentList
+   │  │   │     │ │     │ │   └─────────────────────── FilterName · variableName2             in Template › BlockStatement › Tag › FilterExpression › FilterCall
+   │  │   │     │ │     │ └─────────────────────────── FilterOp · operator                    in Template › BlockStatement › Tag › FilterExpression
+   │  │   │     │ │     └───────────────────────────── VariableName · variableName            in Template › BlockStatement › Tag › FilterExpression
+   │  │   │     │ └─────────────────────────────────── AssignOp · operator                    in Template › BlockStatement › Tag
+   │  │   │     └───────────────────────────────────── Definition · variableName.definition   in Template › BlockStatement › Tag
+   │  │   └─────────────────────────────────────────── set · keyword                          in Template › BlockStatement › Tag
+   │  └─────────────────────────────────────────────── "{%" · punctuation                     in Template › BlockStatement › Tag
+12 │ {% if total > 10 and not free %}Total: {{ total }}{% endif %}
+   │ └┤ └┤ └───┤ │ └┤ └─┤ └─┤ └──┤ └┤└─────┤└┤ └───┤ └┤└┤ └───┤ └┴─ "%}" · punctuation            in Template › BlockStatement › IfStatement › EndTag
+   │  │  │     │ │  │   │   │    │  │      │ │     │  │ │     └──── endif · keyword               in Template › BlockStatement › IfStatement › EndTag
+   │  │  │     │ │  │   │   │    │  │      │ │     │  │ └────────── "{%" · punctuation            in Template › BlockStatement › IfStatement › EndTag
+   │  │  │     │ │  │   │   │    │  │      │ │     │  └──────────── "}}" · punctuation            in Template › BlockStatement › IfStatement › Interpolation
+   │  │  │     │ │  │   │   │    │  │      │ │     └─────────────── VariableName · variableName   in Template › BlockStatement › IfStatement › Interpolation
+   │  │  │     │ │  │   │   │    │  │      │ └───────────────────── "{{" · punctuation            in Template › BlockStatement › IfStatement › Interpolation
+   │  │  │     │ │  │   │   │    │  │      └─────────────────────── Text                          in Template › BlockStatement › IfStatement
+   │  │  │     │ │  │   │   │    │  └────────────────────────────── "%}" · punctuation            in Template › BlockStatement › IfStatement › Tag
+   │  │  │     │ │  │   │   │    └───────────────────────────────── VariableName · variableName   in Template › BlockStatement › IfStatement › Tag › BinaryExpression › NotExpression
+   │  │  │     │ │  │   │   └────────────────────────────────────── not · operator                in Template › BlockStatement › IfStatement › Tag › BinaryExpression › NotExpression
+   │  │  │     │ │  │   └────────────────────────────────────────── and · operator                in Template › BlockStatement › IfStatement › Tag › BinaryExpression
+   │  │  │     │ │  └────────────────────────────────────────────── NumberLiteral · number        in Template › BlockStatement › IfStatement › Tag › BinaryExpression › BinaryExpression
+   │  │  │     │ └───────────────────────────────────────────────── CompareOp · operator          in Template › BlockStatement › IfStatement › Tag › BinaryExpression › BinaryExpression
+   │  │  │     └─────────────────────────────────────────────────── VariableName · variableName   in Template › BlockStatement › IfStatement › Tag › BinaryExpression › BinaryExpression
+   │  │  └───────────────────────────────────────────────────────── if · keyword                  in Template › BlockStatement › IfStatement › Tag
+   │  └──────────────────────────────────────────────────────────── "{%" · punctuation            in Template › BlockStatement › IfStatement › Tag
+13 │ {% endblock %}
+   │ └┤ └──────┤ └┴─ "%}" · punctuation
+   │  │        └──── endblock · keyword
+   │  └───────────── "{%" · punctuation
+   │                 in Template › BlockStatement › EndTag
