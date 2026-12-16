@@ -106,6 +106,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/gleam`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/gleam)
 - [`@lezer-grammars/glsl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/glsl)
 - [`@lezer-grammars/gn`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/gn)
+- [`@lezer-grammars/gnuplot`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/gnuplot)
 - [`@lezer-grammars/go`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/go)
 - [`@lezer-grammars/graphql`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/graphql)
 - [`@lezer-grammars/groovy`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/groovy)
