@@ -1,0 +1,51 @@
+ 1 │ sequenceDiagram
+   │ └─────────────┴─ Keyword · keyword
+   │                  in Document › SequenceDiagram
+ 2 │     actor Reader
+   │     └───┤ └────┴─ Identifier · variableName
+   │         └──────── Keyword · keyword
+   │                   in Document › SequenceDiagram › Participant
+ 3 │     participant API as Catalog
+   │     └─────────┤ └─┤ └┤ └─────┴─ Text · string
+   │               │   │  └───────── Keyword · keyword
+   │               │   └──────────── Identifier · variableName
+   │               └──────────────── Keyword · keyword
+   │                                 in Document › SequenceDiagram › Participant
+ 4 │     Reader->>+API: Search by title
+   │     └────┤└─┤│└─┤│ └─────────────┴─ Text · string
+   │          │  ││  │└───────────────── ":" · punctuation
+   │          │  ││  └────────────────── Identifier · variableName
+   │          │  │└───────────────────── Activation · operator
+   │          │  └────────────────────── MessageArrow · operator
+   │          └───────────────────────── Identifier · variableName
+   │                                     in Document › SequenceDiagram › Message
+ 5 │     alt Found
+   │     └─┤ └───┴─ Text · string
+   │       └─────── Keyword · keyword
+   │                in Document › SequenceDiagram › Block
+ 6 │         API-->>Reader: Matches
+   │         └─┤└──┤└────┤│ └─────┴─ Text · string
+   │           │   │     │└───────── ":" · punctuation
+   │           │   │     └────────── Identifier · variableName
+   │           │   └──────────────── MessageArrow · operator
+   │           └──────────────────── Identifier · variableName
+   │                                 in Document › SequenceDiagram › Block › Message
+ 7 │     else Empty
+   │     └──┤ └───┴─ Text · string
+   │        └─────── Keyword · keyword
+   │                 in Document › SequenceDiagram › Block › Branch
+ 8 │         Note over Reader,API: Try a shorter query
+   │         └──┤ └──────────────────────────────────┴─ Text · string
+   │            └────────────────────────────────────── Keyword · keyword
+   │                                                    in Document › SequenceDiagram › Block › Note
+ 9 │     end
+   │     └─┴─ Keyword · keyword
+   │          in Document › SequenceDiagram › Block › End
+10 │     API-->>-Reader: Done
+   │     └─┤└──┤│└────┤│ └──┴─ Text · string
+   │       │   ││     │└────── ":" · punctuation
+   │       │   ││     └─────── Identifier · variableName
+   │       │   │└───────────── Activation · operator
+   │       │   └────────────── MessageArrow · operator
+   │       └────────────────── Identifier · variableName
+   │                           in Document › SequenceDiagram › Message

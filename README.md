@@ -112,6 +112,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/markdown`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/markdown)
 - [`@lezer-grammars/matlab`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/matlab)
 - [`@lezer-grammars/mdx`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/mdx)
+- [`@lezer-grammars/mermaid`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/mermaid)
 - [`@lezer-grammars/nginx`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nginx)
 - [`@lezer-grammars/nix`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nix)
 - [`@lezer-grammars/nushell`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nushell)
