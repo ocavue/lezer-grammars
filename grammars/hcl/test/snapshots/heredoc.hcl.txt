@@ -1,0 +1,82 @@
+ 1 │ policy = <<EOT
+   │ └────┤ │ └───┴─ HeredocStart · labelName      in ConfigFile › Attribute › Heredoc
+   │      │ └─────── "=" · operator                in ConfigFile › Attribute
+   │      └───────── PropertyName · propertyName   in ConfigFile › Attribute
+ 2 │ {
+   │ └─ TemplateContent · string
+   │    in ConfigFile › Attribute › Heredoc
+ 3 │   "Version": "2012-10-17",
+   │ └────────────────────────┴─ TemplateContent · string
+   │                             in ConfigFile › Attribute › Heredoc
+ 4 │   "Name": "${var.name}"
+   │ └─────────┤└┤└─┤│└──┤│└─ TemplateContent · string      in ConfigFile › Attribute › Heredoc
+   │           │ │  ││   │└── "}" · punctuation             in ConfigFile › Attribute › Heredoc › TemplateInterpolation
+   │           │ │  ││   └─── PropertyName · propertyName   in ConfigFile › Attribute › Heredoc › TemplateInterpolation › GetAttr
+   │           │ │  │└─────── "." · operator                in ConfigFile › Attribute › Heredoc › TemplateInterpolation › GetAttr
+   │           │ │  └──────── VariableName · variableName   in ConfigFile › Attribute › Heredoc › TemplateInterpolation › GetAttr
+   │           │ └─────────── "${" · punctuation            in ConfigFile › Attribute › Heredoc › TemplateInterpolation
+   │           └───────────── TemplateContent · string      in ConfigFile › Attribute › Heredoc
+ 5 │ }
+   │ └─ TemplateContent · string
+   │    in ConfigFile › Attribute › Heredoc
+ 6 │ EOT
+   │ └─┴─ HeredocEnd · labelName
+   │      in ConfigFile › Attribute › Heredoc
+ 7 │
+ 8 │ script = <<-EOF
+   │ └────┤ │ └────┴─ HeredocStart · labelName      in ConfigFile › Attribute › Heredoc
+   │      │ └──────── "=" · operator                in ConfigFile › Attribute
+   │      └────────── PropertyName · propertyName   in ConfigFile › Attribute
+ 9 │     #!/bin/bash
+   │ └─────────────┴─ TemplateContent · string
+   │                  in ConfigFile › Attribute › Heredoc
+10 │     echo "hello ${var.who}"
+   │ └──────────────┤└┤└─┤│└─┤│└─ TemplateContent · string      in ConfigFile › Attribute › Heredoc
+   │                │ │  ││  │└── "}" · punctuation             in ConfigFile › Attribute › Heredoc › TemplateInterpolation
+   │                │ │  ││  └─── PropertyName · propertyName   in ConfigFile › Attribute › Heredoc › TemplateInterpolation › GetAttr
+   │                │ │  │└────── "." · operator                in ConfigFile › Attribute › Heredoc › TemplateInterpolation › GetAttr
+   │                │ │  └─────── VariableName · variableName   in ConfigFile › Attribute › Heredoc › TemplateInterpolation › GetAttr
+   │                │ └────────── "${" · punctuation            in ConfigFile › Attribute › Heredoc › TemplateInterpolation
+   │                └──────────── TemplateContent · string      in ConfigFile › Attribute › Heredoc
+11 │     %{ for p in var.ports }
+   │ └──┤└┤ └─┤ │ └┤ └─┤│└───┤ └─ "}" · punctuation             in ConfigFile › Attribute › Heredoc › TemplateFor › TemplateForDirective
+   │    │ │   │ │  │   ││    └─── PropertyName · propertyName   in ConfigFile › Attribute › Heredoc › TemplateFor › TemplateForDirective › GetAttr
+   │    │ │   │ │  │   │└──────── "." · operator                in ConfigFile › Attribute › Heredoc › TemplateFor › TemplateForDirective › GetAttr
+   │    │ │   │ │  │   └───────── VariableName · variableName   in ConfigFile › Attribute › Heredoc › TemplateFor › TemplateForDirective › GetAttr
+   │    │ │   │ │  └───────────── in · keyword                  in ConfigFile › Attribute › Heredoc › TemplateFor › TemplateForDirective
+   │    │ │   │ └──────────────── VariableName · variableName   in ConfigFile › Attribute › Heredoc › TemplateFor › TemplateForDirective
+   │    │ │   └────────────────── for · keyword                 in ConfigFile › Attribute › Heredoc › TemplateFor › TemplateForDirective
+   │    │ └────────────────────── "%{" · punctuation            in ConfigFile › Attribute › Heredoc › TemplateFor › TemplateForDirective
+   │    └──────────────────────── TemplateContent · string      in ConfigFile › Attribute › Heredoc
+12 │     open ${p}
+   │ └───────┤└┤│└─ "}" · punctuation             in ConfigFile › Attribute › Heredoc › TemplateFor › TemplateInterpolation
+   │         │ │└── VariableName · variableName   in ConfigFile › Attribute › Heredoc › TemplateFor › TemplateInterpolation
+   │         │ └─── "${" · punctuation            in ConfigFile › Attribute › Heredoc › TemplateFor › TemplateInterpolation
+   │         └───── TemplateContent · string      in ConfigFile › Attribute › Heredoc › TemplateFor
+13 │     %{ endfor }
+   │ └──┤└┤ └────┤ └─ "}" · punctuation          in ConfigFile › Attribute › Heredoc › TemplateFor › TemplateEndforDirective
+   │    │ │      └─── endfor · keyword           in ConfigFile › Attribute › Heredoc › TemplateFor › TemplateEndforDirective
+   │    │ └────────── "%{" · punctuation         in ConfigFile › Attribute › Heredoc › TemplateFor › TemplateEndforDirective
+   │    └──────────── TemplateContent · string   in ConfigFile › Attribute › Heredoc › TemplateFor
+14 │     EOF
+   │ └─────┴─ HeredocEnd · labelName
+   │          in ConfigFile › Attribute › Heredoc
+15 │
+16 │ literal = <<EOT
+   │ └─────┤ │ └───┴─ HeredocStart · labelName      in ConfigFile › Attribute › Heredoc
+   │       │ └─────── "=" · operator                in ConfigFile › Attribute
+   │       └───────── PropertyName · propertyName   in ConfigFile › Attribute
+17 │ $${raw} %%{raw}
+   │ └─┤└───┤└─┤└──┴─ TemplateContent · string
+   │   │    │  └───── Escape · string2
+   │   │    └──────── TemplateContent · string
+   │   └───────────── Escape · string2
+   │                  in ConfigFile › Attribute › Heredoc
+18 │ EOT
+   │ └─┴─ HeredocEnd · labelName
+   │      in ConfigFile › Attribute › Heredoc
+19 │ after = 1
+   │ └───┤ │ └─ Number · number
+   │     │ └─── "=" · operator
+   │     └───── PropertyName · propertyName
+   │            in ConfigFile › Attribute

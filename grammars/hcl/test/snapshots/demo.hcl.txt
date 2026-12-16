@@ -1,0 +1,217 @@
+ 1 │ # Web server on AWS
+   │ └─────────────────┴─ Comment · comment
+   │                      in ConfigFile
+ 2 │ terraform {
+   │ └───────┤ └─ "{" · punctuation     in ConfigFile › Block › Body
+   │         └─── BlockType · keyword   in ConfigFile › Block
+ 3 │   required_providers {
+   │   └────────────────┤ └─ "{" · punctuation     in ConfigFile › Block › Body › Block › Body
+   │                    └─── BlockType · keyword   in ConfigFile › Block › Body › Block
+ 4 │     aws = { source = "hashicorp/aws", version = "~> 5.0" }
+   │     └─┤ │ │ └────┤ │ └└───────────┤┤│ └─────┤ │ └└────┤┤ └─ "}" · punctuation             in ConfigFile › Block › Body › Block › Body › Attribute › Object
+   │       │ │ │      │ │              │││       │ │       └──── TemplateContent · string      in ConfigFile › Block › Body › Block › Body › Attribute › Object › ObjectItem › String
+   │       │ │ │      │ │              │││       │ │        └─── String · string               in ConfigFile › Block › Body › Block › Body › Attribute › Object › ObjectItem
+   │       │ │ │      │ │              │││       │ └──────────── "=" · operator                in ConfigFile › Block › Body › Block › Body › Attribute › Object › ObjectItem
+   │       │ │ │      │ │              │││       └────────────── VariableName · variableName   in ConfigFile › Block › Body › Block › Body › Attribute › Object › ObjectItem
+   │       │ │ │      │ │              ││└────────────────────── "," · punctuation             in ConfigFile › Block › Body › Block › Body › Attribute › Object
+   │       │ │ │      │ │              └──────────────────────── TemplateContent · string      in ConfigFile › Block › Body › Block › Body › Attribute › Object › ObjectItem › String
+   │       │ │ │      │ │               └─────────────────────── String · string               in ConfigFile › Block › Body › Block › Body › Attribute › Object › ObjectItem
+   │       │ │ │      │ └─────────────────────────────────────── "=" · operator                in ConfigFile › Block › Body › Block › Body › Attribute › Object › ObjectItem
+   │       │ │ │      └───────────────────────────────────────── VariableName · variableName   in ConfigFile › Block › Body › Block › Body › Attribute › Object › ObjectItem
+   │       │ │ └──────────────────────────────────────────────── "{" · punctuation             in ConfigFile › Block › Body › Block › Body › Attribute › Object
+   │       │ └────────────────────────────────────────────────── "=" · operator                in ConfigFile › Block › Body › Block › Body › Attribute
+   │       └──────────────────────────────────────────────────── PropertyName · propertyName   in ConfigFile › Block › Body › Block › Body › Attribute
+ 5 │   }
+   │   └─ "}" · punctuation
+   │      in ConfigFile › Block › Body › Block › Body
+ 6 │ }
+   │ └─ "}" · punctuation
+   │    in ConfigFile › Block › Body
+ 7 │
+ 8 │ variable "names" {
+   │ └──────┤ └└───┤┤ └─ "{" · punctuation          in ConfigFile › Block › Body
+   │        │      └──── TemplateContent · string   in ConfigFile › Block › String
+   │        │       └─── String · string            in ConfigFile › Block
+   │        └─────────── BlockType · keyword        in ConfigFile › Block
+ 9 │   type    = list(string)
+   │   └──┤    │ └──┤│└────┤└─ ")" · punctuation             in ConfigFile › Block › Body › Attribute › CallExpression › ArgList
+   │      │    │    ││     └── VariableName · variableName   in ConfigFile › Block › Body › Attribute › CallExpression › ArgList
+   │      │    │    │└──────── "(" · punctuation             in ConfigFile › Block › Body › Attribute › CallExpression › ArgList
+   │      │    │    └───────── FunctionName · variableName   in ConfigFile › Block › Body › Attribute › CallExpression
+   │      │    └────────────── "=" · operator                in ConfigFile › Block › Body › Attribute
+   │      └─────────────────── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute
+10 │   default = ["api", "web"]
+   │   └─────┤ │ │└└─┤┤│ └└─┤┤└─ "]" · punctuation             in ConfigFile › Block › Body › Attribute › Tuple
+   │         │ │ │   │││    └─── TemplateContent · string      in ConfigFile › Block › Body › Attribute › Tuple › String
+   │         │ │ │   │││     └── String · string               in ConfigFile › Block › Body › Attribute › Tuple
+   │         │ │ │   ││└──────── "," · punctuation             in ConfigFile › Block › Body › Attribute › Tuple
+   │         │ │ │   └────────── TemplateContent · string      in ConfigFile › Block › Body › Attribute › Tuple › String
+   │         │ │ │    └───────── String · string               in ConfigFile › Block › Body › Attribute › Tuple
+   │         │ │ └────────────── "[" · punctuation             in ConfigFile › Block › Body › Attribute › Tuple
+   │         │ └──────────────── "=" · operator                in ConfigFile › Block › Body › Attribute
+   │         └────────────────── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute
+11 │ }
+   │ └─ "}" · punctuation
+   │    in ConfigFile › Block › Body
+12 │
+13 │ locals {
+   │ └────┤ └─ "{" · punctuation     in ConfigFile › Block › Body
+   │      └─── BlockType · keyword   in ConfigFile › Block
+14 │   prefix = "demo-${terraform.workspace}"
+   │   └────┤ │ └└───┤└┤└───────┤│└───────┤│└─ String · string               in ConfigFile › Block › Body › Attribute
+   │        │ │      │ │        ││        │└── "}" · punctuation             in ConfigFile › Block › Body › Attribute › String › TemplateInterpolation
+   │        │ │      │ │        ││        └─── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute › String › TemplateInterpolation › GetAttr
+   │        │ │      │ │        │└──────────── "." · operator                in ConfigFile › Block › Body › Attribute › String › TemplateInterpolation › GetAttr
+   │        │ │      │ │        └───────────── VariableName · variableName   in ConfigFile › Block › Body › Attribute › String › TemplateInterpolation › GetAttr
+   │        │ │      │ └────────────────────── "${" · punctuation            in ConfigFile › Block › Body › Attribute › String › TemplateInterpolation
+   │        │ │      └──────────────────────── TemplateContent · string      in ConfigFile › Block › Body › Attribute › String
+   │        │ │      └──────────────────────── String · string               in ConfigFile › Block › Body › Attribute
+   │        │ └─────────────────────────────── "=" · operator                in ConfigFile › Block › Body › Attribute
+   │        └───────────────────────────────── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute
+15 │   ports  = { for i, name in var.names : name => 8000 + i }
+   │   └───┤  │ │ └─┤ ││ └──┤ └┤ └─┤│└───┤ │ └──┤ └┤ └──┤ │ │ └─ "}" · punctuation             in ConfigFile › Block › Body › Attribute › ForObjectExpression
+   │       │  │ │   │ ││    │  │   ││    │ │    │  │    │ │ └─── VariableName · variableName   in ConfigFile › Block › Body › Attribute › ForObjectExpression › BinaryExpression
+   │       │  │ │   │ ││    │  │   ││    │ │    │  │    │ └───── "+" · operator                in ConfigFile › Block › Body › Attribute › ForObjectExpression › BinaryExpression
+   │       │  │ │   │ ││    │  │   ││    │ │    │  │    └─────── Number · number               in ConfigFile › Block › Body › Attribute › ForObjectExpression › BinaryExpression
+   │       │  │ │   │ ││    │  │   ││    │ │    │  └──────────── "=>" · operator               in ConfigFile › Block › Body › Attribute › ForObjectExpression
+   │       │  │ │   │ ││    │  │   ││    │ │    └─────────────── VariableName · variableName   in ConfigFile › Block › Body › Attribute › ForObjectExpression
+   │       │  │ │   │ ││    │  │   ││    │ └──────────────────── ":" · operator                in ConfigFile › Block › Body › Attribute › ForObjectExpression
+   │       │  │ │   │ ││    │  │   ││    └────────────────────── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute › ForObjectExpression › GetAttr
+   │       │  │ │   │ ││    │  │   │└─────────────────────────── "." · operator                in ConfigFile › Block › Body › Attribute › ForObjectExpression › GetAttr
+   │       │  │ │   │ ││    │  │   └──────────────────────────── VariableName · variableName   in ConfigFile › Block › Body › Attribute › ForObjectExpression › GetAttr
+   │       │  │ │   │ ││    │  └──────────────────────────────── in · keyword                  in ConfigFile › Block › Body › Attribute › ForObjectExpression
+   │       │  │ │   │ ││    └─────────────────────────────────── VariableName · variableName   in ConfigFile › Block › Body › Attribute › ForObjectExpression
+   │       │  │ │   │ │└──────────────────────────────────────── "," · punctuation             in ConfigFile › Block › Body › Attribute › ForObjectExpression
+   │       │  │ │   │ └───────────────────────────────────────── VariableName · variableName   in ConfigFile › Block › Body › Attribute › ForObjectExpression
+   │       │  │ │   └─────────────────────────────────────────── for · keyword                 in ConfigFile › Block › Body › Attribute › ForObjectExpression
+   │       │  │ └─────────────────────────────────────────────── "{" · punctuation             in ConfigFile › Block › Body › Attribute › ForObjectExpression
+   │       │  └───────────────────────────────────────────────── "=" · operator                in ConfigFile › Block › Body › Attribute
+   │       └──────────────────────────────────────────────────── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute
+16 │ }
+   │ └─ "}" · punctuation
+   │    in ConfigFile › Block › Body
+17 │
+18 │ resource "aws_instance" "server" {
+   │ └──────┤ └└──────────┤┤ └└────┤┤ └─ "{" · punctuation          in ConfigFile › Block › Body
+   │        │             ││       └──── TemplateContent · string   in ConfigFile › Block › String
+   │        │             ││        └─── String · string            in ConfigFile › Block
+   │        │             └───────────── TemplateContent · string   in ConfigFile › Block › String
+   │        │              └──────────── String · string            in ConfigFile › Block
+   │        └─────────────────────────── BlockType · keyword        in ConfigFile › Block
+19 │   for_each      = local.ports
+   │   └──────┤      │ └───┤│└───┴─ PropertyName · propertyName   in ConfigFile › Block › Body › Attribute › GetAttr
+   │          │      │     │└────── "." · operator                in ConfigFile › Block › Body › Attribute › GetAttr
+   │          │      │     └─────── VariableName · variableName   in ConfigFile › Block › Body › Attribute › GetAttr
+   │          │      └───────────── "=" · operator                in ConfigFile › Block › Body › Attribute
+   │          └──────────────────── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute
+20 │   ami           = data.aws_ami.ubuntu.id
+   │   └─┤           │ └──┤│└─────┤│└────┤│└┴─ PropertyName · propertyName   in ConfigFile › Block › Body › Attribute › GetAttr
+   │     │           │    ││      ││     │└─── "." · operator                in ConfigFile › Block › Body › Attribute › GetAttr
+   │     │           │    ││      ││     └──── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute › GetAttr › GetAttr
+   │     │           │    ││      │└────────── "." · operator                in ConfigFile › Block › Body › Attribute › GetAttr › GetAttr
+   │     │           │    ││      └─────────── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute › GetAttr › GetAttr › GetAttr
+   │     │           │    │└────────────────── "." · operator                in ConfigFile › Block › Body › Attribute › GetAttr › GetAttr › GetAttr
+   │     │           │    └─────────────────── VariableName · variableName   in ConfigFile › Block › Body › Attribute › GetAttr › GetAttr › GetAttr
+   │     │           └──────────────────────── "=" · operator                in ConfigFile › Block › Body › Attribute
+   │     └──────────────────────────────────── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute
+21 │   instance_type = each.value > 8000 ? "t3.small" : "t3.micro"
+   │   └───────────┤ │ └──┤│└───┤ │ └──┤ │ └└──────┤┤ │ └└──────┴─ TemplateContent · string      in ConfigFile › Block › Body › Attribute › ConditionalExpression › String
+   │               │ │    ││    │ │    │ │         ││ │          └ String · string               in ConfigFile › Block › Body › Attribute › ConditionalExpression
+   │               │ │    ││    │ │    │ │         ││ └─────────── ":" · operator                in ConfigFile › Block › Body › Attribute › ConditionalExpression
+   │               │ │    ││    │ │    │ │         └────────────── TemplateContent · string      in ConfigFile › Block › Body › Attribute › ConditionalExpression › String
+   │               │ │    ││    │ │    │ │          └───────────── String · string               in ConfigFile › Block › Body › Attribute › ConditionalExpression
+   │               │ │    ││    │ │    │ └──────────────────────── "?" · operator                in ConfigFile › Block › Body › Attribute › ConditionalExpression
+   │               │ │    ││    │ │    └────────────────────────── Number · number               in ConfigFile › Block › Body › Attribute › ConditionalExpression › BinaryExpression
+   │               │ │    ││    │ └─────────────────────────────── ">" · operator                in ConfigFile › Block › Body › Attribute › ConditionalExpression › BinaryExpression
+   │               │ │    ││    └───────────────────────────────── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute › ConditionalExpression › BinaryExpression › GetAttr
+   │               │ │    │└────────────────────────────────────── "." · operator                in ConfigFile › Block › Body › Attribute › ConditionalExpression › BinaryExpression › GetAttr
+   │               │ │    └─────────────────────────────────────── VariableName · variableName   in ConfigFile › Block › Body › Attribute › ConditionalExpression › BinaryExpression › GetAttr
+   │               │ └──────────────────────────────────────────── "=" · operator                in ConfigFile › Block › Body › Attribute
+   │               └────────────────────────────────────────────── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute
+22 │
+23 │   user_data = <<-EOT
+   │   └───────┤ │ └────┴─ HeredocStart · labelName      in ConfigFile › Block › Body › Attribute › Heredoc
+   │           │ └──────── "=" · operator                in ConfigFile › Block › Body › Attribute
+   │           └────────── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute
+24 │     #!/bin/bash
+   │ └─────────────┴─ TemplateContent · string
+   │                  in ConfigFile › Block › Body › Attribute › Heredoc
+25 │     %{ for p in [each.value, 22] ~}
+   │ └──┤└┤ └─┤ │ └┤ │└──┤│└───┤│ └┤│ │└─ "}" · punctuation             in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateForDirective
+   │    │ │   │ │  │ │   ││    ││  ││ └── "~" · operator                in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateForDirective
+   │    │ │   │ │  │ │   ││    ││  │└──── "]" · punctuation             in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateForDirective › Tuple
+   │    │ │   │ │  │ │   ││    ││  └───── Number · number               in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateForDirective › Tuple
+   │    │ │   │ │  │ │   ││    │└──────── "," · punctuation             in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateForDirective › Tuple
+   │    │ │   │ │  │ │   ││    └───────── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateForDirective › Tuple › GetAttr
+   │    │ │   │ │  │ │   │└────────────── "." · operator                in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateForDirective › Tuple › GetAttr
+   │    │ │   │ │  │ │   └─────────────── VariableName · variableName   in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateForDirective › Tuple › GetAttr
+   │    │ │   │ │  │ └─────────────────── "[" · punctuation             in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateForDirective › Tuple
+   │    │ │   │ │  └───────────────────── in · keyword                  in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateForDirective
+   │    │ │   │ └──────────────────────── VariableName · variableName   in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateForDirective
+   │    │ │   └────────────────────────── for · keyword                 in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateForDirective
+   │    │ └────────────────────────────── "%{" · punctuation            in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateForDirective
+   │    └──────────────────────────────── TemplateContent · string      in ConfigFile › Block › Body › Attribute › Heredoc
+26 │     ufw allow ${p}
+   │ └────────────┤└┤│└─ "}" · punctuation             in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateInterpolation
+   │              │ │└── VariableName · variableName   in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateInterpolation
+   │              │ └─── "${" · punctuation            in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateInterpolation
+   │              └───── TemplateContent · string      in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor
+27 │     %{ endfor ~}
+   │ └──┤└┤ └────┤ │└─ "}" · punctuation          in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateEndforDirective
+   │    │ │      │ └── "~" · operator             in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateEndforDirective
+   │    │ │      └──── endfor · keyword           in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateEndforDirective
+   │    │ └─────────── "%{" · punctuation         in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor › TemplateEndforDirective
+   │    └───────────── TemplateContent · string   in ConfigFile › Block › Body › Attribute › Heredoc › TemplateFor
+28 │   EOT
+   │ └───┴─ HeredocEnd · labelName
+   │        in ConfigFile › Block › Body › Attribute › Heredoc
+29 │
+30 │   tags = {
+   │   └──┤ │ └─ "{" · punctuation             in ConfigFile › Block › Body › Attribute › Object
+   │      │ └─── "=" · operator                in ConfigFile › Block › Body › Attribute
+   │      └───── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute
+31 │     Name = "${local.prefix}-${each.key}"
+   │     └──┤ │ │└┤└───┤│└────┤││└┤└──┤│└─┤│└─ String · string               in ConfigFile › Block › Body › Attribute › Object › ObjectItem
+   │        │ │ │ │    ││     │││ │   ││  │└── "}" · punctuation             in ConfigFile › Block › Body › Attribute › Object › ObjectItem › String › TemplateInterpolation
+   │        │ │ │ │    ││     │││ │   ││  └─── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute › Object › ObjectItem › String › TemplateInterpolation › GetAttr
+   │        │ │ │ │    ││     │││ │   │└────── "." · operator                in ConfigFile › Block › Body › Attribute › Object › ObjectItem › String › TemplateInterpolation › GetAttr
+   │        │ │ │ │    ││     │││ │   └─────── VariableName · variableName   in ConfigFile › Block › Body › Attribute › Object › ObjectItem › String › TemplateInterpolation › GetAttr
+   │        │ │ │ │    ││     │││ └─────────── "${" · punctuation            in ConfigFile › Block › Body › Attribute › Object › ObjectItem › String › TemplateInterpolation
+   │        │ │ │ │    ││     ││└───────────── TemplateContent · string      in ConfigFile › Block › Body › Attribute › Object › ObjectItem › String
+   │        │ │ │ │    ││     │└────────────── "}" · punctuation             in ConfigFile › Block › Body › Attribute › Object › ObjectItem › String › TemplateInterpolation
+   │        │ │ │ │    ││     └─────────────── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute › Object › ObjectItem › String › TemplateInterpolation › GetAttr
+   │        │ │ │ │    │└───────────────────── "." · operator                in ConfigFile › Block › Body › Attribute › Object › ObjectItem › String › TemplateInterpolation › GetAttr
+   │        │ │ │ │    └────────────────────── VariableName · variableName   in ConfigFile › Block › Body › Attribute › Object › ObjectItem › String › TemplateInterpolation › GetAttr
+   │        │ │ │ └─────────────────────────── "${" · punctuation            in ConfigFile › Block › Body › Attribute › Object › ObjectItem › String › TemplateInterpolation
+   │        │ │ └───────────────────────────── String · string               in ConfigFile › Block › Body › Attribute › Object › ObjectItem
+   │        │ └─────────────────────────────── "=" · operator                in ConfigFile › Block › Body › Attribute › Object › ObjectItem
+   │        └───────────────────────────────── VariableName · variableName   in ConfigFile › Block › Body › Attribute › Object › ObjectItem
+32 │   }
+   │   └─ "}" · punctuation
+   │      in ConfigFile › Block › Body › Attribute › Object
+33 │ }
+   │ └─ "}" · punctuation
+   │    in ConfigFile › Block › Body
+34 │
+35 │ output "ids" {
+   │ └────┤ └└─┤┤ └─ "{" · punctuation          in ConfigFile › Block › Body
+   │      │    └──── TemplateContent · string   in ConfigFile › Block › String
+   │      │     └─── String · string            in ConfigFile › Block
+   │      └───────── BlockType · keyword        in ConfigFile › Block
+36 │   value = values(aws_instance.server)[*].id
+   │   └───┤ │ └────┤│└──────────┤│└────┤│││││└┴─ PropertyName · propertyName   in ConfigFile › Block › Body › Attribute › GetAttr
+   │       │ │      ││           ││     │││││└─── "." · operator                in ConfigFile › Block › Body › Attribute › GetAttr
+   │       │ │      ││           ││     ││││└──── "]" · punctuation             in ConfigFile › Block › Body › Attribute › GetAttr › Splat
+   │       │ │      ││           ││     │││└───── "*" · operator                in ConfigFile › Block › Body › Attribute › GetAttr › Splat
+   │       │ │      ││           ││     ││└────── "[" · punctuation             in ConfigFile › Block › Body › Attribute › GetAttr › Splat
+   │       │ │      ││           ││     │└─────── ")" · punctuation             in ConfigFile › Block › Body › Attribute › GetAttr › Splat › CallExpression › ArgList
+   │       │ │      ││           ││     └──────── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute › GetAttr › Splat › CallExpression › ArgList › GetAttr
+   │       │ │      ││           │└────────────── "." · operator                in ConfigFile › Block › Body › Attribute › GetAttr › Splat › CallExpression › ArgList › GetAttr
+   │       │ │      ││           └─────────────── VariableName · variableName   in ConfigFile › Block › Body › Attribute › GetAttr › Splat › CallExpression › ArgList › GetAttr
+   │       │ │      │└─────────────────────────── "(" · punctuation             in ConfigFile › Block › Body › Attribute › GetAttr › Splat › CallExpression › ArgList
+   │       │ │      └──────────────────────────── FunctionName · variableName   in ConfigFile › Block › Body › Attribute › GetAttr › Splat › CallExpression
+   │       │ └─────────────────────────────────── "=" · operator                in ConfigFile › Block › Body › Attribute
+   │       └───────────────────────────────────── PropertyName · propertyName   in ConfigFile › Block › Body › Attribute
+37 │ }
+   │ └─ "}" · punctuation
+   │    in ConfigFile › Block › Body
