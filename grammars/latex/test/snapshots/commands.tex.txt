@@ -1,0 +1,174 @@
+ 1 │ \relax
+   │ └────┴─ CommandName · macroName
+   │         in Document › Command
+ 2 │ \textbf{bold} and \emph{emphasis}
+   │ └─────┤│└──┤│ └─┤ └───┤│└──────┤└─ "}" · punctuation         in Document › Command › Group
+   │       ││   ││   │     ││       └── Text                      in Document › Command › Group
+   │       ││   ││   │     │└────────── "{" · punctuation         in Document › Command › Group
+   │       ││   ││   │     └─────────── CommandName · macroName   in Document › Command
+   │       ││   ││   └───────────────── Text                      in Document
+   │       ││   │└───────────────────── "}" · punctuation         in Document › Command › Group
+   │       ││   └────────────────────── Text                      in Document › Command › Group
+   │       │└────────────────────────── "{" · punctuation         in Document › Command › Group
+   │       └─────────────────────────── CommandName · macroName   in Document › Command
+ 3 │ \section*{Starred}
+   │ └───────┤│└─────┤└─ "}" · punctuation            in Document › Command › SectionTitle
+   │         ││      └── Text · heading               in Document › Command › SectionTitle
+   │         │└───────── "{" · punctuation            in Document › Command › SectionTitle
+   │         └────────── StructureKeyword · keyword   in Document › Command
+ 4 │ \item[Label] text
+   │ └───┤│└───┤│ └──┴─ Text                      in Document
+   │     ││    │└────── "]" · punctuation         in Document › Command › OptionalArgument
+   │     ││    └─────── Text                      in Document › Command › OptionalArgument
+   │     │└──────────── "[" · punctuation         in Document › Command › OptionalArgument
+   │     └───────────── CommandName · macroName   in Document › Command
+ 5 │ \\ \\[3mm] \newline
+   │ └┤ └┤│└─┤│ └──────┴─ CommandName · macroName   in Document › Command
+   │  │  ││  │└────────── "]" · punctuation         in Document › LineBreak › OptionalArgument
+   │  │  ││  └─────────── Text                      in Document › LineBreak › OptionalArgument
+   │  │  │└────────────── "[" · punctuation         in Document › LineBreak › OptionalArgument
+   │  │  └─────────────── "\\\\" · punctuation      in Document › LineBreak
+   │  └────────────────── "\\\\" · punctuation      in Document › LineBreak
+ 6 │ \% \$ \& \# \_ \{ \} \\
+   │ └┤ └┤ └┤ └┤ └┤ └┤ └┤ └┴─ "\\\\" · punctuation      in Document › LineBreak
+   │  │  │  │  │  │  │  └──── ControlSymbol · string2   in Document
+   │  │  │  │  │  │  └─────── ControlSymbol · string2   in Document
+   │  │  │  │  │  └────────── ControlSymbol · string2   in Document
+   │  │  │  │  └───────────── ControlSymbol · string2   in Document
+   │  │  │  └──────────────── ControlSymbol · string2   in Document
+   │  │  └─────────────────── ControlSymbol · string2   in Document
+   │  └────────────────────── ControlSymbol · string2   in Document
+ 7 │ \@ifnextchar[{\a}{\b}
+   │ └──────────┤ │└┤││└┤└─ "}" · punctuation         in Document › Group
+   │            │ │ │││ └── CommandName · macroName   in Document › Group › Command
+   │            │ │ ││└──── "{" · punctuation         in Document › Group
+   │            │ │ │└───── "}" · punctuation         in Document › Group
+   │            │ │ └────── CommandName · macroName   in Document › Group › Command
+   │            │ └──────── "{" · punctuation         in Document › Group
+   │            └────────── CommandName · macroName   in Document › Command
+ 8 │ \makeatletter
+   │ └───────────┴─ CommandName · macroName
+   │                in Document › Command
+ 9 │ \def\@myname#1{\csname #1\endcsname}
+   │ └──┤└──────┤└┤│└─────┤ └┤└────────┤└─ "}" · punctuation             in Document › Group
+   │    │       │ ││      │  │         └── CommandName · macroName       in Document › Group › Command
+   │    │       │ ││      │  └──────────── Parameter · variableName2     in Document › Group
+   │    │       │ ││      └─────────────── CommandName · macroName       in Document › Group › Command
+   │    │       │ │└────────────────────── "{" · punctuation             in Document › Group
+   │    │       │ └─────────────────────── Parameter · variableName2     in Document
+   │    │       └───────────────────────── CommandName · macroName       in Document › Command
+   │    └───────────────────────────────── DefinitionKeyword · keyword   in Document › Command
+10 │ \makeatother
+   │ └──────────┴─ CommandName · macroName
+   │               in Document › Command
+11 │ \def\foo#1#2{#1 and #2 and ##1}
+   │ └──┤└──┤└┤└┤│└┤ └─┤ └┤ └─┤ └─┤└─ "}" · punctuation             in Document › Group
+   │    │   │ │ ││ │   │  │   │   └── Parameter · variableName2     in Document › Group
+   │    │   │ │ ││ │   │  │   └────── Text                          in Document › Group
+   │    │   │ │ ││ │   │  └────────── Parameter · variableName2     in Document › Group
+   │    │   │ │ ││ │   └───────────── Text                          in Document › Group
+   │    │   │ │ ││ └───────────────── Parameter · variableName2     in Document › Group
+   │    │   │ │ │└─────────────────── "{" · punctuation             in Document › Group
+   │    │   │ │ └──────────────────── Parameter · variableName2     in Document
+   │    │   │ └────────────────────── Parameter · variableName2     in Document
+   │    │   └──────────────────────── CommandName · macroName       in Document › Command
+   │    └──────────────────────────── DefinitionKeyword · keyword   in Document › Command
+12 │ \let\bar\foo
+   │ └──┤└──┤└──┴─ CommandName · macroName
+   │    │   └───── CommandName · macroName
+   │    └───────── DefinitionKeyword · keyword
+   │               in Document › Command
+13 │ \newenvironment{box}[1][default]{\begin{center}#1}{\end{center}}
+   │ └─────────────┤│└─┤│││││└─────┤││└────┤│└────┤│└┤││└──┤│└────┤│└─ "}" · punctuation             in Document › Command › Group
+   │               ││  ││││││      │││     ││     ││ │││   ││     │└── "}" · punctuation             in Document › Command › Group › EndEnvironment › EnvNameGroup
+   │               ││  ││││││      │││     ││     ││ │││   ││     └─── EnvName · className           in Document › Command › Group › EndEnvironment › EnvNameGroup
+   │               ││  ││││││      │││     ││     ││ │││   │└───────── "{" · punctuation             in Document › Command › Group › EndEnvironment › EnvNameGroup
+   │               ││  ││││││      │││     ││     ││ │││   └────────── EndKeyword · keyword          in Document › Command › Group › EndEnvironment
+   │               ││  ││││││      │││     ││     ││ ││└────────────── "{" · punctuation             in Document › Command › Group
+   │               ││  ││││││      │││     ││     ││ │└─────────────── "}" · punctuation             in Document › Command › Group
+   │               ││  ││││││      │││     ││     ││ └──────────────── Parameter · variableName2     in Document › Command › Group › Environment
+   │               ││  ││││││      │││     ││     │└────────────────── "}" · punctuation             in Document › Command › Group › Environment › BeginEnvironment › EnvNameGroup
+   │               ││  ││││││      │││     ││     └─────────────────── EnvName · className           in Document › Command › Group › Environment › BeginEnvironment › EnvNameGroup
+   │               ││  ││││││      │││     │└───────────────────────── "{" · punctuation             in Document › Command › Group › Environment › BeginEnvironment › EnvNameGroup
+   │               ││  ││││││      │││     └────────────────────────── BeginKeyword · keyword        in Document › Command › Group › Environment › BeginEnvironment
+   │               ││  ││││││      ││└──────────────────────────────── "{" · punctuation             in Document › Command › Group
+   │               ││  ││││││      │└───────────────────────────────── "]" · punctuation             in Document › Command › OptionalArgument
+   │               ││  ││││││      └────────────────────────────────── Text                          in Document › Command › OptionalArgument
+   │               ││  │││││└───────────────────────────────────────── "[" · punctuation             in Document › Command › OptionalArgument
+   │               ││  ││││└────────────────────────────────────────── "]" · punctuation             in Document › Command › OptionalArgument
+   │               ││  │││└─────────────────────────────────────────── Text                          in Document › Command › OptionalArgument
+   │               ││  ││└──────────────────────────────────────────── "[" · punctuation             in Document › Command › OptionalArgument
+   │               ││  │└───────────────────────────────────────────── "}" · punctuation             in Document › Command › Group
+   │               ││  └────────────────────────────────────────────── Text                          in Document › Command › Group
+   │               │└───────────────────────────────────────────────── "{" · punctuation             in Document › Command › Group
+   │               └────────────────────────────────────────────────── DefinitionKeyword · keyword   in Document › Command
+14 │ \renewcommand\thesection{\arabic{section}}
+   │ └───────────┤└─────────┤│└─────┤│└─────┤│└─ "}" · punctuation             in Document › Command › Group
+   │             │          ││      ││      │└── "}" · punctuation             in Document › Command › Group › Command › Group
+   │             │          ││      ││      └─── Text                          in Document › Command › Group › Command › Group
+   │             │          ││      │└────────── "{" · punctuation             in Document › Command › Group › Command › Group
+   │             │          ││      └─────────── CommandName · macroName       in Document › Command › Group › Command
+   │             │          │└────────────────── "{" · punctuation             in Document › Command › Group
+   │             │          └─────────────────── CommandName · macroName       in Document › Command
+   │             └────────────────────────────── DefinitionKeyword · keyword   in Document › Command
+15 │ Tie~here and "quotes" and `ticks' -- --- dashes.
+   │ └─┤│└──┤ └─┤ └──────┤ └─┤ └─────┤ └┤ └─┤ └─────┴─ Text
+   │   ││   │   │        │   │       │  │   └───────── Text
+   │   ││   │   │        │   │       │  └───────────── Text
+   │   ││   │   │        │   │       └──────────────── Text
+   │   ││   │   │        │   └──────────────────────── Text
+   │   ││   │   │        └──────────────────────────── Text
+   │   ││   │   └───────────────────────────────────── Text
+   │   ││   └───────────────────────────────────────── Text
+   │   │└───────────────────────────────────────────── "~" · operator
+   │   └────────────────────────────────────────────── Text
+   │                                                   in Document
+16 │ see [1] and (2) and ] stray bracket
+   │ └─┤  │  └─┤ └─┤ └─┤   └───┤ └─────┴─ Text
+   │   │  │    │   │   │       └───────── Text
+   │   │  │    │   │   └───────────────── Text
+   │   │  │    │   └───────────────────── Text
+   │   │  │    └───────────────────────── Text
+   │   │  └────────────────────────────── Text
+   │   └───────────────────────────────── Text
+   │                                      in Document
+17 │ file_name and a^b in text
+   │ └──┤│└──┤ └─┤ │││ └┤ └──┴─ Text
+   │    ││   │   │ │││  └────── Text
+   │    ││   │   │ ││└───────── Text
+   │    ││   │   │ │└────────── "^" · operator
+   │    ││   │   │ └─────────── Text
+   │    ││   │   └───────────── Text
+   │    ││   └───────────────── Text
+   │    │└───────────────────── _ · operator
+   │    └────────────────────── Text
+   │                            in Document
+18 │ \input{chapter1}
+   │ └────┤│└──────┤└─ "}" · punctuation            in Document › Command › Group
+   │      ││       └── Text                         in Document › Command › Group
+   │      │└────────── "{" · punctuation            in Document › Command › Group
+   │      └─────────── StructureKeyword · keyword   in Document › Command
+19 │ \include{chapter2}
+   │ └──────┤│└──────┤└─ "}" · punctuation            in Document › Command › Group
+   │        ││       └── Text                         in Document › Command › Group
+   │        │└────────── "{" · punctuation            in Document › Command › Group
+   │        └─────────── StructureKeyword · keyword   in Document › Command
+20 │ \chapter[Short]{A \emph{long} title}
+   │ └──────┤│└───┤│││ └───┤│└──┤│ └───┤└─ "}" · punctuation            in Document › Command › SectionTitle
+   │        ││    ││││     ││   ││     └── Text · heading               in Document › Command › SectionTitle
+   │        ││    ││││     ││   │└──────── "}" · punctuation            in Document › Command › SectionTitle › Command › Group
+   │        ││    ││││     ││   └───────── Text                         in Document › Command › SectionTitle › Command › Group
+   │        ││    ││││     │└───────────── "{" · punctuation            in Document › Command › SectionTitle › Command › Group
+   │        ││    ││││     └────────────── CommandName · macroName      in Document › Command › SectionTitle › Command
+   │        ││    │││└──────────────────── Text · heading               in Document › Command › SectionTitle
+   │        ││    ││└───────────────────── "{" · punctuation            in Document › Command › SectionTitle
+   │        ││    │└────────────────────── "]" · punctuation            in Document › Command › OptionalArgument
+   │        ││    └─────────────────────── Text                         in Document › Command › OptionalArgument
+   │        │└──────────────────────────── "[" · punctuation            in Document › Command › OptionalArgument
+   │        └───────────────────────────── StructureKeyword · keyword   in Document › Command
+21 │ \subsection*{Starred title}
+   │ └──────────┤│└─────┤ └───┤└─ "}" · punctuation            in Document › Command › SectionTitle
+   │            ││      │     └── Text · heading               in Document › Command › SectionTitle
+   │            ││      └──────── Text · heading               in Document › Command › SectionTitle
+   │            │└─────────────── "{" · punctuation            in Document › Command › SectionTitle
+   │            └──────────────── StructureKeyword · keyword   in Document › Command

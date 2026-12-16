@@ -1,0 +1,46 @@
+ 1 │ // A line comment.
+   │ └────────────────┴─ LineComment · comment
+   │                     in Program
+ 2 │ /// A doc comment with [references].
+   │ └──────────────────────────────────┴─ DocComment · comment
+   │                                       in Program
+ 3 │ //// Four slashes is a plain comment.
+   │ └───────────────────────────────────┴─ LineComment · comment
+   │                                        in Program
+ 4 │ /* A block comment. */
+   │ └────────────────────┴─ BlockComment · comment
+   │                         in Program
+ 5 │ /** A block doc comment. */
+   │ └─────────────────────────┴─ DocComment · comment
+   │                              in Program
+ 6 │ /* Outer /* nested */ still a comment */
+   │ └──────────────────────────────────────┴─ BlockComment · comment
+   │                                           in Program
+ 7 │ /**/
+   │ └──┴─ BlockComment · comment
+   │       in Program
+ 8 │ void main() {
+   │ └──┤ └──┤││ └─ "{" · punctuation                              in Program › FunctionDeclaration › FunctionBody › Block
+   │    │    ││└─── ")" · punctuation                              in Program › FunctionDeclaration › FormalParameters
+   │    │    │└──── "(" · punctuation                              in Program › FunctionDeclaration › FormalParameters
+   │    │    └───── FunctionDefinition · variableName.definition   in Program › FunctionDeclaration
+   │    └────────── void · typeName                                in Program › FunctionDeclaration
+ 9 │   var x = 1 / 2; // trailing
+   │   └─┤ │ │ │ │ ││ └─────────┴─ LineComment · comment                          in Program › FunctionDeclaration › FunctionBody › Block
+   │     │ │ │ │ │ │└───────────── ";" · punctuation                              in Program › FunctionDeclaration › FunctionBody › Block › LocalVariableDeclaration
+   │     │ │ │ │ │ └────────────── Number · number                                in Program › FunctionDeclaration › FunctionBody › Block › LocalVariableDeclaration › VariableDeclarator › BinaryExpression
+   │     │ │ │ │ └──────────────── "/" · operator                                 in Program › FunctionDeclaration › FunctionBody › Block › LocalVariableDeclaration › VariableDeclarator › BinaryExpression
+   │     │ │ │ └────────────────── Number · number                                in Program › FunctionDeclaration › FunctionBody › Block › LocalVariableDeclaration › VariableDeclarator › BinaryExpression
+   │     │ │ └──────────────────── "=" · operator                                 in Program › FunctionDeclaration › FunctionBody › Block › LocalVariableDeclaration › VariableDeclarator
+   │     │ └────────────────────── VariableDefinition · variableName.definition   in Program › FunctionDeclaration › FunctionBody › Block › LocalVariableDeclaration › VariableDeclarator
+   │     └──────────────────────── var · keyword                                  in Program › FunctionDeclaration › FunctionBody › Block › LocalVariableDeclaration
+10 │   var y = /* inline */ x;
+   │   └─┤ │ │ └──────────┤ │└─ ";" · punctuation                              in Program › FunctionDeclaration › FunctionBody › Block › LocalVariableDeclaration
+   │     │ │ │            │ └── VariableName · variableName                    in Program › FunctionDeclaration › FunctionBody › Block › LocalVariableDeclaration › VariableDeclarator
+   │     │ │ │            └──── BlockComment · comment                         in Program › FunctionDeclaration › FunctionBody › Block › LocalVariableDeclaration › VariableDeclarator
+   │     │ │ └───────────────── "=" · operator                                 in Program › FunctionDeclaration › FunctionBody › Block › LocalVariableDeclaration › VariableDeclarator
+   │     │ └─────────────────── VariableDefinition · variableName.definition   in Program › FunctionDeclaration › FunctionBody › Block › LocalVariableDeclaration › VariableDeclarator
+   │     └───────────────────── var · keyword                                  in Program › FunctionDeclaration › FunctionBody › Block › LocalVariableDeclaration
+11 │ }
+   │ └─ "}" · punctuation
+   │    in Program › FunctionDeclaration › FunctionBody › Block

@@ -1,0 +1,131 @@
+ 1 │ $single = 'It''s a single-quoted string with $notExpanded'
+   │ └─────┤ │ │  └┤└─────────────────────────────────────────└─ "'" · string              in Script › Assignment › String
+   │       │ │ │   │                                          └─ String · string           in Script › Assignment
+   │       │ │ │   └──────────────────────────────────────────── Escape · string2          in Script › Assignment › String
+   │       │ │ └──────────────────────────────────────────────── "'" · string              in Script › Assignment › String
+   │       │ └────────────────────────────────────────────────── "=" · operator            in Script › Assignment
+   │       └──────────────────────────────────────────────────── Variable · variableName   in Script › Assignment
+ 2 │ $double = "Hello, $name! Today is $(Get-Date -Format 'dddd')."
+   │ └─────┤ │ │       └───┤└─────────┤└┤└──────┤ └─────┤ │    ││└└─ "\"" · string                in Script › Assignment › String
+   │       │ │ │           │          │ │       │       │ │    ││ └─ String · string              in Script › Assignment
+   │       │ │ │           │          │ │       │       │ │    │└─── ")" · punctuation            in Script › Assignment › String › SubExpression
+   │       │ │ │           │          │ │       │       │ │    └──── "'" · string                 in Script › Assignment › String › SubExpression › Command › String
+   │       │ │ │           │          │ │       │       │ └───────── "'" · string                 in Script › Assignment › String › SubExpression › Command › String
+   │       │ │ │           │          │ │       │       └─────────── Parameter · propertyName     in Script › Assignment › String › SubExpression › Command
+   │       │ │ │           │          │ │       └─────────────────── CommandName · variableName   in Script › Assignment › String › SubExpression › Command
+   │       │ │ │           │          │ └─────────────────────────── "$(" · punctuation           in Script › Assignment › String › SubExpression
+   │       │ │ │           │          └───────────────────────────── String · string              in Script › Assignment
+   │       │ │ │           └──────────────────────────────────────── Variable · variableName      in Script › Assignment › String
+   │       │ │ └──────────────────────────────────────────────────── "\"" · string                in Script › Assignment › String
+   │       │ └────────────────────────────────────────────────────── "=" · operator               in Script › Assignment
+   │       └──────────────────────────────────────────────────────── Variable · variableName      in Script › Assignment
+ 3 │ $escaped = "Tab:`t NewLine:`n Quote:`" Dollar:`$ Backtick:``"
+   │ └──────┤ │ │    └┤└───────┤└┤└─────┤└┤└──────┤└┤└────────┤└┤└─ "\"" · string             in Script › Assignment › String
+   │        │ │ │     │        │ │      │ │       │ │         │ └── Escape · string2          in Script › Assignment › String
+   │        │ │ │     │        │ │      │ │       │ │         └──── String · string           in Script › Assignment
+   │        │ │ │     │        │ │      │ │       │ └────────────── Escape · string2          in Script › Assignment › String
+   │        │ │ │     │        │ │      │ │       └──────────────── String · string           in Script › Assignment
+   │        │ │ │     │        │ │      │ └──────────────────────── Escape · string2          in Script › Assignment › String
+   │        │ │ │     │        │ │      └────────────────────────── String · string           in Script › Assignment
+   │        │ │ │     │        │ └───────────────────────────────── Escape · string2          in Script › Assignment › String
+   │        │ │ │     │        └─────────────────────────────────── String · string           in Script › Assignment
+   │        │ │ │     └──────────────────────────────────────────── Escape · string2          in Script › Assignment › String
+   │        │ │ └────────────────────────────────────────────────── "\"" · string             in Script › Assignment › String
+   │        │ └──────────────────────────────────────────────────── "=" · operator            in Script › Assignment
+   │        └────────────────────────────────────────────────────── Variable · variableName   in Script › Assignment
+ 4 │ $doubled = "She said ""hi"""
+   │ └──────┤ │ │         └┤└┤└┤└─ "\"" · string             in Script › Assignment › String
+   │        │ │ │          │ │ └── Escape · string2          in Script › Assignment › String
+   │        │ │ │          │ └──── String · string           in Script › Assignment
+   │        │ │ │          └────── Escape · string2          in Script › Assignment › String
+   │        │ │ └───────────────── "\"" · string             in Script › Assignment › String
+   │        │ └─────────────────── "=" · operator            in Script › Assignment
+   │        └───────────────────── Variable · variableName   in Script › Assignment
+ 5 │ $env = "Path is $env:PATH and scope $script:value"
+   │ └──┤ │ │        └───────┤└─────────┤└───────────┤└─ "\"" · string             in Script › Assignment › String
+   │    │ │ │                │          │            └── Variable · variableName   in Script › Assignment › String
+   │    │ │ │                │          └─────────────── String · string           in Script › Assignment
+   │    │ │ │                └────────────────────────── Variable · variableName   in Script › Assignment › String
+   │    │ │ └─────────────────────────────────────────── "\"" · string             in Script › Assignment › String
+   │    │ └───────────────────────────────────────────── "=" · operator            in Script › Assignment
+   │    └─────────────────────────────────────────────── Variable · variableName   in Script › Assignment
+ 6 │ $braced = "Value: ${my var}"
+   │ └─────┤ │ │       └───────┤└─ "\"" · string             in Script › Assignment › String
+   │       │ │ │               └── Variable · variableName   in Script › Assignment › String
+   │       │ │ └────────────────── "\"" · string             in Script › Assignment › String
+   │       │ └──────────────────── "=" · operator            in Script › Assignment
+   │       └────────────────────── Variable · variableName   in Script › Assignment
+ 7 │ $member = "Count: $($list.Count) items"
+   │ └─────┤ │ │       └┤└───┤│└───┤│└─────└─ "\"" · string                 in Script › Assignment › String
+   │       │ │ │        │    ││    ││      └─ String · string               in Script › Assignment
+   │       │ │ │        │    ││    │└──────── ")" · punctuation             in Script › Assignment › String › SubExpression
+   │       │ │ │        │    ││    └───────── PropertyName · propertyName   in Script › Assignment › String › SubExpression › MemberExpression
+   │       │ │ │        │    │└────────────── "." · operator                in Script › Assignment › String › SubExpression › MemberExpression
+   │       │ │ │        │    └─────────────── Variable · variableName       in Script › Assignment › String › SubExpression › MemberExpression
+   │       │ │ │        └──────────────────── "$(" · punctuation            in Script › Assignment › String › SubExpression
+   │       │ │ └───────────────────────────── "\"" · string                 in Script › Assignment › String
+   │       │ └─────────────────────────────── "=" · operator                in Script › Assignment
+   │       └───────────────────────────────── Variable · variableName       in Script › Assignment
+ 8 │ $dollar = "Costs $ 5 or $"
+   │ └─────┤ │ │              └─ "\"" · string             in Script › Assignment › String
+   │       │ │ └──────────────── "\"" · string             in Script › Assignment › String
+   │       │ └────────────────── "=" · operator            in Script › Assignment
+   │       └──────────────────── Variable · variableName   in Script › Assignment
+ 9 │ $multi = "first line
+   │ └────┤ │ └─ "\"" · string             in Script › Assignment › String
+   │      │ └─── "=" · operator            in Script › Assignment
+   │      └───── Variable · variableName   in Script › Assignment
+10 │ second line"
+   │            └─ "\"" · string
+   │               in Script › Assignment › String
+11 │ $here = @"
+   │ └───┤ │ └┴─ "@\"" · string            in Script › Assignment › HereString
+   │     │ └──── "=" · operator            in Script › Assignment
+   │     └────── Variable · variableName   in Script › Assignment
+12 │ Name: $name
+   │       └───┴─ Variable · variableName
+   │              in Script › Assignment › HereString
+13 │ Total: $($items.Count)
+   │ └─────┤└┤└────┤│└───┤└─ ")" · punctuation             in Script › Assignment › HereString › SubExpression
+   │       │ │     ││    └── PropertyName · propertyName   in Script › Assignment › HereString › SubExpression › MemberExpression
+   │       │ │     │└─────── "." · operator                in Script › Assignment › HereString › SubExpression › MemberExpression
+   │       │ │     └──────── Variable · variableName       in Script › Assignment › HereString › SubExpression › MemberExpression
+   │       │ └────────────── "$(" · punctuation            in Script › Assignment › HereString › SubExpression
+   │       └──────────────── HereString · string           in Script › Assignment
+14 │ Escaped: `$literal
+   │ └───────┤└┤└─────┴─ HereString · string   in Script › Assignment
+   │         │ └──────── Escape · string2      in Script › Assignment › HereString
+   │         └────────── HereString · string   in Script › Assignment
+15 │ "@
+   │ └┴─ "\"@" · string        in Script › Assignment › HereString
+   │  └─ HereString · string   in Script › Assignment
+16 │ $literal = @'
+   │ └──────┤ │ └┴─ "@'" · string             in Script › Assignment › HereString
+   │        │ └──── "=" · operator            in Script › Assignment
+   │        └────── Variable · variableName   in Script › Assignment
+17 │ No $expansion here
+18 │ Not even $(this)
+19 │ '@
+   │ └┴─ "'@" · string
+   │     in Script › Assignment › HereString
+20 │ $empty = ''
+   │ └────┤ │ │└─ "'" · string              in Script › Assignment › String
+   │      │ │ └── "'" · string              in Script › Assignment › String
+   │      │ └──── "=" · operator            in Script › Assignment
+   │      └────── Variable · variableName   in Script › Assignment
+21 │ $emptyDouble = ""
+   │ └──────────┤ │ │└─ "\"" · string             in Script › Assignment › String
+   │            │ │ └── "\"" · string             in Script › Assignment › String
+   │            │ └──── "=" · operator            in Script › Assignment
+   │            └────── Variable · variableName   in Script › Assignment
+22 │ $nested = "Outer $("inner $value") end"
+   │ └─────┤ │ │      └┤│      └────┤││└───└─ "\"" · string             in Script › Assignment › String
+   │       │ │ │       ││           │││    └─ String · string           in Script › Assignment
+   │       │ │ │       ││           ││└────── ")" · punctuation         in Script › Assignment › String › SubExpression
+   │       │ │ │       ││           │└─────── "\"" · string             in Script › Assignment › String › SubExpression › String
+   │       │ │ │       ││           └──────── Variable · variableName   in Script › Assignment › String › SubExpression › String
+   │       │ │ │       │└──────────────────── "\"" · string             in Script › Assignment › String › SubExpression › String
+   │       │ │ │       └───────────────────── "$(" · punctuation        in Script › Assignment › String › SubExpression
+   │       │ │ └───────────────────────────── "\"" · string             in Script › Assignment › String
+   │       │ └─────────────────────────────── "=" · operator            in Script › Assignment
+   │       └───────────────────────────────── Variable · variableName   in Script › Assignment
