@@ -3,6 +3,7 @@ import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
+  AMPERSAND,
   ANGLE_CLOSE,
   ANGLE_OPEN,
   BACKSLASH,
@@ -331,7 +332,6 @@ export const lineTokenizer: ExternalTokenizer = new ExternalTokenizer((input, st
 }, contextual)
 
 const keywords = new Map<string, number>([
-  ['end', terms.endKeyword],
   ['fn', terms.fnKeyword],
   ['when', terms.whenKeyword],
   ['in', terms.inKeyword],
@@ -514,6 +514,7 @@ export const wordTokenizer: ExternalTokenizer = new ExternalTokenizer((input, st
   if (stack.canShift(terms.PropertyName)) return input.acceptToken(terms.PropertyName, end)
   let word = ''
   for (let offset = 0; offset < end; offset++) word += String.fromCharCode(peek(input, offset))
+  if (word === 'end') return
   if (word === 'do') {
     const term = stack.canShift(terms.doCommand)
       ? terms.doCommand
@@ -521,6 +522,13 @@ export const wordTokenizer: ExternalTokenizer = new ExternalTokenizer((input, st
         ? terms.doInner
         : terms.doKeyword
     return input.acceptToken(term, end)
+  }
+  if (
+    peek(input, -1) === AMPERSAND &&
+    peek(input, end) === SLASH &&
+    stack.canShift(terms.VariableName)
+  ) {
+    return input.acceptToken(terms.VariableName, end)
   }
   if (word === 'not') {
     let offset = end

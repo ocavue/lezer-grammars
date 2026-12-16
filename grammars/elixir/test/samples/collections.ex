@@ -25,3 +25,12 @@
     c: [1, 2]
   }
 }
+[a: if x do 1 else 2 end]
+%{status: case code do 200 -> :ok end}
+assign(socket,
+  page:
+    case params do
+      %{"page" => page} -> page
+      _ -> 1
+    end
+)

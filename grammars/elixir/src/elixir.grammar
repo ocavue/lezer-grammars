@@ -6,6 +6,7 @@
   times @left,
   plus @left,
   concat @right,
+  step @left,
   inOp @left,
   pipe @left,
   compare @left,
@@ -62,12 +63,12 @@ chainOperand { arg | Command | BlockCommand | CommandChain }
 
 Command[@name=Call] { callTarget !command CommandArgs }
 
-CommandArgs[@name=ArgList] { callArgs }
+CommandArgs[@name=ArgList] { callArgs ~inner }
 
 BlockCommand[@name=Call] { callTarget !command CommandArgs? CommandBlock }
 
 
-NestedCommand[@name=Call] { callTarget !command NestedArgs[@name=ArgList] { callArgs } }
+NestedCommand[@name=Call] { callTarget !command NestedArgs[@name=ArgList] { callArgs ~inner } }
 
 Definition[@name=Call] {
   defKeyword !command definitionHead ("," argItem)* CommandBlock?
@@ -96,7 +97,7 @@ argItems { containerItem ("," containerItem)* ","? }
 
 containerItem { argItem | BlockCommand }
 
-Pair { (Keyword | QuotedKeyword) (arg | NestedCommand) }
+Pair { (Keyword | QuotedKeyword) (arg | NestedCommand | InnerBlockCommand) }
 
 arg {
   primary |
@@ -114,7 +115,8 @@ BinaryExpression {
   arg !power "**" arg |
   arg !times ("*" | "/") arg |
   arg !plus (plus | minus) arg |
-  arg !concat ("++" | "--" | "+++" | "---" | ".." | "<>" | "//") arg |
+  arg !concat ("++" | "--" | "+++" | "---" | ".." | "<>") arg |
+  arg !step "//" arg |
   arg !inOp (inKeyword | notIn) arg |
   arg !pipe ("|>" | "<<<" | ">>>" | "<<~" | "~>>" | "<~" | "~>" | "<~>" | "^^^") arg |
   arg !compare ("<" | ">" | "<=" | ">=") arg |
@@ -238,7 +240,6 @@ Interpolation { interpolationStart blockBody "}" }
   doKeyword[@name=do]
   doCommand[@name=do]
   doInner[@name=do]
-  endKeyword[@name=end]
   fnKeyword[@name=fn]
   elseKeyword[@name=else]
   afterKeyword[@name=after]
@@ -272,6 +273,8 @@ Interpolation { interpolationStart blockBody "}" }
 }
 
 @tokens {
+  endKeyword[@name=end] { "end" }
+
   space { $[ \t\r\u000b\u000c]+ }
 
   Comment { "#" ![\n]* }

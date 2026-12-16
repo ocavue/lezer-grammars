@@ -31,3 +31,6 @@ end
 test "works", %{conn: conn} do
   assert conn
 end
+&not/1
+Enum.reduce(list, &and/2)
+&or/2
