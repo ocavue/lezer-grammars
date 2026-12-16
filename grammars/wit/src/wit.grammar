@@ -1,0 +1,121 @@
+@top Document { PackageHeader? (PackageDeclaration | item)* }
+
+PackageHeader[@name=PackageDeclaration] { packageName ";" }
+PackageDeclaration { packageName "{" item* "}" }
+packageName { kw<"package"> Name (":" Name)+ ("/" Name)* version? }
+
+item { TopLevelUse | Gate* (World | Interface) }
+
+TopLevelUse { kw<"use"> Path alias? ";" }
+Path { Name ((":" Name)+ ("/" Name)+ version?)? }
+version { "@" Version }
+alias { kw<"as"> Name }
+
+Gate[@name=Attribute] {
+  "@" (
+    @extend[@name=Name]<id, "since" | "deprecated"> "(" @extend[@name=Property]<id, "version"> "=" Version ")" |
+    @extend[@name=Name]<id, "unstable"> "(" @extend[@name=Property]<id, "feature"> "=" Name ")"
+  )
+}
+ExternalId[@name=Attribute] { "@" @extend[@name=Name]<id, "external-id"> "(" String ")" }
+attribute { Gate | ExternalId }
+
+World { kw<"world"> Name "{" (Gate* worldItem)* "}" }
+worldItem { Include | (ExternalId attribute*)? (Import | Export | Use | definition) }
+Import { kw<"import"> external }
+Export { kw<"export"> external }
+external {
+  ExternalPath ";" |
+  Name labelColon Path ";" |
+  Name colon kw<"interface"> InterfaceBody |
+  FunctionName functionColon Signature ";"
+}
+colon { ":" | labelColon }
+ExternalPath { Name ((":" Name)+ ("/" Name)+ version?)? }
+Include { kw<"include"> Path (";" | kw<"with"> "{" commaSep<Rename> "}") }
+Rename { Name alias }
+
+Interface { kw<"interface"> Name InterfaceBody }
+InterfaceBody { "{" (attribute* (Use | definition | Function))* "}" }
+Use { kw<"use"> Path "." "{" commaSep<UseName> "}" ";" }
+UseName { TypeName (kw<"as"> TypeName)? }
+
+Function { FunctionName ":" Signature ";" }
+Signature { (kw<"async">? kw<"func"> | Accessor) Parameters ReturnType? }
+Accessor { @extend<id, "get" | "set"> }
+Parameters { "(" commaSep<Parameter> ")" }
+Parameter { VariableName ":" type }
+ReturnType { "->" type }
+
+definition { TypeAlias | Record | Flags | Enum | Variant | Union | Resource }
+TypeAlias { kw<"type"> TypeName "=" type ";" }
+Record { kw<"record"> TypeName "{" commaSep<Field> "}" }
+Field { Property ":" type }
+Flags { kw<"flags"> TypeName "{" commaSep<Property> "}" }
+Enum { kw<"enum"> TypeName "{" commaSep<Property> "}" }
+Variant { kw<"variant"> TypeName "{" commaSep<Case> "}" }
+Union { @extend[@name=Keyword]<id, "union"> TypeName "{" commaSep<UnionCase> "}" }
+UnionCase { Property "(" type ")" }
+Case { Property ("(" type ")")? }
+Resource {
+  kw<"resource"> TypeName (";" | "{" (attribute* (Constructor | Method))* "}")
+}
+Constructor { kw<"constructor"> Parameters ReturnType? ";" }
+Method { FunctionName ":" kw<"static">? Signature ";" }
+
+type { TypeName | PrimitiveType | List | MapType | Tuple | Option | Result | Handle | Future | Stream }
+PrimitiveType {
+  @specialize<id, "u8" | "u16" | "u32" | "u64" | "s8" | "s16" | "s32" | "s64" |
+    "f32" | "f64" | "bool" | "char" | "string" | "error-context">
+}
+List { kw<"list"> "<" type ("," Number)? ">" }
+MapType { kw<"map"> "<" type "," type ">" }
+Tuple { kw<"tuple"> "<" commaSep<type> ">" }
+Option { kw<"option"> "<" type ">" }
+Result { kw<"result"> ("<" (type ("," type)? | "_" "," type) ">")? }
+Handle { (kw<"own"> | kw<"borrow">) "<" TypeName ">" }
+Future { kw<"future"> ("<" type ">")? }
+Stream { kw<"stream"> ("<" type ">")? }
+
+commaSep<item> { (item ("," item)* ","?)? }
+kw<word> { @specialize[@name=Keyword]<id, word> }
+Name { id }
+VariableName { id }
+FunctionName { id }
+TypeName { id }
+Property { id }
+
+@skip { space | LineComment | BlockComment }
+
+@skip {} {
+  BlockComment { commentStart (content | nested)* commentEnd }
+  nested { nestedStart (content | nested)* commentEnd }
+}
+
+@local tokens {
+  nestedStart { "/*" }
+  commentEnd { "*/" }
+  @else content
+}
+
+@external specialize { id } reserved from "./tokens.ts" { fromKeyword }
+@external tokens separator from "./tokens.ts" { labelColon[@name=":"], functionColon[@name=":"] }
+
+@tokens {
+  commentStart { "/*" }
+  space { $[ \t\r\n\u{feff}]+ }
+  LineComment { "//" ![\r\n]* }
+  part { $[a-z] $[a-z0-9]* | $[A-Z] $[A-Z0-9]* }
+  id { "%"? part ("-" part)* }
+  Number { @digit+ }
+  segment { $[a-zA-Z0-9\-]+ }
+  Version { @digit+ "." @digit+ "." @digit+ ("-" segment ("." segment)*)? ("+" segment ("." segment)*)? }
+  hex { $[0-9a-fA-F] }
+  escape { "\\" ($[tnr"'\\] | hex hex | "u{" hex ("_"? hex)* "}") }
+  String { '"' (!["\\\u{0}-\u{1f}\u{7f}] | escape)* '"' }
+  "{" "}" "(" ")" "<" ">" ":" ";" "," "." "/" "@" "=" "->" "_"
+  @precedence { LineComment, commentStart, "/" }
+}
+
+@detectDelim
+@external propSource witHighlighting from "./highlight.ts"
