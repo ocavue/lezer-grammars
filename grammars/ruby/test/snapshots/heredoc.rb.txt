@@ -1,0 +1,79 @@
+ 1 │ text = <<~EOS
+   │ └──┤ │ └────┴─ HeredocMarker · string
+   │    │ └──────── "=" · operator
+   │    └────────── VariableName · variableName
+   │                in Program › Assignment
+ 2 │   Hello #{name}
+   │ └──────┤└┤└──┤└─ "}" · punctuation             in Program › HeredocBody › Interpolation
+   │        │ │   └── VariableName · variableName   in Program › HeredocBody › Interpolation
+   │        │ └────── "#{" · punctuation            in Program › HeredocBody › Interpolation
+   │        └──────── HeredocContent · string       in Program › HeredocBody
+ 3 │     indented line
+   │ └───────────────┴─ HeredocContent · string
+   │                    in Program › HeredocBody
+ 4 │ EOS
+   │ └─┴─ HeredocEnd · string
+   │      in Program › HeredocBody
+ 5 │ raw = <<-'RAW'
+   │ └─┤ │ └──────┴─ HeredocMarker · string
+   │   │ └────────── "=" · operator
+   │   └──────────── VariableName · variableName
+   │                 in Program › Assignment
+ 6 │   No #{interpolation} here
+   │ └────────────────────────┴─ HeredocContent · string
+   │                             in Program › HeredocBody
+ 7 │   RAW
+   │ └───┴─ HeredocEnd · string
+   │        in Program › HeredocBody
+ 8 │ plain = <<SQL
+   │ └───┤ │ └───┴─ HeredocMarker · string
+   │     │ └─────── "=" · operator
+   │     └───────── VariableName · variableName
+   │                in Program › Assignment
+ 9 │ SELECT * FROM users WHERE id = #{id}
+   │ └─────────────────────────────┤└┤└┤└─ "}" · punctuation             in Program › HeredocBody › Interpolation
+   │                               │ │ └── VariableName · variableName   in Program › HeredocBody › Interpolation
+   │                               │ └──── "#{" · punctuation            in Program › HeredocBody › Interpolation
+   │                               └────── HeredocContent · string       in Program › HeredocBody
+10 │ SQL
+   │ └─┴─ HeredocEnd · string
+   │      in Program › HeredocBody
+11 │ both = [<<~ONE, <<~TWO]
+   │ └──┤ │ │└────┤│ └────┤└─ "]" · punctuation             in Program › Assignment › Array
+   │    │ │ │     ││      └── HeredocMarker · string        in Program › Assignment › Array
+   │    │ │ │     │└───────── "," · punctuation             in Program › Assignment › Array
+   │    │ │ │     └────────── HeredocMarker · string        in Program › Assignment › Array
+   │    │ │ └──────────────── "[" · punctuation             in Program › Assignment › Array
+   │    │ └────────────────── "=" · operator                in Program › Assignment
+   │    └──────────────────── VariableName · variableName   in Program › Assignment
+12 │   first
+   │ └─────┴─ HeredocContent · string
+   │          in Program › HeredocBody
+13 │ ONE
+   │ └─┴─ HeredocEnd · string
+   │      in Program › HeredocBody
+14 │   second
+   │ └──────┴─ HeredocContent · string
+   │           in Program › HeredocBody
+15 │ TWO
+   │ └─┴─ HeredocEnd · string
+   │      in Program › HeredocBody
+16 │ method_call(<<~BODY.strip, 1)
+   │ └─────────┤│└─────┤│└───┤│ │└─ ")" · punctuation             in Program › CallExpression › ArgList
+   │           ││      ││    ││ └── Number · number               in Program › CallExpression › ArgList
+   │           ││      ││    │└──── "," · punctuation             in Program › CallExpression › ArgList
+   │           ││      ││    └───── PropertyName · propertyName   in Program › CallExpression › ArgList › MemberExpression
+   │           ││      │└────────── "." · operator                in Program › CallExpression › ArgList › MemberExpression
+   │           ││      └─────────── HeredocMarker · string        in Program › CallExpression › ArgList › MemberExpression
+   │           │└────────────────── "(" · punctuation             in Program › CallExpression › ArgList
+   │           └─────────────────── VariableName · variableName   in Program › CallExpression
+17 │   content
+   │ └───────┴─ HeredocContent · string
+   │            in Program › HeredocBody
+18 │ BODY
+   │ └──┴─ HeredocEnd · string
+   │       in Program › HeredocBody
+19 │ puts "after"
+   │ └──┤ └─────┴─ String · string
+   │    └───────── VariableName · variableName
+   │               in Program › Command
