@@ -68,6 +68,10 @@ OtherDiagram { other Text? (sep lines<Content>)? }
 }
 
 @external tokens labels from "./tokens.ts" { Text, TaskName }
+@external specialize { Content } specializeContent from "./tokens.ts" {
+  NoteEnd[@name=Keyword]
+}
+
 @tokens {
   space { $[ \t\r]+ }
   newline { "\n" }
@@ -78,8 +82,7 @@ OtherDiagram { other Text? (sep lines<Content>)? }
   @precedence { Arrow, LinkStart }
   @precedence { Comment, EdgeText }
   @precedence { Comment, Value }
-  NoteEnd[@name=Keyword] { "end" $[ \t]+ "note" }
-  @precedence { Comment, NoteEnd, Content }
+  @precedence { Comment, Content }
   Direction { "TD" | "TB" | "BT" | "RL" | "LR" }
   word { $[a-zA-Z0-9_\u0080-\uFFFF] }
   name { word+ ("-" word+)* }
@@ -96,10 +99,18 @@ OtherDiagram { other Text? (sep lines<Content>)? }
   EdgeId { word+ "@" }
   Arrow { $[<ox]? ("--" "-"+ | "--" "-"* $[>ox] | "-"? "." "."* "-" ">"? | "==" "="+ | "==" "="* ">" | "~~~") }
   LinkStart { "--" | "==" | "-." }
-  EdgeText { ![ \t\r\n;] ($[ \t]* ("-"? ![ \t\r\n;=\-.]))* }
+  EdgeText { ![ \t\r\n;] ($[ \t]* ($[.\-]? ![ \t\r\n;=\-.]))* }
   EdgeLabel { "|" ![|\n]* "|" }
-  Sender[@name=Identifier] { word+ ("-" $[a-wy-zA-Z0-9_\u0080-\uFFFF] word*)* }
-  MessageArrow { "()"? "<<"? "-" "-"? (">" ">"? | "//" | "x" | ")") "()"? }
+  Sender[@name=Identifier] { word+ ("-" $[a-wy-zA-WY-Z0-9_\u0080-\uFFFF] word*)* }
+  shaft { "-" "-"? }
+  sticks { "//" | "\\\\" }
+  MessageArrow {
+    "()"? (
+      shaft (">" ">"? | $[xX] | ")" | sticks | "|/" | "|\\") |
+      "<<" shaft ">>" |
+      (sticks | "/|" | "\\|") shaft
+    ) "()"?
+  }
   Activation { "+" | "-" }
   Visibility { $[+#~\-] }
   MemberText { ![ \t\r\n;}] ($[ \t]* ![ \t\r\n;}])* }
@@ -118,7 +129,7 @@ OtherDiagram { other Text? (sep lines<Content>)? }
   @precedence { Key, AttributeType }
   Status { "done" | "crit" | "active" | "milestone" | "vert" }
   Date { @digit+ "-" @digit+ "-" @digit+ (" " @digit+ ":" @digit+ (":" @digit+)?)? }
-  Duration { @digit+ ("." @digit+)? $[smhdwy] }
+  Duration { @digit+ ("." @digit+)? ("ms" | $[smhdwMy]) }
   Dependency { ("after" | "until") " " ![,\n;]+ }
   @precedence { Status, Date, Duration, Dependency, Value }
   "." "@{" ":" "," ";" "{" "}" "&" ":::"

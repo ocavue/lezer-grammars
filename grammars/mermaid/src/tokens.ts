@@ -1,3 +1,4 @@
+import type { Stack } from '@lezer/lr'
 import { ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
@@ -73,3 +74,11 @@ export const labels: ExternalTokenizer = new ExternalTokenizer(
   },
   { contextual: true },
 )
+
+export function specializeContent(value: unknown, stack: unknown): number {
+  return typeof value === 'string' &&
+    /^end[ \t]+note[ \t]*$/i.test(value) &&
+    (stack as Stack).canShift(terms.NoteEnd)
+    ? terms.NoteEnd
+    : -1
+}
