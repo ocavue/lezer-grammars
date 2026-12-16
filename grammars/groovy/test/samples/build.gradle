@@ -1,0 +1,66 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.0'
+}
+
+apply plugin: 'maven-publish'
+apply from: "$rootDir/gradle/common.gradle"
+
+group = 'com.example'
+version '1.0.0-SNAPSHOT'
+sourceCompatibility = JavaVersion.VERSION_17
+
+ext {
+    junitVersion = '5.10.0'
+    libs = [guava: 'com.google.guava:guava:32.1.2-jre']
+}
+
+repositories {
+    mavenCentral()
+    maven { url 'https://jitpack.io' }
+}
+
+dependencies {
+    implementation libs.guava
+    implementation project(':core')
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    testImplementation "org.junit.jupiter:junit-jupiter:${junitVersion}"
+    compileOnly group: 'org.projectlombok', name: 'lombok', version: '1.18.30'
+    runtimeOnly('com.h2database:h2') {
+        exclude module: 'slf4j'
+    }
+}
+
+task hello {
+    doLast {
+        println 'Hello from Gradle'
+    }
+}
+
+task copyDocs(type: Copy, dependsOn: hello) {
+    from 'src/docs'
+    into "$buildDir/docs"
+    include '**/*.md'
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+test {
+    useJUnitPlatform()
+    maxParallelForks = Runtime.runtime.availableProcessors().intdiv(2) ?: 1
+}
+
+android {
+    compileSdkVersion 34
+    defaultConfig {
+        minSdkVersion 21
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
