@@ -1,0 +1,16 @@
+export const TAB = 9
+export const LF = 10
+export const CR = 13
+export const SPACE = 32
+export const BANG = 33
+export const DOUBLE = 34
+export const SINGLE = 39
+export const LPAREN = 40
+export const RPAREN = 41
+export const MINUS = 45
+export const AT = 64
+export const BACKSLASH = 92
+export const BACKTICK = 96
+export const LEFT = 123
+export const RIGHT = 125
+export const TILDE = 126

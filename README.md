@@ -85,6 +85,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/diff`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/diff)
 - [`@lezer-grammars/dockerfile`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/dockerfile)
 - [`@lezer-grammars/dotenv`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/dotenv)
+- [`@lezer-grammars/edge`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/edge)
 - [`@lezer-grammars/elixir`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/elixir)
 - [`@lezer-grammars/emacs-lisp`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/emacs-lisp)
 - [`@lezer-grammars/erb`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/erb)
