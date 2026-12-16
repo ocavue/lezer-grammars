@@ -259,7 +259,7 @@ type {
   namedType |
   ArrayType { type ~arr "[" ","* "]" } |
   NullableType { type nullableMark } |
-  PointerType { type ~ptr "*" } |
+  PointerType[@dynamicPrecedence=1] { type ~ptr "*" } |
   TupleType |
   FunctionPointerType
 }
@@ -646,7 +646,7 @@ pattern[@isGroup=Pattern] {
   RecursivePattern |
   ListPattern |
   TypePattern { type ~ptype ~ptr } |
-  ConstantPattern { constantValue }
+  ConstantPattern { constantValue ~cp | PatternBinary ~cp }
 }
 
 designation[@name=VariableDesignation] {
@@ -676,15 +676,20 @@ constantValue {
   CastExpression { castOpen type ")" !cast postfixExpression }
 }
 
-patternValue {
-  patternOperand |
-  BinaryExpression { patternValue !add ("+" | "-") patternValue | patternValue !mult ("*" | "/" | "%") patternValue | patternValue !shift "<<" patternValue }
+patternValue { patternOperand | PatternBinary ~cp }
+
+PatternBinary[@name=BinaryExpression] {
+  patternValue !add ("+" | "-") patternValue |
+  patternValue !mult ("*" | "/" | "%") patternValue |
+  patternValue !shift "<<" patternValue |
+  patternValue !bitAnd "&" patternValue |
+  patternValue !bitOr "|" patternValue
 }
 
 patternOperand {
-  constantValue |
+  constantValue ~cp |
   UnaryExpression { "-" !prefix (VariableName ~id | PredefinedType) ("." PropertyName)* } |
-  (VariableName ~id | PredefinedType) ("." PropertyName)*
+  (VariableName ~id | PredefinedType ~id) ("." PropertyName)*
 }
 
 commaSep<x> { (x ("," x)*)? ","? }
@@ -840,7 +845,7 @@ RawInterpolation[@name=Interpolation] {
 
 @tokens {
   space { ($[ \t\n\r\u000B\u000C\u00A0] | "\uFEFF")+ }
-  identifierStart { $[a-zA-Z_À-῿Ⰰ-퟿豈-﷿ﹰ-﻾＀-￯] }
+  identifierStart { $[a-zA-Z_\u00AA\u00B5\u00BAÀ-῿Ⰰ-퟿豈-﷿ﹰ-﻾＀-￯] }
   identifierChar { identifierStart | $[0-9] }
   identifier { "@"? identifierStart identifierChar* }
   digits { $[0-9] $[0-9_]* }

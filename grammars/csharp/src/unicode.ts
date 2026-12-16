@@ -44,3 +44,4 @@ export const RIGHT_BRACE = 125
 export const TILDE = 126
 export const LATIN_START = 192
 export const BYTE_ORDER_MARK = 65279
+export const MICRO = 0xb5

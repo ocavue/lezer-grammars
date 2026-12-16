@@ -227,6 +227,7 @@ export const
   reftypeKeyword = 275,
   refvalueKeyword = 276,
   PropertyName = 279,
+  PatternBinary = 288,
   designation = 291,
   RecursivePattern = 292,
   PositionalPatternClause = 293,

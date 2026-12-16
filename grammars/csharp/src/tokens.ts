@@ -49,6 +49,7 @@ import {
   EIGHT,
   LATIN_START,
   BYTE_ORDER_MARK,
+  MICRO,
 } from './unicode.ts'
 
 function peek(input: InputStream, offset: number): number {
@@ -60,6 +61,7 @@ function isIdentifierStart(char: number): boolean {
     char === UNDERSCORE ||
     (char >= UPPER_A && char <= UPPER_Z) ||
     (char >= LOWER_A && char <= LOWER_Z) ||
+    char === MICRO ||
     (char >= LATIN_START && char !== BYTE_ORDER_MARK)
   )
 }
@@ -143,10 +145,6 @@ const castBlockers = new Set([
   'select',
   'where',
   'orderby',
-  'group',
-  'join',
-  'let',
-  'from',
 ])
 
 const predefinedTypes = new Set([
@@ -177,6 +175,7 @@ function isCast(input: InputStream): boolean {
   let lastWasWord = false
   let lastWasSuffix = false
   let generic = false
+  let brackets = 0
   let i = 1
   while (true) {
     if (i > 300) return false
@@ -197,6 +196,8 @@ function isCast(input: InputStream): boolean {
     lastWasWord = false
     lastWasSuffix = char === QUESTION || char === RIGHT_BRACKET || char === ASTERISK
     if (char === QUESTION && peek(input, i + 1) === QUESTION) return false
+    if (char === LEFT_BRACKET) brackets++
+    if (char === RIGHT_BRACKET) brackets--
     if (char === RIGHT_PAREN) {
       if (depth === 0) {
         i++
@@ -216,7 +217,7 @@ function isCast(input: InputStream): boolean {
       if (peek(input, i + 1) !== COLON) return false
       i++
     } else if (char === COMMA) {
-      if (angle === 0 && depth === 0) return false
+      if (angle === 0 && depth === 0 && brackets === 0) return false
     } else if (
       char !== DOT &&
       char !== QUESTION &&
@@ -242,7 +243,7 @@ function isCast(input: InputStream): boolean {
     next === AT ||
     next === DOLLAR ||
     next === TILDE ||
-    (next === LEFT_BRACKET && generic)
+    (next === LEFT_BRACKET && (generic || peek(input, i - 2) === RIGHT_BRACKET))
   )
 }
 
@@ -263,6 +264,7 @@ function isTypeArguments(input: InputStream): boolean {
     }
     if (char === LESS_THAN) depth++
     else if (char === GREATER_THAN) {
+      if (parens > 0) return false
       depth--
       if (depth === 0) {
         i++
@@ -332,6 +334,13 @@ function isNullable(input: InputStream): boolean {
   if (following === EQUALS) {
     const second = peek(input, after + 1)
     return second !== EQUALS && second !== GREATER_THAN
+  }
+  if (following === LEFT_PAREN) {
+    const end = matchingParen(input, after)
+    if (end < 0) return false
+    const next2 = skipSpace(input, end)
+    const char2 = peek(input, next2)
+    return char2 === LEFT_BRACE || (char2 === EQUALS && peek(input, next2 + 1) === GREATER_THAN)
   }
   if (isIdentifierStart(following)) return readWord(input, after) === 'in'
   return following === SEMICOLON || following === COMMA || following === RIGHT_PAREN
@@ -462,7 +471,13 @@ function acceptsKeyword(input: InputStream, word: string, end: number): boolean 
   const after = skipSpace(input, end)
   const next = peek(input, after)
   if (word === 'var') return isIdentifierStart(next) || next === AT || next === LEFT_PAREN
-  if (word === 'dynamic') return next !== DOT && next !== LEFT_PAREN && next !== EQUALS
+  if (word === 'dynamic') {
+    if (next === RIGHT_PAREN) {
+      const following = peek(input, skipSpace(input, after + 1))
+      return isIdentifierStart(following) || following === LEFT_PAREN || following === AT
+    }
+    return next !== DOT && next !== LEFT_PAREN && next !== EQUALS
+  }
   if (modifierLike.has(word)) return isIdentifierStart(next) || next === AT
   if (word === 'async') {
     if (next === LEFT_PAREN) return isLambdaParams(input, after)
@@ -678,7 +693,7 @@ export const rawStringTokenizer: ExternalTokenizer = new ExternalTokenizer((inpu
       length++
     }
   }
-  input.acceptToken(terms.RawString, length)
+  input.acceptToken(terms.RawString, length + utf8Suffix(input, length))
 })
 
 function escapeLength(input: InputStream): number {
