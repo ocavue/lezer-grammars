@@ -1,0 +1,47 @@
+@top Script { body }
+
+@skip { space | Comment | BlockComment | LineContinuation }
+
+body { (item? newline)* item? }
+item { statement | Section | SectionGroup | Function }
+statement { Command | Directive | Macro | Label (Command | Directive)? }
+Section { SectionStart argument* newline statements SectionEnd }
+SectionGroup { GroupStart argument* newline body GroupEnd }
+Function { FunctionStart argument+ newline statements FunctionEnd }
+Macro { MacroStart argument+ newline body MacroEnd }
+statements { (statement? newline)* }
+Command { (CommandName | MacroName) argument* }
+Directive { DirectiveName argument* }
+argument { Word | VariableName | Define | LangString | Number | Operator | Option | String | Escape }
+
+@skip {} {
+  String { quoted<'"', doubleText> | quoted<"'", singleText> | quoted<"`", tickText> }
+  quoted<delimiter, text> {
+    delimiter (text | VariableName | Define | LangString | Escape | dollar | slash | LineContinuation)* delimiter
+  }
+}
+
+@external tokens words from "./tokens.ts" {
+  CommandName, DirectiveName, MacroName, Label, Word, Number, Option, Operator, Comment,
+  SectionStart, SectionEnd, GroupStart, GroupEnd, FunctionStart, FunctionEnd, MacroStart, MacroEnd
+}
+
+@tokens {
+  space { $[ \t\u{feff}]+ }
+  newline { "\r" "\n"? | "\n" }
+  LineContinuation { "\\" newline }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  VariableName { "$" ($[Rr]? @digit | $[a-zA-Z_] $[a-zA-Z0-9_.]*) }
+  Define { "${" ![}\r\n]+ "}" }
+  LangString { "$(" ![)\r\n]+ ")" }
+  Escape { "$$" | "$\\" $["'`rnt] }
+  dollar { "$" }
+  slash { "\\" }
+  doubleText { !["$\\\r\n]+ }
+  singleText { !['$\\\r\n]+ }
+  tickText { ![`$\\\r\n]+ }
+  @precedence { LineContinuation, slash }
+  @precedence { VariableName, Define, LangString, Escape, dollar }
+}
+
+@external propSource nsisHighlighting from "./highlight.ts"
