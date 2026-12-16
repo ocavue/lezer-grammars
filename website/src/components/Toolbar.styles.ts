@@ -64,7 +64,4 @@ export const toolbarStyles = stylex.create({
     fontVariantNumeric: 'tabular-nums',
     whiteSpace: 'nowrap',
   },
-  part: {
-    display: 'contents',
-  },
 })

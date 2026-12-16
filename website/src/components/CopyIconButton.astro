@@ -1,7 +1,7 @@
 ---
 import * as stylex from '@stylexjs/stylex'
 
-import { controls, focus } from '../styles/shared.ts'
+import { controls, focus, layout } from '../styles/shared.ts'
 import Icon from './Icon.astro'
 
 interface Props {
@@ -12,22 +12,17 @@ interface Props {
 const { text, label } = Astro.props
 ---
 
-<button
-  type="button"
-  data-copy={text}
-  aria-label={label}
-  {...stylex.props(controls.iconButton, focus.inset)}
->
-  <span data-copy-idle>
-    <Icon name="copy" size="sm" />
-  </span>
-  <span data-copy-done hidden>
-    <Icon name="check" size="sm" />
-  </span>
-</button>
+<lg-copy-button text={text} {...stylex.props(layout.contents)}>
+  <button type="button" aria-label={label} {...stylex.props(controls.iconButton, focus.inset)}>
+    <span data-copy-idle>
+      <Icon name="copy" size="sm" />
+    </span>
+    <span data-copy-done hidden>
+      <Icon name="check" size="sm" />
+    </span>
+  </button>
+</lg-copy-button>
 
 <script>
-  import { setupCopyButtons } from '../client/copy.ts'
-
-  setupCopyButtons()
+  import '../client/copy-button.ts'
 </script>

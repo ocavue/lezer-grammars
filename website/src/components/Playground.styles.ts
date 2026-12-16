@@ -71,7 +71,4 @@ export const playgroundStyles = stylex.create({
     paddingBlock: space.sm,
     paddingInline: space.xs,
   },
-  root: {
-    display: 'contents',
-  },
 })

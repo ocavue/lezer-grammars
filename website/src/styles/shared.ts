@@ -119,6 +119,12 @@ export const search = stylex.create({
   },
 })
 
+export const layout = stylex.create({
+  contents: {
+    display: 'contents',
+  },
+})
+
 export const a11y = stylex.create({
   visuallyHidden: {
     position: 'absolute',

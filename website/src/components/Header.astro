@@ -2,7 +2,7 @@
 import * as stylex from '@stylexjs/stylex'
 
 import { LEZER_URL, REPO_URL } from '../lib/links.ts'
-import { controls, focus } from '../styles/shared.ts'
+import { controls, focus, layout } from '../styles/shared.ts'
 import { themeStyles } from '../styles/theme.ts'
 import { headerStyles as styles } from './Header.styles.ts'
 import Icon from './Icon.astro'
@@ -39,19 +39,20 @@ const { wide = false } = Astro.props
         Lezer
         <Icon name="external" size="sm" />
       </a>
-      <button
-        type="button"
-        data-theme-toggle
-        {...stylex.props(controls.iconButton, focus.inset)}
-        aria-label="Toggle dark theme"
-      >
-        <span {...stylex.props(themeStyles.lightIcon)}>
-          <Icon name="moon" />
-        </span>
-        <span {...stylex.props(themeStyles.darkIcon)}>
-          <Icon name="sun" />
-        </span>
-      </button>
+      <lg-theme-toggle {...stylex.props(layout.contents)}>
+        <button
+          type="button"
+          {...stylex.props(controls.iconButton, focus.inset)}
+          aria-label="Toggle dark theme"
+        >
+          <span {...stylex.props(themeStyles.lightIcon)}>
+            <Icon name="moon" />
+          </span>
+          <span {...stylex.props(themeStyles.darkIcon)}>
+            <Icon name="sun" />
+          </span>
+        </button>
+      </lg-theme-toggle>
       <a
         href={REPO_URL}
         target="_blank"
@@ -66,7 +67,5 @@ const { wide = false } = Astro.props
 </header>
 
 <script>
-  import { setupThemeToggle } from '../client/theme.ts'
-
-  setupThemeToggle()
+  import '../client/theme-toggle.ts'
 </script>
