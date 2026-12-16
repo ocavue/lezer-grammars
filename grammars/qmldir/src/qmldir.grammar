@@ -9,24 +9,23 @@ command {
   Flag | TypeDeclaration
 }
 
-kw<name> { @specialize[@name={name}]<head, name> }
-
-ModuleDeclaration { kw<"module"> ModuleName }
-PluginDeclaration { kw<"optional">? kw<"plugin"> PluginName Path? }
-ClassNameDeclaration { kw<"classname"> ClassName }
-TypeInfoDeclaration { kw<"typeinfo"> Path }
-LinkTargetDeclaration { kw<"linktarget"> TargetName }
-PreferDeclaration { kw<"prefer"> Path }
-ImportDeclaration { (kw<"optional"> | kw<"default">)? kw<"import"> ModuleName revision? }
-DependencyDeclaration { kw<"depends"> ModuleName revision? }
-ExportDeclaration { kw<"export"> Version (MajorVersion MajorVersion?)? }
-Flag { kw<"designersupported"> | kw<"static"> | kw<"system"> }
+ModuleDeclaration { moduleKeyword ModuleName }
+PluginDeclaration { optionalKeyword? pluginKeyword PluginName Path? }
+ClassNameDeclaration { classnameKeyword ClassName }
+TypeInfoDeclaration { typeinfoKeyword Path }
+LinkTargetDeclaration { linktargetKeyword TargetName }
+PreferDeclaration { preferKeyword Path }
+ImportDeclaration { (optionalKeyword | defaultKeyword)? importKeyword ModuleName revision? }
+DependencyDeclaration { dependsKeyword ModuleName revision? }
+ExportDeclaration { exportKeyword Version (MajorVersion MajorVersion?)? }
+Flag { designersupportedKeyword | staticKeyword | systemKeyword }
 TypeDeclaration {
-  (TypeName | (kw<"singleton"> | kw<"internal">) modifiedName) Version? Path
+  (TypeName | (singletonKeyword | internalKeyword) modifiedName) Version? Path
 }
 
 revision { Version | Auto }
-Auto { "auto" }
+Auto { automatic }
+MajorVersion { major }
 TypeName { head }
 modifiedName[@name=TypeName] { argument }
 ModuleName { argument }
@@ -35,7 +34,7 @@ ClassName { argument }
 TargetName { argument }
 Path { argument }
 Version { versionNumber }
-argument { bare | numericPath | versionNumber | String }
+argument { bare | major | versionNumber | automatic | String }
 
 @skip {} {
   String { '"' (content | Escape)* '"' }
@@ -45,17 +44,35 @@ argument { bare | numericPath | versionNumber | String }
   space { $[ \t\u{B}\u{C}\u{85}\u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]+ }
   newline { "\r\n" | $[\r\n] }
   Comment { "#" ![\r\n]* }
-  head { word }
-  bare { word }
+  head { word | '"' (content | Escape)* '"' }
+  bare { word | '"' (@digit+ ("." @digit+)? | "auto") '"' }
   word { first rest* }
   first { ![ \t\r\n\u{B}\u{C}\u{85}\u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}#"] }
   rest { first | $[#"] }
   content { !["\\\r\n]+ }
   Escape { "\\" $["\\] }
-  versionNumber { @digit+ "." @digit+ }
-  MajorVersion { @digit+ }
-  numericPath { versionNumber ![ \t\r\n\u{B}\u{C}\u{85}\u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}0-9] rest* }
-  @precedence { numericPath, versionNumber, bare }
+  @precedence { bare, '"' }
 }
+
+@external specialize { head } classifyHead from "./tokens.ts" {
+  moduleKeyword[@name=module],
+  optionalKeyword[@name=optional],
+  pluginKeyword[@name=plugin],
+  classnameKeyword[@name=classname],
+  typeinfoKeyword[@name=typeinfo],
+  linktargetKeyword[@name=linktarget],
+  preferKeyword[@name=prefer],
+  defaultKeyword[@name=default],
+  importKeyword[@name=import],
+  dependsKeyword[@name=depends],
+  exportKeyword[@name=export],
+  designersupportedKeyword[@name=designersupported],
+  staticKeyword[@name=static],
+  systemKeyword[@name=system],
+  singletonKeyword[@name=singleton],
+  internalKeyword[@name=internal]
+}
+
+@external specialize { bare } classifyArgument from "./tokens.ts" { versionNumber, major, automatic }
 
 @external propSource qmldirHighlighting from "./highlight.ts"
