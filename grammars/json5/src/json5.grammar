@@ -1,0 +1,47 @@
+@top JsonText { value* }
+
+value { True | False | Null | Number | String | Object | Array }
+
+String[isolate] { string }
+Object { "{" list<Property>? "}" }
+Array { "[" list<value>? "]" }
+
+Property { PropertyName ":" value }
+PropertyName[isolate] { string | identifier }
+
+True { @extend<identifier, "true"> }
+False { @extend<identifier, "false"> }
+Null { @extend<identifier, "null"> }
+Number { number | @extend<identifier, "Infinity"> | @extend<identifier, "NaN"> }
+
+@tokens {
+  number { $[+\-]? (decimal | "0" $[xX] hex+) | $[+\-] ("Infinity" | "NaN") }
+  decimal { (("0" | $[1-9] @digit*) ("." @digit*)? | "." @digit+) ($[eE] $[+\-]? @digit+)? }
+  hex { $[0-9a-fA-F] }
+
+  string { '"' (![\\\n\r"] | escape)* '"' | "'" (![\\\n\r'] | escape)* "'" }
+  escape { "\\" (![\r] | "\r" "\n"?) }
+
+  identifier { identStart identPart* }
+  identStart { @asciiLetter | $[_$\u{aa}\u{b5}\u{ba}\u{c0}-\u{167f}\u{1681}-\u{1fff}\u{200c}\u{200d}\u{2010}-\u{2027}\u{2030}-\u{205e}\u{2060}-\u{2fff}\u{3001}-\u{fefe}\u{ff00}-\u{10ffff}] | "\\u" hex hex hex hex }
+  identPart { identStart | @digit }
+
+  LineComment { "//" ![\n\r\u{2028}\u{2029}]* }
+  BlockComment { "/*" blockCommentRest }
+  blockCommentRest { ![*] blockCommentRest | "*" blockCommentAfterStar }
+  blockCommentAfterStar { "/" | "*" blockCommentAfterStar | ![/*] blockCommentRest }
+
+  whitespace { $[ \t\n\r\u{b}\u{c}\u{a0}\u{feff}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}]+ }
+
+  @precedence { LineComment, BlockComment, number }
+
+  "{" "}" "[" "]" "," ":"
+}
+
+@skip { whitespace | LineComment | BlockComment }
+
+list<item> { item ("," item)* ","? }
+
+@external propSource json5Highlighting from "./highlight.ts"
+
+@detectDelim
