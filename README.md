@@ -60,6 +60,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/angular`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/angular)
 - [`@lezer-grammars/astro`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/astro)
 - [`@lezer-grammars/bash`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/bash)
+- [`@lezer-grammars/bibtex`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/bibtex)
 - [`@lezer-grammars/cmake`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/cmake)
 - [`@lezer-grammars/cpp`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/cpp)
 - [`@lezer-grammars/css`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/css)
