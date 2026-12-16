@@ -1,7 +1,19 @@
 import type { NodeType, SyntaxNode, Tree } from '@lezer/common'
 import { classHighlighter, highlightTree } from '@lezer/highlight'
 
-import * as U from './unicode.ts'
+import {
+  CARRIAGE_RETURN,
+  ERROR_NODE,
+  HORIZONTAL,
+  LABEL_SEPARATOR,
+  PATH_SEPARATOR,
+  TAB,
+  TRAILING_SPACE,
+  UP_AND_HORIZONTAL,
+  UP_AND_RIGHT,
+  VERTICAL,
+  VERTICAL_AND_LEFT,
+} from './unicode.ts'
 
 interface Label {
   from: number
@@ -24,7 +36,7 @@ interface Span {
 }
 
 function formatName(type: NodeType): string {
-  if (type.isError) return U.ERROR_NODE
+  if (type.isError) return ERROR_NODE
   if (/^[A-Z_]/i.test(type.name)) return type.name
   return JSON.stringify(type.name)
 }
@@ -34,7 +46,7 @@ function formatPath(node: SyntaxNode | null): string {
   for (let current = node; current; current = current.parent) {
     names.unshift(formatName(current.type))
   }
-  return names.join(` ${U.PATH_SEPARATOR} `)
+  return names.join(` ${PATH_SEPARATOR} `)
 }
 
 function collectSpans(tree: Tree): Span[] {
@@ -50,7 +62,7 @@ function findSpan(spans: Span[], position: number): Span | undefined {
 }
 
 function formatLabel(name: string, highlight: string | undefined): string {
-  return highlight ? `${name} ${U.LABEL_SEPARATOR} ${highlight}` : name
+  return highlight ? `${name} ${LABEL_SEPARATOR} ${highlight}` : name
 }
 
 function collectLabels(tree: Tree): Label[] {
@@ -86,9 +98,9 @@ function collectLabels(tree: Tree): Label[] {
 }
 
 function showSource(line: string): string {
-  const visible = line.replaceAll('\t', U.TAB).replaceAll('\r', U.CARRIAGE_RETURN)
+  const visible = line.replaceAll('\t', TAB).replaceAll('\r', CARRIAGE_RETURN)
   const content = visible.trimEnd()
-  return content + U.TRAILING_SPACE.repeat(visible.length - content.length)
+  return content + TRAILING_SPACE.repeat(visible.length - content.length)
 }
 
 function drawLine(labels: LineLabel[]): string[] {
@@ -105,20 +117,19 @@ function drawLine(labels: LineLabel[]): string[] {
   const first: string[] = []
   for (const [index, label] of labels.entries()) {
     const isLast = index === labels.length - 1
-    first[label.start] = isLast || label.start < label.end ? U.UP_AND_RIGHT : U.VERTICAL
-    for (let column = label.start + 1; column < label.end; column++) first[column] = U.HORIZONTAL
-    if (label.start < label.end)
-      first[label.end] = isLast ? U.UP_AND_HORIZONTAL : U.VERTICAL_AND_LEFT
+    first[label.start] = isLast || label.start < label.end ? UP_AND_RIGHT : VERTICAL
+    for (let column = label.start + 1; column < label.end; column++) first[column] = HORIZONTAL
+    if (label.start < label.end) first[label.end] = isLast ? UP_AND_HORIZONTAL : VERTICAL_AND_LEFT
   }
-  first[last.end + 1] = U.HORIZONTAL
+  first[last.end + 1] = HORIZONTAL
   rows.push(Array.from(first, (char) => char ?? ' ').join('') + ' ' + describe(last))
 
   for (let index = labels.length - 2; index >= 0; index--) {
     const row: string[] = []
-    for (let other = 0; other < index; other++) row[labels[other].end] = U.VERTICAL
+    for (let other = 0; other < index; other++) row[labels[other].end] = VERTICAL
     const label = labels[index]
-    row[label.end] = U.UP_AND_RIGHT
-    for (let column = label.end + 1; column < labelColumn - 1; column++) row[column] = U.HORIZONTAL
+    row[label.end] = UP_AND_RIGHT
+    for (let column = label.end + 1; column < labelColumn - 1; column++) row[column] = HORIZONTAL
     rows.push(Array.from(row, (char) => char ?? ' ').join('') + ' ' + describe(label))
   }
 
@@ -166,12 +177,12 @@ export function renderSnapshot(tree: Tree, input: string): string {
   const output: string[] = []
   for (const [index, line] of lines.entries()) {
     output.push(
-      `${String(index + 1).padStart(gutterWidth)} ${U.VERTICAL} ${showSource(line)}`.trimEnd(),
+      `${String(index + 1).padStart(gutterWidth)} ${VERTICAL} ${showSource(line)}`.trimEnd(),
     )
     const labels = labelsByLine[index]
     if (labels.length === 0) continue
     for (const row of drawLine(labels)) {
-      output.push(`${' '.repeat(gutterWidth)} ${U.VERTICAL} ${row}`.trimEnd())
+      output.push(`${' '.repeat(gutterWidth)} ${VERTICAL} ${row}`.trimEnd())
     }
   }
   return output.join('\n') + '\n'
