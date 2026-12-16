@@ -32,8 +32,14 @@ export const headerStyles = stylex.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: space.sm,
+    width: '100%',
+    maxWidth: sizes.content,
     height: '100%',
+    marginInline: 'auto',
     paddingInline: space.page,
+  },
+  wide: {
+    maxWidth: `calc(${sizes.content} + ${sizes.sidebar})`,
   },
   brand: {
     display: 'flex',
@@ -61,6 +67,7 @@ export const headerStyles = stylex.create({
   link: {
     display: 'inline-flex',
     alignItems: 'center',
+    gap: space.xxs,
     height: sizes.control,
     paddingInline: {
       default: space.sm,
@@ -78,6 +85,7 @@ export const headerStyles = stylex.create({
     fontSize: fontSizes.sm,
     fontWeight: fontWeights.medium,
     textDecorationLine: 'none',
+    whiteSpace: 'nowrap',
     transitionProperty: 'color, background-color',
     transitionDuration: motion.fast,
   },

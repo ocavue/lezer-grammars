@@ -1,0 +1,44 @@
+1 │ message(plain arguments here)
+  │ └─────┤│                    └─ ")" · punctuation            in File › CommandInvocation › Arguments
+  │       │└────────────────────── "(" · punctuation            in File › CommandInvocation › Arguments
+  │       └─────────────────────── CommandName · variableName   in File › CommandInvocation
+2 │ message(a;b;c semi;colon)
+  │ └─────┤│                └─ ")" · punctuation            in File › CommandInvocation › Arguments
+  │       │└────────────────── "(" · punctuation            in File › CommandInvocation › Arguments
+  │       └─────────────────── CommandName · variableName   in File › CommandInvocation
+3 │ message(nested (parens (deep)) args)
+  │ └─────┤│       │       │    ││     └─ ")" · punctuation            in File › CommandInvocation › Arguments
+  │       ││       │       │    │└─────── ")" · punctuation            in File › CommandInvocation › Arguments › ParenthesizedArguments
+  │       ││       │       │    └──────── ")" · punctuation            in File › CommandInvocation › Arguments › ParenthesizedArguments › ParenthesizedArguments
+  │       ││       │       └───────────── "(" · punctuation            in File › CommandInvocation › Arguments › ParenthesizedArguments › ParenthesizedArguments
+  │       ││       └───────────────────── "(" · punctuation            in File › CommandInvocation › Arguments › ParenthesizedArguments
+  │       │└───────────────────────────── "(" · punctuation            in File › CommandInvocation › Arguments
+  │       └────────────────────────────── CommandName · variableName   in File › CommandInvocation
+4 │ message(\; \( \) \"escaped\ space)
+  │ └─────┤│└┤ └┤ └┤ └┤       └┤     └─ ")" · punctuation            in File › CommandInvocation › Arguments
+  │       ││ │  │  │  │        └─────── Escape · string2             in File › CommandInvocation › Arguments
+  │       ││ │  │  │  └──────────────── Escape · string2             in File › CommandInvocation › Arguments
+  │       ││ │  │  └─────────────────── Escape · string2             in File › CommandInvocation › Arguments
+  │       ││ │  └────────────────────── Escape · string2             in File › CommandInvocation › Arguments
+  │       ││ └───────────────────────── Escape · string2             in File › CommandInvocation › Arguments
+  │       │└─────────────────────────── "(" · punctuation            in File › CommandInvocation › Arguments
+  │       └──────────────────────────── CommandName · variableName   in File › CommandInvocation
+5 │ message(path/to/file.txt -DFOO=bar --flag)
+  │ └─────┤│                                 └─ ")" · punctuation            in File › CommandInvocation › Arguments
+  │       │└─────────────────────────────────── "(" · punctuation            in File › CommandInvocation › Arguments
+  │       └──────────────────────────────────── CommandName · variableName   in File › CommandInvocation
+6 │ message(a[[b]] x]]y)
+  │ └─────┤│           └─ ")" · punctuation            in File › CommandInvocation › Arguments
+  │       │└───────────── "(" · punctuation            in File › CommandInvocation › Arguments
+  │       └────────────── CommandName · variableName   in File › CommandInvocation
+7 │ message(cost$ price$x ^foo$)
+  │ └─────┤│                   └─ ")" · punctuation            in File › CommandInvocation › Arguments
+  │       │└───────────────────── "(" · punctuation            in File › CommandInvocation › Arguments
+  │       └────────────────────── CommandName · variableName   in File › CommandInvocation
+8 │ set(X a"quoted in"middle)
+  │ └─┤│   │└───────┤│      └─ ")" · punctuation            in File › CommandInvocation › Arguments
+  │   ││   │        │└──────── "\"" · string                in File › CommandInvocation › Arguments › String
+  │   ││   │        └───────── StringContent · string       in File › CommandInvocation › Arguments › String
+  │   ││   └────────────────── "\"" · string                in File › CommandInvocation › Arguments › String
+  │   │└────────────────────── "(" · punctuation            in File › CommandInvocation › Arguments
+  │   └─────────────────────── CommandName · variableName   in File › CommandInvocation

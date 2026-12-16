@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 
 // Grammars that still depend on `@codemirror/*`. Remove a name when its dependency is gone.
-const ALLOWLIST = new Set(['angular', 'jinja', 'sql', 'vue', 'wast'])
+const ALLOWLIST = new Set(['angular', 'jinja', 'sql', 'vue'])
 
 const FIELDS = ['dependencies', 'peerDependencies', 'optionalDependencies']
 

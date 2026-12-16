@@ -1,0 +1,32 @@
+1 │ # a line comment
+  │ └──────────────┴─ LineComment · comment
+  │                   in File
+2 │ message(hi) # trailing comment
+  │ └─────┤│  │ └────────────────┴─ LineComment · comment        in File
+  │       ││  └──────────────────── ")" · punctuation            in File › CommandInvocation › Arguments
+  │       │└─────────────────────── "(" · punctuation            in File › CommandInvocation › Arguments
+  │       └──────────────────────── CommandName · variableName   in File › CommandInvocation
+3 │ #[[ a bracket
+  │ └───────────┴─ BlockComment · comment
+  │                in File
+4 │ comment ]]
+  │ └────────┴─ BlockComment · comment
+  │             in File
+5 │ #[==[ with ]] inside ]==]
+  │ └───────────────────────┴─ BlockComment · comment
+  │                            in File
+6 │ message(a #[[ inline ]] b)
+  │ └─────┤│  └───────────┤  └─ ")" · punctuation            in File › CommandInvocation › Arguments
+  │       ││              └──── BlockComment · comment       in File › CommandInvocation › Arguments
+  │       │└─────────────────── "(" · punctuation            in File › CommandInvocation › Arguments
+  │       └──────────────────── CommandName · variableName   in File › CommandInvocation
+7 │ #not[[ a bracket comment
+  │ └──────────────────────┴─ LineComment · comment
+  │                           in File
+8 │ message(a#b c
+  │ └─────┤│ └──┴─ LineComment · comment        in File › CommandInvocation › Arguments
+  │       │└────── "(" · punctuation            in File › CommandInvocation › Arguments
+  │       └─────── CommandName · variableName   in File › CommandInvocation
+9 │ )
+  │ └─ ")" · punctuation
+  │    in File › CommandInvocation › Arguments

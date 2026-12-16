@@ -1,0 +1,8 @@
+set(name value)
+message(${name})
+message(${prefix_${suffix}})
+message(${a}${b}tail)
+message($ENV{PATH} $CACHE{CMAKE_BUILD_TYPE})
+message(${my.var/with+chars-ok})
+message("${outer_${inner_${deep}}}")
+message(${esc\;aped})
