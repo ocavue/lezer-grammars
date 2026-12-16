@@ -15,7 +15,7 @@ class TimedParser extends Parser {
     fragments: readonly TreeFragment[],
     ranges: readonly { from: number; to: number }[],
   ): PartialParse {
-    const innerParse = this.inner.createParse(input, fragments, ranges)
+    const innerParse = this.inner.startParse(input, fragments, ranges)
     const onTiming = this.onTiming
     let totalMs = 0
 

@@ -18,12 +18,14 @@ import {
 } from '../editor/parse-tree.ts'
 import type { HighlightedLine } from '../editor/static-highlight.ts'
 import {
+  BASE_DOCUMENT_TITLE,
+  consumePendingSelectLanguage,
+  copyTextToClipboard,
   dispatchLanguageChanged,
   getOriginLabel,
-  OPEN_COMMAND_EVENT,
+  onOpenCommand,
+  onSelectLanguage,
   scrollElementIntoView,
-  SELECT_LANGUAGE_EVENT,
-  type SelectLanguageDetail,
 } from '../lib/events.ts'
 import { sharedStyles } from '../styles/shared.ts'
 import { colors } from '../tokens/colors.stylex.ts'
@@ -61,6 +63,17 @@ interface ShowcaseIslandProps {
   initialCodeLines: readonly HighlightedLine[]
 }
 
+interface LoadedParser {
+  id: string
+  parser: Parser
+}
+
+interface ParseSnapshot {
+  tree: Tree
+  doc: string
+  parseTimeMs: number
+}
+
 const FEATURED_IDS = [
   'javascript',
   'rust',
@@ -72,8 +85,6 @@ const FEATURED_IDS = [
   'yaml',
   'css',
 ] as const
-
-const BASE_DOCUMENT_TITLE = 'lezer-grammars: Incremental Lezer Grammars for Every Language'
 
 function findGrammar(id: string): GrammarMeta {
   return grammars.find((item) => item.id === id) ?? grammars[0]
@@ -553,10 +564,9 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
   const [code, setCode] = useState<string>(initialSample?.content ?? '')
   const [resetNonce, setResetNonce] = useState(0)
 
-  const [parser, setParser] = useState<Parser | null>(null)
+  const [loadedParser, setLoadedParser] = useState<LoadedParser | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
-  const [parseTree, setParseTree] = useState<Tree | null>(null)
-  const [parseTimeMs, setParseTimeMs] = useState<number | null>(null)
+  const [parseSnapshot, setParseSnapshot] = useState<ParseSnapshot | null>(null)
   const [cursorInfo, setCursorInfo] = useState<EditorCursorInfo>({ line: 1, col: 1, pos: 0 })
   const [hoverRange, setHoverRange] = useState<HighlightRange | null>(null)
   const [selectionRequest, setSelectionRequest] = useState<SelectionRequest | null>(null)
@@ -568,6 +578,9 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
   const parserCacheRef = useRef<Map<string, Parser>>(new Map())
   const samplesCacheRef = useRef<Map<string, readonly GrammarSample[]>>(new Map())
   const selectedIdRef = useRef(selectedId)
+  const editedInitialDefaultRef = useRef(false)
+  const hasLeftInitialDefaultRef = useRef(false)
+  const selectionNonceRef = useRef(0)
   const copyTimerRef = useRef<number | null>(null)
 
   useEffect(() => {
@@ -575,18 +588,32 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
   }, [selectedId])
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    const fromUrl = params.get('lang')
-    if (fromUrl && grammars.some((item) => item.id === fromUrl)) {
-      if (fromUrl !== defaultGrammarId) {
-        setSelectedId(fromUrl)
-      }
-      dispatchLanguageChanged({ id: fromUrl })
+    const pendingLang = consumePendingSelectLanguage()
+    const fromUrl = new URLSearchParams(window.location.search).get('lang')
+    const initialTarget =
+      pendingLang && grammars.some((item) => item.id === pendingLang)
+        ? pendingLang
+        : fromUrl && grammars.some((item) => item.id === fromUrl)
+          ? fromUrl
+          : defaultGrammarId
+
+    if (initialTarget !== defaultGrammarId) {
+      hasLeftInitialDefaultRef.current = true
+      setSelectedId(initialTarget)
     }
+    dispatchLanguageChanged({ id: initialTarget })
     setBootstrapped(true)
   }, [])
 
   const activeGrammar = useMemo(() => findGrammar(selectedId), [selectedId])
+
+  useEffect(() => {
+    if (!bootstrapped) return
+    document.title =
+      selectedId === defaultGrammarId
+        ? BASE_DOCUMENT_TITLE
+        : `${activeGrammar.name} | lezer-grammars`
+  }, [bootstrapped, selectedId, activeGrammar.name])
 
   const featuredGrammars = useMemo(() => {
     const picked: GrammarMeta[] = []
@@ -615,19 +642,11 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
 
       const isSame = nextId === selectedIdRef.current
       if (!isSame) {
+        hasLeftInitialDefaultRef.current = true
         setSelectedId(nextId)
         setHoverRange(null)
         setLoadError(null)
-
-        const cachedParser = parserCacheRef.current.get(nextId)
-        if (!cachedParser) {
-          setParseTree(null)
-          setParseTimeMs(null)
-        }
-
-        const nextGrammar = findGrammar(nextId)
-        document.title =
-          nextId === defaultGrammarId ? BASE_DOCUMENT_TITLE : `${nextGrammar.name} | lezer-grammars`
+        setParseSnapshot(null)
 
         if (options?.pushHistory !== false) {
           const url = new URL(window.location.href)
@@ -653,7 +672,7 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
     const cachedSamples = samplesCacheRef.current.get(selectedId) ?? null
 
     if (cachedParser) {
-      setParser(cachedParser)
+      setLoadedParser({ id: selectedId, parser: cachedParser })
     }
 
     if (cachedSamples && cachedSamples.length > 0) {
@@ -674,20 +693,22 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
         parserCacheRef.current.set(selectedId, parserMod.parser)
         samplesCacheRef.current.set(selectedId, loadedSamples)
         setLoadError(null)
-        setParser(parserMod.parser)
+        setLoadedParser({ id: selectedId, parser: parserMod.parser })
+
         if (!cachedSamples) {
           setSamples(loadedSamples)
           const first = loadedSamples[0]
           if (first) {
             setSelectedSampleName(first.name)
-            setCode((current) => {
-              if (selectedId === defaultGrammarId && current !== (initialSample?.content ?? '')) {
-                return current
+            const keepInitialUserEdit =
+              selectedId === defaultGrammarId &&
+              !hasLeftInitialDefaultRef.current &&
+              editedInitialDefaultRef.current
+            if (!keepInitialUserEdit) {
+              setCode(first.content)
+              if (hasLeftInitialDefaultRef.current) {
+                setResetNonce((prev) => prev + 1)
               }
-              return first.content
-            })
-            if (selectedId !== defaultGrammarId) {
-              setResetNonce((prev) => prev + 1)
             }
           }
         }
@@ -710,15 +731,14 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
       handleSelectLanguage(targetId, { pushHistory: false })
     }
 
-    const onSelectEvent = (event: Event): void => {
-      const detail = (event as CustomEvent<SelectLanguageDetail>).detail
-      if (!detail?.id) return
+    const unsubscribeSelect = onSelectLanguage((detail) => {
+      if (!detail.id) return
       handleSelectLanguage(detail.id, { scrollToShowcase: detail.scrollToShowcase })
-    }
+    })
 
-    const onOpenCommand = (): void => {
+    const unsubscribeCommand = onOpenCommand(() => {
       setCommandOpen(true)
-    }
+    })
 
     const onGlobalKeyDown = (event: KeyboardEvent): void => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -728,14 +748,12 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
     }
 
     window.addEventListener('popstate', onPopState)
-    window.addEventListener(SELECT_LANGUAGE_EVENT, onSelectEvent)
-    window.addEventListener(OPEN_COMMAND_EVENT, onOpenCommand)
     window.addEventListener('keydown', onGlobalKeyDown)
     return () => {
       window.removeEventListener('popstate', onPopState)
-      window.removeEventListener(SELECT_LANGUAGE_EVENT, onSelectEvent)
-      window.removeEventListener(OPEN_COMMAND_EVENT, onOpenCommand)
       window.removeEventListener('keydown', onGlobalKeyDown)
+      unsubscribeSelect()
+      unsubscribeCommand()
     }
   }, [handleSelectLanguage])
 
@@ -752,6 +770,13 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
   }, [samples, selectedSampleName])
 
   const isDirty = activeSample !== null && code !== activeSample.content
+
+  const handleCodeChange = useCallback((nextValue: string) => {
+    if (!hasLeftInitialDefaultRef.current) {
+      editedInitialDefaultRef.current = true
+    }
+    setCode(nextValue)
+  }, [])
 
   const handleSelectSample = useCallback(
     (name: string) => {
@@ -773,8 +798,8 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
   }, [activeSample])
 
   const handleCopyCode = useCallback(() => {
-    if (!('clipboard' in navigator)) return
-    void navigator.clipboard.writeText(code).then(() => {
+    void copyTextToClipboard(code).then((copied) => {
+      if (!copied) return
       setCopiedCode(true)
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current)
@@ -786,30 +811,35 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
   }, [code])
 
   const handleParse = useCallback((result: ParseResult) => {
-    setParseTree(result.tree)
-    setParseTimeMs(result.parseTimeMs)
+    setParseSnapshot(result)
   }, [])
 
   const handleSelectRange = useCallback((range: HighlightRange) => {
+    selectionNonceRef.current += 1
     setSelectionRequest({
       from: range.from,
       to: range.to,
-      nonce: Date.now(),
+      nonce: selectionNonceRef.current,
     })
   }, [])
 
-  const deferredTree = useDeferredValue(parseTree)
+  const handleEditorMount = useCallback(() => {
+    setEditorMounted(true)
+  }, [])
+
+  const deferredSnapshot = useDeferredValue(parseSnapshot)
 
   const treeSummary = useMemo(() => {
-    if (!showTree || !deferredTree) return null
-    return buildTreeSummary(deferredTree, code)
-  }, [showTree, deferredTree, code])
+    if (!showTree || !deferredSnapshot) return null
+    return buildTreeSummary(deferredSnapshot.tree, deferredSnapshot.doc)
+  }, [showTree, deferredSnapshot])
 
   const breadcrumbs = useMemo(() => {
-    if (!deferredTree) return []
-    return getCursorBreadcrumbs(deferredTree, cursorInfo.pos)
-  }, [deferredTree, cursorInfo.pos])
+    if (!parseSnapshot) return []
+    return getCursorBreadcrumbs(parseSnapshot.tree, cursorInfo.pos)
+  }, [parseSnapshot, cursorInfo.pos])
 
+  const activeParser = loadedParser?.id === selectedId ? loadedParser.parser : null
   const originLabel = getOriginLabel(activeGrammar)
   const treeCountText =
     treeSummary !== null
@@ -823,7 +853,7 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
       ref={sectionRef}
       id="showcase"
       aria-label="Interactive grammar showcase"
-      {...stylex.props(styles.section)}
+      {...stylex.props(styles.section, sharedStyles.anchorTarget)}
     >
       <div {...stylex.props(sharedStyles.sectionContainer)}>
         <div {...stylex.props(styles.frame)}>
@@ -837,7 +867,7 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
 
               <div
                 {...stylex.props(styles.ribbonScroll, sharedStyles.hideScrollbar)}
-                role="tablist"
+                role="group"
                 aria-label="Featured languages"
               >
                 {!isSelectedInFeatured && (
@@ -852,8 +882,7 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
                     <button
                       key={grammar.id}
                       type="button"
-                      role="tab"
-                      aria-selected={isActive}
+                      aria-pressed={isActive}
                       {...stylex.props(
                         styles.ribbonTab,
                         sharedStyles.focusRing,
@@ -910,6 +939,7 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
                   showTree && styles.toolBtnActive,
                 )}
                 aria-pressed={showTree}
+                aria-label="Toggle syntax tree inspector"
                 onClick={() => {
                   setShowTree((prev) => !prev)
                 }}
@@ -957,12 +987,16 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
               <button
                 type="button"
                 {...stylex.props(styles.toolBtn, sharedStyles.focusRing, sharedStyles.pressable)}
-                aria-label="Copy code"
+                aria-label={copiedCode ? 'Code copied' : 'Copy code'}
                 onClick={handleCopyCode}
               >
                 {copiedCode ? <CheckIcon size="sm" /> : <CopyIcon size="sm" />}
                 <span {...stylex.props(styles.toolBtnLabel)}>{copiedCode ? 'Copied' : 'Copy'}</span>
               </button>
+
+              <span role="status" aria-live="polite" {...stylex.props(sharedStyles.srOnly)}>
+                {copiedCode ? 'Copied code to clipboard' : ''}
+              </span>
             </div>
           </div>
 
@@ -983,18 +1017,16 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
                 value={code}
                 languageId={selectedId}
                 languageName={activeGrammar.name}
-                parser={parser}
+                parser={activeParser}
                 lineWrapping={lineWrapping}
                 inspectTree={showTree}
                 resetNonce={resetNonce}
                 highlightedRange={hoverRange}
                 selectionRequest={selectionRequest}
-                onChange={setCode}
+                onChange={handleCodeChange}
                 onParse={handleParse}
                 onCursorChange={setCursorInfo}
-                onMount={() => {
-                  setEditorMounted(true)
-                }}
+                onMount={handleEditorMount}
               />
             </div>
 
@@ -1012,7 +1044,7 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
           </div>
 
           <div {...stylex.props(styles.statusBar)}>
-            <div
+            <nav
               {...stylex.props(styles.breadcrumbs, sharedStyles.hideScrollbar)}
               aria-label="Syntax node path"
             >
@@ -1033,6 +1065,12 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
                       onMouseLeave={() => {
                         setHoverRange(null)
                       }}
+                      onFocus={() => {
+                        setHoverRange({ from: segment.from, to: segment.to })
+                      }}
+                      onBlur={() => {
+                        setHoverRange(null)
+                      }}
                       onClick={() => {
                         handleSelectRange({ from: segment.from, to: segment.to })
                       }}
@@ -1044,14 +1082,18 @@ export function ShowcaseIsland({ initialCodeLines }: ShowcaseIslandProps) {
               ) : (
                 <span>Parsing {activeGrammar.name}…</span>
               )}
-            </div>
+            </nav>
 
             <div {...stylex.props(styles.statusMeta)}>
               <span>
                 Ln {cursorInfo.line}, Col {cursorInfo.col}
               </span>
-              {parseTimeMs !== null && (
-                <span>{parseTimeMs < 0.1 ? '<0.1 ms' : `${parseTimeMs.toFixed(1)} ms`}</span>
+              {parseSnapshot !== null && (
+                <span>
+                  {parseSnapshot.parseTimeMs < 0.1
+                    ? '<0.1 ms'
+                    : `${parseSnapshot.parseTimeMs.toFixed(1)} ms`}
+                </span>
               )}
               <a
                 href={activeGrammar.githubPath}

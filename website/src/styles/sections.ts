@@ -30,7 +30,7 @@ const layoutStyles = stylex.create({
     left: spacing.s0,
     right: spacing.s0,
     height: spacing.atmosphereHeight,
-    backgroundImage: `radial-gradient(ellipse 68% 58% at 50% 0%, ${colors.heroGlowPrimary} 0%, transparent 72%), radial-gradient(ellipse 46% 42% at 78% 14%, ${colors.heroGlowSecondary} 0%, transparent 72%)`,
+    backgroundImage: `${colors.heroGlowPrimary}, ${colors.heroGlowSecondary}`,
     pointerEvents: 'none',
     zIndex: layers.base,
   },
@@ -40,7 +40,7 @@ const layoutStyles = stylex.create({
     left: spacing.s0,
     right: spacing.s0,
     height: spacing.dotGridHeight,
-    backgroundImage: `radial-gradient(${colors.bgDotGrid} ${spacing.borderWidth}, transparent ${spacing.borderWidth})`,
+    backgroundImage: colors.bgDotGrid,
     backgroundSize: `${spacing.dotGridSize} ${spacing.dotGridSize}`,
     maskImage: effects.maskFadeBottom,
     WebkitMaskImage: effects.maskFadeBottom,
@@ -807,7 +807,6 @@ const galleryStyles = stylex.create({
         default: null,
         [media.hoverFine]: shadows.cardHover,
       },
-      ':focus-visible': shadows.focusRing,
     },
     transform: {
       default: null,
@@ -826,7 +825,6 @@ const galleryStyles = stylex.create({
     cursor: 'pointer',
     overflowX: 'hidden',
     overflowY: 'hidden',
-    outline: 'none',
     contentVisibility: 'auto',
     containIntrinsicSize: `auto ${spacing.galleryCardIntrinsic}`,
     transitionProperty: 'transform, border-color, background-color, box-shadow',
@@ -838,7 +836,8 @@ const galleryStyles = stylex.create({
   },
   cardActive: {
     borderColor: colors.borderAccent,
-    boxShadow: shadows.focusRing,
+    backgroundColor: colors.bgCardHover,
+    boxShadow: shadows.sm,
   },
   cardTop: {
     display: 'flex',
@@ -910,22 +909,6 @@ const galleryStyles = stylex.create({
     borderColor: colors.borderSubtle,
     overflowX: 'hidden',
     overflowY: 'hidden',
-  },
-  previewPre: {
-    margin: spacing.s0,
-    fontFamily: typography.fontMono,
-    fontSize: typography.sizeCodePreview,
-    lineHeight: typography.leadingCode,
-    color: colors.textPrimary,
-    tabSize: 2,
-    whiteSpace: 'pre',
-    overflowX: 'hidden',
-    overflowY: 'hidden',
-    userSelect: 'none',
-  },
-  previewLine: {
-    display: 'block',
-    minHeight: typography.codeLineHeight,
   },
   cardFooter: {
     display: 'flex',
@@ -1026,9 +1009,6 @@ const galleryStyles = stylex.create({
     color: colors.textSecondary,
     fontSize: typography.sizeMd,
   },
-  hidden: {
-    display: 'none',
-  },
 })
 
 const footerStyles = stylex.create({
@@ -1118,24 +1098,6 @@ const notFoundStyles = stylex.create({
   },
 })
 
-const iconStyles = stylex.create({
-  sm: {
-    width: spacing.iconSm,
-    height: spacing.iconSm,
-    flexShrink: 0,
-  },
-  md: {
-    width: spacing.iconMd,
-    height: spacing.iconMd,
-    flexShrink: 0,
-  },
-  lg: {
-    width: spacing.iconLg,
-    height: spacing.iconLg,
-    flexShrink: 0,
-  },
-})
-
 export const layoutClasses = {
   page: cx(layoutStyles.page),
   atmosphere: cx(layoutStyles.atmosphere),
@@ -1175,7 +1137,7 @@ export const heroClasses = {
 }
 
 export const featuresClasses = {
-  section: cx(featuresStyles.section),
+  section: cx(featuresStyles.section, sharedStyles.anchorTarget),
   container: cx(sharedStyles.sectionContainer),
   header: cx(featuresStyles.header),
   eyebrow: cx(sharedStyles.eyebrow),
@@ -1212,14 +1174,13 @@ export const featuresClasses = {
 }
 
 export const galleryClasses = {
-  section: cx(galleryStyles.section),
+  section: cx(galleryStyles.section, sharedStyles.anchorTarget),
   container: cx(sharedStyles.sectionContainer),
   headerRow: cx(galleryStyles.headerRow),
   headerText: cx(galleryStyles.headerText),
   eyebrow: cx(sharedStyles.eyebrow),
   heading: cx(sharedStyles.sectionHeading),
   subtitle: cx(sharedStyles.sectionSubtitle),
-  inlineCode: cx(sharedStyles.inlineCode),
   controlsBar: cx(galleryStyles.controlsBar),
   searchWrap: cx(galleryStyles.searchWrap),
   searchIcon: cx(galleryStyles.searchIcon),
@@ -1233,8 +1194,8 @@ export const galleryClasses = {
     sharedStyles.focusRing,
   ),
   grid: cx(galleryStyles.grid),
-  card: cx(galleryStyles.card),
-  cardActive: cx(galleryStyles.card, galleryStyles.cardActive),
+  card: cx(galleryStyles.card, sharedStyles.focusRing),
+  cardActive: cx(galleryStyles.card, galleryStyles.cardActive, sharedStyles.focusRing),
   cardTop: cx(galleryStyles.cardTop),
   cardTitleGroup: cx(galleryStyles.cardTitleGroup),
   cardName: cx(galleryStyles.cardName),
@@ -1242,8 +1203,6 @@ export const galleryClasses = {
   badgeCustom: cx(galleryStyles.badgeCustom),
   badgeOfficial: cx(galleryStyles.badgeOfficial),
   snippetBox: cx(galleryStyles.snippetBox),
-  previewPre: cx(galleryStyles.previewPre),
-  previewLine: cx(galleryStyles.previewLine),
   cardFooter: cx(galleryStyles.cardFooter),
   cardImport: cx(galleryStyles.cardImport),
   tryLabel: cx(galleryStyles.tryLabel),
@@ -1253,7 +1212,6 @@ export const galleryClasses = {
   roadmapDesc: cx(galleryStyles.roadmapDesc),
   roadmapCta: cx(galleryStyles.roadmapCta),
   emptyState: cx(galleryStyles.emptyState),
-  hidden: cx(galleryStyles.hidden),
 }
 
 export const footerClasses = {
@@ -1270,10 +1228,4 @@ export const notFoundClasses = {
   heading: cx(notFoundStyles.heading),
   desc: cx(notFoundStyles.desc),
   homeLink: cx(heroStyles.primaryCta, sharedStyles.focusRing, sharedStyles.pressable),
-}
-
-export const iconClasses = {
-  sm: cx(iconStyles.sm),
-  md: cx(iconStyles.md),
-  lg: cx(iconStyles.lg),
 }

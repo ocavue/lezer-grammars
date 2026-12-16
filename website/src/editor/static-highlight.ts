@@ -10,14 +10,16 @@ interface HighlightToken {
 
 export type HighlightedLine = HighlightToken[]
 
-const VALID_STYLE_KEYS = new Set<string>(Object.keys(syntaxClassMap))
+function isSyntaxStyleKey(value: string): value is SyntaxStyleKey {
+  return Object.hasOwn(syntaxClassMap, value)
+}
 
 function parseStyleKeys(classes: string): SyntaxStyleKey[] {
   if (!classes) return []
   const keys: SyntaxStyleKey[] = []
   for (const part of classes.split(' ')) {
-    if (VALID_STYLE_KEYS.has(part)) {
-      keys.push(part as SyntaxStyleKey)
+    if (isSyntaxStyleKey(part)) {
+      keys.push(part)
     }
   }
   return keys

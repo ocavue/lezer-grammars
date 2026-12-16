@@ -1,5 +1,6 @@
 ---
-import { galleryClasses, heroClasses, iconClasses, layoutClasses } from '../../styles/sections.ts'
+import { heroClasses, layoutClasses } from '../../styles/sections.ts'
+import { ArrowRightIcon, CheckIcon, CopyIcon } from '../Icons.tsx'
 
 interface Props {
   languageCount: number
@@ -30,19 +31,7 @@ const { languageCount } = Astro.props
       <div class={heroClasses.ctaRow}>
         <a href="#languages" class={heroClasses.primaryCta}>
           <span>Explore languages</span>
-          <svg
-            class={iconClasses.sm}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.9"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14"></path>
-            <path d="M13 6l6 6-6 6"></path>
-          </svg>
+          <ArrowRightIcon size="sm" />
         </a>
 
         <button
@@ -55,38 +44,16 @@ const { languageCount } = Astro.props
             $
           </span>
           <span data-install-cmd>npm install lezer-grammars</span>
-          <span
-            data-install-copied
-            class={`${heroClasses.installCopiedText} ${galleryClasses.hidden}`}
-          >
+          <span data-install-copied class={heroClasses.installCopiedText} hidden>
             Copied install command
           </span>
           <span class={heroClasses.installIcon} aria-hidden="true">
-            <svg
-              data-icon-copy
-              class={iconClasses.sm}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <rect x="9" y="9" width="11" height="11" rx="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            <svg
-              data-icon-check
-              class={`${iconClasses.sm} ${galleryClasses.hidden}`}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M5 13L9.5 17.5L19 7.5"></path>
-            </svg>
+            <span data-icon-copy>
+              <CopyIcon size="sm" />
+            </span>
+            <span data-icon-check hidden>
+              <CheckIcon size="sm" />
+            </span>
           </span>
         </button>
 
@@ -102,26 +69,25 @@ const { languageCount } = Astro.props
 </section>
 
 <script>
-  import { galleryClasses } from '../../styles/sections.ts'
+  import { copyTextToClipboard } from '../../lib/events.ts'
 
-  const button = document.getElementById('hero-install-copy')
-  const statusEl = document.getElementById('hero-copy-status')
-  const hiddenClass = galleryClasses.hidden
+  const button = document.querySelector<HTMLButtonElement>('#hero-install-copy')
+  const statusEl = document.querySelector<HTMLElement>('#hero-copy-status')
 
   if (button) {
-    const cmdSpan = button.querySelector('[data-install-cmd]')
-    const copiedSpan = button.querySelector('[data-install-copied]')
-    const copyIcon = button.querySelector('[data-icon-copy]')
-    const checkIcon = button.querySelector('[data-icon-check]')
+    const cmdSpan = button.querySelector<HTMLElement>('[data-install-cmd]')
+    const copiedSpan = button.querySelector<HTMLElement>('[data-install-copied]')
+    const copyIcon = button.querySelector<HTMLElement>('[data-icon-copy]')
+    const checkIcon = button.querySelector<HTMLElement>('[data-icon-check]')
     let timer: number | null = null
 
     button.addEventListener('click', () => {
-      if (!('clipboard' in navigator)) return
-      void navigator.clipboard.writeText('npm install lezer-grammars').then(() => {
-        cmdSpan?.classList.add(hiddenClass)
-        copiedSpan?.classList.remove(hiddenClass)
-        copyIcon?.classList.add(hiddenClass)
-        checkIcon?.classList.remove(hiddenClass)
+      void copyTextToClipboard('npm install lezer-grammars').then((copied) => {
+        if (!copied) return
+        if (cmdSpan) cmdSpan.hidden = true
+        if (copiedSpan) copiedSpan.hidden = false
+        if (copyIcon) copyIcon.hidden = true
+        if (checkIcon) checkIcon.hidden = false
         if (statusEl) {
           statusEl.textContent = 'Copied install command'
         }
@@ -130,10 +96,10 @@ const { languageCount } = Astro.props
           window.clearTimeout(timer)
         }
         timer = window.setTimeout(() => {
-          cmdSpan?.classList.remove(hiddenClass)
-          copiedSpan?.classList.add(hiddenClass)
-          copyIcon?.classList.remove(hiddenClass)
-          checkIcon?.classList.add(hiddenClass)
+          if (cmdSpan) cmdSpan.hidden = false
+          if (copiedSpan) copiedSpan.hidden = true
+          if (copyIcon) copyIcon.hidden = false
+          if (checkIcon) checkIcon.hidden = true
           if (statusEl) {
             statusEl.textContent = ''
           }

@@ -1,6 +1,4 @@
 ---
-import '../styles/stylex.css'
-
 import {
   defaultGrammarId,
   grammars,
@@ -21,9 +19,9 @@ import {
   highlightCodeToLines,
   type HighlightedLine,
 } from '../editor/static-highlight.ts'
-import { bodyBaseClass, darkThemeClass, htmlBaseClass, lightThemeClass } from '../styles/page.ts'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { BASE_DOCUMENT_TITLE } from '../lib/events.ts'
 import { layoutClasses } from '../styles/sections.ts'
-import { darkPalette, lightPalette } from '../tokens/palette.stylex.ts'
 
 const previewEntries = await Promise.all(
   grammars.map(async (grammar) => {
@@ -107,74 +105,31 @@ const quickStartSnippets: QuickStartSnippet[] = rawSnippets.map((snippet) => ({
     : snippet.code.split('\n').map((line) => (line ? [{ text: line, styleKeys: [] }] : [])),
 }))
 
-const pageTitle = 'lezer-grammars: Incremental Lezer Grammars for Every Language'
 const pageDescription = `A curated collection of ${grammars.length} lightweight, incremental Lezer syntax grammars for CodeMirror 6, ProseMirror, and web editors.`
 ---
 
-<!doctype html>
-<html lang="en" class={htmlBaseClass}>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={pageDescription} />
-    <meta
-      name="theme-color"
-      content={lightPalette.bgCanvas}
-      media="(prefers-color-scheme: light)"
-    />
-    <meta name="theme-color" content={darkPalette.bgCanvas} media="(prefers-color-scheme: dark)" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={pageDescription} />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content={pageTitle} />
-    <meta name="twitter:description" content={pageDescription} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{pageTitle}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    {import.meta.env.DEV && <link rel="stylesheet" href="/virtual:stylex.css" />}
-    <script is:inline define:vars={{ lightThemeClass, darkThemeClass }}>
-      try {
-        const stored = localStorage.getItem('lezer-grammars-theme')
-        const root = document.documentElement
-        if (stored === 'light') {
-          root.classList.add(...lightThemeClass.split(' ').filter(Boolean))
-          root.style.colorScheme = 'light'
-        } else if (stored === 'dark') {
-          root.classList.add(...darkThemeClass.split(' ').filter(Boolean))
-          root.style.colorScheme = 'dark'
-        }
-      } catch {}
-    </script>
-  </head>
-  <body class={bodyBaseClass}>
-    <div class={layoutClasses.page}>
-      <a href="#main-content" class={layoutClasses.skipLink}>
-        Skip to content
-      </a>
-      <div class={layoutClasses.atmosphere} aria-hidden="true"></div>
-      <div class={layoutClasses.dotGrid} aria-hidden="true"></div>
+<BaseLayout title={BASE_DOCUMENT_TITLE} description={pageDescription}>
+  <div class={layoutClasses.page}>
+    <a href="#main-content" class={layoutClasses.skipLink}>
+      Skip to content
+    </a>
+    <div class={layoutClasses.atmosphere} aria-hidden="true"></div>
+    <div class={layoutClasses.dotGrid} aria-hidden="true"></div>
 
-      <SiteHeader />
+    <SiteHeader />
 
-      <main id="main-content" class={layoutClasses.main}>
-        <HeroSection languageCount={grammars.length} />
-        <ShowcaseIsland client:load initialCodeLines={initialCodeLines} />
-        <FeaturesSection />
-        <LanguageGallery
-          grammars={grammars}
-          previews={previews}
-          defaultGrammarId={defaultGrammarId}
-        />
-        <QuickStartIsland client:visible snippets={quickStartSnippets} />
-      </main>
+    <main id="main-content" tabindex="-1" class={layoutClasses.main}>
+      <HeroSection languageCount={grammars.length} />
+      <ShowcaseIsland client:load initialCodeLines={initialCodeLines} />
+      <FeaturesSection />
+      <LanguageGallery
+        grammars={grammars}
+        previews={previews}
+        defaultGrammarId={defaultGrammarId}
+      />
+      <QuickStartIsland client:visible snippets={quickStartSnippets} />
+    </main>
 
-      <SiteFooter />
-    </div>
-  </body>
-</html>
+    <SiteFooter />
+  </div>
+</BaseLayout>

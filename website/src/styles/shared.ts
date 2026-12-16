@@ -4,7 +4,6 @@ import { colors } from '../tokens/colors.stylex.ts'
 import { media } from '../tokens/media.stylex.ts'
 import { motion } from '../tokens/motion.stylex.ts'
 import { radii } from '../tokens/radii.stylex.ts'
-import { shadows } from '../tokens/shadows.stylex.ts'
 import { spacing } from '../tokens/spacing.stylex.ts'
 import { typography } from '../tokens/typography.stylex.ts'
 
@@ -17,6 +16,9 @@ export const sharedStyles = stylex.create({
       default: spacing.s12,
       [media.mobile]: spacing.s8,
     },
+  },
+  anchorTarget: {
+    scrollMarginTop: `calc(${spacing.navHeight} + ${spacing.s6})`,
   },
   eyebrow: {
     display: 'inline-block',
@@ -54,11 +56,19 @@ export const sharedStyles = stylex.create({
     paddingInline: spacing.s3,
   },
   focusRing: {
-    outline: 'none',
-    boxShadow: {
-      default: null,
-      ':focus-visible': shadows.focusRing,
+    outlineWidth: {
+      default: spacing.s0,
+      ':focus-visible': spacing.borderWidthStrong,
     },
+    outlineStyle: {
+      default: 'none',
+      ':focus-visible': 'solid',
+    },
+    outlineColor: {
+      default: 'transparent',
+      ':focus-visible': colors.accent,
+    },
+    outlineOffset: spacing.s1,
   },
   pressable: {
     transform: {
@@ -95,11 +105,19 @@ export const sharedStyles = stylex.create({
     cursor: 'pointer',
     flexShrink: 0,
     padding: spacing.s0,
-    outline: 'none',
-    boxShadow: {
-      default: null,
-      ':focus-visible': shadows.focusRing,
+    outlineWidth: {
+      default: spacing.s0,
+      ':focus-visible': spacing.borderWidthStrong,
     },
+    outlineStyle: {
+      default: 'none',
+      ':focus-visible': 'solid',
+    },
+    outlineColor: {
+      default: 'transparent',
+      ':focus-visible': colors.accent,
+    },
+    outlineOffset: spacing.s1,
   },
   hideScrollbar: {
     scrollbarWidth: 'none',

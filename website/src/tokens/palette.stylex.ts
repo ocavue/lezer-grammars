@@ -18,7 +18,6 @@ export const lightPalette = stylex.defineConsts({
   bgAccentHover: 'rgba(67, 56, 202, 0.15)',
   bgErrorSubtle: 'rgba(220, 38, 38, 0.09)',
   bgErrorHover: 'rgba(220, 38, 38, 0.15)',
-  bgSuccessSubtle: 'rgba(22, 163, 74, 0.10)',
   bgTreeHighlight: 'rgba(67, 56, 202, 0.13)',
   bgBackdrop: 'rgba(15, 16, 20, 0.42)',
 
@@ -77,7 +76,6 @@ export const lightPalette = stylex.defineConsts({
 
   shadowXs: '0 1px 2px rgba(15, 16, 20, 0.05)',
   shadowSm: '0 2px 6px rgba(15, 16, 20, 0.06), 0 1px 2px rgba(15, 16, 20, 0.04)',
-  shadowMd: '0 10px 28px rgba(15, 16, 20, 0.08), 0 2px 8px rgba(15, 16, 20, 0.04)',
   shadowLg: '0 20px 48px rgba(15, 16, 20, 0.12), 0 6px 16px rgba(15, 16, 20, 0.05)',
   shadowShowcase:
     '0 24px 64px -16px rgba(17, 18, 22, 0.14), 0 4px 16px -4px rgba(17, 18, 22, 0.06), 0 0 0 1px rgba(17, 18, 22, 0.06)',
@@ -103,7 +101,6 @@ export const darkPalette = stylex.defineConsts({
   bgAccentHover: 'rgba(129, 140, 248, 0.22)',
   bgErrorSubtle: 'rgba(248, 113, 113, 0.14)',
   bgErrorHover: 'rgba(248, 113, 113, 0.22)',
-  bgSuccessSubtle: 'rgba(74, 222, 128, 0.13)',
   bgTreeHighlight: 'rgba(129, 140, 248, 0.22)',
   bgBackdrop: 'rgba(0, 0, 0, 0.72)',
 
@@ -162,7 +159,6 @@ export const darkPalette = stylex.defineConsts({
 
   shadowXs: '0 1px 2px rgba(0, 0, 0, 0.36)',
   shadowSm: '0 2px 8px rgba(0, 0, 0, 0.45)',
-  shadowMd: '0 12px 32px rgba(0, 0, 0, 0.58)',
   shadowLg: '0 24px 56px rgba(0, 0, 0, 0.74)',
   shadowShowcase:
     '0 28px 80px -16px rgba(0, 0, 0, 0.85), 0 0 40px -12px rgba(99, 102, 241, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.09)',

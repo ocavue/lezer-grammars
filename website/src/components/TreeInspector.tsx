@@ -1,13 +1,13 @@
 import * as stylex from '@stylexjs/stylex'
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 
 import { MAX_INSPECTED_NODES, type TreeNodeItem, type TreeSummary } from '../editor/parse-tree.ts'
+import { sharedStyles } from '../styles/shared.ts'
 import { colors } from '../tokens/colors.stylex.ts'
 import { layers } from '../tokens/layers.stylex.ts'
 import { media } from '../tokens/media.stylex.ts'
 import { motion } from '../tokens/motion.stylex.ts'
 import { radii } from '../tokens/radii.stylex.ts'
-import { shadows } from '../tokens/shadows.stylex.ts'
 import { spacing } from '../tokens/spacing.stylex.ts'
 import { typography } from '../tokens/typography.stylex.ts'
 
@@ -21,7 +21,57 @@ interface TreeInspectorProps {
   onSelectRange: (range: HighlightRange) => void
 }
 
+interface FlatTreeEntry {
+  node: TreeNodeItem
+  parentId: string | null
+  hasChildren: boolean
+  expanded: boolean
+}
+
 const DEFAULT_EXPANDED_DEPTH = 3
+
+function isNodeExpanded(node: TreeNodeItem, toggled: ReadonlySet<string>): boolean {
+  const defaultOpen = node.depth < DEFAULT_EXPANDED_DEPTH
+  return toggled.has(node.id) ? !defaultOpen : defaultOpen
+}
+
+function flattenVisibleNodes(
+  root: TreeNodeItem | null,
+  toggled: ReadonlySet<string>,
+): FlatTreeEntry[] {
+  if (!root) return []
+  const result: FlatTreeEntry[] = []
+
+  function walk(node: TreeNodeItem, parentId: string | null): void {
+    const hasChildren = node.children.length > 0
+    const expanded = hasChildren && isNodeExpanded(node, toggled)
+    result.push({ node, parentId, hasChildren, expanded })
+    if (expanded) {
+      for (const child of node.children) {
+        walk(child, node.id)
+      }
+    }
+  }
+
+  walk(root, null)
+  return result
+}
+
+function findActiveNodeId(entries: readonly FlatTreeEntry[], cursorPos: number): string | null {
+  let best: TreeNodeItem | null = null
+  for (const { node } of entries) {
+    const contains =
+      node.from <= cursorPos &&
+      cursorPos <= node.to &&
+      (node.to > node.from || node.from === cursorPos)
+    if (!contains) continue
+
+    if (!best || node.depth > best.depth || (node.depth === best.depth && node.from >= best.from)) {
+      best = node
+    }
+  }
+  return best?.id ?? null
+}
 
 const styles = stylex.create({
   root: {
@@ -83,10 +133,13 @@ const styles = stylex.create({
     paddingBlock: spacing.s4,
     paddingInline: spacing.s3,
   },
-  rowShell: {
+  rowItem: {
     display: 'flex',
     alignItems: 'center',
+    gap: spacing.s3,
     width: '100%',
+    paddingBlock: spacing.s2,
+    paddingRight: spacing.s4,
     borderRadius: radii.sm,
     backgroundColor: {
       default: 'transparent',
@@ -95,6 +148,12 @@ const styles = stylex.create({
         [media.hoverFine]: colors.bgHover,
       },
     },
+    color: colors.textPrimary,
+    fontFamily: typography.fontMono,
+    fontSize: typography.sizeXs,
+    lineHeight: typography.leadingNormal,
+    cursor: 'pointer',
+    userSelect: 'none',
     transitionProperty: 'background-color',
     transitionDuration: {
       default: motion.durationFast,
@@ -102,7 +161,7 @@ const styles = stylex.create({
     },
     transitionTimingFunction: motion.easeOut,
   },
-  rowShellActive: {
+  rowItemActive: {
     backgroundColor: {
       default: colors.bgAccentSubtle,
       ':hover': {
@@ -111,7 +170,7 @@ const styles = stylex.create({
       },
     },
   },
-  rowShellError: {
+  rowItemError: {
     backgroundColor: {
       default: colors.bgErrorSubtle,
       ':hover': {
@@ -123,27 +182,17 @@ const styles = stylex.create({
   rowIndent: (depth: number) => ({
     paddingLeft: `calc(${spacing.s3} + ${depth} * ${spacing.treeIndentStep})`,
   }),
-  toggleButton: {
+  chevronHit: {
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
     width: spacing.s10,
-    height: spacing.s12,
-    padding: spacing.s0,
-    borderWidth: spacing.s0,
-    borderStyle: 'none',
-    borderRadius: radii.xs,
-    backgroundColor: 'transparent',
+    height: spacing.s10,
     color: colors.textTertiary,
-    cursor: 'pointer',
     flexShrink: 0,
-    outline: 'none',
-    boxShadow: {
-      default: null,
-      ':focus-visible': shadows.focusRing,
-    },
+    borderRadius: radii.xs,
   },
-  toggleSpacer: {
+  chevronSpacer: {
     display: 'inline-block',
     width: spacing.s10,
     flexShrink: 0,
@@ -161,31 +210,6 @@ const styles = stylex.create({
   },
   chevronExpanded: {
     transform: motion.rotateQuarter,
-  },
-  selectButton: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: spacing.s3,
-    flexGrow: 1,
-    minWidth: spacing.s0,
-    paddingBlock: spacing.s2,
-    paddingLeft: spacing.s2,
-    paddingRight: spacing.s4,
-    borderWidth: spacing.s0,
-    borderStyle: 'none',
-    borderRadius: radii.sm,
-    backgroundColor: 'transparent',
-    color: colors.textPrimary,
-    fontFamily: typography.fontMono,
-    fontSize: typography.sizeXs,
-    lineHeight: typography.leadingNormal,
-    textAlign: 'left',
-    cursor: 'pointer',
-    outline: 'none',
-    boxShadow: {
-      default: null,
-      ':focus-visible': shadows.focusRing,
-    },
   },
   nodeName: {
     fontWeight: typography.weightMedium,
@@ -250,114 +274,6 @@ const styles = stylex.create({
   },
 })
 
-interface TreeRowProps {
-  node: TreeNodeItem
-  cursorPos: number
-  toggled: ReadonlySet<string>
-  onToggle: (id: string) => void
-  onHoverRange: (range: HighlightRange | null) => void
-  onSelectRange: (range: HighlightRange) => void
-}
-
-function isNodeExpanded(node: TreeNodeItem, toggled: ReadonlySet<string>): boolean {
-  const defaultOpen = node.depth < DEFAULT_EXPANDED_DEPTH
-  return toggled.has(node.id) ? !defaultOpen : defaultOpen
-}
-
-function TreeRow({
-  node,
-  cursorPos,
-  toggled,
-  onToggle,
-  onHoverRange,
-  onSelectRange,
-}: TreeRowProps) {
-  const hasChildren = node.children.length > 0
-  const expanded = hasChildren && isNodeExpanded(node, toggled)
-  const containsCursor =
-    node.from <= cursorPos &&
-    cursorPos <= node.to &&
-    (node.to > node.from || node.from === cursorPos)
-  const isTightActive = containsCursor && (!hasChildren || !expanded)
-
-  return (
-    <div
-      role="treeitem"
-      aria-expanded={hasChildren ? expanded : undefined}
-      aria-selected={isTightActive}
-    >
-      <div
-        {...stylex.props(
-          styles.rowShell,
-          styles.rowIndent(node.depth),
-          isTightActive && styles.rowShellActive,
-          node.isError && styles.rowShellError,
-        )}
-        onMouseEnter={() => {
-          onHoverRange({ from: node.from, to: node.to })
-        }}
-        onMouseLeave={() => {
-          onHoverRange(null)
-        }}
-      >
-        {hasChildren ? (
-          <button
-            type="button"
-            {...stylex.props(styles.toggleButton)}
-            aria-label={expanded ? `Collapse ${node.name}` : `Expand ${node.name}`}
-            onClick={() => {
-              onToggle(node.id)
-            }}
-          >
-            <span {...stylex.props(styles.chevronIcon, expanded && styles.chevronExpanded)}>
-              <ChevronRightIcon size="sm" />
-            </span>
-          </button>
-        ) : (
-          <span {...stylex.props(styles.toggleSpacer)} aria-hidden="true" />
-        )}
-
-        <button
-          type="button"
-          {...stylex.props(styles.selectButton)}
-          onClick={() => {
-            onSelectRange({ from: node.from, to: node.to })
-          }}
-        >
-          <span {...stylex.props(styles.nodeName, node.isError && styles.nodeNameError)}>
-            {node.name}
-          </span>
-          {node.tagName && <span {...stylex.props(styles.tagBadge)}>{node.tagName}</span>}
-          {node.preview && (
-            <span {...stylex.props(styles.previewText)} title={node.preview}>
-              &ldquo;{node.preview}&rdquo;
-            </span>
-          )}
-          <span {...stylex.props(styles.rangeText)}>
-            {node.from}:{node.to}
-          </span>
-        </button>
-      </div>
-
-      {expanded && (
-        <div role="group">
-          {node.children.map((child) => (
-            <TreeRow
-              key={child.id}
-              node={child}
-              cursorPos={cursorPos}
-              toggled={toggled}
-              onToggle={onToggle}
-              onHoverRange={onHoverRange}
-              onSelectRange={onSelectRange}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-
 export function TreeInspector({
   summary,
   cursorPos,
@@ -365,6 +281,28 @@ export function TreeInspector({
   onSelectRange,
 }: TreeInspectorProps) {
   const [toggled, setToggled] = useState<Set<string>>(() => new Set())
+  const [focusedId, setFocusedId] = useState<string | null>(null)
+  const rowRefs = useRef<Map<string, HTMLDivElement>>(new Map())
+
+  const visibleEntries = useMemo(() => {
+    return flattenVisibleNodes(summary?.root ?? null, toggled)
+  }, [summary, toggled])
+
+  const activeNodeId = useMemo(() => {
+    return findActiveNodeId(visibleEntries, cursorPos)
+  }, [visibleEntries, cursorPos])
+
+  const tabbableId = useMemo(() => {
+    if (focusedId && visibleEntries.some((entry) => entry.node.id === focusedId)) {
+      return focusedId
+    }
+    return activeNodeId ?? visibleEntries[0]?.node.id ?? null
+  }, [focusedId, activeNodeId, visibleEntries])
+
+  const focusNode = useCallback((id: string) => {
+    setFocusedId(id)
+    rowRefs.current.get(id)?.focus()
+  }, [])
 
   const handleToggle = useCallback((id: string) => {
     setToggled((prev) => {
@@ -377,6 +315,49 @@ export function TreeInspector({
       return next
     })
   }, [])
+
+  const handleTreeKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLDivElement>, index: number) => {
+      const current = visibleEntries[index]
+      if (!current) return
+
+      if (event.key === 'ArrowDown') {
+        event.preventDefault()
+        const next = visibleEntries[index + 1]
+        if (next) focusNode(next.node.id)
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault()
+        const prev = visibleEntries[index - 1]
+        if (prev) focusNode(prev.node.id)
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        if (current.hasChildren && !current.expanded) {
+          handleToggle(current.node.id)
+        } else if (current.hasChildren && current.expanded && current.node.children[0]) {
+          focusNode(current.node.children[0].id)
+        }
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        if (current.hasChildren && current.expanded) {
+          handleToggle(current.node.id)
+        } else if (current.parentId) {
+          focusNode(current.parentId)
+        }
+      } else if (event.key === 'Home') {
+        event.preventDefault()
+        const first = visibleEntries[0]
+        if (first) focusNode(first.node.id)
+      } else if (event.key === 'End') {
+        event.preventDefault()
+        const last = visibleEntries[visibleEntries.length - 1]
+        if (last) focusNode(last.node.id)
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        onSelectRange({ from: current.node.from, to: current.node.to })
+      }
+    },
+    [visibleEntries, focusNode, handleToggle, onSelectRange],
+  )
 
   const nodeCountLabel = summary
     ? summary.truncated
@@ -408,17 +389,88 @@ export function TreeInspector({
           onHoverRange(null)
         }}
       >
-        {summary?.root ? (
+        {visibleEntries.length > 0 ? (
           <>
-            <TreeRow
-              node={summary.root}
-              cursorPos={cursorPos}
-              toggled={toggled}
-              onToggle={handleToggle}
-              onHoverRange={onHoverRange}
-              onSelectRange={onSelectRange}
-            />
-            {summary.truncated && (
+            {visibleEntries.map((entry, index) => {
+              const { node, hasChildren, expanded } = entry
+              const isActive = node.id === activeNodeId
+              const isTabbable = node.id === tabbableId
+
+              return (
+                <div
+                  key={node.id}
+                  ref={(el) => {
+                    if (el) {
+                      rowRefs.current.set(node.id, el)
+                    } else {
+                      rowRefs.current.delete(node.id)
+                    }
+                  }}
+                  role="treeitem"
+                  aria-level={node.depth + 1}
+                  aria-expanded={hasChildren ? expanded : undefined}
+                  aria-selected={isActive}
+                  tabIndex={isTabbable ? 0 : -1}
+                  {...stylex.props(
+                    styles.rowItem,
+                    styles.rowIndent(node.depth),
+                    sharedStyles.focusRing,
+                    isActive && styles.rowItemActive,
+                    node.isError && styles.rowItemError,
+                  )}
+                  onClick={() => {
+                    setFocusedId(node.id)
+                    onSelectRange({ from: node.from, to: node.to })
+                  }}
+                  onKeyDown={(event) => {
+                    handleTreeKeyDown(event, index)
+                  }}
+                  onMouseEnter={() => {
+                    onHoverRange({ from: node.from, to: node.to })
+                  }}
+                  onFocus={() => {
+                    setFocusedId(node.id)
+                    onHoverRange({ from: node.from, to: node.to })
+                  }}
+                  onBlur={() => {
+                    onHoverRange(null)
+                  }}
+                >
+                  {hasChildren ? (
+                    <span
+                      {...stylex.props(styles.chevronHit)}
+                      aria-hidden="true"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        handleToggle(node.id)
+                      }}
+                    >
+                      <span
+                        {...stylex.props(styles.chevronIcon, expanded && styles.chevronExpanded)}
+                      >
+                        <ChevronRightIcon size="sm" />
+                      </span>
+                    </span>
+                  ) : (
+                    <span {...stylex.props(styles.chevronSpacer)} aria-hidden="true" />
+                  )}
+
+                  <span {...stylex.props(styles.nodeName, node.isError && styles.nodeNameError)}>
+                    {node.name}
+                  </span>
+                  {node.tagName && <span {...stylex.props(styles.tagBadge)}>{node.tagName}</span>}
+                  {node.preview && (
+                    <span {...stylex.props(styles.previewText)} title={node.preview}>
+                      &ldquo;{node.preview}&rdquo;
+                    </span>
+                  )}
+                  <span {...stylex.props(styles.rangeText)}>
+                    {node.from}:{node.to}
+                  </span>
+                </div>
+              )
+            })}
+            {summary?.truncated && (
               <div {...stylex.props(styles.truncatedBanner)}>
                 Showing the first {MAX_INSPECTED_NODES.toLocaleString()} nodes for instant
                 responsiveness.

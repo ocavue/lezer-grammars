@@ -36,10 +36,6 @@ export const colors = stylex.defineVars({
   bgAccentHover: { default: lightPalette.bgAccentHover, [media.dark]: darkPalette.bgAccentHover },
   bgErrorSubtle: { default: lightPalette.bgErrorSubtle, [media.dark]: darkPalette.bgErrorSubtle },
   bgErrorHover: { default: lightPalette.bgErrorHover, [media.dark]: darkPalette.bgErrorHover },
-  bgSuccessSubtle: {
-    default: lightPalette.bgSuccessSubtle,
-    [media.dark]: darkPalette.bgSuccessSubtle,
-  },
   bgTreeHighlight: {
     default: lightPalette.bgTreeHighlight,
     [media.dark]: darkPalette.bgTreeHighlight,

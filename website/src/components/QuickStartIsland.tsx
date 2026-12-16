@@ -1,14 +1,15 @@
 import * as stylex from '@stylexjs/stylex'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { defaultGrammarId, grammars } from 'virtual:lezer-grammars'
 
 import type { HighlightedLine } from '../editor/static-highlight.ts'
 import {
+  consumePendingQuickStartTab,
+  copyTextToClipboard,
+  getActiveLanguageFromDom,
   getOriginLabel,
-  LANGUAGE_CHANGED_EVENT,
-  type LanguageChangedDetail,
-  OPEN_QUICKSTART_EVENT,
-  type OpenQuickStartDetail,
+  onLanguageChanged,
+  onOpenQuickStart,
   scrollElementIntoView,
 } from '../lib/events.ts'
 import { sharedStyles } from '../styles/shared.ts'
@@ -306,37 +307,49 @@ const styles = stylex.create({
 
 export function QuickStartIsland({ snippets }: QuickStartIslandProps) {
   const sectionRef = useRef<HTMLElement | null>(null)
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
   const [selectedLangId, setSelectedLangId] = useState<string>(defaultGrammarId)
   const [activeTabId, setActiveTabId] = useState<string>(snippets[0]?.id ?? 'umbrella')
   const [copiedKey, setCopiedKey] = useState<'install' | 'code' | null>(null)
   const timerRef = useRef<number | null>(null)
+  const tabIdPrefix = useId()
 
   useEffect(() => {
+    const domLang = getActiveLanguageFromDom()
     const fromUrl = new URLSearchParams(window.location.search).get('lang')
-    if (fromUrl && grammars.some((item) => item.id === fromUrl)) {
-      setSelectedLangId(fromUrl)
+    const initialLang =
+      domLang && grammars.some((item) => item.id === domLang)
+        ? domLang
+        : fromUrl && grammars.some((item) => item.id === fromUrl)
+          ? fromUrl
+          : null
+
+    if (initialLang) {
+      setSelectedLangId(initialLang)
     }
 
-    const onLanguageChanged = (event: Event): void => {
-      const detail = (event as CustomEvent<LanguageChangedDetail>).detail
-      if (detail?.id && grammars.some((item) => item.id === detail.id)) {
+    const pendingTab = consumePendingQuickStartTab()
+    if (pendingTab && snippets.some((item) => item.id === pendingTab)) {
+      setActiveTabId(pendingTab)
+    }
+
+    const unsubscribeLang = onLanguageChanged((detail) => {
+      if (detail.id && grammars.some((item) => item.id === detail.id)) {
         setSelectedLangId(detail.id)
       }
-    }
+    })
 
-    const onOpenQuickStart = (event: Event): void => {
-      const detail = (event as CustomEvent<OpenQuickStartDetail>).detail
-      if (detail?.tabId && snippets.some((item) => item.id === detail.tabId)) {
+    const unsubscribeQuickStart = onOpenQuickStart((detail) => {
+      consumePendingQuickStartTab()
+      if (detail.tabId && snippets.some((item) => item.id === detail.tabId)) {
         setActiveTabId(detail.tabId)
       }
       scrollElementIntoView(sectionRef.current, 'start')
-    }
+    })
 
-    window.addEventListener(LANGUAGE_CHANGED_EVENT, onLanguageChanged)
-    window.addEventListener(OPEN_QUICKSTART_EVENT, onOpenQuickStart)
     return () => {
-      window.removeEventListener(LANGUAGE_CHANGED_EVENT, onLanguageChanged)
-      window.removeEventListener(OPEN_QUICKSTART_EVENT, onOpenQuickStart)
+      unsubscribeLang()
+      unsubscribeQuickStart()
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current)
       }
@@ -344,19 +357,16 @@ export function QuickStartIsland({ snippets }: QuickStartIslandProps) {
   }, [snippets])
 
   const activeGrammar = useMemo(() => {
-    return grammars.find((item) => item.id === selectedLangId) ?? grammars[0]
+    return grammars.find((item) => item.id === selectedLangId) ?? grammars[0] ?? null
   }, [selectedLangId])
 
   const activeSnippet = useMemo(() => {
-    return snippets.find((item) => item.id === activeTabId) ?? snippets[0]
+    return snippets.find((item) => item.id === activeTabId) ?? snippets[0] ?? null
   }, [snippets, activeTabId])
 
-  const resolvedInstall = activeSnippet.installCmd.replaceAll('__LANG__', activeGrammar.id)
-  const resolvedCode = activeSnippet.code.replaceAll('__LANG__', activeGrammar.id)
-
   const handleCopy = useCallback((kind: 'install' | 'code', text: string) => {
-    if (!('clipboard' in navigator)) return
-    void navigator.clipboard.writeText(text).then(() => {
+    void copyTextToClipboard(text).then((copied) => {
+      if (!copied) return
       setCopiedKey(kind)
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current)
@@ -367,14 +377,44 @@ export function QuickStartIsland({ snippets }: QuickStartIslandProps) {
     })
   }, [])
 
+  if (!activeGrammar || !activeSnippet) {
+    return null
+  }
+
+  const resolvedInstall = activeSnippet.installCmd.replaceAll('__LANG__', activeGrammar.id)
+  const resolvedCode = activeSnippet.code.replaceAll('__LANG__', activeGrammar.id)
   const originLabel = getOriginLabel(activeGrammar)
+  const panelId = `${tabIdPrefix}-panel`
+  const activeTabDomId = `${tabIdPrefix}-tab-${activeSnippet.id}`
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number): void => {
+    let nextIndex: number | null = null
+    if (event.key === 'ArrowRight') {
+      nextIndex = (index + 1) % snippets.length
+    } else if (event.key === 'ArrowLeft') {
+      nextIndex = (index - 1 + snippets.length) % snippets.length
+    } else if (event.key === 'Home') {
+      nextIndex = 0
+    } else if (event.key === 'End') {
+      nextIndex = snippets.length - 1
+    }
+
+    if (nextIndex !== null) {
+      event.preventDefault()
+      const target = snippets[nextIndex]
+      if (target) {
+        setActiveTabId(target.id)
+        tabRefs.current[nextIndex]?.focus()
+      }
+    }
+  }
 
   return (
     <section
       ref={sectionRef}
       id="quickstart"
       aria-labelledby="quickstart-heading"
-      {...stylex.props(styles.section)}
+      {...stylex.props(styles.section, sharedStyles.anchorTarget)}
     >
       <div {...stylex.props(sharedStyles.sectionContainer)}>
         <div {...stylex.props(styles.grid)}>
@@ -443,19 +483,28 @@ export function QuickStartIsland({ snippets }: QuickStartIslandProps) {
                 role="tablist"
                 aria-label="Integration examples"
               >
-                {snippets.map((snippet) => {
+                {snippets.map((snippet, index) => {
                   const isActive = snippet.id === activeSnippet.id
                   return (
                     <button
                       key={snippet.id}
+                      ref={(el) => {
+                        tabRefs.current[index] = el
+                      }}
+                      id={`${tabIdPrefix}-tab-${snippet.id}`}
                       type="button"
                       role="tab"
                       aria-selected={isActive}
+                      aria-controls={panelId}
+                      tabIndex={isActive ? 0 : -1}
                       {...stylex.props(
                         styles.tab,
                         sharedStyles.focusRing,
                         isActive && styles.tabActive,
                       )}
+                      onKeyDown={(event) => {
+                        handleTabKeyDown(event, index)
+                      }}
                       onClick={() => {
                         setActiveTabId(snippet.id)
                       }}
@@ -467,48 +516,60 @@ export function QuickStartIsland({ snippets }: QuickStartIslandProps) {
               </div>
             </div>
 
-            <div {...stylex.props(styles.installBar)}>
-              <div {...stylex.props(styles.installCmdWrap, sharedStyles.hideScrollbar)}>
-                <TerminalIcon size="sm" />
-                <code {...stylex.props(styles.installCmd)}>{resolvedInstall}</code>
+            <div id={panelId} role="tabpanel" aria-labelledby={activeTabDomId}>
+              <div {...stylex.props(styles.installBar)}>
+                <div {...stylex.props(styles.installCmdWrap, sharedStyles.hideScrollbar)}>
+                  <TerminalIcon size="sm" />
+                  <code {...stylex.props(styles.installCmd)}>{resolvedInstall}</code>
+                </div>
+                <button
+                  type="button"
+                  {...stylex.props(styles.copyBtn, sharedStyles.focusRing, sharedStyles.pressable)}
+                  aria-label={
+                    copiedKey === 'install' ? 'Install command copied' : 'Copy install command'
+                  }
+                  onClick={() => {
+                    handleCopy('install', resolvedInstall)
+                  }}
+                >
+                  {copiedKey === 'install' ? <CheckIcon size="sm" /> : <CopyIcon size="sm" />}
+                  <span>{copiedKey === 'install' ? 'Copied' : 'Copy'}</span>
+                </button>
               </div>
-              <button
-                type="button"
-                {...stylex.props(styles.copyBtn, sharedStyles.focusRing, sharedStyles.pressable)}
-                aria-label="Copy install command"
-                onClick={() => {
-                  handleCopy('install', resolvedInstall)
-                }}
-              >
-                {copiedKey === 'install' ? <CheckIcon size="sm" /> : <CopyIcon size="sm" />}
-                <span>{copiedKey === 'install' ? 'Copied' : 'Copy'}</span>
-              </button>
+
+              <div {...stylex.props(styles.codeWrap)}>
+                <button
+                  type="button"
+                  {...stylex.props(
+                    styles.copyBtn,
+                    styles.codeCopyPos,
+                    sharedStyles.focusRing,
+                    sharedStyles.pressable,
+                  )}
+                  aria-label={copiedKey === 'code' ? 'Code example copied' : 'Copy code example'}
+                  onClick={() => {
+                    handleCopy('code', resolvedCode)
+                  }}
+                >
+                  {copiedKey === 'code' ? <CheckIcon size="sm" /> : <CopyIcon size="sm" />}
+                  <span>{copiedKey === 'code' ? 'Copied' : 'Copy'}</span>
+                </button>
+
+                <HighlightedCode
+                  lines={activeSnippet.lines}
+                  variant="block"
+                  replacePlaceholder={{ from: '__LANG__', to: activeGrammar.id }}
+                />
+              </div>
             </div>
 
-            <div {...stylex.props(styles.codeWrap)}>
-              <button
-                type="button"
-                {...stylex.props(
-                  styles.copyBtn,
-                  styles.codeCopyPos,
-                  sharedStyles.focusRing,
-                  sharedStyles.pressable,
-                )}
-                aria-label="Copy code example"
-                onClick={() => {
-                  handleCopy('code', resolvedCode)
-                }}
-              >
-                {copiedKey === 'code' ? <CheckIcon size="sm" /> : <CopyIcon size="sm" />}
-                <span>{copiedKey === 'code' ? 'Copied' : 'Copy'}</span>
-              </button>
-
-              <HighlightedCode
-                lines={activeSnippet.lines}
-                variant="block"
-                replacePlaceholder={{ from: '__LANG__', to: activeGrammar.id }}
-              />
-            </div>
+            <span role="status" aria-live="polite" {...stylex.props(sharedStyles.srOnly)}>
+              {copiedKey === 'install'
+                ? 'Copied install command to clipboard'
+                : copiedKey === 'code'
+                  ? 'Copied code example to clipboard'
+                  : ''}
+            </span>
           </div>
         </div>
       </div>

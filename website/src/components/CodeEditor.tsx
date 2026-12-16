@@ -1,4 +1,4 @@
-import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
+import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import {
   bracketMatching,
   defineLanguageFacet,
@@ -56,6 +56,7 @@ export interface EditorCursorInfo {
 
 export interface ParseResult {
   tree: Tree
+  doc: string
   parseTimeMs: number
 }
 
@@ -177,12 +178,17 @@ export function CodeEditor({
   const inspectTreeRef = useRef(inspectTree)
   const lastParseTimeRef = useRef(0)
   const lastTreeRef = useRef<Tree | null>(null)
+
   const initialValueRef = useRef(value)
   const initialLanguageIdRef = useRef(languageId)
   const initialLanguageNameRef = useRef(languageName)
   const initialLineWrappingRef = useRef(lineWrapping)
+
   const appliedParserRef = useRef<Parser | null>(parser)
   const appliedLanguageIdRef = useRef<string>(languageId)
+  const appliedLanguageNameRef = useRef<string>(languageName)
+  const appliedLineWrappingRef = useRef<boolean>(lineWrapping)
+  const appliedHoverRangeRef = useRef<HighlightRange | null>(highlightedRange)
   const appliedResetNonceRef = useRef<number>(resetNonce)
 
   const onChangeRef = useRef(onChange)
@@ -208,7 +214,11 @@ export function CodeEditor({
     const tree = extractTree(view.state, true)
     if (tree.length > 0 || view.state.doc.length === 0) {
       lastTreeRef.current = tree
-      onParseRef.current({ tree, parseTimeMs: lastParseTimeRef.current })
+      onParseRef.current({
+        tree,
+        doc: view.state.doc.toString(),
+        parseTimeMs: lastParseTimeRef.current,
+      })
     }
   }, [inspectTree])
 
@@ -229,7 +239,11 @@ export function CodeEditor({
       const tree = extractTree(state, inspectTreeRef.current)
       if (!force && tree === lastTreeRef.current) return
       lastTreeRef.current = tree
-      onParseRef.current({ tree, parseTimeMs: lastParseTimeRef.current })
+      onParseRef.current({
+        tree,
+        doc: state.doc.toString(),
+        parseTimeMs: lastParseTimeRef.current,
+      })
     }
 
     const updateListener = EditorView.updateListener.of((update) => {
@@ -267,7 +281,7 @@ export function CodeEditor({
         drawSelection(),
         indentOnInput(),
         bracketMatching(),
-        keymap.of([indentWithTab, ...defaultKeymap, ...historyKeymap]),
+        keymap.of([...defaultKeymap, ...historyKeymap]),
         syntaxHighlighting(highlighter),
         editorTheme,
         hoverField,
@@ -326,6 +340,7 @@ export function CodeEditor({
       resizeObserver?.disconnect()
       view.destroy()
       viewRef.current = null
+      lastTreeRef.current = null
     }
   }, [])
 
@@ -380,7 +395,8 @@ export function CodeEditor({
 
   useEffect(() => {
     const view = viewRef.current
-    if (!view) return
+    if (!view || languageName === appliedLanguageNameRef.current) return
+    appliedLanguageNameRef.current = languageName
     view.dispatch({
       effects: ariaCompartmentRef.current.reconfigure(
         EditorView.contentAttributes.of({
@@ -393,7 +409,8 @@ export function CodeEditor({
 
   useEffect(() => {
     const view = viewRef.current
-    if (!view) return
+    if (!view || lineWrapping === appliedLineWrappingRef.current) return
+    appliedLineWrappingRef.current = lineWrapping
     view.dispatch({
       effects: wrapCompartmentRef.current.reconfigure(lineWrapping ? EditorView.lineWrapping : []),
     })
@@ -402,7 +419,8 @@ export function CodeEditor({
 
   useEffect(() => {
     const view = viewRef.current
-    if (!view) return
+    if (!view || highlightedRange === appliedHoverRangeRef.current) return
+    appliedHoverRangeRef.current = highlightedRange
     view.dispatch({
       effects: setHoverRange.of(highlightedRange),
     })

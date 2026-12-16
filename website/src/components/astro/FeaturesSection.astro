@@ -1,5 +1,6 @@
 ---
-import { featuresClasses, iconClasses } from '../../styles/sections.ts'
+import { featuresClasses } from '../../styles/sections.ts'
+import { BoltIcon, LayersIcon, PackageIcon, ShieldIcon } from '../Icons.tsx'
 ---
 
 <section id="features" class={featuresClasses.section} aria-labelledby="features-heading">
@@ -19,17 +20,7 @@ import { featuresClasses, iconClasses } from '../../styles/sections.ts'
       <article class={featuresClasses.cardSpan7}>
         <div class={featuresClasses.cardTop}>
           <span class={featuresClasses.iconBox} aria-hidden="true">
-            <svg
-              class={iconClasses.md}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8Z"></path>
-            </svg>
+            <BoltIcon size="md" />
           </span>
           <h3 class={featuresClasses.cardTitle}>Incremental by design</h3>
           <p class={featuresClasses.cardDesc}>
@@ -63,18 +54,7 @@ import { featuresClasses, iconClasses } from '../../styles/sections.ts'
       <article class={featuresClasses.cardSpan5}>
         <div class={featuresClasses.cardTop}>
           <span class={featuresClasses.iconBox} aria-hidden="true">
-            <svg
-              class={iconClasses.md}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3Z"></path>
-              <path d="M9.5 12l1.8 1.8 3.7-3.8"></path>
-            </svg>
+            <ShieldIcon size="md" />
           </span>
           <h3 class={featuresClasses.cardTitle}>Graceful error recovery</h3>
           <p class={featuresClasses.cardDesc}>
@@ -104,20 +84,7 @@ import { featuresClasses, iconClasses } from '../../styles/sections.ts'
       <article class={featuresClasses.cardSpan5}>
         <div class={featuresClasses.cardTop}>
           <span class={featuresClasses.iconBox} aria-hidden="true">
-            <svg
-              class={iconClasses.md}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"></path>
-              <path d="M12 12l8-4.5"></path>
-              <path d="M12 12v9"></path>
-              <path d="M12 12L4 7.5"></path>
-            </svg>
+            <PackageIcon size="md" />
           </span>
           <h3 class={featuresClasses.cardTitle}>Tree-shakeable ESM</h3>
           <p class={featuresClasses.cardDesc}>
@@ -147,19 +114,7 @@ import { featuresClasses, iconClasses } from '../../styles/sections.ts'
       <article class={featuresClasses.cardSpan7}>
         <div class={featuresClasses.cardTop}>
           <span class={featuresClasses.iconBox} aria-hidden="true">
-            <svg
-              class={iconClasses.md}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M12 3l9 4.5-9 4.5-9-4.5L12 3Z"></path>
-              <path d="M3 12l9 4.5 9-4.5"></path>
-              <path d="M3 16.5L12 21l9-4.5"></path>
-            </svg>
+            <LayersIcon size="md" />
           </span>
           <h3 class={featuresClasses.cardTitle}>Standard Lezer interface everywhere</h3>
           <p class={featuresClasses.cardDesc}>
@@ -205,17 +160,12 @@ import { featuresClasses, iconClasses } from '../../styles/sections.ts'
 </section>
 
 <script>
-  import { OPEN_QUICKSTART_EVENT, type OpenQuickStartDetail } from '../../lib/events.ts'
+  import { dispatchOpenQuickStart } from '../../lib/events.ts'
 
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-quickstart-tab]')
   for (const btn of buttons) {
     btn.addEventListener('click', () => {
-      const tabId = btn.dataset.quickstartTab
-      window.dispatchEvent(
-        new CustomEvent<OpenQuickStartDetail>(OPEN_QUICKSTART_EVENT, {
-          detail: { tabId },
-        }),
-      )
+      dispatchOpenQuickStart(btn.dataset.quickstartTab)
     })
   }
 </script>

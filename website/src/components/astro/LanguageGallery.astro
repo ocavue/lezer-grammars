@@ -2,9 +2,10 @@
 import type { GrammarMeta } from 'virtual:lezer-grammars'
 
 import type { HighlightedLine } from '../../editor/static-highlight.ts'
-import { syntaxClassMap } from '../../editor/syntax-highlight.ts'
 import { getOriginLabel } from '../../lib/events.ts'
-import { galleryClasses, iconClasses } from '../../styles/sections.ts'
+import { galleryClasses, layoutClasses } from '../../styles/sections.ts'
+import { HighlightedCode } from '../HighlightedCode.tsx'
+import { ArrowRightIcon, CloseIcon, SearchIcon } from '../Icons.tsx'
 
 interface Props {
   grammars: readonly GrammarMeta[]
@@ -36,18 +37,7 @@ const officialCount = grammars.length - customCount
     <div class={galleryClasses.controlsBar}>
       <div class={galleryClasses.searchWrap}>
         <span class={galleryClasses.searchIcon} aria-hidden="true">
-          <svg
-            class={iconClasses.sm}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="11" cy="11" r="7"></circle>
-            <path d="M20 20L16.2 16.2"></path>
-          </svg>
+          <SearchIcon size="sm" />
         </span>
         <input
           id="gallery-search"
@@ -61,22 +51,11 @@ const officialCount = grammars.length - customCount
         <button
           id="gallery-search-clear"
           type="button"
-          class={`${galleryClasses.clearButton} ${galleryClasses.hidden}`}
+          class={galleryClasses.clearButton}
           aria-label="Clear language filter"
+          hidden
         >
-          <svg
-            class={iconClasses.sm}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M6 6l12 12"></path>
-            <path d="M18 6l-12 12"></path>
-          </svg>
+          <CloseIcon size="sm" />
         </button>
       </div>
 
@@ -151,39 +130,18 @@ const officialCount = grammars.length - customCount
               </span>
             </div>
 
-            <div class={galleryClasses.snippetBox}>
-              <pre class={galleryClasses.previewPre}>
-                  <code>
-                    {lines.map((line) => (
-                      <span class={galleryClasses.previewLine}>
-                        {line.map((token) =>
-                          token.styleKeys.length === 0 ? (
-                            <span>{token.text}</span>
-                          ) : (
-                            <span
-                              class={token.styleKeys.map((key) => syntaxClassMap[key]).join(' ')}
-                            >
-                              {token.text}
-                            </span>
-                          ),
-                        )}
-                      </span>
-                    ))}
-                  </code>
-                </pre>
+            <div class={galleryClasses.snippetBox} aria-hidden="true">
+              <HighlightedCode lines={lines} variant="preview" />
             </div>
 
             <div class={galleryClasses.cardFooter}>
               <span class={galleryClasses.cardImport}>{grammar.importPath}</span>
               <span class={galleryClasses.tryLabel} data-card-status>
                 <span
-                  class={
-                    isActive
-                      ? galleryClasses.activeDot
-                      : `${galleryClasses.activeDot} ${galleryClasses.hidden}`
-                  }
+                  class={galleryClasses.activeDot}
                   data-active-dot
                   aria-hidden="true"
+                  hidden={!isActive}
                 />
                 <span data-status-text>{isActive ? 'Active' : 'Try live'}</span>
               </span>
@@ -206,58 +164,75 @@ const officialCount = grammars.length - customCount
         </p>
         <span class={galleryClasses.roadmapCta}>
           <span>Request a grammar</span>
-          <svg
-            class={iconClasses.sm}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.9"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14"></path>
-            <path d="M13 6l6 6-6 6"></path>
-          </svg>
+          <ArrowRightIcon size="sm" />
         </span>
       </a>
     </div>
 
-    <div
-      id="gallery-empty"
-      class={`${galleryClasses.emptyState} ${galleryClasses.hidden}`}
-      role="status"
-    >
+    <div id="gallery-empty" class={galleryClasses.emptyState} hidden>
       No languages match your current search and filter.
     </div>
+
+    <span id="gallery-status" class={layoutClasses.srOnly} role="status" aria-live="polite"></span>
   </div>
 </section>
 
 <script>
   import {
     dispatchSelectLanguage,
-    LANGUAGE_CHANGED_EVENT,
-    type LanguageChangedDetail,
+    getActiveLanguageFromDom,
+    onLanguageChanged,
   } from '../../lib/events.ts'
   import { galleryClasses } from '../../styles/sections.ts'
 
-  const searchInput = document.getElementById('gallery-search') as HTMLInputElement | null
-  const clearBtn = document.getElementById('gallery-search-clear') as HTMLButtonElement | null
+  const searchInput = document.querySelector<HTMLInputElement>('#gallery-search')
+  const clearBtn = document.querySelector<HTMLButtonElement>('#gallery-search-clear')
   const filterButtons = Array.from(
     document.querySelectorAll<HTMLButtonElement>('[data-gallery-filter]'),
   )
   const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gallery-card]'))
-  const roadmapCard = document.getElementById('gallery-roadmap-card')
-  const emptyState = document.getElementById('gallery-empty')
+  const cardsById = new Map<string, HTMLButtonElement>()
+  for (const card of cards) {
+    const id = card.dataset.galleryCard
+    if (id) cardsById.set(id, card)
+  }
+  const roadmapCard = document.querySelector<HTMLElement>('#gallery-roadmap-card')
+  const emptyState = document.querySelector<HTMLElement>('#gallery-empty')
+  const statusEl = document.querySelector<HTMLElement>('#gallery-status')
 
   let activeFilter = 'all'
-  let activeLangId =
-    cards.find((card) => card.getAttribute('aria-pressed') === 'true')?.dataset.galleryCard ?? ''
+  let activeCardEl: HTMLButtonElement | null =
+    cards.find((card) => card.getAttribute('aria-pressed') === 'true') ?? null
 
-  function applyFilters(): void {
+  function setCardActiveState(card: HTMLButtonElement, active: boolean): void {
+    card.className = active ? galleryClasses.cardActive : galleryClasses.card
+    card.setAttribute('aria-pressed', active ? 'true' : 'false')
+    const dot = card.querySelector<HTMLElement>('[data-active-dot]')
+    const label = card.querySelector<HTMLElement>('[data-status-text]')
+    if (dot) {
+      dot.hidden = !active
+    }
+    if (label) {
+      label.textContent = active ? 'Active' : 'Try live'
+    }
+  }
+
+  function updateActiveCard(nextId: string): void {
+    const nextCard = cardsById.get(nextId) ?? null
+    if (nextCard === activeCardEl) return
+    if (activeCardEl) {
+      setCardActiveState(activeCardEl, false)
+    }
+    if (nextCard) {
+      setCardActiveState(nextCard, true)
+    }
+    activeCardEl = nextCard
+  }
+
+  function applyFilters(announce = true): void {
     const query = (searchInput?.value ?? '').trim().toLowerCase()
     if (clearBtn) {
-      clearBtn.classList.toggle(galleryClasses.hidden, query.length === 0)
+      clearBtn.hidden = query.length === 0
     }
 
     let visibleCount = 0
@@ -267,36 +242,22 @@ const officialCount = grammars.length - customCount
       const matchesOrigin = activeFilter === 'all' || origin === activeFilter
       const matchesQuery = query.length === 0 || searchText.includes(query)
       const isVisible = matchesOrigin && matchesQuery
-      card.classList.toggle(galleryClasses.hidden, !isVisible)
+      card.hidden = !isVisible
       if (isVisible) visibleCount += 1
     }
 
     if (roadmapCard) {
-      roadmapCard.classList.toggle(galleryClasses.hidden, query.length > 0)
+      roadmapCard.hidden = query.length > 0
     }
     if (emptyState) {
-      emptyState.classList.toggle(galleryClasses.hidden, visibleCount > 0)
+      emptyState.hidden = visibleCount > 0
     }
-  }
-
-  function updateActiveCard(nextId: string): void {
-    activeLangId = nextId
-    for (const card of cards) {
-      const isSelected = card.dataset.galleryCard === activeLangId
-      card.className = isSelected ? galleryClasses.cardActive : galleryClasses.card
-      card.setAttribute('aria-pressed', isSelected ? 'true' : 'false')
-      const dot = card.querySelector('[data-active-dot]')
-      const label = card.querySelector('[data-status-text]')
-      if (dot) {
-        dot.className = isSelected
-          ? galleryClasses.activeDot
-          : `${galleryClasses.activeDot} ${galleryClasses.hidden}`
-      }
-      if (label) {
-        label.textContent = isSelected ? 'Active' : 'Try live'
-      }
+    if (announce && statusEl) {
+      statusEl.textContent =
+        visibleCount === 0
+          ? 'No languages match your current search and filter.'
+          : `Showing ${visibleCount} of ${cards.length} languages.`
     }
-    applyFilters()
   }
 
   for (const card of cards) {
@@ -321,7 +282,9 @@ const officialCount = grammars.length - customCount
     })
   }
 
-  searchInput?.addEventListener('input', applyFilters)
+  searchInput?.addEventListener('input', () => {
+    applyFilters()
+  })
   clearBtn?.addEventListener('click', () => {
     if (!searchInput) return
     searchInput.value = ''
@@ -329,14 +292,14 @@ const officialCount = grammars.length - customCount
     searchInput.focus()
   })
 
-  const urlLang = new URLSearchParams(window.location.search).get('lang')
-  if (urlLang && cards.some((card) => card.dataset.galleryCard === urlLang)) {
-    updateActiveCard(urlLang)
+  const initialLang =
+    getActiveLanguageFromDom() ?? new URLSearchParams(window.location.search).get('lang')
+  if (initialLang && cardsById.has(initialLang)) {
+    updateActiveCard(initialLang)
   }
 
-  window.addEventListener(LANGUAGE_CHANGED_EVENT, (event: Event) => {
-    const detail = (event as CustomEvent<LanguageChangedDetail>).detail
-    if (detail?.id) {
+  onLanguageChanged((detail) => {
+    if (detail.id) {
       updateActiveCard(detail.id)
     }
   })

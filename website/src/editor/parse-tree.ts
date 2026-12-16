@@ -1,4 +1,4 @@
-import type { Tree } from '@lezer/common'
+import { NodeType, Tree } from '@lezer/common'
 import { highlightTree } from '@lezer/highlight'
 
 import { tagNameHighlighter } from './syntax-highlight.ts'
@@ -32,10 +32,22 @@ export interface BreadcrumbSegment {
 
 export const MAX_INSPECTED_NODES = 1200
 
+function safeSliceEnd(doc: string, from: number, maxUnits: number): number {
+  const rawEnd = Math.min(doc.length, from + maxUnits)
+  if (rawEnd > from && rawEnd < doc.length) {
+    const code = doc.charCodeAt(rawEnd - 1)
+    if (code >= 0xd800 && code <= 0xdbff) {
+      return rawEnd - 1
+    }
+  }
+  return rawEnd
+}
+
 function formatPreview(text: string): string {
   const escaped = text.replaceAll('\n', '\\n').replaceAll('\t', '\\t').replaceAll('\r', '\\r')
-  if (escaped.length <= 36) return escaped
-  return `${escaped.slice(0, 35)}…`
+  const chars = Array.from(escaped)
+  if (chars.length <= 36) return escaped
+  return `${chars.slice(0, 35).join('')}…`
 }
 
 function collectTagRanges(tree: Tree, maxTo: number): Map<string, string> {
@@ -68,6 +80,15 @@ function attachTagsToTree(node: TreeNodeItem, tagMap: Map<string, string>): void
 }
 
 export function buildTreeSummary(tree: Tree, doc: string): TreeSummary {
+  if (tree === Tree.empty || tree.topNode.type === NodeType.none) {
+    return {
+      root: null,
+      totalNodes: 0,
+      errorCount: 0,
+      truncated: false,
+    }
+  }
+
   let totalNodes = 0
   let errorCount = 0
   let truncated = false
@@ -90,8 +111,9 @@ export function buildTreeSummary(tree: Tree, doc: string): TreeSummary {
     const name = isError ? '⚠ Error' : cursor.name || 'Anonymous'
     const id = `${depth}:${from}:${to}:${name}:${totalNodes}`
     const children: TreeNodeItem[] = []
+    const hasTreeChildren = cursor.firstChild()
 
-    if (cursor.firstChild()) {
+    if (hasTreeChildren) {
       do {
         if (totalNodes < MAX_INSPECTED_NODES) {
           children.push(readNode(depth + 1))
@@ -103,8 +125,9 @@ export function buildTreeSummary(tree: Tree, doc: string): TreeSummary {
       cursor.parent()
     }
 
-    const isLeaf = children.length === 0
-    const rawSlice = isLeaf && to > from ? doc.slice(from, Math.min(to, from + 80)) : ''
+    const isLeaf = !hasTreeChildren
+    const sliceEnd = isLeaf && to > from ? Math.min(to, safeSliceEnd(doc, from, 80)) : from
+    const rawSlice = sliceEnd > from ? doc.slice(from, sliceEnd) : ''
     const preview = rawSlice ? formatPreview(rawSlice) : null
 
     return {
@@ -133,10 +156,15 @@ export function buildTreeSummary(tree: Tree, doc: string): TreeSummary {
 }
 
 export function getCursorBreadcrumbs(tree: Tree, pos: number): BreadcrumbSegment[] {
+  if (tree === Tree.empty || tree.topNode.type === NodeType.none) {
+    return []
+  }
+
+  const clampedPos = Math.max(0, Math.min(pos, tree.length))
   const segments: BreadcrumbSegment[] = []
-  let node = tree.resolveInner(pos, -1)
+  let node = tree.resolveInner(clampedPos, -1)
   if (node.parent && node.from === node.to) {
-    node = tree.resolveInner(pos, 1)
+    node = tree.resolveInner(clampedPos, 1)
   }
 
   let current: typeof node | null = node

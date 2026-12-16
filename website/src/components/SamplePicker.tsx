@@ -170,8 +170,20 @@ export function SamplePicker({ samples, selectedSampleName, onSelect }: SamplePi
   useEffect(() => {
     if (!open) return
 
+    const selectedIndex = Math.max(
+      0,
+      samples.findIndex((sample) => sample.name === selectedSampleName),
+    )
+    requestAnimationFrame(() => {
+      optionRefs.current[selectedIndex]?.focus()
+    })
+
     const handlePointerDown = (event: MouseEvent): void => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
+      if (
+        rootRef.current &&
+        event.target instanceof Node &&
+        !rootRef.current.contains(event.target)
+      ) {
         setOpen(false)
       }
     }
@@ -190,10 +202,17 @@ export function SamplePicker({ samples, selectedSampleName, onSelect }: SamplePi
       document.removeEventListener('mousedown', handlePointerDown)
       document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [open])
+  }, [open, samples, selectedSampleName])
 
   if (samples.length <= 1) {
     return <span {...stylex.props(styles.singleBadge)}>{selectedSampleName}</span>
+  }
+
+  const handleTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>): void => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      setOpen(true)
+    }
   }
 
   const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLUListElement>): void => {
@@ -212,6 +231,8 @@ export function SamplePicker({ samples, selectedSampleName, onSelect }: SamplePi
     } else if (event.key === 'End') {
       event.preventDefault()
       optionRefs.current[samples.length - 1]?.focus()
+    } else if (event.key === 'Tab') {
+      setOpen(false)
     }
   }
 
@@ -224,7 +245,8 @@ export function SamplePicker({ samples, selectedSampleName, onSelect }: SamplePi
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listboxId}
-        aria-label="Select sample file"
+        aria-label={`Sample file: ${selectedSampleName}`}
+        onKeyDown={handleTriggerKeyDown}
         onClick={() => {
           setOpen((prev) => !prev)
         }}
@@ -253,6 +275,7 @@ export function SamplePicker({ samples, selectedSampleName, onSelect }: SamplePi
                   }}
                   type="button"
                   role="option"
+                  tabIndex={-1}
                   aria-selected={isSelected}
                   {...stylex.props(
                     styles.optionButton,

@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { GrammarMeta } from 'virtual:lezer-grammars'
 
 import { getOriginLabel } from '../lib/events.ts'
@@ -100,7 +100,7 @@ const styles = stylex.create({
     padding: spacing.s4,
     listStyle: 'none',
   },
-  itemButton: {
+  optionItem: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -109,8 +109,6 @@ const styles = stylex.create({
     paddingBlock: spacing.s5,
     paddingInline: spacing.s6,
     borderRadius: radii.md,
-    borderWidth: spacing.s0,
-    borderStyle: 'none',
     backgroundColor: {
       default: 'transparent',
       ':hover': {
@@ -120,7 +118,7 @@ const styles = stylex.create({
     },
     color: colors.textPrimary,
     cursor: 'pointer',
-    textAlign: 'left',
+    userSelect: 'none',
     transitionProperty: 'background-color',
     transitionDuration: {
       default: motion.durationFast,
@@ -128,7 +126,7 @@ const styles = stylex.create({
     },
     transitionTimingFunction: motion.easeOut,
   },
-  itemHighlighted: {
+  optionHighlighted: {
     backgroundColor: colors.bgAccentSubtle,
   },
   itemMain: {
@@ -213,7 +211,11 @@ export function LanguageCommandModal({
   const [query, setQuery] = useState('')
   const [highlightedIndex, setHighlightedIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement | null>(null)
-  const itemRefs = useRef<Array<HTMLButtonElement | null>>([])
+  const clearBtnRef = useRef<HTMLButtonElement | null>(null)
+  const itemRefs = useRef<Array<HTMLLIElement | null>>([])
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+  const listboxId = useId()
+  const optionPrefix = useId()
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase()
@@ -231,12 +233,24 @@ export function LanguageCommandModal({
 
   useEffect(() => {
     if (!open) return
+
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
     setQuery('')
     const currentIndex = grammars.findIndex((g) => g.id === selectedId)
     setHighlightedIndex(currentIndex >= 0 ? currentIndex : 0)
     requestAnimationFrame(() => {
       inputRef.current?.focus()
     })
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+      previousFocusRef.current?.focus()
+      previousFocusRef.current = null
+    }
   }, [open, grammars, selectedId])
 
   useEffect(() => {
@@ -252,10 +266,26 @@ export function LanguageCommandModal({
 
   if (!open) return null
 
+  const activeGrammar = filtered[highlightedIndex]
+  const activeOptionId = activeGrammar ? `${optionPrefix}-${activeGrammar.id}` : undefined
+
   const handleKeyDown = (event: React.KeyboardEvent): void => {
     if (event.key === 'Escape') {
       event.preventDefault()
       onClose()
+      return
+    }
+    if (event.key === 'Tab') {
+      event.preventDefault()
+      if (query && clearBtnRef.current) {
+        if (document.activeElement === inputRef.current) {
+          clearBtnRef.current.focus()
+        } else {
+          inputRef.current?.focus()
+        }
+      } else {
+        inputRef.current?.focus()
+      }
       return
     }
     if (event.key === 'ArrowDown') {
@@ -272,7 +302,7 @@ export function LanguageCommandModal({
       }
       return
     }
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' && document.activeElement !== clearBtnRef.current) {
       event.preventDefault()
       const target = filtered[highlightedIndex]
       if (target) {
@@ -303,6 +333,11 @@ export function LanguageCommandModal({
           <input
             ref={inputRef}
             type="text"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls={listboxId}
+            aria-autocomplete="list"
+            aria-activedescendant={activeOptionId}
             value={query}
             onChange={(event) => {
               setQuery(event.target.value)
@@ -316,6 +351,7 @@ export function LanguageCommandModal({
           />
           {query && (
             <button
+              ref={clearBtnRef}
               type="button"
               {...stylex.props(sharedStyles.clearButton)}
               aria-label="Clear search"
@@ -331,7 +367,12 @@ export function LanguageCommandModal({
           <span {...stylex.props(styles.escBadge)}>ESC</span>
         </div>
 
-        <ul {...stylex.props(styles.list)} role="listbox" aria-label="Available languages">
+        <ul
+          id={listboxId}
+          {...stylex.props(styles.list)}
+          role="listbox"
+          aria-label="Available languages"
+        >
           {filtered.length === 0 ? (
             <li role="presentation" {...stylex.props(styles.empty)}>
               No languages match &ldquo;{query}&rdquo;
@@ -339,48 +380,45 @@ export function LanguageCommandModal({
           ) : (
             filtered.map((grammar, index) => {
               const isHighlighted = index === highlightedIndex
-              const isSelected = grammar.id === selectedId
               const originLabel = getOriginLabel(grammar)
               return (
-                <li key={grammar.id} role="presentation">
-                  <button
-                    ref={(el) => {
-                      itemRefs.current[index] = el
-                    }}
-                    type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    {...stylex.props(
-                      styles.itemButton,
-                      sharedStyles.focusRing,
-                      isHighlighted && styles.itemHighlighted,
+                <li
+                  key={grammar.id}
+                  id={`${optionPrefix}-${grammar.id}`}
+                  ref={(el) => {
+                    itemRefs.current[index] = el
+                  }}
+                  role="option"
+                  aria-selected={isHighlighted}
+                  {...stylex.props(styles.optionItem, isHighlighted && styles.optionHighlighted)}
+                  onMouseDown={(event) => {
+                    event.preventDefault()
+                  }}
+                  onMouseEnter={() => {
+                    setHighlightedIndex(index)
+                  }}
+                  onClick={() => {
+                    onSelect(grammar.id)
+                    onClose()
+                  }}
+                >
+                  <span {...stylex.props(styles.itemMain)}>
+                    <span {...stylex.props(styles.itemName)}>{grammar.name}</span>
+                    <span {...stylex.props(styles.itemImport)}>{grammar.importPath}</span>
+                  </span>
+                  <span {...stylex.props(styles.itemRight)}>
+                    {grammar.extensions[0] && (
+                      <span {...stylex.props(styles.itemExt)}>{grammar.extensions[0]}</span>
                     )}
-                    onMouseEnter={() => {
-                      setHighlightedIndex(index)
-                    }}
-                    onClick={() => {
-                      onSelect(grammar.id)
-                      onClose()
-                    }}
-                  >
-                    <span {...stylex.props(styles.itemMain)}>
-                      <span {...stylex.props(styles.itemName)}>{grammar.name}</span>
-                      <span {...stylex.props(styles.itemImport)}>{grammar.importPath}</span>
-                    </span>
-                    <span {...stylex.props(styles.itemRight)}>
-                      {grammar.extensions[0] && (
-                        <span {...stylex.props(styles.itemExt)}>{grammar.extensions[0]}</span>
+                    <span
+                      {...stylex.props(
+                        styles.originBadge,
+                        grammar.origin === 'custom' && styles.originBadgeCustom,
                       )}
-                      <span
-                        {...stylex.props(
-                          styles.originBadge,
-                          grammar.origin === 'custom' && styles.originBadgeCustom,
-                        )}
-                      >
-                        {originLabel}
-                      </span>
+                    >
+                      {originLabel}
                     </span>
-                  </button>
+                  </span>
                 </li>
               )
             })
@@ -393,6 +431,12 @@ export function LanguageCommandModal({
           </span>
           <span>↑↓ navigate · ↵ select</span>
         </div>
+
+        <span role="status" aria-live="polite" {...stylex.props(sharedStyles.srOnly)}>
+          {filtered.length === 0
+            ? 'No matching languages'
+            : `${filtered.length} ${filtered.length === 1 ? 'language' : 'languages'} available`}
+        </span>
       </div>
     </div>
   )

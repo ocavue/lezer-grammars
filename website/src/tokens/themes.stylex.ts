@@ -22,7 +22,6 @@ export const lightColorTheme = stylex.createTheme(colors, {
   bgAccentHover: lightPalette.bgAccentHover,
   bgErrorSubtle: lightPalette.bgErrorSubtle,
   bgErrorHover: lightPalette.bgErrorHover,
-  bgSuccessSubtle: lightPalette.bgSuccessSubtle,
   bgTreeHighlight: lightPalette.bgTreeHighlight,
   bgBackdrop: lightPalette.bgBackdrop,
 
@@ -96,7 +95,6 @@ export const darkColorTheme = stylex.createTheme(colors, {
   bgAccentHover: darkPalette.bgAccentHover,
   bgErrorSubtle: darkPalette.bgErrorSubtle,
   bgErrorHover: darkPalette.bgErrorHover,
-  bgSuccessSubtle: darkPalette.bgSuccessSubtle,
   bgTreeHighlight: darkPalette.bgTreeHighlight,
   bgBackdrop: darkPalette.bgBackdrop,
 
@@ -155,7 +153,6 @@ export const darkColorTheme = stylex.createTheme(colors, {
 export const lightShadowTheme = stylex.createTheme(shadows, {
   xs: lightPalette.shadowXs,
   sm: lightPalette.shadowSm,
-  md: lightPalette.shadowMd,
   lg: lightPalette.shadowLg,
   showcase: lightPalette.shadowShowcase,
   cardHover: lightPalette.shadowCardHover,
@@ -165,7 +162,6 @@ export const lightShadowTheme = stylex.createTheme(shadows, {
 export const darkShadowTheme = stylex.createTheme(shadows, {
   xs: darkPalette.shadowXs,
   sm: darkPalette.shadowSm,
-  md: darkPalette.shadowMd,
   lg: darkPalette.shadowLg,
   showcase: darkPalette.shadowShowcase,
   cardHover: darkPalette.shadowCardHover,

@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex'
 import { useEffect, useState } from 'react'
 
-import { dispatchOpenCommand } from '../lib/events.ts'
+import { dispatchOpenCommand, THEME_STORAGE_KEY } from '../lib/events.ts'
 import { darkThemeClass, lightThemeClass } from '../styles/page.ts'
 import { sharedStyles } from '../styles/shared.ts'
 import { colors } from '../tokens/colors.stylex.ts'
@@ -15,8 +15,6 @@ import { typography } from '../tokens/typography.stylex.ts'
 import { MonitorIcon, MoonIcon, SearchIcon, SunIcon } from './Icons.tsx'
 
 type ThemeMode = 'system' | 'light' | 'dark'
-
-const THEME_STORAGE_KEY = 'lezer-grammars-theme'
 
 function applyThemeToDocument(mode: ThemeMode): void {
   const root = document.documentElement
@@ -212,7 +210,8 @@ export function HeaderControls() {
         onClick={() => {
           dispatchOpenCommand()
         }}
-        aria-label="Search languages (Command K)"
+        aria-label="Search languages"
+        aria-keyshortcuts="Meta+K Control+K"
       >
         <SearchIcon size="sm" />
         <span>Search</span>
@@ -226,6 +225,7 @@ export function HeaderControls() {
           dispatchOpenCommand()
         }}
         aria-label="Search languages"
+        aria-keyshortcuts="Meta+K Control+K"
       >
         <SearchIcon size="sm" />
       </button>
