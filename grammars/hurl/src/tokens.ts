@@ -1,19 +1,7 @@
 import { ContextTracker, ExternalTokenizer, type InputStream } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import {
-  LF,
-  CR,
-  SPACE,
-  TAB,
-  HASH,
-  LT,
-  BACKSLASH,
-  GT,
-  SINGLE_QUOTE,
-  DOUBLE_QUOTE,
-  SLASH,
-} from './unicode.ts'
+import { LF, CR, SPACE, TAB, HASH, LT, GT, SINGLE_QUOTE, DOUBLE_QUOTE, SLASH } from './unicode.ts'
 
 export const start: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
@@ -27,24 +15,15 @@ export const start: ExternalTokenizer = new ExternalTokenizer(
       return
     }
     let line = ''
-    let separator = false
-    while (input.peek(line.length) >= 0 && ![LF, CR, HASH].includes(input.peek(line.length))) {
-      const char = input.peek(line.length)
-      line += String.fromCharCode(char)
-      if (line.endsWith(':')) {
-        separator = true
-        break
-      }
-      const next = input.peek(line.length)
-      if (char === BACKSLASH && next >= 0 && next !== CR && next !== LF)
-        line += String.fromCharCode(next)
+    while (input.peek(line.length) >= 0 && ![LF, CR].includes(input.peek(line.length))) {
+      line += String.fromCharCode(input.peek(line.length))
     }
     const section =
-      /^\[(QueryStringParams|Query|FormParams|Form|MultipartFormData|Multipart|Cookies|BasicAuth|Options|Asserts|Captures)\]\s*$/.exec(
+      /^\[(QueryStringParams|Query|FormParams|Form|MultipartFormData|Multipart|Cookies|BasicAuth|Options|Asserts|Captures)\](?=\s*(?:#|$))/.exec(
         line,
       )
     if (section) {
-      input.advance(line.trimEnd().length)
+      input.advance(section[0].length)
       input.acceptToken(
         section[1] === 'Asserts'
           ? terms.AssertSection
@@ -54,23 +33,51 @@ export const start: ExternalTokenizer = new ExternalTokenizer(
       )
       return
     }
-    const method = /^([A-Z]+(?:\/[\d.]+)?)(?:\s|$)/.exec(line)?.[1]
+    const method = /^([A-Z]+(?:\/[\d.]+)?)(?:\s|#|$)/.exec(line)?.[1]
     if (method) {
       input.advance(method.length)
       input.acceptToken(/^HTTP(?:\/|$)/.test(method) ? terms.HttpVersion : terms.Method)
-    } else if (
-      separator &&
-      line.length > 1 &&
-      !/^\[.*["{]/.test(line) &&
-      stack.canShift(terms.Property) &&
-      !/^(?:\{(?!\{)|["<`]|(?:file|base64|hex),|[a-z]+\s+(?:\S.*)?")/.test(line)
-    ) {
-      input.advance(line.length - 1)
-      input.acceptToken(terms.Property)
+    } else if (stack.canShift(terms.Property)) {
+      const length = propertyLength(line)
+      if (length > 0) {
+        input.advance(length)
+        input.acceptToken(terms.Property)
+      }
     }
   },
   { contextual: true },
 )
+
+function propertyLength(line: string): number {
+  let template = false
+  let quote = ''
+  for (let i = 0; i < line.length; i++) {
+    const char = line.charAt(i)
+    if (char === '\\') {
+      if (!template && line.startsWith('\\u{', i)) {
+        const end = line.indexOf('}', i + 3)
+        if (end < 0 || !/^[a-f0-9]+$/i.test(line.slice(i + 3, end))) return 0
+        i = end
+      } else i++
+    } else if (quote) {
+      if (char === quote) quote = ''
+    } else if (template) {
+      if (char === '"' || char === '/') quote = char
+      else if (line.startsWith('}}', i)) {
+        template = false
+        i++
+      }
+    } else if (line.startsWith('{{', i)) {
+      template = true
+      i++
+    } else if (char === ':') {
+      return i
+    } else if (!/[\p{L}\p{N}_.@$[\]-]/u.test(char)) {
+      return 0
+    }
+  }
+  return 0
+}
 
 export const recovery: ContextTracker<number> = new ContextTracker<number>({
   start: 0,

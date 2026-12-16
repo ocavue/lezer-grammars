@@ -13,3 +13,6 @@ POST https://example.invalid/blob
 base64,QQ==
 GET https://example.invalid/end
 base64,Qg==;
+POST https://example.invalid/partial
+{{x replace ":" "-"
+GET https://example.invalid/after

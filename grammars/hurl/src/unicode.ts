@@ -4,7 +4,6 @@ export const SPACE = 32
 export const TAB = 9
 export const HASH = 35
 export const LT = 60
-export const BACKSLASH = 92
 export const GT = 62
 export const SINGLE_QUOTE = 39
 export const DOUBLE_QUOTE = 34

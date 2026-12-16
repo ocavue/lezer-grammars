@@ -2,6 +2,7 @@ GET https://example.invalid/a
 [Query]
 a\:b: v
 [key]: v
+[{{key}}]: v
 HTTP 200
 [Asserts]
 body not contains "a"
