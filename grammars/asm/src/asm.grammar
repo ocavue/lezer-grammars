@@ -1,0 +1,87 @@
+@top Program { line (newline line)* }
+
+@skip { space | Comment | BlockComment | LineContinuation }
+
+line { Label* statement? }
+
+statement {
+  Instruction |
+  DirectiveStatement |
+  Preprocessor |
+  Assignment |
+  BracketDirective
+}
+
+Instruction { (Prefix | BraceList)* (Mnemonic | MacroParameter) arg* }
+
+DirectiveStatement { Directive arg* }
+
+Preprocessor { PreprocessorDirective arg* }
+
+Assignment { SymbolDefinition arg* }
+
+BracketDirective { "[" arg* "]" }
+
+arg { item | "," }
+
+item {
+  Register |
+  Identifier |
+  Number |
+  String |
+  Directive |
+  SizeKeyword |
+  Keyword |
+  MacroParameter |
+  ImmediatePrefix |
+  Operator |
+  ":" |
+  MemoryOperand |
+  ParenthesizedExpression |
+  BraceList
+}
+
+MemoryOperand { "[" arg* "]" }
+
+ParenthesizedExpression { "(" newline? (item | Separator | "," newline?)* ")" }
+
+BraceList { "{" arg* "}" }
+
+@external tokens tokens from "./tokens.ts" {
+  Comment,
+  BlockComment,
+  LineContinuation,
+  Label,
+  SymbolDefinition,
+  Prefix,
+  Mnemonic,
+  Directive,
+  PreprocessorDirective,
+  Register,
+  SizeKeyword,
+  Keyword,
+  Identifier,
+  MacroParameter,
+  ImmediatePrefix,
+  String,
+  Separator
+}
+
+@tokens {
+  space { $[ \t\u{B}\u{C}\u{FEFF}]+ }
+
+  newline { "\r"? "\n" | "\r" }
+
+  Number { @digit (@digit | @asciiLetter | "_")* ("." (@digit | @asciiLetter | "_")*)? }
+
+  Operator {
+    "##" | "<<" | ">>" | "&&" | "||" | "==" | "!=" | "<=" | ">=" | "<>" |
+    $[-+*/%&|^~!<>=?@]
+  }
+
+  "," ":" "[" "]" "(" ")" "{" "}"
+}
+
+@external propSource asmHighlighting from "./highlight.ts"
+
+@detectDelim
