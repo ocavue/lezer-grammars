@@ -1,0 +1,13 @@
+model Membership {
+  userId  Int
+  groupId Int
+  role    String
+  created DateTime @default(now())
+
+  @@id([userId, groupId])
+  @@unique([userId, role], name: "user_role", map: "uq_user_role")
+  @@index([created(sort: Desc), role(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@map("memberships")
+  @@schema("auth")
+  @@ignore
+}

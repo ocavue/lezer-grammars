@@ -1,0 +1,119 @@
+ 1 │ model User {
+   │ └───┤ └──┤ └─ "{" · punctuation       in Schema › ModelBlock
+   │     │    └─── Identifier · typeName   in Schema › ModelBlock › BlockName
+   │     └──────── model · keyword         in Schema › ModelBlock
+ 2 │   id      Int      @id
+   │   └┤      └─┤      └─┴─ AttributeName · meta        in Schema › ModelBlock › Field › Attribute
+   │    │        └────────── Identifier · typeName       in Schema › ModelBlock › Field › FieldType › TypeName
+   │    └─────────────────── Identifier · propertyName   in Schema › ModelBlock › Field › FieldName
+ 3 │   profile Profile?
+   │   └─────┤ └─────┤└─ "?" · operator              in Schema › ModelBlock › Field › FieldType
+   │         │       └── Identifier · typeName       in Schema › ModelBlock › Field › FieldType › TypeName
+   │         └────────── Identifier · propertyName   in Schema › ModelBlock › Field › FieldName
+ 4 │   posts   Post[]   @relation("Written")
+   │   └───┤   └──┤││   └───────┤│└───────┤└─ ")" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments
+   │       │      │││           ││        └── String · string             in Schema › ModelBlock › Field › Attribute › Arguments › Argument
+   │       │      │││           │└─────────── "(" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments
+   │       │      │││           └──────────── AttributeName · meta        in Schema › ModelBlock › Field › Attribute
+   │       │      ││└──────────────────────── "]" · punctuation           in Schema › ModelBlock › Field › FieldType
+   │       │      │└───────────────────────── "[" · punctuation           in Schema › ModelBlock › Field › FieldType
+   │       │      └────────────────────────── Identifier · typeName       in Schema › ModelBlock › Field › FieldType › TypeName
+   │       └───────────────────────────────── Identifier · propertyName   in Schema › ModelBlock › Field › FieldName
+ 5 │   liked   Post[]   @relation(name: "Liked")
+   │   └───┤   └──┤││   └───────┤│└──┤│ └─────┤└─ ")" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments
+   │       │      │││           ││   ││       └── String · string             in Schema › ModelBlock › Field › Attribute › Arguments › Argument
+   │       │      │││           ││   │└────────── ":" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments › Argument
+   │       │      │││           ││   └─────────── Identifier · propertyName   in Schema › ModelBlock › Field › Attribute › Arguments › Argument › ArgumentName
+   │       │      │││           │└─────────────── "(" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments
+   │       │      │││           └──────────────── AttributeName · meta        in Schema › ModelBlock › Field › Attribute
+   │       │      ││└──────────────────────────── "]" · punctuation           in Schema › ModelBlock › Field › FieldType
+   │       │      │└───────────────────────────── "[" · punctuation           in Schema › ModelBlock › Field › FieldType
+   │       │      └────────────────────────────── Identifier · typeName       in Schema › ModelBlock › Field › FieldType › TypeName
+   │       └───────────────────────────────────── Identifier · propertyName   in Schema › ModelBlock › Field › FieldName
+ 6 │ }
+   │ └─ "}" · punctuation
+   │    in Schema › ModelBlock
+ 7 │
+ 8 │ model Profile {
+   │ └───┤ └─────┤ └─ "{" · punctuation       in Schema › ModelBlock
+   │     │       └─── Identifier · typeName   in Schema › ModelBlock › BlockName
+   │     └─────────── model · keyword         in Schema › ModelBlock
+ 9 │   id     Int  @id
+   │   └┤     └─┤  └─┴─ AttributeName · meta        in Schema › ModelBlock › Field › Attribute
+   │    │       └────── Identifier · typeName       in Schema › ModelBlock › Field › FieldType › TypeName
+   │    └────────────── Identifier · propertyName   in Schema › ModelBlock › Field › FieldName
+10 │   user   User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+   │   └──┤   └──┤ └───────┤│└────┤│ │└────┤││ └────────┤│ │└┤││ └──────┤│ └─────┤│ └──────┤│ └──────┤└─ ")" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments
+   │      │      │         ││     ││ │     │││          ││ │ │││        ││       ││        ││        └── Identifier · variableName   in Schema › ModelBlock › Field › Attribute › Arguments › Argument › Value
+   │      │      │         ││     ││ │     │││          ││ │ │││        ││       ││        │└─────────── ":" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments › Argument
+   │      │      │         ││     ││ │     │││          ││ │ │││        ││       ││        └──────────── Identifier · propertyName   in Schema › ModelBlock › Field › Attribute › Arguments › Argument › ArgumentName
+   │      │      │         ││     ││ │     │││          ││ │ │││        ││       │└───────────────────── "," · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments
+   │      │      │         ││     ││ │     │││          ││ │ │││        ││       └────────────────────── Identifier · variableName   in Schema › ModelBlock › Field › Attribute › Arguments › Argument › Value
+   │      │      │         ││     ││ │     │││          ││ │ │││        │└────────────────────────────── ":" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments › Argument
+   │      │      │         ││     ││ │     │││          ││ │ │││        └─────────────────────────────── Identifier · propertyName   in Schema › ModelBlock › Field › Attribute › Arguments › Argument › ArgumentName
+   │      │      │         ││     ││ │     │││          ││ │ ││└──────────────────────────────────────── "," · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments
+   │      │      │         ││     ││ │     │││          ││ │ │└───────────────────────────────────────── "]" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments › Argument › Array
+   │      │      │         ││     ││ │     │││          ││ │ └────────────────────────────────────────── Identifier · variableName   in Schema › ModelBlock › Field › Attribute › Arguments › Argument › Array › Value
+   │      │      │         ││     ││ │     │││          ││ └──────────────────────────────────────────── "[" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments › Argument › Array
+   │      │      │         ││     ││ │     │││          │└────────────────────────────────────────────── ":" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments › Argument
+   │      │      │         ││     ││ │     │││          └─────────────────────────────────────────────── Identifier · propertyName   in Schema › ModelBlock › Field › Attribute › Arguments › Argument › ArgumentName
+   │      │      │         ││     ││ │     ││└────────────────────────────────────────────────────────── "," · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments
+   │      │      │         ││     ││ │     │└─────────────────────────────────────────────────────────── "]" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments › Argument › Array
+   │      │      │         ││     ││ │     └──────────────────────────────────────────────────────────── Identifier · variableName   in Schema › ModelBlock › Field › Attribute › Arguments › Argument › Array › Value
+   │      │      │         ││     ││ └────────────────────────────────────────────────────────────────── "[" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments › Argument › Array
+   │      │      │         ││     │└──────────────────────────────────────────────────────────────────── ":" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments › Argument
+   │      │      │         ││     └───────────────────────────────────────────────────────────────────── Identifier · propertyName   in Schema › ModelBlock › Field › Attribute › Arguments › Argument › ArgumentName
+   │      │      │         │└─────────────────────────────────────────────────────────────────────────── "(" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments
+   │      │      │         └──────────────────────────────────────────────────────────────────────────── AttributeName · meta        in Schema › ModelBlock › Field › Attribute
+   │      │      └────────────────────────────────────────────────────────────────────────────────────── Identifier · typeName       in Schema › ModelBlock › Field › FieldType › TypeName
+   │      └───────────────────────────────────────────────────────────────────────────────────────────── Identifier · propertyName   in Schema › ModelBlock › Field › FieldName
+11 │   userId Int  @unique
+   │   └────┤ └─┤  └─────┴─ AttributeName · meta        in Schema › ModelBlock › Field › Attribute
+   │        │   └────────── Identifier · typeName       in Schema › ModelBlock › Field › FieldType › TypeName
+   │        └────────────── Identifier · propertyName   in Schema › ModelBlock › Field › FieldName
+12 │ }
+   │ └─ "}" · punctuation
+   │    in Schema › ModelBlock
+13 │
+14 │ model Post {
+   │ └───┤ └──┤ └─ "{" · punctuation       in Schema › ModelBlock
+   │     │    └─── Identifier · typeName   in Schema › ModelBlock › BlockName
+   │     └──────── model · keyword         in Schema › ModelBlock
+15 │   id      Int    @id
+   │   └┤      └─┤    └─┴─ AttributeName · meta        in Schema › ModelBlock › Field › Attribute
+   │    │        └──────── Identifier · typeName       in Schema › ModelBlock › Field › FieldType › TypeName
+   │    └───────────────── Identifier · propertyName   in Schema › ModelBlock › Field › FieldName
+16 │   writer  User   @relation("Written", fields: [writerId], references: [id])
+   │   └────┤  └──┤   └───────┤│└───────┤│ └────┤│ │└──────┤││ └────────┤│ │└┤│└─ ")" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments
+   │        │     │           ││        ││      ││ │       │││          ││ │ │└── "]" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments › Argument › Array
+   │        │     │           ││        ││      ││ │       │││          ││ │ └─── Identifier · variableName   in Schema › ModelBlock › Field › Attribute › Arguments › Argument › Array › Value
+   │        │     │           ││        ││      ││ │       │││          ││ └───── "[" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments › Argument › Array
+   │        │     │           ││        ││      ││ │       │││          │└─────── ":" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments › Argument
+   │        │     │           ││        ││      ││ │       │││          └──────── Identifier · propertyName   in Schema › ModelBlock › Field › Attribute › Arguments › Argument › ArgumentName
+   │        │     │           ││        ││      ││ │       ││└─────────────────── "," · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments
+   │        │     │           ││        ││      ││ │       │└──────────────────── "]" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments › Argument › Array
+   │        │     │           ││        ││      ││ │       └───────────────────── Identifier · variableName   in Schema › ModelBlock › Field › Attribute › Arguments › Argument › Array › Value
+   │        │     │           ││        ││      ││ └───────────────────────────── "[" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments › Argument › Array
+   │        │     │           ││        ││      │└─────────────────────────────── ":" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments › Argument
+   │        │     │           ││        ││      └──────────────────────────────── Identifier · propertyName   in Schema › ModelBlock › Field › Attribute › Arguments › Argument › ArgumentName
+   │        │     │           ││        │└─────────────────────────────────────── "," · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments
+   │        │     │           ││        └──────────────────────────────────────── String · string             in Schema › ModelBlock › Field › Attribute › Arguments › Argument
+   │        │     │           │└───────────────────────────────────────────────── "(" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments
+   │        │     │           └────────────────────────────────────────────────── AttributeName · meta        in Schema › ModelBlock › Field › Attribute
+   │        │     └────────────────────────────────────────────────────────────── Identifier · typeName       in Schema › ModelBlock › Field › FieldType › TypeName
+   │        └──────────────────────────────────────────────────────────────────── Identifier · propertyName   in Schema › ModelBlock › Field › FieldName
+17 │   writerId Int
+   │   └──────┤ └─┴─ Identifier · typeName       in Schema › ModelBlock › Field › FieldType › TypeName
+   │          └───── Identifier · propertyName   in Schema › ModelBlock › Field › FieldName
+18 │   likers  User[] @relation("Liked")
+   │   └────┤  └──┤││ └───────┤│└─────┤└─ ")" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments
+   │        │     │││         ││      └── String · string             in Schema › ModelBlock › Field › Attribute › Arguments › Argument
+   │        │     │││         │└───────── "(" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments
+   │        │     │││         └────────── AttributeName · meta        in Schema › ModelBlock › Field › Attribute
+   │        │     ││└──────────────────── "]" · punctuation           in Schema › ModelBlock › Field › FieldType
+   │        │     │└───────────────────── "[" · punctuation           in Schema › ModelBlock › Field › FieldType
+   │        │     └────────────────────── Identifier · typeName       in Schema › ModelBlock › Field › FieldType › TypeName
+   │        └──────────────────────────── Identifier · propertyName   in Schema › ModelBlock › Field › FieldName
+19 │ }
+   │ └─ "}" · punctuation
+   │    in Schema › ModelBlock
