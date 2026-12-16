@@ -48,5 +48,5 @@ export function renderLineNumbers(count: number): string {
 }
 
 export function describeErrors(count: number): string {
-  return count === 0 ? 'No errors' : `${count} error${count === 1 ? '' : 's'}`
+  return `${count} error${count === 1 ? '' : 's'}`
 }

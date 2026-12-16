@@ -141,7 +141,7 @@ function setupEditor(root: HTMLElement, parser: Parser): void {
     paint()
     gutter.textContent = renderLineNumbers(countLines(text, text.length))
     errorButton.textContent = describeErrors(errors.length)
-    errorButton.disabled = errors.length === 0
+    errorButton.hidden = errors.length === 0
     resetButton.disabled = text === initial
     rows = flattenTree(tree)
     treeList.innerHTML = renderTreeRows(rows, text, true)

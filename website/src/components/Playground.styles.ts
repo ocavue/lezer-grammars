@@ -125,10 +125,12 @@ export const playgroundStyles = stylex.create({
     minWidth: 0,
     paddingInline: space.xs,
     marginInlineStart: `calc(${space.xs} * -1)`,
+    marginInlineEnd: 'auto',
   },
   errors: {
-    backgroundColor: { default: colors.dangerSoft, ':disabled': 'transparent' },
-    color: { default: colors.danger, ':disabled': colors.textMuted },
+    display: { default: 'inline-flex', ':is([hidden])': 'none' },
+    backgroundColor: colors.dangerSoft,
+    color: colors.danger,
   },
   reset: {
     paddingInline: space.md,
@@ -140,8 +142,6 @@ export const playgroundStyles = stylex.create({
     display: { default: 'none', [media.md]: 'inline' },
   },
   stat: {
-    marginInlineStart: 'auto',
-    marginInlineEnd: `calc(${space.xs} * -1)`,
     fontFamily: fonts.mono,
     fontSize: fontSizes.xs,
     color: colors.textMuted,
