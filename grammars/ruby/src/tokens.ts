@@ -347,7 +347,7 @@ export const stringTokenizer: ExternalTokenizer = new ExternalTokenizer((input, 
     if (next < 0 || next === frame.close || next === frame.open) break
     if (next === BACKSLASH) {
       if (frame.interpolate || isRawEscape(frame, peek(input, end + 1))) break
-      end += 2
+      end += peek(input, end + 1) < 0 ? 1 : 2
       continue
     }
     if (next === HASH && frame.interpolate && end > 0 && interpolationLength(input, end) > 0) break

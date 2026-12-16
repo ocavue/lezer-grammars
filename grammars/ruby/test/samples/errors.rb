@@ -8,3 +8,5 @@ foo(1, 2))
 v = 4
 class
 u = 5
+ok = a && not(b)
+last = 'ab\
