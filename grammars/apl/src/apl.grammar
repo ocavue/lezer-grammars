@@ -3,9 +3,11 @@
 topItem { TraditionalFunction | Statement }
 
 TraditionalFunction { "∇" Header newline (Statement? (newline | Diamond))* "∇" }
-Header { Expression (";" VariableName)* }
+Header { Expression (";" (VariableName | SystemName))* }
 
-Statement { Control Expression? (Control Expression?)* | Expression (":" Expression?)* }
+Statement { Label statementBody? | statementBody }
+Label { VariableName ":" }
+statementBody { (Control Expression?)+ | Expression }
 
 Control { ":" Keyword }
 
@@ -33,7 +35,7 @@ operand { item | "∇" }
   Comment { "⍝" ![\r\n]* }
   Hashbang { "#!" ![\r\n]* }
   Diamond { "⋄" }
-  letter { $[a-zA-Z_∆⍙À-ÖØ-öø-ÿ] }
+  letter { $[a-zA-Z_∆⍙À-ÖØ-öø-ÿⒶ-Ⓩ] }
   name { letter (letter | @digit)* }
   VariableName { name }
   SystemName { "⎕" name? | "⍞" }
@@ -47,7 +49,7 @@ operand { item | "∇" }
   String { "'" (!['\r\n] | "''")* "'" }
   Assignment { "←" }
   Branch { "→" }
-  PrimitiveFunction { $[+×÷⌈⌊|*⍟○!⌹<≤=≥>≠≡≢∊⍷∪∩~∧∨⍲⍱⍴,⍪⌽⊖⍉↑↓⊂⊃⊆⌷⍳⍸⍋⍒⊤⊥⍎⍕?⊣⊢-] }
+  PrimitiveFunction { $[+×÷⌈⌊|*⍟○!⌹<≤=≥>≠≡≢∊⍷∪∩~∧^∣∨⍲⍱⍴,⍪⌽⊖⍉↑↓⊂⊃⊆⌷⍳⍸⍋⍒⊤⊥⍎⍕?⊣⊢-] }
   Operator { $[/\\⌿⍀¨⍨⌸⌺⍣⍤⍥∘@⍠⌶&⍛] | "∘." }
   @precedence { Hashbang, Namespace }
   @precedence { Number, "." }
