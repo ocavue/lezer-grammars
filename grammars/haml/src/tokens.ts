@@ -104,7 +104,7 @@ function readLine(input: InputStream, from: number, ruby = false) {
   return {
     end,
     trimmed: last + 1,
-    pipe: continuation(input, last) && !(ruby && blockParameters(input, from, last)),
+    pipe: continuation(input, last) && !blockParameters(input, from, last, ruby),
     comma: last >= from && input.peek(last) === COMMA,
   }
 }
@@ -125,7 +125,16 @@ function nextContinuation(input: InputStream, end: number): number {
   return -1
 }
 
-function blockParameters(input: InputStream, from: number, last: number): boolean {
+function blockParameters(input: InputStream, from: number, last: number, ruby: boolean): boolean {
+  if (!ruby) {
+    const start = from + width(input, from)
+    const prefix = String.fromCharCode(
+      input.peek(start),
+      input.peek(start + 1),
+      input.peek(start + 2),
+    )
+    if (!/^(?:-(?!#)|[!&]?(?:=(?!=)|~))/.test(prefix)) return false
+  }
   let line = ''
   for (let pos = from; pos <= last; pos++) line += String.fromCharCode(input.peek(pos))
   return /\bdo\s*\|[^|]*\|$/.test(line)
