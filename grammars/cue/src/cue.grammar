@@ -34,7 +34,8 @@ Selector { expr !suffix "." (PropertyName | String | Null | Boolean) }
 Index { expr !suffix "[" expr sep? "]" }
 FunctionSignature[@dynamicPrecedence=1] { kw<"func"> "(" sequence<embedding> ")" }
 CallExpression { expr !suffix "(" sequence<embedding> ")" }
-Alias { expr !suffix "~" (Identifier | "(" Identifier ("," Identifier)? ")") }
+Alias { expr !suffix "~" (AliasName | "(" AliasName ("," AliasName)? ")") }
+AliasName { identifier }
 PostfixExpression { expr !suffix ("?" | "!" | "...") }
 UnaryExpression { ("+" | "-" | "*" | "!" | "==" | comparison) !unary expr }
 comparison { "<" | ">" | "<=" | ">=" | "!=" | "=~" | "!~" }
@@ -58,11 +59,11 @@ body { expr sep? ")" }
 
 @skip {} {
   QuotedString { '"' (Text | Escape | Interpolation)* CloseQuote }
-  Interpolation { InterpolationStart body }
+  Interpolation { InterpolationStart (space | Comment)* body }
 }
 
 @local tokens {
-  InterpolationStart { "\\(" $[ \t\r\n]* }
+  InterpolationStart { "\\(" }
   Escape { "\\" ![(\n] }
   Text { !["\\\n]+ }
   CloseQuote { '"' }

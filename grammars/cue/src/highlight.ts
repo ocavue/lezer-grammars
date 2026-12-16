@@ -4,8 +4,9 @@ export const cueHighlighting: NodePropSource = styleTags({
   Keyword: tags.keyword,
   Comment: tags.lineComment,
   Attribute: tags.meta,
-  Identifier: tags.variableName,
-  'Label/Identifier Label/PostfixExpression/Identifier PropertyName': tags.propertyName,
+  'Identifier AliasName': tags.variableName,
+  'Label/Identifier Label/Alias/Identifier Label/PostfixExpression/Identifier Label/PostfixExpression/Alias/Identifier PropertyName':
+    tags.propertyName,
   Number: tags.number,
   Boolean: tags.bool,
   'Null Bottom': tags.null,
