@@ -1,0 +1,28 @@
+1 │ (defreader twice
+  │ │└───────┤ └───┴─ DefName · variableName.definition
+  │ │        └─────── DefKeyword · keyword
+  │ └──────────────── "(" · punctuation
+  │                   in Program › Expression
+2 │   (setv x (.parse-one-form &reader))
+  │   │└──┤ │ │└─────────────┤ └─────┤│└─ ")" · punctuation          in Program › Expression › Expression
+  │   │   │ │ │              │       │└── ")" · punctuation          in Program › Expression › Expression › Expression
+  │   │   │ │ │              │       └─── Symbol · variableName      in Program › Expression › Expression › Expression
+  │   │   │ │ │              └─────────── Operator · variableName    in Program › Expression › Expression › Expression
+  │   │   │ │ └────────────────────────── "(" · punctuation          in Program › Expression › Expression › Expression
+  │   │   │ └──────────────────────────── Symbol · variableName      in Program › Expression › Expression
+  │   │   └────────────────────────────── SpecialKeyword · keyword   in Program › Expression › Expression
+  │   └────────────────────────────────── "(" · punctuation          in Program › Expression › Expression
+3 │   `(+ ~x ~x))
+  │   │││ ││ │││└─ ")" · punctuation         in Program › Expression
+  │   │││ ││ ││└── ")" · punctuation         in Program › Expression › Quasiquote › Expression
+  │   │││ ││ │└─── Symbol · variableName     in Program › Expression › Quasiquote › Expression › Unquote
+  │   │││ ││ └──── "~" · operator            in Program › Expression › Quasiquote › Expression › Unquote
+  │   │││ │└────── Symbol · variableName     in Program › Expression › Quasiquote › Expression › Unquote
+  │   │││ └─────── "~" · operator            in Program › Expression › Quasiquote › Expression › Unquote
+  │   ││└───────── Operator · variableName   in Program › Expression › Quasiquote › Expression
+  │   │└────────── "(" · punctuation         in Program › Expression › Quasiquote › Expression
+  │   └─────────── "`" · operator            in Program › Expression › Quasiquote
+4 │ #twice 21
+  │ └────┤ └┴─ Number · number
+  │      └──── ReaderMacro · typeName
+  │            in Program

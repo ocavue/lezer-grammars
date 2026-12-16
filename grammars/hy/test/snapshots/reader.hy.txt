@@ -1,0 +1,44 @@
+1 │ ; Build an expression
+  │ └───────────────────┴─ Comment · comment
+  │                        in Program
+2 │ `(print ~x ~@args)
+  │ ││└───┤ ││ └┤└──┤└─ ")" · punctuation         in Program › Quasiquote › Expression
+  │ ││    │ ││  │   └── Symbol · variableName     in Program › Quasiquote › Expression › UnquoteSplice
+  │ ││    │ ││  └────── "~@" · operator           in Program › Quasiquote › Expression › UnquoteSplice
+  │ ││    │ │└───────── Symbol · variableName     in Program › Quasiquote › Expression › Unquote
+  │ ││    │ └────────── "~" · operator            in Program › Quasiquote › Expression › Unquote
+  │ ││    └──────────── Operator · variableName   in Program › Quasiquote › Expression
+  │ │└───────────────── "(" · punctuation         in Program › Quasiquote › Expression
+  │ └────────────────── "`" · operator            in Program › Quasiquote
+3 │ '#(a b)
+  │ │└┤│ │└─ ")" · punctuation       in Program › Quote › Tuple
+  │ │ ││ └── Symbol · variableName   in Program › Quote › Tuple
+  │ │ │└──── Symbol · variableName   in Program › Quote › Tuple
+  │ │ └───── "#(" · punctuation      in Program › Quote › Tuple
+  │ └─────── "'" · operator          in Program › Quote
+4 │ #_ (skip [1 2]) :kept
+  │ └┤ │└──┤ ││ │││ └───┴─ Keyword · atom       in Program
+  │  │ │   │ ││ ││└─────── ")" · comment        in Program › Discard › Expression
+  │  │ │   │ ││ │└──────── "]" · comment        in Program › Discard › Expression › List
+  │  │ │   │ ││ └───────── Number · comment     in Program › Discard › Expression › List
+  │  │ │   │ │└─────────── Number · comment     in Program › Discard › Expression › List
+  │  │ │   │ └──────────── "[" · comment        in Program › Discard › Expression › List
+  │  │ │   └────────────── Operator · comment   in Program › Discard › Expression
+  │  │ └────────────────── "(" · comment        in Program › Discard › Expression
+  │  └──────────────────── "#_" · comment       in Program › Discard
+5 │ (setv #^ int n 3)
+  │ │└──┤ └┤ └─┤ │ │└─ ")" · punctuation          in Program › Expression
+  │ │   │  │   │ │ └── Number · number            in Program › Expression
+  │ │   │  │   │ └──── Symbol · variableName      in Program › Expression › Annotation
+  │ │   │  │   └────── Symbol · variableName      in Program › Expression › Annotation
+  │ │   │  └────────── "#^" · operator            in Program › Expression › Annotation
+  │ │   └───────────── SpecialKeyword · keyword   in Program › Expression
+  │ └───────────────── "(" · punctuation          in Program › Expression
+6 │ (call #* args #** opts)
+  │ │└──┤ └┤ └──┤ └─┤ └──┤└─ ")" · punctuation         in Program › Expression
+  │ │   │  │    │   │    └── Symbol · variableName     in Program › Expression › UnpackMapping
+  │ │   │  │    │   └─────── "#**" · operator          in Program › Expression › UnpackMapping
+  │ │   │  │    └─────────── Symbol · variableName     in Program › Expression › UnpackIterable
+  │ │   │  └──────────────── "#*" · operator           in Program › Expression › UnpackIterable
+  │ │   └─────────────────── Operator · variableName   in Program › Expression
+  │ └─────────────────────── "(" · punctuation         in Program › Expression
