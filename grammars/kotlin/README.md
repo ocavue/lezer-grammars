@@ -30,10 +30,11 @@ const kotlin = new LanguageSupport(LRLanguage.define({ parser }))
 With [ProseMirror](https://prosemirror.net/) + [prosemirror-highlight](https://github.com/ocavue/prosemirror-highlight):
 
 ```ts
-import { parser as kotlin } from '@lezer-grammars/kotlin'
 import { classHighlighter } from '@lezer/highlight'
 import { createHighlightPlugin } from 'prosemirror-highlight'
 import { createParser } from 'prosemirror-highlight/lezer'
+
+import { parser as kotlin } from '@lezer-grammars/kotlin'
 
 const parsers = new Map([
   ['kotlin', kotlin],

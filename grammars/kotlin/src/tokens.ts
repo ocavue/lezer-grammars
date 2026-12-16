@@ -7,6 +7,8 @@ import {
   ASTERISK,
   AT,
   BACKSLASH,
+  BANG,
+  BRACKET_OPEN,
   BACKTICK,
   BOM,
   BRACE_CLOSE,
@@ -287,8 +289,20 @@ function continuesLine(input: InputStream, offset: number): boolean {
   const follower = continuationWords.get(word)
   if (follower === undefined) return false
   const after = skipSpaces(input, offset + word.length)
-  if (follower < 0) return peek(input, after) !== DASH || peek(input, after + 1) !== GREATER_THAN
-  return follower === 0 || peek(input, after) === follower
+  const ch = peek(input, after)
+  const following = peek(input, after + 1)
+  if (
+    ch === DOT ||
+    ch === PAREN_OPEN ||
+    ch === EQUALS ||
+    ch === BRACKET_OPEN ||
+    (ch === QUESTION && following === DOT) ||
+    (ch === BANG && following === BANG)
+  ) {
+    return follower > 0 && ch === follower
+  }
+  if (follower < 0) return ch !== DASH || following !== GREATER_THAN
+  return follower === 0 || ch === follower
 }
 
 export const newlines: ExternalTokenizer = new ExternalTokenizer(
@@ -440,7 +454,13 @@ function isModifier(input: InputStream, stack: Stack, word: string): boolean {
     if (c === AT) return true
     if (word === 'suspend' && c === PAREN_OPEN) return true
     const next = readWord(input, offset)
-    if (declarationModifiers.has(next) || declarationWords.has(next)) return true
+    if (
+      declarationModifiers.has(next) ||
+      declarationWords.has(next) ||
+      parameterModifiers.has(next)
+    ) {
+      return true
+    }
     if (word !== 'suspend') return false
   } else if (!parameterModifiers.has(word)) {
     return false
