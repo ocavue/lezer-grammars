@@ -13,3 +13,6 @@ export const LOWER_Z = 122
 export const LEFT_BRACE = 123
 export const EXCLAMATION = 33
 export const SLASH = 47
+export const AT = 64
+export const BACKSLASH = 92
+export const DOUBLE_QUOTE = 34

@@ -1,13 +1,13 @@
  1 │ fn control(items: []const u8, opt: ?u8) u32 {
    │ └┤ └─────┤│└───┤│ ││└───┤ └┤│ └─┤│ │└┤│ └─┤ └─ "{" · punctuation                      in SourceFile › FunctionDeclaration › Block
-   │  │       ││    ││ ││    │  ││   ││ │ ││   └─── Identifier · variableName.definition   in SourceFile › FunctionDeclaration
+   │  │       ││    ││ ││    │  ││   ││ │ ││   └─── PrimitiveType · typeName               in SourceFile › FunctionDeclaration
    │  │       ││    ││ ││    │  ││   ││ │ │└─────── ")" · punctuation                      in SourceFile › FunctionDeclaration › ParamList
-   │  │       ││    ││ ││    │  ││   ││ │ └──────── Identifier · variableName              in SourceFile › FunctionDeclaration › ParamList › Param › OptionalType
+   │  │       ││    ││ ││    │  ││   ││ │ └──────── PrimitiveType · typeName               in SourceFile › FunctionDeclaration › ParamList › Param › OptionalType
    │  │       ││    ││ ││    │  ││   ││ └────────── "?" · operator                         in SourceFile › FunctionDeclaration › ParamList › Param › OptionalType
    │  │       ││    ││ ││    │  ││   │└──────────── ":" · punctuation                      in SourceFile › FunctionDeclaration › ParamList › Param
    │  │       ││    ││ ││    │  ││   └───────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration › ParamList › Param
    │  │       ││    ││ ││    │  │└───────────────── "," · punctuation                      in SourceFile › FunctionDeclaration › ParamList
-   │  │       ││    ││ ││    │  └────────────────── Identifier · variableName              in SourceFile › FunctionDeclaration › ParamList › Param › PointerType
+   │  │       ││    ││ ││    │  └────────────────── PrimitiveType · typeName               in SourceFile › FunctionDeclaration › ParamList › Param › PointerType
    │  │       ││    ││ ││    └───────────────────── const · keyword                        in SourceFile › FunctionDeclaration › ParamList › Param › PointerType
    │  │       ││    ││ │└────────────────────────── "]" · punctuation                      in SourceFile › FunctionDeclaration › ParamList › Param › PointerType
    │  │       ││    ││ └─────────────────────────── "[" · punctuation                      in SourceFile › FunctionDeclaration › ParamList › Param › PointerType
@@ -20,7 +20,7 @@
    │     └─┤ └───┤│ └─┤ │ │└─ ";" · punctuation
    │       │     ││   │ │ └── Number · number
    │       │     ││   │ └──── "=" · operator
-   │       │     ││   └────── Identifier · variableName.definition
+   │       │     ││   └────── PrimitiveType · typeName
    │       │     │└────────── ":" · punctuation
    │       │     └─────────── Identifier · variableName.definition
    │       └───────────────── var · keyword
@@ -29,7 +29,7 @@
    │     └─┤ ││ └───┤ │ │└─ ";" · punctuation
    │       │ ││     │ │ └── Number · number
    │       │ ││     │ └──── "=" · operator
-   │       │ ││     └────── Identifier · variableName.definition
+   │       │ ││     └────── PrimitiveType · typeName
    │       │ │└──────────── ":" · punctuation
    │       │ └───────────── Identifier · variableName.definition
    │       └─────────────── var · keyword
@@ -92,12 +92,12 @@
    │     └─ "}" · punctuation
    │        in SourceFile › FunctionDeclaration › Block › ExpressionStatement › WhileExpression › Block
 12 │     while (true) break;
-   │     └───┤ │└──┤│ └───┤└─ ";" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement
-   │         │ │   ││     └── break · keyword             in SourceFile › FunctionDeclaration › Block › ExpressionStatement › WhileExpression › BreakExpression
-   │         │ │   │└──────── ")" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › WhileExpression
-   │         │ │   └───────── Identifier · variableName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › WhileExpression
-   │         │ └───────────── "(" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › WhileExpression
-   │         └─────────────── while · keyword             in SourceFile › FunctionDeclaration › Block › ExpressionStatement › WhileExpression
+   │     └───┤ │└──┤│ └───┤└─ ";" · punctuation   in SourceFile › FunctionDeclaration › Block › ExpressionStatement
+   │         │ │   ││     └── break · keyword     in SourceFile › FunctionDeclaration › Block › ExpressionStatement › WhileExpression › BreakExpression
+   │         │ │   │└──────── ")" · punctuation   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › WhileExpression
+   │         │ │   └───────── true · bool         in SourceFile › FunctionDeclaration › Block › ExpressionStatement › WhileExpression
+   │         │ └───────────── "(" · punctuation   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › WhileExpression
+   │         └─────────────── while · keyword     in SourceFile › FunctionDeclaration › Block › ExpressionStatement › WhileExpression
 13 │     for (items) |x| total += x;
    │     └─┤ │└───┤│ │││ └───┤ └┤ │└─ ";" · punctuation                      in SourceFile › FunctionDeclaration › Block › ExpressionStatement
    │       │ │    ││ │││     │  │ └── Identifier · variableName              in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › AssignmentExpression
@@ -182,12 +182,12 @@
    │          │   └─────────────── for · keyword                          in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression
    │          └─────────────────── Label · labelName                      in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression
 21 │         inner: while (true) {
-   │         └────┤ └───┤ │└──┤│ └─ "{" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › WhileExpression › Block
-   │              │     │ │   │└─── ")" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › WhileExpression
-   │              │     │ │   └──── Identifier · variableName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › WhileExpression
-   │              │     │ └──────── "(" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › WhileExpression
-   │              │     └────────── while · keyword             in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › WhileExpression
-   │              └──────────────── Label · labelName           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › WhileExpression
+   │         └────┤ └───┤ │└──┤│ └─ "{" · punctuation   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › WhileExpression › Block
+   │              │     │ │   │└─── ")" · punctuation   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › WhileExpression
+   │              │     │ │   └──── true · bool         in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › WhileExpression
+   │              │     │ └──────── "(" · punctuation   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › WhileExpression
+   │              │     └────────── while · keyword     in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › WhileExpression
+   │              └──────────────── Label · labelName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › WhileExpression
 22 │             if (a > 2) break :outer;
    │             └┤ ││ │ ││ └───┤ │└───┤└─ ";" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › WhileExpression › Block › ExpressionStatement
    │              │ ││ │ ││     │ │    └── Identifier · labelName      in SourceFile › FunctionDeclaration › Block › ExpressionStatement › ForExpression › Block › ExpressionStatement › WhileExpression › Block › ExpressionStatement › IfExpression › BreakExpression › BreakLabel
@@ -289,7 +289,7 @@
    │      │ │  │  │    ││     │ └─────────────────── "=" · operator              in SourceFile › FunctionDeclaration › Block › ExpressionStatement › IfExpression › AssignmentExpression
    │      │ │  │  │    ││     └───────────────────── Identifier · variableName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › IfExpression › AssignmentExpression
    │      │ │  │  │    │└─────────────────────────── ")" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › IfExpression
-   │      │ │  │  │    └──────────────────────────── Identifier · variableName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › IfExpression › BinaryExpression
+   │      │ │  │  │    └──────────────────────────── null · keyword              in SourceFile › FunctionDeclaration › Block › ExpressionStatement › IfExpression › BinaryExpression
    │      │ │  │  └───────────────────────────────── "==" · operator             in SourceFile › FunctionDeclaration › Block › ExpressionStatement › IfExpression › BinaryExpression
    │      │ │  └──────────────────────────────────── Identifier · variableName   in SourceFile › FunctionDeclaration › Block › ExpressionStatement › IfExpression › BinaryExpression
    │      │ └─────────────────────────────────────── "(" · punctuation           in SourceFile › FunctionDeclaration › Block › ExpressionStatement › IfExpression

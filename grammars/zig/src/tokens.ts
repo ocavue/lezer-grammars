@@ -3,8 +3,11 @@ import { ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
+  AT,
+  BACKSLASH,
   CARRIAGE_RETURN,
   COLON,
+  DOUBLE_QUOTE,
   EXCLAMATION,
   LEFT_BRACE,
   LOWER_A,
@@ -63,6 +66,10 @@ export const labelTokenizer: ExternalTokenizer = new ExternalTokenizer((input, s
     if (stack.canShift(terms.labelColon)) input.acceptToken(terms.labelColon, 1)
     return
   }
+  if (input.next === AT && peek(input, 1) === DOUBLE_QUOTE) {
+    if (stack.canShift(terms.Label)) acceptLabel(input, quotedLength(input))
+    return
+  }
   if (!isNameStart(input.next)) return
   const name = readName(input, 0)
   if (name === 'inline') {
@@ -72,14 +79,62 @@ export const labelTokenizer: ExternalTokenizer = new ExternalTokenizer((input, s
     }
     return
   }
-  if (!stack.canShift(terms.Label)) return
-  let offset = skipSpace(input, name.length)
-  if (peek(input, offset) !== COLON) return
-  const end = offset + 1
-  offset = skipSpace(input, end)
-  if (peek(input, offset) !== LEFT_BRACE && !labeledKeywords.has(readName(input, offset))) return
-  input.acceptToken(terms.Label, end)
+  if (stack.canShift(terms.Label)) acceptLabel(input, name.length)
 })
+
+function quotedLength(input: InputStream): number {
+  let offset = 2
+  while (true) {
+    const char = peek(input, offset)
+    if (char === -1 || char === NEWLINE) return 0
+    if (char === BACKSLASH) offset += 2
+    else if (char === DOUBLE_QUOTE) return offset + 1
+    else offset++
+  }
+}
+
+function acceptLabel(input: InputStream, length: number): void {
+  if (length === 0 || peek(input, length) !== COLON) return
+  const offset = skipSpace(input, length + 1)
+  if (peek(input, offset) !== LEFT_BRACE && !labeledKeywords.has(readName(input, offset))) return
+  input.acceptToken(terms.Label, length + 1)
+}
+
+const primitiveTypes = new Set([
+  'usize',
+  'isize',
+  'bool',
+  'void',
+  'type',
+  'anyerror',
+  'anyopaque',
+  'anytype',
+  'noreturn',
+  'comptime_int',
+  'comptime_float',
+  'c_char',
+  'c_short',
+  'c_ushort',
+  'c_int',
+  'c_uint',
+  'c_long',
+  'c_ulong',
+  'c_longlong',
+  'c_ulonglong',
+  'c_longdouble',
+  'f16',
+  'f32',
+  'f64',
+  'f80',
+  'f128',
+])
+
+const integerType = /^[ui](?:0|[1-9]\d*)$/
+
+export function extendPrimitive(name: unknown, _stack: unknown): number {
+  if (typeof name !== 'string') return -1
+  return primitiveTypes.has(name) || integerType.test(name) ? terms.PrimitiveType : -1
+}
 
 export const commentTokenizer: ExternalTokenizer = new ExternalTokenizer((input) => {
   if (input.next !== SLASH || peek(input, 1) !== SLASH) return

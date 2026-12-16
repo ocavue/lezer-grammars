@@ -56,7 +56,7 @@ fnModifier {
 ParamList { "(" commaSep<Param> ")" }
 
 Param {
-  (kw<"noalias"> | kw<"comptime">)? (Identifier ":")? (kw<"anytype"> | typeAnnotation) |
+  (kw<"noalias"> | kw<"comptime">)? (Identifier ":")? typeAnnotation |
   "..."
 }
 
@@ -190,15 +190,15 @@ suffixExpr {
 
 primary {
   Identifier |
+  primitive |
   SwitchExpression |
   Number |
   String |
   MultilineString |
   Char |
   BuiltinCall |
-  boolean |
-  nullKeyword |
-  undefinedKeyword |
+  atom |
+
   kw<"unreachable"> |
   kw<"anyframe"> |
   ContainerDeclaration |
@@ -211,7 +211,9 @@ primary {
   RangeExpression { "(" expression !range ".." expression? ")" }
 }
 
-boolean { trueKeyword | falseKeyword }
+primitive[@dynamicPrecedence=1] { PrimitiveType }
+
+atom[@dynamicPrecedence=1] { trueKeyword | falseKeyword | nullKeyword | undefinedKeyword }
 
 MultilineString { multilineStringLine (!suffix multilineStringLine)* }
 
@@ -342,6 +344,8 @@ Identifier { identifier | quotedIdentifier }
 }
 
 @external tokens commentTokenizer from "./tokens.ts" { LineComment, DocComment }
+
+@external extend { identifier } extendPrimitive from "./tokens.ts" { PrimitiveType }
 
 @external tokens labelTokenizer from "./tokens.ts" { Label, prongInline[@name=inline], labelColon[@name=":"] }
 

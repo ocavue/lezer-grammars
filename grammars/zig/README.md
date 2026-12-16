@@ -30,10 +30,11 @@ const zig = new LanguageSupport(LRLanguage.define({ parser }))
 With [ProseMirror](https://prosemirror.net/) + [prosemirror-highlight](https://github.com/ocavue/prosemirror-highlight):
 
 ```ts
-import { parser as zig } from '@lezer-grammars/zig'
 import { classHighlighter } from '@lezer/highlight'
 import { createHighlightPlugin } from 'prosemirror-highlight'
 import { createParser } from 'prosemirror-highlight/lezer'
+
+import { parser as zig } from '@lezer-grammars/zig'
 
 const parsers = new Map([
   ['zig', zig],
