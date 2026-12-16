@@ -56,3 +56,48 @@
   │      │      │└──────────────────────────── "[" · punctuation           in Document › Query › ReturnClause › ProjectionItem › IndexExpression › Index
   │      │      └───────────────────────────── Parameter · variableName2   in Document › Query › ReturnClause › ProjectionItem › IndexExpression
   │      └──────────────────────────────────── Keyword · keyword           in Document › Query › ReturnClause
+4 │ RETURN true = 1 IN [1], true = null IS NULL;
+  │ └────┤ └──┤ │ │ └┤ ││││ └──┤ │ └──┤ └┤ └──┤└─ ";" · punctuation   in Document
+  │      │    │ │ │  │ ││││    │ │    │  │    └── Null · keyword      in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › NullTest
+  │      │    │ │ │  │ ││││    │ │    │  └─────── Keyword · keyword   in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › NullTest
+  │      │    │ │ │  │ ││││    │ │    └────────── Null · keyword      in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › NullTest
+  │      │    │ │ │  │ ││││    │ └─────────────── "=" · operator      in Document › Query › ReturnClause › ProjectionItem › BinaryExpression
+  │      │    │ │ │  │ ││││    └───────────────── Boolean · bool      in Document › Query › ReturnClause › ProjectionItem › BinaryExpression
+  │      │    │ │ │  │ │││└────────────────────── "," · punctuation   in Document › Query › ReturnClause
+  │      │    │ │ │  │ ││└─────────────────────── "]" · punctuation   in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › BinaryExpression › List
+  │      │    │ │ │  │ │└──────────────────────── Number · number     in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › BinaryExpression › List
+  │      │    │ │ │  │ └───────────────────────── "[" · punctuation   in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › BinaryExpression › List
+  │      │    │ │ │  └─────────────────────────── Keyword · keyword   in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › BinaryExpression
+  │      │    │ │ └────────────────────────────── Number · number     in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › BinaryExpression
+  │      │    │ └──────────────────────────────── "=" · operator      in Document › Query › ReturnClause › ProjectionItem › BinaryExpression
+  │      │    └────────────────────────────────── Boolean · bool      in Document › Query › ReturnClause › ProjectionItem › BinaryExpression
+  │      └─────────────────────────────────────── Keyword · keyword   in Document › Query › ReturnClause
+5 │ RETURN true = 'elm' STARTS WITH 'e', true = 'oak' =~ 'o.*';
+  │ └────┤ └──┤ │ └───┤ └────┤ └──┤ └─┤│ └──┤ │ └───┤ └┤ └───┤└─ ";" · punctuation   in Document
+  │      │    │ │     │      │    │   ││    │ │     │  │     └── String · string     in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › BinaryExpression
+  │      │    │ │     │      │    │   ││    │ │     │  └──────── "=~" · operator     in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › BinaryExpression
+  │      │    │ │     │      │    │   ││    │ │     └─────────── String · string     in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › BinaryExpression
+  │      │    │ │     │      │    │   ││    │ └───────────────── "=" · operator      in Document › Query › ReturnClause › ProjectionItem › BinaryExpression
+  │      │    │ │     │      │    │   ││    └─────────────────── Boolean · bool      in Document › Query › ReturnClause › ProjectionItem › BinaryExpression
+  │      │    │ │     │      │    │   │└──────────────────────── "," · punctuation   in Document › Query › ReturnClause
+  │      │    │ │     │      │    │   └───────────────────────── String · string     in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › BinaryExpression
+  │      │    │ │     │      │    └───────────────────────────── Keyword · keyword   in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › BinaryExpression
+  │      │    │ │     │      └────────────────────────────────── Keyword · keyword   in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › BinaryExpression
+  │      │    │ │     └───────────────────────────────────────── String · string     in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › BinaryExpression
+  │      │    │ └─────────────────────────────────────────────── "=" · operator      in Document › Query › ReturnClause › ProjectionItem › BinaryExpression
+  │      │    └───────────────────────────────────────────────── Boolean · bool      in Document › Query › ReturnClause › ProjectionItem › BinaryExpression
+  │      └────────────────────────────────────────────────────── Keyword · keyword   in Document › Query › ReturnClause
+6 │ RETURN 1<-2, (a)< -2;
+  │ └────┤ │││││ ││││ ││└─ ";" · punctuation             in Document
+  │      │ │││││ ││││ │└── Number · number               in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › UnaryExpression
+  │      │ │││││ ││││ └─── "-" · operator                in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › UnaryExpression
+  │      │ │││││ │││└───── "<" · operator                in Document › Query › ReturnClause › ProjectionItem › BinaryExpression
+  │      │ │││││ ││└────── ")" · punctuation             in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › ParenthesizedExpression
+  │      │ │││││ │└─────── VariableName · variableName   in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › ParenthesizedExpression
+  │      │ │││││ └──────── "(" · punctuation             in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › ParenthesizedExpression
+  │      │ ││││└────────── "," · punctuation             in Document › Query › ReturnClause
+  │      │ │││└─────────── Number · number               in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › UnaryExpression
+  │      │ ││└──────────── "-" · operator                in Document › Query › ReturnClause › ProjectionItem › BinaryExpression › UnaryExpression
+  │      │ │└───────────── "<" · operator                in Document › Query › ReturnClause › ProjectionItem › BinaryExpression
+  │      │ └────────────── Number · number               in Document › Query › ReturnClause › ProjectionItem › BinaryExpression
+  │      └──────────────── Keyword · keyword             in Document › Query › ReturnClause

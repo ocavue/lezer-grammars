@@ -1,14 +1,15 @@
 1 │ CALL db.labels() YIELD label RETURN label;
-  │ └──┤ └─│─────┤││ └───┤ └───┤ └────┤ └───┤└─ ";" · punctuation              in Document
-  │    │   │     │││     │     │      │     └── VariableName · variableName    in Document › Query › ReturnClause › ProjectionItem
-  │    │   │     │││     │     │      └──────── Keyword · keyword              in Document › Query › ReturnClause
-  │    │   │     │││     │     └─────────────── VariableName · variableName    in Document › Query › CallClause › YieldClause › ProjectionItem
-  │    │   │     │││     └───────────────────── Keyword · keyword              in Document › Query › CallClause › YieldClause
-  │    │   │     ││└─────────────────────────── ")" · punctuation              in Document › Query › CallClause › Arguments
-  │    │   │     │└──────────────────────────── "(" · punctuation              in Document › Query › CallClause › Arguments
-  │    │   └─────────────────────────────────── "." · variableName             in Document › Query › CallClause › ProcedureName
-  │    │         └───────────────────────────── ProcedureName · variableName   in Document › Query › CallClause
-  │    └─────────────────────────────────────── Keyword · keyword              in Document › Query › CallClause
+  │ └──┤ └┤│└────┤││ └───┤ └───┤ └────┤ └───┤└─ ";" · punctuation             in Document
+  │    │  ││     │││     │     │      │     └── VariableName · variableName   in Document › Query › ReturnClause › ProjectionItem
+  │    │  ││     │││     │     │      └──────── Keyword · keyword             in Document › Query › ReturnClause
+  │    │  ││     │││     │     └─────────────── VariableName · variableName   in Document › Query › CallClause › YieldClause › ProjectionItem
+  │    │  ││     │││     └───────────────────── Keyword · keyword             in Document › Query › CallClause › YieldClause
+  │    │  ││     ││└─────────────────────────── ")" · punctuation             in Document › Query › CallClause › Arguments
+  │    │  ││     │└──────────────────────────── "(" · punctuation             in Document › Query › CallClause › Arguments
+  │    │  ││     └───────────────────────────── FunctionName · variableName   in Document › Query › CallClause › ProcedureName
+  │    │  │└─────────────────────────────────── "." · operator                in Document › Query › CallClause › ProcedureName
+  │    │  └──────────────────────────────────── FunctionName · variableName   in Document › Query › CallClause › ProcedureName
+  │    └─────────────────────────────────────── Keyword · keyword             in Document › Query › CallClause
 2 │ CALL { MATCH (x) RETURN count(*) AS total } RETURN total;
   │ └──┤ │ └───┤ │││ └────┤ └───┤│││ └┤ └───┤ │ └────┤ └───┤└─ ";" · punctuation             in Document
   │    │ │     │ │││      │     ││││  │     │ │      │     └── VariableName · variableName   in Document › Query › ReturnClause › ProjectionItem
@@ -39,3 +40,12 @@
   │      │ │  └──────────────────────────── Keyword · keyword             in Document › Query › ReturnClause › ProjectionItem
   │      │ └─────────────────────────────── Number · number               in Document › Query › ReturnClause › ProjectionItem
   │      └───────────────────────────────── Keyword · keyword             in Document › Query › ReturnClause
+4 │ CALL db /*note*/ . labels();
+  │ └──┤ └┤ └──────┤ │ └────┤││└─ ";" · punctuation             in Document
+  │    │  │        │ │      ││└── ")" · punctuation             in Document › Query › CallClause › Arguments
+  │    │  │        │ │      │└─── "(" · punctuation             in Document › Query › CallClause › Arguments
+  │    │  │        │ │      └──── FunctionName · variableName   in Document › Query › CallClause › ProcedureName
+  │    │  │        │ └─────────── "." · operator                in Document › Query › CallClause › ProcedureName
+  │    │  │        └───────────── BlockComment · comment        in Document › Query › CallClause › ProcedureName
+  │    │  └────────────────────── FunctionName · variableName   in Document › Query › CallClause › ProcedureName
+  │    └───────────────────────── Keyword · keyword             in Document › Query › CallClause

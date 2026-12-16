@@ -8,7 +8,7 @@ export const cypherHighlighting: NodePropSource = styleTags({
   VariableName: tags.variableName,
   PropertyName: tags.propertyName,
   Label: tags.typeName,
-  'FunctionName! ProcedureName!': tags.function(tags.variableName),
+  FunctionName: tags.function(tags.variableName),
   Parameter: tags.special(tags.variableName),
   Boolean: tags.bool,
   Null: tags.null,
@@ -19,6 +19,6 @@ export const cypherHighlighting: NodePropSource = styleTags({
   '{ }': tags.brace,
   '"," ";"': tags.separator,
   '"."': tags.derefOperator,
-  '":" "|" "&" ".." "<-" "->" "+=" "=" "<>" "!=" "<" ">" "<=" ">=" "=~" "+" "-" "*" "/" "%" "^" "||"':
+  '":" "|" "&" ".." "+=" "=" "<>" "!=" "<" ">" "<=" ">=" "=~" "+" "-" "*" "/" "%" "^" "||"':
     tags.operator,
 })

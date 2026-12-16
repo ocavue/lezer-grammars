@@ -31,58 +31,68 @@ DeleteClause { DetachKw? DeleteKw comma<expr> }
 CallClause { OptionalKw? CallKw (ProcedureName Arguments? YieldClause? | Scope? Subquery) }
 Scope { "(" ("*" | comma<VariableName>)? ")" }
 Subquery { "{" Query "}" }
-ProcedureName { name ("." name)* }
+ProcedureName { FunctionName ("." FunctionName)* }
 YieldClause { YieldKw comma<ProjectionItem> }
 LoadCSVClause { LoadKw CsvKw (WithKw HeadersKw)? FromKw expr AsKw VariableName (FieldterminatorKw String)? }
 ForeachClause { ForeachKw "(" VariableName InKw expr "|" clause+ ")" }
 
 comma<item> { item ("," item)* }
 Pattern { (VariableName "=")? (Path | FunctionName "(" Path ")") }
-Path { NodePattern (RelationshipPattern NodePattern)* }
-NodePattern { "(" VariableName? Labels? properties? WhereClause? ")" }
+Path { NodePattern (RelationshipPattern Quantifier? NodePattern)* }
+NodePattern { "(" VariableName? Labels? properties? patternWhere? ")" }
+patternWhere[@name=WhereClause] { WhereKw expr }
 properties { Map | Parameter }
 Labels { ":" Label ((":" | "&" | "|" ":"?) Label)* }
 Label { name }
-RelationshipPattern { ("-" | "<-") RelationshipDetail? ("-" | "->") Quantifier? }
-RelationshipDetail { "[" VariableName? Labels? Range? properties? WhereClause? "]" }
-Range { "*" Number? (".." Number?)? }
-Quantifier { "+" | "*" | "{" Number? ("," Number?)? "}" }
+RelationshipPattern { ~path "<"? "-" RelationshipDetail? "-" ">"? }
+RelationshipDetail { "[" VariableName? Labels? Range? properties? patternWhere? "]" }
+Range { "*" Integer? (".." Integer?)? }
+Quantifier { "+" | "*" | "{" (Integer | Integer? "," Integer?) "}" }
 
 @precedence {
   postfix @left, sign, power @left, times @left, plus @left,
-  compare @left, negate, and @left, xor @left, or @left
+  and @left, xor @left, or @left
 }
 
-expr { atom | UnaryExpression | BinaryExpression | MemberExpression | IndexExpression | LabelExpression | NullTest }
-UnaryExpression { ("+" | "-") !sign expr | NotKw !negate expr }
-BinaryExpression {
-  expr !power "^" expr |
-  expr !times ("*" | "/" | "%") expr |
-  expr !plus ("+" | "-" | "||") expr |
-  expr !compare comparison expr |
+expr { comparison | logical | negation }
+logical[@name=BinaryExpression] {
   expr !and AndKw expr | expr !xor XorKw expr | expr !or OrKw expr
 }
-comparison { "=" | "<>" | "!=" | "<" | ">" | "<=" | ">=" | "=~" | InKw | ContainsKw | (StartsKw | EndsKw) WithKw }
-NullTest { expr !compare IsKw NotKw? Null }
-LabelExpression { expr !postfix ":" Label }
-MemberExpression { expr !postfix "." PropertyName }
-IndexExpression { expr !postfix Index }
+comparison { predicate | comparisonOp }
+negation[@name=UnaryExpression] { NotKw (comparison | negation) }
+comparisonOp[@name=BinaryExpression] {
+  comparison ("=" | "<>" | "!=" | "<" | ">" | "<=" | ">=") predicate
+}
+predicate { value | predicateOp | NullTest }
+predicateOp[@name=BinaryExpression] {
+  value ("=~" | InKw | ContainsKw | (StartsKw | EndsKw) WithKw) value
+}
+NullTest { value IsKw NotKw? Null }
+value { atom | UnaryExpression | BinaryExpression | MemberExpression | IndexExpression | LabelExpression }
+UnaryExpression { ("+" | "-") !sign value }
+BinaryExpression {
+  value !power "^" value |
+  value !times ("*" | "/" | "%") value |
+  value !plus ("+" | "-" | "||") value
+}
+LabelExpression { value !postfix ":" Label }
+MemberExpression { value !postfix "." PropertyName }
+IndexExpression { value !postfix Index }
 Index { "[" (expr | expr? ".." expr?) "]" }
 atom {
-  VariableName | Number | String | Boolean | Null | Parameter |
+  VariableName | Number | Integer | String | Boolean | Null | Parameter |
   ParenthesizedExpression ~path | List | Map | MapProjection | CallExpression |
   CaseExpression | SubqueryExpression | PatternExpression
 }
-PatternExpression { (ParenthesizedExpression | AnonymousNode) (edge NodePattern)+ ~path }
+PatternExpression { (ParenthesizedExpression | AnonymousNode) (RelationshipPattern NodePattern)+ ~path }
 AnonymousNode[@name=NodePattern] { "(" Labels? ")" }
-edge[@name=RelationshipPattern] { ~path ("-" | "<-") RelationshipDetail? ("-" | "->") }
 ParenthesizedExpression { "(" expr ")" }
 List { "[" (comma<expr> WhereClause? ("|" expr)?)? "]" }
 Map { "{" comma<Property>? "}" }
 Property { PropertyName ":" expr }
 MapProjection { VariableName "{" comma<selector>? "}" }
 selector { "." (PropertyName | "*") | Property | VariableName }
-CallExpression { FunctionName Arguments | expr !postfix "." FunctionName Arguments }
+CallExpression { FunctionName Arguments | value !postfix "." FunctionName Arguments }
 Arguments { "(" (DistinctKw? comma<argument> | "*")? ")" }
 argument { expr WhereClause? ("|" expr)? }
 CaseExpression { CaseKw expr? WhenClause+ (ElseKw expr)? EndKw }
@@ -96,7 +106,7 @@ name { identifier | escaped }
 @skip { space | Comment | BlockComment }
 @tokens {
   "(" ")" "[" "]" "{" "}" "," ";" "." ":" "|" "&" ".."
-  "<-" "->" "+=" "=" "<>" "!=" "<" ">" "<=" ">=" "=~"
+  "+=" "=" "<>" "!=" "<" ">" "<=" ">=" "=~"
   "+" "-" "*" "/" "%" "^" "||"
   space { @whitespace+ }
   Comment { "//" ![\n\r]* }
@@ -107,15 +117,17 @@ name { identifier | escaped }
   escaped { "`" (![`\n\r] | "``")* "`" }
   Parameter { "$" (identifier | escaped | @digit+) }
   String {
-    "'" (!['\\\n\r] | "\\" ![\n\r])* "'" |
-    '"' (!["\\\n\r] | "\\" ![\n\r])* '"'
+    "'" (!['\\] | "\\" _)* "'" |
+    '"' (!["\\] | "\\" _)* '"'
   }
   digits { @digit ("_"? @digit)* }
+  Integer[@name=Number] { "0" | $[1-9] ("_"? @digit)* }
   Number {
     "0" $[xX] $[0-9a-fA-F_]+ | "0" $[oO] $[0-7_]+ |
-    (digits ("." digits)? | "." digits) ($[eE] $[+\-]? digits)?
+    "0" "_"? digits | digits $[eE] $[+\-]? digits |
+    digits? "." digits ($[eE] $[+\-]? digits)?
   }
-  @precedence { Number, "..", "." }
+  @precedence { Number, Integer, "..", "." }
 }
 @detectDelim
 @external propSource cypherHighlighting from "./highlight.ts"
