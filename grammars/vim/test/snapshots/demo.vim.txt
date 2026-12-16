@@ -1,0 +1,294 @@
+ 1 │ " Toggle the quickfix window and highlight trailing spaces.
+   │ └─────────────────────────────────────────────────────────┴─ Comment · comment
+   │                                                              in Script
+ 2 │ if exists('g:loaded_tidy') || &compatible
+   │ └┤ └────┤│└─────────────┤│ └┤ └─────────┴─ Option · propertyName         in Script › ConditionCommand › BinaryExpression
+   │  │      ││              ││  └───────────── "||" · operator               in Script › ConditionCommand › BinaryExpression
+   │  │      ││              │└──────────────── ")" · punctuation             in Script › ConditionCommand › BinaryExpression › CallExpression › ArgList
+   │  │      ││              └───────────────── String · string               in Script › ConditionCommand › BinaryExpression › CallExpression › ArgList
+   │  │      │└──────────────────────────────── "(" · punctuation             in Script › ConditionCommand › BinaryExpression › CallExpression › ArgList
+   │  │      └───────────────────────────────── VariableName · variableName   in Script › ConditionCommand › BinaryExpression › CallExpression
+   │  └──────────────────────────────────────── Keyword · keyword             in Script › ConditionCommand
+ 3 │   finish
+   │   └────┴─ Keyword · keyword
+   │           in Script › GenericCommand
+ 4 │ endif
+   │ └───┴─ Keyword · keyword
+   │        in Script › GenericCommand
+ 5 │ let g:loaded_tidy = 1
+   │ └─┤ └┤└─────────┤ │ └─ Number · number               in Script › LetCommand
+   │   │  │          │ └─── AssignOp · operator           in Script › LetCommand
+   │   │  │          └───── VariableName · variableName   in Script › LetCommand
+   │   │  └──────────────── Scope · namespace             in Script › LetCommand › VariableName
+   │   └─────────────────── Keyword · keyword             in Script › LetCommand
+ 6 │
+ 7 │ let s:defaults = #{width: 10, height: 0.5}
+   │ └─┤ └┤└──────┤ │ └┤└───┤│ └┤│ └────┤│ └─┤└─ "}" · punctuation             in Script › LetCommand › Dictionary
+   │   │  │       │ │  │    ││  ││      ││   └── Number · number               in Script › LetCommand › Dictionary › DictEntry
+   │   │  │       │ │  │    ││  ││      │└────── ":" · punctuation             in Script › LetCommand › Dictionary › DictEntry
+   │   │  │       │ │  │    ││  ││      └─────── VariableName · variableName   in Script › LetCommand › Dictionary › DictEntry
+   │   │  │       │ │  │    ││  │└────────────── "," · punctuation             in Script › LetCommand › Dictionary
+   │   │  │       │ │  │    ││  └─────────────── Number · number               in Script › LetCommand › Dictionary › DictEntry
+   │   │  │       │ │  │    │└────────────────── ":" · punctuation             in Script › LetCommand › Dictionary › DictEntry
+   │   │  │       │ │  │    └─────────────────── VariableName · variableName   in Script › LetCommand › Dictionary › DictEntry
+   │   │  │       │ │  └──────────────────────── "#{" · punctuation            in Script › LetCommand › Dictionary
+   │   │  │       │ └─────────────────────────── AssignOp · operator           in Script › LetCommand
+   │   │  │       └───────────────────────────── VariableName · variableName   in Script › LetCommand
+   │   │  └───────────────────────────────────── Scope · namespace             in Script › LetCommand › VariableName
+   │   └──────────────────────────────────────── Keyword · keyword             in Script › LetCommand
+ 8 │ let s:enabled = get(g:, 'tidy_enabled', v:true)
+   │ └─┤ └┤└─────┤ │ └─┤│└┤│ └────────────┤│ └┤└──┤└─ ")" · punctuation             in Script › LetCommand › CallExpression › ArgList
+   │   │  │      │ │   ││ ││              ││  │   └── VariableName · variableName   in Script › LetCommand › CallExpression › ArgList
+   │   │  │      │ │   ││ ││              ││  └────── Scope · namespace             in Script › LetCommand › CallExpression › ArgList › VariableName
+   │   │  │      │ │   ││ ││              │└───────── "," · punctuation             in Script › LetCommand › CallExpression › ArgList
+   │   │  │      │ │   ││ ││              └────────── String · string               in Script › LetCommand › CallExpression › ArgList
+   │   │  │      │ │   ││ │└───────────────────────── "," · punctuation             in Script › LetCommand › CallExpression › ArgList
+   │   │  │      │ │   ││ └────────────────────────── Scope · namespace             in Script › LetCommand › CallExpression › ArgList › VariableName
+   │   │  │      │ │   │└──────────────────────────── "(" · punctuation             in Script › LetCommand › CallExpression › ArgList
+   │   │  │      │ │   └───────────────────────────── VariableName · variableName   in Script › LetCommand › CallExpression
+   │   │  │      │ └───────────────────────────────── AssignOp · operator           in Script › LetCommand
+   │   │  │      └─────────────────────────────────── VariableName · variableName   in Script › LetCommand
+   │   │  └────────────────────────────────────────── Scope · namespace             in Script › LetCommand › VariableName
+   │   └───────────────────────────────────────────── Keyword · keyword             in Script › LetCommand
+ 9 │
+10 │ function! s:Toggle(...) abort
+   │ └───────┤ └┤└────┤│└─┤│ └───┴─ FunctionModifier · keyword               in Script › FunctionCommand
+   │         │  │     ││  │└─────── ")" · punctuation                        in Script › FunctionCommand › ParamList
+   │         │  │     ││  └──────── "..." · operator                         in Script › FunctionCommand › ParamList › Param
+   │         │  │     │└─────────── "(" · punctuation                        in Script › FunctionCommand › ParamList
+   │         │  │     └──────────── FunctionName · variableName.definition   in Script › FunctionCommand
+   │         │  └────────────────── Scope · namespace                        in Script › FunctionCommand › FunctionName
+   │         └───────────────────── Keyword · keyword                        in Script › FunctionCommand
+11 │   let l:height = a:0 > 0 ? a:1 : s:defaults.height
+   │   └─┤ └┤└────┤ │ └┤│ │ │ │ └┤│ │ └┤└──────┤│└────┴─ Property · propertyName       in Script › LetCommand › ConditionalExpression › MemberExpression
+   │     │  │     │ │  ││ │ │ │  ││ │  │       │└─────── "." · punctuation             in Script › LetCommand › ConditionalExpression › MemberExpression
+   │     │  │     │ │  ││ │ │ │  ││ │  │       └──────── VariableName · variableName   in Script › LetCommand › ConditionalExpression › MemberExpression
+   │     │  │     │ │  ││ │ │ │  ││ │  └──────────────── Scope · namespace             in Script › LetCommand › ConditionalExpression › MemberExpression › VariableName
+   │     │  │     │ │  ││ │ │ │  ││ └─────────────────── ":" · punctuation             in Script › LetCommand › ConditionalExpression
+   │     │  │     │ │  ││ │ │ │  │└───────────────────── VariableName · variableName   in Script › LetCommand › ConditionalExpression
+   │     │  │     │ │  ││ │ │ │  └────────────────────── Scope · namespace             in Script › LetCommand › ConditionalExpression › VariableName
+   │     │  │     │ │  ││ │ │ └───────────────────────── "?" · operator                in Script › LetCommand › ConditionalExpression
+   │     │  │     │ │  ││ │ └─────────────────────────── Number · number               in Script › LetCommand › ConditionalExpression › BinaryExpression
+   │     │  │     │ │  ││ └───────────────────────────── CompareOp · operator          in Script › LetCommand › ConditionalExpression › BinaryExpression
+   │     │  │     │ │  │└─────────────────────────────── VariableName · variableName   in Script › LetCommand › ConditionalExpression › BinaryExpression
+   │     │  │     │ │  └──────────────────────────────── Scope · namespace             in Script › LetCommand › ConditionalExpression › BinaryExpression › VariableName
+   │     │  │     │ └─────────────────────────────────── AssignOp · operator           in Script › LetCommand
+   │     │  │     └───────────────────────────────────── VariableName · variableName   in Script › LetCommand
+   │     │  └─────────────────────────────────────────── Scope · namespace             in Script › LetCommand › VariableName
+   │     └────────────────────────────────────────────── Keyword · keyword             in Script › LetCommand
+12 │   for winnr in range(1, winnr('$'))
+   │   └─┤ └───┤ └┤ └───┤│││ └───┤│└─┤│└─ ")" · punctuation             in Script › ForCommand › CallExpression › ArgList
+   │     │     │  │     ││││     ││  │└── ")" · punctuation             in Script › ForCommand › CallExpression › ArgList › CallExpression › ArgList
+   │     │     │  │     ││││     ││  └─── String · string               in Script › ForCommand › CallExpression › ArgList › CallExpression › ArgList
+   │     │     │  │     ││││     │└────── "(" · punctuation             in Script › ForCommand › CallExpression › ArgList › CallExpression › ArgList
+   │     │     │  │     ││││     └─────── VariableName · variableName   in Script › ForCommand › CallExpression › ArgList › CallExpression
+   │     │     │  │     │││└───────────── "," · punctuation             in Script › ForCommand › CallExpression › ArgList
+   │     │     │  │     ││└────────────── Number · number               in Script › ForCommand › CallExpression › ArgList
+   │     │     │  │     │└─────────────── "(" · punctuation             in Script › ForCommand › CallExpression › ArgList
+   │     │     │  │     └──────────────── VariableName · variableName   in Script › ForCommand › CallExpression
+   │     │     │  └────────────────────── Keyword · keyword             in Script › ForCommand
+   │     │     └───────────────────────── VariableName · variableName   in Script › ForCommand
+   │     └─────────────────────────────── Keyword · keyword             in Script › ForCommand
+13 │     if getwinvar(winnr, '&buftype') ==# 'quickfix'
+   │     └┤ └───────┤│└───┤│ └────────┤│ └─┤ └────────┴─ String · string               in Script › ConditionCommand › BinaryExpression
+   │      │         ││    ││          ││   └──────────── CompareOp · operator          in Script › ConditionCommand › BinaryExpression
+   │      │         ││    ││          │└──────────────── ")" · punctuation             in Script › ConditionCommand › BinaryExpression › CallExpression › ArgList
+   │      │         ││    ││          └───────────────── String · string               in Script › ConditionCommand › BinaryExpression › CallExpression › ArgList
+   │      │         ││    │└──────────────────────────── "," · punctuation             in Script › ConditionCommand › BinaryExpression › CallExpression › ArgList
+   │      │         ││    └───────────────────────────── VariableName · variableName   in Script › ConditionCommand › BinaryExpression › CallExpression › ArgList
+   │      │         │└────────────────────────────────── "(" · punctuation             in Script › ConditionCommand › BinaryExpression › CallExpression › ArgList
+   │      │         └─────────────────────────────────── VariableName · variableName   in Script › ConditionCommand › BinaryExpression › CallExpression
+   │      └───────────────────────────────────────────── Keyword · keyword             in Script › ConditionCommand
+14 │       cclose
+   │       └────┴─ Keyword · keyword
+   │               in Script › GenericCommand
+15 │       return
+   │       └────┴─ Keyword · keyword
+   │               in Script › ReturnCommand
+16 │     endif
+   │     └───┴─ Keyword · keyword
+   │            in Script › GenericCommand
+17 │   endfor
+   │   └────┴─ Keyword · keyword
+   │           in Script › GenericCommand
+18 │   execute 'botright copen' float2nr(&lines * l:height)
+   │   └─────┤ └──────────────┤ └──────┤│└────┤ │ └┤└────┤└─ ")" · punctuation             in Script › EchoCommand › CallExpression › ArgList
+   │         │                │        ││     │ │  │     └── VariableName · variableName   in Script › EchoCommand › CallExpression › ArgList › BinaryExpression
+   │         │                │        ││     │ │  └──────── Scope · namespace             in Script › EchoCommand › CallExpression › ArgList › BinaryExpression › VariableName
+   │         │                │        ││     │ └─────────── MultOp · operator             in Script › EchoCommand › CallExpression › ArgList › BinaryExpression
+   │         │                │        ││     └───────────── Option · propertyName         in Script › EchoCommand › CallExpression › ArgList › BinaryExpression
+   │         │                │        │└─────────────────── "(" · punctuation             in Script › EchoCommand › CallExpression › ArgList
+   │         │                │        └──────────────────── VariableName · variableName   in Script › EchoCommand › CallExpression
+   │         │                └───────────────────────────── String · string               in Script › EchoCommand
+   │         └────────────────────────────────────────────── Keyword · keyword             in Script › EchoCommand
+19 │ endfunction
+   │ └─────────┴─ Keyword · keyword
+   │              in Script › GenericCommand
+20 │
+21 │ function! s:Strip() range
+   │ └───────┤ └┤└───┤││ └───┴─ FunctionModifier · keyword               in Script › FunctionCommand
+   │         │  │    ││└─────── ")" · punctuation                        in Script › FunctionCommand › ParamList
+   │         │  │    │└──────── "(" · punctuation                        in Script › FunctionCommand › ParamList
+   │         │  │    └───────── FunctionName · variableName.definition   in Script › FunctionCommand
+   │         │  └────────────── Scope · namespace                        in Script › FunctionCommand › FunctionName
+   │         └───────────────── Keyword · keyword                        in Script › FunctionCommand
+22 │   let l:view = winsaveview()
+   │   └─┤ └┤└──┤ │ └─────────┤│└─ ")" · punctuation             in Script › LetCommand › CallExpression › ArgList
+   │     │  │   │ │           │└── "(" · punctuation             in Script › LetCommand › CallExpression › ArgList
+   │     │  │   │ │           └─── VariableName · variableName   in Script › LetCommand › CallExpression
+   │     │  │   │ └─────────────── AssignOp · operator           in Script › LetCommand
+   │     │  │   └───────────────── VariableName · variableName   in Script › LetCommand
+   │     │  └───────────────────── Scope · namespace             in Script › LetCommand › VariableName
+   │     └──────────────────────── Keyword · keyword             in Script › LetCommand
+23 │   silent! execute a:firstline .. ',' .. a:lastline .. 's/\s\+$//e'
+   │   └─────┤ └─────┤ └┤└───────┤ └┤ └─┤ └┤ └┤└──────┤ └┤ └──────────┴─ String · string               in Script › EchoCommand › BinaryExpression
+   │         │       │  │        │  │   │  │  │       │  └────────────── ConcatOp · operator           in Script › EchoCommand › BinaryExpression
+   │         │       │  │        │  │   │  │  │       └───────────────── VariableName · variableName   in Script › EchoCommand › BinaryExpression › BinaryExpression
+   │         │       │  │        │  │   │  │  └───────────────────────── Scope · namespace             in Script › EchoCommand › BinaryExpression › BinaryExpression › VariableName
+   │         │       │  │        │  │   │  └──────────────────────────── ConcatOp · operator           in Script › EchoCommand › BinaryExpression › BinaryExpression
+   │         │       │  │        │  │   └─────────────────────────────── String · string               in Script › EchoCommand › BinaryExpression › BinaryExpression › BinaryExpression
+   │         │       │  │        │  └─────────────────────────────────── ConcatOp · operator           in Script › EchoCommand › BinaryExpression › BinaryExpression › BinaryExpression
+   │         │       │  │        └────────────────────────────────────── VariableName · variableName   in Script › EchoCommand › BinaryExpression › BinaryExpression › BinaryExpression
+   │         │       │  └─────────────────────────────────────────────── Scope · namespace             in Script › EchoCommand › BinaryExpression › BinaryExpression › BinaryExpression › VariableName
+   │         │       └────────────────────────────────────────────────── Keyword · keyword             in Script › EchoCommand
+   │         └────────────────────────────────────────────────────────── Modifier · keyword            in Script
+24 │   call winrestview(l:view)
+   │   └──┤ └─────────┤│└┤└──┤└─ ")" · punctuation             in Script › CallCommand › CallExpression › ArgList
+   │      │           ││ │   └── VariableName · variableName   in Script › CallCommand › CallExpression › ArgList
+   │      │           ││ └────── Scope · namespace             in Script › CallCommand › CallExpression › ArgList › VariableName
+   │      │           │└──────── "(" · punctuation             in Script › CallCommand › CallExpression › ArgList
+   │      │           └───────── VariableName · variableName   in Script › CallCommand › CallExpression
+   │      └───────────────────── Keyword · keyword             in Script › CallCommand
+25 │   echomsg printf('%d lines', a:lastline - a:firstline + 1)
+   │   └─────┤ └────┤│└────────┤│ └┤└──────┤ │ └┤└───────┤ │ │└─ ")" · punctuation             in Script › EchoCommand › CallExpression › ArgList
+   │         │      ││         ││  │       │ │  │        │ │ └── Number · number               in Script › EchoCommand › CallExpression › ArgList › BinaryExpression
+   │         │      ││         ││  │       │ │  │        │ └──── "+" · operator                in Script › EchoCommand › CallExpression › ArgList › BinaryExpression
+   │         │      ││         ││  │       │ │  │        └────── VariableName · variableName   in Script › EchoCommand › CallExpression › ArgList › BinaryExpression › BinaryExpression
+   │         │      ││         ││  │       │ │  └─────────────── Scope · namespace             in Script › EchoCommand › CallExpression › ArgList › BinaryExpression › BinaryExpression › VariableName
+   │         │      ││         ││  │       │ └────────────────── "-" · operator                in Script › EchoCommand › CallExpression › ArgList › BinaryExpression › BinaryExpression
+   │         │      ││         ││  │       └──────────────────── VariableName · variableName   in Script › EchoCommand › CallExpression › ArgList › BinaryExpression › BinaryExpression
+   │         │      ││         ││  └──────────────────────────── Scope · namespace             in Script › EchoCommand › CallExpression › ArgList › BinaryExpression › BinaryExpression › VariableName
+   │         │      ││         │└─────────────────────────────── "," · punctuation             in Script › EchoCommand › CallExpression › ArgList
+   │         │      ││         └──────────────────────────────── String · string               in Script › EchoCommand › CallExpression › ArgList
+   │         │      │└────────────────────────────────────────── "(" · punctuation             in Script › EchoCommand › CallExpression › ArgList
+   │         │      └─────────────────────────────────────────── VariableName · variableName   in Script › EchoCommand › CallExpression
+   │         └────────────────────────────────────────────────── Keyword · keyword             in Script › EchoCommand
+26 │ endfunction
+   │ └─────────┴─ Keyword · keyword
+   │              in Script › GenericCommand
+27 │
+28 │ let s:names = map(['one', 'two'], {_, v -> toupper(v)})
+   │ └─┤ └┤└───┤ │ └─┤││└───┤│ └───┤││ │││ │ └┤ └─────┤││││└─ ")" · punctuation                              in Script › LetCommand › MethodCall › CallExpression › ArgList
+   │   │  │    │ │   │││    ││     │││ │││ │  │       ││││└── "}" · punctuation                              in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda
+   │   │  │    │ │   │││    ││     │││ │││ │  │       │││└─── ")" · punctuation                              in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda › CallExpression › ArgList
+   │   │  │    │ │   │││    ││     │││ │││ │  │       ││└──── VariableName · variableName                    in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda › CallExpression › ArgList
+   │   │  │    │ │   │││    ││     │││ │││ │  │       │└───── "(" · punctuation                              in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda › CallExpression › ArgList
+   │   │  │    │ │   │││    ││     │││ │││ │  │       └────── VariableName · variableName                    in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda › CallExpression
+   │   │  │    │ │   │││    ││     │││ │││ │  └────────────── "->" · operator                                in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda
+   │   │  │    │ │   │││    ││     │││ │││ └───────────────── VariableDefinition · variableName.definition   in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda
+   │   │  │    │ │   │││    ││     │││ ││└─────────────────── "," · punctuation                              in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda
+   │   │  │    │ │   │││    ││     │││ │└──────────────────── VariableDefinition · variableName.definition   in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda
+   │   │  │    │ │   │││    ││     │││ └───────────────────── "{" · punctuation                              in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda
+   │   │  │    │ │   │││    ││     ││└─────────────────────── "," · punctuation                              in Script › LetCommand › MethodCall › CallExpression › ArgList
+   │   │  │    │ │   │││    ││     │└──────────────────────── "]" · punctuation                              in Script › LetCommand › MethodCall › CallExpression › ArgList › List
+   │   │  │    │ │   │││    ││     └───────────────────────── String · string                                in Script › LetCommand › MethodCall › CallExpression › ArgList › List
+   │   │  │    │ │   │││    │└─────────────────────────────── "," · punctuation                              in Script › LetCommand › MethodCall › CallExpression › ArgList › List
+   │   │  │    │ │   │││    └──────────────────────────────── String · string                                in Script › LetCommand › MethodCall › CallExpression › ArgList › List
+   │   │  │    │ │   ││└───────────────────────────────────── "[" · punctuation                              in Script › LetCommand › MethodCall › CallExpression › ArgList › List
+   │   │  │    │ │   │└────────────────────────────────────── "(" · punctuation                              in Script › LetCommand › MethodCall › CallExpression › ArgList
+   │   │  │    │ │   └─────────────────────────────────────── VariableName · variableName                    in Script › LetCommand › MethodCall › CallExpression
+   │   │  │    │ └─────────────────────────────────────────── AssignOp · operator                            in Script › LetCommand
+   │   │  │    └───────────────────────────────────────────── VariableName · variableName                    in Script › LetCommand
+   │   │  └────────────────────────────────────────────────── Scope · namespace                              in Script › LetCommand › VariableName
+   │   └───────────────────────────────────────────────────── Keyword · keyword                              in Script › LetCommand
+29 │       \ ->filter({_, v -> v =~? '^t'})
+   │ └─────┤ └┤└────┤││││ │ └┤ │ └─┤ └──┤│└─ ")" · punctuation                              in Script › LetCommand › MethodCall › CallExpression › ArgList
+   │       │  │     │││││ │  │ │   │    │└── "}" · punctuation                              in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda
+   │       │  │     │││││ │  │ │   │    └─── String · string                                in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda › BinaryExpression
+   │       │  │     │││││ │  │ │   └──────── CompareOp · operator                           in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda › BinaryExpression
+   │       │  │     │││││ │  │ └──────────── VariableName · variableName                    in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda › BinaryExpression
+   │       │  │     │││││ │  └────────────── "->" · operator                                in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda
+   │       │  │     │││││ └───────────────── VariableDefinition · variableName.definition   in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda
+   │       │  │     ││││└─────────────────── "," · punctuation                              in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda
+   │       │  │     │││└──────────────────── VariableDefinition · variableName.definition   in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda
+   │       │  │     ││└───────────────────── "{" · punctuation                              in Script › LetCommand › MethodCall › CallExpression › ArgList › Lambda
+   │       │  │     │└────────────────────── "(" · punctuation                              in Script › LetCommand › MethodCall › CallExpression › ArgList
+   │       │  │     └─────────────────────── VariableName · variableName                    in Script › LetCommand › MethodCall › CallExpression
+   │       │  └───────────────────────────── "->" · operator                                in Script › LetCommand › MethodCall
+   │       └──────────────────────────────── Continuation · string2                         in Script › LetCommand › MethodCall
+30 │
+31 │ set nowrap tabstop=4 listchars=tab:>\ ,trail:- " show tabs
+   │ └─┤ └────┤ └─────┤││ └───────┤│└─────────────┤ └─────────┴─ Comment · comment           in Script
+   │   │      │       │││         ││              └───────────── OptionValue · literal       in Script › SetCommand
+   │   │      │       │││         │└──────────────────────────── SetOperator · operator      in Script › SetCommand
+   │   │      │       │││         └───────────────────────────── OptionName · propertyName   in Script › SetCommand
+   │   │      │       ││└─────────────────────────────────────── OptionValue · literal       in Script › SetCommand
+   │   │      │       │└──────────────────────────────────────── SetOperator · operator      in Script › SetCommand
+   │   │      │       └───────────────────────────────────────── OptionName · propertyName   in Script › SetCommand
+   │   │      └───────────────────────────────────────────────── OptionName · propertyName   in Script › SetCommand
+   │   └──────────────────────────────────────────────────────── Keyword · keyword           in Script › SetCommand
+32 │ setlocal formatoptions-=t
+   │ └──────┤ └───────────┤└┤└─ OptionValue · literal
+   │        │             │ └── SetOperator · operator
+   │        │             └──── OptionName · propertyName
+   │        └────────────────── Keyword · keyword
+   │                            in Script › SetCommand
+33 │
+34 │ nnoremap <silent> <leader>q :call <SID>Toggle()<CR>
+   │ └──────┤ └──────┤ └──────┤        └───┤        └──┴─ KeyNotation · string2
+   │        │        │        │            └───────────── KeyNotation · string2
+   │        │        │        └────────────────────────── KeyNotation · string2
+   │        │        └─────────────────────────────────── KeyNotation · string2
+   │        └──────────────────────────────────────────── Keyword · keyword
+   │                                                      in Script › MapCommand
+35 │ command! -range=% TidyStrip <line1>,<line2>call s:Strip()
+   │ └──────┤ └──────┤ └───────┤ └─────┤ └─────┴─ KeyNotation · string2
+   │        │        │         │       └───────── KeyNotation · string2
+   │        │        │         └───────────────── CommandName · variableName.definition
+   │        │        └─────────────────────────── CommandAttribute · propertyName
+   │        └──────────────────────────────────── Keyword · keyword
+   │                                              in Script › CommandDefinition
+36 │
+37 │ augroup tidy
+   │ └─────┴─ Keyword · keyword
+   │          in Script › GenericCommand
+38 │   autocmd!
+   │   └──────┴─ Keyword · keyword
+   │             in Script › AutocmdCommand
+39 │   autocmd FileType vim,lua setlocal shiftwidth=2 | let b:tidy = 1
+   │   └─────┤ └──────┤ └─────┤ └──────┤ └────────┤││ │ └─┤ └┤└──┤ │ └─ Number · number               in Script › LetCommand
+   │         │        │       │        │          │││ │   │  │   │ └─── AssignOp · operator           in Script › LetCommand
+   │         │        │       │        │          │││ │   │  │   └───── VariableName · variableName   in Script › LetCommand
+   │         │        │       │        │          │││ │   │  └───────── Scope · namespace             in Script › LetCommand › VariableName
+   │         │        │       │        │          │││ │   └──────────── Keyword · keyword             in Script › LetCommand
+   │         │        │       │        │          │││ └──────────────── "|" · punctuation             in Script
+   │         │        │       │        │          ││└────────────────── OptionValue · literal         in Script › AutocmdCommand › SetCommand
+   │         │        │       │        │          │└─────────────────── SetOperator · operator        in Script › AutocmdCommand › SetCommand
+   │         │        │       │        │          └──────────────────── OptionName · propertyName     in Script › AutocmdCommand › SetCommand
+   │         │        │       │        └─────────────────────────────── Keyword · keyword             in Script › AutocmdCommand › SetCommand
+   │         │        │       └──────────────────────────────────────── AutocmdPattern · string2      in Script › AutocmdCommand
+   │         │        └──────────────────────────────────────────────── EventList · className         in Script › AutocmdCommand
+   │         └───────────────────────────────────────────────────────── Keyword · keyword             in Script › AutocmdCommand
+40 │   autocmd BufWritePre *.vim if s:enabled | %call s:Strip() | endif
+   │   └─────┤ └─────────┤ └───┤ └┤ └┤└─────┤ │ │└──┤ └┤└───┤││ │ └───┴─ Keyword · keyword             in Script › GenericCommand
+   │         │           │     │  │  │      │ │ │   │  │    │││ └─────── "|" · punctuation             in Script
+   │         │           │     │  │  │      │ │ │   │  │    ││└───────── ")" · punctuation             in Script › CallCommand › CallExpression › ArgList
+   │         │           │     │  │  │      │ │ │   │  │    │└────────── "(" · punctuation             in Script › CallCommand › CallExpression › ArgList
+   │         │           │     │  │  │      │ │ │   │  │    └─────────── VariableName · variableName   in Script › CallCommand › CallExpression
+   │         │           │     │  │  │      │ │ │   │  └──────────────── Scope · namespace             in Script › CallCommand › CallExpression › VariableName
+   │         │           │     │  │  │      │ │ │   └─────────────────── Keyword · keyword             in Script › CallCommand
+   │         │           │     │  │  │      │ │ └─────────────────────── Range · meta                  in Script
+   │         │           │     │  │  │      │ └───────────────────────── "|" · punctuation             in Script
+   │         │           │     │  │  │      └─────────────────────────── VariableName · variableName   in Script › AutocmdCommand › ConditionCommand
+   │         │           │     │  │  └────────────────────────────────── Scope · namespace             in Script › AutocmdCommand › ConditionCommand › VariableName
+   │         │           │     │  └───────────────────────────────────── Keyword · keyword             in Script › AutocmdCommand › ConditionCommand
+   │         │           │     └──────────────────────────────────────── AutocmdPattern · string2      in Script › AutocmdCommand
+   │         │           └────────────────────────────────────────────── EventList · className         in Script › AutocmdCommand
+   │         └────────────────────────────────────────────────────────── Keyword · keyword             in Script › AutocmdCommand
+41 │ augroup END
+   │ └─────┴─ Keyword · keyword
+   │          in Script › GenericCommand
+42 │
+43 │ highlight link TidyTrailing Error
+   │ └───────┴─ Keyword · keyword
+   │            in Script › GenericCommand
