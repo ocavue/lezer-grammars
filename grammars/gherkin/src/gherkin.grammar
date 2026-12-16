@@ -7,7 +7,7 @@ Rule { Tags? RuleKeyword Title? end Description* Background? Scenario* ~tag }
 Background { BackgroundKeyword Title? end Description* Step* }
 Scenario { Tags? (ScenarioKeyword | OutlineKeyword) Title? end Description* Step* Examples* ~tag }
 Examples { Tags? ExamplesKeyword Title? end Description* DataTable? }
-Tags { ~tag Tag+ }
+Tags { ~tag (Tag+ tagEnd)+ }
 Step { StepKeyword (Text | String | Parameter | Number)* end (DataTable DocString? | DocString DataTable?)? }
 DataTable { TableRow+ }
 TableRow { firstPipe (Cell? Pipe)* trailing? end }
@@ -17,7 +17,7 @@ DocString {
 }
 
 @external tokens lines from "./tokens.ts" {
-  space, Comment, Language, Tag, Description,
+  space, Comment, Language, Tag, tagEnd, Description,
   FeatureKeyword, RuleKeyword,
   BackgroundKeyword, ScenarioKeyword,
   OutlineKeyword, ExamplesKeyword,

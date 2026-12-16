@@ -5,10 +5,10 @@ Feature: Messages
       # Heading
       ```
       \"\"\"
-      """
+      """  
     When I send this payload
       ```json
       {"id": 1}
-      ```
+      ```	
       | mode |
       | test |

@@ -42,8 +42,10 @@ function line(input: InputStream) {
   }
 }
 
+const languagePattern = /^#\s*language\s*:\s*([a-zA-Z_-]+)\s*$/u
+
 function directive(input: InputStream) {
-  const match = /^#\s*language\s*:\s*([\w-]+)\s*$/u.exec(line(input))
+  const match = languagePattern.exec(line(input))
   return match && languages.get(match[1])
 }
 
@@ -68,6 +70,7 @@ export const lines: ExternalTokenizer = new ExternalTokenizer(
     const inline = stack.canShift(terms.end)
     if (c < 0 || c === LF || c === CR) {
       if (inline) input.acceptToken(terms.end)
+      else if (stack.canShift(terms.tagEnd)) input.acceptToken(terms.tagEnd)
       else if (c >= 0) emit(terms.space, 1)
       return
     }
@@ -103,17 +106,23 @@ export const lines: ExternalTokenizer = new ExternalTokenizer(
     }
     const text = line(input)
     if (stack.canShift(terms.quoteEnd))
-      return emit(text.startsWith(QUOTES) ? terms.quoteEnd : terms.quotedLine, text.length)
+      return text.startsWith(QUOTES)
+        ? emit(terms.quoteEnd, text.trimEnd().length)
+        : emit(terms.quotedLine, text.length)
     if (stack.canShift(terms.tickEnd))
-      return emit(text.startsWith(TICKS) ? terms.tickEnd : terms.tickLine, text.length)
+      return text.startsWith(TICKS)
+        ? emit(terms.tickEnd, text.trimEnd().length)
+        : emit(terms.tickLine, text.length)
     if (c === HASH) {
-      if (stack.canShift(terms.Language) && /^#\s*language\s*:/u.test(text)) {
-        if (!directive(input)) return
+      const match = stack.canShift(terms.Language) && languagePattern.exec(text)
+      if (match) {
+        if (!languages.has(match[1])) return
         return emit(terms.Language, text.length)
       }
       return emit(terms.Comment, text.length)
     }
     if (c === AT) return emit(terms.Tag, /^@[^@\s]*/u.exec(text)![0].length)
+    if (stack.canShift(terms.tagEnd)) return emit(terms.Description, text.trimEnd().length)
     if (c === PIPE && stack.canShift(terms.firstPipe)) return emit(terms.firstPipe, 1)
     if (text.startsWith(QUOTES) && stack.canShift(terms.quotes)) return emit(terms.quotes, 3)
     if (text.startsWith(TICKS) && stack.canShift(terms.ticks)) return emit(terms.ticks, 3)
