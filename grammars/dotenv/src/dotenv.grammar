@@ -1,0 +1,57 @@
+@top Document { line? (newline line?)* }
+
+line { Variable | Comment }
+
+Variable { Export? Key ("=" | ":") value? Comment? }
+
+value { String | UnquotedValue }
+
+@skip {} {
+  String { doubleString | singleString | backtickString }
+
+  doubleString { doubleStart (doubleContent | Escape)* doubleEnd }
+
+  singleString { singleStart singleContent? singleEnd }
+
+  backtickString { backtickStart backtickContent? backtickEnd }
+}
+
+@skip { space }
+
+@local tokens {
+  doubleEnd { '"' }
+  Escape { "\\" _ }
+  doubleContent { !["\\]+ }
+}
+
+@local tokens {
+  singleEnd { "'" }
+  singleContent { (!['\\] | "\\" _)+ }
+}
+
+@local tokens {
+  backtickEnd { "`" }
+  backtickContent { (![`\\] | "\\" _)+ }
+}
+
+@external tokens exportTokenizer from "./tokens.ts" { Export }
+
+@external tokens valueTokenizer from "./tokens.ts" { UnquotedValue }
+
+@tokens {
+  space { $[ \t\u{feff}]+ }
+
+  newline { "\r"? "\n" }
+
+  Comment { "#" ![\n\r]* }
+
+  Key { $[A-Za-z0-9_.\-]+ }
+
+  doubleStart { '"' }
+  singleStart { "'" }
+  backtickStart { "`" }
+
+  "=" ":"
+}
+
+@external propSource dotenvHighlighting from "./highlight.ts"
