@@ -137,6 +137,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/properties`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/properties)
 - [`@lezer-grammars/protobuf`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/protobuf)
 - [`@lezer-grammars/python`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/python)
+- [`@lezer-grammars/qss`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/qss)
 - [`@lezer-grammars/r`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/r)
 - [`@lezer-grammars/regex`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/regex)
 - [`@lezer-grammars/ruby`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ruby)

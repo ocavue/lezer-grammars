@@ -1,0 +1,45 @@
+@top StyleSheet { RuleSet* }
+
+RuleSet { Selector ("," Selector)* Block }
+Selector { SimpleSelector ((Combinator | descendant) SimpleSelector)* }
+Combinator { ">" | "+" | "~" }
+SimpleSelector { (TypeSelector | UniversalSelector) modifier* | modifier+ }
+TypeSelector { identifier }
+UniversalSelector { "*" }
+modifier { IdSelector | ClassSelector | AttributeSelector | SubControl | PseudoState }
+IdSelector { "#" identifier }
+ClassSelector { "." identifier }
+AttributeSelector { "[" AttributeName (MatchOp (String | ValueName))? "]" }
+AttributeName { identifier }
+MatchOp { "=" | "~=" | "|=" | "^=" | "$=" | "*=" }
+SubControl { "::" identifier }
+PseudoState { ":" "!"? identifier }
+
+Block { "{" Declaration? (";" Declaration?)* "}" }
+Declaration { PropertyName ":" value ("," value)* Important? }
+PropertyName { identifier }
+value { term+ }
+term { NumberLiteral | ColorLiteral | String | Url | CallExpression | ValueName }
+ValueName { identifier }
+CallExpression { Callee "(" (Argument ("," Argument)*)? ")" }
+Callee { identifier }
+Argument { (ParameterName ":")? value }
+ParameterName { identifier }
+
+@external tokens selectors from "./tokens.ts" { descendant }
+@skip { space | Comment }
+@tokens {
+  space { ($[ \n\r\t\u{C}] | "\u{feff}")+ }
+  Comment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  letter { @asciiLetter | "_" | $[\u{80}-\u{fefe}\u{ff00}-\u{ffff}] }
+  identifier { "-"? letter (letter | @digit | "-")* }
+  ColorLiteral { "#" $[a-fA-F0-9]+ }
+  NumberLiteral { $[+\-]? (@digit+ ("." @digit*)? | "." @digit+) (@asciiLetter+ | "%")? }
+  quoted { '"' (!["\\\n\r] | "\\" _)* '"' | "'" (!['\\\n\r] | "\\" _)* "'" }
+  String { quoted }
+  Url { $[uU] $[rR] $[lL] "(" (quoted | ![()'"\n\r])* ")" }
+  Important { "!" $[ \n\r\t\u{C}]* "important" }
+  @precedence { Url, identifier }
+}
+@detectDelim
+@external propSource qssHighlighting from "./highlight.ts"
