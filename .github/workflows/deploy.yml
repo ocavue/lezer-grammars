@@ -9,7 +9,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -33,9 +33,9 @@ jobs:
         run: pnpm run build
 
       - name: Deploy to production
-        if: github.event_name == 'push' && env.CLOUDFLARE_API_TOKEN != ''
+        if: github.event_name == 'push' && env.CLOUDFLARE_ACCOUNT_ID != ''
         run: pnpm run deploy:prod
 
       - name: Deploy preview
-        if: github.event_name == 'pull_request' && env.CLOUDFLARE_API_TOKEN != ''
+        if: github.event_name == 'pull_request' && env.CLOUDFLARE_ACCOUNT_ID != ''
         run: pnpm run deploy:preview
