@@ -1,0 +1,58 @@
+@dialects { v1 }
+
+@top Document { bom? nodes }
+
+nodes { newline* (item separator+)* item? }
+separator { newline | ";" }
+item { Node | CommentedNode }
+CommentedNode { slashdash Node }
+slashdash { "/-" newline* }
+
+Node { Annotation? NodeName (gap entry | CommentedEntry)* CommentedChildren* (Children CommentedChildren*)? }
+CommentedEntry { slashdash entry }
+CommentedChildren { slashdash Children }
+Children { "{" nodes "}" }
+entry { Property | Argument }
+Property { PropertyName "=" Argument }
+Argument { Annotation? (String | Number | Boolean | Null) }
+Annotation { "(" TypeName ")" }
+NodeName { key }
+PropertyName { key }
+TypeName { key }
+String { name }
+key { name | legacyIdentifier | legacyWord }
+name { identifier | quoted | unclosed closing }
+
+Boolean { "#true" | "#false" | booleanWord }
+Null { "#null" | nullWord }
+Number { numeric | specialNumber }
+
+@skip {} { specialNumber { "#" reserved } }
+@skip {} { continuation { LineContinuation (space | BlockComment)* LineComment? (newline | end) } }
+LineContinuation { "\\" }
+@skip { space | LineComment | BlockComment | continuation }
+@external specialize { identifier } specialize from "./tokens.ts" { reserved, legacyWord, booleanWord, nullWord }
+@external tokens boundary from "./tokens.ts" { gap }
+@external tokens eof from "./tokens.ts" { end }
+@external tokens literals from "./tokens.ts" { quoted, unclosed, BlockComment }
+@tokens {
+  closing { '"' }
+  "(" ")" "{" "}" "=" ";"
+  newline { "\r\n" | $[\n\r\u{B}\u{C}\u{85}\u{2028}\u{2029}] }
+  bom { "\u{feff}" }
+  space { $[ \t\u{a0}\u{1680}\u{2000}-\u{200a}\u{202f}\u{205f}\u{3000}]+ }
+  LineComment { "//" ![\n\r\u{B}\u{C}\u{85}\u{2028}\u{2029}]* }
+
+  char { following | @digit | "." }
+  initial { ![0-9.+\-\u{0}-\u{20}\u{7f}\u{200e}\u{200f}\u{202a}-\u{202e}\u{2066}-\u{2069}\u{85}\u{2028}\u{2029}\u{a0}\u{1680}\u{2000}-\u{200a}\u{202f}\u{205f}\u{3000}\u{feff}\\/(){};\[\]"#=] }
+  sign { $[+\-] }
+  following { initial | sign }
+  identifier { initial char* | sign (following char*)? | sign? "." ((following | ".") char*)? }
+  legacyIdentifier[@dialect=v1] { (identifier? "#" | sign? "." @digit) (char | "#")* }
+  digits { @digit $[0-9_]* }
+  @precedence { legacyIdentifier, numeric, identifier, "#null", "#true", "#false", "#" }
+  numeric { sign? ("0x" $[0-9a-fA-F] $[0-9a-fA-F_]* | "0o" $[0-7] $[0-7_]* | "0b" $[01] $[01_]* | digits ("." digits)? ($[eE] sign? digits)?) }
+}
+
+@external propSource kdlHighlighting from "./highlight.ts"
+@detectDelim
