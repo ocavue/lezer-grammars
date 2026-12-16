@@ -1,0 +1,11 @@
+export const TAB = 9
+export const NEWLINE = 10
+export const CARRIAGE_RETURN = 13
+export const SPACE = 32
+export const HASH = 35
+export const PERCENT = 37
+export const MINUS = 45
+export const LESS = 60
+export const EQUALS = 61
+export const GREATER = 62
+export const LETTER_X = 120
