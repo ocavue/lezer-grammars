@@ -1,0 +1,36 @@
+<%# Lists the posts of one author %>
+<% content_for :title, "Posts by #{@author.name}" %>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) %></title>
+    <%= stylesheet_link_tag "application", media: "all" %>
+  </head>
+  <body class="<%= dark_mode? ? "dark" : "light" %>">
+    <h1>Posts by <%= @author.name %></h1>
+    <% if @posts.any? %>
+      <ul id="posts">
+        <% @posts.each_with_index do |post, index| -%>
+          <li class="post" data-index="<%= index %>">
+            <%= link_to post.title, post_path(post) %>
+            <span class="date"><%= post.published_at.strftime("%b %e, %Y") %></span>
+            <% if post.tags.present? %>
+              <em><%= post.tags.map(&:name).join(", ") %></em>
+            <% end %>
+          </li>
+        <% end -%>
+      </ul>
+    <% else %>
+      <p>No posts yet.</p>
+    <% end %>
+    <%= form_with model: Comment.new, url: comments_path do |form| %>
+      <%= form.label :body %>
+      <%= form.text_area :body, rows: 4 %>
+      <%= form.submit "Send" %>
+    <% end %>
+    <%== render_markdown(@author.bio) %>
+    <p>Write <%% to show a tag in the output.</p>
+    <!-- Footer -->
+    <footer>&copy; <%= Time.current.year %> Example</footer>
+  </body>
+</html>
