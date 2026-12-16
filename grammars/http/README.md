@@ -1,5 +1,7 @@
 # @lezer-grammars/http
 
+[![NPM version](https://img.shields.io/npm/v/@lezer-grammars/http)](https://www.npmjs.com/package/@lezer-grammars/http)
+
 An [HTTP message](https://www.rfc-editor.org/rfc/rfc9112) grammar for [Lezer](https://lezer.codemirror.net/). It parses requests and responses, and several messages in one `.http` file separated by `###`. A body is parsed as JSON, XML, or HTML when its `Content-Type` says so.
 
 ## Install
@@ -23,6 +25,31 @@ import { LanguageSupport, LRLanguage } from '@codemirror/language'
 import { parser } from '@lezer-grammars/http'
 
 const http = new LanguageSupport(LRLanguage.define({ parser }))
+```
+
+With [ProseMirror](https://prosemirror.net/) + [prosemirror-highlight](https://github.com/ocavue/prosemirror-highlight):
+
+```ts
+import { classHighlighter } from '@lezer/highlight'
+import { createHighlightPlugin } from 'prosemirror-highlight'
+import { createParser } from 'prosemirror-highlight/lezer'
+
+import { parser as http } from '@lezer-grammars/http'
+
+const parsers = new Map([
+  ['http', http],
+  // ... more languages
+])
+
+const highlightPlugin = createHighlightPlugin({
+  parser: createParser({
+    highlighter: classHighlighter,
+    parse: ({ content, language }) => {
+      const parser = language ? parsers.get(language) : null
+      return parser?.parse(content)
+    },
+  }),
+})
 ```
 
 ## License

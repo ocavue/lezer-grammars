@@ -1,5 +1,7 @@
 # @lezer-grammars/markdown
 
+[![NPM version](https://img.shields.io/npm/v/@lezer-grammars/markdown)](https://www.npmjs.com/package/@lezer-grammars/markdown)
+
 A [Markdown](https://commonmark.org/) grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
@@ -25,9 +27,34 @@ import { parser } from '@lezer-grammars/markdown'
 const markdown = new LanguageSupport(new Language(defineLanguageFacet(), parser))
 ```
 
+With [ProseMirror](https://prosemirror.net/) + [prosemirror-highlight](https://github.com/ocavue/prosemirror-highlight):
+
+```ts
+import { classHighlighter } from '@lezer/highlight'
+import { createHighlightPlugin } from 'prosemirror-highlight'
+import { createParser } from 'prosemirror-highlight/lezer'
+
+import { parser as markdown } from '@lezer-grammars/markdown'
+
+const parsers = new Map([
+  ['markdown', markdown],
+  // ... more languages
+])
+
+const highlightPlugin = createHighlightPlugin({
+  parser: createParser({
+    highlighter: classHighlighter,
+    parse: ({ content, language }) => {
+      const parser = language ? parsers.get(language) : null
+      return parser?.parse(content)
+    },
+  }),
+})
+```
+
 ## Credits
 
-This package only re-exports the parser of the official [`@lezer/markdown`](https://www.npmjs.com/package/@lezer/markdown) (MIT), written by its authors.
+A re-export of [`@lezer/markdown`](https://www.npmjs.com/package/@lezer/markdown). MIT, © Marijn Haverbeke and others.
 
 ## License
 
