@@ -1,0 +1,122 @@
+ 1 │ # Personal SSH client configuration
+   │ └─────────────────────────────────┴─ Comment · comment
+   │                                      in Document
+ 2 │
+ 3 │ Include ~/.ssh/config.d/*.conf
+   │ └─────┤ └────────────────────┴─ Text · string            in Document › Option › Argument
+   │       └──────────────────────── Keyword · propertyName   in Document › Option
+ 4 │
+ 5 │ Host github.com gitlab.com
+   │ └──┤ └────────┤ └────────┴─ Text · heading      in Document › Host › Argument
+   │    │          └──────────── Text · heading      in Document › Host › Argument
+   │    └─────────────────────── Keyword · keyword   in Document › Host
+ 6 │   User git
+   │   └──┤ └─┴─ Text · string            in Document › Option › Argument
+   │      └───── Keyword · propertyName   in Document › Option
+ 7 │   IdentityFile ~/.ssh/id_ed25519
+   │   └──────────┤ └───────────────┴─ Text · string            in Document › Option › Argument
+   │              └─────────────────── Keyword · propertyName   in Document › Option
+ 8 │   IdentitiesOnly yes
+   │   └────────────┤ └─┴─ Boolean · bool           in Document › Option › Argument
+   │                └───── Keyword · propertyName   in Document › Option
+ 9 │
+10 │ Host bastion
+   │ └──┤ └─────┴─ Text · heading      in Document › Host › Argument
+   │    └───────── Keyword · keyword   in Document › Host
+11 │   HostName bastion.example.com
+   │   └──────┤ └─────────────────┴─ Text · string            in Document › Option › Argument
+   │          └───────────────────── Keyword · propertyName   in Document › Option
+12 │   Port 2222
+   │   └──┤ └──┴─ Number · number          in Document › Option › Argument
+   │      └────── Keyword · propertyName   in Document › Option
+13 │   User deploy
+   │   └──┤ └────┴─ Text · string            in Document › Option › Argument
+   │      └──────── Keyword · propertyName   in Document › Option
+14 │   ForwardAgent no
+   │   └──────────┤ └┴─ Boolean · bool           in Document › Option › Argument
+   │              └──── Keyword · propertyName   in Document › Option
+15 │   ServerAliveInterval 30
+   │   └─────────────────┤ └┴─ Number · number          in Document › Option › Argument
+   │                     └──── Keyword · propertyName   in Document › Option
+16 │   ServerAliveCountMax 3
+   │   └─────────────────┤ └─ Number · number          in Document › Option › Argument
+   │                     └─── Keyword · propertyName   in Document › Option
+17 │
+18 │ Host internal-* !internal-legacy
+   │ └──┤ └────────┤ └──────────────┴─ Text · heading      in Document › Host › Argument
+   │    │          └────────────────── Text · heading      in Document › Host › Argument
+   │    └───────────────────────────── Keyword · keyword   in Document › Host
+19 │   ProxyJump bastion
+   │   └───────┤ └─────┴─ Text · string            in Document › Option › Argument
+   │           └───────── Keyword · propertyName   in Document › Option
+20 │   User ${USER}
+   │   └──┤ └─────┴─ Variable · variableName2   in Document › Option › Argument
+   │      └───────── Keyword · propertyName     in Document › Option
+21 │   ControlMaster auto
+   │   └───────────┤ └──┴─ Text · string            in Document › Option › Argument
+   │               └────── Keyword · propertyName   in Document › Option
+22 │   ControlPath ~/.ssh/cm-%r@%h:%p
+   │   └─────────┤ └────────┤└┤│└┤│└┴─ Token · string2          in Document › Option › Argument
+   │             │          │ ││ │└─── Text · string            in Document › Option › Argument
+   │             │          │ ││ └──── Token · string2          in Document › Option › Argument
+   │             │          │ │└────── Text · string            in Document › Option › Argument
+   │             │          │ └─────── Token · string2          in Document › Option › Argument
+   │             │          └───────── Text · string            in Document › Option › Argument
+   │             └──────────────────── Keyword · propertyName   in Document › Option
+23 │   ControlPersist 10m
+   │   └────────────┤ └─┴─ Number · number          in Document › Option › Argument
+   │                └───── Keyword · propertyName   in Document › Option
+24 │
+25 │ Host legacy-box
+   │ └──┤ └────────┴─ Text · heading      in Document › Host › Argument
+   │    └──────────── Keyword · keyword   in Document › Host
+26 │   HostName 10.0.4.17
+   │   └──────┤ └───────┴─ Text · string            in Document › Option › Argument
+   │          └─────────── Keyword · propertyName   in Document › Option
+27 │   ProxyCommand ssh -W %h:%p bastion # raw command, not a comment
+   │   └──────────┤ └───────────────────────────────────────────────┴─ CommandText · string
+   │              └─────────────────────────────────────────────────── Keyword · propertyName
+   │                                                                   in Document › Option
+28 │   HostKeyAlgorithms +ssh-rsa
+   │   └───────────────┤ └──────┴─ Text · string            in Document › Option › Argument
+   │                   └────────── Keyword · propertyName   in Document › Option
+29 │   PubkeyAcceptedAlgorithms=+ssh-rsa
+   │   └──────────────────────┤│└──────┴─ Text · string            in Document › Option › Argument
+   │                          │└───────── "=" · operator           in Document › Option
+   │                          └────────── Keyword · propertyName   in Document › Option
+30 │
+31 │ Match host *.corp.example.com exec "test -f ~/.ssh/vpn-up" !user root
+   │ └───┤ └──┤ └────────────────┤ └──┤ │└───────────────────┤│ └───┤ └──┴─ Text · string            in Document › Match › Argument
+   │     │    │                  │    │ │                    ││     └────── Criterion · keyword      in Document › Match
+   │     │    │                  │    │ │                    │└──────────── "\"" · string            in Document › Match › Argument › String
+   │     │    │                  │    │ │                    └───────────── StringContent · string   in Document › Match › Argument › String
+   │     │    │                  │    │ └────────────────────────────────── "\"" · string            in Document › Match › Argument › String
+   │     │    │                  │    └──────────────────────────────────── Criterion · keyword      in Document › Match
+   │     │    │                  └───────────────────────────────────────── Text · string            in Document › Match › Argument
+   │     │    └──────────────────────────────────────────────────────────── Criterion · keyword      in Document › Match
+   │     └───────────────────────────────────────────────────────────────── Keyword · keyword        in Document › Match
+32 │   SetEnv TEAM=platform LANG="en_US.UTF-8"
+   │   └────┤ └───────────┤ └───┤│└─────────┤└─ "\"" · string            in Document › Option › Argument › String
+   │        │             │     ││          └── StringContent · string   in Document › Option › Argument › String
+   │        │             │     │└───────────── "\"" · string            in Document › Option › Argument › String
+   │        │             │     └────────────── Text · string            in Document › Option › Argument
+   │        │             └──────────────────── Text · string            in Document › Option › Argument
+   │        └────────────────────────────────── Keyword · propertyName   in Document › Option
+33 │   LocalForward 8080 localhost:80
+   │   └──────────┤ └──┤ └──────────┴─ Text · string            in Document › Option › Argument
+   │              │    └────────────── Number · number          in Document › Option › Argument
+   │              └─────────────────── Keyword · propertyName   in Document › Option
+34 │
+35 │ Match all
+   │ └───┤ └─┴─ Criterion · keyword
+   │     └───── Keyword · keyword
+   │            in Document › Match
+36 │   AddKeysToAgent yes
+   │   └────────────┤ └─┴─ Boolean · bool           in Document › Option › Argument
+   │                └───── Keyword · propertyName   in Document › Option
+37 │   UseKeychain yes
+   │   └─────────┤ └─┴─ Boolean · bool           in Document › Option › Argument
+   │             └───── Keyword · propertyName   in Document › Option
+38 │   Compression no
+   │   └─────────┤ └┴─ Boolean · bool           in Document › Option › Argument
+   │             └──── Keyword · propertyName   in Document › Option

@@ -1,0 +1,104 @@
+ 1 │ Match all
+   │ └───┤ └─┴─ Criterion · keyword
+   │     └───── Keyword · keyword
+   │            in Document › Match
+ 2 │   ForwardX11 no
+   │   └────────┤ └┴─ Boolean · bool           in Document › Option › Argument
+   │            └──── Keyword · propertyName   in Document › Option
+ 3 │
+ 4 │ Match canonical all
+   │ └───┤ └───────┤ └─┴─ Criterion · keyword
+   │     │         └───── Criterion · keyword
+   │     └─────────────── Keyword · keyword
+   │                      in Document › Match
+ 5 │   User canon
+   │   └──┤ └───┴─ Text · string            in Document › Option › Argument
+   │      └─────── Keyword · propertyName   in Document › Option
+ 6 │
+ 7 │ Match final host *.internal
+   │ └───┤ └───┤ └──┤ └────────┴─ Text · string         in Document › Match › Argument
+   │     │     │    └──────────── Criterion · keyword   in Document › Match
+   │     │     └───────────────── Criterion · keyword   in Document › Match
+   │     └─────────────────────── Keyword · keyword     in Document › Match
+ 8 │   ProxyJump gw
+   │   └───────┤ └┴─ Text · string            in Document › Option › Argument
+   │           └──── Keyword · propertyName   in Document › Option
+ 9 │
+10 │ Match host foo,bar user alice
+   │ └───┤ └──┤ └─────┤ └──┤ └───┴─ Text · string         in Document › Match › Argument
+   │     │    │       │    └─────── Criterion · keyword   in Document › Match
+   │     │    │       └──────────── Text · string         in Document › Match › Argument
+   │     │    └──────────────────── Criterion · keyword   in Document › Match
+   │     └───────────────────────── Keyword · keyword     in Document › Match
+11 │   IdentityFile ~/.ssh/alice
+   │   └──────────┤ └──────────┴─ Text · string            in Document › Option › Argument
+   │              └────────────── Keyword · propertyName   in Document › Option
+12 │
+13 │ Match originalhost short localuser bob
+   │ └───┤ └──────────┤ └───┤ └───────┤ └─┴─ Text · string         in Document › Match › Argument
+   │     │            │     │         └───── Criterion · keyword   in Document › Match
+   │     │            │     └─────────────── Text · string         in Document › Match › Argument
+   │     │            └───────────────────── Criterion · keyword   in Document › Match
+   │     └────────────────────────────────── Keyword · keyword     in Document › Match
+14 │   HostName short.example.org
+   │   └──────┤ └───────────────┴─ Text · string            in Document › Option › Argument
+   │          └─────────────────── Keyword · propertyName   in Document › Option
+15 │
+16 │ Match !host *.example.com exec "nc -z %h 22"
+   │ └───┤ └───┤ └───────────┤ └──┤ │└────┤└┤└─┤└─ "\"" · string            in Document › Match › Argument › String
+   │     │     │             │    │ │     │ │  └── StringContent · string   in Document › Match › Argument › String
+   │     │     │             │    │ │     │ └───── Token · string2          in Document › Match › Argument › String
+   │     │     │             │    │ │     └─────── StringContent · string   in Document › Match › Argument › String
+   │     │     │             │    │ └───────────── "\"" · string            in Document › Match › Argument › String
+   │     │     │             │    └─────────────── Criterion · keyword      in Document › Match
+   │     │     │             └──────────────────── Text · string            in Document › Match › Argument
+   │     │     └────────────────────────────────── Criterion · keyword      in Document › Match
+   │     └──────────────────────────────────────── Keyword · keyword        in Document › Match
+17 │   Port 22
+   │   └──┤ └┴─ Number · number          in Document › Option › Argument
+   │      └──── Keyword · propertyName   in Document › Option
+18 │
+19 │ Match localnetwork 192.168.0.0/16 tagged work
+   │ └───┤ └──────────┤ └────────────┤ └────┤ └──┴─ Text · string         in Document › Match › Argument
+   │     │            │              │      └────── Criterion · keyword   in Document › Match
+   │     │            │              └───────────── Text · string         in Document › Match › Argument
+   │     │            └──────────────────────────── Criterion · keyword   in Document › Match
+   │     └───────────────────────────────────────── Keyword · keyword     in Document › Match
+20 │   ProxyCommand none
+   │   └──────────┤ └──┴─ CommandText · string
+   │              └────── Keyword · propertyName
+   │                      in Document › Option
+21 │
+22 │ Match host user
+   │ └───┤ └──┤ └──┴─ Text · string         in Document › Match › Argument
+   │     │    └────── Criterion · keyword   in Document › Match
+   │     └─────────── Keyword · keyword     in Document › Match
+23 │   Port 2200
+   │   └──┤ └──┴─ Number · number          in Document › Option › Argument
+   │      └────── Keyword · propertyName   in Document › Option
+24 │
+25 │ MATCH Host=x
+   │ └───┤ └────┴─ Text · string       in Document › Match › Argument
+   │     └──────── Keyword · keyword   in Document › Match
+26 │   User x
+   │   └──┤ └─ Text · string            in Document › Option › Argument
+   │      └─── Keyword · propertyName   in Document › Option
+27 │
+28 │ Match version OpenSSH_9.* command sftp
+   │ └───┤ └─────┤ └─────────┤ └─────┤ └──┴─ Text · string         in Document › Match › Argument
+   │     │       │           │       └────── Criterion · keyword   in Document › Match
+   │     │       │           └────────────── Text · string         in Document › Match › Argument
+   │     │       └────────────────────────── Criterion · keyword   in Document › Match
+   │     └────────────────────────────────── Keyword · keyword     in Document › Match
+29 │   User files
+   │   └──┤ └───┴─ Text · string            in Document › Option › Argument
+   │      └─────── Keyword · propertyName   in Document › Option
+30 │
+31 │ Match=all
+   │ └───┤│└─┴─ Criterion · keyword
+   │     │└──── "=" · operator
+   │     └───── Keyword · keyword
+   │            in Document › Match
+32 │   User any
+   │   └──┤ └─┴─ Text · string            in Document › Option › Argument
+   │      └───── Keyword · propertyName   in Document › Option
