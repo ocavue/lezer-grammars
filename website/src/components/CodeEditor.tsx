@@ -387,10 +387,13 @@ export function CodeEditor({
     if (docDiffers) {
       spec.changes = { from: 0, to: currentDoc.length, insert: value }
       spec.selection = EditorSelection.cursor(0)
-      spec.scrollIntoView = true
     }
 
     view.dispatch(spec)
+    if (docDiffers) {
+      view.scrollDOM.scrollTop = 0
+      view.scrollDOM.scrollLeft = 0
+    }
   }, [parser, languageId, value, resetNonce])
 
   useEffect(() => {

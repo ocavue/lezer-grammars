@@ -248,8 +248,13 @@ export function LanguageCommandModal({
 
     return () => {
       document.body.style.overflow = previousOverflow
-      previousFocusRef.current?.focus()
+      const toRestore = previousFocusRef.current
       previousFocusRef.current = null
+      if (toRestore) {
+        requestAnimationFrame(() => {
+          toRestore.focus()
+        })
+      }
     }
   }, [open, grammars, selectedId])
 
