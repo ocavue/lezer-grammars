@@ -1,0 +1,200 @@
+@precedence {
+  member,
+  power @right,
+  prefix,
+  range @left,
+  special @left,
+  times @left,
+  plus @left,
+  compare @left,
+  not,
+  and @left,
+  or @left,
+  formula @left,
+  rightAssign @left,
+  leftAssign @right,
+  equalAssign @right,
+  help @left,
+  else,
+  body
+}
+
+@top Program { sep* (statement sep+)* statement? }
+
+sep { newline | ";" }
+
+statement[@isGroup=Expression] { expression | EqualAssignment }
+
+EqualAssignment { expression !equalAssign "=" statement }
+
+expression[@isGroup=Expression] {
+  Number |
+  String |
+  RawString |
+  Boolean |
+  Null |
+  Constant |
+  VariableName |
+  FunctionName |
+  Dots |
+  NamespaceExpression |
+  ExtractExpression |
+  CallExpression |
+  Subset |
+  Subset2 |
+  ParenthesizedExpression |
+  Block |
+  FunctionDefinition |
+  IfStatement |
+  ForStatement |
+  WhileStatement |
+  RepeatStatement |
+  Break |
+  Next |
+  UnaryExpression |
+  BinaryExpression
+}
+
+Boolean { trueKeyword | falseKeyword }
+Null { nullKeyword }
+Constant { naKeyword | naIntegerKeyword | naRealKeyword | naCharacterKeyword | infKeyword | nanKeyword }
+Break { breakKeyword }
+Next { nextKeyword }
+
+VariableName { identifier | backtickName }
+
+FunctionName { functionName }
+
+Dots { dots }
+
+NamespaceExpression { Namespace (":::" | "::") (VariableName | String) }
+Namespace { identifier | backtickName | String }
+
+ExtractExpression { expression !member ("$" | "@") (PropertyName | String | ParenthesizedExpression) }
+PropertyName { identifier | backtickName | dots }
+
+CallExpression { expression !member ArgList }
+Subset { expression !member "[" arguments "]" }
+Subset2 { expression !member "[[" arguments "]" "]" }
+
+ArgList { "(" arguments ")" }
+
+arguments { Argument? ("," Argument?)* }
+
+Argument { expression | ArgumentName "=" expression? }
+
+ArgumentName { identifier | backtickName | String | dots | nullKeyword | functionName }
+
+ParenthesizedExpression { "(" statement ")" }
+
+Block { "{" sep* (statement sep+)* statement? braceClose }
+
+FunctionDefinition { (functionKeyword | "\\") ParamList !body statement }
+
+ParamList { "(" (Parameter ("," Parameter)*)? ")" }
+
+Parameter { (VariableName | Dots) ("=" expression)? }
+
+IfStatement { ifKeyword "(" statement ")" !body statement (!else elseKeyword !body statement)? }
+
+ForStatement { forKeyword "(" VariableName inKeyword statement ")" !body statement }
+
+WhileStatement { whileKeyword "(" statement ")" !body statement }
+
+RepeatStatement { repeatKeyword !body statement }
+
+UnaryExpression {
+  !prefix ("-" | "+") expression |
+  !not "!" expression |
+  !formula "~" expression |
+  !help "?" expression
+}
+
+BinaryExpression {
+  expression !power ("^" | "**") expression |
+  expression !range ":" expression |
+  expression !special (SpecialOperator | "|>") expression |
+  expression !times ("*" | "/") expression |
+  expression !plus ("+" | "-") expression |
+  expression !compare ("<" | ">" | "<=" | ">=" | "==" | "!=") expression |
+  expression !and ("&" | "&&") expression |
+  expression !or ("|" | "||") expression |
+  expression !formula "~" expression |
+  expression !rightAssign ("->" | "->>") expression |
+  expression !leftAssign ("<-" | "<<-" | ":=") expression |
+  expression !help "?" expression
+}
+
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+forKeyword[@name=for] { @specialize<identifier, "for"> }
+inKeyword[@name=in] { @specialize<identifier, "in"> }
+whileKeyword[@name=while] { @specialize<identifier, "while"> }
+repeatKeyword[@name=repeat] { @specialize<identifier, "repeat"> }
+functionKeyword[@name=function] { @specialize<identifier, "function"> }
+breakKeyword[@name=break] { @specialize<identifier, "break"> }
+nextKeyword[@name=next] { @specialize<identifier, "next"> }
+trueKeyword[@name=TRUE] { @specialize<identifier, "TRUE"> }
+falseKeyword[@name=FALSE] { @specialize<identifier, "FALSE"> }
+nullKeyword[@name=NULL] { @specialize<identifier, "NULL"> }
+naKeyword[@name=NA] { @specialize<identifier, "NA"> }
+naIntegerKeyword[@name=NA_integer_] { @specialize<identifier, "NA_integer_"> }
+naRealKeyword[@name=NA_real_] { @specialize<identifier, "NA_real_"> }
+naCharacterKeyword[@name=NA_character_] { @specialize<identifier, "NA_character_"> }
+infKeyword[@name=Inf] { @specialize<identifier, "Inf"> }
+nanKeyword[@name=NaN] { @specialize<identifier, "NaN"> }
+
+@context trackOperator from "./tokens.ts"
+
+@external specialize { identifier } specializeDots from "./tokens.ts" { dots }
+
+@external tokens functionNameTokenizer from "./tokens.ts" { functionName }
+
+@external tokens newlineTokenizer from "./tokens.ts" { newline }
+
+@external tokens rawStringTokenizer from "./tokens.ts" { RawString }
+
+@skip { space | Comment }
+
+@tokens {
+  space { ($[ \t\r\n\f] | "\u{a0}" | "\u{feff}")+ }
+
+  Comment { "#" ![\n]* }
+
+  identifierStart { $[a-zA-Z\u{a1}-\u{fefe}\u{ff00}-\u{10ffff}] }
+  identifierChar { $[a-zA-Z0-9._\u{a1}-\u{fefe}\u{ff00}-\u{10ffff}] }
+
+  identifier { identifierStart identifierChar* | "." ($[a-zA-Z._\u{a1}-\u{fefe}\u{ff00}-\u{10ffff}] identifierChar*)? }
+
+  backtickName { "`" (![`\\] | "\\" _)* "`" }
+
+  hex { $[0-9a-fA-F] }
+  exponent { $[eE] $[+\-]? @digit+ }
+
+  Number {
+    ((@digit+ ("." @digit*)? | "." @digit+) exponent? |
+     "0" $[xX] (hex+ ("." hex*)? | "." hex+) ($[pP] $[+\-]? @digit+)?) $[Li]?
+  }
+
+  String {
+    '"' (!["\\] | "\\" _)* '"' |
+    "'" (!['\\] | "\\" _)* "'"
+  }
+
+  SpecialOperator { "%" ![%\n]* "%" }
+
+  "\\"
+  "=" "," ";" "::" ":::" "$" "@"
+  "(" ")" "[" "[[" "]" "{"
+  braceClose[@name="}"] { "}" }
+  "-" "+" "!" "~" "?" "^" "**" ":" "|>" "*" "/"
+  "<" ">" "<=" ">=" "==" "!="
+  "&" "&&" "|" "||"
+  "->" "->>" "<-" "<<-" ":="
+
+  @precedence { Number, identifier }
+}
+
+@external propSource rHighlighting from "./highlight.ts"
+
+@detectDelim

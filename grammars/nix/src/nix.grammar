@@ -1,0 +1,190 @@
+@precedence {
+  select,
+  apply @left,
+  negate,
+  has,
+  concat @right,
+  times @left,
+  plus @left,
+  not,
+  update @right,
+  compare @left,
+  equal @left,
+  and @left,
+  or @left,
+  impl @right,
+  formal
+}
+
+@top Document { expr? }
+
+expr[@isGroup=Expression] {
+  Function |
+  AssertExpr |
+  WithExpr |
+  LetExpr |
+  IfExpr |
+  exprOp
+}
+
+Function {
+  param ":" expr
+}
+
+param {
+  Identifier |
+  Formals |
+  Formals "@" Identifier |
+  Identifier "@" Formals
+}
+
+Formals { "{" (Formal ("," Formal)* ("," Ellipsis?)? | Ellipsis)? "}" }
+
+Formal { Identifier ("?" expr)? }
+
+AssertExpr { assertKw expr ";" expr }
+
+WithExpr { withKw expr ";" expr }
+
+LetExpr { letKw binding* inKw expr }
+
+IfExpr { ifKw expr thenKw expr elseKw expr }
+
+exprOp {
+  BinaryExpr |
+  UnaryExpr |
+  HasAttrExpr |
+  app
+}
+
+BinaryExpr {
+  exprOp !impl "->" exprOp |
+  exprOp !or "||" exprOp |
+  exprOp !and "&&" exprOp |
+  exprOp !equal ("==" | "!=") exprOp |
+  exprOp !compare ("<" | ">" | "<=" | ">=") exprOp |
+  exprOp !update "//" exprOp |
+  exprOp !plus ("+" | "-") exprOp |
+  exprOp !times ("*" | "/") exprOp |
+  exprOp !concat "++" exprOp
+}
+
+UnaryExpr {
+  !not "!" exprOp |
+  !negate "-" exprOp
+}
+
+HasAttrExpr { exprOp !has "?" AttrPath }
+
+app { Apply | selectExpr }
+
+Apply { selectExpr (!apply selectExpr)+ }
+
+selectExpr { Select | simple }
+
+Select { simple !select "." AttrPath (orKw selectExpr)? }
+
+simple {
+  Identifier |
+  Integer |
+  Float |
+  String |
+  IndentedString |
+  Path |
+  SearchPath |
+  URI |
+  ParenthesizedExpr |
+  AttrSet |
+  RecAttrSet |
+  List |
+  Null |
+  Boolean
+}
+
+Null { @specialize<Identifier, "null"> }
+
+Boolean { @specialize<Identifier, "true" | "false"> }
+
+ParenthesizedExpr { "(" expr ")" }
+
+AttrSet { "{" binding* "}" }
+
+RecAttrSet { recKw "{" binding* "}" }
+
+List { "[" selectExpr* "]" }
+
+binding { Binding | Inherit }
+
+Binding { AttrPath "=" expr ";" }
+
+Inherit { inheritKw InheritFrom? attr* ";" }
+
+InheritFrom { "(" expr ")" }
+
+AttrPath { attr ("." attr)* }
+
+attr { Identifier | Null | Boolean | orKw | String | Interpolation }
+
+Interpolation { "${" expr "}" }
+
+Path { pathLiteral | pathStart Interpolation (pathFragment | Interpolation)* }
+
+@skip {} {
+  String { quote (stringContent | Escape | Interpolation)* quote }
+  IndentedString { indentedQuote (indentedContent | Escape | Interpolation)* indentedQuote }
+}
+
+assertKw[@name=assert] { @specialize<Identifier, "assert"> }
+withKw[@name=with] { @specialize<Identifier, "with"> }
+letKw[@name=let] { @specialize<Identifier, "let"> }
+inKw[@name=in] { @specialize<Identifier, "in"> }
+ifKw[@name=if] { @specialize<Identifier, "if"> }
+thenKw[@name=then] { @specialize<Identifier, "then"> }
+elseKw[@name=else] { @specialize<Identifier, "else"> }
+orKw[@name=or] { @specialize<Identifier, "or"> }
+recKw[@name=rec] { @specialize<Identifier, "rec"> }
+inheritKw[@name=inherit] { @specialize<Identifier, "inherit"> }
+
+@skip { space | Comment | BlockComment }
+
+@external tokens pathTokenizer from "./tokens.ts" {
+  pathLiteral,
+  pathStart,
+  pathFragment,
+  SearchPath,
+  URI
+}
+
+@external tokens stringTokenizer from "./tokens.ts" {
+  stringContent,
+  indentedContent,
+  Escape
+}
+
+@tokens {
+  space { $[ \t\n\r]+ }
+  Comment { "#" ![\n]* }
+  BlockComment { "/*" blockCommentRest }
+  blockCommentRest { ![*] blockCommentRest | "*" blockCommentAfterStar }
+  blockCommentAfterStar { "/" | "*" blockCommentAfterStar | ![/*] blockCommentRest }
+
+  Identifier { $[a-zA-Z_] $[a-zA-Z0-9_'\-]* }
+  Integer { @digit+ }
+  Float { (@digit+ "." @digit* | "0"? "." @digit+) ($[eE] $[+\-]? @digit+)? }
+  Ellipsis { "..." }
+
+  quote[@name='"'] { '"' }
+  indentedQuote[@name="''"] { "''" }
+
+  "${"
+  "(" ")" "{" "}" "[" "]"
+  "." "," ";" ":" "@" "=" "?"
+  "->" "||" "&&" "==" "!=" "<" ">" "<=" ">=" "//" "+" "-" "*" "/" "++" "!"
+
+  @precedence { Float, Integer, Identifier }
+  @precedence { Float, "." }
+  @precedence { BlockComment, "/" }
+  @precedence { Ellipsis, "." }
+}
+
+@external propSource nixHighlighting from "./highlight.ts"

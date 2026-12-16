@@ -1,0 +1,93 @@
+ 1 │ [
+   │ └─ "[" · punctuation
+   │    in Document › List
+ 2 │   "plain"
+   │   │     └─ "\"" · string
+   │   └─────── "\"" · string
+   │            in Document › List › String
+ 3 │   "escapes: \" \\ \n \t \$ \${not} $${literal}"
+   │   │         └┤│└┤│└┤│└┤│└┤│└┤└────────────────└─ "\"" · string      in Document › List › String
+   │   │          ││ ││ ││ ││ ││ │                 └─ String · string    in Document › List
+   │   │          ││ ││ ││ ││ ││ └─────────────────── Escape · string2   in Document › List › String
+   │   │          ││ ││ ││ ││ │└───────────────────── String · string    in Document › List
+   │   │          ││ ││ ││ ││ └────────────────────── Escape · string2   in Document › List › String
+   │   │          ││ ││ ││ │└──────────────────────── String · string    in Document › List
+   │   │          ││ ││ ││ └───────────────────────── Escape · string2   in Document › List › String
+   │   │          ││ ││ │└─────────────────────────── String · string    in Document › List
+   │   │          ││ ││ └──────────────────────────── Escape · string2   in Document › List › String
+   │   │          ││ │└────────────────────────────── String · string    in Document › List
+   │   │          ││ └─────────────────────────────── Escape · string2   in Document › List › String
+   │   │          │└───────────────────────────────── String · string    in Document › List
+   │   │          └────────────────────────────────── Escape · string2   in Document › List › String
+   │   └───────────────────────────────────────────── "\"" · string      in Document › List › String
+ 4 │   "interpolation ${name} and ${toString (1 + 2)}"
+   │   │              └┤└──┤│└───┤└┤└──────┤ ││ │ │││└─ "\"" · string               in Document › List › String
+   │   │               │   ││    │ │       │ ││ │ ││└── "}" · punctuation           in Document › List › String › Interpolation
+   │   │               │   ││    │ │       │ ││ │ │└─── ")" · punctuation           in Document › List › String › Interpolation › Apply › ParenthesizedExpr
+   │   │               │   ││    │ │       │ ││ │ └──── Integer · number            in Document › List › String › Interpolation › Apply › ParenthesizedExpr › BinaryExpr
+   │   │               │   ││    │ │       │ ││ └────── "+" · operator              in Document › List › String › Interpolation › Apply › ParenthesizedExpr › BinaryExpr
+   │   │               │   ││    │ │       │ │└──────── Integer · number            in Document › List › String › Interpolation › Apply › ParenthesizedExpr › BinaryExpr
+   │   │               │   ││    │ │       │ └───────── "(" · punctuation           in Document › List › String › Interpolation › Apply › ParenthesizedExpr
+   │   │               │   ││    │ │       └─────────── Identifier · variableName   in Document › List › String › Interpolation › Apply
+   │   │               │   ││    │ └─────────────────── "${" · punctuation          in Document › List › String › Interpolation
+   │   │               │   ││    └───────────────────── String · string             in Document › List
+   │   │               │   │└────────────────────────── "}" · punctuation           in Document › List › String › Interpolation
+   │   │               │   └─────────────────────────── Identifier · variableName   in Document › List › String › Interpolation
+   │   │               └─────────────────────────────── "${" · punctuation          in Document › List › String › Interpolation
+   │   └─────────────────────────────────────────────── "\"" · string               in Document › List › String
+ 5 │   "nested ${"inner ${deep}"}"
+   │   │       └┤│      └┤└──┤│││└─ "\"" · string               in Document › List › String
+   │   │        ││       │   │││└── "}" · punctuation           in Document › List › String › Interpolation
+   │   │        ││       │   ││└─── "\"" · string               in Document › List › String › Interpolation › String
+   │   │        ││       │   │└──── "}" · punctuation           in Document › List › String › Interpolation › String › Interpolation
+   │   │        ││       │   └───── Identifier · variableName   in Document › List › String › Interpolation › String › Interpolation
+   │   │        ││       └───────── "${" · punctuation          in Document › List › String › Interpolation › String › Interpolation
+   │   │        │└───────────────── "\"" · string               in Document › List › String › Interpolation › String
+   │   │        └────────────────── "${" · punctuation          in Document › List › String › Interpolation
+   │   └─────────────────────────── "\"" · string               in Document › List › String
+ 6 │   "multi
+   │   └─ "\"" · string
+   │      in Document › List › String
+ 7 │ line"
+   │     └─ "\"" · string
+   │        in Document › List › String
+ 8 │   "$ dollar alone $"
+   │   │                └─ "\"" · string
+   │   └────────────────── "\"" · string
+   │                       in Document › List › String
+ 9 │   ''
+   │   └┴─ "''" · string
+   │       in Document › List › IndentedString
+10 │     indented ${name}
+   │              └┤└──┤└─ "}" · punctuation
+   │               │   └── Identifier · variableName
+   │               └────── "${" · punctuation
+   │                       in Document › List › IndentedString › Interpolation
+11 │     escaped ''${name} and ''' and ''\n
+   │ └──────────┤└─┤└─────────┤└─┤└───┤└──┴─ Escape · string2          in Document › List › IndentedString
+   │            │  │          │  │    └───── IndentedString · string   in Document › List
+   │            │  │          │  └────────── Escape · string2          in Document › List › IndentedString
+   │            │  │          └───────────── IndentedString · string   in Document › List
+   │            │  └──────────────────────── Escape · string2          in Document › List › IndentedString
+   │            └─────────────────────────── IndentedString · string   in Document › List
+12 │     single ' quote and $$ signs
+   │ └─────────────────────────────┴─ IndentedString · string
+   │                                  in Document › List
+13 │   ''
+   │ └─└┴─ "''" · string             in Document › List › IndentedString
+   │    └─ IndentedString · string   in Document › List
+14 │   ''one line''
+   │   └┤        └┴─ "''" · string
+   │    └─────────── "''" · string
+   │                 in Document › List › IndentedString
+15 │   ''''
+   │   └┤└┴─ "''" · string
+   │    └─── "''" · string
+   │         in Document › List › IndentedString
+16 │   ""
+   │   │└─ "\"" · string
+   │   └── "\"" · string
+   │       in Document › List › String
+17 │ ]
+   │ └─ "]" · punctuation
+   │    in Document › List
