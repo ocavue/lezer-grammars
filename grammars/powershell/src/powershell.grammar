@@ -1,0 +1,386 @@
+@precedence {
+  postfix,
+  prefix,
+  range @left,
+  format @left,
+  times @left,
+  plus @left,
+  compare @left,
+  bitwise @left,
+  logic @left,
+  coalesce @right,
+  ternary @right
+}
+
+@top Script { statements }
+
+@skip { space | ignoredNewline | LineContinuation | Comment | BlockComment }
+
+statements { sep* (statement sep+ | blockStatement sep*)* statement? }
+
+anyStatement { statement | blockStatement }
+
+sep { ";" | newline }
+
+statement {
+  pipelineChain |
+  Assignment |
+  DoStatement |
+  ReturnStatement |
+  BreakStatement |
+  UsingStatement
+}
+
+blockStatement {
+  IfStatement |
+  WhileStatement |
+  ForStatement |
+  ForeachStatement |
+  SwitchStatement |
+  TryStatement |
+  TrapStatement |
+  FunctionDefinition |
+  ClassDefinition |
+  EnumDefinition |
+  NamedBlock |
+  ParamBlock |
+  LabeledStatement
+}
+
+Assignment { commaExpression (AssignOp | "=") anyStatement }
+
+pipelineChain { pipeline (("&&" | "||") pipeline)* "&"? }
+
+pipeline { pipelineElement | Pipeline }
+
+Pipeline { pipelineElement ("|" pipelineElement)+ }
+
+pipelineElement { Command | commaExpression Redirection* }
+
+Command {
+  CommandName argument* |
+  (callOperator | dotSource) commandTarget argument*
+}
+
+commandTarget { CommandName | postfixExpression }
+
+argument { Word | wordNumber | Parameter | postfixExpression concatWord? | "," | Redirection | StopParsing }
+
+StopParsing { stopParsing VerbatimText? }
+
+Redirection { RedirectOp redirectTarget | mergeRedirect }
+
+redirectTarget { Word | wordNumber | postfixExpression concatWord? }
+
+Block { "{" statements "}" }
+
+IfStatement {
+  ifKeyword ParenthesizedExpression Block
+  (elseifKeyword ParenthesizedExpression Block)*
+  (elseKeyword Block)?
+}
+
+WhileStatement { whileKeyword ParenthesizedExpression Block }
+
+DoStatement { doKeyword Block (whileKeyword | untilKeyword) ParenthesizedExpression }
+
+ForStatement { forKeyword ParenthesizedExpression Block }
+
+ForeachStatement {
+  foreachKeyword Parameter* "(" Variable inKeyword pipelineChain ")" Block
+}
+
+SwitchStatement { switchKeyword Parameter* (ParenthesizedExpression | Variable | String | Word) SwitchBody }
+
+SwitchBody { "{" sep* (SwitchClause sep*)* "}" }
+
+SwitchClause { (defaultKeyword | Word | wordNumber | postfixExpression) Block }
+
+TryStatement { tryKeyword Block CatchClause* FinallyClause? }
+
+CatchClause { catchKeyword (TypeLiteral ("," TypeLiteral)*)? Block }
+
+FinallyClause { finallyKeyword Block }
+
+TrapStatement { trapKeyword TypeLiteral? Block }
+
+FunctionDefinition { (functionKeyword | filterKeyword | workflowKeyword) FunctionName ParamList? Block }
+
+ParamBlock { attributes? paramKeyword ParamList }
+
+attributes { ((Attribute | TypeLiteral) ~cast)+ }
+
+ParamList { "(" (ParameterDeclaration ("," ParameterDeclaration)*)? ")" }
+
+ParameterDeclaration { attributes? Variable ("=" expression)? }
+
+NamedBlock { (beginKeyword | processKeyword | endKeyword | cleanKeyword | dynamicparamKeyword) Block }
+
+ClassDefinition { classKeyword ClassName (":" TypeName ("," TypeName)*)? ClassBody }
+
+ClassBody { "{" sep* (PropertyDefinition sep+ | MethodDefinition sep*)* PropertyDefinition? "}" }
+
+memberPrefix { (staticKeyword | hiddenKeyword | Attribute | TypeLiteral)* }
+
+PropertyDefinition { memberPrefix Variable ("=" expression)? }
+
+MethodDefinition { memberPrefix PropertyName ParamList (":" baseKeyword baseArguments)? Block }
+
+baseArguments[@name=ArgList] { "(" (expression ("," expression)*)? ")" }
+
+EnumDefinition { enumKeyword ClassName (":" TypeName)? EnumBody }
+
+EnumBody { "{" sep* (EnumMember sep+)* EnumMember? "}" }
+
+EnumMember { PropertyName ("=" expression)? }
+
+ReturnStatement { (returnKeyword | throwKeyword | exitKeyword) (pipelineChain | Assignment)? }
+
+BreakStatement { (breakKeyword | continueKeyword) LabelName? }
+
+UsingStatement { usingKeyword (namespaceKeyword | moduleKeyword | assemblyKeyword)? (Word | String)* }
+
+LabeledStatement { Label (ForeachStatement | ForStatement | WhileStatement | DoStatement | SwitchStatement) }
+
+commaExpression { expression | ArrayLiteral }
+
+ArrayLiteral { expression ("," expression)+ }
+
+expression[@isGroup=Expression] {
+  postfixExpression |
+  TypeLiteral ~cast |
+  Attribute ~cast |
+  UnaryExpression |
+  BinaryExpression |
+  CastExpression |
+  ConditionalExpression
+}
+
+postfixExpression {
+  primary |
+  MemberExpression |
+  CallExpression |
+  IndexExpression |
+  UpdateExpression
+}
+
+primary {
+  Variable |
+  Boolean |
+  Null |
+  Splat |
+  Number |
+  String |
+  HereString |
+  ParenthesizedExpression |
+  SubExpression |
+  ArrayExpression |
+  HashTable |
+  ScriptBlock
+}
+
+MemberExpression { (postfixExpression | TypeLiteral) !postfix memberOperator memberName }
+
+memberOperator { memberDot | staticMember }
+
+memberName { PropertyName | Variable | String | ParenthesizedExpression | SubExpression }
+
+CallExpression { (MemberExpression | IndexExpression) !postfix (ArgList | ScriptBlock) }
+
+ArgList { callStart (expression ("," expression)*)? ")" }
+
+IndexExpression { postfixExpression !postfix indexStart commaExpression "]" }
+
+UpdateExpression { postfixExpression !postfix ("++" | "--") }
+
+UnaryExpression {
+  (LogicOp | BitwiseOp | CompareOp | "-" | "+" | "!" | "," | "++" | "--") !prefix expression
+}
+
+CastExpression { attributes !prefix expression }
+
+BinaryExpression {
+  expression !range ".." expression |
+  expression !format FormatOp expression |
+  expression !times ("*" | "/" | "%") expression |
+  expression !plus ("+" | "-") expression |
+  expression !compare CompareOp expression |
+  expression !bitwise BitwiseOp expression |
+  expression !logic LogicOp expression |
+  expression !coalesce "??" expression
+}
+
+ConditionalExpression { expression !ternary "?" expression ":" expression }
+
+ParenthesizedExpression { "(" statements ")" }
+
+SubExpression { "$(" statements ")" }
+
+ArrayExpression { "@(" statements ")" }
+
+HashTable { "@{" sep* (HashEntry sep+)* HashEntry? "}" }
+
+HashEntry { (PropertyName | expression) "=" anyStatement }
+
+ScriptBlock { ("{" | blockStart) statements "}" }
+
+TypeLiteral { "[" TypeName "]" }
+
+Attribute { "[" TypeName attributeStart (AttributeArgument ("," AttributeArgument)*)? ")" "]" }
+
+AttributeArgument { PropertyName ("=" expression)? | expression }
+
+TypeName { typeNameWord ("[" (typeArgument ("," typeArgument)*)? ","* "]")* }
+
+typeArgument { TypeName | "[" TypeName "]" }
+
+@skip {} {
+  String {
+    doubleQuote (stringContent | Escape | Variable | Boolean | Null | SubExpression)* stringEnd |
+    singleQuote (singleContent | Escape)* singleEnd
+  }
+
+  HereString {
+    hereDoubleStart (hereContent | Escape | Variable | Boolean | Null | SubExpression)* hereDoubleEnd |
+    hereSingleStart hereSingleContent* hereSingleEnd
+  }
+}
+
+@external tokens stringTokenizer from "./tokens.ts" {
+  stringContent
+  singleContent
+  hereContent
+  hereSingleContent
+  Escape
+  stringEnd[@name='"']
+  singleEnd[@name="'"]
+  hereDoubleEnd[@name='"@']
+  hereSingleEnd[@name="'@"]
+}
+
+@external tokens lineTokenizer from "./tokens.ts" {
+  newline
+  ignoredNewline
+  LineContinuation
+}
+
+@external tokens postfixTokenizer from "./tokens.ts" {
+  memberDot[@name="."]
+  staticMember[@name="::"]
+  indexStart[@name="["]
+  callStart[@name="("]
+  attributeStart[@name="("]
+  blockStart[@name="{"]
+}
+
+@external tokens wordTokenizer from "./tokens.ts" {
+  ifKeyword[@name=if]
+  elseifKeyword[@name=elseif]
+  elseKeyword[@name=else]
+  whileKeyword[@name=while]
+  untilKeyword[@name=until]
+  doKeyword[@name=do]
+  forKeyword[@name=for]
+  foreachKeyword[@name=foreach]
+  inKeyword[@name=in]
+  switchKeyword[@name=switch]
+  defaultKeyword[@name=default]
+  tryKeyword[@name=try]
+  catchKeyword[@name=catch]
+  finallyKeyword[@name=finally]
+  trapKeyword[@name=trap]
+  functionKeyword[@name=function]
+  filterKeyword[@name=filter]
+  workflowKeyword[@name=workflow]
+  paramKeyword[@name=param]
+  beginKeyword[@name=begin]
+  processKeyword[@name=process]
+  endKeyword[@name=end]
+  cleanKeyword[@name=clean]
+  dynamicparamKeyword[@name=dynamicparam]
+  classKeyword[@name=class]
+  enumKeyword[@name=enum]
+  staticKeyword[@name=static]
+  hiddenKeyword[@name=hidden]
+  returnKeyword[@name=return]
+  throwKeyword[@name=throw]
+  exitKeyword[@name=exit]
+  breakKeyword[@name=break]
+  continueKeyword[@name=continue]
+  usingKeyword[@name=using]
+  baseKeyword[@name=base]
+  namespaceKeyword[@name=namespace]
+  moduleKeyword[@name=module]
+  assemblyKeyword[@name=assembly]
+  hereDoubleStart[@name='@"']
+  hereSingleStart[@name="@'"]
+  callOperator[@name=CallOperator]
+  dotSource[@name=CallOperator]
+  stopParsing[@name="--%"]
+  VerbatimText
+  RedirectOp
+  mergeRedirect[@name=RedirectOp]
+  CommandName
+  Word
+  concatWord[@name=Word]
+  Parameter
+  FunctionName
+  ClassName
+  PropertyName
+  typeNameWord[@name=Identifier]
+  Label
+  LabelName
+  CompareOp
+  LogicOp
+  BitwiseOp
+  FormatOp
+  wordNumber[@name=Number]
+}
+
+@external specialize { Variable } specializeVariable from "./tokens.ts" {
+  Boolean,
+  Null
+}
+
+@tokens {
+  space { $[ \t\u000b\u000c ﻿]+ }
+
+  Comment { "#" ![\n]* }
+
+  BlockComment { "<#" blockCommentRest }
+
+  blockCommentRest { ![#] blockCommentRest | "#" blockCommentAfterHash }
+
+  blockCommentAfterHash { ">" | "#" blockCommentAfterHash | ![>#] blockCommentRest }
+
+  varChar { $[a-zA-Z0-9_] | $[\u00c0-\u2017\u2020-\uffff] }
+
+  Variable { "$" (varChar+ (":" varChar+)? | "{" ![}]* "}" | $[$?^]) }
+
+  Splat { "@" varChar+ }
+
+  digits { @digit+ }
+
+  numberSuffix { $[lLdDnN] | $[uU] $[lLyYsS]? | $[yYsS] }
+
+  multiplier { $[kKmMgGtTpP] $[bB] }
+
+  Number {
+    (digits ("." digits)? | "." digits) ($[eE] $[+\-]? digits)? numberSuffix? multiplier? |
+    "0" $[xX] $[0-9a-fA-F]+ numberSuffix? multiplier? |
+    "0" $[bB] $[01]+ numberSuffix? multiplier?
+  }
+
+  doubleQuote[@name='"'] { '"' | "\u201c" | "\u201d" }
+
+  singleQuote[@name="'"] { "'" }
+
+  AssignOp { "+=" | "-=" | "*=" | "/=" | "%=" | "??=" }
+
+  @precedence { AssignOp, "??", "?" }
+
+  "$(" "@(" "@{" "(" ")" "{" "}" "[" "]" "," ";" "=" ".." ":" "?" "??"
+  "+" "-" "*" "/" "%" "!" "++" "--" "|" "&" "&&" "||"
+}
+
+@external propSource powershellHighlighting from "./highlight.ts"

@@ -1,0 +1,199 @@
+ 1 │ <#
+   │ └┴─ BlockComment · comment
+   │     in Script
+ 2 │ .SYNOPSIS
+   │ └───────┴─ BlockComment · comment
+   │            in Script
+ 3 │   Reports large files in a folder.
+   │ └────────────────────────────────┴─ BlockComment · comment
+   │                                     in Script
+ 4 │ #>
+   │ └┴─ BlockComment · comment
+   │     in Script
+ 5 │ using namespace System.IO
+   │ └───┤ └───────┤ └───────┴─ Word
+   │     │         └─────────── namespace · keyword
+   │     └───────────────────── using · keyword
+   │                            in Script › UsingStatement
+ 6 │
+ 7 │ function Get-LargeFile {
+   │ └──────┤ └───────────┤ └─ "{" · punctuation                        in Script › FunctionDefinition › Block
+   │        │             └─── FunctionName · variableName.definition   in Script › FunctionDefinition
+   │        └───────────────── function · keyword                       in Script › FunctionDefinition
+ 8 │   [CmdletBinding()]
+   │   │└───────────┤││└─ "]" · punctuation   in Script › FunctionDefinition › Block › ParamBlock › Attribute
+   │   │            ││└── ")" · punctuation   in Script › FunctionDefinition › Block › ParamBlock › Attribute
+   │   │            │└─── "(" · punctuation   in Script › FunctionDefinition › Block › ParamBlock › Attribute
+   │   │            └──── Identifier · meta   in Script › FunctionDefinition › Block › ParamBlock › Attribute › TypeName
+   │   └───────────────── "[" · punctuation   in Script › FunctionDefinition › Block › ParamBlock › Attribute
+ 9 │   param(
+   │   └───┤└─ "(" · punctuation   in Script › FunctionDefinition › Block › ParamBlock › ParamList
+   │       └── param · keyword     in Script › FunctionDefinition › Block › ParamBlock
+10 │     [Parameter(Mandatory)]
+   │     │└───────┤│└───────┤│└─ "]" · punctuation             in Script › FunctionDefinition › Block › ParamBlock › ParamList › ParameterDeclaration › Attribute
+   │     │        ││        │└── ")" · punctuation             in Script › FunctionDefinition › Block › ParamBlock › ParamList › ParameterDeclaration › Attribute
+   │     │        ││        └─── PropertyName · propertyName   in Script › FunctionDefinition › Block › ParamBlock › ParamList › ParameterDeclaration › Attribute › AttributeArgument
+   │     │        │└──────────── "(" · punctuation             in Script › FunctionDefinition › Block › ParamBlock › ParamList › ParameterDeclaration › Attribute
+   │     │        └───────────── Identifier · meta             in Script › FunctionDefinition › Block › ParamBlock › ParamList › ParameterDeclaration › Attribute › TypeName
+   │     └────────────────────── "[" · punctuation             in Script › FunctionDefinition › Block › ParamBlock › ParamList › ParameterDeclaration › Attribute
+11 │     [string]$Path,
+   │     │└────┤│└───┤└─ "," · punctuation                    in Script › FunctionDefinition › Block › ParamBlock › ParamList
+   │     │     ││    └── Variable · variableName.definition   in Script › FunctionDefinition › Block › ParamBlock › ParamList › ParameterDeclaration
+   │     │     │└─────── "]" · punctuation                    in Script › FunctionDefinition › Block › ParamBlock › ParamList › ParameterDeclaration › TypeLiteral
+   │     │     └──────── Identifier · typeName                in Script › FunctionDefinition › Block › ParamBlock › ParamList › ParameterDeclaration › TypeLiteral › TypeName
+   │     └────────────── "[" · punctuation                    in Script › FunctionDefinition › Block › ParamBlock › ParamList › ParameterDeclaration › TypeLiteral
+12 │
+13 │     [long]$MinSize = 10MB
+   │     │└──┤│└──────┤ │ └──┴─ Number · number                      in Script › FunctionDefinition › Block › ParamBlock › ParamList › ParameterDeclaration
+   │     │   ││       │ └────── "=" · operator                       in Script › FunctionDefinition › Block › ParamBlock › ParamList › ParameterDeclaration
+   │     │   ││       └──────── Variable · variableName.definition   in Script › FunctionDefinition › Block › ParamBlock › ParamList › ParameterDeclaration
+   │     │   │└──────────────── "]" · punctuation                    in Script › FunctionDefinition › Block › ParamBlock › ParamList › ParameterDeclaration › TypeLiteral
+   │     │   └───────────────── Identifier · typeName                in Script › FunctionDefinition › Block › ParamBlock › ParamList › ParameterDeclaration › TypeLiteral › TypeName
+   │     └───────────────────── "[" · punctuation                    in Script › FunctionDefinition › Block › ParamBlock › ParamList › ParameterDeclaration › TypeLiteral
+14 │   )
+   │   └─ ")" · punctuation
+   │      in Script › FunctionDefinition › Block › ParamBlock › ParamList
+15 │
+16 │   $files = Get-ChildItem -Path $Path -File -Recurse |
+   │   └────┤ │ └───────────┤ └───┤ └───┤ └───┤ └──────┤ └─ "|" · operator               in Script › FunctionDefinition › Block › Assignment › Pipeline
+   │        │ │             │     │     │     │        └─── Parameter · propertyName     in Script › FunctionDefinition › Block › Assignment › Pipeline › Command
+   │        │ │             │     │     │     └──────────── Parameter · propertyName     in Script › FunctionDefinition › Block › Assignment › Pipeline › Command
+   │        │ │             │     │     └────────────────── Variable · variableName      in Script › FunctionDefinition › Block › Assignment › Pipeline › Command
+   │        │ │             │     └──────────────────────── Parameter · propertyName     in Script › FunctionDefinition › Block › Assignment › Pipeline › Command
+   │        │ │             └────────────────────────────── CommandName · variableName   in Script › FunctionDefinition › Block › Assignment › Pipeline › Command
+   │        │ └──────────────────────────────────────────── "=" · operator               in Script › FunctionDefinition › Block › Assignment
+   │        └────────────────────────────────────────────── Variable · variableName      in Script › FunctionDefinition › Block › Assignment
+17 │     Where-Object { $_.Length -ge $MinSize } |
+   │     └──────────┤ │ └┤│└────┤ └─┤ └──────┤ │ └─ "|" · operator                in Script › FunctionDefinition › Block › Assignment › Pipeline
+   │                │ │  ││     │   │        │ └─── "}" · punctuation             in Script › FunctionDefinition › Block › Assignment › Pipeline › Command › ScriptBlock
+   │                │ │  ││     │   │        └───── Variable · variableName       in Script › FunctionDefinition › Block › Assignment › Pipeline › Command › ScriptBlock › BinaryExpression
+   │                │ │  ││     │   └────────────── CompareOp · operator          in Script › FunctionDefinition › Block › Assignment › Pipeline › Command › ScriptBlock › BinaryExpression
+   │                │ │  ││     └────────────────── PropertyName · propertyName   in Script › FunctionDefinition › Block › Assignment › Pipeline › Command › ScriptBlock › BinaryExpression › MemberExpression
+   │                │ │  │└──────────────────────── "." · operator                in Script › FunctionDefinition › Block › Assignment › Pipeline › Command › ScriptBlock › BinaryExpression › MemberExpression
+   │                │ │  └───────────────────────── Variable · variableName       in Script › FunctionDefinition › Block › Assignment › Pipeline › Command › ScriptBlock › BinaryExpression › MemberExpression
+   │                │ └──────────────────────────── "{" · punctuation             in Script › FunctionDefinition › Block › Assignment › Pipeline › Command › ScriptBlock
+   │                └────────────────────────────── CommandName · variableName    in Script › FunctionDefinition › Block › Assignment › Pipeline › Command
+18 │     Sort-Object Length -Descending
+   │     └─────────┤ └────┤ └─────────┴─ Parameter · propertyName
+   │               │      └───────────── Word
+   │               └──────────────────── CommandName · variableName
+   │                                     in Script › FunctionDefinition › Block › Assignment › Pipeline › Command
+19 │
+20 │   foreach ($file in $files) {
+   │   └─────┤ │└───┤ └┤ └────┤│ └─ "{" · punctuation         in Script › FunctionDefinition › Block › ForeachStatement › Block
+   │         │ │    │  │      │└─── ")" · punctuation         in Script › FunctionDefinition › Block › ForeachStatement
+   │         │ │    │  │      └──── Variable · variableName   in Script › FunctionDefinition › Block › ForeachStatement
+   │         │ │    │  └─────────── in · keyword              in Script › FunctionDefinition › Block › ForeachStatement
+   │         │ │    └────────────── Variable · variableName   in Script › FunctionDefinition › Block › ForeachStatement
+   │         │ └─────────────────── "(" · punctuation         in Script › FunctionDefinition › Block › ForeachStatement
+   │         └───────────────────── foreach · keyword         in Script › FunctionDefinition › Block › ForeachStatement
+21 │     [pscustomobject]@{
+   │     │└────────────┤│└┴─ "@{" · punctuation      in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable
+   │     │             │└─── "]" · punctuation       in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › TypeLiteral
+   │     │             └──── Identifier · typeName   in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › TypeLiteral › TypeName
+   │     └────────────────── "[" · punctuation       in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › TypeLiteral
+22 │       Name = $file.Name
+   │       └──┤ │ └───┤│└──┴─ PropertyName · propertyName   in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › MemberExpression
+   │          │ │     │└───── "." · operator                in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › MemberExpression
+   │          │ │     └────── Variable · variableName       in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › MemberExpression
+   │          │ └──────────── "=" · operator                in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry
+   │          └────────────── PropertyName · propertyName   in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry
+23 │       SizeMB = [Math]::Round($file.Length / 1MB, 2)
+   │       └────┤ │ │└──┤│└┤└───┤│└───┤│└────┤ │ └─┤│ │└─ ")" · punctuation             in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › ArgList
+   │            │ │ │   ││ │    ││    ││     │ │   ││ └── Number · number               in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › ArgList
+   │            │ │ │   ││ │    ││    ││     │ │   │└──── "," · punctuation             in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › ArgList
+   │            │ │ │   ││ │    ││    ││     │ │   └───── Number · number               in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › ArgList › BinaryExpression
+   │            │ │ │   ││ │    ││    ││     │ └───────── "/" · operator                in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › ArgList › BinaryExpression
+   │            │ │ │   ││ │    ││    ││     └─────────── PropertyName · propertyName   in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › ArgList › BinaryExpression › MemberExpression
+   │            │ │ │   ││ │    ││    │└───────────────── "." · operator                in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › ArgList › BinaryExpression › MemberExpression
+   │            │ │ │   ││ │    ││    └────────────────── Variable · variableName       in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › ArgList › BinaryExpression › MemberExpression
+   │            │ │ │   ││ │    │└─────────────────────── "(" · punctuation             in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › ArgList
+   │            │ │ │   ││ │    └──────────────────────── PropertyName · propertyName   in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › MemberExpression
+   │            │ │ │   ││ └───────────────────────────── "::" · operator               in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › MemberExpression
+   │            │ │ │   │└─────────────────────────────── "]" · punctuation             in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › MemberExpression › TypeLiteral
+   │            │ │ │   └──────────────────────────────── Identifier · typeName         in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › MemberExpression › TypeLiteral › TypeName
+   │            │ │ └──────────────────────────────────── "[" · punctuation             in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › MemberExpression › TypeLiteral
+   │            │ └────────────────────────────────────── "=" · operator                in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry
+   │            └──────────────────────────────────────── PropertyName · propertyName   in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry
+24 │       Modified = $file.LastWriteTime.ToString('yyyy-MM-dd')
+   │       └──────┤ │ └───┤│└───────────┤│└──────┤││          │└─ ")" · punctuation             in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › ArgList
+   │              │ │     ││            ││       │││          └── "'" · string                  in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › ArgList › String
+   │              │ │     ││            ││       ││└───────────── "'" · string                  in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › ArgList › String
+   │              │ │     ││            ││       │└────────────── "(" · punctuation             in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › ArgList
+   │              │ │     ││            ││       └─────────────── PropertyName · propertyName   in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › MemberExpression
+   │              │ │     ││            │└─────────────────────── "." · operator                in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › MemberExpression
+   │              │ │     ││            └──────────────────────── PropertyName · propertyName   in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › MemberExpression › MemberExpression
+   │              │ │     │└───────────────────────────────────── "." · operator                in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › MemberExpression › MemberExpression
+   │              │ │     └────────────────────────────────────── Variable · variableName       in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry › CallExpression › MemberExpression › MemberExpression
+   │              │ └──────────────────────────────────────────── "=" · operator                in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry
+   │              └────────────────────────────────────────────── PropertyName · propertyName   in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable › HashEntry
+25 │     }
+   │     └─ "}" · punctuation
+   │        in Script › FunctionDefinition › Block › ForeachStatement › Block › CastExpression › HashTable
+26 │   }
+   │   └─ "}" · punctuation
+   │      in Script › FunctionDefinition › Block › ForeachStatement › Block
+27 │ }
+   │ └─ "}" · punctuation
+   │    in Script › FunctionDefinition › Block
+28 │
+29 │ $report = Get-LargeFile -Path $env:TEMP -MinSize 1GB
+   │ └─────┤ │ └───────────┤ └───┤ └───────┤ └──────┤ └─┴─ Number · number              in Script › Assignment › Command
+   │       │ │             │     │         │        └───── Parameter · propertyName     in Script › Assignment › Command
+   │       │ │             │     │         └────────────── Variable · variableName      in Script › Assignment › Command
+   │       │ │             │     └──────────────────────── Parameter · propertyName     in Script › Assignment › Command
+   │       │ │             └────────────────────────────── CommandName · variableName   in Script › Assignment › Command
+   │       │ └──────────────────────────────────────────── "=" · operator               in Script › Assignment
+   │       └────────────────────────────────────────────── Variable · variableName      in Script › Assignment
+30 │ if ($report.Count -eq 0) {
+   │ └┤ │└─────┤│└───┤ └─┤ ││ └─ "{" · punctuation             in Script › IfStatement › Block
+   │  │ │      ││    │   │ │└─── ")" · punctuation             in Script › IfStatement › ParenthesizedExpression
+   │  │ │      ││    │   │ └──── Number · number               in Script › IfStatement › ParenthesizedExpression › BinaryExpression
+   │  │ │      ││    │   └────── CompareOp · operator          in Script › IfStatement › ParenthesizedExpression › BinaryExpression
+   │  │ │      ││    └────────── PropertyName · propertyName   in Script › IfStatement › ParenthesizedExpression › BinaryExpression › MemberExpression
+   │  │ │      │└─────────────── "." · operator                in Script › IfStatement › ParenthesizedExpression › BinaryExpression › MemberExpression
+   │  │ │      └──────────────── Variable · variableName       in Script › IfStatement › ParenthesizedExpression › BinaryExpression › MemberExpression
+   │  │ └─────────────────────── "(" · punctuation             in Script › IfStatement › ParenthesizedExpression
+   │  └───────────────────────── if · keyword                  in Script › IfStatement
+31 │   Write-Host 'No large files found.' -ForegroundColor Green
+   │   └────────┤ │                     │ └──────────────┤ └───┴─ Word                         in Script › IfStatement › Block › Command
+   │            │ │                     │                └─────── Parameter · propertyName     in Script › IfStatement › Block › Command
+   │            │ │                     └──────────────────────── "'" · string                 in Script › IfStatement › Block › Command › String
+   │            │ └────────────────────────────────────────────── "'" · string                 in Script › IfStatement › Block › Command › String
+   │            └──────────────────────────────────────────────── CommandName · variableName   in Script › IfStatement › Block › Command
+32 │ } else {
+   │ │ └──┤ └─ "{" · punctuation   in Script › IfStatement › Block
+   │ │    └─── else · keyword      in Script › IfStatement
+   │ └──────── "}" · punctuation   in Script › IfStatement › Block
+33 │   $summary = @"
+   │   └──────┤ │ └┴─ "@\"" · string            in Script › IfStatement › Block › Assignment › HereString
+   │          │ └──── "=" · operator            in Script › IfStatement › Block › Assignment
+   │          └────── Variable · variableName   in Script › IfStatement › Block › Assignment
+34 │ Found $($report.Count) files in $env:TEMP
+   │       └┤└─────┤│└───┤│└────────┤└───────┴─ Variable · variableName       in Script › IfStatement › Block › Assignment › HereString
+   │        │      ││    ││         └────────── HereString · string           in Script › IfStatement › Block › Assignment
+   │        │      ││    │└──────────────────── ")" · punctuation             in Script › IfStatement › Block › Assignment › HereString › SubExpression
+   │        │      ││    └───────────────────── PropertyName · propertyName   in Script › IfStatement › Block › Assignment › HereString › SubExpression › MemberExpression
+   │        │      │└────────────────────────── "." · operator                in Script › IfStatement › Block › Assignment › HereString › SubExpression › MemberExpression
+   │        │      └─────────────────────────── Variable · variableName       in Script › IfStatement › Block › Assignment › HereString › SubExpression › MemberExpression
+   │        └────────────────────────────────── "$(" · punctuation            in Script › IfStatement › Block › Assignment › HereString › SubExpression
+35 │ "@
+   │ └┴─ "\"@" · string        in Script › IfStatement › Block › Assignment › HereString
+   │  └─ HereString · string   in Script › IfStatement › Block › Assignment
+36 │   Write-Warning $summary
+   │   └───────────┤ └──────┴─ Variable · variableName
+   │               └────────── CommandName · variableName
+   │                           in Script › IfStatement › Block › Command
+37 │   $report | Export-Csv -Path .\report.csv -NoTypeInformation 2>&1 > $null
+   │   └─────┤ │ └────────┤ └───┤ └──────────┤ └────────────────┤ └──┤ │ └───┴─ Null · keyword               in Script › IfStatement › Block › Pipeline › Command › Redirection
+   │         │ │          │     │            │                  │    │ └─────── RedirectOp · operator        in Script › IfStatement › Block › Pipeline › Command › Redirection
+   │         │ │          │     │            │                  │    └───────── RedirectOp · operator        in Script › IfStatement › Block › Pipeline › Command › Redirection
+   │         │ │          │     │            │                  └────────────── Parameter · propertyName     in Script › IfStatement › Block › Pipeline › Command
+   │         │ │          │     │            └───────────────────────────────── Word                         in Script › IfStatement › Block › Pipeline › Command
+   │         │ │          │     └────────────────────────────────────────────── Parameter · propertyName     in Script › IfStatement › Block › Pipeline › Command
+   │         │ │          └──────────────────────────────────────────────────── CommandName · variableName   in Script › IfStatement › Block › Pipeline › Command
+   │         │ └─────────────────────────────────────────────────────────────── "|" · operator               in Script › IfStatement › Block › Pipeline
+   │         └───────────────────────────────────────────────────────────────── Variable · variableName      in Script › IfStatement › Block › Pipeline
+38 │ }
+   │ └─ "}" · punctuation
+   │    in Script › IfStatement › Block
