@@ -46,6 +46,7 @@ You can also install the package of a single language, such as `@lezer-grammars/
 - [`@lezer-grammars/properties`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/properties)
 - [`@lezer-grammars/protobuf`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/protobuf)
 - [`@lezer-grammars/python`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/python)
+- [`@lezer-grammars/ruby`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ruby)
 - [`@lezer-grammars/rust`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/rust)
 - [`@lezer-grammars/sass`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/sass)
 - [`@lezer-grammars/shellsession`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/shellsession)

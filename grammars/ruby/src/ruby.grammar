@@ -1,0 +1,545 @@
+@precedence {
+  member,
+  call,
+  prefix @right,
+  exp @right,
+  negate @right,
+  times @left,
+  plus @left,
+  shift @left,
+  bitAnd @left,
+  bitOr @left,
+  compare @left,
+  equal @left,
+  and @left,
+  or @left,
+  range @left,
+  ternary @right,
+  assign @right,
+  defined @right,
+  not @right,
+  keywordLogic @left,
+  command,
+  modifier @left
+}
+
+@top Program { body }
+
+@skip { space | ignoredNewline | lineContinuation | Comment | BlockComment | DataSection | HeredocBody }
+
+body { sep* (statement sep+)* statement? }
+
+sep { newline | ";" }
+
+statement {
+  expression |
+  MatchPattern |
+  IfModifier |
+  UnlessModifier |
+  WhileModifier |
+  UntilModifier |
+  RescueModifier |
+  Alias |
+  Undef |
+  BeginBlock |
+  EndBlock
+}
+
+IfModifier { statement !modifier ifModifier expression }
+UnlessModifier { statement !modifier unlessModifier expression }
+WhileModifier { statement !modifier whileModifier expression }
+UntilModifier { statement !modifier untilModifier expression }
+RescueModifier { statement !modifier rescueModifier expression }
+
+Alias { aliasKeyword aliasName aliasName }
+
+Undef { undefKeyword aliasName ("," aliasName)* }
+
+aliasName { MethodName | Symbol | DynamicSymbol | GlobalVariable }
+
+BeginBlock { BEGINKeyword blockOpen body "}" }
+
+EndBlock { ENDKeyword blockOpen body "}" }
+
+expression {
+  arg |
+  Command |
+  CommandChain |
+  CommandAssignment |
+  MultipleAssignment |
+  NotExpression |
+  KeywordBinary |
+  ReturnStatement |
+  EndlessCommandDefinition
+}
+
+NotExpression[@name=UnaryExpression] { notKeyword !not expression }
+
+KeywordBinary[@name=BinaryExpression] { expression !keywordLogic (andKeyword | orKeyword) expression }
+
+ReturnStatement { (returnKeyword | breakKeyword | nextKeyword) !command commandArgs? }
+
+MatchPattern { arg "=>" pattern }
+
+Command { commandTarget !command commandArgs CommandBlock? }
+
+CommandBlock[@name=DoBlock] { doCommand (sep? BlockParameters)? bodyStatement endKeyword }
+
+CommandChain[@name=CallExpression] { (Command | CommandChain) !member ("." | "&.") PropertyName ArgList? block? }
+
+commandTarget { VariableName | Constant | MemberExpression | ScopeExpression | superKeyword | yieldKeyword }
+
+CommandAssignment[@name=Assignment] { primary !assign "=" (Command | multipleValues) | primary !assign UpdateOp Command }
+
+MultipleAssignment { leftList "=" (arg | Command | multipleValues) }
+
+leftList { leftItem "," (leftItem ("," leftItem)* ","?)? | SplatTarget }
+
+SplatTarget[@name=Splat] { splat primary? }
+
+leftItem { primary | SplatTarget | LeftGroup }
+
+LeftGroup { parenOpen leftList ")" }
+
+multipleValues { rightItem ("," rightItem)+ | Splat }
+
+rightItem { arg | Splat }
+
+arg {
+  primary |
+  UnaryExpression |
+  BinaryExpression |
+  ConditionalExpression |
+  RangeExpression |
+  Assignment |
+  OperatorAssignment |
+  DefinedExpression |
+  NotCall
+}
+
+NotCall[@name=UnaryExpression] { notKeyword !call parenOpen body ")" }
+
+UnaryExpression {
+  (unaryPlus | "!" | "~" | pin) !prefix arg |
+  unaryMinus !negate arg
+}
+
+BinaryExpression {
+  arg !exp starStar arg |
+  arg !times (star | divide | percent) arg |
+  arg !plus (plus | minus) arg |
+  arg !shift (shiftLeft | ">>") arg |
+  arg !bitAnd amp arg |
+  arg !bitOr ("|" | caret) arg |
+  arg !compare ("<" | "<=" | ">" | ">=") arg |
+  arg !equal ("==" | "!=" | "===" | "=~" | "!~" | "<=>") arg |
+  arg !and "&&" arg |
+  arg !or "||" arg
+}
+
+ConditionalExpression { arg !ternary ternaryQuestion arg ternaryColon arg }
+
+RangeExpression {
+  arg !range (".." | "...") arg |
+  arg !range (".." | "...") |
+  beginlessRange !range arg
+}
+
+Assignment { primary !assign "=" arg }
+
+OperatorAssignment { primary !assign UpdateOp arg }
+
+DefinedExpression { definedKeyword !defined arg }
+
+primary {
+  VariableName |
+  Constant |
+  InstanceVariable |
+  ClassVariable |
+  GlobalVariable |
+  Number |
+  Character |
+  Symbol |
+  DynamicSymbol |
+  String+ |
+  Regex |
+  StringArray |
+  SymbolArray |
+  CommandString |
+  HeredocMarker |
+  Self |
+  Nil |
+  Boolean |
+  PseudoConstant |
+  ScopeExpression |
+  MemberExpression |
+  CallExpression |
+  IndexExpression |
+  ParenthesizedExpression |
+  Array |
+  Hash |
+  Lambda |
+  IfStatement |
+  UnlessStatement |
+  WhileStatement |
+  UntilStatement |
+  ForStatement |
+  CaseStatement |
+  BeginStatement |
+  MethodDefinition |
+  ClassDefinition |
+  SingletonClass |
+  ModuleDefinition |
+  redoKeyword |
+  retryKeyword |
+  superKeyword |
+  yieldKeyword
+}
+
+Self { selfKeyword }
+
+Nil { nilKeyword }
+
+Boolean { trueKeyword | falseKeyword }
+
+PseudoConstant { fileKeyword | lineKeyword | encodingKeyword }
+
+ScopeExpression { primary !member scope Constant | topScope Constant }
+
+MemberExpression { primary !member ("." | "&." | scope) PropertyName }
+
+CallExpression {
+  callee !call ArgList block? |
+  callee !call block |
+  primary !member ("." | "&.") ArgList block?
+}
+
+callee { VariableName | Constant | MemberExpression | ScopeExpression | superKeyword | yieldKeyword }
+
+IndexExpression { primary !call indexOpen argItems? "]" }
+
+ParenthesizedExpression { parenOpen body ")" }
+
+Array { arrayOpen argItems? "]" }
+
+Hash { hashOpen (hashItem ("," hashItem)* ","?)? "}" }
+
+hashItem { Pair | DoubleSplat }
+
+Pair {
+  Label pairValue? |
+  LabelString arg |
+  arg "=>" arg
+}
+
+pairValue { arg ("=>" VariableName)? }
+
+ArgList { callParen argItems? ")" }
+
+argItems { argItem ("," argItem)* ","? }
+
+argItem { commandArgItem | "..." }
+
+commandArgItem { arg | Pair | Splat | DoubleSplat | BlockArgument }
+
+commandArgs { commandArgItem ("," commandArgItem)* | NestedCommand }
+
+NestedCommand[@name=Command] { commandTarget !command commandArgs }
+
+Splat { splat arg? }
+
+DoubleSplat { doubleSplat arg? }
+
+BlockArgument { blockAmp arg? }
+
+block { Block | DoBlock }
+
+Block { blockOpen BlockParameters? body "}" }
+
+DoBlock { doKeyword (sep? BlockParameters)? bodyStatement endKeyword }
+
+BlockParameters { "|" (blockParam ("," blockParam)* ","?)? (";" VariableName ("," VariableName)*)? "|" | "||" }
+
+blockParam {
+  VariableName |
+  BlockOptionalParameter[@name=OptionalParameter] { VariableName "=" primary } |
+  KeywordParameter |
+  SplatParameter |
+  DoubleSplatParameter |
+  BlockParameter |
+  DestructuredParameter
+}
+
+DestructuredParameter { parenOpen destructuredItem ("," destructuredItem)* ")" }
+
+destructuredItem { VariableName | SplatParameter | DestructuredParameter }
+
+Lambda { "->" (ParamList | lambdaParam ("," lambdaParam)*)? block }
+
+lambdaParam { VariableName | SplatParameter | DoubleSplatParameter | BlockParameter }
+
+MethodDefinition {
+  defKeyword methodHead (
+    ParamList? "=" arg |
+    ParamList bodyStatement endKeyword |
+    (param ("," param)*)? sep bodyStatement endKeyword
+  )
+}
+
+EndlessCommandDefinition[@name=MethodDefinition] { defKeyword methodHead ParamList? "=" Command }
+
+methodHead { (singletonTarget ("." | scope))? MethodName }
+
+singletonTarget { Self | VariableName | Constant }
+
+ParamList { (callParen | parenOpen) (param ("," param)* ","?)? ")" }
+
+param {
+  VariableName |
+  OptionalParameter { VariableName "=" arg } |
+  KeywordParameter |
+  SplatParameter |
+  DoubleSplatParameter |
+  BlockParameter |
+  "..."
+}
+
+KeywordParameter { Label arg? }
+
+SplatParameter { splat VariableName? }
+
+DoubleSplatParameter { doubleSplat (VariableName | Nil)? }
+
+BlockParameter { blockAmp VariableName? }
+
+ClassDefinition { classKeyword className ("<" arg)? sep bodyStatement endKeyword }
+
+SingletonClass { classKeyword shiftLeft arg sep bodyStatement endKeyword }
+
+ModuleDefinition { moduleKeyword className sep bodyStatement endKeyword }
+
+className { Constant | ScopeExpression }
+
+bodyStatement { body RescueClause* ElseClause? EnsureClause? }
+
+RescueClause { rescueKeyword (rightItem ("," rightItem)*)? ("=>" primary)? thenClause body }
+
+EnsureClause { ensureKeyword body }
+
+ElseClause { elseKeyword body }
+
+thenClause { sep | thenKeyword | sep thenKeyword }
+
+doClause { sep | doLoop }
+
+IfStatement { ifKeyword expression thenClause body ElsifClause* ElseClause? endKeyword }
+
+ElsifClause { elsifKeyword expression thenClause body }
+
+UnlessStatement { unlessKeyword expression thenClause body ElseClause? endKeyword }
+
+WhileStatement { whileKeyword expression doClause body endKeyword }
+
+UntilStatement { untilKeyword expression doClause body endKeyword }
+
+ForStatement { forKeyword leftItem ("," leftItem)* inKeyword expression doClause body endKeyword }
+
+CaseStatement { caseKeyword expression? sep+ (WhenClause+ | InClause+) ElseClause? endKeyword }
+
+WhenClause { whenKeyword rightItem ("," rightItem)* thenClause body }
+
+InClause { inKeyword pattern ((ifModifier | unlessModifier) expression)? thenClause body }
+
+pattern { patternItem ("," patternItem)* ","? }
+
+patternItem { arg ("=>" VariableName)? | Splat }
+
+BeginStatement { beginKeyword bodyStatement endKeyword }
+
+@skip {} {
+  String { stringStart stringItem* stringEnd }
+
+  LabelString[@name=String] { stringStart stringItem* labelEnd }
+
+  DynamicSymbol { symbolStart stringItem* stringEnd }
+
+  Regex { regexStart stringItem* regexEnd }
+
+  StringArray { wordsStart stringItem* stringEnd }
+
+  SymbolArray { symbolsStart stringItem* stringEnd }
+
+  CommandString { commandStart stringItem* stringEnd }
+
+  nested { nestOpen stringItem* nestClose }
+
+  HeredocBody { heredocBodyStart (HeredocContent | Escape | Interpolation | InterpolationVariable)* HeredocEnd? }
+}
+
+stringItem { stringContent | Escape | Interpolation | InterpolationVariable | nested }
+
+Interpolation { interpolationStart body "}" }
+
+@context trackContext from "./tokens.ts"
+
+@external tokens heredocTokenizer from "./tokens.ts" {
+  heredocBodyStart
+  HeredocContent
+  HeredocEnd
+}
+
+@external tokens stringTokenizer from "./tokens.ts" {
+  stringContent
+  Escape
+  interpolationStart[@name="#{"]
+  InterpolationVariable
+  nestOpen
+  nestClose
+  stringEnd
+  labelEnd
+  regexEnd
+}
+
+@external tokens lineTokenizer from "./tokens.ts" {
+  newline
+  ignoredNewline
+  BlockComment
+  DataSection
+}
+
+@external tokens wordTokenizer from "./tokens.ts" {
+  VariableName
+  Constant
+  PropertyName
+  MethodName
+  Label
+  aliasKeyword[@name=alias]
+  andKeyword[@name=and]
+  beginKeyword[@name=begin]
+  BEGINKeyword[@name=BEGIN]
+  breakKeyword[@name=break]
+  caseKeyword[@name=case]
+  classKeyword[@name=class]
+  defKeyword[@name=def]
+  definedKeyword[@name="defined?"]
+  doKeyword[@name=do]
+  doLoop[@name=do]
+  doCommand[@name=do]
+  elseKeyword[@name=else]
+  elsifKeyword[@name=elsif]
+  endKeyword[@name=end]
+  ENDKeyword[@name=END]
+  ensureKeyword[@name=ensure]
+  falseKeyword[@name=false]
+  forKeyword[@name=for]
+  ifKeyword[@name=if]
+  ifModifier[@name=if]
+  inKeyword[@name=in]
+  moduleKeyword[@name=module]
+  nextKeyword[@name=next]
+  nilKeyword[@name=nil]
+  notKeyword[@name=not]
+  orKeyword[@name=or]
+  redoKeyword[@name=redo]
+  rescueKeyword[@name=rescue]
+  rescueModifier[@name=rescue]
+  retryKeyword[@name=retry]
+  returnKeyword[@name=return]
+  selfKeyword[@name=self]
+  superKeyword[@name=super]
+  thenKeyword[@name=then]
+  trueKeyword[@name=true]
+  undefKeyword[@name=undef]
+  unlessKeyword[@name=unless]
+  unlessModifier[@name=unless]
+  untilKeyword[@name=until]
+  untilModifier[@name=until]
+  whenKeyword[@name=when]
+  whileKeyword[@name=while]
+  whileModifier[@name=while]
+  yieldKeyword[@name=yield]
+  fileKeyword[@name=__FILE__]
+  lineKeyword[@name=__LINE__]
+  encodingKeyword[@name=__ENCODING__]
+}
+
+@external tokens operatorTokenizer from "./tokens.ts" {
+  stringStart
+  symbolStart
+  regexStart
+  wordsStart
+  symbolsStart
+  commandStart
+  HeredocMarker
+  Symbol
+  Character
+  unaryMinus[@name=ArithOp]
+  minus[@name=ArithOp]
+  unaryPlus[@name=ArithOp]
+  plus[@name=ArithOp]
+  splat[@name="*"]
+  star[@name=ArithOp]
+  doubleSplat[@name="**"]
+  starStar[@name=ArithOp]
+  blockAmp[@name="&"]
+  amp[@name=BitOp]
+  divide[@name=ArithOp]
+  percent[@name=ArithOp]
+  shiftLeft[@name=BitOp]
+  caret[@name=BitOp]
+  pin[@name="^"]
+  indexOpen[@name="["]
+  arrayOpen[@name="["]
+  callParen[@name="("]
+  parenOpen[@name="("]
+  scope[@name="::"]
+  topScope[@name="::"]
+  ternaryQuestion[@name="?"]
+  ternaryColon[@name=":"]
+  blockOpen[@name="{"]
+  hashOpen[@name="{"]
+  beginlessRange[@name=".."]
+}
+
+@tokens {
+  space { $[ \t\r\u000b\u000c﻿]+ }
+
+  lineContinuation { "\\" "\r"? "\n" }
+
+  Comment { "#" ![\n]* }
+
+  identifierChar { $[a-zA-Z0-9_\u{80}-\u{10ffff}] }
+
+  InstanceVariable { "@" $[a-zA-Z_\u{80}-\u{10ffff}] identifierChar* }
+
+  ClassVariable { "@@" $[a-zA-Z_\u{80}-\u{10ffff}] identifierChar* }
+
+  GlobalVariable {
+    "$" (
+      $[a-zA-Z_\u{80}-\u{10ffff}] identifierChar* |
+      $[~*$?!@/\;,.=:<>"&`'+0-9] |
+      "-" $[a-zA-Z0-9_]
+    )
+  }
+
+  digits { @digit ("_"? @digit)* }
+
+  Number {
+    (
+      "0" $[xX] $[0-9a-fA-F_]+ |
+      "0" $[bB] $[01_]+ |
+      "0" $[oO] $[0-7_]+ |
+      "0" $[dD] $[0-9_]+ |
+      digits ("." digits)? ($[eE] $[+\-]? digits)?
+    ) "r"? "i"?
+  }
+
+  UpdateOp { ("+" | "-" | "*" | "/" | "%" | "**" | "||" | "&&" | "|" | "&" | "^" | "<<" | ">>") "=" }
+
+  "=" "==" "===" "!=" "=~" "!~" "<=>" "<" "<=" ">" ">=" ">>" "&&" "||" "|" "!" "~"
+  "=>" "->" "." "&." ".." "..." "," ";" ")" "]" "}"
+
+  @precedence { Comment, UpdateOp }
+}
+
+@external propSource rubyHighlighting from "./highlight.ts"
