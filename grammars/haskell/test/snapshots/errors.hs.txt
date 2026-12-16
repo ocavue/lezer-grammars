@@ -1,0 +1,119 @@
+ 1 │ missing = )
+   │ └─────┤ │ └─ ")" · punctuation             in Module › Binding › Expression › Parenthesized
+   │       │ │ └─ ⚠                             in Module › Binding › Expression › Parenthesized
+   │       │ └─── Equals · operator             in Module › Binding
+   │       └───── VariableName · variableName   in Module › Binding › Pattern
+ 2 │ good = 1
+   │ └──┤ │ └─ Number · number               in Module › Binding › Expression
+   │    │ └─── Equals · operator             in Module › Binding
+   │    └───── VariableName · variableName   in Module › Binding › Pattern
+ 3 │ bad = "oops
+   │ └─┤ │ │└──┴─ VariableName · variableName   in Module › Binding › Expression
+   │   │ │ └───── ⚠                             in Module › Binding
+   │   │ └─────── Equals · operator             in Module › Binding
+   │   └───────── VariableName · variableName   in Module › Binding › Pattern
+ 4 │ ok = True
+   │ └┤ │ └──┴─ Constructor · typeName        in Module › Binding › Expression
+   │  │ └────── Equals · operator             in Module › Binding
+   │  └──────── VariableName · variableName   in Module › Binding › Pattern
+ 5 │ broken = ]
+   │ └────┤ │ └─ "]" · punctuation             in Module › Binding › Expression › List
+   │      │ │ └─ ⚠                             in Module › Binding › Expression › List
+   │      │ └─── Equals · operator             in Module › Binding
+   │      └───── VariableName · variableName   in Module › Binding › Pattern
+ 6 │ done = 'a'
+   │ └──┤ │ └─┴─ Character · string            in Module › Binding › Expression
+   │    │ └───── Equals · operator             in Module › Binding
+   │    └─────── VariableName · variableName   in Module › Binding › Pattern
+ 7 │ y =
+   │ │ └─ Equals · operator             in Module › Binding
+   │ └─── VariableName · variableName   in Module › Binding › Pattern
+ 8 │ z = 2
+   │ │ │ └─ Number · number               in Module › Binding › Expression
+   │ │ └─── Equals · operator             in Module › Binding
+   │ └───── VariableName · variableName   in Module › Binding › Pattern
+   │ └───── ⚠                             in Module › Binding
+ 9 │ pick a = case a of
+   │ └──┤ │ │ └──┤ │ └┴─ of · keyword                  in Module › Binding › Expression › CaseExpression
+   │    │ │ │    │ └──── VariableName · variableName   in Module › Binding › Expression › CaseExpression › Expression
+   │    │ │ │    └────── case · keyword                in Module › Binding › Expression › CaseExpression
+   │    │ │ └─────────── Equals · operator             in Module › Binding
+   │    │ └───────────── VariableName · variableName   in Module › Binding › Pattern
+   │    └─────────────── VariableName · variableName   in Module › Binding › Pattern
+10 │   Just x ->
+   │   └──┤ │ └┴─ Arrow · operator              in Module › Binding › Expression › CaseExpression › Alternative
+   │      │ └──── VariableName · variableName   in Module › Binding › Expression › CaseExpression › Alternative › Pattern
+   │      └────── Constructor · typeName        in Module › Binding › Expression › CaseExpression › Alternative › Pattern
+11 │   Nothing -> 0
+   │   └─────┤ └┤ └─ Number · number          in Module › Binding › Expression › CaseExpression › Alternative › Expression
+   │   │     │  └─── Arrow · operator         in Module › Binding › Expression › CaseExpression › Alternative
+   │   │     └────── Constructor · typeName   in Module › Binding › Expression › CaseExpression › Alternative › Pattern
+   │   └──────────── ⚠                        in Module › Binding › Expression › CaseExpression › Alternative
+12 │ local = let
+   │ └───┤ │ └─┴─ let · keyword                 in Module › Binding › Expression › LetExpression
+   │     │ └───── Equals · operator             in Module › Binding
+   │     └─────── VariableName · variableName   in Module › Binding › Pattern
+13 │   bad =
+   │   └─┤ └─ Equals · operator             in Module › Binding › Expression › LetExpression › Binding
+   │     └─── VariableName · variableName   in Module › Binding › Expression › LetExpression › Binding › Pattern
+14 │   good = 3
+   │   └──┤ │ └─ Number · number               in Module › Binding › Expression › LetExpression › Binding › Expression
+   │   │  │ └─── Equals · operator             in Module › Binding › Expression › LetExpression › Binding
+   │   │  └───── VariableName · variableName   in Module › Binding › Expression › LetExpression › Binding › Pattern
+   │   └──────── ⚠                             in Module › Binding › Expression › LetExpression › Binding
+15 │   in good
+   │   └┤ └──┴─ VariableName · variableName   in Module › Binding › Expression › LetExpression › Expression
+   │    └────── in · keyword                  in Module › Binding › Expression › LetExpression
+16 │ action = do
+   │ └────┤ │ └┴─ do · keyword                  in Module › Binding › Expression › DoExpression
+   │      │ └──── Equals · operator             in Module › Binding
+   │      └────── VariableName · variableName   in Module › Binding › Pattern
+17 │   value <-
+   │   └───┤ └┴─ BindArrow · operator          in Module › Binding › Expression › DoExpression › Statement › Qualifier
+   │       └──── VariableName · variableName   in Module › Binding › Expression › DoExpression › Statement › Qualifier › Expression
+18 │   print 4
+   │   └───┤ └─ Number · number               in Module › Binding › Expression › DoExpression › Statement › Qualifier › Expression › Application
+   │   │   └─── VariableName · variableName   in Module › Binding › Expression › DoExpression › Statement › Qualifier › Expression › Application
+   │   └─────── ⚠                             in Module › Binding › Expression › DoExpression › Statement › Qualifier
+19 │ lastCase n = case n of
+   │ └──────┤ │ │ └──┤ │ └┴─ of · keyword                  in Module › Binding › Expression › CaseExpression
+   │        │ │ │    │ └──── VariableName · variableName   in Module › Binding › Expression › CaseExpression › Expression
+   │        │ │ │    └────── case · keyword                in Module › Binding › Expression › CaseExpression
+   │        │ │ └─────────── Equals · operator             in Module › Binding
+   │        │ └───────────── VariableName · variableName   in Module › Binding › Pattern
+   │        └─────────────── VariableName · variableName   in Module › Binding › Pattern
+20 │   True ->
+   │   └──┤ └┴─ Arrow · operator         in Module › Binding › Expression › CaseExpression › Alternative
+   │      └──── Constructor · typeName   in Module › Binding › Expression › CaseExpression › Alternative › Pattern
+21 │ after = 1
+   │ └───┤ │ └─ Number · number               in Module › Binding › Expression
+   │ │   │ └─── Equals · operator             in Module › Binding
+   │ │   └───── VariableName · variableName   in Module › Binding › Pattern
+   │ └───────── ⚠                             in Module › Binding › Expression › CaseExpression › Alternative
+22 │ again = do
+   │ └───┤ │ └┴─ do · keyword                  in Module › Binding › Expression › DoExpression
+   │     │ └──── Equals · operator             in Module › Binding
+   │     └────── VariableName · variableName   in Module › Binding › Pattern
+23 │   let lost =
+   │   └─┤ └──┤ └─ Equals · operator             in Module › Binding › Expression › DoExpression › Statement › Qualifier › LetStatement › Binding
+   │     │    └─── VariableName · variableName   in Module › Binding › Expression › DoExpression › Statement › Qualifier › LetStatement › Binding › Pattern
+   │     └──────── let · keyword                 in Module › Binding › Expression › DoExpression › Statement › Qualifier › LetStatement
+24 │   return 2
+   │   └────┤ └─ Number · number               in Module › Binding › Expression › DoExpression › Statement › Qualifier › Expression › Application
+   │   │    └─── VariableName · variableName   in Module › Binding › Expression › DoExpression › Statement › Qualifier › Expression › Application
+   │   └──────── ⚠                             in Module › Binding › Expression › DoExpression › Statement › Qualifier › LetStatement › Binding
+25 │ none = -- pending
+   │ └──┤ │ └────────┴─ Comment · comment             in Module › Binding
+   │    │ └──────────── Equals · operator             in Module › Binding
+   │    └────────────── VariableName · variableName   in Module › Binding › Pattern
+26 │ next = 4
+   │ └──┤ │ └─ Number · number               in Module › Binding › Expression
+   │ │  │ └─── Equals · operator             in Module › Binding
+   │ │  └───── VariableName · variableName   in Module › Binding › Pattern
+   │ └──────── ⚠                             in Module › Binding
+27 │ x = 1 {- outer {- inner -}
+   │ │ │ │ └──────────────────┤└─ ⚠                             in Module › Binding › Expression › BlockComment
+   │ │ │ │                    └── BlockComment · comment        in Module › Binding › Expression
+   │ │ │ └─────────────────────── Number · number               in Module › Binding › Expression
+   │ │ └───────────────────────── Equals · operator             in Module › Binding
+   │ └─────────────────────────── VariableName · variableName   in Module › Binding › Pattern

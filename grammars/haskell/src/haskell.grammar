@@ -1,0 +1,130 @@
+@precedence { annotation @right, endType }
+@top Module { ModuleHeader? block<declaration> }
+@context layout from "./tokens.ts"
+@external propSource haskellHighlighting from "./highlight.ts"
+
+@skip { space | newline | Comment | BlockComment | UnclosedComment | Pragma | Directive }
+
+@skip {} {
+  UnclosedComment[@name=BlockComment] { unfinished blockEnd }
+}
+
+ModuleHeader { moduleKeyword Constructor Exports? whereKeyword }
+Exports { "(" (Export (comma Export)* comma?)? ")" }
+Export { moduleKeyword Constructor | name Exports? | Range }
+ImportDeclaration { importKeyword qualifiedKeyword? Constructor (asKeyword Constructor)? (hidingKeyword? Exports)? }
+name { VariableName | Constructor | "(" op ")" }
+
+block<item> {
+  OpenBrace items<item> CloseBrace |
+  indent items<item> dedent | emptyLayout
+}
+items<item> { sep* (item sep+)* item? }
+sep { ";" | layoutSep }
+
+declaration {
+  ImportDeclaration | DataDeclaration | TypeDeclaration | ClassDeclaration |
+  InstanceDeclaration | DefaultDeclaration | ForeignDeclaration |
+  StandaloneDeriving | FixityDeclaration | TypeSignature | Binding
+}
+DataDeclaration { (dataKeyword | newtypeKeyword) Type (Equals DataConstructor (Bar DataConstructor)*)? Deriving? }
+DataConstructor { Type RecordType? }
+RecordType { OpenBrace (FieldType (comma FieldType)*)? CloseBrace }
+FieldType { VariableName (comma VariableName)* TypeAnnotation Type }
+StandaloneDeriving { derivingKeyword Type? InstanceDeclaration }
+Deriving { derivingKeyword newtypeKeyword? Type }
+TypeDeclaration { typeKeyword Type Equals Type }
+ClassDeclaration { classKeyword Type (Bar Type (comma Type)*)? WhereClause? }
+InstanceDeclaration { instanceKeyword Type WhereClause? }
+DefaultDeclaration { defaultKeyword Type }
+ForeignDeclaration { foreignKeyword importKeyword? (VariableName | String)+ TypeAnnotation Type }
+FixityDeclaration { (infixKeyword | infixlKeyword | infixrKeyword) Number? op (comma op)* }
+TypeSignature { Pattern (comma name)* TypeAnnotation Type }
+Type { typePart+ !endType }
+typePart {
+  VariableName | Constructor | Number | op | Arrow | Constraint |
+  TupleType | ListType
+}
+TupleType { "(" (Type (TypeAnnotation Type)? (comma Type)* | comma+)? ")" }
+ListType { "[" Type? "]" }
+
+Binding { Pattern (Equals Expression | GuardedBinding+) WhereClause? }
+Pattern { (atom | op)+ }
+GuardedBinding { Guards Equals Expression }
+Guards { Bar Qualifier (comma Qualifier)* }
+Qualifier { Expression (BindArrow Expression)? | LetStatement }
+WhereClause { whereKeyword block<declaration> }
+
+Expression { sequence (!annotation TypeAnnotation Type)? }
+sequence { InfixExpression | operand | control }
+InfixExpression { (operand? op)+ (operand | control)? }
+operand { Application | primary }
+Application { primary primary+ }
+primary { atom | DoExpression | CaseExpression }
+control { Lambda | LetExpression | IfExpression }
+Lambda { LambdaStart Pattern Arrow Expression }
+LetExpression { letKeyword block<declaration> inKeyword Expression }
+LetStatement { letKeyword block<declaration> }
+CaseExpression { caseKeyword Expression ofKeyword block<Alternative> }
+Alternative { Pattern (Arrow Expression | GuardedAlternative+) WhereClause? }
+GuardedAlternative { Guards Arrow Expression }
+IfExpression { ifKeyword Expression ";"? thenKeyword Expression ";"? elseKeyword Expression }
+DoExpression { doKeyword block<Statement> }
+Statement { Qualifier }
+
+atom {
+  VariableName | Constructor | Wildcard | Number | String | Character |
+  Parenthesized | List | Record
+}
+op { Operator | ConstructorOperator | InfixName }
+InfixName { "`" (VariableName | Constructor) "`" }
+Parenthesized { "(" (Expression (comma Expression?)* | (comma Expression?)+)? ")" }
+List { "[" (Expression (Comprehension | (comma Expression)* (Range Expression?)?))? "]" }
+Comprehension { Bar Qualifier (comma Qualifier)* }
+Record { OpenBrace (Field (comma Field)*)? CloseBrace }
+Field { VariableName (Equals Expression)? }
+
+@external tokens tokens from "./tokens.ts" {
+  emptyLayout, indent, dedent, layoutSep, Comment, BlockComment, Pragma, unfinished, Directive,
+  VariableName, Constructor, Wildcard, Operator, ConstructorOperator,
+  Arrow, Constraint, BindArrow, TypeAnnotation, Bar, Equals, Range, LambdaStart,
+  OpenBrace[@name="{"], CloseBrace[@name="}"],
+  moduleKeyword[@name=module],
+  importKeyword[@name=import],
+  whereKeyword[@name=where],
+  letKeyword[@name=let],
+  inKeyword[@name=in],
+  caseKeyword[@name=case],
+  ofKeyword[@name=of],
+  doKeyword[@name=do],
+  ifKeyword[@name=if],
+  thenKeyword[@name=then],
+  elseKeyword[@name=else],
+  typeKeyword[@name=type],
+  dataKeyword[@name=data],
+  newtypeKeyword[@name=newtype],
+  derivingKeyword[@name=deriving],
+  classKeyword[@name=class],
+  instanceKeyword[@name=instance],
+  defaultKeyword[@name=default],
+  foreignKeyword[@name=foreign],
+  infixKeyword[@name=infix],
+  infixlKeyword[@name=infixl],
+  infixrKeyword[@name=infixr],
+  qualifiedKeyword[@name=qualified],
+  asKeyword[@name=as],
+  hidingKeyword[@name=hiding]
+}
+
+@tokens {
+  blockEnd { "-}" }
+  comma[@name=","] { "," }
+  "(" ")" "[" "]" ";" "`"
+  space[@export] { $[ \t\u000b\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+ }
+  newline[@export] { $[\r\n\u000c]+ }
+  digit { $[0-9] }
+  Number { "0" $[xX] $[a-fA-F0-9]+ | "0" $[oO] $[0-7]+ | digit+ ("." digit+)? ($[eE] $[+\-]? digit+)? }
+  String { '"' (!["\\\r\n] | "\\" (![\r\n \t] | $[ \t\r\n]+ "\\"))* '"' }
+  Character { "'" (!['\\\r\n] | "\\" ($[a-zA-Z0-9]+ | "^" _ | ![\r\n])) "'" }
+}
+@detectDelim
