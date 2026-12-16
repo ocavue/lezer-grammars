@@ -1,0 +1,69 @@
+@top Document { topItem* }
+topItem { markup | CloseBracket }
+markup { lineItem | Heading | ListItem | EnumItem | TermItem }
+lineItem { inline | Strong | Emphasis }
+Heading { HeadingMark lineItem* headingEnd }
+ListItem { ListMark lineItem* lineEnd }
+EnumItem { EnumMark lineItem* lineEnd }
+TermItem { TermMark lineItem* lineEnd }
+inline { Text | Link | Label | Reference | raw | Escape | Comment | Equation | EmbeddedCode | Brackets }
+raw { Raw | UnclosedRaw }
+UnclosedRaw { rawStart "`" }
+Brackets { OpenBracket markup* CloseBracket }
+Strong { Star (inline | Emphasis)* Star }
+Emphasis { Underline (inline | Strong)* Underline }
+
+Equation { "$" math* "$" }
+math { MathIdentifier | MathOperator | Attachment | Fraction | AlignPoint | Number | String | MathGroup | Escape | EmbeddedCode | Comment | space | newline }
+MathGroup { "(" math* (mathClose | mathEnd) }
+
+EmbeddedCode { "#" Context? (Statement | (Control trailing* | Expression) inlineEnd) }
+trailing { join suffix }
+inlineEnd { endInline | inlineSemi }
+Context { contextKeyword (space | Comment)+ }
+Expression { atom suffix* }
+suffix { Field | Arguments | ContentBlock }
+Field { "." Identifier }
+Statement { (LetBinding | SetRule | ShowRule | Import | Include | Return) (endStatement | ";") }
+LetBinding { letKeyword (space | Comment)+ (BindingName | Group) part* }
+BindingName { Identifier }
+SetRule { setKeyword part+ }
+ShowRule { showKeyword nonColon* ":" part+ }
+Import { importKeyword part+ }
+Include { includeKeyword part+ }
+Return { returnKeyword part* }
+Control { controlKeyword (space | Comment)* (atom | Operator | Keyword) condition* body ElseClause? }
+ElseClause { beforeElse (space | Comment)* Else (space | newline | Comment)* (Control | body) }
+body { ContentBlock | CodeBlock }
+condition { value | Keyword | Operator | "." | "," | ":" | space | Comment }
+
+atom { value | CodeBlock | ContentBlock }
+value { Identifier | Boolean | Special | Number | String | Label | raw | Group | Equation }
+ContentBlock { "[" markup* CloseBracket }
+CodeBlock { "{" (part | newline | ";")* "}" }
+Group { "(" (part | newline | ";")* ")" }
+Arguments { "(" (part | newline | ";")* ")" }
+part { nonColon | ":" }
+nonColon { atom trailing* | Keyword | Operator | "." | "," | space | Comment }
+
+@external tokens scan from "./tokens.ts" {
+  Text, Link, Label, Reference, Raw, rawStart, headingEnd, Escape, Comment,
+  OpenBracket, CloseBracket, Star, Underline, HeadingMark, ListMark, EnumMark, TermMark,
+  beforeElse, returnKeyword[@name=Keyword], mathClose[@name=")"], mathEnd, join, lineEnd, contextKeyword[@name=Keyword], Attachment, Fraction, AlignPoint, endInline, inlineSemi[@name=";"], endStatement, MathIdentifier, MathOperator,
+  Identifier, Boolean, Special, Keyword,
+  letKeyword[@name=Keyword], setKeyword[@name=Keyword], showKeyword[@name=Keyword],
+  importKeyword[@name=Keyword], includeKeyword[@name=Keyword], controlKeyword[@name=Keyword]
+}
+@tokens {
+  Else { "else" }
+  space { $[ \t\u00a0]+ }
+  newline { $[\r\n]+ }
+  String { '"' (!["\\] | "\\" _)* '"' }
+  digits { @digit+ }
+  Number { ("0x" $[0-9a-fA-F]+ | "0b" $[01]+ | "0o" $[0-7]+ | (digits ("." digits)? | "." digits) ($[eE] $[+\-]? digits)?) ("pt"|"mm"|"cm"|"in"|"em"|"fr"|"deg"|"rad"|"%")? }
+  Operator { $[+\-*/=<>!] "="? | "=>" | ".." }
+  @precedence { Operator, Number, "." }
+  "$" "#" "[" "{" "}" "(" ")" ";" "." "," ":"
+}
+@external propSource typstHighlighting from "./highlight.ts"
+@detectDelim

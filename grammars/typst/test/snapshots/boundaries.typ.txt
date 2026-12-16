@@ -1,0 +1,109 @@
+ 1 │ #let /* note */ 𝑥 = 1
+   │ │└─┤ └────────┤ └┤ │ └─ Number · number                        in Document › EmbeddedCode › Statement › LetBinding
+   │ │  │          │  │ └─── Operator · operator                    in Document › EmbeddedCode › Statement › LetBinding
+   │ │  │          │  └───── Identifier · variableName.definition   in Document › EmbeddedCode › Statement › LetBinding › BindingName
+   │ │  │          └──────── Comment · comment                      in Document › EmbeddedCode › Statement › LetBinding
+   │ │  └─────────────────── Keyword · keyword                      in Document › EmbeddedCode › Statement › LetBinding
+   │ └────────────────────── "#" · meta                             in Document › EmbeddedCode
+ 2 │ #𝑥
+   │ │└┴─ Identifier · variableName   in Document › EmbeddedCode › Expression
+   │ └─── "#" · meta                  in Document › EmbeddedCode
+ 3 │ #if true [ok] else /*why*/ [no]
+   │ │└┤ └──┤ │└┤│ └──┤ └─────┤ │└┤└─ CloseBracket · punctuation   in Document › EmbeddedCode › Control › ElseClause › ContentBlock
+   │ │ │    │ │ ││    │       │ │ └── Text                         in Document › EmbeddedCode › Control › ElseClause › ContentBlock
+   │ │ │    │ │ ││    │       │ └──── "[" · punctuation            in Document › EmbeddedCode › Control › ElseClause › ContentBlock
+   │ │ │    │ │ ││    │       └────── Comment · comment            in Document › EmbeddedCode › Control › ElseClause
+   │ │ │    │ │ ││    └────────────── Else · keyword               in Document › EmbeddedCode › Control › ElseClause
+   │ │ │    │ │ │└─────────────────── CloseBracket · punctuation   in Document › EmbeddedCode › Control › ContentBlock
+   │ │ │    │ │ └──────────────────── Text                         in Document › EmbeddedCode › Control › ContentBlock
+   │ │ │    │ └────────────────────── "[" · punctuation            in Document › EmbeddedCode › Control › ContentBlock
+   │ │ │    └──────────────────────── Boolean · bool               in Document › EmbeddedCode › Control
+   │ │ └───────────────────────────── Keyword · keyword            in Document › EmbeddedCode › Control
+   │ └─────────────────────────────── "#" · meta                   in Document › EmbeddedCode
+ 4 │ #if true [ok]
+   │ │└┤ └──┤ │└┤└─ CloseBracket · punctuation   in Document › EmbeddedCode › Control › ContentBlock
+   │ │ │    │ │ └── Text                         in Document › EmbeddedCode › Control › ContentBlock
+   │ │ │    │ └──── "[" · punctuation            in Document › EmbeddedCode › Control › ContentBlock
+   │ │ │    └────── Boolean · bool               in Document › EmbeddedCode › Control
+   │ │ └─────────── Keyword · keyword            in Document › EmbeddedCode › Control
+   │ └───────────── "#" · meta                   in Document › EmbeddedCode
+ 5 │ else we continue.
+   │ └───────────────┴─ Text
+   │                    in Document
+ 6 │ = Next <sec>
+   │ │└───┤│└───┴─ Label · labelName       in Document
+   │ │    │└────── Text                    in Document
+   │ │    └─────── Text · heading          in Document › Heading
+   │ └──────────── HeadingMark · heading   in Document › Heading
+ 7 │ #(1+2);end
+   │ │││││││└─┴─ Text                  in Document
+   │ ││││││└──── ";" · punctuation     in Document › EmbeddedCode
+   │ │││││└───── ")" · punctuation     in Document › EmbeddedCode › Expression › Group
+   │ ││││└────── Number · number       in Document › EmbeddedCode › Expression › Group
+   │ │││└─────── Operator · operator   in Document › EmbeddedCode › Expression › Group
+   │ ││└──────── Number · number       in Document › EmbeddedCode › Expression › Group
+   │ │└───────── "(" · punctuation     in Document › EmbeddedCode › Expression › Group
+   │ └────────── "#" · meta            in Document › EmbeddedCode
+ 8 │ https://example.org。后文
+   │ └─────────────────┤└─┴─ Text
+   │                   └──── Link · link
+   │                         in Document
+ 9 │ (https://example.org/a_(b))
+   │ │└───────────────────────┤└─ Text
+   │ │                        └── Link · link
+   │ └─────────────────────────── Text
+   │                              in Document
+10 │ #if true [ok] /*why*/ else { 42 }
+   │ │└┤ └──┤ │└┤│ └─────┤ └──┤ │ └┤ └─ "}" · punctuation            in Document › EmbeddedCode › Control › ElseClause › CodeBlock
+   │ │ │    │ │ ││       │    │ │  └─── Number · number              in Document › EmbeddedCode › Control › ElseClause › CodeBlock
+   │ │ │    │ │ ││       │    │ └────── "{" · punctuation            in Document › EmbeddedCode › Control › ElseClause › CodeBlock
+   │ │ │    │ │ ││       │    └──────── Else · keyword               in Document › EmbeddedCode › Control › ElseClause
+   │ │ │    │ │ ││       └───────────── Comment · comment            in Document › EmbeddedCode › Control › ElseClause
+   │ │ │    │ │ │└───────────────────── CloseBracket · punctuation   in Document › EmbeddedCode › Control › ContentBlock
+   │ │ │    │ │ └────────────────────── Text                         in Document › EmbeddedCode › Control › ContentBlock
+   │ │ │    │ └──────────────────────── "[" · punctuation            in Document › EmbeddedCode › Control › ContentBlock
+   │ │ │    └────────────────────────── Boolean · bool               in Document › EmbeddedCode › Control
+   │ │ └─────────────────────────────── Keyword · keyword            in Document › EmbeddedCode › Control
+   │ └───────────────────────────────── "#" · meta                   in Document › EmbeddedCode
+11 │ #if false [a] /* outer /* inner */ */ /* next */ else [b]
+   │ │└┤ └───┤ │││ └─────────────────────┤ └────────┤ └──┤ ││└─ CloseBracket · punctuation   in Document › EmbeddedCode › Control › ElseClause › ContentBlock
+   │ │ │     │ │││                       │          │    │ │└── Text                         in Document › EmbeddedCode › Control › ElseClause › ContentBlock
+   │ │ │     │ │││                       │          │    │ └─── "[" · punctuation            in Document › EmbeddedCode › Control › ElseClause › ContentBlock
+   │ │ │     │ │││                       │          │    └───── Else · keyword               in Document › EmbeddedCode › Control › ElseClause
+   │ │ │     │ │││                       │          └────────── Comment · comment            in Document › EmbeddedCode › Control › ElseClause
+   │ │ │     │ │││                       └───────────────────── Comment · comment            in Document › EmbeddedCode › Control › ElseClause
+   │ │ │     │ ││└───────────────────────────────────────────── CloseBracket · punctuation   in Document › EmbeddedCode › Control › ContentBlock
+   │ │ │     │ │└────────────────────────────────────────────── Text                         in Document › EmbeddedCode › Control › ContentBlock
+   │ │ │     │ └─────────────────────────────────────────────── "[" · punctuation            in Document › EmbeddedCode › Control › ContentBlock
+   │ │ │     └───────────────────────────────────────────────── Boolean · bool               in Document › EmbeddedCode › Control
+   │ │ └─────────────────────────────────────────────────────── Keyword · keyword            in Document › EmbeddedCode › Control
+   │ └───────────────────────────────────────────────────────── "#" · meta                   in Document › EmbeddedCode
+12 │ #if true [ok] /* why */
+   │ │└┤ └──┤ │└┤││└───────┴─ Comment · comment            in Document
+   │ │ │    │ │ ││└────────── Text                         in Document
+   │ │ │    │ │ │└─────────── CloseBracket · punctuation   in Document › EmbeddedCode › Control › ContentBlock
+   │ │ │    │ │ └──────────── Text                         in Document › EmbeddedCode › Control › ContentBlock
+   │ │ │    │ └────────────── "[" · punctuation            in Document › EmbeddedCode › Control › ContentBlock
+   │ │ │    └──────────────── Boolean · bool               in Document › EmbeddedCode › Control
+   │ │ └───────────────────── Keyword · keyword            in Document › EmbeddedCode › Control
+   │ └─────────────────────── "#" · meta                   in Document › EmbeddedCode
+13 │ else we continue.
+   │ └───────────────┴─ Text
+   │                    in Document
+14 │ \😀
+   │ └─┴─ Escape · string2
+   │      in Document
+15 │ https://[::1]/path
+   │ └────────────────┴─ Link · link
+   │                     in Document
+16 │ 'https://example.org'
+   │ │└─────────────────┤└─ Text
+   │ │                  └── Link · link
+   │ └───────────────────── Text
+   │                        in Document
+17 │ #box[https://[::1]/it's]
+   │ │└─┤│└────────────────┤└─ CloseBracket · punctuation   in Document › EmbeddedCode › Expression › ContentBlock
+   │ │  ││                 └── Link · link                  in Document › EmbeddedCode › Expression › ContentBlock
+   │ │  │└──────────────────── "[" · punctuation            in Document › EmbeddedCode › Expression › ContentBlock
+   │ │  └───────────────────── Identifier · variableName    in Document › EmbeddedCode › Expression
+   │ └──────────────────────── "#" · meta                   in Document › EmbeddedCode
