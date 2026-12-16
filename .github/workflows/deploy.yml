@@ -15,8 +15,6 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
 
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-
     permissions:
       contents: read
 
@@ -36,9 +34,9 @@ jobs:
         run: pnpm run build
 
       - name: Deploy to production
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && env.CLOUDFLARE_API_TOKEN != ''
         run: pnpm exec cf deploy ./dist
 
       - name: Deploy preview
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && env.CLOUDFLARE_API_TOKEN != ''
         run: pnpm exec cf previews deploy ./dist
