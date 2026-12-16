@@ -1,0 +1,64 @@
+ 1 │ #!/usr/bin/env bb
+   │ └───────────────┴─ Comment · comment
+   │                    in Program
+ 2 │ ; one semicolon
+   │ └─────────────┴─ Comment · comment
+   │                  in Program
+ 3 │ ;; two
+   │ └────┴─ Comment · comment
+   │         in Program
+ 4 │ ;;; three
+   │ └───────┴─ Comment · comment
+   │            in Program
+ 5 │ (println "hi") ; trailing
+   │ │└─────┤ │  ││ └────────┴─ Comment · comment         in Program
+   │ │      │ │  │└──────────── ")" · punctuation         in Program › List
+   │ │      │ │  └───────────── "\"" · string             in Program › List › String
+   │ │      │ └──────────────── "\"" · string             in Program › List › String
+   │ │      └────────────────── Operator · variableName   in Program › List
+   │ └───────────────────────── "(" · punctuation         in Program › List
+ 6 │ #_(ignored form)
+   │ └┤│└─────┤ └──┤└─ ")" · comment        in Program › Discard › List
+   │  ││      │    └── Symbol · comment     in Program › Discard › List
+   │  ││      └─────── Operator · comment   in Program › Discard › List
+   │  │└────────────── "(" · comment        in Program › Discard › List
+   │  └─────────────── "#_" · comment       in Program › Discard
+ 7 │ #_ #_ first second
+   │ └┤ └┤ └───┤ └────┴─ Symbol · comment   in Program › Discard
+   │  │  │     └──────── Symbol · comment   in Program › Discard › Discard
+   │  │  └────────────── "#_" · comment     in Program › Discard › Discard
+   │  └───────────────── "#_" · comment     in Program › Discard
+ 8 │ [1 #_2 3]
+   │ ││ └┤│ │└─ "]" · punctuation   in Program › Vector
+   │ ││  ││ └── Number · number     in Program › Vector
+   │ ││  │└──── Number · comment    in Program › Vector › Discard
+   │ ││  └───── "#_" · comment      in Program › Vector › Discard
+   │ │└──────── Number · number     in Program › Vector
+   │ └───────── "[" · punctuation   in Program › Vector
+ 9 │ (f #_x)
+   │ ││ └┤│└─ ")" · punctuation         in Program › List
+   │ ││  │└── Symbol · comment          in Program › List › Discard
+   │ ││  └─── "#_" · comment            in Program › List › Discard
+   │ │└────── Operator · variableName   in Program › List
+   │ └─────── "(" · punctuation         in Program › List
+10 │ #_:kw #_"str" #_[a b] :kept
+   │ └┤└─┤ └┤│   │ └┤││ ││ └───┴─ Keyword · atom      in Program
+   │  │  │  ││   │  │││ │└─────── "]" · comment       in Program › Discard › Vector
+   │  │  │  ││   │  │││ └──────── Symbol · comment    in Program › Discard › Vector
+   │  │  │  ││   │  ││└────────── Symbol · comment    in Program › Discard › Vector
+   │  │  │  ││   │  │└─────────── "[" · comment       in Program › Discard › Vector
+   │  │  │  ││   │  └──────────── "#_" · comment      in Program › Discard
+   │  │  │  ││   └─────────────── "\"" · comment      in Program › Discard › String
+   │  │  │  │└─────────────────── "\"" · comment      in Program › Discard › String
+   │  │  │  └──────────────────── "#_" · comment      in Program › Discard
+   │  │  └─────────────────────── Keyword · comment   in Program › Discard
+   │  └────────────────────────── "#_" · comment      in Program › Discard
+11 │ (comment
+   │ │└─────┴─ SpecialKeyword · keyword
+   │ └──────── "(" · punctuation
+   │           in Program › List
+12 │   (do-something))
+   │   │└──────────┤│└─ ")" · punctuation         in Program › List
+   │   │           │└── ")" · punctuation         in Program › List › List
+   │   │           └─── Operator · variableName   in Program › List › List
+   │   └─────────────── "(" · punctuation         in Program › List › List
