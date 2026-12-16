@@ -1,0 +1,31 @@
+#version 450
+layout(local_size_x = 64) in;
+
+float square(float x);
+
+float square(float x) {
+  return x * x;
+}
+
+void split(in vec4 value, out vec3 rgb, out float alpha) {
+  rgb = value.rgb;
+  alpha = value.a;
+}
+
+void accumulate(inout float total, const in float value) {
+  total += value;
+}
+
+int count(int values[4]) {
+  return values.length();
+}
+
+vec3 lerp3(vec3 a, vec3 b, float t);
+void noArgs(void);
+highp float precisionReturn() { return 1.0; }
+
+void main() {
+  uint index = gl_GlobalInvocationID.x;
+  barrier();
+  memoryBarrierShared();
+}

@@ -1,0 +1,43 @@
+ 1 │ // A line comment
+   │ └───────────────┴─ LineComment · comment
+   │                    in Program
+ 2 │ /* A block comment */
+   │ └───────────────────┴─ BlockComment · comment
+   │                        in Program
+ 3 │ /*
+   │ └┴─ BlockComment · comment
+   │     in Program
+ 4 │  * A multi-line block comment
+   │ └───────────────────────────┴─ BlockComment · comment
+   │                                in Program
+ 5 │  */
+   │ └─┴─ BlockComment · comment
+   │      in Program
+ 6 │ // A line comment with a \
+   │ └────────────────────────┴─ LineComment · comment
+   │                             in Program
+ 7 │    continuation
+   │ └─────────────┴─ LineComment · comment
+   │                  in Program
+ 8 │ float a; // trailing
+   │ └───┤ ││ └─────────┴─ LineComment · comment                    in Program
+   │     │ │└───────────── ";" · punctuation                        in Program › Declaration
+   │     │ └────────────── VariableName · variableName.definition   in Program › Declaration › Declarator
+   │     └──────────────── PrimitiveType · typeName                 in Program › Declaration › TypeSpecifier
+ 9 │ float /* inline */ b;
+   │ └───┤ └──────────┤ │└─ ";" · punctuation                        in Program › Declaration
+   │     │            │ └── VariableName · variableName.definition   in Program › Declaration › Declarator
+   │     │            └──── BlockComment · comment                   in Program › Declaration
+   │     └───────────────── PrimitiveType · typeName                 in Program › Declaration › TypeSpecifier
+10 │ /** doc **/
+   │ └─────────┴─ BlockComment · comment
+   │              in Program
+11 │ float c = 1.0 / 2.0; /* after */
+   │ └───┤ │ │ └─┤ │ └─┤│ └─────────┴─ BlockComment · comment                   in Program
+   │     │ │ │   │ │   │└───────────── ";" · punctuation                        in Program › Declaration
+   │     │ │ │   │ │   └────────────── Number · number                          in Program › Declaration › Declarator › BinaryExpression
+   │     │ │ │   │ └────────────────── "/" · operator                           in Program › Declaration › Declarator › BinaryExpression
+   │     │ │ │   └──────────────────── Number · number                          in Program › Declaration › Declarator › BinaryExpression
+   │     │ │ └──────────────────────── "=" · operator                           in Program › Declaration › Declarator
+   │     │ └────────────────────────── VariableName · variableName.definition   in Program › Declaration › Declarator
+   │     └──────────────────────────── PrimitiveType · typeName                 in Program › Declaration › TypeSpecifier

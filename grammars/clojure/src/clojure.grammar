@@ -1,0 +1,131 @@
+@top Program { form* }
+
+@skip { space | Comment | Discard | Metadata }
+
+form {
+  Symbol |
+  Keyword |
+  Number |
+  String |
+  Character |
+  RegExp |
+  Nil |
+  trueKeyword |
+  falseKeyword |
+  SymbolicValue |
+  List |
+  Vector |
+  Map |
+  Set |
+  AnonymousFunction |
+  NamespacedMap |
+  ReaderConditional |
+  Quote |
+  SyntaxQuote |
+  Unquote |
+  UnquoteSplicing |
+  Deref |
+  VarQuote |
+  TaggedLiteral |
+  ReadEval
+}
+
+Discard { "#_" form }
+
+Metadata { ("^" | "#^") form }
+
+listBody { (Operator | SpecialKeyword | DefKeyword DefName?)? form* }
+
+List { "(" listBody ")" }
+
+AnonymousFunction { "#(" listBody ")" }
+
+Vector { "[" form* "]" }
+
+Map { "{" form* "}" }
+
+Set { "#{" form* "}" }
+
+NamespacedMap { NamespacedMapPrefix Map }
+
+ReaderConditional { ("#?" | "#?@") List }
+
+Quote { "'" form }
+
+SyntaxQuote { "`" form }
+
+Unquote { "~" form }
+
+UnquoteSplicing { "~@" form }
+
+Deref { "@" form }
+
+VarQuote { "#'" form }
+
+TaggedLiteral { Tag form }
+
+ReadEval { "#=" form }
+
+@skip {} {
+  String { stringStart (stringContent | Escape)* stringEnd }
+
+  RegExp { regexpStart (regexpContent | regexpEscape)* regexpEnd }
+}
+
+@local tokens {
+  stringEnd[@name='"'] { '"' }
+  Escape { "\\" _ }
+  stringContent { !["\\\n]+ | "\n" }
+}
+
+@local tokens {
+  regexpEnd[@name='"'] { '"' }
+  regexpEscape { "\\" _ }
+  regexpContent { !["\\\n]+ | "\n" }
+}
+
+@external specialize { symbol } specializeSymbol from "./tokens.ts" {
+  Nil,
+  trueKeyword[@name=Boolean],
+  falseKeyword[@name=Boolean],
+  SpecialKeyword,
+  DefKeyword,
+  DefName,
+  Operator
+}
+
+Symbol { symbol }
+
+@tokens {
+  space { $[ \t\n\r\f,]+ }
+
+  Comment { ";" ![\n]* | "#!" ![\n]* }
+
+  symbolStart { ![ \t\n\r\f,;()[\]{}"'`~@^\\#:0-9\u{feff}] }
+
+  symbolChar { ![ \t\n\r\f,;()[\]{}"`~@^\\\u{feff}] }
+
+  symbol { symbolStart symbolChar* | $[+\-] (![ \t\n\r\f,;()[\]{}"`~@^\\0-9\u{feff}] symbolChar*)? }
+
+  Keyword { ":" symbolChar+ }
+
+  Number { $[+\-]? @digit (@asciiLetter | @digit | "." | "/" | $[eE] $[+\-])* }
+
+  SymbolicValue { "##" symbolChar+ }
+
+  Character { "\\" (@asciiLetter (@asciiLetter | @digit)* | ![a-zA-Z]) }
+
+  Tag { "#" @asciiLetter symbolChar* }
+
+  NamespacedMapPrefix { "#:" symbolChar* }
+
+  stringStart[@name='"'] { '"' }
+
+  regexpStart[@name='#"'] { '#"' }
+
+  "(" ")" "[" "]" "{" "}" "#{" "#(" "#'" "#_" "#?" "#?@" "#^" "#=" "^" "'" "`" "~" "~@" "@"
+
+  @precedence { Number, symbol }
+}
+
+@external propSource clojureHighlighting from "./highlight.ts"
