@@ -16,7 +16,7 @@ import { parser } from '@lezer-grammars/dockerfile'
 const tree = parser.parse('FROM node:24 AS build')
 ```
 
-With CodeMirror 6:
+With [CodeMirror 6](https://codemirror.net/):
 
 ```ts
 import { LanguageSupport, LRLanguage } from '@codemirror/language'
