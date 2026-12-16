@@ -1,0 +1,136 @@
+ 1 │ ls -la
+   │ └┤ └─┴─ Flag · propertyName
+   │  └───── CommandName · variableName
+   │         in Program › Command
+ 2 │ ls --long --all
+   │ └┤ └────┤ └───┴─ Flag · propertyName
+   │  │      └─────── Flag · propertyName
+   │  └────────────── CommandName · variableName
+   │                  in Program › Command
+ 3 │ ls | where size > 10kb | sort-by name
+   │ └┤ │ └───┤ └──┤ │ └──┤ │ └─────┤ └──┴─ BareWord · string            in Program › Pipeline › Command
+   │  │ │     │    │ │    │ │       └────── CommandName · variableName   in Program › Pipeline › Command
+   │  │ │     │    │ │    │ └────────────── "|" · operator               in Program › Pipeline
+   │  │ │     │    │ │    └──────────────── Number · number              in Program › Pipeline › Command
+   │  │ │     │    │ └───────────────────── CompareOp · operator         in Program › Pipeline › Command
+   │  │ │     │    └─────────────────────── BareWord · string            in Program › Pipeline › Command
+   │  │ │     └──────────────────────────── CommandName · variableName   in Program › Pipeline › Command
+   │  │ └────────────────────────────────── "|" · operator               in Program › Pipeline
+   │  └──────────────────────────────────── CommandName · variableName   in Program › Pipeline › Command
+ 4 │ str replace --all "a" "b"
+   │ └─────────┤ └───┤ │ │ │ └─ "\"" · string                in Program › Command › String
+   │           │     │ │ │ └─── "\"" · string                in Program › Command › String
+   │           │     │ │ └───── "\"" · string                in Program › Command › String
+   │           │     │ └─────── "\"" · string                in Program › Command › String
+   │           │     └───────── Flag · propertyName          in Program › Command
+   │           └─────────────── CommandName · variableName   in Program › Command
+ 5 │ path join "a" "b"
+   │ └───────┤ │ │ │ └─ "\"" · string                in Program › Command › String
+   │         │ │ │ └─── "\"" · string                in Program › Command › String
+   │         │ │ └───── "\"" · string                in Program › Command › String
+   │         │ └─────── "\"" · string                in Program › Command › String
+   │         └───────── CommandName · variableName   in Program › Command
+ 6 │ http get https://example.com/api?q=1 --headers [Accept application/json]
+   │ └──────┤ └─────────────────────────┤ └───────┤ │└────┤ └──────────────┤└─ "]" · punctuation            in Program › Command › List
+   │        │                           │         │ │     │                └── BareWord · string            in Program › Command › List
+   │        │                           │         │ │     └─────────────────── BareWord · string            in Program › Command › List
+   │        │                           │         │ └───────────────────────── "[" · punctuation            in Program › Command › List
+   │        │                           │         └─────────────────────────── Flag · propertyName          in Program › Command
+   │        │                           └───────────────────────────────────── BareWord · string            in Program › Command
+   │        └───────────────────────────────────────────────────────────────── CommandName · variableName   in Program › Command
+ 7 │ ^git status
+   │ │└─┤ └────┴─ BareWord · string
+   │ │  └──────── CommandName · variableName
+   │ └─────────── "^" · operator
+   │              in Program › Command
+ 8 │ ^$env.EDITOR file.txt
+   │ │└──┤│└────┤ └──────┴─ BareWord · string                 in Program › Command
+   │ │   ││     └────────── PropertyName · propertyName       in Program › Command › CellPath
+   │ │   │└──────────────── "." · punctuation                 in Program › Command › CellPath
+   │ │   └───────────────── SpecialVariable · variableName2   in Program › Command
+   │ └───────────────────── "^" · operator                    in Program › Command
+ 9 │ cd ..
+   │ └┤ └┴─ BareWord · string
+   │  └──── CommandName · variableName
+   │        in Program › Command
+10 │ cd -
+   │ └┤ └─ BareWord · string
+   │  └─── CommandName · variableName
+   │       in Program › Command
+11 │ echo foo; echo bar
+   │ └──┤ └─┤│ └──┤ └─┴─ BareWord · string            in Program › Command
+   │    │   ││    └───── CommandName · variableName   in Program › Command
+   │    │   │└────────── ";" · punctuation            in Program
+   │    │   └─────────── BareWord · string            in Program › Command
+   │    └─────────────── CommandName · variableName   in Program › Command
+12 │ open data.csv
+   │ └──┤ └──────┴─ BareWord · string
+   │    └────────── CommandName · variableName
+   │                in Program › Pipeline › Command
+13 │ | where name =~ "x"
+   │ │ └───┤ └──┤ └┤ │ └─ "\"" · string                in Program › Pipeline › Command › String
+   │ │     │    │  │ └─── "\"" · string                in Program › Pipeline › Command › String
+   │ │     │    │  └───── CompareOp · operator         in Program › Pipeline › Command
+   │ │     │    └──────── BareWord · string            in Program › Pipeline › Command
+   │ │     └───────────── CommandName · variableName   in Program › Pipeline › Command
+   │ └─────────────────── "|" · operator               in Program › Pipeline
+14 │ | first 3
+   │ │ └───┤ └─ Number · number              in Program › Pipeline › Command
+   │ │     └─── CommandName · variableName   in Program › Pipeline › Command
+   │ └───────── "|" · operator               in Program › Pipeline
+15 │ cat file.txt o> out.txt
+   │ └─┤ └──────┤ └┤ └─────┴─ BareWord · string            in Program › Command › Redirection
+   │   │        │  └───────── RedirectOp · operator        in Program › Command › Redirection
+   │   │        └──────────── BareWord · string            in Program › Command
+   │   └───────────────────── CommandName · variableName   in Program › Command
+16 │ build e> err.log
+   │ └───┤ └┤ └─────┴─ BareWord · string            in Program › Command › Redirection
+   │     │  └───────── RedirectOp · operator        in Program › Command › Redirection
+   │     └──────────── CommandName · variableName   in Program › Command
+17 │ build out+err> all.log
+   │ └───┤ └──────┤ └─────┴─ BareWord · string            in Program › Command › Redirection
+   │     │        └───────── RedirectOp · operator        in Program › Command › Redirection
+   │     └────────────────── CommandName · variableName   in Program › Command
+18 │ build o>> out.log
+   │ └───┤ └─┤ └─────┴─ BareWord · string            in Program › Command › Redirection
+   │     │   └───────── RedirectOp · operator        in Program › Command › Redirection
+   │     └───────────── CommandName · variableName   in Program › Command
+19 │ build e>| lines
+   │ └───┤ └─┤ └───┴─ CommandName · variableName   in Program › Pipeline › Command
+   │     │   └─────── PipeRedirect · operator      in Program › Pipeline
+   │     └─────────── CommandName · variableName   in Program › Pipeline › Command
+20 │ build o+e>| str trim
+   │ └───┤ └───┤ └──────┴─ CommandName · variableName   in Program › Pipeline › Command
+   │     │     └────────── PipeRedirect · operator      in Program › Pipeline
+   │     └──────────────── CommandName · variableName   in Program › Pipeline › Command
+21 │ ls *.nu
+   │ └┤ └──┴─ Glob · string
+   │  └────── CommandName · variableName
+   │          in Program › Command
+22 │ rm ./tmp/**/*.bak
+   │ └┤ └────────────┴─ Glob · string
+   │  └──────────────── CommandName · variableName
+   │                    in Program › Command
+23 │ sort-by --reverse=true size
+   │ └─────┤ └───────┤│└──┤ └──┴─ BareWord · string
+   │       │         ││   └────── Boolean · bool
+   │       │         │└────────── "=" · operator
+   │       │         └─────────── Flag · propertyName
+   │       └───────────────────── CommandName · variableName
+   │                              in Program › Command
+24 │ (ls | length)
+   │ │└┤ │ └────┤└─ ")" · punctuation            in Program › Subexpression
+   │ │ │ │      └── CommandName · variableName   in Program › Subexpression › Pipeline › Command
+   │ │ │ └───────── "|" · operator               in Program › Subexpression › Pipeline
+   │ │ └─────────── CommandName · variableName   in Program › Subexpression › Pipeline › Command
+   │ └───────────── "(" · punctuation            in Program › Subexpression
+25 │ `c++` -E main.c
+   │ └───┤ └┤ └────┴─ BareWord · string
+   │     │  └──────── Flag · propertyName
+   │     └─────────── String · string
+   │                  in Program › Command
+26 │ `my cmd` arg | complete
+   │ └──────┤ └─┤ │ └──────┴─ CommandName · variableName   in Program › Pipeline › Command
+   │        │   │ └────────── "|" · operator               in Program › Pipeline
+   │        │   └──────────── BareWord · string            in Program › Pipeline › Command
+   │        └──────────────── String · string              in Program › Pipeline › Command

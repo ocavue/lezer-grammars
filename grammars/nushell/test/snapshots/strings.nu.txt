@@ -1,0 +1,101 @@
+ 1 │ let a = "double \"quoted\" \n \u{1F600}"
+   │ └─┤ │ │ │       └┤└────┤└┤│└┤│└───────┤└─ "\"" · string                            in Program › LetStatement › String
+   │   │ │ │ │        │     │ ││ ││        └── Escape · string2                         in Program › LetStatement › String
+   │   │ │ │ │        │     │ ││ │└─────────── String · string                          in Program › LetStatement
+   │   │ │ │ │        │     │ ││ └──────────── Escape · string2                         in Program › LetStatement › String
+   │   │ │ │ │        │     │ │└────────────── String · string                          in Program › LetStatement
+   │   │ │ │ │        │     │ └─────────────── Escape · string2                         in Program › LetStatement › String
+   │   │ │ │ │        │     └───────────────── String · string                          in Program › LetStatement
+   │   │ │ │ │        └─────────────────────── Escape · string2                         in Program › LetStatement › String
+   │   │ │ │ └──────────────────────────────── "\"" · string                            in Program › LetStatement › String
+   │   │ │ └────────────────────────────────── "=" · operator                           in Program › LetStatement
+   │   │ └──────────────────────────────────── VariableName · variableName.definition   in Program › LetStatement
+   │   └────────────────────────────────────── let · keyword                            in Program › LetStatement
+ 2 │ let b = 'single $no (interpolation)'
+   │ └─┤ │ │ │                          └─ "'" · string                             in Program › LetStatement › String
+   │   │ │ │ └──────────────────────────── "'" · string                             in Program › LetStatement › String
+   │   │ │ └────────────────────────────── "=" · operator                           in Program › LetStatement
+   │   │ └──────────────────────────────── VariableName · variableName.definition   in Program › LetStatement
+   │   └────────────────────────────────── let · keyword                            in Program › LetStatement
+ 3 │ let c = `backtick string`
+   │ └─┤ │ │ └───────────────┴─ String · string
+   │   │ │ └─────────────────── "=" · operator
+   │   │ └───────────────────── VariableName · variableName.definition
+   │   └─────────────────────── let · keyword
+   │                            in Program › LetStatement
+ 4 │ let d = r#'raw 'string' here'#
+   │ └─┤ │ │ └────────────────────┴─ String · string
+   │   │ │ └──────────────────────── "=" · operator
+   │   │ └────────────────────────── VariableName · variableName.definition
+   │   └──────────────────────────── let · keyword
+   │                                 in Program › LetStatement
+ 5 │ let e = r##'nested '# here'##
+   │ └─┤ │ │ └───────────────────┴─ String · string
+   │   │ │ └─────────────────────── "=" · operator
+   │   │ └───────────────────────── VariableName · variableName.definition
+   │   └─────────────────────────── let · keyword
+   │                                in Program › LetStatement
+ 6 │ let f = $"hello (name) and ($x + 1)"
+   │ └─┤ │ │ └┤└────┤│└──┤│└───┤│└┤ │ ││└─ "\"" · string                            in Program › LetStatement › InterpolatedString
+   │   │ │ │  │     ││   ││    ││ │ │ │└── ")" · punctuation                        in Program › LetStatement › InterpolatedString › Subexpression
+   │   │ │ │  │     ││   ││    ││ │ │ └─── Number · number                          in Program › LetStatement › InterpolatedString › Subexpression › BinaryExpression
+   │   │ │ │  │     ││   ││    ││ │ └───── ArithOp · operator                       in Program › LetStatement › InterpolatedString › Subexpression › BinaryExpression
+   │   │ │ │  │     ││   ││    ││ └─────── Variable · variableName                  in Program › LetStatement › InterpolatedString › Subexpression › BinaryExpression
+   │   │ │ │  │     ││   ││    │└───────── "(" · punctuation                        in Program › LetStatement › InterpolatedString › Subexpression
+   │   │ │ │  │     ││   ││    └────────── InterpolatedString · string2             in Program › LetStatement
+   │   │ │ │  │     ││   │└─────────────── ")" · punctuation                        in Program › LetStatement › InterpolatedString › Subexpression
+   │   │ │ │  │     ││   └──────────────── CommandName · variableName               in Program › LetStatement › InterpolatedString › Subexpression › Command
+   │   │ │ │  │     │└──────────────────── "(" · punctuation                        in Program › LetStatement › InterpolatedString › Subexpression
+   │   │ │ │  │     └───────────────────── InterpolatedString · string2             in Program › LetStatement
+   │   │ │ │  └─────────────────────────── "$\"" · string                           in Program › LetStatement › InterpolatedString
+   │   │ │ └────────────────────────────── "=" · operator                           in Program › LetStatement
+   │   │ └──────────────────────────────── VariableName · variableName.definition   in Program › LetStatement
+   │   └────────────────────────────────── let · keyword                            in Program › LetStatement
+ 7 │ let g = $'single (pwd) here'
+   │ └─┤ │ │ └┤└─────┤│└─┤│└───┤└─ "'" · string                             in Program › LetStatement › InterpolatedString
+   │   │ │ │  │      ││  ││    └── InterpolatedString · string2             in Program › LetStatement
+   │   │ │ │  │      ││  │└─────── ")" · punctuation                        in Program › LetStatement › InterpolatedString › Subexpression
+   │   │ │ │  │      ││  └──────── CommandName · variableName               in Program › LetStatement › InterpolatedString › Subexpression › Command
+   │   │ │ │  │      │└─────────── "(" · punctuation                        in Program › LetStatement › InterpolatedString › Subexpression
+   │   │ │ │  │      └──────────── InterpolatedString · string2             in Program › LetStatement
+   │   │ │ │  └─────────────────── "$'" · string                            in Program › LetStatement › InterpolatedString
+   │   │ │ └────────────────────── "=" · operator                           in Program › LetStatement
+   │   │ └──────────────────────── VariableName · variableName.definition   in Program › LetStatement
+   │   └────────────────────────── let · keyword                            in Program › LetStatement
+ 8 │ let h = $"escaped \(not\) interpolated"
+   │ └─┤ │ │ └┤└───────└┤───└┤────────────┤└─ "\"" · string                            in Program › LetStatement › InterpolatedString
+   │   │ │ │  │         │    └─────────────── Escape · string2                         in Program › LetStatement › InterpolatedString
+   │   │ │ │  │         └──────────────────── Escape · string2                         in Program › LetStatement › InterpolatedString
+   │   │ │ │  │                           └── InterpolatedString · string2             in Program › LetStatement
+   │   │ │ │  └────────────────────────────── "$\"" · string                           in Program › LetStatement › InterpolatedString
+   │   │ │ └───────────────────────────────── "=" · operator                           in Program › LetStatement
+   │   │ └─────────────────────────────────── VariableName · variableName.definition   in Program › LetStatement
+   │   └───────────────────────────────────── let · keyword                            in Program › LetStatement
+ 9 │ let i = "multi
+   │ └─┤ │ │ └─ "\"" · string                            in Program › LetStatement › String
+   │   │ │ └─── "=" · operator                           in Program › LetStatement
+   │   │ └───── VariableName · variableName.definition   in Program › LetStatement
+   │   └─────── let · keyword                            in Program › LetStatement
+10 │ line"
+   │     └─ "\"" · string
+   │        in Program › LetStatement › String
+11 │ echo bare-word path/to/file.txt
+   │ └──┤ └───────┤ └──────────────┴─ BareWord · string
+   │    │         └────────────────── BareWord · string
+   │    └──────────────────────────── CommandName · variableName
+   │                                  in Program › Command
+12 │ let j = $"nested ($"inner ($x)")"
+   │ └─┤ │ │ └┤└─────┤│└┤└────┤│└┤│││└─ "\"" · string                            in Program › LetStatement › InterpolatedString
+   │   │ │ │  │      ││ │     ││ │││└── ")" · punctuation                        in Program › LetStatement › InterpolatedString › Subexpression
+   │   │ │ │  │      ││ │     ││ ││└─── "\"" · string                            in Program › LetStatement › InterpolatedString › Subexpression › InterpolatedString
+   │   │ │ │  │      ││ │     ││ │└──── ")" · punctuation                        in Program › LetStatement › InterpolatedString › Subexpression › InterpolatedString › Subexpression
+   │   │ │ │  │      ││ │     ││ └───── Variable · variableName                  in Program › LetStatement › InterpolatedString › Subexpression › InterpolatedString › Subexpression
+   │   │ │ │  │      ││ │     │└─────── "(" · punctuation                        in Program › LetStatement › InterpolatedString › Subexpression › InterpolatedString › Subexpression
+   │   │ │ │  │      ││ │     └──────── InterpolatedString · string2             in Program › LetStatement › InterpolatedString › Subexpression
+   │   │ │ │  │      ││ └────────────── "$\"" · string                           in Program › LetStatement › InterpolatedString › Subexpression › InterpolatedString
+   │   │ │ │  │      │└──────────────── "(" · punctuation                        in Program › LetStatement › InterpolatedString › Subexpression
+   │   │ │ │  │      └───────────────── InterpolatedString · string2             in Program › LetStatement
+   │   │ │ │  └──────────────────────── "$\"" · string                           in Program › LetStatement › InterpolatedString
+   │   │ │ └─────────────────────────── "=" · operator                           in Program › LetStatement
+   │   │ └───────────────────────────── VariableName · variableName.definition   in Program › LetStatement
+   │   └─────────────────────────────── let · keyword                            in Program › LetStatement

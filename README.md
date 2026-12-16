@@ -58,6 +58,7 @@ To get every language from one package, install `lezer-grammars` and import from
 
 - [`lezer-grammars`](https://github.com/prosekit/lezer-grammars/tree/master/packages/lezer-grammars)
 - [`@lezer-grammars/angular`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/angular)
+- [`@lezer-grammars/apache`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/apache)
 - [`@lezer-grammars/asm`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/asm)
 - [`@lezer-grammars/astro`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/astro)
 - [`@lezer-grammars/bash`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/bash)
@@ -105,6 +106,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/mdx`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/mdx)
 - [`@lezer-grammars/nginx`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nginx)
 - [`@lezer-grammars/nix`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nix)
+- [`@lezer-grammars/nushell`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nushell)
 - [`@lezer-grammars/php`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/php)
 - [`@lezer-grammars/powershell`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/powershell)
 - [`@lezer-grammars/prisma`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/prisma)
