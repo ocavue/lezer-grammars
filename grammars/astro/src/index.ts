@@ -34,6 +34,10 @@ function readAttribute(element: SyntaxNode | null, input: Input, attributeName: 
   return ''
 }
 
+function isOnlyComments(text: string): boolean {
+  return text.replaceAll(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '').trim() === ''
+}
+
 function nestStyle(element: SyntaxNode | null, input: Input) {
   switch (readAttribute(element, input, 'lang')) {
     case '':
@@ -49,7 +53,10 @@ function nestStyle(element: SyntaxNode | null, input: Input) {
 }
 
 function nest(node: SyntaxNodeRef, input: Input) {
-  if (node.name === 'Expression') return { parser: expressionParser }
+  if (node.name === 'Expression') {
+    const text = input.read(node.from, node.to)
+    return { parser: isOnlyComments(text) ? tsParser : expressionParser }
+  }
   switch (node.type.id) {
     case terms.FrontmatterText:
       return { parser: tsParser }

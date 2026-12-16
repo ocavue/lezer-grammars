@@ -2,7 +2,7 @@
 
 [![NPM version](https://img.shields.io/npm/v/@lezer-grammars/astro)](https://www.npmjs.com/package/@lezer-grammars/astro)
 
-A [Dockerfile](https://docs.docker.com/reference/astro/) grammar for [Lezer](https://lezer.codemirror.net/).
+An [Astro](https://docs.astro.build/en/basics/astro-components/) grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
 
