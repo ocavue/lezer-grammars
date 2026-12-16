@@ -1,0 +1,81 @@
+@top Document { newline* Entry* }
+
+Entry { Request Response? }
+Request { RequestLine end header* Section* payload? }
+Response { StatusLine end header* (Captures | Asserts)* payload? }
+RequestLine { Method Target }
+Target { part+ }
+StatusLine { HttpVersion StatusCode }
+header { Header end }
+Header { Property ":" Value? }
+Value { part+ }
+part { Text | Escape | Template }
+Template { OpenTemplate VariableName argument* CloseTemplate }
+Section { SectionName end (Parameter end)* }
+Parameter { Property ":" Value? }
+Captures { CaptureSection end (Capture end)* }
+Capture { Property ":" Query argument* }
+Asserts { AssertSection end (Assert end)* }
+Assert { Query argument* Predicate }
+Predicate { Not? (Operator argument | PredicateName argument?) }
+Not { @specialize<word, "not"> }
+Query { word }
+argument { MultilineString | String | Number | Boolean | Null | RegExp | Filter | Template | Bytes | Literal }
+Filter { word }
+PredicateName {
+  @specialize<word,
+    "contains" | "startsWith" | "endsWith" | "matches"
+    | "exists" | "includes" | "isBoolean" | "isCollection" | "isDate"
+    | "isFloat" | "isEmpty" | "isInteger" | "isIpv4" | "isIpv6" | "isIsoDate"
+    | "isList" | "isObject" | "isString" | "isUuid" | "isNumber" | "isNull"
+  >
+}
+payload { Body end }
+Body { json | XML | MultilineString | Literal | Bytes }
+Object { "{" newline* (Pair newline* ("," newline* Pair newline*)*)? "}" }
+Pair { String newline* ":" newline* json }
+Array { "[" newline* (json newline* ("," newline* json newline*)*)? "]" }
+json { Object | Array | String | Number | Boolean | Null | Template }
+end { newline+ | eof }
+
+@skip {} { Bytes { multilineBase64 | byteData ";" } }
+
+@skip { space | Comment }
+
+@context recovery from "./tokens.ts"
+@external tokens start from "./tokens.ts" {
+  Method, HttpVersion, Property, SectionName, CaptureSection, AssertSection, XML
+}
+@external propSource hurlHighlighting from "./highlight.ts"
+@tokens {
+  "{" "}" "[" "]" ":" ","
+  space { $[ \t\u{feff}]+ }
+  eof { @eof }
+  newline { "\r"? "\n" }
+  OpenTemplate { "{{" }
+  CloseTemplate { "}}" }
+  Comment { "#" ![\r\n]* }
+  StatusCode { @digit+ | "*" }
+  Text { ![\u{feff} \t\r\n#\\{]+ | "{" }
+  Escape { "\\" ![\r\n] }
+  VariableName { word }
+  word { $[a-zA-Z_] $[a-zA-Z_0-9.\-]* }
+  String { '"' (![\\\r\n"] | "\\" ![\r\n])* '"' }
+  Number { "-"? @digit+ ("." @digit+)? ($[Ee] $[+\-]? @digit+)? }
+  Boolean { "true" | "false" }
+  Null { "null" }
+  Operator { "==" | "!=" | "<" | ">" | "<=" | ">=" }
+  RegExp { "/" (![/\\\r\n] | "\\" ![\r\n])* "/" }
+  byteData {
+    "hex," $[ \t]* ($[a-fA-F0-9] $[a-fA-F0-9])* $[ \t]* |
+    "base64," $[a-zA-Z0-9+/ \t]+ "="? "="? $[ \t]* |
+    "file," (![;\\\r\n#] | "\\" ![\r\n])*
+  }
+  multilineBase64 { "base64," $[a-zA-Z0-9+/ \t\r\n]+ "="? "="? $[ \t\r\n]* ";" }
+  Literal { "`" (![`\\\r\n] | "\\" ![\r\n])* "`" }
+  MultilineString { "```" (("`" | "``")? (![\\`] | "\\" ![\r\n]))* "```" }
+  @precedence { OpenTemplate, Text }
+  @precedence { Boolean, Null, multilineBase64, byteData, word }
+  @precedence { MultilineString, Literal }
+}
+@detectDelim
