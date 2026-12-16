@@ -3,6 +3,7 @@ import { styleTags, tags } from '@lezer/highlight'
 
 export const prismaHighlighting: NodePropSource = styleTags({
   Comment: tags.lineComment,
+  BlockComment: tags.blockComment,
   'datasource generator model enum type view': tags.definitionKeyword,
   'BlockName/Identifier': tags.definition(tags.typeName),
   'TypeName/Identifier': tags.typeName,

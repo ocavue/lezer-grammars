@@ -56,7 +56,7 @@ enumKeyword[@name=enum] { @extend<identifier, "enum"> }
 typeKeyword[@name=type] { @extend<identifier, "type"> }
 viewKeyword[@name=view] { @extend<identifier, "view"> }
 
-@skip { space | Comment }
+@skip { space | Comment | BlockComment }
 
 @skip {} {
   String { stringStart (stringContent | Escape)* stringEnd }
@@ -73,7 +73,15 @@ viewKeyword[@name=view] { @extend<identifier, "view"> }
 
   Comment { "//" ![\n]* }
 
-  identifier { $[A-Za-z_] $[A-Za-z0-9_\-]* }
+  BlockComment { "/*" blockCommentRest }
+
+  blockCommentRest { ![*] blockCommentRest | "*" blockCommentAfterStar }
+
+  blockCommentAfterStar { "/" | "*" blockCommentAfterStar | ![/*] blockCommentRest }
+
+  identifier { idStart (idStart | $[0-9\-])* }
+
+  idStart { $[A-Za-z_\u{aa}-\u{fefe}\u{ff00}-\u{10ffff}] }
 
   AttributeName { "@" identifier ("." identifier)? }
 
