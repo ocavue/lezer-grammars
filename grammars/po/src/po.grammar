@@ -1,0 +1,27 @@
+@top Document { Entry* }
+
+Entry { Context? MessageId (Translation | PluralId PluralTranslation+) }
+
+Context { "msgctxt" String+ }
+MessageId { "msgid" String+ }
+PluralId { "msgid_plural" String+ }
+Translation { "msgstr" String+ }
+PluralTranslation { "msgstr" "[" Number "]" String+ }
+
+@skip { space | Comment }
+
+@skip {} {
+  String { '"' (content | Escape)* '"' }
+}
+
+@tokens {
+  space { $[ \t\r\n\u{B}\u{C}]+ }
+  Comment { "#" ![\r\n]* }
+  Number { @digit+ }
+  content { !["\\\r\n]+ }
+  Escape { "\\" ($[abfnrtv"\\] | "\r"? "\n" | $[0-7] $[0-7]? $[0-7]? | "x" $[0-9a-fA-F]+) }
+
+  "msgctxt" "msgid" "msgid_plural" "msgstr" "[" "]"
+}
+
+@external propSource poHighlighting from "./highlight.ts"
