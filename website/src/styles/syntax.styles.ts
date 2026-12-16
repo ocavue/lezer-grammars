@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 
-import { colors, syntax } from '../styles/tokens.stylex.ts'
+import { colors, syntax } from './tokens.stylex.ts'
 
 const decoration = {
   link: { textDecorationLine: 'underline' },

@@ -7,6 +7,7 @@ import {
   fonts,
   fontSizes,
   fontWeights,
+  layers,
   letterSpacings,
   lineHeights,
   motion,
@@ -22,6 +23,8 @@ const section = {
   marginInline: 'auto',
   paddingInline: space.page,
 } as const
+
+const MAX_COLUMNS = 3
 
 export const homeStyles = stylex.create({
   hero: {
@@ -158,53 +161,19 @@ export const homeStyles = stylex.create({
     letterSpacing: letterSpacings.wide,
     textTransform: 'uppercase',
   },
-  figureCode: {
-    margin: 0,
-    overflowX: 'auto',
-    fontFamily: fonts.mono,
-    fontSize: fontSizes.sm,
-    lineHeight: lineHeights.code,
-  },
   figureArrow: {
     display: 'grid',
     placeItems: 'center',
     color: colors.accent,
+    pointerEvents: 'none',
     transform: {
       default: 'rotate(90deg)',
       [media.md]: 'none',
     },
   },
-  features: {
-    ...section,
-    display: 'grid',
-    gridTemplateColumns: {
-      default: 'minmax(0, 1fr)',
-      [media.md]: 'repeat(3, minmax(0, 1fr))',
-    },
-    gap: space.xl,
-    paddingBlock: space.xxl,
-  },
-  feature: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: space.xs,
-    paddingInlineStart: space.lg,
-    borderInlineStartWidth: sizes.ring,
-    borderInlineStartStyle: 'solid',
-    borderInlineStartColor: colors.accent,
-  },
-  featureTitle: {
-    margin: 0,
-    fontSize: fontSizes.md,
-    fontWeight: fontWeights.semibold,
-  },
-  featureText: {
-    margin: 0,
-    color: colors.textMuted,
-    fontSize: fontSizes.sm,
-  },
   languages: {
     ...section,
+    scrollMarginTop: sizes.header,
     display: 'flex',
     flexDirection: 'column',
     gap: space.xl,
@@ -212,8 +181,15 @@ export const homeStyles = stylex.create({
     paddingBlockEnd: space.huge,
   },
   languagesHead: {
+    position: 'sticky',
+    top: sizes.header,
+    zIndex: layers.raised,
+    marginInline: `calc(${space.page} * -1)`,
+    paddingBlock: space.md,
+    paddingInline: space.page,
+    backgroundColor: colors.headerBg,
+    backdropFilter: effects.backdrop,
     display: 'flex',
-    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: space.lg,
@@ -223,7 +199,10 @@ export const homeStyles = stylex.create({
     alignItems: 'center',
     gap: space.sm,
     margin: 0,
-    fontSize: fontSizes.xxl,
+    fontSize: {
+      default: fontSizes.xl,
+      [media.md]: fontSizes.xxl,
+    },
     fontWeight: fontWeights.bold,
     letterSpacing: letterSpacings.tight,
   },
@@ -237,16 +216,21 @@ export const homeStyles = stylex.create({
     fontWeight: fontWeights.semibold,
   },
   searchBox: {
+    flexGrow: {
+      default: 1,
+      [media.md]: 0,
+    },
     width: {
-      default: '100%',
+      default: 'auto',
       [media.md]: sizes.card,
     },
+    minWidth: 0,
     height: sizes.controlLarge,
     borderRadius: radii.full,
   },
   grid: {
     display: 'grid',
-    gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${sizes.card}), 1fr))`,
+    gridTemplateColumns: `repeat(auto-fill, minmax(max(min(100%, ${sizes.card}), calc((100% - ${space.lg} * (${MAX_COLUMNS} - 1)) / ${MAX_COLUMNS})), 1fr))`,
     gap: space.lg,
     margin: 0,
     padding: 0,
@@ -319,8 +303,26 @@ export const homeStyles = stylex.create({
     margin: 0,
     color: colors.textMuted,
   },
-  emptyLink: {
-    borderRadius: radii.sm,
+  requestCard: {
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    gap: space.sm,
+    padding: space.xl,
+    borderStyle: 'dashed',
+    backgroundColor: colors.surfaceSunken,
+    boxShadow: 'none',
+  },
+  requestIcon: {
+    display: 'grid',
+    placeItems: 'center',
+    width: sizes.control,
+    height: sizes.control,
+    borderRadius: radii.full,
+    backgroundColor: colors.accentSoft,
     color: colors.accent,
+  },
+  requestText: {
+    color: colors.textMuted,
+    fontSize: fontSizes.sm,
   },
 })

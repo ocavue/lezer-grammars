@@ -1,6 +1,9 @@
-import { basename, extname } from 'node:path'
+import { readdirSync, readFileSync } from 'node:fs'
+import { extname, join, resolve } from 'node:path'
 
 import type { Parser } from '@lezer/common'
+
+import { REPO_URL } from './links.ts'
 
 interface PackageJSON {
   name: string
@@ -8,12 +11,7 @@ interface PackageJSON {
   description: string
 }
 
-interface UsageExample {
-  caption: string
-  code: string
-}
-
-interface Sample {
+export interface Sample {
   file: string
   text: string
 }
@@ -21,27 +19,17 @@ interface Sample {
 export interface Language {
   id: string
   href: string
+  sourceURL: string
   name: string
   packageName: string
   version: string
   extension: string
   samples: Sample[]
   parser: Parser
-  usage: UsageExample[]
 }
 
 const packages = import.meta.glob<PackageJSON>('../../../grammars/*/package.json', {
   eager: true,
-  import: 'default',
-})
-const samples = import.meta.glob<string>('../../../grammars/*/test/samples/*', {
-  eager: true,
-  query: '?raw',
-  import: 'default',
-})
-const readmes = import.meta.glob<string>('../../../grammars/*/README.md', {
-  eager: true,
-  query: '?raw',
   import: 'default',
 })
 const parsers = import.meta.glob<Parser>('../../../grammars/*/src/index.ts', {
@@ -49,7 +37,10 @@ const parsers = import.meta.glob<Parser>('../../../grammars/*/src/index.ts', {
   import: 'parser',
 })
 
+export const GRAMMARS_DIR: string = resolve('../grammars')
+
 const DIR = /\/grammars\/([^/]+)\//
+const DESCRIPTION = /^(.+) grammar for Lezer$/
 
 function getId(path: string): string {
   const id = DIR.exec(path)?.[1]
@@ -66,32 +57,38 @@ function rankSample(file: string): number {
   return file.startsWith('errors.') ? 2 : 1
 }
 
+// TODO: read the samples through Vite once Astro skips `?raw` modules in dev.
+//
+// What we want to write:
+//
+//   const samples = import.meta.glob<string>('../../../grammars/*/test/samples/*', {
+//     eager: true,
+//     query: '?raw',
+//     import: 'default',
+//   })
+//
+// This is the idiomatic way, and in `astro dev` it reloads the page when a
+// sample file changes. Reading the files with `node:fs` loses that reload.
+//
+// The problem: in `astro dev`, Astro collects the CSS of each page by walking
+// the module graph (`ensureModulesLoaded` in
+// `@astrojs/vite-plugin-astro/dist/internal/vite-plugin-css/collect.js`,
+// version 0.1.6). For `demo.go?raw`, Vite also records the plain `demo.go` as
+// an imported module, and Astro fetches it without the `?raw` query. Vite then
+// transforms the sample as source code:
+//   - `grammars/go/test/samples/*.go`: "The above dynamic import cannot be
+//     analyzed by Vite", because Go's `import ( "fmt" )` looks like `import()`.
+//   - `grammars/css/test/samples/demo.css`: "Unable to resolve
+//     `@import "reset.css"`", because Vite processes it as a real stylesheet.
+// Astro catches these errors, so pages still render and `astro build` is not
+// affected, but every dev session prints them. Astro's other graph walk,
+// `crawlGraph`, already skips `?raw` modules; `ensureModulesLoaded` does not.
 function collectSamples(id: string): Sample[] {
-  return Object.entries(samples)
-    .filter(([path]) => getId(path) === id && !basename(path).startsWith('crlf.'))
-    .map(([path, text]) => ({ file: basename(path), text }))
+  const dir = join(GRAMMARS_DIR, id, 'test', 'samples')
+  return readdirSync(dir)
+    .filter((file) => !file.startsWith('crlf.'))
+    .map((file) => ({ file, text: readFileSync(join(dir, file), 'utf8') }))
     .toSorted((a, b) => rankSample(a.file) - rankSample(b.file) || b.text.length - a.text.length)
-}
-
-const MARKDOWN_LINK = /\[([^\]]+)\]\([^)]+\)/g
-const FENCE = /^```.*\n([\s\S]*?)\n```$/gm
-
-function extractUsage(readme: string): UsageExample[] {
-  const section = readme
-    .replaceAll('\r\n', '\n')
-    .split(/^## /m)
-    .find((part) => part.startsWith('Usage\n'))
-  if (!section) {
-    return []
-  }
-  const examples: UsageExample[] = []
-  let last = 'Usage\n'.length
-  for (const match of section.matchAll(FENCE)) {
-    const caption = section.slice(last, match.index).trim().replaceAll(MARKDOWN_LINK, '$1')
-    examples.push({ caption, code: match[1] })
-    last = match.index + match[0].length
-  }
-  return examples
 }
 
 function loadLanguage(packagePath: string, pkg: PackageJSON): Language {
@@ -104,16 +101,20 @@ function loadLanguage(packagePath: string, pkg: PackageJSON): Language {
   if (!parser) {
     throw new Error(`grammars/${id}/src/index.ts must export a parser`)
   }
+  const name = DESCRIPTION.exec(pkg.description)?.[1]
+  if (!name) {
+    throw new Error(`grammars/${id}/package.json: description must be "<Name> grammar for Lezer"`)
+  }
   return {
     id,
     href: `/langs/${id}/`,
-    name: pkg.description.replace(/ grammar for Lezer$/, ''),
+    sourceURL: `${REPO_URL}/tree/master/grammars/${id}`,
+    name,
     packageName: pkg.name,
     version: pkg.version,
     extension: extname(languageSamples[0].file),
     samples: languageSamples,
     parser,
-    usage: extractUsage(readmes[`../../../grammars/${id}/README.md`] ?? ''),
   }
 }
 

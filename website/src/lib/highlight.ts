@@ -2,8 +2,7 @@ import type { SyntaxNodeRef, Tree } from '@lezer/common'
 import { getStyleTags, highlightTree, tagHighlighter, tags } from '@lezer/highlight'
 
 import { getClassName } from '../styles/shared.ts'
-
-import { syntaxStyles as styles, type TokenName } from './syntax.styles.ts'
+import { syntaxStyles as styles, type TokenName } from '../styles/syntax.styles.ts'
 
 const highlighter = tagHighlighter([
   { tag: tags.comment, class: 'comment' },
@@ -68,13 +67,13 @@ export function escapeHTML(text: string): string {
   return text.replaceAll(/[&<>"]/g, (char) => ESCAPES[char])
 }
 
-export interface ErrorRange {
+export interface TextRange {
   from: number
   to: number
 }
 
-export function collectErrors(tree: Tree): ErrorRange[] {
-  const errors: ErrorRange[] = []
+export function collectErrors(tree: Tree): TextRange[] {
+  const errors: TextRange[] = []
   tree.iterate({
     enter(node) {
       if (node.type.isError) {
@@ -91,7 +90,7 @@ export interface Token {
   name: TokenName
 }
 
-function widenError(text: string, error: ErrorRange): ErrorRange | undefined {
+function widenError(text: string, error: TextRange): TextRange | undefined {
   if (error.from < error.to) {
     return error
   }
@@ -104,7 +103,7 @@ function widenError(text: string, error: ErrorRange): ErrorRange | undefined {
   return undefined
 }
 
-export function collectTokens(text: string, tree: Tree, errors: ErrorRange[] = []): Token[] {
+export function collectTokens(text: string, tree: Tree, errors: TextRange[] = []): Token[] {
   const tokens: Token[] = []
   highlightTree(
     tree,
@@ -130,9 +129,17 @@ export const TOKEN_CLASSES = Object.fromEntries(
   Object.entries(styles).map(([name, style]) => [name, getClassName(style)]),
 ) as Record<TokenName, string>
 
-export function renderHighlight(text: string, tree: Tree, errors: ErrorRange[] = []): string {
+export function renderHighlight(
+  text: string,
+  tree: Tree,
+  errors: TextRange[] = [],
+  start = 0,
+  end = text.length,
+): string {
   const tokens = collectTokens(text, tree, errors)
-  const cuts = new Set([0, text.length])
+    .filter((token) => token.to > start && token.from < end)
+    .map((token) => ({ ...token, from: Math.max(token.from, start), to: Math.min(token.to, end) }))
+  const cuts = new Set([start, end])
   const opened = new Map<number, Token[]>()
   for (const token of tokens) {
     cuts.add(token.from)
@@ -154,12 +161,4 @@ export function renderHighlight(text: string, tree: Tree, errors: ErrorRange[] =
         : content
   }
   return html
-}
-
-export function renderLineNumbers(count: number): string {
-  return Array.from({ length: count }, (_, index) => index + 1).join('\n')
-}
-
-export function describeErrors(count: number): string {
-  return count === 0 ? 'No errors' : `${count} error${count === 1 ? '' : 's'}`
 }

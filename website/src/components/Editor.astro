@@ -1,0 +1,56 @@
+---
+import type { Tree } from '@lezer/common'
+import * as stylex from '@stylexjs/stylex'
+
+import { renderLineNumbers } from '../lib/editor.ts'
+import { collectErrors, renderHighlight } from '../lib/highlight.ts'
+import { highlightStyles } from '../styles/syntax.styles.ts'
+import { editorStyles as styles } from './Editor.styles.ts'
+
+interface Props {
+  text: string
+  tree: Tree
+  label: string
+  bare?: boolean
+}
+
+const { text, tree, label, bare = false } = Astro.props
+const layer = [styles.layer, bare && styles.bareLayer]
+---
+
+<lg-editor {...stylex.props(styles.code)}>
+  {!bare && (
+    <div aria-hidden="true" data-gutter {...stylex.props(styles.gutter)}>
+      {renderLineNumbers(text.split('\n').length)}
+    </div>
+  )}
+  {!bare && <div aria-hidden="true" data-active-line hidden {...stylex.props(styles.activeLine)} />}
+  <div
+    aria-hidden="true"
+    data-caret
+    {...stylex.props(styles.caret, bare && styles.bareCaret)}
+  ></div>
+  <pre
+    aria-hidden="true"
+    data-highlight
+    {...stylex.props(layer, styles.highlight, highlightStyles.editor)}
+    set:html={renderHighlight(text, tree, collectErrors(tree))}
+  />
+  <textarea
+    data-input
+    readonly
+    rows="1"
+    cols="1"
+    wrap="off"
+    spellcheck="false"
+    autocapitalize="off"
+    autocomplete="off"
+    autocorrect="off"
+    aria-label={label}
+    {...stylex.props(layer, styles.input)}
+    >{text}</textarea>
+</lg-editor>
+
+<script>
+  import '../client/editor.ts'
+</script>

@@ -1,0 +1,91 @@
+ 1 │ model Membership {
+   │ └───┤ └────────┤ └─ "{" · punctuation       in Schema › ModelBlock
+   │     │          └─── Identifier · typeName   in Schema › ModelBlock › BlockName
+   │     └────────────── model · keyword         in Schema › ModelBlock
+ 2 │   userId  Int
+   │   └────┤  └─┴─ Identifier · typeName       in Schema › ModelBlock › Field › FieldType › TypeName
+   │        └────── Identifier · propertyName   in Schema › ModelBlock › Field › FieldName
+ 3 │   groupId Int
+   │   └─────┤ └─┴─ Identifier · typeName       in Schema › ModelBlock › Field › FieldType › TypeName
+   │         └───── Identifier · propertyName   in Schema › ModelBlock › Field › FieldName
+ 4 │   role    String
+   │   └──┤    └────┴─ Identifier · typeName       in Schema › ModelBlock › Field › FieldType › TypeName
+   │      └─────────── Identifier · propertyName   in Schema › ModelBlock › Field › FieldName
+ 5 │   created DateTime @default(now())
+   │   └─────┤ └──────┤ └──────┤│└─┤││└─ ")" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments
+   │         │        │        ││  ││└── ")" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments › Argument › FunctionCall › Arguments
+   │         │        │        ││  │└─── "(" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments › Argument › FunctionCall › Arguments
+   │         │        │        ││  └──── Identifier · variableName   in Schema › ModelBlock › Field › Attribute › Arguments › Argument › FunctionCall › FunctionName
+   │         │        │        │└─────── "(" · punctuation           in Schema › ModelBlock › Field › Attribute › Arguments
+   │         │        │        └──────── AttributeName · meta        in Schema › ModelBlock › Field › Attribute
+   │         │        └───────────────── Identifier · typeName       in Schema › ModelBlock › Field › FieldType › TypeName
+   │         └────────────────────────── Identifier · propertyName   in Schema › ModelBlock › Field › FieldName
+ 6 │
+ 7 │   @@id([userId, groupId])
+   │   └──┤││└────┤│ └─────┤│└─ ")" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments
+   │      │││     ││       │└── "]" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array
+   │      │││     ││       └─── Identifier · variableName   in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › Value
+   │      │││     │└─────────── "," · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array
+   │      │││     └──────────── Identifier · variableName   in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › Value
+   │      ││└────────────────── "[" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array
+   │      │└─────────────────── "(" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments
+   │      └──────────────────── BlockAttributeName · meta   in Schema › ModelBlock › BlockAttribute
+ 8 │   @@unique([userId, role], name: "user_role", map: "uq_user_role")
+   │   └──────┤││└────┤│ └──┤││ └──┤│ └─────────┤│ └─┤│ └────────────┤└─ ")" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments
+   │          │││     ││    │││    ││           ││   ││              └── String · string             in Schema › ModelBlock › BlockAttribute › Arguments › Argument
+   │          │││     ││    │││    ││           ││   │└───────────────── ":" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument
+   │          │││     ││    │││    ││           ││   └────────────────── Identifier · propertyName   in Schema › ModelBlock › BlockAttribute › Arguments › Argument › ArgumentName
+   │          │││     ││    │││    ││           │└────────────────────── "," · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments
+   │          │││     ││    │││    ││           └─────────────────────── String · string             in Schema › ModelBlock › BlockAttribute › Arguments › Argument
+   │          │││     ││    │││    │└─────────────────────────────────── ":" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument
+   │          │││     ││    │││    └──────────────────────────────────── Identifier · propertyName   in Schema › ModelBlock › BlockAttribute › Arguments › Argument › ArgumentName
+   │          │││     ││    ││└───────────────────────────────────────── "," · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments
+   │          │││     ││    │└────────────────────────────────────────── "]" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array
+   │          │││     ││    └─────────────────────────────────────────── Identifier · variableName   in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › Value
+   │          │││     │└──────────────────────────────────────────────── "," · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array
+   │          │││     └───────────────────────────────────────────────── Identifier · variableName   in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › Value
+   │          ││└─────────────────────────────────────────────────────── "[" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array
+   │          │└──────────────────────────────────────────────────────── "(" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments
+   │          └───────────────────────────────────────────────────────── BlockAttributeName · meta   in Schema › ModelBlock › BlockAttribute
+ 9 │   @@index([created(sort: Desc), role(ops: raw("gin_trgm_ops"))], type: Gin)
+   │   └─────┤││└─────┤│└──┤│ └──┤││ └──┤│└─┤│ └─┤│└────────────┤││││ └──┤│ └─┤└─ ")" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments
+   │         │││      ││   ││    │││    ││  ││   ││             │││││    ││   └── Identifier · variableName   in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Value
+   │         │││      ││   ││    │││    ││  ││   ││             │││││    │└────── ":" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument
+   │         │││      ││   ││    │││    ││  ││   ││             │││││    └─────── Identifier · propertyName   in Schema › ModelBlock › BlockAttribute › Arguments › Argument › ArgumentName
+   │         │││      ││   ││    │││    ││  ││   ││             ││││└──────────── "," · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments
+   │         │││      ││   ││    │││    ││  ││   ││             │││└───────────── "]" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array
+   │         │││      ││   ││    │││    ││  ││   ││             ││└────────────── ")" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › FunctionCall › Arguments
+   │         │││      ││   ││    │││    ││  ││   ││             │└─────────────── ")" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › FunctionCall › Arguments › Argument › FunctionCall › Arguments
+   │         │││      ││   ││    │││    ││  ││   ││             └──────────────── String · string             in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › FunctionCall › Arguments › Argument › FunctionCall › Arguments › Argument
+   │         │││      ││   ││    │││    ││  ││   │└────────────────────────────── "(" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › FunctionCall › Arguments › Argument › FunctionCall › Arguments
+   │         │││      ││   ││    │││    ││  ││   └─────────────────────────────── Identifier · variableName   in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › FunctionCall › Arguments › Argument › FunctionCall › FunctionName
+   │         │││      ││   ││    │││    ││  │└─────────────────────────────────── ":" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › FunctionCall › Arguments › Argument
+   │         │││      ││   ││    │││    ││  └──────────────────────────────────── Identifier · propertyName   in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › FunctionCall › Arguments › Argument › ArgumentName
+   │         │││      ││   ││    │││    │└─────────────────────────────────────── "(" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › FunctionCall › Arguments
+   │         │││      ││   ││    │││    └──────────────────────────────────────── Identifier · variableName   in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › FunctionCall › FunctionName
+   │         │││      ││   ││    ││└───────────────────────────────────────────── "," · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array
+   │         │││      ││   ││    │└────────────────────────────────────────────── ")" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › FunctionCall › Arguments
+   │         │││      ││   ││    └─────────────────────────────────────────────── Identifier · variableName   in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › FunctionCall › Arguments › Argument › Value
+   │         │││      ││   │└──────────────────────────────────────────────────── ":" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › FunctionCall › Arguments › Argument
+   │         │││      ││   └───────────────────────────────────────────────────── Identifier · propertyName   in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › FunctionCall › Arguments › Argument › ArgumentName
+   │         │││      │└───────────────────────────────────────────────────────── "(" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › FunctionCall › Arguments
+   │         │││      └────────────────────────────────────────────────────────── Identifier · variableName   in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array › FunctionCall › FunctionName
+   │         ││└───────────────────────────────────────────────────────────────── "[" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments › Argument › Array
+   │         │└────────────────────────────────────────────────────────────────── "(" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments
+   │         └─────────────────────────────────────────────────────────────────── BlockAttributeName · meta   in Schema › ModelBlock › BlockAttribute
+10 │   @@map("memberships")
+   │   └───┤│└───────────┤└─ ")" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments
+   │       ││            └── String · string             in Schema › ModelBlock › BlockAttribute › Arguments › Argument
+   │       │└─────────────── "(" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments
+   │       └──────────────── BlockAttributeName · meta   in Schema › ModelBlock › BlockAttribute
+11 │   @@schema("auth")
+   │   └──────┤│└────┤└─ ")" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments
+   │          ││     └── String · string             in Schema › ModelBlock › BlockAttribute › Arguments › Argument
+   │          │└──────── "(" · punctuation           in Schema › ModelBlock › BlockAttribute › Arguments
+   │          └───────── BlockAttributeName · meta   in Schema › ModelBlock › BlockAttribute
+12 │   @@ignore
+   │   └──────┴─ BlockAttributeName · meta
+   │             in Schema › ModelBlock › BlockAttribute
+13 │ }
+   │ └─ "}" · punctuation
+   │    in Schema › ModelBlock

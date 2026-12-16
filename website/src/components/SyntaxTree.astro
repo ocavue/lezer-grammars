@@ -1,0 +1,28 @@
+---
+import type { Tree } from '@lezer/common'
+import * as stylex from '@stylexjs/stylex'
+
+import { findCurrentRow, flattenTree, renderTreeRows } from '../lib/tree.ts'
+import { treeStyles } from '../styles/tree.styles.ts'
+
+interface Props {
+  text: string
+  tree: Tree
+  xstyle?: stylex.StyleXStyles
+}
+
+const { text, tree, xstyle } = Astro.props
+const rows = flattenTree(tree)
+---
+
+<lg-syntax-tree {...stylex.props(treeStyles.root, xstyle)}>
+  <ol
+    data-tree
+    {...stylex.props(treeStyles.list)}
+    set:html={renderTreeRows(rows, text, findCurrentRow(rows, 0))}
+  />
+</lg-syntax-tree>
+
+<script>
+  import '../client/syntax-tree.ts'
+</script>
