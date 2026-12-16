@@ -1,0 +1,76 @@
+ 1 │ // A line comment
+   │ └───────────────┴─ LineComment · comment
+   │                    in CompilationUnit
+ 2 │ /* A block comment */
+   │ └───────────────────┴─ BlockComment · comment
+   │                        in CompilationUnit
+ 3 │ /* Outer /* nested */ still a comment */
+   │ └──────────────────────────────────────┴─ BlockComment · comment
+   │                                           in CompilationUnit
+ 4 │
+ 5 │ /**
+   │ └─┴─ DocComment · comment
+   │      in CompilationUnit
+ 6 │  * Scaladoc for [[Greeter]].
+   │ └──────────────────────────┴─ DocComment · comment
+   │                               in CompilationUnit
+ 7 │  *
+   │ └┴─ DocComment · comment
+   │     in CompilationUnit
+ 8 │  * @param name the name
+   │ └─────────────────────┴─ DocComment · comment
+   │                          in CompilationUnit
+ 9 │  */
+   │ └─┴─ DocComment · comment
+   │      in CompilationUnit
+10 │ class Greeter(name: String) { // trailing comment
+   │ └───┤ └─────┤│└──┤│ └────┤│ │ └─────────────────┴─ LineComment · comment                     in CompilationUnit › ClassDefinition › TemplateBody
+   │     │       ││   ││      ││ └───────────────────── "{" · punctuation                         in CompilationUnit › ClassDefinition › TemplateBody
+   │     │       ││   ││      │└─────────────────────── ")" · punctuation                         in CompilationUnit › ClassDefinition › ParameterClause
+   │     │       ││   ││      └──────────────────────── TypeName · typeName                       in CompilationUnit › ClassDefinition › ParameterClause › Parameter
+   │     │       ││   │└─────────────────────────────── ":" · punctuation                         in CompilationUnit › ClassDefinition › ParameterClause › Parameter
+   │     │       ││   └──────────────────────────────── ParameterName · variableName.definition   in CompilationUnit › ClassDefinition › ParameterClause › Parameter
+   │     │       │└──────────────────────────────────── "(" · punctuation                         in CompilationUnit › ClassDefinition › ParameterClause
+   │     │       └───────────────────────────────────── DefName · className                       in CompilationUnit › ClassDefinition
+   │     └───────────────────────────────────────────── class · keyword                           in CompilationUnit › ClassDefinition
+11 │   /** Says hello. */
+   │   └────────────────┴─ DocComment · comment
+   │                       in CompilationUnit › ClassDefinition › TemplateBody
+12 │   def greet(): String = /* inline */ s"Hello, $name"
+   │   └─┤ └───┤│││ └────┤ │ └──────────┤ ││└─────┤│└──┤└─ "\"" · string                       in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition › InterpolatedString
+   │     │     ││││      │ │            │ ││      ││   └── VariableName · variableName         in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition › InterpolatedString › Interpolation
+   │     │     ││││      │ │            │ ││      │└────── "$" · punctuation                   in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition › InterpolatedString › Interpolation
+   │     │     ││││      │ │            │ ││      └─────── InterpolatedString · string2        in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition
+   │     │     ││││      │ │            │ │└────────────── "\"" · string                       in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition › InterpolatedString
+   │     │     ││││      │ │            │ └─────────────── Interpolator · string2              in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition › InterpolatedString
+   │     │     ││││      │ │            └───────────────── BlockComment · comment              in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition
+   │     │     ││││      │ └────────────────────────────── "=" · operator                      in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition
+   │     │     ││││      └──────────────────────────────── TypeName · typeName                 in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition
+   │     │     │││└─────────────────────────────────────── ":" · punctuation                   in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition
+   │     │     ││└──────────────────────────────────────── ")" · punctuation                   in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition › ParameterClause
+   │     │     │└───────────────────────────────────────── "(" · punctuation                   in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition › ParameterClause
+   │     │     └────────────────────────────────────────── DefName · variableName.definition   in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition
+   │     └──────────────────────────────────────────────── def · keyword                       in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition
+13 │
+14 │   // comment between members
+   │   └────────────────────────┴─ LineComment · comment
+   │                               in CompilationUnit › ClassDefinition › TemplateBody
+15 │
+16 │   def bye(): String =
+   │   └─┤ └─┤│││ └────┤ └─ "=" · operator                      in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition
+   │     │   ││││      └─── TypeName · typeName                 in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition
+   │     │   │││└────────── ":" · punctuation                   in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition
+   │     │   ││└─────────── ")" · punctuation                   in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition › ParameterClause
+   │     │   │└──────────── "(" · punctuation                   in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition › ParameterClause
+   │     │   └───────────── DefName · variableName.definition   in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition
+   │     └───────────────── def · keyword                       in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition
+17 │     // comment inside an indented body
+   │     └────────────────────────────────┴─ LineComment · comment
+   │                                         in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition
+18 │     "Bye"
+   │     │   └─ "\"" · string
+   │     └───── "\"" · string
+   │            in CompilationUnit › ClassDefinition › TemplateBody › FunctionDefinition › IndentedBlock › String
+19 │ }
+   │ └─ "}" · punctuation
+   │    in CompilationUnit › ClassDefinition › TemplateBody
