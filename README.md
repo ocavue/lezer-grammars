@@ -4,15 +4,7 @@ A collection of [Lezer](https://lezer.codemirror.net/) grammars, with syntax hig
 
 ## Usage
 
-Install `lezer-grammars` to get every language, and import the ones you need:
-
-```ts
-import { parser } from 'lezer-grammars/ini'
-
-const tree = parser.parse('port = 3306')
-```
-
-You can also install the package of a single language, such as `@lezer-grammars/ini`.
+FIXME:  1. use @lezer-grammars/javascript as example, 2. like what we do in javascripot/README.md. we use plain/ codemirror/ prosemirror examples.
 
 ## Packages
 
