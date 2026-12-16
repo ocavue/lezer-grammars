@@ -1,0 +1,9 @@
+export const ASTERISK = 42
+export const HASH = 35
+export const PERCENT = 37
+export const EXCLAMATION = 33
+export const AMPERSAND = 38
+export const QUESTION = 63
+export const COLON = 58
+export const LF = 10
+export const CR = 13

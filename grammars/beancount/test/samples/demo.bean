@@ -1,0 +1,23 @@
+option "title" "Weekend studio"
+option "operating_currency" "USD"
+
+2026-01-01 open Assets:Bank USD
+2026-01-01 open Expenses:Materials USD
+2026-01-01 open Income:Sales USD
+2026-01-01 open Equity:Opening USD
+
+2026-01-01 * "Initial deposit"
+  Assets:Bank             500.00 USD
+  Equity:Opening
+
+; Supplies for the next print run
+2026-01-03 * "Corner Shop" "Paper" #prints ^receipt-3
+  invoice: "INV-003"
+  Expenses:Materials       23.40 USD
+  Assets:Bank             -23.40 USD
+
+2026-01-05 ! "Poster sale" #prints
+  Assets:Bank              80.00 USD
+  Income:Sales
+
+2026-01-06 balance Assets:Bank 556.60 USD
