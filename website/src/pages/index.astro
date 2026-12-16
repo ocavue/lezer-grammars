@@ -3,12 +3,12 @@ import * as stylex from '@stylexjs/stylex'
 
 import CopyButton from '../components/CopyButton.astro'
 import Icon from '../components/Icon.astro'
+import Playground from '../components/Playground.astro'
 import WhyLezer from '../components/WhyLezer.astro'
 import Layout from '../layouts/Layout.astro'
 import { renderHighlight } from '../lib/highlight.ts'
 import { findLanguage, languages } from '../lib/languages.ts'
 import { REQUEST_URL } from '../lib/links.ts'
-import { flattenTree, renderTreeRows, TREE_LIST_CLASS } from '../lib/tree.ts'
 import { homeStyles as styles } from '../styles/pages/home.styles.ts'
 import { focus, search } from '../styles/shared.ts'
 
@@ -16,7 +16,6 @@ const PREVIEW_LINES = 9
 const HERO_SAMPLE = '[server]\nhost = "127.0.0.1"\nport = 8080\n'
 
 const heroLanguage = findLanguage('toml') ?? languages[0]!
-const heroTree = heroLanguage.parser.parse(HERO_SAMPLE)
 const firstLanguage = findLanguage('javascript') ?? languages[0]!
 
 const cards = languages.map((language) => {
@@ -57,24 +56,12 @@ const cards = languages.map((language) => {
           </div>
         </div>
 
-        <figure {...stylex.props(styles.figure)} aria-label="A TOML file and its syntax tree">
-          <div {...stylex.props(styles.figurePane)}>
-            <p {...stylex.props(styles.figureLabel)}>config.toml</p>
-            <pre
-              {...stylex.props(styles.figureCode)}
-            ><code set:html={renderHighlight(HERO_SAMPLE, heroTree)} /></pre>
-          </div>
-          <div {...stylex.props(styles.figureArrow)} aria-hidden="true">
-            <Icon name="arrow" />
-          </div>
-          <div {...stylex.props(styles.figurePane)}>
-            <p {...stylex.props(styles.figureLabel)}>Syntax tree</p>
-            <ol
-              class={TREE_LIST_CLASS}
-              set:html={renderTreeRows(flattenTree(heroTree), HERO_SAMPLE, false)}
-            />
-          </div>
-        </figure>
+        <div {...stylex.props(styles.figure)}>
+          <Playground
+            language={heroLanguage}
+            samples={[{ file: 'config.toml', text: HERO_SAMPLE }]}
+          />
+        </div>
       </div>
     </section>
 

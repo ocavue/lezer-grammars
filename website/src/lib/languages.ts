@@ -11,7 +11,7 @@ interface PackageJSON {
   description: string
 }
 
-interface Sample {
+export interface Sample {
   file: string
   text: string
 }

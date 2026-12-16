@@ -108,7 +108,6 @@ export const sizes = stylex.defineVars({
   content: '76rem',
   prose: '38rem',
   article: '48rem',
-  editorMin: '18rem',
   sheetMax: '80dvh',
   card: '17rem',
   tab: '4',

@@ -3,7 +3,7 @@ import * as stylex from '@stylexjs/stylex'
 
 import { describeErrors, renderLineNumbers } from '../lib/editor.ts'
 import { collectErrors, renderHighlight } from '../lib/highlight.ts'
-import type { Language } from '../lib/languages.ts'
+import type { Language, Sample } from '../lib/languages.ts'
 import { flattenTree, renderPath, renderTreeRows } from '../lib/tree.ts'
 import { focus } from '../styles/shared.ts'
 import { highlightStyles } from '../styles/syntax.styles.ts'
@@ -13,10 +13,11 @@ import { playgroundStyles as styles } from './Playground.styles.ts'
 
 interface Props {
   language: Language
+  samples?: Sample[]
 }
 
-const { language } = Astro.props
-const text = language.samples[0].text
+const { language, samples = language.samples } = Astro.props
+const text = samples[0].text
 const tree = language.parser.parse(text)
 const errors = collectErrors(tree)
 ---
@@ -34,7 +35,7 @@ const errors = collectErrors(tree)
         aria-label="Sample"
         {...stylex.props(styles.button, styles.sample, focus.inset)}
       >
-        {language.samples.map((sample) => (
+        {samples.map((sample) => (
           <option data-text={sample.text}>{sample.file}</option>
         ))}
       </select>

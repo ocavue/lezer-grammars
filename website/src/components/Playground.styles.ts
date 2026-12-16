@@ -151,7 +151,6 @@ export const playgroundStyles = stylex.create({
   code: {
     display: 'grid',
     gridTemplateColumns: 'auto minmax(max-content, 1fr)',
-    minHeight: sizes.editorMin,
     overflowX: 'auto',
     overflowY: 'hidden',
     cursor: 'text',
