@@ -1,0 +1,105 @@
+ 1 │ diff --git a/src/server.js b/src/server.js
+   │ └────────────────────────────────────────┴─ Command · heading
+   │                                             in Diff
+ 2 │ index 3b18e51..a1f2c09 100644
+   │ └───────────────────────────┴─ Meta · heading
+   │                                in Diff
+ 3 │ --- a/src/server.js
+   │ └─────────────────┴─ OldFile · heading
+   │                      in Diff
+ 4 │ +++ b/src/server.js
+   │ └─────────────────┴─ NewFile · heading
+   │                      in Diff
+ 5 │ @@ -1,11 +1,14 @@
+   │ └───────────────┴─ HunkHeader · meta
+   │                    in Diff › Hunk
+ 6 │  import http from 'node:http'
+   │ └───────────────────────────┴─ Context
+   │                                in Diff › Hunk
+ 7 │ +import { readFile } from 'node:fs/promises'
+   │ └──────────────────────────────────────────┴─ Inserted · inserted
+   │                                               in Diff › Hunk
+ 8 │ ␠
+   │ └─ Context
+   │    in Diff › Hunk
+ 9 │  const PORT = Number(process.env.PORT ?? 3000)
+   │ └────────────────────────────────────────────┴─ Context
+   │                                                 in Diff › Hunk
+10 │ ␠
+   │ └─ Context
+   │    in Diff › Hunk
+11 │ -function handle(request, response) {
+   │ └───────────────────────────────────┴─ Deleted · deleted
+   │                                        in Diff › Hunk
+12 │ -  response.end('hello')
+   │ └──────────────────────┴─ Deleted · deleted
+   │                           in Diff › Hunk
+13 │ +async function handle(request, response) {
+   │ └─────────────────────────────────────────┴─ Inserted · inserted
+   │                                              in Diff › Hunk
+14 │ +  const body = await readFile('./index.html')
+   │ └────────────────────────────────────────────┴─ Inserted · inserted
+   │                                                 in Diff › Hunk
+15 │ +  response.setHeader('content-type', 'text/html')
+   │ └────────────────────────────────────────────────┴─ Inserted · inserted
+   │                                                     in Diff › Hunk
+16 │ +  response.end(body)
+   │ └───────────────────┴─ Inserted · inserted
+   │                        in Diff › Hunk
+17 │  }
+   │ └┴─ Context
+   │     in Diff › Hunk
+18 │ ␠
+   │ └─ Context
+   │    in Diff › Hunk
+19 │  http.createServer(handle).listen(PORT, () => {
+   │ └─────────────────────────────────────────────┴─ Context
+   │                                                  in Diff › Hunk
+20 │    console.log(`listening on ${PORT}`)
+   │ └────────────────────────────────────┴─ Context
+   │                                         in Diff › Hunk
+21 │  })
+   │ └─┴─ Context
+   │      in Diff › Hunk
+22 │ @@ -20,3 +22,3 @@ export function close() {
+   │ └─────────────────────────────────────────┴─ HunkHeader · meta
+   │                                              in Diff › Hunk
+23 │    server.close()
+   │ └───────────────┴─ Context
+   │                    in Diff › Hunk
+24 │ -  return true
+   │ └────────────┴─ Deleted · deleted
+   │                 in Diff › Hunk
+25 │ +  return false
+   │ └─────────────┴─ Inserted · inserted
+   │                  in Diff › Hunk
+26 │  }
+   │ └┴─ Context
+   │     in Diff › Hunk
+27 │ diff --git a/README.md b/README.md
+   │ └────────────────────────────────┴─ Command · heading
+   │                                     in Diff
+28 │ index 7c4a013..9f2e1b4 100644
+   │ └───────────────────────────┴─ Meta · heading
+   │                                in Diff
+29 │ --- a/README.md
+   │ └─────────────┴─ OldFile · heading
+   │                  in Diff
+30 │ +++ b/README.md
+   │ └─────────────┴─ NewFile · heading
+   │                  in Diff
+31 │ @@ -1,3 +1,4 @@
+   │ └─────────────┴─ HunkHeader · meta
+   │                  in Diff › Hunk
+32 │  # Server
+   │ └───────┴─ Context
+   │            in Diff › Hunk
+33 │ ␠
+   │ └─ Context
+   │    in Diff › Hunk
+34 │  Run `node src/server.js`.
+   │ └────────────────────────┴─ Context
+   │                             in Diff › Hunk
+35 │ +Set `PORT` to change the port.
+   │ └─────────────────────────────┴─ Inserted · inserted
+   │                                  in Diff › Hunk

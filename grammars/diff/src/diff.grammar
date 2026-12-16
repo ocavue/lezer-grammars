@@ -1,0 +1,18 @@
+@top Diff { (line | newline)* }
+
+line { Command | Meta | OldFile | NewFile | Hunk | Text }
+
+Hunk { HunkHeader (hunkBreak hunkLine)* }
+
+hunkLine { Context | Inserted | Deleted | NoNewline }
+
+@context trackHunk from "./tokens.ts"
+
+@external tokens lineTokenizer from "./tokens.ts" {
+  Command, Meta, OldFile, NewFile, HunkHeader, Text,
+  Context, Inserted, Deleted, NoNewline
+}
+
+@external tokens breakTokenizer from "./tokens.ts" { hunkBreak, newline }
+
+@external propSource diffHighlighting from "./highlight.ts"

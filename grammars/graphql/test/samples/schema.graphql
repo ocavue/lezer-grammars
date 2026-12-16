@@ -1,0 +1,64 @@
+schema @link(url: "https://example.com") {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}
+
+"A custom scalar"
+scalar DateTime @specifiedBy(url: "https://example.com/datetime")
+
+"""
+The root query type.
+"""
+type Query {
+  "Find a user"
+  user(
+    "The user id"
+    id: ID!
+    includeDeleted: Boolean = false
+  ): User
+  users(first: Int = 10, after: String): [User!]!
+}
+
+interface Node {
+  id: ID!
+}
+
+interface Entity implements Node & Named {
+  id: ID!
+  name: String
+}
+
+type User implements & Node & Entity @key(fields: "id") {
+  id: ID!
+  name: String @deprecated(reason: "Use `fullName`.")
+  type: String
+  matrix: [[Float!]]
+}
+
+union SearchResult = User | Post
+
+union Media =
+  | Photo
+  | Video
+
+enum Color {
+  RED
+  "The green color"
+  GREEN @deprecated
+  BLUE
+}
+
+input Point {
+  x: Float!
+  y: Float! = 0
+  tags: [String!] = []
+}
+
+type Empty
+
+directive @auth(requires: Role = ADMIN) repeatable on OBJECT | FIELD_DEFINITION
+
+directive @cache(maxAge: Int) on
+  | QUERY
+  | FIELD

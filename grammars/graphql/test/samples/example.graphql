@@ -1,0 +1,66 @@
+# A typical client document.
+query RepositoryIssues(
+  $owner: String!
+  $name: String!
+  $first: Int = 20
+  $after: String
+  $labels: [String!]
+) @cached(ttl: 60) {
+  repository(owner: $owner, name: $name) {
+    id
+    nameWithOwner
+    issues(first: $first, after: $after, labels: $labels, states: [OPEN]) {
+      totalCount
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      nodes {
+        ...IssueSummary
+        assignees(first: 5) {
+          nodes {
+            ...Avatar
+          }
+        }
+      }
+    }
+  }
+}
+
+mutation AddComment($subjectId: ID!, $body: String!) {
+  addComment(input: {subjectId: $subjectId, body: $body}) {
+    commentEdge {
+      node {
+        id
+        body
+        createdAt
+      }
+    }
+  }
+}
+
+fragment IssueSummary on Issue {
+  number
+  title
+  state
+  author {
+    login
+    ... on User {
+      name
+    }
+    ... on Bot {
+      appSlug: login
+    }
+  }
+  labels(first: 10) {
+    nodes {
+      name
+      color
+    }
+  }
+}
+
+fragment Avatar on Actor {
+  login
+  avatarUrl(size: 48)
+}
