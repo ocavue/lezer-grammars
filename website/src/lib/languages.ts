@@ -1,4 +1,5 @@
-import { basename, extname } from 'node:path'
+import { readdirSync, readFileSync } from 'node:fs'
+import { extname, join, resolve } from 'node:path'
 
 import type { Parser } from '@lezer/common'
 
@@ -31,15 +32,12 @@ const packages = import.meta.glob<PackageJSON>('../../../grammars/*/package.json
   eager: true,
   import: 'default',
 })
-const samples = import.meta.glob<string>('../../../grammars/*/test/samples/*', {
-  eager: true,
-  query: '?raw',
-  import: 'default',
-})
 const parsers = import.meta.glob<Parser>('../../../grammars/*/src/index.ts', {
   eager: true,
   import: 'parser',
 })
+
+export const GRAMMARS_DIR: string = resolve('../grammars')
 
 const DIR = /\/grammars\/([^/]+)\//
 const DESCRIPTION = /^(.+) grammar for Lezer$/
@@ -59,10 +57,37 @@ function rankSample(file: string): number {
   return file.startsWith('errors.') ? 2 : 1
 }
 
+// TODO: read the samples through Vite once Astro skips `?raw` modules in dev.
+//
+// What we want to write:
+//
+//   const samples = import.meta.glob<string>('../../../grammars/*/test/samples/*', {
+//     eager: true,
+//     query: '?raw',
+//     import: 'default',
+//   })
+//
+// This is the idiomatic way, and in `astro dev` it reloads the page when a
+// sample file changes. Reading the files with `node:fs` loses that reload.
+//
+// The problem: in `astro dev`, Astro collects the CSS of each page by walking
+// the module graph (`ensureModulesLoaded` in
+// `@astrojs/vite-plugin-astro/dist/internal/vite-plugin-css/collect.js`,
+// version 0.1.6). For `demo.go?raw`, Vite also records the plain `demo.go` as
+// an imported module, and Astro fetches it without the `?raw` query. Vite then
+// transforms the sample as source code:
+//   - `grammars/go/test/samples/*.go`: "The above dynamic import cannot be
+//     analyzed by Vite", because Go's `import ( "fmt" )` looks like `import()`.
+//   - `grammars/css/test/samples/demo.css`: "Unable to resolve
+//     `@import "reset.css"`", because Vite processes it as a real stylesheet.
+// Astro catches these errors, so pages still render and `astro build` is not
+// affected, but every dev session prints them. Astro's other graph walk,
+// `crawlGraph`, already skips `?raw` modules; `ensureModulesLoaded` does not.
 function collectSamples(id: string): Sample[] {
-  return Object.entries(samples)
-    .filter(([path]) => getId(path) === id && !basename(path).startsWith('crlf.'))
-    .map(([path, text]) => ({ file: basename(path), text }))
+  const dir = join(GRAMMARS_DIR, id, 'test', 'samples')
+  return readdirSync(dir)
+    .filter((file) => !file.startsWith('crlf.'))
+    .map((file) => ({ file, text: readFileSync(join(dir, file), 'utf8') }))
     .toSorted((a, b) => rankSample(a.file) - rankSample(b.file) || b.text.length - a.text.length)
 }
 

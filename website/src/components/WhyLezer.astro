@@ -1,11 +1,11 @@
 ---
-import { resolve } from 'node:path'
+import { join } from 'node:path'
 
 import * as stylex from '@stylexjs/stylex'
 
 import { parser as javascriptParser } from '../../../grammars/javascript/src/index.ts'
 import playgroundSource from '../client/playground.ts?raw'
-import { findLanguage, languages } from '../lib/languages.ts'
+import { findLanguage, GRAMMARS_DIR, languages } from '../lib/languages.ts'
 import { measurePackageSize, measureReuse, renderRecovery } from '../lib/why.ts'
 import { focus, section } from '../styles/shared.ts'
 import Icon from './Icon.astro'
@@ -97,7 +97,7 @@ const packageExamples = await Promise.all(
     const language = findLanguage(id)!
     return {
       language,
-      bytes: await measurePackageSize(resolve(`../grammars/${id}/src/index.ts`)),
+      bytes: await measurePackageSize(join(GRAMMARS_DIR, id, 'src', 'index.ts')),
     }
   }),
 )
