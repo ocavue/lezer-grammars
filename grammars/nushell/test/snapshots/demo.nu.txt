@@ -1,0 +1,300 @@
+ 1 │ # Summarize the largest files in a project
+   │ └────────────────────────────────────────┴─ Comment · comment
+   │                                             in Program
+ 2 │ use std/log
+   │ └─┤ └─────┴─ BareWord · string
+   │   └───────── use · keyword
+   │              in Program › UseStatement
+ 3 │
+ 4 │ const LIMIT = 10kb
+   │ └───┤ └───┤ │ └──┴─ Number · number
+   │     │     │ └────── "=" · operator
+   │     │     └──────── VariableName · variableName.definition
+   │     └────────────── const · keyword
+   │                     in Program › LetStatement
+ 5 │
+ 6 │ # List files over a size limit, newest first
+   │ └──────────────────────────────────────────┴─ Comment · comment
+   │                                               in Program
+ 7 │ @example "Large Rust files" { big-files src --ext rs }
+   │ └──────┤ │                │ │ └───────┤ └─┤ └───┤ └┤ └─ "}" · punctuation            in Program › Attribute › Block
+   │        │ │                │ │         │   │     │  └─── BareWord · string            in Program › Attribute › Block › Command
+   │        │ │                │ │         │   │     └────── Flag · propertyName          in Program › Attribute › Block › Command
+   │        │ │                │ │         │   └──────────── BareWord · string            in Program › Attribute › Block › Command
+   │        │ │                │ │         └──────────────── CommandName · variableName   in Program › Attribute › Block › Command
+   │        │ │                │ └────────────────────────── "{" · punctuation            in Program › Attribute › Block
+   │        │ │                └──────────────────────────── "\"" · string                in Program › Attribute › String
+   │        │ └───────────────────────────────────────────── "\"" · string                in Program › Attribute › String
+   │        └─────────────────────────────────────────────── AttributeName · meta         in Program › Attribute
+ 8 │ export def big-files [
+   │ └────┤ └─┤ └───────┤ └─ "[" · punctuation                        in Program › DefStatement › Signature
+   │      │   │         └─── FunctionName · variableName.definition   in Program › DefStatement
+   │      │   └───────────── def · keyword                            in Program › DefStatement
+   │      └───────────────── export · keyword                         in Program › DefStatement
+ 9 │   dir: path = .         # Directory to scan
+   │   └─┤│ └──┤ │ │         └─────────────────┴─ Comment · comment                         in Program › DefStatement › Signature
+   │     ││    │ │ └───────────────────────────── BareWord · string                         in Program › DefStatement › Signature › Parameter
+   │     ││    │ └─────────────────────────────── "=" · operator                            in Program › DefStatement › Signature › Parameter
+   │     ││    └───────────────────────────────── TypeName · typeName                       in Program › DefStatement › Signature › Parameter › Type
+   │     │└────────────────────────────────────── ":" · punctuation                         in Program › DefStatement › Signature › Parameter
+   │     └─────────────────────────────────────── ParameterName · variableName.definition   in Program › DefStatement › Signature › Parameter
+10 │   --ext (-e): string    # Only this extension
+   │   └───┤ │└┤││ └────┤    └───────────────────┴─ Comment · comment     in Program › DefStatement › Signature
+   │       │ │ │││      └────────────────────────── TypeName · typeName   in Program › DefStatement › Signature › Parameter › Type
+   │       │ │ ││└───────────────────────────────── ":" · punctuation     in Program › DefStatement › Signature › Parameter
+   │       │ │ │└────────────────────────────────── ")" · punctuation     in Program › DefStatement › Signature › Parameter
+   │       │ │ └─────────────────────────────────── Flag · propertyName   in Program › DefStatement › Signature › Parameter
+   │       │ └───────────────────────────────────── "(" · punctuation     in Program › DefStatement › Signature › Parameter
+   │       └─────────────────────────────────────── Flag · propertyName   in Program › DefStatement › Signature › Parameter
+11 │   --limit: filesize = $LIMIT
+   │   └─────┤│ └──────┤ │ └────┴─ Variable · variableName   in Program › DefStatement › Signature › Parameter
+   │         ││        │ └──────── "=" · operator            in Program › DefStatement › Signature › Parameter
+   │         ││        └────────── TypeName · typeName       in Program › DefStatement › Signature › Parameter › Type
+   │         │└─────────────────── ":" · punctuation         in Program › DefStatement › Signature › Parameter
+   │         └──────────────────── Flag · propertyName       in Program › DefStatement › Signature › Parameter
+12 │ ]: nothing -> table {
+   │ ││ └─────┤ └┤ └───┤ └─ "{" · punctuation     in Program › DefStatement › Block
+   │ ││       │  │     └─── TypeName · typeName   in Program › DefStatement › Signature › InputOutput › Type
+   │ ││       │  └───────── "->" · operator       in Program › DefStatement › Signature › InputOutput
+   │ ││       └──────────── TypeName · typeName   in Program › DefStatement › Signature › InputOutput › Type
+   │ │└──────────────────── ":" · punctuation     in Program › DefStatement › Signature
+   │ └───────────────────── "]" · punctuation     in Program › DefStatement › Signature
+13 │   let pattern = if $ext != null { $"($dir)/**/*.($ext)" } else { $"($dir)/**/*" }
+   │   └─┤ └─────┤ │ └┤ └──┤ └┤ └──┤ │ └┤│└──┤│└────┤│└──┤││ │ └──┤ │ └┤│└──┤│└───┤│ └─ "}" · punctuation                        in Program › DefStatement › Block › LetStatement › IfExpression › Block
+   │     │       │ │  │    │  │    │ │  ││   ││     ││   │││ │    │ │  ││   ││    │└─── "\"" · string                            in Program › DefStatement › Block › LetStatement › IfExpression › Block › InterpolatedString
+   │     │       │ │  │    │  │    │ │  ││   ││     ││   │││ │    │ │  ││   ││    └──── InterpolatedString · string2             in Program › DefStatement › Block › LetStatement › IfExpression › Block
+   │     │       │ │  │    │  │    │ │  ││   ││     ││   │││ │    │ │  ││   │└───────── ")" · punctuation                        in Program › DefStatement › Block › LetStatement › IfExpression › Block › InterpolatedString › Subexpression
+   │     │       │ │  │    │  │    │ │  ││   ││     ││   │││ │    │ │  ││   └────────── Variable · variableName                  in Program › DefStatement › Block › LetStatement › IfExpression › Block › InterpolatedString › Subexpression
+   │     │       │ │  │    │  │    │ │  ││   ││     ││   │││ │    │ │  │└────────────── "(" · punctuation                        in Program › DefStatement › Block › LetStatement › IfExpression › Block › InterpolatedString › Subexpression
+   │     │       │ │  │    │  │    │ │  ││   ││     ││   │││ │    │ │  └─────────────── "$\"" · string                           in Program › DefStatement › Block › LetStatement › IfExpression › Block › InterpolatedString
+   │     │       │ │  │    │  │    │ │  ││   ││     ││   │││ │    │ └────────────────── "{" · punctuation                        in Program › DefStatement › Block › LetStatement › IfExpression › Block
+   │     │       │ │  │    │  │    │ │  ││   ││     ││   │││ │    └──────────────────── else · keyword                           in Program › DefStatement › Block › LetStatement › IfExpression
+   │     │       │ │  │    │  │    │ │  ││   ││     ││   │││ └───────────────────────── "}" · punctuation                        in Program › DefStatement › Block › LetStatement › IfExpression › Block
+   │     │       │ │  │    │  │    │ │  ││   ││     ││   ││└─────────────────────────── "\"" · string                            in Program › DefStatement › Block › LetStatement › IfExpression › Block › InterpolatedString
+   │     │       │ │  │    │  │    │ │  ││   ││     ││   │└──────────────────────────── ")" · punctuation                        in Program › DefStatement › Block › LetStatement › IfExpression › Block › InterpolatedString › Subexpression
+   │     │       │ │  │    │  │    │ │  ││   ││     ││   └───────────────────────────── Variable · variableName                  in Program › DefStatement › Block › LetStatement › IfExpression › Block › InterpolatedString › Subexpression
+   │     │       │ │  │    │  │    │ │  ││   ││     │└───────────────────────────────── "(" · punctuation                        in Program › DefStatement › Block › LetStatement › IfExpression › Block › InterpolatedString › Subexpression
+   │     │       │ │  │    │  │    │ │  ││   ││     └────────────────────────────────── InterpolatedString · string2             in Program › DefStatement › Block › LetStatement › IfExpression › Block
+   │     │       │ │  │    │  │    │ │  ││   │└──────────────────────────────────────── ")" · punctuation                        in Program › DefStatement › Block › LetStatement › IfExpression › Block › InterpolatedString › Subexpression
+   │     │       │ │  │    │  │    │ │  ││   └───────────────────────────────────────── Variable · variableName                  in Program › DefStatement › Block › LetStatement › IfExpression › Block › InterpolatedString › Subexpression
+   │     │       │ │  │    │  │    │ │  │└───────────────────────────────────────────── "(" · punctuation                        in Program › DefStatement › Block › LetStatement › IfExpression › Block › InterpolatedString › Subexpression
+   │     │       │ │  │    │  │    │ │  └────────────────────────────────────────────── "$\"" · string                           in Program › DefStatement › Block › LetStatement › IfExpression › Block › InterpolatedString
+   │     │       │ │  │    │  │    │ └───────────────────────────────────────────────── "{" · punctuation                        in Program › DefStatement › Block › LetStatement › IfExpression › Block
+   │     │       │ │  │    │  │    └─────────────────────────────────────────────────── Null · keyword                           in Program › DefStatement › Block › LetStatement › IfExpression › BinaryExpression
+   │     │       │ │  │    │  └──────────────────────────────────────────────────────── CompareOp · operator                     in Program › DefStatement › Block › LetStatement › IfExpression › BinaryExpression
+   │     │       │ │  │    └─────────────────────────────────────────────────────────── Variable · variableName                  in Program › DefStatement › Block › LetStatement › IfExpression › BinaryExpression
+   │     │       │ │  └──────────────────────────────────────────────────────────────── if · keyword                             in Program › DefStatement › Block › LetStatement › IfExpression
+   │     │       │ └─────────────────────────────────────────────────────────────────── "=" · operator                           in Program › DefStatement › Block › LetStatement
+   │     │       └───────────────────────────────────────────────────────────────────── VariableName · variableName.definition   in Program › DefStatement › Block › LetStatement
+   │     └───────────────────────────────────────────────────────────────────────────── let · keyword                            in Program › DefStatement › Block › LetStatement
+14 │   glob $pattern
+   │   └──┤ └──────┴─ Variable · variableName
+   │      └────────── CommandName · variableName
+   │                  in Program › DefStatement › Block › Pipeline › Command
+15 │   | each {|file| ls -l $file | first }
+   │   │ └──┤ ││└──┤│ └┤ └┤ └───┤ │ └───┤ └─ "}" · punctuation                         in Program › DefStatement › Block › Pipeline › Command › Closure
+   │   │    │ ││   ││  │  │     │ │     └─── CommandName · variableName                in Program › DefStatement › Block › Pipeline › Command › Closure › Pipeline › Command
+   │   │    │ ││   ││  │  │     │ └───────── "|" · operator                            in Program › DefStatement › Block › Pipeline › Command › Closure › Pipeline
+   │   │    │ ││   ││  │  │     └─────────── Variable · variableName                   in Program › DefStatement › Block › Pipeline › Command › Closure › Pipeline › Command
+   │   │    │ ││   ││  │  └───────────────── Flag · propertyName                       in Program › DefStatement › Block › Pipeline › Command › Closure › Pipeline › Command
+   │   │    │ ││   ││  └──────────────────── CommandName · variableName                in Program › DefStatement › Block › Pipeline › Command › Closure › Pipeline › Command
+   │   │    │ ││   │└─────────────────────── "|" · operator                            in Program › DefStatement › Block › Pipeline › Command › Closure › ClosureParameters
+   │   │    │ ││   └──────────────────────── ParameterName · variableName.definition   in Program › DefStatement › Block › Pipeline › Command › Closure › ClosureParameters › Parameter
+   │   │    │ │└──────────────────────────── "|" · operator                            in Program › DefStatement › Block › Pipeline › Command › Closure › ClosureParameters
+   │   │    │ └───────────────────────────── "{" · punctuation                         in Program › DefStatement › Block › Pipeline › Command › Closure
+   │   │    └─────────────────────────────── CommandName · variableName                in Program › DefStatement › Block › Pipeline › Command
+   │   └──────────────────────────────────── "|" · operator                            in Program › DefStatement › Block › Pipeline
+16 │   | where size > $limit and type == file
+   │   │ └───┤ └──┤ │ └────┤ └─┤ └──┤ └┤ └──┴─ BareWord · string            in Program › DefStatement › Block › Pipeline › Command
+   │   │     │    │ │      │   │    │  └────── CompareOp · operator         in Program › DefStatement › Block › Pipeline › Command
+   │   │     │    │ │      │   │    └───────── BareWord · string            in Program › DefStatement › Block › Pipeline › Command
+   │   │     │    │ │      │   └────────────── LogicOp · operator           in Program › DefStatement › Block › Pipeline › Command
+   │   │     │    │ │      └────────────────── Variable · variableName      in Program › DefStatement › Block › Pipeline › Command
+   │   │     │    │ └───────────────────────── CompareOp · operator         in Program › DefStatement › Block › Pipeline › Command
+   │   │     │    └─────────────────────────── BareWord · string            in Program › DefStatement › Block › Pipeline › Command
+   │   │     └──────────────────────────────── CommandName · variableName   in Program › DefStatement › Block › Pipeline › Command
+   │   └────────────────────────────────────── "|" · operator               in Program › DefStatement › Block › Pipeline
+17 │   | sort-by modified --reverse
+   │   │ └─────┤ └──────┤ └───────┴─ Flag · propertyName          in Program › DefStatement › Block › Pipeline › Command
+   │   │       │        └─────────── BareWord · string            in Program › DefStatement › Block › Pipeline › Command
+   │   │       └──────────────────── CommandName · variableName   in Program › DefStatement › Block › Pipeline › Command
+   │   └──────────────────────────── "|" · operator               in Program › DefStatement › Block › Pipeline
+18 │   | select name size modified
+   │   │ └────┤ └──┤ └──┤ └──────┴─ BareWord · string            in Program › DefStatement › Block › Pipeline › Command
+   │   │      │    │    └────────── BareWord · string            in Program › DefStatement › Block › Pipeline › Command
+   │   │      │    └─────────────── BareWord · string            in Program › DefStatement › Block › Pipeline › Command
+   │   │      └──────────────────── CommandName · variableName   in Program › DefStatement › Block › Pipeline › Command
+   │   └─────────────────────────── "|" · operator               in Program › DefStatement › Block › Pipeline
+19 │ }
+   │ └─ "}" · punctuation
+   │    in Program › DefStatement › Block
+20 │
+21 │ def main [...dirs: string] {
+   │ └─┤ └──┤ │└─┤└──┤│ └────┤│ └─ "{" · punctuation                         in Program › DefStatement › Block
+   │   │    │ │  │   ││      │└─── "]" · punctuation                         in Program › DefStatement › Signature
+   │   │    │ │  │   ││      └──── TypeName · typeName                       in Program › DefStatement › Signature › Parameter › Type
+   │   │    │ │  │   │└─────────── ":" · punctuation                         in Program › DefStatement › Signature › Parameter
+   │   │    │ │  │   └──────────── ParameterName · variableName.definition   in Program › DefStatement › Signature › Parameter
+   │   │    │ │  └──────────────── "..." · operator                          in Program › DefStatement › Signature › Parameter
+   │   │    │ └─────────────────── "[" · punctuation                         in Program › DefStatement › Signature
+   │   │    └───────────────────── FunctionName · variableName.definition    in Program › DefStatement
+   │   └────────────────────────── def · keyword                             in Program › DefStatement
+22 │   mut total = 0b
+   │   └─┤ └───┤ │ └┴─ Number · number
+   │     │     │ └──── "=" · operator
+   │     │     └────── VariableName · variableName.definition
+   │     └──────────── mut · keyword
+   │                   in Program › DefStatement › Block › LetStatement
+23 │   for dir in $dirs {
+   │   └─┤ └─┤ └┤ └───┤ └─ "{" · punctuation                        in Program › DefStatement › Block › ForStatement › Block
+   │     │   │  │     └─── Variable · variableName                  in Program › DefStatement › Block › ForStatement
+   │     │   │  └───────── in · keyword                             in Program › DefStatement › Block › ForStatement
+   │     │   └──────────── VariableName · variableName.definition   in Program › DefStatement › Block › ForStatement
+   │     └──────────────── for · keyword                            in Program › DefStatement › Block › ForStatement
+24 │     let files = big-files $dir
+   │     └─┤ └───┤ │ └───────┤ └──┴─ Variable · variableName                  in Program › DefStatement › Block › ForStatement › Block › LetStatement › Command
+   │       │     │ │         └────── CommandName · variableName               in Program › DefStatement › Block › ForStatement › Block › LetStatement › Command
+   │       │     │ └──────────────── "=" · operator                           in Program › DefStatement › Block › ForStatement › Block › LetStatement
+   │       │     └────────────────── VariableName · variableName.definition   in Program › DefStatement › Block › ForStatement › Block › LetStatement
+   │       └──────────────────────── let · keyword                            in Program › DefStatement › Block › ForStatement › Block › LetStatement
+25 │     $total += ($files | get size | math sum)
+   │     └────┤ └┤ │└────┤ │ └─┤ └──┤ │ └──────┤└─ ")" · punctuation            in Program › DefStatement › Block › ForStatement › Block › Assignment › Subexpression
+   │          │  │ │     │ │   │    │ │        └── CommandName · variableName   in Program › DefStatement › Block › ForStatement › Block › Assignment › Subexpression › Pipeline › Command
+   │          │  │ │     │ │   │    │ └─────────── "|" · operator               in Program › DefStatement › Block › ForStatement › Block › Assignment › Subexpression › Pipeline
+   │          │  │ │     │ │   │    └───────────── BareWord · string            in Program › DefStatement › Block › ForStatement › Block › Assignment › Subexpression › Pipeline › Command
+   │          │  │ │     │ │   └────────────────── CommandName · variableName   in Program › DefStatement › Block › ForStatement › Block › Assignment › Subexpression › Pipeline › Command
+   │          │  │ │     │ └────────────────────── "|" · operator               in Program › DefStatement › Block › ForStatement › Block › Assignment › Subexpression › Pipeline
+   │          │  │ │     └──────────────────────── Variable · variableName      in Program › DefStatement › Block › ForStatement › Block › Assignment › Subexpression › Pipeline
+   │          │  │ └────────────────────────────── "(" · punctuation            in Program › DefStatement › Block › ForStatement › Block › Assignment › Subexpression
+   │          │  └──────────────────────────────── UpdateOp · operator          in Program › DefStatement › Block › ForStatement › Block › Assignment
+   │          └─────────────────────────────────── Variable · variableName      in Program › DefStatement › Block › ForStatement › Block › Assignment
+26 │     match ($files | length) {
+   │     └───┤ │└────┤ │ └────┤│ └─ "{" · punctuation            in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock
+   │         │ │     │ │      │└─── ")" · punctuation            in Program › DefStatement › Block › ForStatement › Block › MatchExpression › Subexpression
+   │         │ │     │ │      └──── CommandName · variableName   in Program › DefStatement › Block › ForStatement › Block › MatchExpression › Subexpression › Pipeline › Command
+   │         │ │     │ └─────────── "|" · operator               in Program › DefStatement › Block › ForStatement › Block › MatchExpression › Subexpression › Pipeline
+   │         │ │     └───────────── Variable · variableName      in Program › DefStatement › Block › ForStatement › Block › MatchExpression › Subexpression › Pipeline
+   │         │ └─────────────────── "(" · punctuation            in Program › DefStatement › Block › ForStatement › Block › MatchExpression › Subexpression
+   │         └───────────────────── match · keyword              in Program › DefStatement › Block › ForStatement › Block › MatchExpression
+27 │       0 => { log info $"($dir): nothing to report" }
+   │       │ └┤ │ └─┤ └──┤ └┤│└──┤│└─────────────────┤│ └─ "}" · punctuation              in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block
+   │       │  │ │   │    │  ││   ││                  │└─── "\"" · string                  in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command › InterpolatedString
+   │       │  │ │   │    │  ││   ││                  └──── InterpolatedString · string2   in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command
+   │       │  │ │   │    │  ││   │└─────────────────────── ")" · punctuation              in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command › InterpolatedString › Subexpression
+   │       │  │ │   │    │  ││   └──────────────────────── Variable · variableName        in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command › InterpolatedString › Subexpression
+   │       │  │ │   │    │  │└──────────────────────────── "(" · punctuation              in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command › InterpolatedString › Subexpression
+   │       │  │ │   │    │  └───────────────────────────── "$\"" · string                 in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command › InterpolatedString
+   │       │  │ │   │    └──────────────────────────────── BareWord · string              in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command
+   │       │  │ │   └───────────────────────────────────── CommandName · variableName     in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command
+   │       │  │ └───────────────────────────────────────── "{" · punctuation              in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block
+   │       │  └─────────────────────────────────────────── "=>" · operator                in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm
+   │       └────────────────────────────────────────────── Number · number                in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm
+28 │       1..5 => { log warning $"($dir): a few large files" }
+   │       │└┤│ └┤ │ └─┤ └─────┤ └┤│└──┤│└─────────────────┤│ └─ "}" · punctuation              in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block
+   │       │ ││  │ │   │       │  ││   ││                  │└─── "\"" · string                  in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command › InterpolatedString
+   │       │ ││  │ │   │       │  ││   ││                  └──── InterpolatedString · string2   in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command
+   │       │ ││  │ │   │       │  ││   │└─────────────────────── ")" · punctuation              in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command › InterpolatedString › Subexpression
+   │       │ ││  │ │   │       │  ││   └──────────────────────── Variable · variableName        in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command › InterpolatedString › Subexpression
+   │       │ ││  │ │   │       │  │└──────────────────────────── "(" · punctuation              in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command › InterpolatedString › Subexpression
+   │       │ ││  │ │   │       │  └───────────────────────────── "$\"" · string                 in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command › InterpolatedString
+   │       │ ││  │ │   │       └──────────────────────────────── BareWord · string              in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command
+   │       │ ││  │ │   └──────────────────────────────────────── CommandName · variableName     in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command
+   │       │ ││  │ └──────────────────────────────────────────── "{" · punctuation              in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block
+   │       │ ││  └────────────────────────────────────────────── "=>" · operator                in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm
+   │       │ │└───────────────────────────────────────────────── Number · number                in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Range
+   │       │ └────────────────────────────────────────────────── RangeOp · operator             in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Range
+   │       └──────────────────────────────────────────────────── Number · number                in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Range
+29 │       _ => { print ($files | table -e) }
+   │       │ └┤ │ └───┤ │└────┤ │ └───┤ └┤│ └─ "}" · punctuation            in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block
+   │       │  │ │     │ │     │ │     │  │└─── ")" · punctuation            in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command › Subexpression
+   │       │  │ │     │ │     │ │     │  └──── Flag · propertyName          in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command › Subexpression › Pipeline › Command
+   │       │  │ │     │ │     │ │     └─────── CommandName · variableName   in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command › Subexpression › Pipeline › Command
+   │       │  │ │     │ │     │ └───────────── "|" · operator               in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command › Subexpression › Pipeline
+   │       │  │ │     │ │     └─────────────── Variable · variableName      in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command › Subexpression › Pipeline
+   │       │  │ │     │ └───────────────────── "(" · punctuation            in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command › Subexpression
+   │       │  │ │     └─────────────────────── CommandName · variableName   in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block › Command
+   │       │  │ └───────────────────────────── "{" · punctuation            in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm › Block
+   │       │  └─────────────────────────────── "=>" · operator              in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm
+   │       └────────────────────────────────── BareWord · string            in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock › MatchArm
+30 │     }
+   │     └─ "}" · punctuation
+   │        in Program › DefStatement › Block › ForStatement › Block › MatchExpression › MatchBlock
+31 │   }
+   │   └─ "}" · punctuation
+   │      in Program › DefStatement › Block › ForStatement › Block
+32 │   let summary = {dirs: ($dirs | length), "total size": $total, at: (date now)}
+   │   └─┤ └─────┤ │ │└──┤│ │└───┤ │ └────┤││ │          ││ └────┤│ └┤│ │└──────┤│└─ "}" · punctuation                        in Program › DefStatement › Block › LetStatement › Record
+   │     │       │ │ │   ││ │    │ │      │││ │          ││      ││  ││ │       │└── ")" · punctuation                        in Program › DefStatement › Block › LetStatement › Record › RecordEntry › Subexpression
+   │     │       │ │ │   ││ │    │ │      │││ │          ││      ││  ││ │       └─── CommandName · variableName               in Program › DefStatement › Block › LetStatement › Record › RecordEntry › Subexpression › Command
+   │     │       │ │ │   ││ │    │ │      │││ │          ││      ││  ││ └─────────── "(" · punctuation                        in Program › DefStatement › Block › LetStatement › Record › RecordEntry › Subexpression
+   │     │       │ │ │   ││ │    │ │      │││ │          ││      ││  │└───────────── ":" · punctuation                        in Program › DefStatement › Block › LetStatement › Record › RecordEntry
+   │     │       │ │ │   ││ │    │ │      │││ │          ││      ││  └────────────── PropertyName · propertyName              in Program › DefStatement › Block › LetStatement › Record › RecordEntry
+   │     │       │ │ │   ││ │    │ │      │││ │          ││      │└───────────────── "," · punctuation                        in Program › DefStatement › Block › LetStatement › Record
+   │     │       │ │ │   ││ │    │ │      │││ │          ││      └────────────────── Variable · variableName                  in Program › DefStatement › Block › LetStatement › Record › RecordEntry
+   │     │       │ │ │   ││ │    │ │      │││ │          │└───────────────────────── ":" · punctuation                        in Program › DefStatement › Block › LetStatement › Record › RecordEntry
+   │     │       │ │ │   ││ │    │ │      │││ │          └────────────────────────── "\"" · string                            in Program › DefStatement › Block › LetStatement › Record › RecordEntry › String
+   │     │       │ │ │   ││ │    │ │      │││ └───────────────────────────────────── "\"" · string                            in Program › DefStatement › Block › LetStatement › Record › RecordEntry › String
+   │     │       │ │ │   ││ │    │ │      ││└─────────────────────────────────────── "," · punctuation                        in Program › DefStatement › Block › LetStatement › Record
+   │     │       │ │ │   ││ │    │ │      │└──────────────────────────────────────── ")" · punctuation                        in Program › DefStatement › Block › LetStatement › Record › RecordEntry › Subexpression
+   │     │       │ │ │   ││ │    │ │      └───────────────────────────────────────── CommandName · variableName               in Program › DefStatement › Block › LetStatement › Record › RecordEntry › Subexpression › Pipeline › Command
+   │     │       │ │ │   ││ │    │ └──────────────────────────────────────────────── "|" · operator                           in Program › DefStatement › Block › LetStatement › Record › RecordEntry › Subexpression › Pipeline
+   │     │       │ │ │   ││ │    └────────────────────────────────────────────────── Variable · variableName                  in Program › DefStatement › Block › LetStatement › Record › RecordEntry › Subexpression › Pipeline
+   │     │       │ │ │   ││ └─────────────────────────────────────────────────────── "(" · punctuation                        in Program › DefStatement › Block › LetStatement › Record › RecordEntry › Subexpression
+   │     │       │ │ │   │└───────────────────────────────────────────────────────── ":" · punctuation                        in Program › DefStatement › Block › LetStatement › Record › RecordEntry
+   │     │       │ │ │   └────────────────────────────────────────────────────────── PropertyName · propertyName              in Program › DefStatement › Block › LetStatement › Record › RecordEntry
+   │     │       │ │ └────────────────────────────────────────────────────────────── "{" · punctuation                        in Program › DefStatement › Block › LetStatement › Record
+   │     │       │ └──────────────────────────────────────────────────────────────── "=" · operator                           in Program › DefStatement › Block › LetStatement
+   │     │       └────────────────────────────────────────────────────────────────── VariableName · variableName.definition   in Program › DefStatement › Block › LetStatement
+   │     └────────────────────────────────────────────────────────────────────────── let · keyword                            in Program › DefStatement › Block › LetStatement
+33 │   try {
+   │   └─┤ └─ "{" · punctuation   in Program › DefStatement › Block › TryExpression › Block
+   │     └─── try · keyword       in Program › DefStatement › Block › TryExpression
+34 │     $summary | to json | save -f summary.json
+   │     └──────┤ │ └─────┤ │ └──┤ └┤ └──────────┴─ BareWord · string            in Program › DefStatement › Block › TryExpression › Block › Pipeline › Command
+   │            │ │       │ │    │  └────────────── Flag · propertyName          in Program › DefStatement › Block › TryExpression › Block › Pipeline › Command
+   │            │ │       │ │    └───────────────── CommandName · variableName   in Program › DefStatement › Block › TryExpression › Block › Pipeline › Command
+   │            │ │       │ └────────────────────── "|" · operator               in Program › DefStatement › Block › TryExpression › Block › Pipeline
+   │            │ │       └──────────────────────── CommandName · variableName   in Program › DefStatement › Block › TryExpression › Block › Pipeline › Command
+   │            │ └──────────────────────────────── "|" · operator               in Program › DefStatement › Block › TryExpression › Block › Pipeline
+   │            └────────────────────────────────── Variable · variableName      in Program › DefStatement › Block › TryExpression › Block › Pipeline
+35 │   } catch {|err|
+   │   │ └───┤ ││└─┤└─ "|" · operator                            in Program › DefStatement › Block › TryExpression › Closure › ClosureParameters
+   │   │     │ ││  └── ParameterName · variableName.definition   in Program › DefStatement › Block › TryExpression › Closure › ClosureParameters › Parameter
+   │   │     │ │└───── "|" · operator                            in Program › DefStatement › Block › TryExpression › Closure › ClosureParameters
+   │   │     │ └────── "{" · punctuation                         in Program › DefStatement › Block › TryExpression › Closure
+   │   │     └──────── catch · keyword                           in Program › DefStatement › Block › TryExpression
+   │   └────────────── "}" · punctuation                         in Program › DefStatement › Block › TryExpression › Block
+36 │     log error $err.msg
+   │     └─┤ └───┤ └──┤│└─┴─ PropertyName · propertyName   in Program › DefStatement › Block › TryExpression › Closure › Command › CellPath
+   │       │     │    │└──── "." · punctuation             in Program › DefStatement › Block › TryExpression › Closure › Command › CellPath
+   │       │     │    └───── Variable · variableName       in Program › DefStatement › Block › TryExpression › Closure › Command
+   │       │     └────────── BareWord · string             in Program › DefStatement › Block › TryExpression › Closure › Command
+   │       └──────────────── CommandName · variableName    in Program › DefStatement › Block › TryExpression › Closure › Command
+37 │   }
+   │   └─ "}" · punctuation
+   │      in Program › DefStatement › Block › TryExpression › Closure
+38 │   $env.LAST_SCAN = $summary.at
+   │   └──┤│└───────┤ │ └──────┤│└┴─ PropertyName · propertyName       in Program › DefStatement › Block › Assignment › CellPath
+   │      ││        │ │        │└─── "." · punctuation                 in Program › DefStatement › Block › Assignment › CellPath
+   │      ││        │ │        └──── Variable · variableName           in Program › DefStatement › Block › Assignment
+   │      ││        │ └───────────── "=" · operator                    in Program › DefStatement › Block › Assignment
+   │      ││        └─────────────── PropertyName · propertyName       in Program › DefStatement › Block › Assignment › CellPath
+   │      │└──────────────────────── "." · punctuation                 in Program › DefStatement › Block › Assignment › CellPath
+   │      └───────────────────────── SpecialVariable · variableName2   in Program › DefStatement › Block › Assignment
+39 │   ^git status --short o+e>| lines | str replace -r '^\s+' ''
+   │   │└─┤ └────┤ └─────┤ └───┤ └───┤ │ └─────────┤ └┤ │    │ │└─ "'" · string                 in Program › DefStatement › Block › Pipeline › Command › String
+   │   │  │      │       │     │     │ │           │  │ │    │ └── "'" · string                 in Program › DefStatement › Block › Pipeline › Command › String
+   │   │  │      │       │     │     │ │           │  │ │    └──── "'" · string                 in Program › DefStatement › Block › Pipeline › Command › String
+   │   │  │      │       │     │     │ │           │  │ └───────── "'" · string                 in Program › DefStatement › Block › Pipeline › Command › String
+   │   │  │      │       │     │     │ │           │  └─────────── Flag · propertyName          in Program › DefStatement › Block › Pipeline › Command
+   │   │  │      │       │     │     │ │           └────────────── CommandName · variableName   in Program › DefStatement › Block › Pipeline › Command
+   │   │  │      │       │     │     │ └────────────────────────── "|" · operator               in Program › DefStatement › Block › Pipeline
+   │   │  │      │       │     │     └──────────────────────────── CommandName · variableName   in Program › DefStatement › Block › Pipeline › Command
+   │   │  │      │       │     └────────────────────────────────── PipeRedirect · operator      in Program › DefStatement › Block › Pipeline
+   │   │  │      │       └──────────────────────────────────────── Flag · propertyName          in Program › DefStatement › Block › Pipeline › Command
+   │   │  │      └──────────────────────────────────────────────── BareWord · string            in Program › DefStatement › Block › Pipeline › Command
+   │   │  └─────────────────────────────────────────────────────── CommandName · variableName   in Program › DefStatement › Block › Pipeline › Command
+   │   └────────────────────────────────────────────────────────── "^" · operator               in Program › DefStatement › Block › Pipeline › Command
+40 │ }
+   │ └─ "}" · punctuation
+   │    in Program › DefStatement › Block

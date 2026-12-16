@@ -1,0 +1,190 @@
+ 1 │ # Main site
+   │ └─────────┴─ Comment · comment
+   │              in Document
+ 2 │ ServerName example.com
+   │ └────────┤ └─────────┴─ Text                      in Document › Directive › Argument
+   │          └───────────── DirectiveName · keyword   in Document › Directive
+ 3 │ Listen 80
+   │ └────┤ └┴─ Number · number           in Document › Directive › Argument
+   │      └──── DirectiveName · keyword   in Document › Directive
+ 4 │ KeepAlive On
+   │ └───────┤ └┴─ Boolean · bool            in Document › Directive › Argument
+   │         └──── DirectiveName · keyword   in Document › Directive
+ 5 │ Timeout 300
+   │ └─────┤ └─┴─ Number · number           in Document › Directive › Argument
+   │       └───── DirectiveName · keyword   in Document › Directive
+ 6 │
+ 7 │ <VirtualHost *:80>
+   │ │└─────────┤ └──┤└─ ">" · punctuation    in Document › Section › OpenTag
+   │ │          │    └── Text                 in Document › Section › OpenTag › Argument
+   │ │          └─────── TagName · typeName   in Document › Section › OpenTag
+   │ └────────────────── "<" · punctuation    in Document › Section › OpenTag
+ 8 │     ServerAdmin webmaster@example.com
+   │     └─────────┤ └───────────────────┴─ Text                      in Document › Section › Directive › Argument
+   │               └─────────────────────── DirectiveName · keyword   in Document › Section › Directive
+ 9 │     DocumentRoot "/var/www/html"
+   │     └──────────┤ │└───────────┤└─ "\"" · string             in Document › Section › Directive › Argument › String
+   │                │ │            └── StringContent · string    in Document › Section › Directive › Argument › String
+   │                │ └─────────────── "\"" · string             in Document › Section › Directive › Argument › String
+   │                └───────────────── DirectiveName · keyword   in Document › Section › Directive
+10 │     ErrorLog ${APACHE_LOG_DIR}/error.log
+   │     └──────┤ └───────────────┤└────────┴─ Text                      in Document › Section › Directive › Argument
+   │            │                 └─────────── Variable · variableName   in Document › Section › Directive › Argument
+   │            └───────────────────────────── DirectiveName · keyword   in Document › Section › Directive
+11 │     ErrorDocument 404 /errors/not-found.html
+   │     └───────────┤ └─┤ └────────────────────┴─ Text                      in Document › Section › Directive › Argument
+   │                 │   └──────────────────────── Number · number           in Document › Section › Directive › Argument
+   │                 └──────────────────────────── DirectiveName · keyword   in Document › Section › Directive
+12 │
+13 │     <Directory "/var/www/html">
+   │     │└───────┤ │└───────────┤│└─ ">" · punctuation        in Document › Section › Section › OpenTag
+   │     │        │ │            │└── "\"" · string            in Document › Section › Section › OpenTag › Argument › String
+   │     │        │ │            └─── StringContent · string   in Document › Section › Section › OpenTag › Argument › String
+   │     │        │ └──────────────── "\"" · string            in Document › Section › Section › OpenTag › Argument › String
+   │     │        └────────────────── TagName · typeName       in Document › Section › Section › OpenTag
+   │     └─────────────────────────── "<" · punctuation        in Document › Section › Section › OpenTag
+14 │         Options +FollowSymLinks -Indexes
+   │         └─────┤ └─────────────┤ └──────┴─ Text                      in Document › Section › Section › Directive › Argument
+   │               │               └────────── Text                      in Document › Section › Section › Directive › Argument
+   │               └────────────────────────── DirectiveName · keyword   in Document › Section › Section › Directive
+15 │         AllowOverride All
+   │         └───────────┤ └─┴─ Text                      in Document › Section › Section › Directive › Argument
+   │                     └───── DirectiveName · keyword   in Document › Section › Section › Directive
+16 │         Require all granted
+   │         └─────┤ └─┤ └─────┴─ Text                      in Document › Section › Section › Directive › Argument
+   │               │   └───────── Text                      in Document › Section › Section › Directive › Argument
+   │               └───────────── DirectiveName · keyword   in Document › Section › Section › Directive
+17 │     </Directory>
+   │     └┤└───────┤└─ ">" · punctuation
+   │      │        └── TagName · typeName
+   │      └─────────── "</" · punctuation
+   │                   in Document › Section › Section › CloseTag
+18 │
+19 │     <FilesMatch "\.(js|css)$">
+   │     │└────────┤ │└────────┤││└─ ">" · punctuation        in Document › Section › Section › OpenTag
+   │     │         │ │         ││└── "\"" · string            in Document › Section › Section › OpenTag › Argument › String
+   │     │         │ │         │└─── StringContent · string   in Document › Section › Section › OpenTag › Argument › String
+   │     │         │ │         └──── StringContent · string   in Document › Section › Section › OpenTag › Argument › String
+   │     │         │ └────────────── "\"" · string            in Document › Section › Section › OpenTag › Argument › String
+   │     │         └──────────────── TagName · typeName       in Document › Section › Section › OpenTag
+   │     └────────────────────────── "<" · punctuation        in Document › Section › Section › OpenTag
+20 │         Header set Cache-Control "max-age=31536000, public"
+   │         └────┤ └─┤ └───────────┤ │└──────────────────────┤└─ "\"" · string             in Document › Section › Section › Directive › Argument › String
+   │              │   │             │ │                       └── StringContent · string    in Document › Section › Section › Directive › Argument › String
+   │              │   │             │ └────────────────────────── "\"" · string             in Document › Section › Section › Directive › Argument › String
+   │              │   │             └──────────────────────────── Text                      in Document › Section › Section › Directive › Argument
+   │              │   └────────────────────────────────────────── Text                      in Document › Section › Section › Directive › Argument
+   │              └────────────────────────────────────────────── DirectiveName · keyword   in Document › Section › Section › Directive
+21 │     </FilesMatch>
+   │     └┤└────────┤└─ ">" · punctuation
+   │      │         └── TagName · typeName
+   │      └──────────── "</" · punctuation
+   │                    in Document › Section › Section › CloseTag
+22 │
+23 │     <IfModule mod_rewrite.c>
+   │     │└──────┤ └───────────┤└─ ">" · punctuation    in Document › Section › Section › OpenTag
+   │     │       │             └── Text                 in Document › Section › Section › OpenTag › Argument
+   │     │       └──────────────── TagName · typeName   in Document › Section › Section › OpenTag
+   │     └──────────────────────── "<" · punctuation    in Document › Section › Section › OpenTag
+24 │         RewriteEngine On
+   │         └───────────┤ └┴─ Boolean · bool            in Document › Section › Section › Directive › Argument
+   │                     └──── DirectiveName · keyword   in Document › Section › Section › Directive
+25 │         RewriteCond %{HTTPS} off
+   │         └─────────┤ └──────┤ └─┴─ Boolean · bool            in Document › Section › Section › Directive › Regex
+   │                   │        └───── Variable · variableName   in Document › Section › Section › Directive › Argument
+   │                   └────────────── DirectiveName · keyword   in Document › Section › Section › Directive
+26 │         RewriteRule ^/?(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+   │         └─────────┤ └─────┤│ └──────┤└──────────┤│└┤ │││└─┤││└─ "]" · punctuation         in Document › Section › Section › Directive › Flags
+   │                   │       ││        │           ││ │ │││  ││└── FlagName · propertyName   in Document › Section › Section › Directive › Flags › Flag
+   │                   │       ││        │           ││ │ │││  │└─── "," · punctuation         in Document › Section › Section › Directive › Flags
+   │                   │       ││        │           ││ │ │││  └──── FlagValue · string        in Document › Section › Section › Directive › Flags › Flag
+   │                   │       ││        │           ││ │ ││└─────── "=" · operator            in Document › Section › Section › Directive › Flags › Flag
+   │                   │       ││        │           ││ │ │└──────── FlagName · propertyName   in Document › Section › Section › Directive › Flags › Flag
+   │                   │       ││        │           ││ │ └───────── "[" · punctuation         in Document › Section › Section › Directive › Flags
+   │                   │       ││        │           ││ └─────────── Variable · variableName   in Document › Section › Section › Directive › Argument
+   │                   │       ││        │           │└───────────── Text                      in Document › Section › Section › Directive › Argument
+   │                   │       ││        │           └────────────── Variable · variableName   in Document › Section › Section › Directive › Argument
+   │                   │       ││        └────────────────────────── Text                      in Document › Section › Section › Directive › Argument
+   │                   │       │└─────────────────────────────────── Text · string2            in Document › Section › Section › Directive › Regex
+   │                   │       └──────────────────────────────────── Text · string2            in Document › Section › Section › Directive › Regex
+   │                   └──────────────────────────────────────────── DirectiveName · keyword   in Document › Section › Section › Directive
+27 │         RewriteCond %{REQUEST_FILENAME} !-f
+   │         └─────────┤ └─────────────────┤ └─┴─ TestOperator · operator   in Document › Section › Section › Directive
+   │                   │                   └───── Variable · variableName   in Document › Section › Section › Directive › Argument
+   │                   └───────────────────────── DirectiveName · keyword   in Document › Section › Section › Directive
+28 │         RewriteCond %{REQUEST_FILENAME} !-d
+   │         └─────────┤ └─────────────────┤ └─┴─ TestOperator · operator   in Document › Section › Section › Directive
+   │                   │                   └───── Variable · variableName   in Document › Section › Section › Directive › Argument
+   │                   └───────────────────────── DirectiveName · keyword   in Document › Section › Section › Directive
+29 │         RewriteRule ^ index.php [L,QSA]
+   │         └─────────┤ │ └───────┤ │││└─┤└─ "]" · punctuation         in Document › Section › Section › Directive › Flags
+   │                   │ │         │ │││  └── FlagName · propertyName   in Document › Section › Section › Directive › Flags › Flag
+   │                   │ │         │ ││└───── "," · punctuation         in Document › Section › Section › Directive › Flags
+   │                   │ │         │ │└────── FlagName · propertyName   in Document › Section › Section › Directive › Flags › Flag
+   │                   │ │         │ └─────── "[" · punctuation         in Document › Section › Section › Directive › Flags
+   │                   │ │         └───────── Text                      in Document › Section › Section › Directive › Argument
+   │                   │ └─────────────────── Text · string2            in Document › Section › Section › Directive › Regex
+   │                   └───────────────────── DirectiveName · keyword   in Document › Section › Section › Directive
+30 │     </IfModule>
+   │     └┤└──────┤└─ ">" · punctuation
+   │      │       └── TagName · typeName
+   │      └────────── "</" · punctuation
+   │                  in Document › Section › Section › CloseTag
+31 │
+32 │     <If "%{HTTP_HOST} == 'www.example.com'">
+   │     │└┤ │└──────────┤└───────────────────┤│└─ ">" · punctuation         in Document › Section › Section › OpenTag
+   │     │ │ │           │                    │└── "\"" · string             in Document › Section › Section › OpenTag › Argument › String
+   │     │ │ │           │                    └─── StringContent · string    in Document › Section › Section › OpenTag › Argument › String
+   │     │ │ │           └──────────────────────── Variable · variableName   in Document › Section › Section › OpenTag › Argument › String
+   │     │ │ └──────────────────────────────────── "\"" · string             in Document › Section › Section › OpenTag › Argument › String
+   │     │ └────────────────────────────────────── TagName · typeName        in Document › Section › Section › OpenTag
+   │     └──────────────────────────────────────── "<" · punctuation         in Document › Section › Section › OpenTag
+33 │         Redirect permanent / https://example.com/
+   │         └──────┤ └───────┤ │ └──────────────────┴─ Text                      in Document › Section › Section › Directive › Argument
+   │                │         │ └────────────────────── Text                      in Document › Section › Section › Directive › Argument
+   │                │         └──────────────────────── Text                      in Document › Section › Section › Directive › Argument
+   │                └────────────────────────────────── DirectiveName · keyword   in Document › Section › Section › Directive
+34 │     </If>
+   │     └┤└┤└─ ">" · punctuation
+   │      │ └── TagName · typeName
+   │      └──── "</" · punctuation
+   │            in Document › Section › Section › CloseTag
+35 │ </VirtualHost>
+   │ └┤└─────────┤└─ ">" · punctuation
+   │  │          └── TagName · typeName
+   │  └───────────── "</" · punctuation
+   │                 in Document › Section › CloseTag
+36 │
+37 │ <IfModule !mod_ssl.c>
+   │ │└──────┤ └────────┤└─ ">" · punctuation    in Document › Section › OpenTag
+   │ │       │          └── Text                 in Document › Section › OpenTag › Argument
+   │ │       └───────────── TagName · typeName   in Document › Section › OpenTag
+   │ └───────────────────── "<" · punctuation    in Document › Section › OpenTag
+38 │     SetEnvIf User-Agent "^curl" is_curl
+   │     └──────┤ └────────┤ │└───┤│ └─────┴─ Text                      in Document › Section › Directive › Argument
+   │            │          │ │    │└───────── "\"" · string             in Document › Section › Directive › Argument › String
+   │            │          │ │    └────────── StringContent · string    in Document › Section › Directive › Argument › String
+   │            │          │ └─────────────── "\"" · string             in Document › Section › Directive › Argument › String
+   │            │          └───────────────── Text                      in Document › Section › Directive › Argument
+   │            └──────────────────────────── DirectiveName · keyword   in Document › Section › Directive
+39 │     AddType application/wasm .wasm
+   │     └─────┤ └──────────────┤ └───┴─ Text                      in Document › Section › Directive › Argument
+   │           │                └─────── Text                      in Document › Section › Directive › Argument
+   │           └──────────────────────── DirectiveName · keyword   in Document › Section › Directive
+40 │     LogFormat "%h %l %u %t \"%r\" %>s %b" \
+   │     └───────┤ │└──────────┤└┤└┤└┤└─────┤└─ "\"" · string             in Document › Section › Directive › Argument › String
+   │             │ │           │ │ │ │      └── StringContent · string    in Document › Section › Directive › Argument › String
+   │             │ │           │ │ │ └───────── Escape · string2          in Document › Section › Directive › Argument › String
+   │             │ │           │ │ └─────────── StringContent · string    in Document › Section › Directive › Argument › String
+   │             │ │           │ └───────────── Escape · string2          in Document › Section › Directive › Argument › String
+   │             │ │           └─────────────── StringContent · string    in Document › Section › Directive › Argument › String
+   │             │ └─────────────────────────── "\"" · string             in Document › Section › Directive › Argument › String
+   │             └───────────────────────────── DirectiveName · keyword   in Document › Section › Directive
+41 │         common
+   │         └────┴─ Text
+   │                 in Document › Section › Directive › Argument
+42 │ </IfModule>
+   │ └┤└──────┤└─ ">" · punctuation
+   │  │       └── TagName · typeName
+   │  └────────── "</" · punctuation
+   │              in Document › Section › CloseTag
