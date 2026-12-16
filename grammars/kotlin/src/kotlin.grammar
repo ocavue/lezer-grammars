@@ -1,0 +1,460 @@
+@precedence {
+  postfix,
+  prefix,
+  as @left,
+  times @left,
+  plus @left,
+  range @left,
+  infix @left,
+  elvis @left,
+  check @left,
+  compare @left,
+  equal @left,
+  and @left,
+  or @left,
+  jump,
+  assign @right
+}
+
+@top SourceFile { sep* (topItem sep+)* topItem? }
+
+sep { semi | ";" }
+
+topItem {
+  FileAnnotation+ |
+  PackageHeader |
+  ImportHeader |
+  statement
+}
+
+FileAnnotation { fileAt ":" annotationBody }
+
+PackageHeader { packageKeyword QualifiedName }
+
+ImportHeader { importKeyword QualifiedName (".*" | asKeyword TypeName)? }
+
+QualifiedName { identifier ("." identifier)* }
+
+statement[@isGroup=Statement] {
+  declaration |
+  Assignment |
+  AnnotatedStatement { (Annotation ~annot)+ (Assignment | loop | expression) } |
+  loop |
+  LabeledStatement { Label loop } |
+  expression
+}
+
+loop { ForStatement | WhileStatement | DoWhileStatement }
+
+declaration {
+  ClassDeclaration |
+  ObjectDeclaration |
+  FunctionDeclaration |
+  PropertyDeclaration |
+  TypeAlias
+}
+
+Assignment {
+  expression !assign ("=" | "+=" | "-=" | "*=" | "/=" | "%=") expression
+}
+
+modifiers { (Annotation ~annot | Modifier)+ }
+
+Annotation {
+  atName ("." TypeName)* (":" UserType)? (!postfix ValueArguments)? |
+  "@[" (UserType ValueArguments?)+ "]"
+}
+
+annotationBody { UserType ValueArguments? | "[" (UserType ValueArguments?)+ "]" }
+
+ClassDeclaration {
+  modifiers? (classKeyword | funKeyword? interfaceKeyword) TypeName TypeParameters? classRest
+}
+
+classRest { PrimaryConstructor? supertypes? TypeConstraints? ClassBody? }
+
+supertypes { ":" delegationSpecifiers }
+
+PrimaryConstructor { (modifiers? constructorKeyword)? ClassParameters }
+
+ClassParameters { "(" (ClassParameter ("," ClassParameter)* ","?)? ")" }
+
+ClassParameter { modifiers? (valKeyword | varKeyword)? VariableName ":" type ("=" expression)? }
+
+delegationSpecifiers { delegationSpecifier ("," delegationSpecifier)* }
+
+delegateTarget {
+  (VariableName | ThisExpression { thisKeyword } | ParenthesizedExpression)
+  ("." PropertyName)* ValueArguments?
+}
+
+delegationSpecifier {
+  ConstructorInvocation { UserType ValueArguments } |
+  type |
+  ExplicitDelegation { type byKeyword delegateTarget (asKeyword "?"? restrictedType)? }
+}
+
+ClassBody { "{" sep* (enumEntries | members) "}" }
+
+enumEntries { EnumEntry ("," EnumEntry)* ("," enumMembers? | semi* enumMembers?) }
+
+enumMembers { ";" sep* members }
+
+EnumEntry { modifiers? VariableName ValueArguments? ClassBody? }
+
+members { (member sep+)* member? }
+
+member {
+  ClassDeclaration |
+  FunctionDeclaration |
+  PropertyDeclaration |
+  TypeAlias |
+  memberObject |
+  InitBlock { initKeyword Block } |
+  SecondaryConstructor
+}
+
+memberObject[@name=ObjectDeclaration] {
+  modifiers? objectKeyword TypeName? (":" delegationSpecifiers)? ClassBody?
+}
+
+SecondaryConstructor {
+  modifiers? constructorKeyword FunctionValueParameters
+  (":" (thisKeyword | superKeyword) ValueArguments)? Block?
+}
+
+ObjectDeclaration {
+  modifiers? objectKeyword TypeName (":" delegationSpecifiers)? ClassBody?
+}
+
+TypeAlias { modifiers? typealiasKeyword TypeName TypeParameters? "=" type }
+
+FunctionDeclaration {
+  modifiers? funKeyword TypeParameters? receiver* FunctionName FunctionValueParameters
+  (":" type)? TypeConstraints? FunctionBody?
+}
+
+receiver { simpleUserType ("?"* "." | "?"* "?.") }
+
+FunctionBody { Block | "=" expression }
+
+FunctionValueParameters { "(" (Parameter ("," Parameter)* ","?)? ")" }
+
+Parameter { modifiers? VariableName (":" type)? ("=" expression)? }
+
+PropertyDeclaration {
+  modifiers? (valKeyword | varKeyword) propertyHead propertyRest
+}
+
+propertyHead { TypeParameters? receiver* (VariableName | DestructuringDeclaration) }
+
+propertyRest { (":" type)? TypeConstraints? (propertyValue | Getter | Setter)? (accessorSep (Getter | Setter))* }
+
+propertyValue { "=" expression | PropertyDelegate }
+
+
+DestructuringDeclaration { "(" destructuringEntry ("," destructuringEntry)* ","? ")" }
+
+destructuringEntry { modifiers? VariableName ~lambdaParam (":" type)? }
+
+PropertyDelegate { byKeyword expression }
+
+Getter { modifiers? getKeyword ("(" ")" (":" type)? FunctionBody)? }
+
+Setter { modifiers? setKeyword ("(" Parameter? ")" (":" type)? FunctionBody)? }
+
+TypeParameters { "<" TypeParameter ("," TypeParameter)* ","? ">" }
+
+TypeParameter { modifiers? TypeName (":" type)? }
+
+TypeConstraints { whereKeyword TypeConstraint ("," TypeConstraint)* }
+
+TypeConstraint { Annotation* TypeName ":" type }
+
+type { modifiers? (simpleType | FunctionType) }
+
+restrictedType { modifiers? (simpleType | plainFunctionType) }
+
+plainFunctionType[@name=FunctionType] { FunctionTypeParameters "->" type }
+
+simpleType { UserType | DefinitelyNonNullableType { UserType "&" UserType } | NullableType | ParenthesizedType | dynamicKeyword }
+
+UserType { simpleUserType (~dot "." simpleUserType)* }
+
+simpleUserType { TypeName TypeArguments? }
+
+NullableType { (UserType | ParenthesizedType) "?"+ }
+
+ParenthesizedType { "(" type ~parenType ")" }
+
+FunctionType { ((UserType | NullableType | ParenthesizedType) ~dot ".")? FunctionTypeParameters "->" type }
+
+FunctionTypeParameters {
+  "(" (functionTypeParameter ("," functionTypeParameter)* ","?)? ")"
+}
+
+functionTypeParameter { type ~parenType | Parameter { VariableName ":" type } }
+
+TypeArguments { !postfix "<" typeProjections ">" }
+
+callTypeArguments[@name=TypeArguments] { typeArgsStart typeProjections ">" }
+
+typeProjections { typeProjection ("," typeProjection)* ","? }
+
+typeProjection { "*" | inKeyword? type }
+
+expression[@isGroup=Expression] {
+  VariableName ~lambdaParam |
+  Number |
+  String |
+  Character |
+  Boolean { trueKeyword | falseKeyword } |
+  nullKeyword |
+  ParenthesizedExpression |
+  ThisExpression { thisKeyword (!postfix labelRef)? } |
+  SuperExpression { superKeyword (!postfix "<" type ">" | !postfix labelRef)? } |
+  IfExpression |
+  WhenExpression |
+  TryExpression |
+  Lambda |
+  AnonymousFunction |
+  ObjectExpression |
+  CallableReference |
+  CollectionLiteral { "[" (expression ("," expression)* ","?)? "]" } |
+  ReturnExpression { returnKeyword labelRef? (!jump expression)? } |
+  ThrowExpression { throwKeyword !jump expression } |
+  BreakExpression { breakKeyword labelRef? } |
+  ContinueExpression { continueKeyword labelRef? } |
+  CallExpression |
+  MemberExpression |
+  IndexExpression |
+  PostfixExpression { expression !postfix ("++" | "--" | "!!") } |
+  UnaryExpression { !prefix ("-" | "+" | "++" | "--" | "!") expression } |
+  LabeledExpression { !prefix Label expression } |
+  AsExpression { expression !as asKeyword "?"? restrictedType } |
+  BinaryExpression |
+  CheckExpression
+}
+
+ParenthesizedExpression { "(" expression ")" }
+
+Label { labelDef }
+
+labelRef[@name=Label] { atName }
+
+CallExpression {
+  expression !postfix callTypeArguments? (ValueArguments AnnotatedLambda? | AnnotatedLambda)
+}
+
+AnnotatedLambda { lambdaLabel? Lambda }
+
+lambdaLabel[@name=Label] { lambdaLabelDef }
+
+ValueArguments { "(" (ValueArgument ("," ValueArgument)* ","?)? ")" }
+
+ValueArgument { (VariableName "=")? "*"? expression }
+
+MemberExpression { expression !postfix ~dot ("." | "?.") PropertyName }
+
+IndexExpression { expression !postfix "[" expression ("," expression)* ","? "]" }
+
+CallableReference { (expression !postfix callTypeArguments?)? "::" (PropertyName | classKeyword) }
+
+BinaryExpression {
+  expression !times ("*" | "/" | "%") expression |
+  expression !plus ("+" | "-") expression |
+  expression !range (".." | "..<") expression |
+  expression !infix FunctionName expression |
+  expression !elvis "?:" expression |
+  expression !compare ("<" | ">" | "<=" | ">=") expression |
+  expression !equal ("==" | "!=" | "===" | "!==") expression |
+  expression !and "&&" expression |
+  expression !or "||" expression
+}
+
+CheckExpression {
+  expression !check "!"? inKeyword expression |
+  expression !check "!"? isKeyword restrictedType
+}
+
+IfExpression {
+  ifKeyword "(" expression ")" controlBody (!jump elseKeyword controlBody)?
+}
+
+controlBody { Block | expression | Assignment | loop }
+
+WhenExpression {
+  whenKeyword WhenSubject? "{" sep* (WhenEntry sep+)* WhenEntry? "}"
+}
+
+WhenSubject { "(" (modifiers? valKeyword VariableName (":" type)? "=")? expression ")" }
+
+WhenEntry {
+  WhenCondition ("," WhenCondition)* (","? | WhenGuard) "->" controlBody |
+  elseKeyword "->" controlBody
+}
+
+WhenCondition {
+  expression |
+  "!"? inKeyword expression |
+  "!"? isKeyword restrictedType
+}
+
+WhenGuard { ifKeyword expression }
+
+TryExpression { tryKeyword Block CatchClause* FinallyClause? }
+
+CatchClause { catchKeyword "(" Annotation* VariableName ":" type ","? ")" Block }
+
+FinallyClause { finallyKeyword Block }
+
+Block[@dynamicPrecedence=1] { "{" ~block sep* (statement sep+)* statement? "}" ~block }
+
+Lambda {
+  "{" ~block sep* (LambdaParameters "->" sep*)? (statement sep+)* statement? "}" ~block
+}
+
+LambdaParameters { lambdaParameter ("," lambdaParameter)* ","? }
+
+lambdaParameter { (VariableName ~lambdaParam | DestructuringDeclaration) (":" type)? }
+
+AnonymousFunction {
+  funKeyword FunctionValueParameters (":" type)? FunctionBody
+}
+
+ObjectExpression { objectKeyword (":" delegationSpecifiers)? ClassBody }
+
+ForStatement {
+  forKeyword "(" Annotation* (VariableName | DestructuringDeclaration) (":" type)? inKeyword expression ")"
+  controlBody
+}
+
+WhileStatement { whileKeyword "(" expression ")" (controlBody | ";") }
+
+DoWhileStatement { doKeyword controlBody whileKeyword "(" expression ")" }
+
+VariableName { identifier }
+TypeName { identifier }
+PropertyName { identifier }
+FunctionName { identifier }
+
+asKeyword[@name=as] { @specialize<identifier, "as"> }
+breakKeyword[@name=break] { @specialize<identifier, "break"> }
+classKeyword[@name=class] { @specialize<identifier, "class"> }
+continueKeyword[@name=continue] { @specialize<identifier, "continue"> }
+doKeyword[@name=do] { @specialize<identifier, "do"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+falseKeyword[@name=false] { @specialize<identifier, "false"> }
+forKeyword[@name=for] { @specialize<identifier, "for"> }
+funKeyword[@name=fun] { @specialize<identifier, "fun"> }
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+inKeyword[@name=in] { @specialize<identifier, "in"> }
+interfaceKeyword[@name=interface] { @specialize<identifier, "interface"> }
+isKeyword[@name=is] { @specialize<identifier, "is"> }
+nullKeyword[@name=null] { @specialize<identifier, "null"> }
+objectKeyword[@name=object] { @specialize<identifier, "object"> }
+packageKeyword[@name=package] { @specialize<identifier, "package"> }
+returnKeyword[@name=return] { @specialize<identifier, "return"> }
+superKeyword[@name=super] { @specialize<identifier, "super"> }
+thisKeyword[@name=this] { @specialize<identifier, "this"> }
+throwKeyword[@name=throw] { @specialize<identifier, "throw"> }
+trueKeyword[@name=true] { @specialize<identifier, "true"> }
+tryKeyword[@name=try] { @specialize<identifier, "try"> }
+typealiasKeyword[@name=typealias] { @specialize<identifier, "typealias"> }
+valKeyword[@name=val] { @specialize<identifier, "val"> }
+varKeyword[@name=var] { @specialize<identifier, "var"> }
+whenKeyword[@name=when] { @specialize<identifier, "when"> }
+whileKeyword[@name=while] { @specialize<identifier, "while"> }
+
+byKeyword[@name=by] { @extend<identifier, "by"> }
+catchKeyword[@name=catch] { @extend<identifier, "catch"> }
+constructorKeyword[@name=constructor] { @extend<identifier, "constructor"> }
+dynamicKeyword[@name=dynamic] { @extend<identifier, "dynamic"> }
+finallyKeyword[@name=finally] { @extend<identifier, "finally"> }
+getKeyword[@name=get] { @extend<identifier, "get"> }
+importKeyword[@name=import] { @extend<identifier, "import"> }
+initKeyword[@name=init] { @extend<identifier, "init"> }
+setKeyword[@name=set] { @extend<identifier, "set"> }
+whereKeyword[@name=where] { @extend<identifier, "where"> }
+
+fileAt[@name=Annotation] { @specialize<atName, "@file"> }
+
+@skip {} {
+  String {
+    stringStart (stringContent | Escape | Interpolation)* stringEnd |
+    rawStringStart (rawStringContent | Interpolation)* rawStringEnd
+  }
+}
+
+Interpolation {
+  interpolationStart expression "}" |
+  templateDollar (VariableName | thisKeyword)
+}
+
+@external tokens comments from "./tokens.ts" { BlockComment }
+
+@external tokens newlines from "./tokens.ts" { semi, accessorSep }
+
+@external tokens stringTokens from "./tokens.ts" {
+  stringContent,
+  rawStringContent,
+  Escape,
+  interpolationStart[@name="${"],
+  templateDollar[@name="$"],
+  stringEnd[@name='"'],
+  rawStringEnd[@name='"""']
+}
+
+@external tokens words from "./tokens.ts" { Modifier, labelDef, lambdaLabelDef }
+
+@external tokens typeArgs from "./tokens.ts" { typeArgsStart[@name="<"] }
+
+@skip { space | newline | LineComment | BlockComment }
+
+@tokens {
+  space { $[ \t\f\u{feff}]+ }
+
+  newline { "\n" | "\r\n" | "\r" }
+
+  LineComment { "//" ![\n\r]* | "#!" ![\n\r]* }
+
+  identifierStart { $[a-zA-Z_\u{80}-\u{fefe}\u{ff00}-\u{10ffff}] }
+
+  identifier {
+    identifierStart (identifierStart | $[0-9])* |
+    "`" ![`\n\r]+ "`"
+  }
+
+  atName { "@" identifier }
+
+  digits { $[0-9] $[0-9_]* }
+
+  intSuffix { $[uU] "L"? | "L" }
+
+  Number {
+    ("0x" | "0X") $[0-9a-fA-F_]+ intSuffix? |
+    ("0b" | "0B") $[01_]+ intSuffix? |
+    digits intSuffix |
+    (digits ("." digits)? | "." digits) ($[eE] $[+\-]? digits)? $[fF]?
+  }
+
+  Character { "'" ("\\" ("u" $[0-9a-fA-F]+ | ![\n\r]) | ![\\'\n\r]) "'" }
+
+  stringStart[@name='"'] { '"' }
+  rawStringStart[@name='"""'] { '"""' }
+
+  @precedence { rawStringStart, stringStart }
+
+  "=" "+=" "-=" "*=" "/=" "%="
+  "+" "-" "*" "/" "%" "++" "--" "!" "!!"
+  "==" "!=" "===" "!==" "<" ">" "<=" ">=" "&&" "||"
+  "?" "?." "?:" "::" ".." "..<" "->" "." "," ";" ":"
+  "(" ")" "[" "]" "{" "}" "@[" ".*" "&"
+
+  @precedence { Number, "..<", "..", "." }
+  @precedence { LineComment, "/=", "/" }
+}
+
+@external propSource kotlinHighlighting from "./highlight.ts"
+
+@detectDelim
