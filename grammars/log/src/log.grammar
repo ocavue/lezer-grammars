@@ -1,0 +1,30 @@
+@top Document { Line? (newline Line?)* }
+
+Line { StackFrame | (Timestamp | Level | Warning | ErrorLevel | Exception |
+        Property | Address | URL | String | Number | Boolean | Null | text | punctuation)+ }
+
+@skip { space }
+
+@external tokens frame from "./tokens.ts" { StackFrame }
+
+@external tokens fields from "./tokens.ts" {
+  Timestamp Level Warning ErrorLevel Exception Property Address
+}
+
+@tokens {
+  URL { "http" "s"? "://" ![ \t\r\n]+ }
+  @precedence { URL, text }
+  newline { $[\r\n] }
+  space { $[ \t]+ }
+  text { $[a-zA-Z_0-9]+ }
+  punctuation { ![a-zA-Z_0-9 \t\r\n] }
+  String { '"' (!["\\\r\n] | "\\" ![\r\n])* '"' }
+  Number { @digit+ ("." @digit+)? | "0x" $[a-fA-F0-9]+ }
+  @precedence { String, punctuation }
+  @precedence { Number, text }
+}
+
+Boolean { @specialize<text, "true" | "false"> }
+Null { @specialize<text, "null"> }
+
+@external propSource logHighlighting from "./highlight.ts"
