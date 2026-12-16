@@ -1,0 +1,15 @@
+a = 'single quoted';
+b = 'it''s escaped';
+c = "string array";
+d = "say ""hi""";
+e = ['abc' 'def'];
+f = x';
+g = x.';
+h = m(1, :)';
+k = {x}';
+l = [1 2 3]';
+m = 2';
+n = strcat('a', 'b')';
+o = {'%not a comment', "% neither"};
+p = 'a' == 'b';
+fprintf('%d%%\n', 50);

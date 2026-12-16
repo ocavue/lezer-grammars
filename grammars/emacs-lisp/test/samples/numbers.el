@@ -1,0 +1,5 @@
+(list 1 -1 +1 1. 0)
+(list -1.5 .5 1.0 1e3 1.5e-3 -2.0e+10)
+(list 1.0e+INF -1.0e+INF 0.0e+NaN)
+(list #x1F #XFF #o17 #O777 #b101 #B-11)
+(list #24r1k #2r1010 #36rZZ)
