@@ -23,3 +23,7 @@ ls | % { $_.Name } | ? { $_ -like '*.ps1' }
 Start-Job { Start-Sleep 1 } &
 npm test && npm run build || Write-Error 'failed'
 Get-Item -Path $env:TEMP\file.txt
+Write-Host a, # first
+  b,
+  c
+Write-Host “smart $name”

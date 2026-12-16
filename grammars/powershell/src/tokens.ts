@@ -9,6 +9,7 @@ import {
   BACKTICK,
   BRACE_CLOSE,
   BRACE_OPEN,
+  BRACKET_CLOSE,
   BRACKET_OPEN,
   BYTE_ORDER_MARK,
   CARET,
@@ -28,6 +29,9 @@ import {
   GREATER_THAN,
   HASH,
   LATIN_START,
+  LAST_QUOTE,
+  LEFT_DOUBLE_QUOTE,
+  LEFT_SINGLE_QUOTE,
   LESS_THAN,
   LOWERCASE_A,
   LOWERCASE_Z,
@@ -37,6 +41,7 @@ import {
   PAREN_OPEN,
   PERCENT,
   PIPE,
+  RIGHT_DOUBLE_QUOTE,
   PLUS,
   QUESTION,
   SEMICOLON,
@@ -135,7 +140,9 @@ function isLetter(char: number): boolean {
   return (
     (char >= LOWERCASE_A && char <= LOWERCASE_Z) ||
     (char >= UPPERCASE_A && char <= UPPERCASE_Z) ||
-    (char >= LATIN_START && char !== BYTE_ORDER_MARK)
+    (char >= LATIN_START &&
+      char !== BYTE_ORDER_MARK &&
+      (char < LEFT_SINGLE_QUOTE || char > LAST_QUOTE))
   )
 }
 
@@ -160,7 +167,7 @@ function isWordEnd(char: number): boolean {
     char === BRACE_OPEN ||
     char === BRACE_CLOSE ||
     char === COMMA ||
-    char === DOUBLE_QUOTE ||
+    isDoubleQuote(char) ||
     char === SINGLE_QUOTE ||
     char === LESS_THAN ||
     char === GREATER_THAN ||
@@ -235,6 +242,10 @@ function redirectLength(input: InputStream): number {
   return i
 }
 
+function isDoubleQuote(char: number): boolean {
+  return char === DOUBLE_QUOTE || char === LEFT_DOUBLE_QUOTE || char === RIGHT_DOUBLE_QUOTE
+}
+
 function isVariableStart(char: number): boolean {
   return (
     isIdentifierChar(char) ||
@@ -256,9 +267,9 @@ function readDoubleContent(input: InputStream, here: boolean): void {
   while (true) {
     const char = peek(input, i)
     if (char < 0) break
-    if (char === DOUBLE_QUOTE && !here) {
+    if (isDoubleQuote(char) && !here) {
       if (i > 0) break
-      if (peek(input, 1) === DOUBLE_QUOTE) input.acceptToken(terms.Escape, 2)
+      if (isDoubleQuote(peek(input, 1))) input.acceptToken(terms.Escape, 2)
       else input.acceptToken(terms.stringEnd, 1)
       return
     }
@@ -316,29 +327,38 @@ export const stringTokenizer: ExternalTokenizer = new ExternalTokenizer(
   { contextual: true },
 )
 
-function endsWithComma(input: InputStream): boolean {
-  let i = -1
-  while (isSpace(peek(input, i))) i--
-  if (peek(input, i) !== COMMA) return false
-  for (let j = i - 1; j > -200; j--) {
-    const char = peek(input, j)
-    if (char < 0 || char === NEWLINE) return true
-    if (
-      char === HASH &&
-      (j === i - 1 || isSpace(peek(input, j - 1)) || peek(input, j - 1) === NEWLINE)
-    )
-      return false
+function lastCodeChar(input: InputStream): number {
+  let from = -1
+  while (from > -1000 && peek(input, from - 1) >= 0 && peek(input, from - 1) !== NEWLINE) from--
+  let last = -1
+  let quote = -1
+  for (let i = from; i < 0; i++) {
+    const char = peek(input, i)
+    if (quote >= 0) {
+      if (char === quote) quote = -1
+      else if (char === BACKTICK && quote === DOUBLE_QUOTE) i++
+    } else if (char === DOUBLE_QUOTE || char === SINGLE_QUOTE) {
+      quote = char
+      last = char
+    } else if (char === HASH && (i === from || isSpace(peek(input, i - 1)))) {
+      break
+    } else if (!isSpace(char)) {
+      last = char
+    }
   }
-  return true
+  return last
 }
 
 function continuesStatement(input: InputStream, from: number): boolean {
-  if (endsWithComma(input)) return true
+  const last = lastCodeChar(input)
+  if (last === COMMA) return true
   const start = skipBlank(input, from)
   const char = peek(input, start)
   if (char === PIPE) return peek(input, start + 1) !== PIPE
   const end = scanIdentifier(input, start)
-  return end > start && continuationKeywords.has(readText(input, start, end).toLowerCase())
+  if (end === start) return false
+  const word = readText(input, start, end).toLowerCase()
+  return continuationKeywords.has(word) || (word === 'param' && last === BRACKET_CLOSE)
 }
 
 export const lineTokenizer: ExternalTokenizer = new ExternalTokenizer(

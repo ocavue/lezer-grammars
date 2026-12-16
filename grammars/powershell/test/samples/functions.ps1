@@ -45,3 +45,4 @@ $square = { param([int]$x) $x * $x }
 & $square 4
 $square.Invoke(5)
 Get-Square -n 3
+function One-Line { [CmdletBinding()] param($a) $a }

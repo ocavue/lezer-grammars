@@ -63,3 +63,4 @@ trap [System.Exception] {
 return $result
 exit 1
 throw "Something failed"
+return $global:Result = 1
