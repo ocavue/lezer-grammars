@@ -1,2 +1,9 @@
 export const SPACE_TEXT = ' '
 export const FILLER_TEXT = '_'
+export const NEWLINE = 10
+export const PERCENT = 37
+export const UPPERCASE_A = 65
+export const UPPERCASE_Z = 90
+export const LOWERCASE_A = 97
+export const LOWERCASE_Z = 122
+export const BRACE_OPEN = 123
