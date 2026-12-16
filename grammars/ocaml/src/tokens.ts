@@ -2,6 +2,8 @@ import { ExternalTokenizer, type InputStream } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
+  HASH,
+  NEWLINE,
   APOSTROPHE,
   OPEN,
   CLOSE,
@@ -19,11 +21,19 @@ function char(input: InputStream, offset: number): string {
 }
 
 function quoted(input: InputStream): boolean {
-  let length = 1
-  while (/[a-z_]/.test(char(input, length))) length++
-  if (input.peek(length) !== BAR) return false
-  const delimiter = Array.from({ length: length - 1 }, (_, i) => input.peek(i + 1))
-  input.advance(length + 1)
+  let start = 1
+  if (char(input, start) === '%') {
+    start++
+    if (char(input, start) === '%') start++
+    while (/[\w'.]/.test(char(input, start))) start++
+    while (/[ \t]/.test(char(input, start))) start++
+  }
+  let end = start
+  while (/[a-z_]/.test(char(input, end))) end++
+  if (input.peek(end) !== BAR) return false
+  const delimiter = Array.from({ length: end - start }, (_, i) => input.peek(start + i))
+  const length = delimiter.length + 1
+  input.advance(end + 1)
   while (input.next >= 0) {
     if (
       input.next === BAR &&
@@ -38,7 +48,53 @@ function quoted(input: InputStream): boolean {
   return true
 }
 
+function letAt(input: InputStream, offset: number): boolean {
+  return (
+    char(input, offset) === 'l' &&
+    char(input, offset + 1) === 'e' &&
+    char(input, offset + 2) === 't' &&
+    /\s/.test(char(input, offset + 3))
+  )
+}
+
+function startsDeclaration(input: InputStream): boolean {
+  if (!letAt(input, 0)) return false
+  let before = -1
+  while (before > -24 && /\s/.test(char(input, before))) before--
+  if (char(input, before) !== '=') return false
+  let line = ''
+  for (let i = 0; i < 256 && input.peek(i) >= 0; i++) {
+    if (input.peek(i) === NEWLINE) {
+      if (!letAt(input, i + 1)) return false
+      const binding = line.trimEnd()
+      return (
+        binding.includes('=') &&
+        /[\w')\]}]$/.test(binding) &&
+        !/[";{]|\(\*|\b(?:in|let|then|else|do|begin|try|match|with|function|lazy|assert|when|struct|sig|object|of|and|or|mod|land|lor|lxor|lsl|lsr|asr)\b/.test(
+          binding.slice(3),
+        )
+      )
+    }
+    line += char(input, i)
+  }
+  return false
+}
+
 export const literals: ExternalTokenizer = new ExternalTokenizer((input) => {
+  if (startsDeclaration(input)) {
+    input.advance(3)
+    input.acceptToken(terms.declarationLet)
+    return
+  }
+  if (input.next === HASH && (input.peek(-1) === NEWLINE || input.peek(-1) < 0)) {
+    let line = ''
+    while (input.peek(line.length) >= 0 && input.peek(line.length) !== NEWLINE)
+      line += char(input, line.length)
+    if (!/^#(?:!|[ \t]*\d|(?:use|require|install_printer)\b)/.test(line)) return
+    input.advance(line.length)
+    input.acceptToken(terms.Directive)
+    return
+  }
   if (input.next === BRACE && quoted(input)) {
     input.acceptToken(terms.QuotedString)
     return

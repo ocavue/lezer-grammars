@@ -15,7 +15,7 @@ definition {
   OpenDeclaration | ValueDeclaration | ExceptionDeclaration | Attribute
 }
 
-LetDeclaration { bindings }
+LetDeclaration { bindings | declarationLet RecKeyword? Binding (AndKeyword Binding)* }
 bindings { (LetKeyword | ExtensionName) RecKeyword? Binding (AndKeyword Binding)* | LetOperator Binding (AndOperator Binding)* }
 Binding { pattern Annotation? Equal sequence }
 LetExpression { (bindings | LetKeyword (OpenDeclaration | ModuleDeclaration | ExceptionDeclaration)) InKeyword sequence }
@@ -30,7 +30,7 @@ expr {
 }
 
 IfExpression { IfKeyword sequence ThenKeyword expr (!otherwise ElseKeyword expr)? !branch }
-FunctionExpression { FunKeyword pattern Annotation? Arrow sequence | FunctionKeyword matches }
+FunctionExpression { FunKeyword pattern ReturnAnnotation? Arrow sequence | FunctionKeyword matches }
 MatchExpression { MatchKeyword sequence WithKeyword matches }
 TryExpression { TryKeyword sequence WithKeyword matches }
 matches { Bar? Case (!cases Bar Case)* !low }
@@ -49,8 +49,9 @@ BinaryExpression {
   expr !both AndOp expr |
   expr !either (OrOp | OrKeyword) expr |
   expr !assign Assign expr |
-  expr !assign Update expr
+  updateHead !assign expr
 }
+updateHead { simple !field Update }
 TupleExpression { expr !tuple "," expr }
 powerOp { Power | LslKeyword | LsrKeyword | AsrKeyword }
 mulOp { Multiply | ModKeyword | LandKeyword | LorKeyword | LxorKeyword }
@@ -60,7 +61,7 @@ compareOp { Compare | Equal }
 application { simple | ApplicationExpression }
 ApplicationExpression { simple (!apply simple)+ }
 simple {
-  VariableName | Constructor | Variant | Extension | constant | Label | LabeledArgument |
+  VariableName | Constructor ~base | Variant | Extension | constant | Label | LabeledArgument |
   ParenthesizedExpression | ListExpression | ArrayExpression | RecordExpression |
   ObjectExpression | NewExpression | MethodExpression | BeginExpression | FieldExpression | IndexExpression | PrefixExpression
 }
@@ -80,10 +81,10 @@ BeginExpression { BeginKeyword sequence? EndKeyword }
 ListExpression { "[" elements? "]" }
 elements { expr (";" expr)* ";"? }
 ArrayExpression { "[|" elements? "|]" }
-RecordExpression { "{" (path WithKeyword)? fields "}" }
+RecordExpression { "{" (simple WithKeyword)? fields "}" }
 fields { Field (";" Field)* ";"? }
 Field { path Annotation? (Equal expr)? }
-path { (Constructor ".")* Property }
+path { (Constructor ~base ".")* Property }
 Property { identifier ~label }
 constant { Number | String | QuotedString | Character | Boolean }
 Boolean { TrueKeyword | FalseKeyword }
@@ -131,6 +132,7 @@ VariantType { Bar? VariantCase (Bar VariantCase)* }
 VariantCase { Constructor (OfKeyword (typeExpr | RecordType) | Annotation)? }
 RecordType { "{" FieldType (";" FieldType)* ";"? "}" }
 FieldType { MutableKeyword? Property Annotation }
+ReturnAnnotation { Colon typeAtom+ (Multiply typeAtom+)* }
 Annotation { Colon typeExpr }
 typeExpr { typeAtom+ | FunctionType | ProductType }
 FunctionType { (LabelColon | Property Colon)? typeExpr !assign Arrow typeExpr }
@@ -145,7 +147,7 @@ attributeName { path ("." Property)* }
 ExtensionItem { ItemOpen attributeName body "]" }
 Extension { ExtensionOpen attributeName body "]" }
 
-@external tokens literals from "./tokens.ts" { Comment, QuotedString }
+@external tokens literals from "./tokens.ts" { Comment, QuotedString, Directive, declarationLet[@name=let] }
 @external tokens operators from "./tokens.ts" {
   Equal, Colon, Arrow, Bar, Cons, Assign, Update, Power, Multiply, Sign, Add,
   Concat, Compare, AndOp, OrOp, Prefix, Question
@@ -159,8 +161,6 @@ Extension { ExtensionOpen attributeName body "]" }
   bindOp { $[!$%&*+/<=>?@^|~-] $[!$%&*+./:<=>?@^|~-]* }
   @precedence { ExtensionName, LetOperator, AndOperator, identifier }
   space { $[ \t\r\n\u{C}]+ }
-  Directive { "#" ("!" | "use" | "require" | "install_printer" | @digit) ![\n]* }
-  @precedence { Directive, "#" }
   identifier { $[a-z_] rest* }
   upper { $[A-Z] rest* }
   rest { $[a-zA-Z_0-9'] }

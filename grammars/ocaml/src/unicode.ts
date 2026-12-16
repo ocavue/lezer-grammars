@@ -8,3 +8,5 @@ export const END_BRACE = 125
 export const BAR = 124
 export const BRACKET = 93
 export const APOSTROPHE = 39
+export const HASH = 35
+export const NEWLINE = 10

@@ -8,3 +8,5 @@ let read () =
   let c = new counter 0 in
   c#step;
   c#value
+# 42 "example.ml"
+let x = o#user + 1
