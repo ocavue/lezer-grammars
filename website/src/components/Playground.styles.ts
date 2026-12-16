@@ -309,6 +309,5 @@ export const playgroundStyles = stylex.create({
   treeScroller: {
     paddingBlock: space.sm,
     paddingInline: space.xs,
-    overflowX: 'auto',
   },
 })
