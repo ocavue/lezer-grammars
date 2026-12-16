@@ -62,6 +62,7 @@ export const sizes = stylex.defineConsts({
   brand: '20px',
   title: 'clamp(46px, 6vw, 84px)',
   tight: '-0.055em',
+  disabled: 0.65,
   regular: 400,
   medium: 550,
   bold: 700,

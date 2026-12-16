@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 import collection from '../../packages/lezer-grammars/package.json'
+
 import wave from './wave.js.txt?raw'
 
 const preferred: Record<string, string> = {

@@ -10,7 +10,8 @@ const control = {
   ...row,
   backgroundColor: { default: 'transparent', ':hover': c.hover },
   color: { default: c.muted, ':hover': c.ink },
-  cursor: 'pointer',
+  cursor: { default: 'pointer', ':disabled': 'default' },
+  opacity: { default: 1, ':disabled': s.disabled },
   borderWidth: 0,
   paddingInline: s.sm,
   paddingBlock: 0,
@@ -246,6 +247,10 @@ export const styles = stylex.create({
     outline: 'none',
     '::placeholder': { color: c.muted },
   },
+  skip: {
+    position: { default: 'absolute', ':focus': 'static' },
+    clipPath: { default: 'inset(50%)', ':focus': 'none' },
+  },
   caption: {
     ...row,
     margin: s.md,
@@ -280,7 +285,12 @@ export const styles = stylex.create({
     fontSize: s.label,
   },
   end: { marginInlineStart: 'auto' },
-  editor: { display: 'grid', gridTemplateRows: 'auto auto minmax(0,1fr) auto', height: s.panel },
+  editor: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0,1fr)',
+    gridTemplateRows: 'auto auto minmax(0,1fr) auto',
+    height: s.panel,
+  },
   file: { ...row, fontFamily: s.mono, fontSize: s.label, overflow: 'hidden', whiteSpace: 'nowrap' },
   divider: { height: s.md, width: s.hairline, backgroundColor: c.rule },
   path: {
@@ -370,6 +380,7 @@ export const styles = stylex.create({
     color: c.ink,
     fontFamily: s.sans,
     fontSize: s.subtitle,
+    minWidth: 0,
     maxWidth: '50%',
   },
   purple: { color: c.purple },

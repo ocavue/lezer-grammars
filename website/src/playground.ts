@@ -25,6 +25,8 @@ const lines = element('lines')
 const language = element<HTMLSelectElement>('language')
 const filter = element<HTMLInputElement>('filter')
 const entries = Array.from(document.querySelectorAll<HTMLElement>('[data-language]'))
+const reset = element<HTMLButtonElement>('reset')
+const resetHistory = new Map<string, string>()
 const drafts = new Map<string, string>()
 let parser: Parser | undefined
 let tree: Tree | undefined
@@ -39,7 +41,7 @@ function syncScroll() {
 }
 
 function position() {
-  const offset = code.selectionStart
+  const offset = code.selectionDirection === 'backward' ? code.selectionStart : code.selectionEnd
   const prefix = code.value.slice(0, offset)
   const path = element('path')
   const names = []
@@ -51,7 +53,7 @@ function position() {
     names.push(node.name)
   }
   element('leaf').textContent = names.shift() ?? ''
-  element('parents').textContent = names.length ? names.reverse().join(' › ') + ' › ' : ''
+  element('parents').textContent = names.length > 0 ? names.reverse().join(' › ') + ' › ' : ''
   path.scrollLeft = path.scrollWidth
   element('position').textContent =
     `Ln ${prefix.split('\n').length}, Col ${prefix.length - prefix.lastIndexOf('\n')}`
@@ -59,6 +61,13 @@ function position() {
 
 function render() {
   const text = code.value
+  const undo = resetHistory.has(active)
+  reset.disabled = !undo && text === sample
+  reset.title = undo ? 'Undo reset' : 'Reset sample'
+  reset.setAttribute('aria-label', reset.title)
+  element('reset-label').textContent = undo ? 'Undo' : 'Reset'
+  element('reset-icon').hidden = undo
+  element('undo-icon').hidden = !undo
   const fragment = document.createDocumentFragment()
   let offset = 0
   tree = parser?.parse(text)
@@ -94,7 +103,12 @@ async function selectLanguage() {
     entries.find((entry) => entry.dataset.language === 'javascript') ??
     entries[0]
   const { language: id, file, text } = current.dataset
-  if (!id || text == null || id === active) return
+  if (!id || text == null) return
+  if (current.hidden) {
+    filter.value = ''
+    filterLanguages()
+  }
+  if (id === active) return
   if (active) drafts.set(active, code.value)
   active = id
   language.value = id
@@ -138,33 +152,47 @@ async function selectLanguage() {
   status()
 }
 
-filter.oninput = () => {
+function filterLanguages() {
   const query = filter.value.trim().toLowerCase()
   for (const entry of entries) entry.hidden = !entry.textContent.toLowerCase().includes(query)
   const count = entries.filter((entry) => !entry.hidden).length
   element('count').textContent = String(count)
   element('empty').hidden = !!count
 }
+filter.oninput = filterLanguages
 filter.onkeydown = (event) => {
-  if (event.key === 'Enter')
-    entries
-      .find((entry) => !entry.hidden)
-      ?.querySelector('a')
-      ?.click()
+  if (event.isComposing || event.key !== 'Enter') return
+  event.preventDefault()
+  entries
+    .find((entry) => !entry.hidden)
+    ?.querySelector('a')
+    ?.click()
 }
+element('list').onclick = (event) => {
+  if (event.detail === 0 && event.target instanceof Element && event.target.closest('a'))
+    code.focus()
+}
+element('skip').onclick = () => code.focus()
 language.onchange = () => {
   location.hash = language.value
 }
 window.addEventListener('hashchange', selectLanguage)
-code.oninput = render
+code.oninput = () => {
+  resetHistory.delete(active)
+  render()
+}
 code.onscroll = syncScroll
 code.addEventListener('selectionchange', position)
-element('reset').onclick = () => {
-  code.value = sample
+reset.onclick = () => {
+  const previous = resetHistory.get(active)
+  if (previous == null) resetHistory.set(active, code.value)
+  else resetHistory.delete(active)
+  code.value = previous ?? sample
   code.setSelectionRange(0, 0)
   code.scrollTo(0, 0)
   render()
-  status('Sample reset')
+  status(previous == null ? 'Sample reset' : 'Draft restored')
+  if (reset.disabled) code.focus()
 }
 element('copy').onclick = async () => {
   try {
@@ -203,6 +231,8 @@ function toggleGuide() {
   else usage.scrollIntoView({ block: 'nearest' })
 }
 element('try-ini').onclick = () => {
+  filter.value = ''
+  filterLanguages()
   toggleGuide()
   code.focus({ preventScroll: true })
   code.scrollIntoView({ block: 'center' })
