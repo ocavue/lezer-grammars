@@ -6,6 +6,7 @@ export const latexHighlighting: NodePropSource = styleTags({
   DefinitionKeyword: tags.definitionKeyword,
   CommandName: tags.macroName,
   EnvName: tags.className,
+  'SectionTitle/Text': tags.heading,
   ControlSymbol: tags.escape,
   Parameter: tags.special(tags.variableName),
   Comment: tags.lineComment,

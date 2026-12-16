@@ -30,10 +30,11 @@ const latex = new LanguageSupport(LRLanguage.define({ parser }))
 With [ProseMirror](https://prosemirror.net/) + [prosemirror-highlight](https://github.com/ocavue/prosemirror-highlight):
 
 ```ts
-import { parser as latex } from '@lezer-grammars/latex'
 import { classHighlighter } from '@lezer/highlight'
 import { createHighlightPlugin } from 'prosemirror-highlight'
 import { createParser } from 'prosemirror-highlight/lezer'
+
+import { parser as latex } from '@lezer-grammars/latex'
 
 const parsers = new Map([
   ['latex', latex],

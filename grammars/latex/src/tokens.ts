@@ -15,6 +15,7 @@ import {
   NEWLINE,
   SPACE,
   STAR,
+  STAR_SUFFIX,
   TAB,
   UPPER_A,
   UPPER_Z,
@@ -31,20 +32,20 @@ const mathEnvironments = new Set(
     'gather',
     'math',
     'multline',
-  ].flatMap((name) => [name, `${name}*`]),
+  ].flatMap((name) => [name, `${name}${STAR_SUFFIX}`]),
 )
 
 const verbatimEnvironments = new Set([
   'BVerbatim',
   'LVerbatim',
   'Verbatim',
-  'Verbatim*',
+  `Verbatim${STAR_SUFFIX}`,
   'filecontents',
-  'filecontents*',
+  `filecontents${STAR_SUFFIX}`,
   'lstlisting',
   'minted',
   'verbatim',
-  'verbatim*',
+  `verbatim${STAR_SUFFIX}`,
 ])
 
 const commentEnvironment = 'comment'
@@ -56,19 +57,22 @@ const structureKeywords = new Set([
   'ProvidesFile',
   'ProvidesPackage',
   'RequirePackage',
-  'chapter',
   'documentclass',
   'documentstyle',
   'include',
   'includeonly',
   'input',
+  'usepackage',
+])
+
+const sectionKeywords = new Set([
+  'chapter',
   'paragraph',
   'part',
   'section',
   'subparagraph',
   'subsection',
   'subsubsection',
-  'usepackage',
 ])
 
 const definitionKeywords = new Set([
@@ -120,10 +124,6 @@ const bareCommands = new Set(
     .concat(['@ifnextchar', '@ifstar', 'kernel@ifnextchar', 'left', 'middle', 'right']),
 )
 
-function peek(input: InputStream, offset: number): number {
-  return input.peek(offset)
-}
-
 function isLetter(code: number): boolean {
   return (code >= UPPER_A && code <= UPPER_Z) || (code >= LOWER_A && code <= LOWER_Z) || code === AT
 }
@@ -134,36 +134,46 @@ function isLineEnd(code: number): boolean {
 
 function readWord(input: InputStream, offset: number): string {
   let word = ''
-  while (isLetter(peek(input, offset + word.length))) {
-    word += String.fromCharCode(peek(input, offset + word.length))
+  while (isLetter(input.peek(offset + word.length))) {
+    word += String.fromCharCode(input.peek(offset + word.length))
   }
   return word
 }
 
 function skipSpaces(input: InputStream, offset: number): number {
-  while (peek(input, offset) === SPACE || peek(input, offset) === TAB) offset++
+  while (input.peek(offset) === SPACE || input.peek(offset) === TAB) offset++
   return offset
 }
 
 function readEnvironmentName(input: InputStream, offset: number): string | null {
   offset = skipSpaces(input, offset)
-  if (peek(input, offset) !== BRACE_OPEN) return null
+  if (input.peek(offset) !== BRACE_OPEN) return null
   let name = readWord(input, offset + 1)
   offset += 1 + name.length
-  if (peek(input, offset) === STAR) {
-    name += '*'
+  if (input.peek(offset) === STAR) {
+    name += STAR_SUFFIX
     offset++
   }
-  return peek(input, offset) === BRACE_CLOSE ? name : null
+  return input.peek(offset) === BRACE_CLOSE ? name : null
 }
 
 function isVerbatimName(name: string | null): boolean {
   return name !== null && (verbatimEnvironments.has(name) || name === commentEnvironment)
 }
 
-function atVerbatimEnd(input: InputStream, offset: number): boolean {
-  if (peek(input, offset) !== BACKSLASH || readWord(input, offset + 1) !== 'end') return false
-  return isVerbatimName(readEnvironmentName(input, offset + 4))
+function atVerbatimEnd(input: InputStream, offset: number, name: string | null): boolean {
+  if (input.peek(offset) !== BACKSLASH || readWord(input, offset + 1) !== 'end') return false
+  const end = readEnvironmentName(input, offset + 4)
+  return name === null ? isVerbatimName(end) : end === name
+}
+
+function findBeginName(input: InputStream): string | null {
+  for (let offset = -1; input.peek(offset) >= 0; offset--) {
+    if (input.peek(offset) === BACKSLASH && readWord(input, offset + 1) === 'begin') {
+      return readEnvironmentName(input, offset + 6)
+    }
+  }
+  return null
 }
 
 function readBegin(input: InputStream, stack: Stack): boolean {
@@ -182,18 +192,18 @@ function readBegin(input: InputStream, stack: Stack): boolean {
 function readVerbCommand(input: InputStream, stack: Stack): boolean {
   if (!stack.canShift(terms.verbCommand) || readWord(input, 1) !== 'verb') return false
   let length = 5
-  if (peek(input, length) === STAR) length++
-  const delimiter = peek(input, length)
+  if (input.peek(length) === STAR) length++
+  const delimiter = input.peek(length)
   if (isLineEnd(delimiter) || delimiter === SPACE || delimiter === TAB) return false
   input.acceptToken(terms.verbCommand, length)
   return true
 }
 
 function readVerbatimText(input: InputStream): void {
-  const delimiter = peek(input, 0)
+  const delimiter = input.peek(0)
   input.advance()
   while (true) {
-    const next = peek(input, 0)
+    const next = input.peek(0)
     if (isLineEnd(next)) break
     input.advance()
     if (next === delimiter) break
@@ -202,10 +212,11 @@ function readVerbatimText(input: InputStream): void {
 }
 
 function readVerbatimContent(input: InputStream): boolean {
-  const first = peek(input, 0)
+  const first = input.peek(0)
   if (first === BRACKET_OPEN || first === BRACE_OPEN) return false
+  const name = findBeginName(input)
   let length = 0
-  while (peek(input, length) >= 0 && !atVerbatimEnd(input, length)) length++
+  while (input.peek(length) >= 0 && !atVerbatimEnd(input, length, name)) length++
   if (length === 0) return false
   input.acceptToken(terms.VerbatimContent, length)
   return true
@@ -218,7 +229,7 @@ export const verbatim: ExternalTokenizer = new ExternalTokenizer(
       return
     }
     if (stack.canShift(terms.VerbatimContent) && readVerbatimContent(input)) return
-    if (peek(input, 0) !== BACKSLASH) return
+    if (input.peek(0) !== BACKSLASH) return
     if (readBegin(input, stack)) return
     readVerbCommand(input, stack)
   },
@@ -227,9 +238,9 @@ export const verbatim: ExternalTokenizer = new ExternalTokenizer(
 
 export const brackets: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
-    const next = peek(input, 0)
+    const next = input.peek(0)
     if (next === BRACKET_OPEN) {
-      const previous = peek(input, -1)
+      const previous = input.peek(-1)
       const open =
         stack.canShift(terms.optOpen) &&
         previous !== SPACE &&
@@ -245,6 +256,7 @@ export const brackets: ExternalTokenizer = new ExternalTokenizer(
 
 function commandTerm(name: string): number {
   if (name === 'end') return terms.EndKeyword
+  if (sectionKeywords.has(name)) return terms.sectionName
   if (structureKeywords.has(name)) return terms.StructureKeyword
   if (definitionKeywords.has(name)) return terms.DefinitionKeyword
   if (bareCommands.has(name)) return terms.bareCommand
@@ -253,9 +265,9 @@ function commandTerm(name: string): number {
 }
 
 export const commands: ExternalTokenizer = new ExternalTokenizer((input) => {
-  if (peek(input, 0) !== BACKSLASH) return
+  if (input.peek(0) !== BACKSLASH) return
   const name = readWord(input, 1)
   if (name.length === 0) return
-  const star = peek(input, 1 + name.length) === STAR ? 1 : 0
+  const star = input.peek(1 + name.length) === STAR ? 1 : 0
   input.acceptToken(commandTerm(name), 1 + name.length + star)
 })

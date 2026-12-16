@@ -1,6 +1,8 @@
 @precedence { arg, end }
 
-@top Document { textItem* }
+@top Document { topItem* }
+
+topItem { textItem }
 
 @skip { space | newline }
 
@@ -46,6 +48,7 @@ common<item, groupItem> {
 
 Command<item> {
   commandName (!arg argument<item>)* |
+  sectionName (!arg sectionArgument<item>)* |
   textCommand (!arg argument<textItem>)* |
   bareCommand
 }
@@ -56,6 +59,10 @@ LineBreak { lineBreak (!arg OptionalArgument)? }
 
 
 argument<item> { Group<item> !arg | OptionalArgument }
+
+sectionArgument<item> { SectionTitle<item> !arg | OptionalArgument }
+
+SectionTitle<item> { "{" item* "}" }
 
 Group<item> { "{" item* "}" }
 
@@ -98,6 +105,7 @@ CommentEnvironment { beginComment envName VerbatimContent? EndEnvironment }
   StructureKeyword,
   DefinitionKeyword,
   bareCommand[@name=CommandName],
+  sectionName[@name=StructureKeyword],
   textCommand[@name=CommandName],
   EndKeyword
 }
