@@ -1,4 +1,4 @@
-// Ported from https://github.com/codemirror/lang-angular/blob/55bf1cdebf806484d223c694f8b84584a54d5794/src/tokens.ts#L1-L40
+// Ported from https://github.com/codemirror/lang-angular/blob/0.1.4/src/tokens.ts#L1-L40
 
 import { ExternalTokenizer } from '@lezer/lr'
 

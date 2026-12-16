@@ -8,5 +8,3 @@ export const UPPERCASE_Z = 90
 export const LOWERCASE_A = 97
 export const LOWERCASE_Z = 122
 export const BRACE_OPEN = 123
-export const SPACE_TEXT = ' '
-export const FILLER_TEXT = '_'

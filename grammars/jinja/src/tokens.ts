@@ -1,4 +1,4 @@
-// Ported from https://code.haverbeke.berlin/codemirror/lang-jinja/src/commit/e317d9b9da2ab0e04ad8f181348870ca44c18e1c/src/tokens.ts#L1-L88
+// Ported from https://code.haverbeke.berlin/codemirror/lang-jinja/src/tag/6.0.1/src/tokens.ts#L1-L88
 
 import { ExternalTokenizer } from '@lezer/lr'
 

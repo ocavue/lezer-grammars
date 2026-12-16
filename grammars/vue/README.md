@@ -55,7 +55,6 @@ const highlightPlugin = createHighlightPlugin({
 ## Credits
 
 - [@codemirror/lang-vue](https://code.haverbeke.berlin/codemirror/lang-vue) by Marijn Haverbeke (MIT): the grammar, the highlight tags, and the template expression nesting are copied or ported from it.
-- [@codemirror/lang-html](https://code.haverbeke.berlin/codemirror/lang-html) by Marijn Haverbeke (MIT): the default `<script>`, `<style>`, and event attribute nesting is copied from it.
 
 ## License
 

@@ -1,4 +1,4 @@
-// Copied from https://github.com/codemirror/lang-wast/blob/3739cffcc59c4c0a443ef78329a2b281fe71ab7c/src/wast.ts#L16-L25
+// Copied from https://github.com/codemirror/lang-wast/blob/6.0.2/src/wast.ts#L16-L25
 
 import type { NodePropSource } from '@lezer/common'
 import { styleTags, tags } from '@lezer/highlight'

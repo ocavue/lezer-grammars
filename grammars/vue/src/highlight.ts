@@ -1,4 +1,4 @@
-// Copied from https://code.haverbeke.berlin/codemirror/lang-vue/src/commit/50efb40d5a538b9397953b4eb51d94d984ab9efa/src/vue.ts#L14-L24
+// Copied from https://code.haverbeke.berlin/codemirror/lang-vue/src/tag/0.1.3/src/vue.ts#L14-L24
 
 import type { NodePropSource } from '@lezer/common'
 import { styleTags, tags } from '@lezer/highlight'

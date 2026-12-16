@@ -54,7 +54,8 @@ const highlightPlugin = createHighlightPlugin({
 
 ## Credits
 
-A re-export of [`@lezer/html`](https://www.npmjs.com/package/@lezer/html). MIT, © Marijn Haverbeke and others.
+- A re-export of [`@lezer/html`](https://www.npmjs.com/package/@lezer/html). MIT, © Marijn Haverbeke and others.
+- [@codemirror/lang-html](https://code.haverbeke.berlin/codemirror/lang-html) by Marijn Haverbeke (MIT): the default `<script>`, `<style>`, and event attribute nesting is copied from it.
 
 ## License
 

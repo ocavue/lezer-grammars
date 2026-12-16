@@ -1,4 +1,4 @@
-// Copied from https://code.haverbeke.berlin/codemirror/lang-sql/src/commit/62abf00f18da6146b8de63f654a48b0faabd9f7a/src/sql.ts#L19-L39
+// Copied from https://code.haverbeke.berlin/codemirror/lang-sql/src/tag/6.10.0/src/sql.ts#L19-L39
 
 import type { NodePropSource } from '@lezer/common'
 import { styleTags, tags } from '@lezer/highlight'
