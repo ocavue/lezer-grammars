@@ -18,6 +18,7 @@ You can also install the package of a single language, such as `@lezer-grammars/
 
 - [`lezer-grammars`](https://github.com/prosekit/lezer-grammars/tree/master/packages/lezer-grammars)
 - [`@lezer-grammars/ini`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ini)
+- [`@lezer-grammars/json`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/json)
 
 ## Development
 
