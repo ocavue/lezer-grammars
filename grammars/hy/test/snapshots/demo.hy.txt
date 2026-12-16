@@ -1,0 +1,126 @@
+ 1 │ #!/usr/bin/env hy
+   │ └───────────────┴─ Comment · comment
+   │                    in Program
+ 2 │ (import collections [Counter])
+   │ │└────┤ └─────────┤ │└─────┤│└─ ")" · punctuation          in Program › Expression
+   │ │     │           │ │      │└── "]" · punctuation          in Program › Expression › List
+   │ │     │           │ │      └─── Symbol · variableName      in Program › Expression › List
+   │ │     │           │ └────────── "[" · punctuation          in Program › Expression › List
+   │ │     │           └──────────── Symbol · variableName      in Program › Expression
+   │ │     └──────────────────────── SpecialKeyword · keyword   in Program › Expression
+   │ └────────────────────────────── "(" · punctuation          in Program › Expression
+ 3 │
+ 4 │ (defn words [text]
+   │ │└──┤ └───┤ │└──┤└─ "]" · punctuation                   in Program › Expression › List
+   │ │   │     │ │   └── Symbol · variableName               in Program › Expression › List
+   │ │   │     │ └────── "[" · punctuation                   in Program › Expression › List
+   │ │   │     └──────── DefName · variableName.definition   in Program › Expression
+   │ │   └────────────── DefKeyword · keyword                in Program › Expression
+   │ └────────────────── "(" · punctuation                   in Program › Expression
+ 5 │   (.split (.lower text)))
+   │   │└────┤ │└────┤ └──┤││└─ ")" · punctuation         in Program › Expression
+   │   │     │ │     │    ││└── ")" · punctuation         in Program › Expression › Expression
+   │   │     │ │     │    │└─── ")" · punctuation         in Program › Expression › Expression › Expression
+   │   │     │ │     │    └──── Symbol · variableName     in Program › Expression › Expression › Expression
+   │   │     │ │     └───────── Operator · variableName   in Program › Expression › Expression › Expression
+   │   │     │ └─────────────── "(" · punctuation         in Program › Expression › Expression › Expression
+   │   │     └───────────────── Operator · variableName   in Program › Expression › Expression
+   │   └─────────────────────── "(" · punctuation         in Program › Expression › Expression
+ 6 │
+ 7 │ (defn summarize [text limit]
+   │ │└──┤ └───────┤ │└──┤ └───┤└─ "]" · punctuation                   in Program › Expression › List
+   │ │   │         │ │   │     └── Symbol · variableName               in Program › Expression › List
+   │ │   │         │ │   └──────── Symbol · variableName               in Program › Expression › List
+   │ │   │         │ └──────────── "[" · punctuation                   in Program › Expression › List
+   │ │   │         └────────────── DefName · variableName.definition   in Program › Expression
+   │ │   └──────────────────────── DefKeyword · keyword                in Program › Expression
+   │ └──────────────────────────── "(" · punctuation                   in Program › Expression
+ 8 │   (setv counts (Counter (words text)))
+   │   │└──┤ └────┤ │└─────┤ │└───┤ └──┤││└─ ")" · punctuation          in Program › Expression › Expression
+   │   │   │      │ │      │ │    │    ││└── ")" · punctuation          in Program › Expression › Expression › Expression
+   │   │   │      │ │      │ │    │    │└─── ")" · punctuation          in Program › Expression › Expression › Expression › Expression
+   │   │   │      │ │      │ │    │    └──── Symbol · variableName      in Program › Expression › Expression › Expression › Expression
+   │   │   │      │ │      │ │    └───────── Operator · variableName    in Program › Expression › Expression › Expression › Expression
+   │   │   │      │ │      │ └────────────── "(" · punctuation          in Program › Expression › Expression › Expression › Expression
+   │   │   │      │ │      └──────────────── Operator · variableName    in Program › Expression › Expression › Expression
+   │   │   │      │ └─────────────────────── "(" · punctuation          in Program › Expression › Expression › Expression
+   │   │   │      └───────────────────────── Symbol · variableName      in Program › Expression › Expression
+   │   │   └──────────────────────────────── SpecialKeyword · keyword   in Program › Expression › Expression
+   │   └──────────────────────────────────── "(" · punctuation          in Program › Expression › Expression
+ 9 │   (return (.most-common counts limit)))
+   │   │└────┤ │└──────────┤ └────┤ └───┤││└─ ")" · punctuation          in Program › Expression
+   │   │     │ │           │      │     ││└── ")" · punctuation          in Program › Expression › Expression
+   │   │     │ │           │      │     │└─── ")" · punctuation          in Program › Expression › Expression › Expression
+   │   │     │ │           │      │     └──── Symbol · variableName      in Program › Expression › Expression › Expression
+   │   │     │ │           │      └────────── Symbol · variableName      in Program › Expression › Expression › Expression
+   │   │     │ │           └───────────────── Operator · variableName    in Program › Expression › Expression › Expression
+   │   │     │ └───────────────────────────── "(" · punctuation          in Program › Expression › Expression › Expression
+   │   │     └─────────────────────────────── SpecialKeyword · keyword   in Program › Expression › Expression
+   │   └───────────────────────────────────── "(" · punctuation          in Program › Expression › Expression
+10 │
+11 │ (defn report [text]
+   │ │└──┤ └────┤ │└──┤└─ "]" · punctuation                   in Program › Expression › List
+   │ │   │      │ │   └── Symbol · variableName               in Program › Expression › List
+   │ │   │      │ └────── "[" · punctuation                   in Program › Expression › List
+   │ │   │      └──────── DefName · variableName.definition   in Program › Expression
+   │ │   └─────────────── DefKeyword · keyword                in Program › Expression
+   │ └─────────────────── "(" · punctuation                   in Program › Expression
+12 │   (print "Most common words")
+   │   │└───┤ └─────────────────┤└─ ")" · punctuation
+   │   │    │                   └── String · string
+   │   │    └────────────────────── Operator · variableName
+   │   └─────────────────────────── "(" · punctuation
+   │                                in Program › Expression › Expression
+13 │   (for [[word count] (summarize text 3)]
+   │   │└─┤ ││└──┤ └───┤│ │└───────┤ └──┤ ││└─ "]" · punctuation          in Program › Expression › Expression › List
+   │   │  │ ││   │     ││ │        │    │ │└── ")" · punctuation          in Program › Expression › Expression › List › Expression
+   │   │  │ ││   │     ││ │        │    │ └─── Number · number            in Program › Expression › Expression › List › Expression
+   │   │  │ ││   │     ││ │        │    └───── Symbol · variableName      in Program › Expression › Expression › List › Expression
+   │   │  │ ││   │     ││ │        └────────── Operator · variableName    in Program › Expression › Expression › List › Expression
+   │   │  │ ││   │     ││ └─────────────────── "(" · punctuation          in Program › Expression › Expression › List › Expression
+   │   │  │ ││   │     │└───────────────────── "]" · punctuation          in Program › Expression › Expression › List › List
+   │   │  │ ││   │     └────────────────────── Symbol · variableName      in Program › Expression › Expression › List › List
+   │   │  │ ││   └──────────────────────────── Symbol · variableName      in Program › Expression › Expression › List › List
+   │   │  │ │└──────────────────────────────── "[" · punctuation          in Program › Expression › Expression › List › List
+   │   │  │ └───────────────────────────────── "[" · punctuation          in Program › Expression › Expression › List
+   │   │  └─────────────────────────────────── SpecialKeyword · keyword   in Program › Expression › Expression
+   │   └────────────────────────────────────── "(" · punctuation          in Program › Expression › Expression
+14 │     (print f"{word}: {count}")))
+   │     │└───┤ └────────────────┤││└─ ")" · punctuation         in Program › Expression
+   │     │    │                  ││└── ")" · punctuation         in Program › Expression › Expression
+   │     │    │                  │└─── ")" · punctuation         in Program › Expression › Expression › Expression
+   │     │    │                  └──── String · string           in Program › Expression › Expression › Expression
+   │     │    └─────────────────────── Operator · variableName   in Program › Expression › Expression › Expression
+   │     └──────────────────────────── "(" · punctuation         in Program › Expression › Expression › Expression
+15 │
+16 │ (setv excerpt #[story[
+   │ │└──┤ └─────┤ └──────┴─ BracketString · string
+   │ │   │       └────────── Symbol · variableName
+   │ │   └────────────────── SpecialKeyword · keyword
+   │ └────────────────────── "(" · punctuation
+   │                         in Program › Expression
+17 │ The rain stopped.
+   │ └───────────────┴─ BracketString · string
+   │                    in Program › Expression
+18 │ The birds sang in the rain.
+   │ └─────────────────────────┴─ BracketString · string
+   │                              in Program › Expression
+19 │ The sun came out.
+   │ └───────────────┴─ BracketString · string
+   │                    in Program › Expression
+20 │ ]story])
+   │ └─────┤└─ ")" · punctuation
+   │       └── BracketString · string
+   │           in Program › Expression
+21 │
+22 │ (when __name__
+   │ │└──┤ └──────┴─ Symbol · variableName
+   │ │   └────────── SpecialKeyword · keyword
+   │ └────────────── "(" · punctuation
+   │                 in Program › Expression
+23 │   (report excerpt))
+   │   │└────┤ └─────┤│└─ ")" · punctuation         in Program › Expression
+   │   │     │       │└── ")" · punctuation         in Program › Expression › Expression
+   │   │     │       └─── Symbol · variableName     in Program › Expression › Expression
+   │   │     └─────────── Operator · variableName   in Program › Expression › Expression
+   │   └───────────────── "(" · punctuation         in Program › Expression › Expression
