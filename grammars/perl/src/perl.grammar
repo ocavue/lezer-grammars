@@ -3,27 +3,30 @@ topItem { item }
 
 @skip { space | Comment | Pod | HeredocBody }
 
-item {
+item { expressionPart | ";" }
+expressionPart {
   SubDeclaration | PackageDeclaration | ImportDeclaration | VariableDeclaration |
-  Conditional | Loop | Block | ParenthesizedExpression | ArrayExpression |
-  VariableName | Identifier | PropertyName | Builtin | Keyword | Number |
+  Conditional | DoBlock | Loop | Block | ParenthesizedExpression | ArrayExpression |
+  Label | VariableName | Identifier | PropertyName | Builtin | Keyword | Number |
   String | RegExp | Command | HeredocMarker | Readline | Data |
-  Operator | Arrow | UpdateOp | "," | ";"
+  Operator | Arrow | UpdateOp | ","
 }
 
 SubDeclaration { Sub Identifier? ParenthesizedExpression? (Block | ";") }
 PackageDeclaration { Package Identifier Number? (";" | Block) }
 ImportDeclaration { Import (Identifier | Number) }
 VariableDeclaration { Declaration (VariableName | ParenthesizedExpression) }
+DoBlock { Do Block Modifier? }
 Conditional { If ParenthesizedExpression Block }
-Loop { (While | For (VariableDeclaration | VariableName)?) ParenthesizedExpression Block }
+Loop { (While ParenthesizedExpression | For (VariableDeclaration | VariableName)? ForHeader) Block }
+ForHeader[@name=ParenthesizedExpression] { "(" item* ")" }
 Block { "{" item* "}" }
-ParenthesizedExpression { "(" item* ")" }
-ArrayExpression { "[" item* "]" }
+ParenthesizedExpression { "(" expressionPart* ")" }
+ArrayExpression { "[" expressionPart* "]" }
 
 @context context from "./tokens.ts"
 @external tokens perlTokens from "./tokens.ts" {
-  Sub, Package, Import, Declaration, If, While, For, Keyword, Builtin, Identifier, PropertyName,
+  Label, Sub, Package, Import, Declaration, Do, Modifier, If, While, For, Keyword, Builtin, Identifier, PropertyName,
   VariableName, String, RegExp, Command, Readline, HeredocMarker, HeredocBody, Pod, Data,
   Operator, UpdateOp, Arrow
 }

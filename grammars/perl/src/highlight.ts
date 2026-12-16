@@ -2,11 +2,13 @@ import type { NodePropSource } from '@lezer/common'
 import { styleTags, tags } from '@lezer/highlight'
 
 export const perlHighlighting: NodePropSource = styleTags({
-  'Sub Package Import Declaration If While For Keyword': tags.keyword,
+  'Sub Package Import Declaration Do Modifier If While For Keyword': tags.keyword,
   'SubDeclaration/Identifier': tags.definition(tags.function(tags.variableName)),
   'PackageDeclaration/Identifier ImportDeclaration/Identifier': tags.namespace,
-  'VariableDeclaration/VariableName': tags.definition(tags.variableName),
+  'VariableDeclaration/VariableName VariableDeclaration/ParenthesizedExpression/VariableName':
+    tags.definition(tags.variableName),
   'Identifier VariableName': tags.variableName,
+  Label: tags.labelName,
   PropertyName: tags.propertyName,
   Builtin: tags.standard(tags.variableName),
   Number: tags.number,
