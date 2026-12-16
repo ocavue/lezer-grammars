@@ -5,6 +5,8 @@ import { COLON, CR, LF, SPACE, TAB, EQUALS, OPEN_BRACKET } from './unicode.ts'
 
 const timestamp =
   /^(?:\d{4}[-/]\d\d[-/]\d\d[T ]|[A-Z][a-z]{2} +\d{1,2} |\d\d\/[A-Z][a-z]{2}\/\d{4}:)?\d\d:\d\d:\d\d(?:[.,]\d+)?(?:Z| ?[+-]\d\d:?\d\d)?\b/
+const property = /^[\w.-]+(?==)/
+const endpoint = /(?:^|:\/\/)(?:\d{1,3}\.){3}\d{1,3}:\d+$/
 const levels =
   /^(?:TRACE|DEBUG|INFO|NOTICE|VERBOSE|WARN(?:ING)?|ERR(?:OR)?|FATAL|CRITICAL|ALERT|EMERGENCY)\b/i
 
@@ -30,7 +32,7 @@ export const fields: ExternalTokenizer = new ExternalTokenizer((input) => {
     match(timestamp, terms.Timestamp) ||
     match(/^\d{4}-\d\d-\d\d\b/, terms.Timestamp) ||
     match(/^(?:\d{1,3}\.){3}\d{1,3}\b/, terms.Address) ||
-    match(/^[\w.-]+(?==)/, terms.Property) ||
+    match(property, terms.Property) ||
     match(/^[\w.]+(?:Exception|Error)\b/, terms.Exception)
   )
     return
@@ -57,10 +59,11 @@ export const frame: ExternalTokenizer = new ExternalTokenizer((input) => {
   }
   const end = body.trimEnd()
   const value = end.trimStart()
-  if (timestamp.test(value)) return
+  if (timestamp.test(value) || property.test(value)) return
   const open = value.lastIndexOf('(')
   const location =
     open >= 0 && value.endsWith(')') ? value.slice(open + 1, -1) : value.replace(/^async +/, '')
+  if (endpoint.test(location) || property.test(location)) return
   if (
     /^(?:[^\s()=./\\]*[./\\]|node:|<anonymous>)[^\s()]*:\d+$/.test(location) ||
     /\((?:Native Method|Unknown Source|native)\)$/.test(value)
