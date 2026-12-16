@@ -25,11 +25,6 @@ import { parser } from '@lezer-grammars/makefile'
 const makefile = new LanguageSupport(LRLanguage.define({ parser }))
 ```
 
-## Credits
-
-- [GNU make manual](https://www.gnu.org/software/make/manual/make.html) by the Free Software Foundation (GFDL-1.3-or-later): reference for the syntax.
-- [GNU make](https://www.gnu.org/software/make/) (GPL-3.0-or-later): run to check the parser. No code or tests were copied.
-
 ## License
 
 MIT

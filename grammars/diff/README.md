@@ -25,11 +25,6 @@ import { parser } from '@lezer-grammars/diff'
 const diff = new LanguageSupport(LRLanguage.define({ parser }))
 ```
 
-## Credits
-
-- [tree-sitter-diff](https://github.com/tree-sitter-grammars/tree-sitter-diff) by Michael Davis (MIT): reference for the syntax tree.
-- [Git](https://git-scm.com/) (`git apply --numstat`): used to check the parser.
-
 ## License
 
 MIT
