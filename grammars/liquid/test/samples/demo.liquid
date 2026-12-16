@@ -1,0 +1,22 @@
+{% comment %} Product grid {% endcomment %}
+<h1>{{ collection.title | escape }}</h1>
+{% assign sale_count = 0 %}
+<ul class="grid">
+{% for product in collection.products limit: 8 %}
+  <li class="{% cycle 'odd', 'even' %}">
+    <a href="{{ product.url }}">{{ product.title | truncate: 30 }}</a>
+    {% if product.compare_at_price > product.price %}
+      {% assign sale_count = sale_count | plus: 1 %}
+      <s>{{ product.compare_at_price | money }}</s>
+    {% elsif product.available == false %}
+      <span>Sold out</span>
+    {% endif %}
+    <strong>{{ product.price | money }}</strong>
+  </li>
+{% else %}
+  <li>No products yet.</li>
+{% endfor %}
+</ul>
+{% unless sale_count == 0 %}
+  <p>{{ sale_count }} items on sale</p>
+{% endunless %}

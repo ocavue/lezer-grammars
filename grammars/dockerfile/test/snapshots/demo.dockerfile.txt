@@ -1,0 +1,123 @@
+ 1 │ # syntax=docker/dockerfile:1
+   │ │ └────┤│└─────────────────┴─ DirectiveValue · meta
+   │ │      │└──────────────────── "=" · meta
+   │ │      └───────────────────── DirectiveName · meta
+   │ └──────────────────────────── "#" · meta
+   │                               in Document › Directive
+ 2 │
+ 3 │ ARG GO_VERSION=1.25
+   │ └─┤ └────────┤│└──┴─ Value · string                in Document › ArgInstruction › Property
+   │   │          │└───── "=" · operator                in Document › ArgInstruction › Property
+   │   │          └────── PropertyName · propertyName   in Document › ArgInstruction › Property
+   │   └───────────────── Keyword · keyword             in Document › ArgInstruction
+ 4 │
+ 5 │ # Build a static binary
+   │ └─────────────────────┴─ Comment · comment
+   │                          in Document
+ 6 │ FROM golang:${GO_VERSION}-alpine AS build
+   │ └──┤ └────┤│└───────────┤└─────┤ └┤ └───┴─ StageName · labelName      in Document › FromInstruction
+   │    │      ││            │      │  └─────── Keyword · keyword          in Document › FromInstruction
+   │    │      ││            │      └────────── ImageTag · string          in Document › FromInstruction › Image
+   │    │      ││            └───────────────── Variable · variableName2   in Document › FromInstruction › Image › ImageTag
+   │    │      │└────────────────────────────── ":" · punctuation          in Document › FromInstruction › Image › ImageTag
+   │    │      └─────────────────────────────── ImageName · string         in Document › FromInstruction › Image
+   │    └────────────────────────────────────── Keyword · keyword          in Document › FromInstruction
+ 7 │ WORKDIR /src
+   │ └─────┤ └──┴─ Value · string
+   │       └────── Keyword · keyword
+   │               in Document › WorkdirInstruction
+ 8 │ ENV CGO_ENABLED=0 GOOS=linux
+   │ └─┤ └─────────┤││ └──┤│└───┴─ Value · string                in Document › EnvInstruction › Property
+   │   │           │││    │└────── "=" · operator                in Document › EnvInstruction › Property
+   │   │           │││    └─────── PropertyName · propertyName   in Document › EnvInstruction › Property
+   │   │           ││└──────────── Value · string                in Document › EnvInstruction › Property
+   │   │           │└───────────── "=" · operator                in Document › EnvInstruction › Property
+   │   │           └────────────── PropertyName · propertyName   in Document › EnvInstruction › Property
+   │   └────────────────────────── Keyword · keyword             in Document › EnvInstruction
+ 9 │ COPY go.mod go.sum ./
+   │ └──┤ └────┤ └────┤ └┴─ Value · string
+   │    │      │      └──── Value · string
+   │    │      └─────────── Value · string
+   │    └────────────────── Keyword · keyword
+   │                        in Document › CopyInstruction
+10 │ RUN --mount=type=cache,target=/go/pkg/mod \
+   │ └─┤ └─────┤│└───────────────────────────┤ └─ LineContinuation · string2   in Document › RunInstruction
+   │   │       ││                            └─── Value · string               in Document › RunInstruction › Flag
+   │   │       │└──────────────────────────────── "=" · operator               in Document › RunInstruction › Flag
+   │   │       └───────────────────────────────── FlagName · propertyName      in Document › RunInstruction › Flag
+   │   └───────────────────────────────────────── Keyword · keyword            in Document › RunInstruction
+11 │     go mod download
+   │     └─────────────┴─ ShellCommand
+   │                      in Document › RunInstruction
+12 │ COPY . .
+   │ └──┤ │ └─ Value · string
+   │    │ └─── Value · string
+   │    └───── Keyword · keyword
+   │           in Document › CopyInstruction
+13 │ RUN go build -ldflags="-s -w" -o /out/server ./cmd/server
+   │ └─┤                   └─────┴─ String · string     in Document › RunInstruction › ShellCommand
+   │   └─────────────────────────── Keyword · keyword   in Document › RunInstruction
+14 │
+15 │ # Run it on a tiny image
+   │ └──────────────────────┴─ Comment · comment
+   │                           in Document
+16 │ FROM gcr.io/distroless/static:nonroot
+   │ └──┤ └──────────────────────┤│└─────┴─ ImageTag · string    in Document › FromInstruction › Image
+   │    │                        │└──────── ":" · punctuation    in Document › FromInstruction › Image › ImageTag
+   │    │                        └───────── ImageName · string   in Document › FromInstruction › Image
+   │    └────────────────────────────────── Keyword · keyword    in Document › FromInstruction
+17 │ LABEL org.opencontainers.image.title="server" \
+   │ └───┤ └────────────────────────────┤│└──────┤ └─ LineContinuation · string2    in Document › LabelInstruction
+   │     │                              ││       └─── String · string               in Document › LabelInstruction › Property › Value
+   │     │                              │└─────────── "=" · operator                in Document › LabelInstruction › Property
+   │     │                              └──────────── PropertyName · propertyName   in Document › LabelInstruction › Property
+   │     └─────────────────────────────────────────── Keyword · keyword             in Document › LabelInstruction
+18 │       org.opencontainers.image.licenses="MIT"
+   │       └───────────────────────────────┤│└───┴─ String · string               in Document › LabelInstruction › Property › Value
+   │                                       │└────── "=" · operator                in Document › LabelInstruction › Property
+   │                                       └─────── PropertyName · propertyName   in Document › LabelInstruction › Property
+19 │ COPY --from=build --chown=nonroot /out/server /server
+   │ └──┤ └────┤│└───┤ └─────┤│└─────┤ └─────────┤ └─────┴─ Value · string            in Document › CopyInstruction
+   │    │      ││    │       ││      │           └───────── Value · string            in Document › CopyInstruction
+   │    │      ││    │       ││      └───────────────────── Value · string            in Document › CopyInstruction › Flag
+   │    │      ││    │       │└──────────────────────────── "=" · operator            in Document › CopyInstruction › Flag
+   │    │      ││    │       └───────────────────────────── FlagName · propertyName   in Document › CopyInstruction › Flag
+   │    │      ││    └───────────────────────────────────── Value · string            in Document › CopyInstruction › Flag
+   │    │      │└────────────────────────────────────────── "=" · operator            in Document › CopyInstruction › Flag
+   │    │      └─────────────────────────────────────────── FlagName · propertyName   in Document › CopyInstruction › Flag
+   │    └────────────────────────────────────────────────── Keyword · keyword         in Document › CopyInstruction
+20 │ COPY <<EOT /etc/server/config.toml
+   │ └──┤ └───┤ └─────────────────────┴─ Value · string
+   │    │     └───────────────────────── HeredocMarker · labelName
+   │    └─────────────────────────────── Keyword · keyword
+   │                                     in Document › CopyInstruction
+21 │ port = 8080
+   │ └─────────┴─ HeredocContent · string
+   │              in Document › CopyInstruction › Heredoc
+22 │ EOT
+   │ └─┴─ HeredocEnd · labelName
+   │      in Document › CopyInstruction › Heredoc
+23 │ USER nonroot:nonroot
+   │ └──┤ └─────────────┴─ Value · string
+   │    └───────────────── Keyword · keyword
+   │                       in Document › UserInstruction
+24 │ EXPOSE 8080
+   │ └────┤ └──┴─ Value · string
+   │      └────── Keyword · keyword
+   │              in Document › ExposeInstruction
+25 │ HEALTHCHECK --interval=30s CMD ["/server", "health"]
+   │ └─────────┤ └────────┤│└─┤ └─┤ │└───────┤│ └──────┤└─ "]" · punctuation         in Document › HealthcheckInstruction › CmdInstruction › JsonArray
+   │           │          ││  │   │ │        ││        └── String · string           in Document › HealthcheckInstruction › CmdInstruction › JsonArray
+   │           │          ││  │   │ │        │└─────────── "," · punctuation         in Document › HealthcheckInstruction › CmdInstruction › JsonArray
+   │           │          ││  │   │ │        └──────────── String · string           in Document › HealthcheckInstruction › CmdInstruction › JsonArray
+   │           │          ││  │   │ └───────────────────── "[" · punctuation         in Document › HealthcheckInstruction › CmdInstruction › JsonArray
+   │           │          ││  │   └─────────────────────── Keyword · keyword         in Document › HealthcheckInstruction › CmdInstruction
+   │           │          ││  └─────────────────────────── Value · string            in Document › HealthcheckInstruction › Flag
+   │           │          │└────────────────────────────── "=" · operator            in Document › HealthcheckInstruction › Flag
+   │           │          └─────────────────────────────── FlagName · propertyName   in Document › HealthcheckInstruction › Flag
+   │           └────────────────────────────────────────── Keyword · keyword         in Document › HealthcheckInstruction
+26 │ ENTRYPOINT ["/server"]
+   │ └────────┤ │└───────┤└─ "]" · punctuation   in Document › EntrypointInstruction › JsonArray
+   │          │ │        └── String · string     in Document › EntrypointInstruction › JsonArray
+   │          │ └─────────── "[" · punctuation   in Document › EntrypointInstruction › JsonArray
+   │          └───────────── Keyword · keyword   in Document › EntrypointInstruction
