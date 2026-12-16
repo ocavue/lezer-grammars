@@ -1,0 +1,126 @@
+@top Program { topForm* }
+
+@skip { space | Comment | AutoloadCookie }
+
+topForm { form }
+
+form { formNoString | String }
+
+formNoString {
+  Symbol |
+  Keyword |
+  Number |
+  Character |
+  Nil |
+  T |
+  LabelReference |
+  BoolVector |
+  List |
+  defList1 |
+  defList2 |
+  defList3 |
+  Vector |
+  ByteCode |
+  Record |
+  PropertizedString |
+  CharTable |
+  Quote |
+  Backquote |
+  Unquote |
+  UnquoteSplicing |
+  FunctionQuote |
+  Label
+}
+
+nameSlot { DefName | form }
+
+docSlot { DocString | formNoString }
+
+List {
+  "(" (Operator | SpecialKeyword | DefKeyword DefName?)? form* (Dot form)? ")"
+}
+
+defList1[@name=List] {
+  "(" DefKeyword1 (nameSlot (docSlot form*)?)? ")"
+}
+
+defList2[@name=List] {
+  "(" DefKeyword2 (nameSlot (form (docSlot form*)?)?)? ")"
+}
+
+defList3[@name=List] {
+  "(" DefKeyword3 (nameSlot (form (form (docSlot form*)?)?)?)? ")"
+}
+
+Vector { "[" form* "]" }
+
+ByteCode { "#[" form* "]" }
+
+Record { "#s(" form* ")" }
+
+PropertizedString { "#(" form* ")" }
+
+CharTable { ("#^[" | "#^^[") form* "]" }
+
+Quote { "'" form }
+
+Backquote { "`" form }
+
+Unquote { "," form }
+
+UnquoteSplicing { ",@" form }
+
+FunctionQuote { "#'" form }
+
+Label { labelStart form }
+
+DocString { stringBody }
+
+String { stringBody }
+
+@skip {} {
+  stringBody { stringStart stringContents }
+
+  BoolVector { boolVectorStart stringContents }
+
+  stringContents { (stringContent | Escape)* stringEnd }
+}
+
+@local tokens {
+  stringEnd[@name='"'] { '"' }
+  Escape { "\\" _ }
+  stringContent { !["\\\n]+ | "\n" }
+}
+
+@external tokens atoms from "./tokens.ts" {
+  Comment,
+  AutoloadCookie,
+  Symbol,
+  Keyword,
+  Number,
+  Character,
+  Nil,
+  T,
+  Dot,
+  Operator,
+  SpecialKeyword,
+  DefKeyword,
+  DefKeyword1[@name=DefKeyword],
+  DefKeyword2[@name=DefKeyword],
+  DefKeyword3[@name=DefKeyword],
+  DefName,
+  labelStart[@name=LabelStart],
+  LabelReference
+}
+
+@tokens {
+  space { ($[ \t\n\r] | "\u{C}" | "\u{FEFF}")+ }
+
+  stringStart[@name='"'] { '"' }
+
+  boolVectorStart[@name=BoolVectorStart] { "#&" @digit+ '"' }
+
+  "(" ")" "[" "]" "#[" "#s(" "#(" "#^[" "#^^[" "'" "`" "," ",@" "#'"
+}
+
+@external propSource emacsLispHighlighting from "./highlight.ts"
