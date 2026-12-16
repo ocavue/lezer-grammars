@@ -1,0 +1,72 @@
+@top Program { topForm* }
+
+@skip { space | Comment | BlockComment }
+
+topForm { form }
+
+form {
+  List | Symbol | Keyword | LambdaKeyword | Number | RadixNumber | Boolean | Nil |
+  Character | String | UninternedSymbol | Vector | BitVector | Array | Structure |
+  Complex | Pathname | Quote | Backquote | Unquote | UnquoteSplicing |
+  FunctionQuote | Conditional | ReadEval | Label | LabelReference
+}
+
+List { open (head form* (Dot form)?)? ")" }
+
+head { form | Operator | SpecialKeyword | DefKeyword DefName? }
+
+Vector { VectorStart form* ")" }
+Array { ArrayPrefix form }
+Structure { StructurePrefix form }
+Complex { ComplexPrefix form }
+Pathname { PathPrefix form }
+Quote { "'" form }
+Backquote { "`" form }
+Unquote { "," form }
+UnquoteSplicing { (",@" | ",.") form }
+FunctionQuote { "#'" form }
+Conditional { ("#+" | "#-") form form }
+ReadEval { "#." form }
+Label { LabelStart form }
+
+@skip {} {
+  String { stringStart (content | Escape)* stringEnd }
+}
+
+@local tokens {
+  stringEnd[@name='"'] { '"' }
+  Escape { "\\" _ }
+  content { !["\\\n]+ | "\n" }
+}
+
+@external tokens comments from "./tokens.ts" { BlockComment }
+
+@external specialize { Symbol } classify from "./tokens.ts" {
+  Dot, Keyword, LambdaKeyword, Number, Boolean, Nil, Operator, SpecialKeyword, DefKeyword, DefName
+}
+
+@tokens {
+  space { $[ \t\r\n\u{C}\u{FEFF}]+ }
+  Comment { ";" ![\r\n]* }
+  stringStart[@name='"'] { '"' }
+  plain { ![ \t\r\n\u{C}\u{FEFF}()";'`,\\|#] }
+  escaped { "\\" _ | "|" (![|\\] | "\\" _)* "|" }
+  rest { plain | escaped | "#" }
+  Symbol { (plain | escaped) rest* }
+  UninternedSymbol { "#:" rest* }
+  Character { "#\\" _ rest* }
+  VectorStart { "#" @digit* "(" | "#" @digit+ "@(" }
+  BitVector { "#" @digit* "*" $[01]* }
+  ArrayPrefix { "#" @digit* $[aA] }
+  StructurePrefix { "#" $[sS] }
+  ComplexPrefix { "#" $[cC] }
+  PathPrefix { "#" $[pP] }
+  LabelStart { "#" @digit+ "=" }
+  LabelReference { "#" @digit+ "#" }
+  RadixNumber { "#" ($[bBoOxX] | @digit+ $[rR]) $[+\-]? $[a-zA-Z0-9]+ ("/" $[a-zA-Z0-9]+)? }
+  open[@name="("] { "(" }
+  ")" "'" "`" "," ",@" ",." "#'" "#+" "#-" "#."
+}
+
+@external propSource commonLispHighlighting from "./highlight.ts"
+@context depth from "./tokens.ts"

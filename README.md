@@ -73,6 +73,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/clojure`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/clojure)
 - [`@lezer-grammars/cmake`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/cmake)
 - [`@lezer-grammars/codeowners`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/codeowners)
+- [`@lezer-grammars/common-lisp`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/common-lisp)
 - [`@lezer-grammars/cpp`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/cpp)
 - [`@lezer-grammars/csharp`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/csharp)
 - [`@lezer-grammars/css`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/css)
