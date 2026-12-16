@@ -1,14 +1,14 @@
 # @lezer-grammars/json
 
-This package re-exports the `parser` of [`@lezer/json`](https://www.npmjs.com/package/@lezer/json), the official [JSON](https://www.json.org/) grammar for [Lezer](https://lezer.codemirror.net/).
+A JSON grammar for [Lezer](https://lezer.codemirror.net/). It re-exports the official [`@lezer/json`](https://www.npmjs.com/package/@lezer/json).
 
-It exists so that every language in [`lezer-grammars`](https://github.com/prosekit/lezer-grammars) can be imported in the same way. If you only need JSON, use `@lezer/json` directly.
-
-## Usage
+## Install
 
 ```sh
 npm install @lezer-grammars/json
 ```
+
+## Usage
 
 ```ts
 import { parser } from '@lezer-grammars/json'
@@ -25,8 +25,6 @@ import { parser } from '@lezer-grammars/json'
 const json = new LanguageSupport(LRLanguage.define({ parser }))
 ```
 
-The parser accepts standard JSON: one top-level value and no comments.
-
 ## Credits
 
-The grammar is written by Marijn Haverbeke, Arun Srinivasan, and others, and is published as [`@lezer/json`](https://www.npmjs.com/package/@lezer/json) under the MIT license. Please report grammar problems to that project.
+The grammar is written by the authors of [`@lezer/json`](https://www.npmjs.com/package/@lezer/json) (MIT).
