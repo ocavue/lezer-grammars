@@ -1,7 +1,7 @@
 @top Document { (Declaration | LexSection | Include)* "%%" Production+ ("%%" ModuleCode)? }
-@top ActionTail { script<actionName> ("}" script<actionName>)* }
+@top ActionTail { script<actionName> (TailClose | TailSection)? }
 @skip { space | newline | Comment }
-@precedence { member, condition }
+@precedence { member, body, condition }
 
 Declaration { Directive (symbol | Type | Number)* }
 Include { "%{" script<moduleName> "%}" }
@@ -22,16 +22,20 @@ ModuleCode { script<moduleName> }
 script<name> { RegExp? (atom<name> | Block<name>)* }
 atom<name> {
   value<name> | dot (!member PropertyName)? |
-  prefix RegExp? | controlKeyword (!condition parens<name> RegExp?)?
+  prefix RegExp? |
+  controlKeyword (!condition parens<name>)? (!body Block<name>)? RegExp? |
+  statementKeyword (!body Block<name>)? RegExp?
 }
 parens<name> { openParen script<name> closeParen }
 value<name> { name | parens<name> | Number | String | Template | closePunctuation | Keyword | postfix }
 prefix { division | Operator | openPunctuation | prefixKeyword }
-PropertyName { jsId | dollarId | controlWord | prefixWord | keyword }
+PropertyName { jsId | dollarId | controlWord | statementWord | prefixWord | keyword }
 controlKeyword[@name=Keyword] { controlWord }
 controlWord { @specialize<jsId, "if" | "while" | "for" | "with" | "switch" | "catch"> }
+statementKeyword[@name=Keyword] { statementWord }
+statementWord { @specialize<jsId, "else" | "do" | "try" | "finally"> }
 prefixKeyword[@name=Keyword] { prefixWord }
-prefixWord { @specialize<jsId, "return" | "else" | "do" | "throw" | "typeof" | "void" | "case" | "yield" | "await"> }
+prefixWord { @specialize<jsId, "return" | "throw" | "typeof" | "void" | "case" | "yield" | "await"> }
 actionName { VariableName | Reference }
 moduleName { VariableName | dollarVariable }
 VariableName { jsId }
@@ -43,7 +47,9 @@ keyword { @specialize<jsId, "function" | "var" | "let" | "const" | "new" | "this
 @skip { space | Comment } {
   lineAtom<name> {
     value<name> | dot (!member PropertyName)? |
-    prefix RegExp? | controlKeyword (!condition parens<name> RegExp?)?
+    prefix RegExp? |
+    controlKeyword (!condition parens<name>)? (!body Block<name>)? RegExp? |
+    statementKeyword (!body Block<name>)? RegExp?
   }
   ArrowAction { "->" (lineAtom<actionName> | Block<actionName> | RegExp) (lineAtom<actionName> | Block<actionName>)* newline }
   LexSection {
@@ -57,6 +63,7 @@ keyword { @specialize<jsId, "function" | "var" | "let" | "const" | "new" | "this
   LineAction { (lineAtom<moduleName> | RegExp) (lineAtom<moduleName> | Block<moduleName>)* }
 }
 
+@external tokens tailEnd from "./tokens.ts" { TailClose, TailSection }
 @external tokens boundaries from "./tokens.ts" { division[@name=Operator], beforeProduction }
 
 @tokens {
@@ -70,7 +77,7 @@ keyword { @specialize<jsId, "function" | "var" | "let" | "const" | "new" | "this
   Directive { "%" id }
   Type { "<" id ">" }
   Quantifier { $[+*?] }
-  String { '"' (![\\\r\n"] | "\\" ![\r\n])* '"' | "'" (![\\\r\n'] | "\\" ![\r\n])* "'" }
+  String { '"' (![\\\r\n"] | "\\" ("\r\n" | _))* '"' | "'" (![\\\r\n'] | "\\" ("\r\n" | _))* "'" }
   Template { "`" (![\\`] | "\\" _)* "`" }
   Number { @digit+ ("." @digit+)? }
   letter { $[a-zA-Z_] | $[\u{a0}-\u{fefe}\u{ff00}-\u{ffff}] }

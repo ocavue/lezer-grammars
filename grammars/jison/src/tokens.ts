@@ -1,7 +1,19 @@
 import { ExternalTokenizer, type InputStream, type LRParser } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { SLASH, STAR, LF, CR, SPACE, TAB, PERCENT, LEX } from './unicode.ts'
+import { SLASH, STAR, LF, CR, SPACE, TAB, LEX, PERCENT, CLOSE_BRACE } from './unicode.ts'
+
+const lookahead = 2048
+
+export const tailEnd: ExternalTokenizer = new ExternalTokenizer((input) => {
+  if (input.next === CLOSE_BRACE) {
+    input.advance(lookahead)
+    input.acceptToken(terms.TailClose)
+  } else if (input.next === PERCENT && input.peek(1) === PERCENT) {
+    input.advance(lookahead)
+    input.acceptToken(terms.TailSection)
+  }
+})
 
 function startsProduction(input: InputStream, tail: LRParser): boolean {
   let previous = -1
@@ -17,14 +29,13 @@ function startsProduction(input: InputStream, tail: LRParser): boolean {
   if (!/^[a-z_][\w.-]*[ \t]*:/i.test(head)) return false
 
   let text = ''
-  for (let i = 0; i < 2048; i++) {
-    const c = input.peek(i)
-    if (c < 0 || (c === LF && input.peek(i + 1) === PERCENT && input.peek(i + 2) === PERCENT)) {
-      return !text.includes('}') || !tail.parse(text).topNode.getChild('}')
-    }
+  while (text.length < lookahead) {
+    const c = input.peek(text.length)
+    if (c < 0) break
     text += String.fromCharCode(c)
   }
-  return false
+  const end = tail.parse(text).topNode.lastChild
+  return end?.name === 'TailSection' || (text.length < lookahead && end?.name !== 'TailClose')
 }
 
 export function createBoundaries(tail?: LRParser): ExternalTokenizer {

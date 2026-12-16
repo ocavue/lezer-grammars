@@ -5,3 +5,14 @@ check:Z {
   if (ok(x)) /* condition */ /b/.test(x);
   return yy.if(x) / 2;
 };
+block:X {if(x){foo();} /[}]/.test(x);}; following:Y;
+value:X {return {count: 4} / 2;}; pattern:Y {return /b/;};
+labelled:X {
+label: foo(); /*
+%%
+*/
+}; final:Y;
+%%
+const message = `first
+%%
+last`;
