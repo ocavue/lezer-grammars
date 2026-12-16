@@ -1,5 +1,7 @@
 @top Document { (Declaration | LexSection | Include)* "%%" Production+ ("%%" ModuleCode)? }
+@top ActionTail { script<actionName> ("}" script<actionName>)* }
 @skip { space | newline | Comment }
+@precedence { member, condition }
 
 Declaration { Directive (symbol | Type | Number)* }
 Include { "%{" script<moduleName> "%}" }
@@ -18,19 +20,31 @@ PercentAction { "%{" script<actionName> "%}" }
 Block<name> { "{" script<name> beforeProduction? "}" }
 ModuleCode { script<moduleName> }
 script<name> { RegExp? (atom<name> | Block<name>)* }
-atom<name> { value<name> | prefix RegExp? }
-value<name> { name | Number | String | Template | closePunctuation | Keyword | postfix }
+atom<name> {
+  value<name> | dot (!member PropertyName)? |
+  prefix RegExp? | controlKeyword (!condition parens<name> RegExp?)?
+}
+parens<name> { openParen script<name> closeParen }
+value<name> { name | parens<name> | Number | String | Template | closePunctuation | Keyword | postfix }
 prefix { division | Operator | openPunctuation | prefixKeyword }
-prefixKeyword[@name=Keyword] { @specialize<jsId, "return" | "throw" | "typeof" | "void" | "case" | "yield" | "await"> }
+PropertyName { jsId | dollarId | controlWord | prefixWord | keyword }
+controlKeyword[@name=Keyword] { controlWord }
+controlWord { @specialize<jsId, "if" | "while" | "for" | "with" | "switch" | "catch"> }
+prefixKeyword[@name=Keyword] { prefixWord }
+prefixWord { @specialize<jsId, "return" | "else" | "do" | "throw" | "typeof" | "void" | "case" | "yield" | "await"> }
 actionName { VariableName | Reference }
 moduleName { VariableName | dollarVariable }
 VariableName { jsId }
 dollarVariable[@name=VariableName] { dollarId }
 Reference { dollarId | location }
-Keyword { @specialize<jsId, "function" | "var" | "let" | "const" | "if" | "else" | "new" | "this" | "null" | "true" | "false" | "while" | "for" | "break" | "continue"> }
+Keyword { keyword }
+keyword { @specialize<jsId, "function" | "var" | "let" | "const" | "new" | "this" | "null" | "true" | "false" | "break" | "continue"> }
 
 @skip { space | Comment } {
-  lineAtom<name> { value<name> | prefix RegExp? }
+  lineAtom<name> {
+    value<name> | dot (!member PropertyName)? |
+    prefix RegExp? | controlKeyword (!condition parens<name> RegExp?)?
+  }
   ArrowAction { "->" (lineAtom<actionName> | Block<actionName> | RegExp) (lineAtom<actionName> | Block<actionName>)* newline }
   LexSection {
     "%lex" (newline | Macro | LexDirective | Include)*
@@ -65,8 +79,11 @@ Keyword { @specialize<jsId, "function" | "var" | "let" | "const" | "if" | "else"
   jsId { letter (letter | $[0-9$])* }
   postfix[@name=Operator] { "++" | "--" }
   Operator { $[=+*/%!<>&^|?:~\-] }
-  openPunctuation[@name=Punctuation] { $[,;(\[] }
-  closePunctuation[@name=Punctuation] { $[.)\]] }
+  dot[@name=Punctuation] { "." }
+  openParen[@name=Punctuation] { "(" }
+  closeParen[@name=Punctuation] { ")" }
+  openPunctuation[@name=Punctuation] { $[,;\[] }
+  closePunctuation[@name=Punctuation] { $[\]] }
   Pattern { ( ![\u{c}\u{feff} \t\r\n"'\\\[] | "\\" ![\r\n] | String | "[" (![\]\\\r\n] | "\\" ![\r\n])* "]" )+ }
   @precedence { location, dollarId }
   @precedence { "%lex", Directive }

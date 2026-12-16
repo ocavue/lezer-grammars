@@ -5,6 +5,7 @@ export const jisonHighlighting: NodePropSource = styleTags({
   Comment: tags.comment,
   'Directive Keyword "%lex" "/lex" "%prec"': tags.keyword,
   '"%%" "%{" "%}"': tags.meta,
+  PropertyName: tags.propertyName,
   Definition: tags.definition(tags.variableName),
   'Name VariableName': tags.variableName,
   Reference: tags.special(tags.variableName),
