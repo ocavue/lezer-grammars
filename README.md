@@ -97,6 +97,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/shellsession`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/shellsession)
 - [`@lezer-grammars/sql`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/sql)
 - [`@lezer-grammars/svelte`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/svelte)
+- [`@lezer-grammars/swift`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/swift)
 - [`@lezer-grammars/toml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/toml)
 - [`@lezer-grammars/vue`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vue)
 - [`@lezer-grammars/wast`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/wast)

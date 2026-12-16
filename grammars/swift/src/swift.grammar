@@ -1,0 +1,598 @@
+@precedence {
+  typeDot,
+  elseBranch,
+  keypath,
+  postfix,
+  prefix,
+  shift @left,
+  mult @left,
+  add @left,
+  range @left,
+  cast @left,
+  nil @right,
+  compare @left,
+  and @left,
+  or @left,
+  custom @left,
+  ternary @right,
+  effect,
+  jump,
+  assign @right,
+  typePostfix,
+  typeAnd @left,
+  typePrefix,
+  funcType @right
+}
+
+@top SourceFile { sep* (statement sep+)* statement? }
+
+sep { semi | ";" }
+
+statements { sep* (statement sep+)* statement? }
+
+statement[@isGroup=Statement] {
+  declaration |
+  Assignment |
+  ForStatement |
+  WhileStatement |
+  RepeatWhileStatement |
+  GuardStatement |
+  DoStatement |
+  DeferStatement |
+  ReturnStatement { returnKeyword (!jump (expression | Assignment))? } |
+  ThrowStatement { throwKeyword expression } |
+  BreakStatement { breakKeyword Label? } |
+  ContinueStatement { continueKeyword Label? } |
+  FallthroughStatement { fallthroughKeyword } |
+  LabeledStatement |
+  expression
+}
+
+declaration {
+  ImportDeclaration |
+  PropertyDeclaration |
+  FunctionDeclaration |
+  InitDeclaration |
+  DeinitDeclaration |
+  SubscriptDeclaration |
+  ClassDeclaration |
+  TypeAliasDeclaration |
+  AssociatedTypeDeclaration |
+  OperatorDeclaration |
+  PrecedenceGroupDeclaration |
+  MacroDeclaration
+}
+
+Assignment { expression !assign (equals | assignOp) expression }
+
+Label { identifier }
+
+LabeledStatement {
+  StatementLabel { stmtLabel } ":"
+  (ForStatement | WhileStatement | RepeatWhileStatement | DoStatement | IfExpression | SwitchExpression)
+}
+
+modifiers { (Attribute | Modifier)+ }
+
+Attribute { atName (!keypath TypeArguments)? (AttributeArguments | attributeCall)? }
+
+attributeCall[@name=ValueArguments] { callAttrOpen (argument ("," argument)* ","?)? ")" }
+
+AttributeArguments { attrOpen attributeItem* ")" }
+
+attributeItem {
+  attrWord | Number | String | "," | ":" | "." | attrOp | "\\" |
+  attributeParens { "(" attributeItem* ")" }
+}
+
+ImportDeclaration {
+  modifiers? importKeyword
+  (structKeyword | classKeyword | enumKeyword | protocolKeyword | typealiasKeyword | funcKeyword | letKeyword | varKeyword)?
+  QualifiedName
+}
+
+QualifiedName { identifier ("." memberWord)* }
+
+PropertyDeclaration {
+  modifiers? (letKeyword | varKeyword) patternBinding ("," patternBinding)*
+}
+
+patternBinding {
+  bindingPattern TypeAnnotation? (equals expression)? AccessorBlock?
+}
+
+bindingPattern {
+  VariableDefinition { identifier } |
+  selfKeyword |
+  TuplePattern { "(" (bindingPattern ("," bindingPattern)* ","?)? ")" }
+}
+
+TypeAnnotation { ":" type }
+
+AccessorBlock {
+  "{" sep* ((Accessor sep*)+ | (statement sep+)* statement?) "}"
+}
+
+Accessor {
+  modifiers? accessorWord ("(" VariableName ")")? effects? FunctionBody?
+}
+
+FunctionDeclaration {
+  modifiers? funcKeyword (FunctionName | operatorName) TypeParameters? functionSignature
+  WhereClause? FunctionBody?
+}
+
+FunctionBody { "{" statements "}" }
+
+functionSignature { ParameterClause effects? (arrow type)? }
+
+effects { asyncKeyword throwsClause? | throwsClause asyncKeyword? }
+
+throwsClause { throwsKeyword (!postfix "(" type ")")? | rethrowsKeyword }
+
+ParameterClause { "(" (Parameter ("," Parameter)* ","?)? ")" }
+
+Parameter {
+  modifiers? ParameterName ParameterName? ":" type PostfixOperator? (equals expression)?
+}
+
+ParameterName { paramWord }
+
+InitDeclaration {
+  modifiers? initKeyword (postfixQuestion | postfixBang)? TypeParameters? ParameterClause
+  effects? WhereClause? FunctionBody?
+}
+
+DeinitDeclaration { modifiers? deinitKeyword FunctionBody? }
+
+SubscriptDeclaration {
+  modifiers? subscriptKeyword TypeParameters? ParameterClause arrow type WhereClause? AccessorBlock?
+}
+
+ClassDeclaration {
+  modifiers?
+  (
+    (classKeyword | structKeyword | enumKeyword | protocolKeyword | actorKeyword) TypeName TypeParameters? |
+    extensionKeyword type
+  )
+  InheritanceClause? WhereClause? ClassBody
+}
+
+InheritanceClause { ":" type ("," type)* }
+
+ClassBody { "{" sep* (member sep+)* member? "}" }
+
+member { statement | EnumCaseDeclaration }
+
+EnumCaseDeclaration {
+  modifiers? caseKeyword EnumCase ("," EnumCase)*
+}
+
+EnumCase { caseName TupleType? (equals expression)? }
+
+TypeAliasDeclaration {
+  modifiers? typealiasKeyword TypeName TypeParameters? equals type WhereClause?
+}
+
+AssociatedTypeDeclaration {
+  modifiers? associatedtypeKeyword TypeName InheritanceClause? (equals type)? WhereClause?
+}
+
+OperatorDeclaration {
+  modifiers? operatorKeyword operatorName (":" TypeName)?
+}
+
+PrecedenceGroupDeclaration {
+  precedencegroupKeyword TypeName "{" sep* (PrecedenceGroupAttribute sep+)* PrecedenceGroupAttribute? "}"
+}
+
+PrecedenceGroupAttribute {
+  PropertyName { identifier } ":" (TypeName ("," TypeName)* | Boolean)
+}
+
+MacroDeclaration {
+  modifiers? macroKeyword FunctionName TypeParameters? functionSignature
+  (equals expression)? WhereClause?
+}
+
+WhereClause { whereKeyword requirement ("," requirement)* }
+
+requirement { type (":" type | compareOp type) }
+
+TypeParameters { typeArgsStart TypeParameter ("," TypeParameter)* ","? typeArgsEnd }
+
+TypeParameter { typeModifier? TypeName (":" type)? }
+
+TypeArguments { typeArgsStart type ("," type)* ","? typeArgsEnd }
+
+type[@isGroup=Type] {
+  UserType |
+  ArrayType { "[" type "]" } |
+  DictionaryType { "[" type ":" type "]" } |
+  TupleType |
+  FunctionType |
+  OptionalType { type !typePostfix (postfixQuestion | postfixBang) } |
+  CompositionType { type !typeAnd multBitOp type } |
+  SomeType { !typePrefix typeModifier type } |
+  SuppressedType { !typePrefix PrefixOperator type } |
+  InoutType { !typePrefix inoutKeyword type } |
+  AttributedType { !typePrefix Attribute type } |
+  PackExpansionType { !typePrefix repeatKeyword type } |
+  ValueType { Number }
+}
+
+UserType { (TypeName | selfTypeKeyword) (!keypath TypeArguments)? (!typeDot "." memberTypeName (!keypath TypeArguments)?)* }
+
+memberTypeName[@name=TypeName] { memberWord }
+
+TupleType { "(" (tupleTypeElement ("," tupleTypeElement)* ","?)? ")" }
+
+tupleTypeElement { (ArgumentLabel ArgumentLabel? ":")? type PostfixOperator? (equals expression)? }
+
+FunctionType { TupleType effects? arrow !funcType type }
+
+expression[@isGroup=Expression] {
+  VariableName |
+  Number |
+  String |
+  RegexLiteral |
+  Boolean |
+  nilKeyword |
+  selfKeyword |
+  selfTypeKeyword |
+  superKeyword |
+  ArrayExpression |
+  DictionaryExpression |
+  TupleExpression |
+  ClosureExpression |
+  ImplicitMemberExpression |
+  KeyPathExpression |
+  MacroExpansionExpression |
+  IfExpression |
+  SwitchExpression |
+  CallExpression |
+  MemberExpression |
+  SubscriptExpression |
+  SpecializeExpression { expression !postfix TypeArguments } |
+  PostfixExpression { expression !postfix (postfixQuestion | postfixBang | PostfixOperator) } |
+  PrefixExpression { !prefix PrefixOperator expression } |
+  BinaryExpression |
+  TernaryExpression { expression !ternary ternaryQuestion expression ":" expression } |
+  CastExpression { expression !cast (asKeyword (postfixQuestion | postfixBang)? | isKeyword) type } |
+  TryExpression { tryKeyword (postfixQuestion | postfixBang)? !effect expression } |
+  AwaitExpression { awaitKeyword !effect expression } |
+  PrefixKeywordExpression { prefixKeyword !effect expression } |
+  TypeExpression { !prefix typeModifier type } |
+  FunctionTypeExpression[@name=FunctionType] { TupleExpression effects? arrow !funcType type }
+}
+
+Boolean { trueKeyword | falseKeyword }
+
+ArrayExpression { "[" (expression ("," expression)* ","?)? "]" }
+
+DictionaryExpression {
+  "[" (":" | dictionaryEntry ("," dictionaryEntry)* ","?) "]"
+}
+
+dictionaryEntry { expression ":" expression }
+
+TupleExpression { "(" (argument ("," argument)* ","?)? ")" }
+
+argument { (ArgumentLabel ":")+ argumentValue? | argumentValue }
+
+argumentValue { expression | (letKeyword | varKeyword) expression | OperatorReference }
+
+OperatorReference { binaryOperator | PrefixOperator | PostfixOperator }
+
+ArgumentLabel { argLabel }
+
+ImplicitMemberExpression { "." PropertyName }
+
+KeyPathExpression {
+  "\\" (TypeName (!keypath TypeArguments)?)? keyPathComponent+
+}
+
+keyPathComponent {
+  !keypath "." (PropertyName | "[" (argument ("," argument)*)? "]" | postfixQuestion | postfixBang) |
+  !keypath (postfixQuestion | postfixBang) |
+  !keypath "[" (argument ("," argument)*)? "]"
+}
+
+MacroExpansionExpression {
+  MacroName { hashName } |
+  availabilityName AttributeArguments
+}
+
+CallExpression {
+  expression !postfix (ValueArguments trailingClosures? | trailingClosures)
+}
+
+ValueArguments { "(" (argument ("," argument)* ","?)? ")" }
+
+trailingClosures { TrailingClosure (ArgumentLabel ":" TrailingClosure)* }
+
+MemberExpression { expression !postfix "." PropertyName }
+
+PropertyName { memberWord }
+
+SubscriptExpression { expression !postfix "[" (argument ("," argument)* ","?)? "]" }
+
+BinaryExpression {
+  expression !shift shiftOp expression |
+  expression !mult (multOp | multBitOp) expression |
+  expression !add (addOp | addBitOp) expression |
+  expression !range rangeOp expression |
+  expression !nil nilOp expression |
+  expression !compare compareOp expression |
+  expression !and andOp expression |
+  expression !or orOp expression |
+  expression !custom customOp expression
+}
+
+binaryOperator {
+  shiftOp | multOp | multBitOp | addOp | addBitOp | rangeOp | nilOp | compareOp | andOp | orOp | customOp
+}
+
+ClosureExpression {
+  closureOpen statements "}" |
+  closureOpenSig ClosureSignature inKeyword statements "}"
+}
+
+TrailingClosure[@name=ClosureExpression] {
+  trailingOpen statements "}" |
+  trailingOpenSig ClosureSignature inKeyword statements "}"
+}
+
+ClosureSignature {
+  Attribute* CaptureList? (ClosureParameters | closureParameterList)? effects? (arrow type)?
+}
+
+CaptureList { "[" (CaptureItem ("," CaptureItem)* ","?)? "]" }
+
+CaptureItem { Modifier? expression (equals expression)? }
+
+ClosureParameters { "(" (ClosureParameter ("," ClosureParameter)* ","?)? ")" }
+
+ClosureParameter { closureParameterName closureParameterName? (":" type PostfixOperator?)? }
+
+closureParameterList { closureParameterName ("," closureParameterName)* }
+
+closureParameterName[@name=ParameterName] { closureParamWord }
+
+caseName[@name=VariableDefinition] { caseNameWord }
+
+conditionList { condition ("," condition)* }
+
+condition {
+  expression |
+  OptionalBinding { (letKeyword | varKeyword) bindingPattern TypeAnnotation? (equals expression)? } |
+  CaseCondition { caseKeyword pattern equals expression }
+}
+
+pattern { (letKeyword | varKeyword)? expression }
+
+ControlBlock { blockOpen statements "}" }
+
+IfExpression {
+  ifKeyword conditionList ControlBlock (!elseBranch elseKeyword (ControlBlock | IfExpression))?
+}
+
+GuardStatement { guardKeyword conditionList elseKeyword ControlBlock }
+
+SwitchExpression {
+  switchKeyword expression blockOpen sep* SwitchCase* "}"
+}
+
+SwitchCase {
+  unknownAttribute? (caseKeyword casePattern ("," casePattern)* | defaultKeyword) ":"
+  sep* (statement sep+)* statement?
+}
+
+casePattern { (pattern | isKeyword type) WhereClauseExpression? }
+
+WhereClauseExpression[@name=WhereClause] { whereKeyword expression }
+
+ForStatement {
+  forKeyword caseKeyword? tryKeyword? awaitKeyword? pattern TypeAnnotation? inKeyword expression
+  WhereClauseExpression? ControlBlock
+}
+
+WhileStatement { whileKeyword conditionList ControlBlock }
+
+RepeatWhileStatement { repeatKeyword ControlBlock whileKeyword expression }
+
+DoStatement { doKeyword throwsClause? ControlBlock CatchClause* }
+
+CatchClause {
+  catchKeyword (casePattern ("," casePattern)*)? ControlBlock
+}
+
+DeferStatement { deferKeyword ControlBlock }
+
+VariableName { identifier }
+TypeName { identifier }
+FunctionName { identifier }
+
+@skip {} {
+  String {
+    stringStart (stringContent | Escape | Interpolation)* stringEnd |
+    multiStringStart (stringContent | Escape | Interpolation)* multiStringEnd |
+    rawStringStart (stringContent | Escape | Interpolation)* rawStringEnd |
+    rawMultiStringStart (stringContent | Escape | Interpolation)* rawMultiStringEnd |
+    longRawString
+  }
+}
+
+Interpolation {
+  interpolationStart (argument ("," argument)*)? ")"
+}
+
+associatedtypeKeyword[@name=associatedtype] { @specialize<identifier, "associatedtype"> }
+asKeyword[@name=as] { @specialize<identifier, "as"> }
+asyncKeyword[@name=async] { @extend<identifier, "async"> }
+awaitKeyword[@name=await] { @specialize<identifier, "await"> }
+breakKeyword[@name=break] { @specialize<identifier, "break"> }
+caseKeyword[@name=case] { @specialize<identifier, "case"> }
+catchKeyword[@name=catch] { @specialize<identifier, "catch"> }
+classKeyword[@name=class] { @specialize<identifier, "class"> }
+continueKeyword[@name=continue] { @specialize<identifier, "continue"> }
+defaultKeyword[@name=default] { @specialize<identifier, "default"> }
+deferKeyword[@name=defer] { @specialize<identifier, "defer"> }
+deinitKeyword[@name=deinit] { @specialize<identifier, "deinit"> }
+doKeyword[@name=do] { @specialize<identifier, "do"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+enumKeyword[@name=enum] { @specialize<identifier, "enum"> }
+extensionKeyword[@name=extension] { @specialize<identifier, "extension"> }
+fallthroughKeyword[@name=fallthrough] { @specialize<identifier, "fallthrough"> }
+falseKeyword[@name=false] { @specialize<identifier, "false"> }
+forKeyword[@name=for] { @specialize<identifier, "for"> }
+funcKeyword[@name=func] { @specialize<identifier, "func"> }
+guardKeyword[@name=guard] { @specialize<identifier, "guard"> }
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+importKeyword[@name=import] { @specialize<identifier, "import"> }
+inKeyword[@name=in] { @specialize<identifier, "in"> }
+initKeyword[@name=init] { @specialize<identifier, "init"> }
+inoutKeyword[@name=inout] { @specialize<identifier, "inout"> }
+isKeyword[@name=is] { @specialize<identifier, "is"> }
+letKeyword[@name=let] { @specialize<identifier, "let"> }
+nilKeyword[@name=nil] { @specialize<identifier, "nil"> }
+operatorKeyword[@name=operator] { @specialize<identifier, "operator"> }
+precedencegroupKeyword[@name=precedencegroup] { @specialize<identifier, "precedencegroup"> }
+protocolKeyword[@name=protocol] { @specialize<identifier, "protocol"> }
+repeatKeyword[@name=repeat] { @specialize<identifier, "repeat"> }
+rethrowsKeyword[@name=rethrows] { @specialize<identifier, "rethrows"> }
+returnKeyword[@name=return] { @specialize<identifier, "return"> }
+selfKeyword[@name=self] { @specialize<identifier, "self"> }
+selfTypeKeyword[@name=Self] { @specialize<identifier, "Self"> }
+structKeyword[@name=struct] { @specialize<identifier, "struct"> }
+subscriptKeyword[@name=subscript] { @specialize<identifier, "subscript"> }
+superKeyword[@name=super] { @specialize<identifier, "super"> }
+switchKeyword[@name=switch] { @specialize<identifier, "switch"> }
+throwKeyword[@name=throw] { @specialize<identifier, "throw"> }
+throwsKeyword[@name=throws] { @specialize<identifier, "throws"> }
+trueKeyword[@name=true] { @specialize<identifier, "true"> }
+tryKeyword[@name=try] { @specialize<identifier, "try"> }
+typealiasKeyword[@name=typealias] { @specialize<identifier, "typealias"> }
+varKeyword[@name=var] { @specialize<identifier, "var"> }
+whereKeyword[@name=where] { @specialize<identifier, "where"> }
+whileKeyword[@name=while] { @specialize<identifier, "while"> }
+
+unknownAttribute[@name=Attribute] { @specialize<atName, "@unknown"> }
+
+availabilityName[@name=MacroName] {
+  @specialize<hashName, "#available"> | @specialize<hashName, "#unavailable">
+}
+
+@external tokens comments from "./tokens.ts" { BlockComment, CompilerDirective }
+
+@external tokens newlines from "./tokens.ts" { semi }
+
+@external tokens stringTokens from "./tokens.ts" {
+  stringContent,
+  Escape,
+  interpolationStart[@name="\\("],
+  stringEnd[@name='"'],
+  multiStringEnd[@name='"""'],
+  rawStringEnd[@name='"#'],
+  rawMultiStringEnd[@name='"""#']
+}
+
+@external tokens punctuation from "./tokens.ts" {
+  blockOpen[@name="{"],
+  trailingOpen[@name="{"],
+  trailingOpenSig[@name="{"],
+  closureOpen[@name="{"],
+  closureOpenSig[@name="{"],
+  attrOpen[@name="("],
+  callAttrOpen[@name="("]
+}
+
+@external tokens words from "./tokens.ts" {
+  memberWord,
+  argLabel,
+  paramWord,
+  closureParamWord,
+  caseNameWord,
+  stmtLabel,
+  Modifier,
+  accessorWord[@name=AccessorKeyword],
+  typeModifier[@name=Modifier],
+  prefixKeyword[@name=ContextualKeyword],
+  actorKeyword[@name=actor],
+  macroKeyword[@name=macro],
+  attrWord[@name=VariableName]
+}
+
+@external tokens operators from "./tokens.ts" {
+  RegexLiteral,
+  longRawString,
+  attrOp[@name=Operator],
+  operatorName[@name=Operator],
+  typeArgsStart[@name="<"],
+  typeArgsEnd[@name=">"],
+  arrow[@name="->"],
+  equals[@name="="],
+  ternaryQuestion[@name="?"],
+  postfixQuestion[@name="?"],
+  postfixBang[@name="!"],
+  PrefixOperator,
+  PostfixOperator,
+  shiftOp[@name=BitOp],
+  multOp[@name=ArithOp],
+  multBitOp[@name=BitOp],
+  addOp[@name=ArithOp],
+  addBitOp[@name=BitOp],
+  rangeOp[@name=RangeOp],
+  nilOp[@name="??"],
+  compareOp[@name=CompareOp],
+  andOp[@name=LogicOp],
+  orOp[@name=LogicOp],
+  assignOp[@name=UpdateOp],
+  customOp[@name=Operator]
+}
+
+@skip { space | newline | LineComment | BlockComment | CompilerDirective }
+
+@tokens {
+  space { $[ \t\f]+ | "\u{feff}" }
+
+  newline { "\n" | "\r\n" | "\r" }
+
+  LineComment { "//" ![\n\r]* | "#!" ![\n\r]* }
+
+  identifierStart { $[a-zA-Z_$\u{80}-\u{fefe}\u{ff00}-\u{10ffff}] }
+
+  identifier {
+    identifierStart (identifierStart | $[0-9])* |
+    "`" ![`\n\r]+ "`"
+  }
+
+  atName { "@" identifier ("." identifier)* }
+
+  hashName { "#" identifier }
+
+  decimal { $[0-9] $[0-9_]* }
+
+  hexDigits { $[0-9a-fA-F] $[0-9a-fA-F_]* }
+
+  Number {
+    "0x" hexDigits ("." hexDigits)? ($[pP] $[+\-]? decimal)? |
+    "0o" $[0-7] $[0-7_]* |
+    "0b" $[01] $[01_]* |
+    decimal ("." decimal)? ($[eE] $[+\-]? decimal)?
+  }
+
+  stringStart[@name='"'] { '"' }
+  multiStringStart[@name='"""'] { '"""' $[ \t]* ("\n" | "\r\n" | "\r") }
+  rawStringStart[@name='#"'] { '#"' }
+  rawMultiStringStart[@name='#"""'] { '#"""' $[ \t]* ("\n" | "\r\n" | "\r") }
+
+  @precedence { multiStringStart, stringStart }
+  @precedence { rawMultiStringStart, rawStringStart, hashName }
+
+  "(" ")" "[" "]" "{" "}" "," ":" ";" "." "\\"
+}
+
+@external propSource swiftHighlighting from "./highlight.ts"
+
+@detectDelim
