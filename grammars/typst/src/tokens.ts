@@ -36,6 +36,20 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
       while (label.test(point(i))) i += point(i).length
       return i > offset + 1 && at(i) === '>' ? i - offset + 1 : 0
     }
+    function blockCommentEnd(offset: number) {
+      let depth = 1,
+        i = offset + 2
+      while (at(i) && depth) {
+        if (at(i) === '/' && at(i + 1) === '*') {
+          depth++
+          i += 2
+        } else if (at(i) === '*' && at(i + 1) === '/') {
+          depth--
+          i += 2
+        } else i++
+      }
+      return i
+    }
     function emit(token: number, length = 1) {
       input.advance(length)
       input.acceptToken(token)
@@ -53,9 +67,13 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
       if (lineEnd || labelLength(i)) return emit(terms.headingEnd, 0)
     }
     if (c === '$' && stack.canShift(terms.mathEnd)) return emit(terms.mathEnd, 0)
-    if (stack.canShift(terms.Else)) {
+    if (stack.canShift(terms.beforeElse)) {
       let i = 0
       while (at(i) === ' ' || at(i) === '\t') i++
+      while (at(i) === '/' && at(i + 1) === '*') {
+        i = blockCommentEnd(i)
+        while (at(i) === ' ' || at(i) === '\t') i++
+      }
       if (
         at(i) === 'e' &&
         at(i + 1) === 'l' &&
@@ -63,7 +81,7 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
         at(i + 3) === 'e' &&
         !name.test(point(i + 4))
       ) {
-        return i ? emit(terms.beforeElse, i) : emit(terms.Else, 4)
+        return emit(terms.beforeElse, 0)
       }
     }
     if (stack.canShift(terms.endInline)) {
@@ -83,20 +101,7 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
       while (at(i) && at(i) !== LF && at(i) !== CR) i++
       return emit(terms.Comment, i)
     }
-    if (c === '/' && next === '*') {
-      let depth = 1,
-        i = 2
-      while (at(i) && depth) {
-        if (at(i) === '/' && at(i + 1) === '*') {
-          depth++
-          i += 2
-        } else if (at(i) === '*' && at(i + 1) === '/') {
-          depth--
-          i += 2
-        } else i++
-      }
-      return emit(terms.Comment, i)
-    }
+    if (c === '/' && next === '*') return emit(terms.Comment, blockCommentEnd(0))
     if (c === TICK && stack.canShift(terms.Raw)) {
       let width = 1
       while (at(width) === TICK) width++
@@ -109,7 +114,7 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
       return emit(run === width ? terms.Raw : terms.rawStart, i)
     }
     if (c === BACKSLASH && stack.canShift(terms.Escape)) {
-      let i = next && !/\s/.test(next) ? 2 : 1
+      let i = next && !/\s/.test(next) ? 1 + point(1).length : 1
       if (next === 'u' && at(i) === '{') {
         i++
         while (/[a-f\d]/i.test(at(i))) i++
@@ -168,13 +173,16 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
     }
     if (linkAt(0)) {
       let i = 1
-      let depth = 0
-      while (/[\w~:/?#@!$&'()*+,;=.%\-]/.test(at(i))) {
-        if (at(i) === '(') depth++
-        if (at(i) === ')' && --depth < 0) break
+      let parentheses = 0
+      let brackets = 0
+      while (/[\w~:/?#@!$&'()*+,;=.%[\]\-]/.test(at(i))) {
+        if (at(i) === '(') parentheses++
+        if (at(i) === ')' && --parentheses < 0) break
+        if (at(i) === '[') brackets++
+        if (at(i) === ']' && --brackets < 0) break
         i++
       }
-      while (/[.,;:!?]/.test(at(i - 1))) i--
+      while (/[.,;:!?']/.test(at(i - 1))) i--
       return emit(terms.Link, i)
     }
     let indent = 0

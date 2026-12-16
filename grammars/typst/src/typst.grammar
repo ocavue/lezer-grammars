@@ -33,7 +33,7 @@ Import { importKeyword part+ }
 Include { includeKeyword part+ }
 Return { returnKeyword part* }
 Control { controlKeyword (space | Comment)* (atom | Operator | Keyword) condition* body ElseClause? }
-ElseClause { beforeElse? Else (space | newline | Comment)* (Control | body) }
+ElseClause { beforeElse (space | Comment)* Else (space | newline | Comment)* (Control | body) }
 body { ContentBlock | CodeBlock }
 condition { value | Keyword | Operator | "." | "," | ":" | space | Comment }
 
@@ -49,12 +49,13 @@ nonColon { atom trailing* | Keyword | Operator | "." | "," | space | Comment }
 @external tokens scan from "./tokens.ts" {
   Text, Link, Label, Reference, Raw, rawStart, headingEnd, Escape, Comment,
   OpenBracket, CloseBracket, Star, Underline, HeadingMark, ListMark, EnumMark, TermMark,
-  beforeElse, Else, returnKeyword[@name=Keyword], mathClose[@name=")"], mathEnd, join, lineEnd, contextKeyword[@name=Keyword], Attachment, Fraction, AlignPoint, endInline, inlineSemi[@name=";"], endStatement, MathIdentifier, MathOperator,
+  beforeElse, returnKeyword[@name=Keyword], mathClose[@name=")"], mathEnd, join, lineEnd, contextKeyword[@name=Keyword], Attachment, Fraction, AlignPoint, endInline, inlineSemi[@name=";"], endStatement, MathIdentifier, MathOperator,
   Identifier, Boolean, Special, Keyword,
   letKeyword[@name=Keyword], setKeyword[@name=Keyword], showKeyword[@name=Keyword],
   importKeyword[@name=Keyword], includeKeyword[@name=Keyword], controlKeyword[@name=Keyword]
 }
 @tokens {
+  Else { "else" }
   space { $[ \t\u00a0]+ }
   newline { $[\r\n]+ }
   String { '"' (!["\\] | "\\" _)* '"' }
