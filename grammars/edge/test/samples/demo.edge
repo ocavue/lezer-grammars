@@ -1,0 +1,24 @@
+<section class="inbox">
+  <header>
+    <h1>{{ account.name }}’s inbox</h1>
+    @if(unread > 0)
+      <span class="badge">{{ unread }} new</span>
+    @end
+  </header>
+
+  {{-- Show the latest messages first --}}
+  <ol>
+    @each(message in messages)
+      <li class="{{ message.read ? 'read' : 'new' }}">
+        <a href="/messages/{{ message.id }}">
+          {{ message.subject }}
+        </a>
+        <time>{{ formatDate(message.sentAt) }}</time>
+      </li>
+    @else
+      <li>No messages yet.</li>
+    @end
+  </ol>
+
+  @include('partials/pagination', { page, total })
+</section>
