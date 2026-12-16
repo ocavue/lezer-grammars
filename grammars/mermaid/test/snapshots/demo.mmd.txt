@@ -1,0 +1,100 @@
+ 1 │ flowchart TD
+   │ └───────┤ └┴─ Direction · keyword
+   │         └──── Keyword · keyword
+   │               in Document › Flowchart
+ 2 │     %% Process incoming orders
+   │     └────────────────────────┴─ Comment · comment
+   │                                 in Document › Flowchart
+ 3 │     start([Order received]) --> check{In stock?}
+   │     └───┤└────────────────┤ └─┤ └───┤└─────────┴─ Diamond · string            in Document › Flowchart › Path › Vertex › Shape
+   │         │                 │   │     └──────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+   │         │                 │   └────────────────── Arrow · operator            in Document › Flowchart › Path › Edge
+   │         │                 └────────────────────── Round · string              in Document › Flowchart › Path › Vertex › Shape
+   │         └──────────────────────────────────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+ 4 │     check -->|No| wait[Reserve next batch]
+   │     └───┤ └─┤└──┤ └──┤└──────────────────┴─ Square · string             in Document › Flowchart › Path › Vertex › Shape
+   │         │   │   │    └───────────────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+   │         │   │   └────────────────────────── EdgeLabel · string          in Document › Flowchart › Path › Edge
+   │         │   └────────────────────────────── Arrow · operator            in Document › Flowchart › Path › Edge
+   │         └────────────────────────────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+ 5 │     wait --> notify[Email customer]
+   │     └──┤ └─┤ └────┤└──────────────┴─ Square · string             in Document › Flowchart › Path › Vertex › Shape
+   │        │   │      └───────────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+   │        │   └──────────────────────── Arrow · operator            in Document › Flowchart › Path › Edge
+   │        └──────────────────────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+ 6 │     notify --> check
+   │     └────┤ └─┤ └───┴─ Identifier · variableName   in Document › Flowchart › Path › Vertex
+   │          │   └─────── Arrow · operator            in Document › Flowchart › Path › Edge
+   │          └─────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+ 7 │     check -->|Yes| pay{Payment approved?}
+   │     └───┤ └─┤└───┤ └─┤└─────────────────┴─ Diamond · string            in Document › Flowchart › Path › Vertex › Shape
+   │         │   │    │   └──────────────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+   │         │   │    └──────────────────────── EdgeLabel · string          in Document › Flowchart › Path › Edge
+   │         │   └───────────────────────────── Arrow · operator            in Document › Flowchart › Path › Edge
+   │         └───────────────────────────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+ 8 │     pay -->|No| cancel([Cancel order])
+   │     └─┤ └─┤└──┤ └────┤└──────────────┴─ Round · string              in Document › Flowchart › Path › Vertex › Shape
+   │       │   │   │      └───────────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+   │       │   │   └──────────────────────── EdgeLabel · string          in Document › Flowchart › Path › Edge
+   │       │   └──────────────────────────── Arrow · operator            in Document › Flowchart › Path › Edge
+   │       └──────────────────────────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+ 9 │     pay -->|Yes| pick
+   │     └─┤ └─┤└───┤ └──┴─ Identifier · variableName   in Document › Flowchart › Path › Vertex
+   │       │   │    └────── EdgeLabel · string          in Document › Flowchart › Path › Edge
+   │       │   └─────────── Arrow · operator            in Document › Flowchart › Path › Edge
+   │       └─────────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+10 │
+11 │     subgraph Warehouse
+   │     └──────┤ └───────┴─ Text · string
+   │            └─────────── Keyword · keyword
+   │                         in Document › Flowchart › Subgraph
+12 │         pick[Pick items] --> scan[Scan barcodes]
+   │         └──┤└──────────┤ └─┤ └──┤└─────────────┴─ Square · string             in Document › Flowchart › Subgraph › Path › Vertex › Shape
+   │            │           │   │    └──────────────── Identifier · variableName   in Document › Flowchart › Subgraph › Path › Vertex
+   │            │           │   └───────────────────── Arrow · operator            in Document › Flowchart › Subgraph › Path › Edge
+   │            │           └───────────────────────── Square · string             in Document › Flowchart › Subgraph › Path › Vertex › Shape
+   │            └───────────────────────────────────── Identifier · variableName   in Document › Flowchart › Subgraph › Path › Vertex
+13 │         scan --> match{All items present?}
+   │         └──┤ └─┤ └───┤└──────────────────┴─ Diamond · string            in Document › Flowchart › Subgraph › Path › Vertex › Shape
+   │            │   │     └───────────────────── Identifier · variableName   in Document › Flowchart › Subgraph › Path › Vertex
+   │            │   └─────────────────────────── Arrow · operator            in Document › Flowchart › Subgraph › Path › Edge
+   │            └─────────────────────────────── Identifier · variableName   in Document › Flowchart › Subgraph › Path › Vertex
+14 │         match -->|No| pick
+   │         └───┤ └─┤└──┤ └──┴─ Identifier · variableName   in Document › Flowchart › Subgraph › Path › Vertex
+   │             │   │   └────── EdgeLabel · string          in Document › Flowchart › Subgraph › Path › Edge
+   │             │   └────────── Arrow · operator            in Document › Flowchart › Subgraph › Path › Edge
+   │             └────────────── Identifier · variableName   in Document › Flowchart › Subgraph › Path › Vertex
+15 │         match -->|Yes| pack[Pack order]
+   │         └───┤ └─┤└───┤ └──┤└──────────┴─ Square · string             in Document › Flowchart › Subgraph › Path › Vertex › Shape
+   │             │   │    │    └───────────── Identifier · variableName   in Document › Flowchart › Subgraph › Path › Vertex
+   │             │   │    └────────────────── EdgeLabel · string          in Document › Flowchart › Subgraph › Path › Edge
+   │             │   └─────────────────────── Arrow · operator            in Document › Flowchart › Subgraph › Path › Edge
+   │             └─────────────────────────── Identifier · variableName   in Document › Flowchart › Subgraph › Path › Vertex
+16 │     end
+   │     └─┴─ Keyword · keyword
+   │          in Document › Flowchart › Subgraph › End
+17 │
+18 │     pack --> label[Print shipping label]
+   │     └──┤ └─┤ └───┤└────────────────────┴─ Square · string             in Document › Flowchart › Path › Vertex › Shape
+   │        │   │     └─────────────────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+   │        │   └───────────────────────────── Arrow · operator            in Document › Flowchart › Path › Edge
+   │        └───────────────────────────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+19 │     label --> ship[Dispatch parcel]
+   │     └───┤ └─┤ └──┤└───────────────┴─ Square · string             in Document › Flowchart › Path › Vertex › Shape
+   │         │   │    └────────────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+   │         │   └─────────────────────── Arrow · operator            in Document › Flowchart › Path › Edge
+   │         └─────────────────────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+20 │     ship --> finish([Send tracking link])
+   │     └──┤ └─┤ └────┤└────────────────────┴─ Round · string              in Document › Flowchart › Path › Vertex › Shape
+   │        │   │      └─────────────────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+   │        │   └────────────────────────────── Arrow · operator            in Document › Flowchart › Path › Edge
+   │        └────────────────────────────────── Identifier · variableName   in Document › Flowchart › Path › Vertex
+21 │
+22 │     classDef success fill:#acf,stroke:#369
+   │     └──────┤ └───────────────────────────┴─ Text · string
+   │            └─────────────────────────────── Keyword · keyword
+   │                                             in Document › Flowchart › Directive
+23 │     class finish success
+   │     └───┤ └────────────┴─ Text · string
+   │         └──────────────── Keyword · keyword
+   │                           in Document › Flowchart › Directive
