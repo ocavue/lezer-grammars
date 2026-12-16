@@ -24,6 +24,8 @@ const section = {
   paddingInline: space.page,
 } as const
 
+const MAX_COLUMNS = 3
+
 export const homeStyles = stylex.create({
   hero: {
     backgroundImage: effects.glow,
@@ -234,7 +236,7 @@ export const homeStyles = stylex.create({
   },
   grid: {
     display: 'grid',
-    gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${sizes.card}), 1fr))`,
+    gridTemplateColumns: `repeat(auto-fill, minmax(max(min(100%, ${sizes.card}), calc((100% - ${space.lg} * (${MAX_COLUMNS} - 1)) / ${MAX_COLUMNS})), 1fr))`,
     gap: space.lg,
     margin: 0,
     padding: 0,
