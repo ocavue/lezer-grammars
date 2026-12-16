@@ -25,6 +25,12 @@ sep { newline | ";" | "," }
 
 body { sep* (statement sep+)* statement? }
 
+functionBody { sep* (functionStatement sep+)* functionStatement? }
+
+functionStatement { statement | NestedFunction | ArgumentsBlock }
+
+conditionSep { sep | conditionEnd }
+
 statement[@isGroup=Statement] {
   ExpressionStatement { expression } |
   Assignment |
@@ -41,9 +47,7 @@ statement[@isGroup=Statement] {
   BreakStatement { breakKeyword } |
   ContinueStatement { continueKeyword } |
   ReturnStatement { returnKeyword } |
-  NestedFunction |
-  ClassDefinition |
-  ArgumentsBlock
+  ClassDefinition
 }
 
 Assignment { expression !anonymous assignOp (expression | Assignment) }
@@ -53,15 +57,15 @@ assignOp { "=" | UpdateOp }
 declaredVariable { VariableName ("=" expression)? }
 
 FunctionDefinition {
-  topFunction FunctionSignature (sep body (endKeyword sep*)?)?
+  topFunction FunctionSignature (sep functionBody (endKeyword sep*)?)?
 }
 
 NestedFunction[@name=FunctionDefinition] {
-  nestedFunction FunctionSignature sep body endKeyword
+  nestedFunction FunctionSignature sep functionBody endKeyword
 }
 
 classFunction[@name=FunctionDefinition] {
-  (topFunction | nestedFunction) FunctionSignature sep body endKeyword
+  (topFunction | nestedFunction) FunctionSignature sep functionBody endKeyword
 }
 
 MethodSignature { signatureFunction? FunctionSignature }
@@ -150,13 +154,13 @@ EnumerationBlock {
 EnumerationMember { VariableName ArgList? }
 
 IfStatement {
-  ifKeyword expression sep body
+  ifKeyword expression conditionSep body
   ElseifClause*
   ElseClause?
   endKeyword
 }
 
-ElseifClause { elseifKeyword expression sep body }
+ElseifClause { elseifKeyword expression conditionSep body }
 
 ElseClause { elseKeyword body }
 
@@ -166,10 +170,10 @@ ForStatement {
     VariableName "=" expression |
     parenOpen VariableName "=" expression ("," expression)? parenClose
   )
-  sep body endKeyword
+  conditionSep body endKeyword
 }
 
-WhileStatement { whileKeyword expression sep body endKeyword }
+WhileStatement { whileKeyword expression conditionSep body endKeyword }
 
 SwitchStatement {
   switchKeyword expression sep+
@@ -178,7 +182,7 @@ SwitchStatement {
   endKeyword
 }
 
-CaseClause { caseKeyword expression sep body }
+CaseClause { caseKeyword expression conditionSep body }
 
 OtherwiseClause { otherwiseKeyword body }
 
@@ -288,7 +292,8 @@ PropertyName { identifier }
 }
 
 @external tokens separatorTokenizer from "./tokens.ts" {
-  elementSep
+  elementSep,
+  conditionEnd
 }
 
 @external tokens wordTokenizer from "./tokens.ts" {

@@ -18,7 +18,10 @@ export const matlabHighlighting: NodePropSource = styleTags({
   Number: tags.number,
   VariableName: tags.variableName,
   'FunctionName/VariableName': tags.definition(tags.function(tags.variableName)),
-  'ParamList/VariableName OutputList/VariableName': tags.definition(tags.variableName),
+  'ParamList/VariableName OutputList/VariableName ArgumentDefinition/VariableName': tags.definition(
+    tags.variableName,
+  ),
+  'EnumerationMember/VariableName EventsBlock/VariableName': tags.definition(tags.propertyName),
   PropertyName: tags.propertyName,
   'PropertyDefinition/PropertyName': tags.definition(tags.propertyName),
   ClassName: tags.definition(tags.className),

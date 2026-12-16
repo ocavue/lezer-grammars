@@ -19,6 +19,7 @@ import {
   DIGIT_ONE,
   DIGIT_ZERO,
   DOT,
+  DOUBLE_QUOTE,
   EQUALS,
   EXCLAMATION,
   GREATER_THAN,
@@ -252,8 +253,9 @@ function startsElement(c: number, next: number): boolean {
 export const separatorTokenizer: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     if (!isSpace(input.next)) return
-    if ((stack.context as Brackets).kind !== MATRIX) return
-    if (!stack.canShift(terms.elementSep)) return
+    const kind = (stack.context as Brackets).kind
+    const term = kind === MATRIX ? terms.elementSep : kind < 0 ? terms.conditionEnd : -1
+    if (term < 0 || !stack.canShift(term)) return
     const length = skipSpaces(input, 0)
     let i = length
     while (isContinuation(input, i)) {
@@ -261,9 +263,9 @@ export const separatorTokenizer: ExternalTokenizer = new ExternalTokenizer(
       if (next < 0) return
       i = skipSpaces(input, next)
     }
-    if (startsElement(peek(input, i), peek(input, i + 1))) {
-      input.acceptToken(terms.elementSep, length)
-    }
+    const c = peek(input, i)
+    if (term === terms.conditionEnd && (c === PAREN_OPEN || c === BRACE_OPEN)) return
+    if (startsElement(c, peek(input, i + 1))) input.acceptToken(term, length)
   },
   { contextual: true },
 )
@@ -388,7 +390,22 @@ function readCommandArgument(input: InputStream): number {
 
 const SIGNATURE_LOOKAHEAD_LINES = 50
 
+function hasBodyOnSameLine(input: InputStream): boolean {
+  let depth = 0
+  for (let i = 0; ; i++) {
+    const c = peek(input, i)
+    if (isLineEnd(c) || c === PERCENT || c === HASH) return false
+    if (c === PAREN_OPEN || c === BRACKET_OPEN) depth++
+    else if ((c === PAREN_CLOSE || c === BRACKET_CLOSE) && depth > 0) depth--
+    else if (depth === 0 && (c === SEMICOLON || c === COMMA)) {
+      const next = peek(input, skipSpaces(input, i + 1))
+      if (!isLineEnd(next) && next !== PERCENT && next !== HASH) return true
+    }
+  }
+}
+
 function isSignatureOnly(input: InputStream): boolean {
+  if (hasBodyOnSameLine(input)) return false
   const indent = lineStartIndent(input)
   let line = nextLine(input, 0)
   for (let n = 0; n < SIGNATURE_LOOKAHEAD_LINES && line >= 0; n++) {
@@ -405,6 +422,101 @@ function isSignatureOnly(input: InputStream): boolean {
     return word === 'function' || (word === 'end' && start - line < indent)
   }
   return false
+}
+
+const BALANCE_SCAN_LIMIT = 50_000
+const blockOpeners = new Set([
+  'if',
+  'for',
+  'parfor',
+  'while',
+  'switch',
+  'try',
+  'spmd',
+  'function',
+  'classdef',
+])
+const lineOpeners = new Set(['arguments', 'properties', 'methods', 'events', 'enumeration'])
+
+function needsOuterEnd(input: InputStream): boolean {
+  let balance = 0
+  let depth = 0
+  let lineStart = true
+  let previous = NEWLINE
+  for (let i = 0; i < BALANCE_SCAN_LIMIT; i++) {
+    const c = peek(input, i)
+    if (c < 0) return balance > 0
+    if (c === NEWLINE) {
+      lineStart = true
+      previous = c
+      continue
+    }
+    if (isSpace(c) || c === CARRIAGE_RETURN) continue
+    if (c === PERCENT || c === HASH) {
+      if (lineStart && blockMarker(input, i) === 1) {
+        let open = 1
+        let line = nextLine(input, i)
+        while (line >= 0 && open > 0) {
+          open += blockMarker(input, line)
+          if (open > 0) line = nextLine(input, line)
+        }
+        if (line < 0) return balance > 0
+        i = lineEnd(input, line) - 1
+      } else {
+        i = lineEnd(input, i) - 1
+      }
+      continue
+    }
+    if (c === DOT && isContinuation(input, i)) {
+      i = lineEnd(input, i) - 1
+      continue
+    }
+    const wasLineStart = lineStart
+    lineStart = false
+    if (c === SINGLE_QUOTE || c === DOUBLE_QUOTE) {
+      const transpose =
+        c === SINGLE_QUOTE &&
+        (isWordChar(previous) ||
+          previous === PAREN_CLOSE ||
+          previous === BRACKET_CLOSE ||
+          previous === BRACE_CLOSE ||
+          previous === DOT ||
+          previous === SINGLE_QUOTE) &&
+        !isSpace(peek(input, i - 1))
+      if (!transpose) {
+        let j = i + 1
+        while (!isLineEnd(peek(input, j)) && peek(input, j) !== c) j++
+        i = j
+      }
+      previous = c
+      continue
+    }
+    if (c === PAREN_OPEN || c === BRACKET_OPEN || c === BRACE_OPEN) depth++
+    else if ((c === PAREN_CLOSE || c === BRACKET_CLOSE || c === BRACE_CLOSE) && depth > 0) depth--
+    if (isLetter(c) && !isWordChar(previous) && previous !== DOT) {
+      let word = ''
+      let j = i
+      while (isWordChar(peek(input, j))) word += String.fromCodePoint(peek(input, j++))
+      if (depth === 0) {
+        if (
+          word === 'end' ||
+          (word.startsWith('end') && hardKeywords.get(word) === terms.endKeyword)
+        ) {
+          balance++
+        } else if (blockOpeners.has(word)) {
+          balance--
+        } else if (wasLineStart && lineOpeners.has(word)) {
+          const next = peek(input, skipSpaces(input, j))
+          if (isLineEnd(next) || next === PAREN_OPEN || next === PERCENT) balance--
+        }
+      }
+      i = j - 1
+      previous = LOWERCASE_A
+      continue
+    }
+    previous = c
+  }
+  return lineStartIndent(input) > 0
 }
 
 export const wordTokenizer: ExternalTokenizer = new ExternalTokenizer(
@@ -430,7 +542,8 @@ export const wordTokenizer: ExternalTokenizer = new ExternalTokenizer(
         input.acceptToken(terms.signatureFunction, length)
         return
       }
-      const nested = stack.canShift(terms.nestedFunction) && lineStartIndent(input) > 0
+      const nested =
+        stack.canShift(terms.nestedFunction) && (lineStartIndent(input) > 0 || needsOuterEnd(input))
       input.acceptToken(nested ? terms.nestedFunction : terms.topFunction, length)
       return
     }
