@@ -204,3 +204,79 @@
    │      │ │└────────── "[" · punctuation             in Program › MacroCall › Assignment › AssignTarget › IndexExpression
    │      │ └─────────── VariableName · variableName   in Program › MacroCall › Assignment › AssignTarget › IndexExpression
    │      └───────────── MacroName · macroName         in Program › MacroCall
+45 │ t = 0.01 * @elapsed for i in 1:2
+   │ │ │ └──┤ │ └──────┤ └─┤ │ └┤ ││└─ Number · number               in Program › Assignment › BinaryExpression › MacroCall › ForStatement › BinaryExpression › RangeExpression
+   │ │ │    │ │        │   │ │  │ │└── ":" · operator                in Program › Assignment › BinaryExpression › MacroCall › ForStatement › BinaryExpression › RangeExpression
+   │ │ │    │ │        │   │ │  │ └─── Number · number               in Program › Assignment › BinaryExpression › MacroCall › ForStatement › BinaryExpression › RangeExpression
+   │ │ │    │ │        │   │ │  └───── in · keyword                  in Program › Assignment › BinaryExpression › MacroCall › ForStatement › BinaryExpression
+   │ │ │    │ │        │   │ └──────── VariableName · variableName   in Program › Assignment › BinaryExpression › MacroCall › ForStatement › BinaryExpression
+   │ │ │    │ │        │   └────────── for · keyword                 in Program › Assignment › BinaryExpression › MacroCall › ForStatement
+   │ │ │    │ │        └────────────── MacroName · macroName         in Program › Assignment › BinaryExpression › MacroCall
+   │ │ │    │ └─────────────────────── TimesOp · operator            in Program › Assignment › BinaryExpression
+   │ │ │    └───────────────────────── Number · number               in Program › Assignment › BinaryExpression
+   │ │ └────────────────────────────── "=" · operator                in Program › Assignment
+   │ └──────────────────────────────── VariableName · variableName   in Program › Assignment › AssignTarget
+46 │     sleep(0)
+   │     └───┤││└─ ")" · punctuation             in Program › Assignment › BinaryExpression › MacroCall › ForStatement › CallExpression › ArgList
+   │         ││└── Number · number               in Program › Assignment › BinaryExpression › MacroCall › ForStatement › CallExpression › ArgList
+   │         │└─── "(" · punctuation             in Program › Assignment › BinaryExpression › MacroCall › ForStatement › CallExpression › ArgList
+   │         └──── VariableName · variableName   in Program › Assignment › BinaryExpression › MacroCall › ForStatement › CallExpression
+47 │ end
+   │ └─┴─ end · keyword
+   │      in Program › Assignment › BinaryExpression › MacroCall › ForStatement
+48 │ if !(@isdefined counter)
+   │ └┤ ││└────────┤ └─────┤└─ ")" · punctuation             in Program › IfStatement › CallExpression › ArgList
+   │  │ ││         │       └── VariableName · variableName   in Program › IfStatement › CallExpression › ArgList › MacroCall
+   │  │ ││         └────────── MacroName · macroName         in Program › IfStatement › CallExpression › ArgList › MacroCall
+   │  │ │└──────────────────── "(" · punctuation             in Program › IfStatement › CallExpression › ArgList
+   │  │ └───────────────────── "!" · operator                in Program › IfStatement › CallExpression
+   │  └─────────────────────── if · keyword                  in Program › IfStatement
+49 │     counter = 0
+   │     └─────┤ │ └─ Number · number               in Program › IfStatement › Assignment
+   │           │ └─── "=" · operator                in Program › IfStatement › Assignment
+   │           └───── VariableName · variableName   in Program › IfStatement › Assignment › AssignTarget
+50 │ end
+   │ └─┴─ end · keyword
+   │      in Program › IfStatement
+51 │ isdefined(Main, :Docs2) || @eval Main module Docs2 end
+   │ └───────┤│└──┤│ └────┤│ └┤ └───┤ └──┤ └────┤ └───┤ └─┴─ end · keyword                 in Program › BinaryExpression › MacroCall › ModuleDefinition
+   │         ││   ││      ││  │     │    │      │     └───── ModuleName · namespace        in Program › BinaryExpression › MacroCall › ModuleDefinition
+   │         ││   ││      ││  │     │    │      └─────────── module · keyword              in Program › BinaryExpression › MacroCall › ModuleDefinition
+   │         ││   ││      ││  │     │    └────────────────── VariableName · variableName   in Program › BinaryExpression › MacroCall
+   │         ││   ││      ││  │     └─────────────────────── MacroName · macroName         in Program › BinaryExpression › MacroCall
+   │         ││   ││      ││  └───────────────────────────── "||" · operator               in Program › BinaryExpression
+   │         ││   ││      │└──────────────────────────────── ")" · punctuation             in Program › BinaryExpression › CallExpression › ArgList
+   │         ││   ││      └───────────────────────────────── Symbol · atom                 in Program › BinaryExpression › CallExpression › ArgList
+   │         ││   │└──────────────────────────────────────── "," · punctuation             in Program › BinaryExpression › CallExpression › ArgList
+   │         ││   └───────────────────────────────────────── VariableName · variableName   in Program › BinaryExpression › CallExpression › ArgList
+   │         │└───────────────────────────────────────────── "(" · punctuation             in Program › BinaryExpression › CallExpression › ArgList
+   │         └────────────────────────────────────────────── VariableName · variableName   in Program › BinaryExpression › CallExpression
+52 │ @> using Random
+   │ └┤ └───┤ └────┴─ VariableName · namespace   in Program › MacroCall › ImportStatement › ImportPath
+   │  │     └──────── using · keyword            in Program › MacroCall › ImportStatement
+   │  └────────────── MacroName · macroName      in Program › MacroCall
+53 │ ex = :(@parent begin @child 1 + @grandchild 10 end)
+   │ └┤ │ ││└─────┤ └───┤ └────┤ │ │ └─────────┤ └┤ └─┤└─ ")" · punctuation             in Program › Assignment › QuoteExpression › ParenthesizedExpression
+   │  │ │ ││      │     │      │ │ │           │  │   └── end · keyword                 in Program › Assignment › QuoteExpression › ParenthesizedExpression › MacroCall › BeginStatement
+   │  │ │ ││      │     │      │ │ │           │  └────── Number · number               in Program › Assignment › QuoteExpression › ParenthesizedExpression › MacroCall › BeginStatement › MacroCall › BinaryExpression › MacroCall
+   │  │ │ ││      │     │      │ │ │           └───────── MacroName · macroName         in Program › Assignment › QuoteExpression › ParenthesizedExpression › MacroCall › BeginStatement › MacroCall › BinaryExpression › MacroCall
+   │  │ │ ││      │     │      │ │ └───────────────────── PlusOp · operator             in Program › Assignment › QuoteExpression › ParenthesizedExpression › MacroCall › BeginStatement › MacroCall › BinaryExpression
+   │  │ │ ││      │     │      │ └─────────────────────── Number · number               in Program › Assignment › QuoteExpression › ParenthesizedExpression › MacroCall › BeginStatement › MacroCall › BinaryExpression
+   │  │ │ ││      │     │      └───────────────────────── MacroName · macroName         in Program › Assignment › QuoteExpression › ParenthesizedExpression › MacroCall › BeginStatement › MacroCall
+   │  │ │ ││      │     └──────────────────────────────── begin · keyword               in Program › Assignment › QuoteExpression › ParenthesizedExpression › MacroCall › BeginStatement
+   │  │ │ ││      └────────────────────────────────────── MacroName · macroName         in Program › Assignment › QuoteExpression › ParenthesizedExpression › MacroCall
+   │  │ │ │└───────────────────────────────────────────── "(" · punctuation             in Program › Assignment › QuoteExpression › ParenthesizedExpression
+   │  │ │ └────────────────────────────────────────────── ":" · operator                in Program › Assignment › QuoteExpression
+   │  │ └──────────────────────────────────────────────── "=" · operator                in Program › Assignment
+   │  └────────────────────────────────────────────────── VariableName · variableName   in Program › Assignment › AssignTarget
+54 │ @variables t x(t) p(..)
+   │ └────────┤ │ ││││ ││└┤└─ ")" · punctuation             in Program › MacroCall › CallExpression › ArgList
+   │          │ │ ││││ ││ └── ".." · operator               in Program › MacroCall › CallExpression › ArgList
+   │          │ │ ││││ │└──── "(" · punctuation             in Program › MacroCall › CallExpression › ArgList
+   │          │ │ ││││ └───── VariableName · variableName   in Program › MacroCall › CallExpression
+   │          │ │ │││└─────── ")" · punctuation             in Program › MacroCall › CallExpression › ArgList
+   │          │ │ ││└──────── VariableName · variableName   in Program › MacroCall › CallExpression › ArgList
+   │          │ │ │└───────── "(" · punctuation             in Program › MacroCall › CallExpression › ArgList
+   │          │ │ └────────── VariableName · variableName   in Program › MacroCall › CallExpression
+   │          │ └──────────── VariableName · variableName   in Program › MacroCall
+   │          └────────────── MacroName · macroName         in Program › MacroCall

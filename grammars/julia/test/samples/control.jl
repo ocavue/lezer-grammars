@@ -58,3 +58,8 @@ x = if flag; 1 else 2 end
 global counter = 0
 local tmp
 return
+r = try parse(Int, s) catch e nothing end
+m = :(module A
+    x = 1
+end)
+module B include("b.jl") end

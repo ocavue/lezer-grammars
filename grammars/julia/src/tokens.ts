@@ -59,6 +59,12 @@ import {
   POWER_OPERATORS,
   TIMES_OPERATORS,
   UNARY_OPERATORS,
+  RANGE_OPERATORS,
+  ASSIGN_OPERATORS,
+  OPERATOR_SUFFIXES,
+  UNICODE_MINUS,
+  PLUS_MINUS,
+  MINUS_PLUS,
   XOR,
   UNDERSCORE,
   UPPERCASE_A,
@@ -74,25 +80,14 @@ function addOperators(term: number, list: readonly string[]): void {
   for (const operator of list) operators.set(operator, term)
 }
 
-addOperators(terms.PlusOp, ['+', '-', '|', '++', ...PLUS_OPERATORS])
-addOperators(terms.TimesOp, ['*', '/', '//', '%', '\\', ...TIMES_OPERATORS])
-addOperators(terms.PowerOp, ['^', ...POWER_OPERATORS])
+addOperators(terms.PlusOp, ['+', '-', '|', '++'])
+addOperators(terms.TimesOp, ['*', '/', '//', '%', '\\'])
+addOperators(terms.PowerOp, ['^'])
 addOperators(terms.ShiftOp, ['<<', '>>', '>>>'])
-addOperators(terms.CompareOp, [
-  '==',
-  '!=',
-  '===',
-  '!==',
-  '<',
-  '<=',
-  '>',
-  '>=',
-  ...COMPARE_OPERATORS,
-])
+addOperators(terms.CompareOp, ['==', '!=', '===', '!==', '<', '<=', '>', '>='])
 addOperators(terms.SubtypeOp, ['<:', '>:'])
-addOperators(terms.ArrowOp, ['-->', '<--', '<-->', ...ARROW_OPERATORS])
+addOperators(terms.ArrowOp, ['-->', '<--', '<-->'])
 addOperators(terms.PipeOp, ['|>'])
-addOperators(terms.UnaryOp, [...UNARY_OPERATORS])
 addOperators(terms.UpdateOp, [
   ...['+', '-', '*', '/', '//', '\\', '^', '%', '<<', '>>', '>>>', '|', '&', DIVIDE, XOR].map(
     (op) => `${op}=`,
@@ -122,29 +117,72 @@ const undottable = new Set([
   terms.question,
   terms.arrowFunctionOp,
   terms.dollar,
-  terms.SubtypeOp,
 ])
 
 const maxOperatorLength = 4
 
-const unicodeOperators = new Set(
-  [
-    ...PLUS_OPERATORS,
-    ...TIMES_OPERATORS,
-    ...POWER_OPERATORS,
-    ...COMPARE_OPERATORS,
-    ...ARROW_OPERATORS,
-    ...UNARY_OPERATORS,
-  ].map((char) => char.codePointAt(0)),
-)
-const unaryOperators = new Set([...UNARY_OPERATORS].map((char) => char.codePointAt(0)))
+const unicodeOperatorClasses: readonly [readonly (readonly [number, number])[], number][] = [
+  [PLUS_OPERATORS, terms.PlusOp],
+  [TIMES_OPERATORS, terms.TimesOp],
+  [POWER_OPERATORS, terms.PowerOp],
+  [COMPARE_OPERATORS, terms.CompareOp],
+  [ARROW_OPERATORS, terms.ArrowOp],
+  [RANGE_OPERATORS, terms.dotDot],
+  [ASSIGN_OPERATORS, terms.UpdateOp],
+  [UNARY_OPERATORS, terms.UnaryOp],
+]
+
+function inRanges(ranges: readonly (readonly [number, number])[], char: number): boolean {
+  return ranges.some(([from, to]) => char >= from && char <= to)
+}
+
+function unicodeOperator(char: number): number | undefined {
+  if (char < LATIN_MIN) return undefined
+  return unicodeOperatorClasses.find(([ranges]) => inRanges(ranges, char))?.[1]
+}
+
+function isUnaryOperator(char: number): boolean {
+  return (
+    inRanges(UNARY_OPERATORS, char) ||
+    char === UNICODE_MINUS ||
+    char === PLUS_MINUS ||
+    char === MINUS_PLUS
+  )
+}
+
+const suffixable = new Set([
+  terms.PlusOp,
+  terms.TimesOp,
+  terms.PowerOp,
+  terms.ShiftOp,
+  terms.CompareOp,
+  terms.ArrowOp,
+  terms.PipeOp,
+  terms.SubtypeOp,
+])
+
+function suffixLength(input: InputStream, start: number): number {
+  let end = start
+  while (inRanges(OPERATOR_SUFFIXES, peek(input, end))) end++
+  return end - start
+}
 
 function matchOperator(input: InputStream, start: number): [number, number] | null {
   for (let length = maxOperatorLength; length > 0; length--) {
     const term = operators.get(readWord(input, start, start + length))
-    if (term !== undefined) return [term, length]
+    if (term !== undefined) return withSuffix(input, start, term, length)
   }
-  return null
+  const term = unicodeOperator(peek(input, start))
+  return term === undefined ? null : withSuffix(input, start, term, 1)
+}
+
+function withSuffix(
+  input: InputStream,
+  start: number,
+  term: number,
+  length: number,
+): [number, number] {
+  return [term, suffixable.has(term) ? length + suffixLength(input, start + length) : length]
 }
 
 export const opTokenizer: ExternalTokenizer = new ExternalTokenizer((input) => {
@@ -186,7 +224,7 @@ function isIdentifierStart(char: number): boolean {
     (char >= LOWERCASE_A && char <= LOWERCASE_Z) ||
     (char >= UPPERCASE_A && char <= UPPERCASE_Z) ||
     char === UNDERSCORE ||
-    (char >= LATIN_MIN && char !== BYTE_ORDER_MARK && !unicodeOperators.has(char))
+    (char >= LATIN_MIN && char !== BYTE_ORDER_MARK && unicodeOperator(char) === undefined)
   )
 }
 
@@ -388,7 +426,7 @@ function startsElement(input: InputStream, stack: Stack, offset: number): boolea
         next !== DASH
       )
     default:
-      return unaryOperators.has(char) && !isSpace(next)
+      return isUnaryOperator(char) && !isSpace(next)
   }
 }
 
@@ -469,7 +507,7 @@ function symbolOperatorLength(input: InputStream, start: number): number {
   let end = start
   while (
     end < start + 6 &&
-    (operatorSymbolChars.has(peek(input, end)) || unicodeOperators.has(peek(input, end)))
+    (operatorSymbolChars.has(peek(input, end)) || unicodeOperator(peek(input, end)) !== undefined)
   )
     end++
   return end
@@ -510,6 +548,11 @@ function followsNumber(input: InputStream): boolean {
 }
 
 function macroNameLength(input: InputStream, start = 0): number {
+  if (isMacroOperatorChar(peek(input, start + 1))) {
+    let end = start + 1
+    while (isMacroOperatorChar(peek(input, end))) end++
+    return end
+  }
   if (peek(input, start + 1) === DOT) return peek(input, start + 2) === DOT ? start + 3 : start + 2
   let end = start + 1
   while (true) {
@@ -519,6 +562,10 @@ function macroNameLength(input: InputStream, start = 0): number {
     if (peek(input, end) !== DOT || !isIdentifierStart(peek(input, end + 1))) return end
     end++
   }
+}
+
+function isMacroOperatorChar(char: number): boolean {
+  return char === LESS_THAN || char === GREATER_THAN || char === BANG
 }
 
 function digitsLength(input: InputStream, start: number, valid: (char: number) => boolean): number {

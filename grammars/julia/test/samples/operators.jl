@@ -33,3 +33,8 @@ arrow = a --> b
 pairs = :a => 1
 neg2 = -(1)
 ref = &x
+d = a − b
+e = a ⩵ b ⟹ c
+f = a <ₑ b
+g = x .<: Real
+h = a ⊕′ b

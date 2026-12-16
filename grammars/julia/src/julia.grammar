@@ -91,7 +91,7 @@ importItem { importPath importAlias? }
 
 importAlias { asKeyword (VariableName | MacroName) }
 
-importPath { importInterpolation[@name=UnaryExpression] { dollar (ParenthesizedExpression | VariableName) } | ImportPath { (dot | dotDot | ellipsis)* VariableName (dot VariableName)* (dot (MacroName | bareOperator))? } | MacroName | bareOperator }
+importPath { importInterpolation[@name=UnaryExpression] { dollar (ParenthesizedExpression | VariableName) } | ImportPath { (dot | dotDot | ellipsis)* VariableName (dot VariableName)* (dot (MacroName | bareOperator))? | (dot | dotDot | ellipsis)+ MacroName } | MacroName | bareOperator }
 
 ExportStatement { exportKeyword exportItem ("," exportItem)* }
 
@@ -99,7 +99,7 @@ PublicStatement { publicKeyword exportItem ("," exportItem)* }
 
 exportItem { VariableName | MacroName | bareOperator | PrefixedString | interpolatedName }
 
-ModuleDefinition { (moduleKeyword | baremoduleKeyword) ModuleName (sep body)? endKeyword }
+ModuleDefinition { (moduleKeyword | baremoduleKeyword) (ModuleName | interpolatedName) body endKeyword }
 
 ModuleName { identifier }
 
@@ -133,8 +133,8 @@ UnaryExpression { !prefix (PlusOp | bang | tilde | UnaryOp | amp) !prefix expr |
 
 BinaryExpression {
   expr !power PowerOp expr |
-  expr !times (TimesOp | amp) expr |
-  expr !plus PlusOp expr |
+  expr !times (TimesOp | amp) (expr | shortMacro) |
+  expr !plus PlusOp (expr | shortMacro) |
   expr !shift ShiftOp expr |
   expr !compare (CompareOp | inKeyword | isaKeyword) (expr | shortMacro) |
   expr !pipeL PipeOp (expr | shortMacro) |
@@ -153,9 +153,9 @@ RangeExpression { expr !range (rangeColon | dotDot) expr }
 
 TernaryExpression { expr !ternary question (expr | shortMacro) ternaryColon (expr | shortReturn | shortMacro) }
 
-PairExpression { expr !pair pairArrow (expr | shortMacro) }
+PairExpression { expr !pair pairArrow (expr | shortMacro | shortReturn) }
 
-ArrowFunction { expr !arrowFn arrowFunctionOp (expr | shortReturn) }
+ArrowFunction { expr !arrowFn arrowFunctionOp (expr | shortReturn | shortMacro) }
 
 WhereExpression { expr !where whereKeyword whereRight }
 
@@ -185,11 +185,11 @@ innerMacroArg { exprOrAssign | innerMacro | StructDefinition | shortReturn }
 
 shortMacro[@name=MacroCall] { macroHead !macroArgs shortMacroArg (spaceSep shortMacroArg)* }
 
-shortMacroArg { expr | shortMacro | shortReturn }
+shortMacroArg { expr | shortMacro | shortReturn | ModuleDefinition }
 
 logicMacro[@name=MacroCall] { macroHead !macroArgs logicMacroArg (spaceSep logicMacroArg)* }
 
-logicMacroArg { expr ~macroAssign | shortMacro | shortReturn | innerAssign }
+logicMacroArg { expr ~macroAssign | shortMacro | shortReturn | innerAssign | ModuleDefinition }
 
 ReturnExpression { returnKeyword !ret (exprOrTuple | Assignment) | bareReturnKeyword }
 
@@ -211,7 +211,7 @@ TypeName { identifier }
 primary {
   VariableName |
   bareMacro[@name=MacroCall] { bareMacroName | expr !member dot bareMacroName } |
-  OperatorCall[@name=CallExpression] { !low bareOperator !call ArgList } |
+  OperatorCall[@name=CallExpression] { !low (bareOperator | dotDot) !call ArgList } |
   Number |
   numberWord |
   Boolean |
@@ -276,7 +276,7 @@ parenContent { parenSep* (parenItem (parenSep+ parenItem)* parenSep*)? }
 
 parenSep { "," | ";" }
 
-parenItem { exprOrAssign compClause? | bareOperator | PrimitiveDefinition | AbstractDefinition | innerMacro compClause? | shortReturn | parenConst | parenGlobal | parenLocal | parenImport | StructDefinition }
+parenItem { exprOrAssign compClause? | bareOperator | dotDot | PrimitiveDefinition | AbstractDefinition | innerMacro compClause? | shortReturn | parenConst | parenGlobal | parenLocal | parenImport | StructDefinition | ModuleDefinition }
 
 parenConst[@name=ConstStatement] { constKeyword (globalKeyword | localKeyword)? exprOrAssign }
 
@@ -332,7 +332,7 @@ QuoteStatement { quoteKeyword body endKeyword }
 
 TryStatement { tryKeyword body CatchClause? ElseClause? FinallyClause? endKeyword }
 
-CatchClause { catchKeyword (VariableName? sep body)? }
+CatchClause { catchKeyword (VariableName body | sep body)? }
 
 FinallyClause { finallyKeyword body }
 
@@ -503,7 +503,7 @@ Interpolation { interpolationStart parenContent ")" }
 
   identifierStart { $[a-zA-Z_\u{A1}-\u{AB}\u{AD}-\u{D6}\u{D8}-\u{F6}\u{F8}-\u{218F}\u{2300}-\u{FEFE}\u{FF00}-\u{10FFFF}] }
 
-  MacroName { "@" (identifierStart identifierChar* ("." identifierStart identifierChar*)* | ".." | ".") }
+  MacroName { "@" (identifierStart identifierChar* ("." identifierStart identifierChar*)* | ".." | "." | $[<>!]+) }
 
 
   "," ";" ")" "]" "}"

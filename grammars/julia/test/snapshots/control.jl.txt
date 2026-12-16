@@ -249,3 +249,39 @@
 60 │ return
    │ └────┴─ return · keyword
    │         in Program › ReturnExpression
+61 │ r = try parse(Int, s) catch e nothing end
+   │ │ │ └─┤ └───┤│└─┤│ ││ └───┤ │ └─────┤ └─┴─ end · keyword                 in Program › Assignment › TryStatement
+   │ │ │   │     ││  ││ ││     │ │       └───── Nothing · keyword             in Program › Assignment › TryStatement › CatchClause
+   │ │ │   │     ││  ││ ││     │ └───────────── VariableName · variableName   in Program › Assignment › TryStatement › CatchClause
+   │ │ │   │     ││  ││ ││     └─────────────── catch · keyword               in Program › Assignment › TryStatement › CatchClause
+   │ │ │   │     ││  ││ │└───────────────────── ")" · punctuation             in Program › Assignment › TryStatement › CallExpression › ArgList
+   │ │ │   │     ││  ││ └────────────────────── VariableName · variableName   in Program › Assignment › TryStatement › CallExpression › ArgList
+   │ │ │   │     ││  │└──────────────────────── "," · punctuation             in Program › Assignment › TryStatement › CallExpression › ArgList
+   │ │ │   │     ││  └───────────────────────── VariableName · variableName   in Program › Assignment › TryStatement › CallExpression › ArgList
+   │ │ │   │     │└──────────────────────────── "(" · punctuation             in Program › Assignment › TryStatement › CallExpression › ArgList
+   │ │ │   │     └───────────────────────────── VariableName · variableName   in Program › Assignment › TryStatement › CallExpression
+   │ │ │   └─────────────────────────────────── try · keyword                 in Program › Assignment › TryStatement
+   │ │ └─────────────────────────────────────── "=" · operator                in Program › Assignment
+   │ └───────────────────────────────────────── VariableName · variableName   in Program › Assignment › AssignTarget
+62 │ m = :(module A
+   │ │ │ ││└────┤ └─ ModuleName · namespace        in Program › Assignment › QuoteExpression › ParenthesizedExpression › ModuleDefinition
+   │ │ │ ││     └─── module · keyword              in Program › Assignment › QuoteExpression › ParenthesizedExpression › ModuleDefinition
+   │ │ │ │└───────── "(" · punctuation             in Program › Assignment › QuoteExpression › ParenthesizedExpression
+   │ │ │ └────────── ":" · operator                in Program › Assignment › QuoteExpression
+   │ │ └──────────── "=" · operator                in Program › Assignment
+   │ └────────────── VariableName · variableName   in Program › Assignment › AssignTarget
+63 │     x = 1
+   │     │ │ └─ Number · number               in Program › Assignment › QuoteExpression › ParenthesizedExpression › ModuleDefinition › Assignment
+   │     │ └─── "=" · operator                in Program › Assignment › QuoteExpression › ParenthesizedExpression › ModuleDefinition › Assignment
+   │     └───── VariableName · variableName   in Program › Assignment › QuoteExpression › ParenthesizedExpression › ModuleDefinition › Assignment › AssignTarget
+64 │ end)
+   │ └─┤└─ ")" · punctuation   in Program › Assignment › QuoteExpression › ParenthesizedExpression
+   │   └── end · keyword       in Program › Assignment › QuoteExpression › ParenthesizedExpression › ModuleDefinition
+65 │ module B include("b.jl") end
+   │ └────┤ │ └─────┤│└────┤│ └─┴─ end · keyword                 in Program › ModuleDefinition
+   │      │ │       ││     │└───── ")" · punctuation             in Program › ModuleDefinition › CallExpression › ArgList
+   │      │ │       ││     └────── String · string               in Program › ModuleDefinition › CallExpression › ArgList
+   │      │ │       │└──────────── "(" · punctuation             in Program › ModuleDefinition › CallExpression › ArgList
+   │      │ │       └───────────── VariableName · variableName   in Program › ModuleDefinition › CallExpression
+   │      │ └───────────────────── ModuleName · namespace        in Program › ModuleDefinition
+   │      └─────────────────────── module · keyword              in Program › ModuleDefinition

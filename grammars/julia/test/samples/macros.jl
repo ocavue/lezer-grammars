@@ -42,3 +42,13 @@ end
 @sprintf("%d", 3)
 @__DIR__
 @views a[1:2] .= 0
+t = 0.01 * @elapsed for i in 1:2
+    sleep(0)
+end
+if !(@isdefined counter)
+    counter = 0
+end
+isdefined(Main, :Docs2) || @eval Main module Docs2 end
+@> using Random
+ex = :(@parent begin @child 1 + @grandchild 10 end)
+@variables t x(t) p(..)
