@@ -6,3 +6,6 @@ string topic /robot/pose
 string S="a#b"
 string label "unfinished
 uint8 code
+string suffix "ab"cd
+string PREFIX='ab'cd
+string spaced "ab" cd # tail
