@@ -1,0 +1,11 @@
+export const TAB = 9
+export const SPACE = 32
+export const LF = 10
+export const CR = 13
+export const SLASH = 47
+export const STAR = 42
+export const HASH = 35
+export const COLON = 58
+export const COMMA = 44
+export const CLOSE_BRACE = 125
+export const CLOSE_BRACKET = 93
