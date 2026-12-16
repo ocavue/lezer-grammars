@@ -3,7 +3,7 @@
 @skip { space | Comment }
 
 Rule { FunctionName Parameters (kw<"if"> expression)? ";" }
-RuleType { contextual<"type"> FunctionName Parameters ";" }
+RuleType { kw<"type"> FunctionName Parameters ";" }
 Query { "?=" expression ";" }
 
 ResourceBlock {
@@ -17,7 +17,7 @@ ShorthandRule { String kw<"if"> String (contextual<"on"> String)? ";" }
 
 Parameters { "(" commaSep<Parameter> ")" }
 Parameter { expression (":" pattern)? }
-pattern { TypeName Dictionary? | Dictionary | List | String | Number | Boolean }
+pattern { TypeName Dictionary? | Dictionary | List | String | SignedNumber | Number | Boolean }
 Arguments { "(" commaSep<argument> ")" }
 argument { expression | KeywordArgument }
 KeywordArgument { PropertyName ":" expression }
@@ -45,19 +45,28 @@ InstancePattern { TypeName Dictionary }
 BuiltinCall { (kw<"forall"> | kw<"print"> | kw<"debug">) Arguments }
 Call { FunctionName Arguments }
 NewExpression { kw<"new"> TypeName Arguments }
-Member { "." (PropertyName | Call | ParenthesizedExpression) }
+MethodCall[@name=Call] { MethodName Arguments }
+Member { "." (PropertyName | MethodCall | ParenthesizedExpression) }
 
 List { "[" commaSep<expression | Rest> "]" }
 Rest { "*" VariableName }
 Dictionary { "{" commaSep<Property> "}" }
-Property { PropertyName (":" expression)? | String ":" expression }
+Property { ShorthandName | (PropertyName | String) ":" expression }
 
 VariableName { identifier }
 FunctionName { identifier }
-PropertyName { identifier }
+ShorthandName[@name=PropertyName] { identifier }
+PropertyName { fieldName }
+MethodName[@name=FunctionName] { fieldName }
+fieldName {
+  identifier | word<"type"> | word<"cut"> | word<"debug"> | word<"print"> |
+  word<"in"> | word<"forall"> | word<"if"> | word<"and"> | word<"or"> |
+  word<"not"> | word<"new"> | word<"matches">
+}
 TypeName { identifier }
 Boolean { @specialize<identifier, "true" | "false"> }
-kw<word> { @specialize[@name={word}]<identifier, word> }
+word<text> { @specialize<identifier, text> }
+kw[@name={text}]<text> { word<text> }
 contextual<word> { @extend[@name={word}]<identifier, word> }
 
 @tokens {
@@ -67,7 +76,7 @@ contextual<word> { @extend[@name={word}]<identifier, word> }
   name { (@asciiLetter | "_" | unicode) (@asciiLetter | @digit | "_" | unicode)* }
   identifier { name ("::" name)* "?"? }
   String { '"' (!["\\\r\n] | "\\" ![\r\n])* '"' }
-  Number { @digit+ ("." @digit+)? ($[eE] $[+\-]? @digit+)? }
+  Number { @digit+ ("." @digit*)? ($[eE] $[+\-]? @digit+)? }
   CompareOp { "==" | "!=" | "<" | "<=" | ">" | ">=" }
   AddOp { "+" | "-" }
   MultiplyOp { "*" | "/" }
