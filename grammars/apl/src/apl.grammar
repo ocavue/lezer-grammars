@@ -2,8 +2,12 @@
 
 topItem { TraditionalFunction | Statement }
 
-TraditionalFunction { "∇" Header newline (Statement? (newline | Diamond))* "∇" }
-Header { Expression (";" (VariableName | SystemName))* }
+TraditionalFunction {
+  "∇" Header newline (LocalsLine? newline)* (Statement (newline | Diamond)+)* "∇"
+}
+Header { Expression local* }
+LocalsLine { local+ }
+local { ";" (VariableName | SystemName) }
 
 Statement { Label statementBody? | statementBody }
 Label { VariableName ":" }
