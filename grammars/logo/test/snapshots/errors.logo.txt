@@ -1,22 +1,102 @@
-1 │ ]
-  │ └─ "]" · punctuation
-  │    in Program › ⚠
-2 │ print "next
-  │ └───┤ └───┴─ String · string
-  │     └─────── Command · variableName
-  │              in Program
-3 │ }
-  │ └─ "}" · punctuation
-  │    in Program › ⚠
-4 │ show [ok]
-  │ └──┤ │└┤└─ "]" · punctuation        in Program › List
-  │    │ │ └── Command · variableName   in Program › List
-  │    │ └──── "[" · punctuation        in Program › List
-  │    └────── Command · variableName   in Program
-5 │ )
-  │ └─ ")" · punctuation
-  │    in Program › ⚠
-6 │ forward 10
-  │ └─────┤ └┴─ Number · number
-  │       └──── Command · variableName
-  │             in Program
+ 1 │ ]
+   │ └─ "]" · punctuation
+   │    in Program › ⚠
+ 2 │ print "next
+   │ └───┤ └───┴─ String · string
+   │     └─────── Command · variableName
+   │              in Program
+ 3 │ }
+   │ └─ "}" · punctuation
+   │    in Program › ⚠
+ 4 │ show [ok]
+   │ └──┤ │└┤└─ "]" · punctuation        in Program › List
+   │    │ │ └── Command · variableName   in Program › List
+   │    │ └──── "[" · punctuation        in Program › List
+   │    └────── Command · variableName   in Program
+ 5 │ )
+   │ └─ ")" · punctuation
+   │    in Program › ⚠
+ 6 │ forward 10
+   │ └─────┤ └┴─ Number · number
+   │       └──── Command · variableName
+   │             in Program
+ 7 │ to spilled
+   │ └┤ └─────┤└─ ParameterList
+   │  │       └── ProcedureName · variableName.definition
+   │  └────────── To · keyword
+   │              in Program › ProcedureDefinition
+ 8 │   show [unfinished
+   │   └──┤ │└────────┴─ Command · variableName   in Program › ProcedureDefinition › List
+   │      │ └─────────── "[" · punctuation        in Program › ProcedureDefinition › List
+   │      └───────────── Command · variableName   in Program › ProcedureDefinition
+ 9 │ end
+   │ └─┴─ End · keyword   in Program › ProcedureDefinition
+   │ └─── ⚠               in Program › ProcedureDefinition › List
+10 │ show 19
+   │ └──┤ └┴─ Number · number
+   │    └──── Command · variableName
+   │          in Program
+11 │ to intact
+   │ └┤ └────┤└─ ParameterList
+   │  │      └── ProcedureName · variableName.definition
+   │  └───────── To · keyword
+   │             in Program › ProcedureDefinition
+12 │ end
+   │ └─┴─ End · keyword
+   │      in Program › ProcedureDefinition
+13 │ to nested
+   │ └┤ └────┤└─ ParameterList
+   │  │      └── ProcedureName · variableName.definition
+   │  └───────── To · keyword
+   │             in Program › ProcedureDefinition
+14 │   show (list {blue [green
+   │   └──┤ │└──┤ │└──┤ │└───┴─ Command · variableName   in Program › ProcedureDefinition › ParenthesizedExpression › Array › List
+   │      │ │   │ │   │ └────── "[" · punctuation        in Program › ProcedureDefinition › ParenthesizedExpression › Array › List
+   │      │ │   │ │   └──────── Command · variableName   in Program › ProcedureDefinition › ParenthesizedExpression › Array
+   │      │ │   │ └──────────── "{" · punctuation        in Program › ProcedureDefinition › ParenthesizedExpression › Array
+   │      │ │   └────────────── Command · variableName   in Program › ProcedureDefinition › ParenthesizedExpression
+   │      │ └────────────────── "(" · punctuation        in Program › ProcedureDefinition › ParenthesizedExpression
+   │      └──────────────────── Command · variableName   in Program › ProcedureDefinition
+15 │ end
+   │ └─┴─ End · keyword   in Program › ProcedureDefinition
+   │ └─── ⚠               in Program › ProcedureDefinition › ParenthesizedExpression
+16 │ print "after
+   │ └───┤ └────┴─ String · string
+   │     └──────── Command · variableName
+   │               in Program
+17 │ to faulty :a [wrong] 1 :late
+   │ └┤ └────┤ └┤ │└───┤│ │ └───┴─ VariableName · variableName               in Program
+   │  │      │  │ ││   ││ │ └───── ⚠                                         in Program › ProcedureDefinition
+   │  │      │  │ ││   ││ └─────── Number · number                           in Program › ProcedureDefinition › ParameterList
+   │  │      │  │ ││   │└───────── "]" · punctuation                         in Program › ProcedureDefinition › ParameterList › OptionalParameter
+   │  │      │  │ ││   └────────── Command · variableName                    in Program › ProcedureDefinition › ParameterList › OptionalParameter
+   │  │      │  │ │└────────────── ⚠                                         in Program › ProcedureDefinition › ParameterList › OptionalParameter
+   │  │      │  │ └─────────────── "[" · punctuation                         in Program › ProcedureDefinition › ParameterList › OptionalParameter
+   │  │      │  └───────────────── VariableName · variableName               in Program › ProcedureDefinition › ParameterList
+   │  │      └──────────────────── ProcedureName · variableName.definition   in Program › ProcedureDefinition
+   │  └─────────────────────────── To · keyword                              in Program › ProcedureDefinition
+18 │ end
+   │ └─┴─ End · keyword
+   │      in Program › ⚠
+19 │ show 42
+   │ └──┤ └┴─ Number · number
+   │    └──── Command · variableName
+   │          in Program
+20 │ to order [:tail] [:extra 4]
+   │ └┤ └───┤ │└───┤│ │└────┤ │└─ "]" · punctuation                         in Program › List
+   │  │     │ │    ││ │     │ └── Number · number                           in Program › List
+   │  │     │ │    ││ │     └──── VariableName · variableName               in Program › List
+   │  │     │ │    ││ └────────── "[" · punctuation                         in Program › List
+   │  │     │ │    ││ └────────── ⚠                                         in Program › ProcedureDefinition
+   │  │     │ │    │└──────────── "]" · punctuation                         in Program › ProcedureDefinition › ParameterList › RestParameter
+   │  │     │ │    └───────────── VariableName · variableName               in Program › ProcedureDefinition › ParameterList › RestParameter
+   │  │     │ └────────────────── "[" · punctuation                         in Program › ProcedureDefinition › ParameterList › RestParameter
+   │  │     └──────────────────── ProcedureName · variableName.definition   in Program › ProcedureDefinition
+   │  └────────────────────────── To · keyword                              in Program › ProcedureDefinition
+21 │ end
+   │ └─┴─ End · keyword
+   │      in Program › ⚠
+22 │ print "done
+   │ └───┤ └───┴─ String · string
+   │     └─────── Command · variableName
+   │              in Program

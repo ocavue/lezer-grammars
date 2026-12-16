@@ -6,6 +6,7 @@ export const logoHighlighting: NodePropSource = styleTags({
   'To End': tags.definitionKeyword,
   Control: tags.controlKeyword,
   ProcedureName: tags.definition(tags.function(tags.variableName)),
+  DataWord: tags.string,
   Command: tags.function(tags.variableName),
   VariableName: tags.variableName,
   String: tags.string,

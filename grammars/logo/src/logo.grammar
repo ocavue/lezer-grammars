@@ -2,34 +2,34 @@
 
 ProcedureDefinition { To ProcedureName ParameterList newline (item | newline)* End }
 ProcedureName { word | Control }
-ParameterList { (VariableName | List | Number)* }
+ParameterList { VariableName* OptionalParameter* RestParameter? Number? }
+OptionalParameter { "[" VariableName data+ "]" }
+RestParameter { "[" VariableName "]" }
 
-item { Command | Control | VariableName | String | Number | Operator | List | Array | ParenthesizedExpression }
+item { atom | List<"]"> | Array<"}"> | ParenthesizedExpression<")"> }
+atom { Command | Control | VariableName | String | Number | Operator }
 Command { word }
-nested { item | To | End | newline }
-List { "[" nested* "]" }
-Array { "{" nested* "}" Origin? }
-ParenthesizedExpression { "(" nested* ")" }
+String { quoted | joined more* tail }
+
+data { atom | To | DataWord | newline | group }
+group { List<("]" | missing)> | Array<("}" | missing)> }
+List<close> { "[" data* close }
+Array<close> { "{" data* close Origin? }
+ParenthesizedExpression<close> { "(" (atom | group | ParenthesizedExpression<(")" | missing)> | To | newline)* close }
 
 @skip { space | Comment | Continuation }
 
-@external specialize { word } specialize from "./tokens.ts" { To, End, Control }
+@external tokens words from "./tokens.ts" {
+  word, To, End, Control, VariableName, Number, DataWord, Origin,
+  quoted, joined, more, tail, Comment, missing
+}
 
 @tokens {
   "[" "]" "{" "}" "(" ")"
   space { $[ \t\u{FEFF}]+ }
   newline { "\r\n" | $[\r\n] }
-  Comment { ";" ![\r\n]* }
-  Continuation { "~" $[ \t]* newline }
-  escaped { "\\" _ | "|" (![|\\\r\n] | "\\" _)* "|" }
-  part { ![ \t\r\n\u{FEFF}()\[\]{};|\\+*/=<>~\-] | escaped }
-  word { (![ \t\r\n\u{FEFF}()\[\]{};|\\+*/=<>~\-":@0-9] | escaped) part* }
-  String { '"' (![ \t\r\n\u{FEFF}()\[\]{};|\\~] | escaped)* }
-  VariableName { ":" part+ }
-  Number { (@digit+ ("." @digit*)? | "." @digit+) ($[eE] $[+\-]? @digit+)? }
-  Origin { "@" "-"? @digit+ }
+  Continuation { "~" newline }
   Operator { $[+*/=<>\-] | "<>" | "<=" | ">=" }
-  @precedence { Number, word }
 }
 
 @external propSource logoHighlighting from "./highlight.ts"
