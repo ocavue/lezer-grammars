@@ -1,0 +1,137 @@
+ 1 │ # Build and test a Go service.
+   │ └────────────────────────────┴─ Comment · comment
+   │                                 in Makefile
+ 2 │
+ 3 │ APP := server
+   │ └─┤ └┤ └────┴─ Value
+   │   │  └──────── AssignOp · operator
+   │   └─────────── VariableName · variableName.definition
+   │                in Makefile › VariableAssignment
+ 4 │ VERSION ?= $(shell git describe --tags --always)
+   │ └─────┤ └┤ └┤└───┤                             └─ ")" · punctuation                        in Makefile › VariableAssignment › Value › FunctionCall
+   │       │  │  │    └─────────────────────────────── FunctionName · variableName              in Makefile › VariableAssignment › Value › FunctionCall
+   │       │  │  └──────────────────────────────────── "$(" · punctuation                       in Makefile › VariableAssignment › Value › FunctionCall
+   │       │  └─────────────────────────────────────── AssignOp · operator                      in Makefile › VariableAssignment
+   │       └────────────────────────────────────────── VariableName · variableName.definition   in Makefile › VariableAssignment
+ 5 │ GOFLAGS += -trimpath
+   │ └─────┤ └┤ └───────┴─ Value
+   │       │  └─────────── AssignOp · operator
+   │       └────────────── VariableName · variableName.definition
+   │                       in Makefile › VariableAssignment
+ 6 │ SRCS := $(wildcard cmd/*.go internal/**/*.go)
+   │ └──┤ └┤ └┤└──────┤                          └─ ")" · punctuation                        in Makefile › VariableAssignment › Value › FunctionCall
+   │    │  │  │       └──────────────────────────── FunctionName · variableName              in Makefile › VariableAssignment › Value › FunctionCall
+   │    │  │  └──────────────────────────────────── "$(" · punctuation                       in Makefile › VariableAssignment › Value › FunctionCall
+   │    │  └─────────────────────────────────────── AssignOp · operator                      in Makefile › VariableAssignment
+   │    └────────────────────────────────────────── VariableName · variableName.definition   in Makefile › VariableAssignment
+ 7 │
+ 8 │ ifeq ($(OS),Windows_NT)
+   │ └──┤ │└┤└┤││          └─ ")" · punctuation             in Makefile › Conditional › IfDirective
+   │    │ │ │ ││└──────────── "," · punctuation             in Makefile › Conditional › IfDirective
+   │    │ │ │ │└───────────── ")" · punctuation             in Makefile › Conditional › IfDirective › VariableReference
+   │    │ │ │ └────────────── VariableName · variableName   in Makefile › Conditional › IfDirective › VariableReference
+   │    │ │ └──────────────── "$(" · punctuation            in Makefile › Conditional › IfDirective › VariableReference
+   │    │ └────────────────── "(" · punctuation             in Makefile › Conditional › IfDirective
+   │    └──────────────────── Keyword · keyword             in Makefile › Conditional › IfDirective
+ 9 │   EXT := .exe
+   │   └─┤ └┤ └──┴─ Value
+   │     │  └────── AssignOp · operator
+   │     └───────── VariableName · variableName.definition
+   │                in Makefile › Conditional › VariableAssignment
+10 │ else
+   │ └──┴─ Keyword · keyword
+   │       in Makefile › Conditional › ElseDirective
+11 │   EXT :=
+   │   └─┤ └┴─ AssignOp · operator
+   │     └──── VariableName · variableName.definition
+   │           in Makefile › Conditional › VariableAssignment
+12 │ endif
+   │ └───┴─ Keyword · keyword
+   │        in Makefile › Conditional › EndifDirective
+13 │
+14 │ .PHONY: all test clean
+   │ └────┤│ └─┤ └──┤ └───┴─ Prerequisite         in Makefile › Rule › Prerequisites
+   │      ││   │    └─────── Prerequisite         in Makefile › Rule › Prerequisites
+   │      ││   └──────────── Prerequisite         in Makefile › Rule › Prerequisites
+   │      │└──────────────── ":" · punctuation    in Makefile › Rule
+   │      └───────────────── Target · labelName   in Makefile › Rule › Targets
+15 │
+16 │ all: bin/$(APP)$(EXT)
+   │ └─┤│     └┤└─┤│└┤└─┤└─ ")" · punctuation             in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │   ││      │  ││ │  └── VariableName · variableName   in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │   ││      │  ││ └───── "$(" · punctuation            in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │   ││      │  │└─────── ")" · punctuation             in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │   ││      │  └──────── VariableName · variableName   in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │   ││      └─────────── "$(" · punctuation            in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │   │└────────────────── ":" · punctuation             in Makefile › Rule
+   │   └─────────────────── Target · labelName            in Makefile › Rule › Targets
+17 │
+18 │ bin/%$(EXT): $(SRCS) | bin
+   │ └───┤└┤└─┤││ └┤└──┤│ │ └─┴─ Prerequisite                  in Makefile › Rule › Prerequisites
+   │     │ │  │││  │   ││ └───── "|" · punctuation             in Makefile › Rule
+   │     │ │  │││  │   │└─────── ")" · punctuation             in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │     │ │  │││  │   └──────── VariableName · variableName   in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │     │ │  │││  └──────────── "$(" · punctuation            in Makefile › Rule › Prerequisites › Prerequisite › VariableReference
+   │     │ │  ││└─────────────── ":" · punctuation             in Makefile › Rule
+   │     │ │  │└──────────────── ")" · punctuation             in Makefile › Rule › Targets › Target › VariableReference
+   │     │ │  └───────────────── VariableName · variableName   in Makefile › Rule › Targets › Target › VariableReference
+   │     │ └──────────────────── "$(" · punctuation            in Makefile › Rule › Targets › Target › VariableReference
+   │     └────────────────────── Target · labelName            in Makefile › Rule › Targets
+19 │ →@echo "  BUILD $@ ($(VERSION))"
+   │  │              ││  └┤└─────┤└─ ")" · punctuation             in Makefile › Rule › Recipe › VariableReference
+   │  │              ││   │      └── VariableName · variableName   in Makefile › Rule › Recipe › VariableReference
+   │  │              ││   └───────── "$(" · punctuation            in Makefile › Rule › Recipe › VariableReference
+   │  │              │└───────────── VariableName · variableName   in Makefile › Rule › Recipe › VariableReference
+   │  │              └────────────── "$" · punctuation             in Makefile › Rule › Recipe › VariableReference
+   │  └───────────────────────────── RecipePrefix · keyword        in Makefile › Rule › Recipe
+20 │ →go build $(GOFLAGS) -ldflags "-X main.version=$(VERSION)" -o $@ ./cmd/$*
+   │           └┤└─────┤│                           └┤└─────┤│     ││       │└─ VariableName · variableName
+   │            │      ││                            │      ││     ││       └── "$" · punctuation
+   │            │      ││                            │      ││     │└────────── VariableName · variableName
+   │            │      ││                            │      ││     └─────────── "$" · punctuation
+   │            │      ││                            │      │└───────────────── ")" · punctuation
+   │            │      ││                            │      └────────────────── VariableName · variableName
+   │            │      ││                            └───────────────────────── "$(" · punctuation
+   │            │      │└────────────────────────────────────────────────────── ")" · punctuation
+   │            │      └─────────────────────────────────────────────────────── VariableName · variableName
+   │            └────────────────────────────────────────────────────────────── "$(" · punctuation
+   │                                                                            in Makefile › Rule › Recipe › VariableReference
+21 │
+22 │ bin:
+   │ └─┤└─ ":" · punctuation    in Makefile › Rule
+   │   └── Target · labelName   in Makefile › Rule › Targets
+23 │ →mkdir -p $@
+   │           │└─ VariableName · variableName
+   │           └── "$" · punctuation
+   │               in Makefile › Rule › Recipe › VariableReference
+24 │
+25 │ test:
+   │ └──┤└─ ":" · punctuation    in Makefile › Rule
+   │    └── Target · labelName   in Makefile › Rule › Targets
+26 │ →go test -race ./...
+   │  └─────────────────┴─ Recipe
+   │                       in Makefile › Rule
+27 │
+28 │ clean:
+   │ └───┤└─ ":" · punctuation    in Makefile › Rule
+   │     └── Target · labelName   in Makefile › Rule › Targets
+29 │ →$(RM) -r bin
+   │  └┤└┤└─ ")" · punctuation
+   │   │ └── VariableName · variableName
+   │   └──── "$(" · punctuation
+   │         in Makefile › Rule › Recipe › VariableReference
+30 │
+31 │ define HELP
+   │ └────┤ └──┴─ VariableName · variableName.definition
+   │      └────── Keyword · keyword
+   │              in Makefile › DefineDirective
+32 │ Targets: all, test, clean
+   │ └───────────────────────┴─ DefineBody
+   │                            in Makefile › DefineDirective
+33 │ endef
+   │ └───┴─ Keyword · keyword
+   │        in Makefile › DefineDirective
+34 │ export HELP
+   │ └────┤ └──┴─ VariableName · variableName
+   │      └────── Keyword · keyword
+   │              in Makefile › ExportDirective

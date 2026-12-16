@@ -1,0 +1,44 @@
+# Schema
+"""
+A book in the catalog.
+"""
+type Book implements Node @key(fields: "id") {
+  id: ID!
+  title: String!
+  author: Author
+  tags: [String!]! @deprecated(reason: "Use `labels`.")
+  price(currency: Currency = USD): Float
+}
+
+enum Currency {
+  USD
+  EUR
+}
+
+input BookFilter {
+  query: String
+  minPrice: Float = 0
+}
+
+# Operations
+query Books($filter: BookFilter, $first: Int = 10) {
+  books(filter: $filter, first: $first) {
+    ...BookFields
+    author {
+      name
+    }
+  }
+}
+
+mutation Rename($id: ID!, $title: String!) {
+  renameBook(id: $id, title: $title) {
+    id
+    title
+  }
+}
+
+fragment BookFields on Book {
+  id
+  title
+  price(currency: EUR)
+}

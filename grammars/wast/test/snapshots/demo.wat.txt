@@ -1,0 +1,267 @@
+ 1 │ ;; Sum an array of i32 values in linear memory
+   │ └────────────────────────────────────────────┴─ LineComment · comment
+   │                                                 in Module
+ 2 │ (module
+   │ │└────┴─ Keyword · keyword
+   │ └─────── "(" · punctuation
+   │          in Module › App
+ 3 │   (import "env" "log" (func $log (param i32)))
+   │   │└────┤ └───┤ └───┤ │└──┤ └──┤ │└───┤ └─┤││└─ ")" · punctuation           in Module › App › App
+   │   │     │     │     │ │   │    │ │    │   ││└── ")" · punctuation           in Module › App › App › App
+   │   │     │     │     │ │   │    │ │    │   │└─── ")" · punctuation           in Module › App › App › App › App
+   │   │     │     │     │ │   │    │ │    │   └──── Type · typeName             in Module › App › App › App › App
+   │   │     │     │     │ │   │    │ │    └──────── Keyword · keyword           in Module › App › App › App › App
+   │   │     │     │     │ │   │    │ └───────────── "(" · punctuation           in Module › App › App › App › App
+   │   │     │     │     │ │   │    └─────────────── Identifier · variableName   in Module › App › App › App
+   │   │     │     │     │ │   └──────────────────── Keyword · keyword           in Module › App › App › App
+   │   │     │     │     │ └──────────────────────── "(" · punctuation           in Module › App › App › App
+   │   │     │     │     └────────────────────────── String · string             in Module › App › App
+   │   │     │     └──────────────────────────────── String · string             in Module › App › App
+   │   │     └────────────────────────────────────── Keyword · keyword           in Module › App › App
+   │   └──────────────────────────────────────────── "(" · punctuation           in Module › App › App
+ 4 │   (memory (export "memory") 1)
+   │   │└────┤ │└────┤ └──────┤│ │└─ ")" · punctuation   in Module › App › App
+   │   │     │ │     │        ││ └── Number · number     in Module › App › App
+   │   │     │ │     │        │└──── ")" · punctuation   in Module › App › App › App
+   │   │     │ │     │        └───── String · string     in Module › App › App › App
+   │   │     │ │     └────────────── Keyword · keyword   in Module › App › App › App
+   │   │     │ └──────────────────── "(" · punctuation   in Module › App › App › App
+   │   │     └────────────────────── Keyword · keyword   in Module › App › App
+   │   └──────────────────────────── "(" · punctuation   in Module › App › App
+ 5 │   (global $calls (mut i32) (i32.const 0))
+   │   │└────┤ └────┤ │└─┤ └─┤│ │└───────┤ ││└─ ")" · punctuation           in Module › App › App
+   │   │     │      │ │  │   ││ │        │ │└── ")" · punctuation           in Module › App › App › App
+   │   │     │      │ │  │   ││ │        │ └─── Number · number             in Module › App › App › App
+   │   │     │      │ │  │   ││ │        └───── Keyword · keyword           in Module › App › App › App
+   │   │     │      │ │  │   ││ └────────────── "(" · punctuation           in Module › App › App › App
+   │   │     │      │ │  │   │└──────────────── ")" · punctuation           in Module › App › App › App
+   │   │     │      │ │  │   └───────────────── Type · typeName             in Module › App › App › App
+   │   │     │      │ │  └───────────────────── Keyword · keyword           in Module › App › App › App
+   │   │     │      │ └──────────────────────── "(" · punctuation           in Module › App › App › App
+   │   │     │      └────────────────────────── Identifier · variableName   in Module › App › App
+   │   │     └───────────────────────────────── Keyword · keyword           in Module › App › App
+   │   └─────────────────────────────────────── "(" · punctuation           in Module › App › App
+ 6 │   (data (i32.const 0) "\01\00\00\00\02\00\00\00\03\00\00\00")
+   │   │└──┤ │└───────┤ ││ └────────────────────────────────────┤└─ ")" · punctuation   in Module › App › App
+   │   │   │ │        │ ││                                      └── String · string     in Module › App › App
+   │   │   │ │        │ │└───────────────────────────────────────── ")" · punctuation   in Module › App › App › App
+   │   │   │ │        │ └────────────────────────────────────────── Number · number     in Module › App › App › App
+   │   │   │ │        └──────────────────────────────────────────── Keyword · keyword   in Module › App › App › App
+   │   │   │ └───────────────────────────────────────────────────── "(" · punctuation   in Module › App › App › App
+   │   │   └─────────────────────────────────────────────────────── Keyword · keyword   in Module › App › App
+   │   └─────────────────────────────────────────────────────────── "(" · punctuation   in Module › App › App
+ 7 │
+ 8 │   (func $sum (export "sum") (param $ptr i32) (param $len i32) (result i32)
+   │   │└──┤ └──┤ │└────┤ └───┤│ │└───┤ └──┤ └─┤│ │└───┤ └──┤ └─┤│ │└────┤ └─┤└─ ")" · punctuation           in Module › App › App › App
+   │   │   │    │ │     │     ││ │    │    │   ││ │    │    │   ││ │     │   └── Type · typeName             in Module › App › App › App
+   │   │   │    │ │     │     ││ │    │    │   ││ │    │    │   ││ │     └────── Keyword · keyword           in Module › App › App › App
+   │   │   │    │ │     │     ││ │    │    │   ││ │    │    │   ││ └──────────── "(" · punctuation           in Module › App › App › App
+   │   │   │    │ │     │     ││ │    │    │   ││ │    │    │   │└────────────── ")" · punctuation           in Module › App › App › App
+   │   │   │    │ │     │     ││ │    │    │   ││ │    │    │   └─────────────── Type · typeName             in Module › App › App › App
+   │   │   │    │ │     │     ││ │    │    │   ││ │    │    └─────────────────── Identifier · variableName   in Module › App › App › App
+   │   │   │    │ │     │     ││ │    │    │   ││ │    └──────────────────────── Keyword · keyword           in Module › App › App › App
+   │   │   │    │ │     │     ││ │    │    │   ││ └───────────────────────────── "(" · punctuation           in Module › App › App › App
+   │   │   │    │ │     │     ││ │    │    │   │└─────────────────────────────── ")" · punctuation           in Module › App › App › App
+   │   │   │    │ │     │     ││ │    │    │   └──────────────────────────────── Type · typeName             in Module › App › App › App
+   │   │   │    │ │     │     ││ │    │    └──────────────────────────────────── Identifier · variableName   in Module › App › App › App
+   │   │   │    │ │     │     ││ │    └───────────────────────────────────────── Keyword · keyword           in Module › App › App › App
+   │   │   │    │ │     │     ││ └────────────────────────────────────────────── "(" · punctuation           in Module › App › App › App
+   │   │   │    │ │     │     │└──────────────────────────────────────────────── ")" · punctuation           in Module › App › App › App
+   │   │   │    │ │     │     └───────────────────────────────────────────────── String · string             in Module › App › App › App
+   │   │   │    │ │     └─────────────────────────────────────────────────────── Keyword · keyword           in Module › App › App › App
+   │   │   │    │ └───────────────────────────────────────────────────────────── "(" · punctuation           in Module › App › App › App
+   │   │   │    └─────────────────────────────────────────────────────────────── Identifier · variableName   in Module › App › App
+   │   │   └──────────────────────────────────────────────────────────────────── Keyword · keyword           in Module › App › App
+   │   └──────────────────────────────────────────────────────────────────────── "(" · punctuation           in Module › App › App
+ 9 │     (local $total i32)
+   │     │└───┤ └────┤ └─┤└─ ")" · punctuation
+   │     │    │      │   └── Type · typeName
+   │     │    │      └────── Identifier · variableName
+   │     │    └───────────── Keyword · keyword
+   │     └────────────────── "(" · punctuation
+   │                         in Module › App › App › App
+10 │     (local $end i32)
+   │     │└───┤ └──┤ └─┤└─ ")" · punctuation
+   │     │    │    │   └── Type · typeName
+   │     │    │    └────── Identifier · variableName
+   │     │    └─────────── Keyword · keyword
+   │     └──────────────── "(" · punctuation
+   │                       in Module › App › App › App
+11 │     (local.set $end (i32.add (local.get $ptr) (i32.shl (local.get $len) (i32.const 2))))
+   │     │└───────┤ └──┤ │└─────┤ │└───────┤ └──┤│ │└─────┤ │└───────┤ └──┤│ │└───────┤ ││││└─ ")" · punctuation           in Module › App › App › App
+   │     │        │    │ │      │ │        │    ││ │      │ │        │    ││ │        │ │││└── ")" · punctuation           in Module › App › App › App › App
+   │     │        │    │ │      │ │        │    ││ │      │ │        │    ││ │        │ ││└─── ")" · punctuation           in Module › App › App › App › App › App
+   │     │        │    │ │      │ │        │    ││ │      │ │        │    ││ │        │ │└──── ")" · punctuation           in Module › App › App › App › App › App › App
+   │     │        │    │ │      │ │        │    ││ │      │ │        │    ││ │        │ └───── Number · number             in Module › App › App › App › App › App › App
+   │     │        │    │ │      │ │        │    ││ │      │ │        │    ││ │        └─────── Keyword · keyword           in Module › App › App › App › App › App › App
+   │     │        │    │ │      │ │        │    ││ │      │ │        │    ││ └──────────────── "(" · punctuation           in Module › App › App › App › App › App › App
+   │     │        │    │ │      │ │        │    ││ │      │ │        │    │└────────────────── ")" · punctuation           in Module › App › App › App › App › App › App
+   │     │        │    │ │      │ │        │    ││ │      │ │        │    └─────────────────── Identifier · variableName   in Module › App › App › App › App › App › App
+   │     │        │    │ │      │ │        │    ││ │      │ │        └──────────────────────── Keyword · keyword           in Module › App › App › App › App › App › App
+   │     │        │    │ │      │ │        │    ││ │      │ └───────────────────────────────── "(" · punctuation           in Module › App › App › App › App › App › App
+   │     │        │    │ │      │ │        │    ││ │      └─────────────────────────────────── Keyword · keyword           in Module › App › App › App › App › App
+   │     │        │    │ │      │ │        │    ││ └────────────────────────────────────────── "(" · punctuation           in Module › App › App › App › App › App
+   │     │        │    │ │      │ │        │    │└──────────────────────────────────────────── ")" · punctuation           in Module › App › App › App › App › App
+   │     │        │    │ │      │ │        │    └───────────────────────────────────────────── Identifier · variableName   in Module › App › App › App › App › App
+   │     │        │    │ │      │ │        └────────────────────────────────────────────────── Keyword · keyword           in Module › App › App › App › App › App
+   │     │        │    │ │      │ └─────────────────────────────────────────────────────────── "(" · punctuation           in Module › App › App › App › App › App
+   │     │        │    │ │      └───────────────────────────────────────────────────────────── Keyword · keyword           in Module › App › App › App › App
+   │     │        │    │ └──────────────────────────────────────────────────────────────────── "(" · punctuation           in Module › App › App › App › App
+   │     │        │    └────────────────────────────────────────────────────────────────────── Identifier · variableName   in Module › App › App › App
+   │     │        └─────────────────────────────────────────────────────────────────────────── Keyword · keyword           in Module › App › App › App
+   │     └──────────────────────────────────────────────────────────────────────────────────── "(" · punctuation           in Module › App › App › App
+12 │     (block $done
+   │     │└───┤ └───┴─ Identifier · variableName
+   │     │    └─────── Keyword · keyword
+   │     └──────────── "(" · punctuation
+   │                   in Module › App › App › App
+13 │       (loop $next
+   │       │└──┤ └───┴─ Identifier · variableName
+   │       │   └─────── Keyword · keyword
+   │       └─────────── "(" · punctuation
+   │                    in Module › App › App › App › App
+14 │         (br_if $done (i32.ge_u (local.get $ptr) (local.get $end)))
+   │         │└───┤ └───┤ │└──────┤ │└───────┤ └──┤│ │└───────┤ └──┤││└─ ")" · punctuation           in Module › App › App › App › App › App
+   │         │    │     │ │       │ │        │    ││ │        │    ││└── ")" · punctuation           in Module › App › App › App › App › App › App
+   │         │    │     │ │       │ │        │    ││ │        │    │└─── ")" · punctuation           in Module › App › App › App › App › App › App › App
+   │         │    │     │ │       │ │        │    ││ │        │    └──── Identifier · variableName   in Module › App › App › App › App › App › App › App
+   │         │    │     │ │       │ │        │    ││ │        └───────── Keyword · keyword           in Module › App › App › App › App › App › App › App
+   │         │    │     │ │       │ │        │    ││ └────────────────── "(" · punctuation           in Module › App › App › App › App › App › App › App
+   │         │    │     │ │       │ │        │    │└──────────────────── ")" · punctuation           in Module › App › App › App › App › App › App › App
+   │         │    │     │ │       │ │        │    └───────────────────── Identifier · variableName   in Module › App › App › App › App › App › App › App
+   │         │    │     │ │       │ │        └────────────────────────── Keyword · keyword           in Module › App › App › App › App › App › App › App
+   │         │    │     │ │       │ └─────────────────────────────────── "(" · punctuation           in Module › App › App › App › App › App › App › App
+   │         │    │     │ │       └───────────────────────────────────── Keyword · keyword           in Module › App › App › App › App › App › App
+   │         │    │     │ └───────────────────────────────────────────── "(" · punctuation           in Module › App › App › App › App › App › App
+   │         │    │     └─────────────────────────────────────────────── Identifier · variableName   in Module › App › App › App › App › App
+   │         │    └───────────────────────────────────────────────────── Keyword · keyword           in Module › App › App › App › App › App
+   │         └────────────────────────────────────────────────────────── "(" · punctuation           in Module › App › App › App › App › App
+15 │         (local.set $total (i32.add (local.get $total) (i32.load (local.get $ptr))))
+   │         │└───────┤ └────┤ │└─────┤ │└───────┤ └────┤│ │└──────┤ │└───────┤ └──┤│││└─ ")" · punctuation           in Module › App › App › App › App › App
+   │         │        │      │ │      │ │        │      ││ │       │ │        │    │││└── ")" · punctuation           in Module › App › App › App › App › App › App
+   │         │        │      │ │      │ │        │      ││ │       │ │        │    ││└─── ")" · punctuation           in Module › App › App › App › App › App › App › App
+   │         │        │      │ │      │ │        │      ││ │       │ │        │    │└──── ")" · punctuation           in Module › App › App › App › App › App › App › App › App
+   │         │        │      │ │      │ │        │      ││ │       │ │        │    └───── Identifier · variableName   in Module › App › App › App › App › App › App › App › App
+   │         │        │      │ │      │ │        │      ││ │       │ │        └────────── Keyword · keyword           in Module › App › App › App › App › App › App › App › App
+   │         │        │      │ │      │ │        │      ││ │       │ └─────────────────── "(" · punctuation           in Module › App › App › App › App › App › App › App › App
+   │         │        │      │ │      │ │        │      ││ │       └───────────────────── Keyword · keyword           in Module › App › App › App › App › App › App › App
+   │         │        │      │ │      │ │        │      ││ └───────────────────────────── "(" · punctuation           in Module › App › App › App › App › App › App › App
+   │         │        │      │ │      │ │        │      │└─────────────────────────────── ")" · punctuation           in Module › App › App › App › App › App › App › App
+   │         │        │      │ │      │ │        │      └──────────────────────────────── Identifier · variableName   in Module › App › App › App › App › App › App › App
+   │         │        │      │ │      │ │        └─────────────────────────────────────── Keyword · keyword           in Module › App › App › App › App › App › App › App
+   │         │        │      │ │      │ └──────────────────────────────────────────────── "(" · punctuation           in Module › App › App › App › App › App › App › App
+   │         │        │      │ │      └────────────────────────────────────────────────── Keyword · keyword           in Module › App › App › App › App › App › App
+   │         │        │      │ └───────────────────────────────────────────────────────── "(" · punctuation           in Module › App › App › App › App › App › App
+   │         │        │      └─────────────────────────────────────────────────────────── Identifier · variableName   in Module › App › App › App › App › App
+   │         │        └────────────────────────────────────────────────────────────────── Keyword · keyword           in Module › App › App › App › App › App
+   │         └─────────────────────────────────────────────────────────────────────────── "(" · punctuation           in Module › App › App › App › App › App
+16 │         (local.set $ptr (i32.add (local.get $ptr) (i32.const 4)))
+   │         │└───────┤ └──┤ │└─────┤ │└───────┤ └──┤│ │└───────┤ │││└─ ")" · punctuation           in Module › App › App › App › App › App
+   │         │        │    │ │      │ │        │    ││ │        │ ││└── ")" · punctuation           in Module › App › App › App › App › App › App
+   │         │        │    │ │      │ │        │    ││ │        │ │└─── ")" · punctuation           in Module › App › App › App › App › App › App › App
+   │         │        │    │ │      │ │        │    ││ │        │ └──── Number · number             in Module › App › App › App › App › App › App › App
+   │         │        │    │ │      │ │        │    ││ │        └────── Keyword · keyword           in Module › App › App › App › App › App › App › App
+   │         │        │    │ │      │ │        │    ││ └─────────────── "(" · punctuation           in Module › App › App › App › App › App › App › App
+   │         │        │    │ │      │ │        │    │└───────────────── ")" · punctuation           in Module › App › App › App › App › App › App › App
+   │         │        │    │ │      │ │        │    └────────────────── Identifier · variableName   in Module › App › App › App › App › App › App › App
+   │         │        │    │ │      │ │        └─────────────────────── Keyword · keyword           in Module › App › App › App › App › App › App › App
+   │         │        │    │ │      │ └──────────────────────────────── "(" · punctuation           in Module › App › App › App › App › App › App › App
+   │         │        │    │ │      └────────────────────────────────── Keyword · keyword           in Module › App › App › App › App › App › App
+   │         │        │    │ └───────────────────────────────────────── "(" · punctuation           in Module › App › App › App › App › App › App
+   │         │        │    └─────────────────────────────────────────── Identifier · variableName   in Module › App › App › App › App › App
+   │         │        └──────────────────────────────────────────────── Keyword · keyword           in Module › App › App › App › App › App
+   │         └───────────────────────────────────────────────────────── "(" · punctuation           in Module › App › App › App › App › App
+17 │         (br $next)))
+   │         │└┤ └───┤││└─ ")" · punctuation           in Module › App › App › App
+   │         │ │     ││└── ")" · punctuation           in Module › App › App › App › App
+   │         │ │     │└─── ")" · punctuation           in Module › App › App › App › App › App
+   │         │ │     └──── Identifier · variableName   in Module › App › App › App › App › App
+   │         │ └────────── Keyword · keyword           in Module › App › App › App › App › App
+   │         └──────────── "(" · punctuation           in Module › App › App › App › App › App
+18 │     (global.set $calls (i32.add (global.get $calls) (i32.const 1)))
+   │     │└────────┤ └────┤ │└─────┤ │└────────┤ └────┤│ │└───────┤ │││└─ ")" · punctuation           in Module › App › App › App
+   │     │         │      │ │      │ │         │      ││ │        │ ││└── ")" · punctuation           in Module › App › App › App › App
+   │     │         │      │ │      │ │         │      ││ │        │ │└─── ")" · punctuation           in Module › App › App › App › App › App
+   │     │         │      │ │      │ │         │      ││ │        │ └──── Number · number             in Module › App › App › App › App › App
+   │     │         │      │ │      │ │         │      ││ │        └────── Keyword · keyword           in Module › App › App › App › App › App
+   │     │         │      │ │      │ │         │      ││ └─────────────── "(" · punctuation           in Module › App › App › App › App › App
+   │     │         │      │ │      │ │         │      │└───────────────── ")" · punctuation           in Module › App › App › App › App › App
+   │     │         │      │ │      │ │         │      └────────────────── Identifier · variableName   in Module › App › App › App › App › App
+   │     │         │      │ │      │ │         └───────────────────────── Keyword · keyword           in Module › App › App › App › App › App
+   │     │         │      │ │      │ └─────────────────────────────────── "(" · punctuation           in Module › App › App › App › App › App
+   │     │         │      │ │      └───────────────────────────────────── Keyword · keyword           in Module › App › App › App › App
+   │     │         │      │ └──────────────────────────────────────────── "(" · punctuation           in Module › App › App › App › App
+   │     │         │      └────────────────────────────────────────────── Identifier · variableName   in Module › App › App › App
+   │     │         └───────────────────────────────────────────────────── Keyword · keyword           in Module › App › App › App
+   │     └─────────────────────────────────────────────────────────────── "(" · punctuation           in Module › App › App › App
+19 │     (call $log (local.get $total))
+   │     │└──┤ └──┤ │└───────┤ └────┤│└─ ")" · punctuation           in Module › App › App › App
+   │     │   │    │ │        │      │└── ")" · punctuation           in Module › App › App › App › App
+   │     │   │    │ │        │      └─── Identifier · variableName   in Module › App › App › App › App
+   │     │   │    │ │        └────────── Keyword · keyword           in Module › App › App › App › App
+   │     │   │    │ └─────────────────── "(" · punctuation           in Module › App › App › App › App
+   │     │   │    └───────────────────── Identifier · variableName   in Module › App › App › App
+   │     │   └────────────────────────── Keyword · keyword           in Module › App › App › App
+   │     └────────────────────────────── "(" · punctuation           in Module › App › App › App
+20 │     (local.get $total))
+   │     │└───────┤ └────┤│└─ ")" · punctuation           in Module › App › App
+   │     │        │      │└── ")" · punctuation           in Module › App › App › App
+   │     │        │      └─── Identifier · variableName   in Module › App › App › App
+   │     │        └────────── Keyword · keyword           in Module › App › App › App
+   │     └─────────────────── "(" · punctuation           in Module › App › App › App
+21 │
+22 │   (func $average (export "average") (param $ptr i32) (param $len i32) (result f64)
+   │   │└──┤ └──────┤ │└────┤ └───────┤│ │└───┤ └──┤ └─┤│ │└───┤ └──┤ └─┤│ │└────┤ └─┤└─ ")" · punctuation           in Module › App › App › App
+   │   │   │        │ │     │         ││ │    │    │   ││ │    │    │   ││ │     │   └── Type · typeName             in Module › App › App › App
+   │   │   │        │ │     │         ││ │    │    │   ││ │    │    │   ││ │     └────── Keyword · keyword           in Module › App › App › App
+   │   │   │        │ │     │         ││ │    │    │   ││ │    │    │   ││ └──────────── "(" · punctuation           in Module › App › App › App
+   │   │   │        │ │     │         ││ │    │    │   ││ │    │    │   │└────────────── ")" · punctuation           in Module › App › App › App
+   │   │   │        │ │     │         ││ │    │    │   ││ │    │    │   └─────────────── Type · typeName             in Module › App › App › App
+   │   │   │        │ │     │         ││ │    │    │   ││ │    │    └─────────────────── Identifier · variableName   in Module › App › App › App
+   │   │   │        │ │     │         ││ │    │    │   ││ │    └──────────────────────── Keyword · keyword           in Module › App › App › App
+   │   │   │        │ │     │         ││ │    │    │   ││ └───────────────────────────── "(" · punctuation           in Module › App › App › App
+   │   │   │        │ │     │         ││ │    │    │   │└─────────────────────────────── ")" · punctuation           in Module › App › App › App
+   │   │   │        │ │     │         ││ │    │    │   └──────────────────────────────── Type · typeName             in Module › App › App › App
+   │   │   │        │ │     │         ││ │    │    └──────────────────────────────────── Identifier · variableName   in Module › App › App › App
+   │   │   │        │ │     │         ││ │    └───────────────────────────────────────── Keyword · keyword           in Module › App › App › App
+   │   │   │        │ │     │         ││ └────────────────────────────────────────────── "(" · punctuation           in Module › App › App › App
+   │   │   │        │ │     │         │└──────────────────────────────────────────────── ")" · punctuation           in Module › App › App › App
+   │   │   │        │ │     │         └───────────────────────────────────────────────── String · string             in Module › App › App › App
+   │   │   │        │ │     └─────────────────────────────────────────────────────────── Keyword · keyword           in Module › App › App › App
+   │   │   │        │ └───────────────────────────────────────────────────────────────── "(" · punctuation           in Module › App › App › App
+   │   │   │        └─────────────────────────────────────────────────────────────────── Identifier · variableName   in Module › App › App
+   │   │   └──────────────────────────────────────────────────────────────────────────── Keyword · keyword           in Module › App › App
+   │   └──────────────────────────────────────────────────────────────────────────────── "(" · punctuation           in Module › App › App
+23 │     (f64.div
+   │     │└─────┴─ Keyword · keyword
+   │     └──────── "(" · punctuation
+   │               in Module › App › App › App
+24 │       (f64.convert_i32_s (call $sum (local.get $ptr) (local.get $len)))
+   │       │└───────────────┤ │└──┤ └──┤ │└───────┤ └──┤│ │└───────┤ └──┤││└─ ")" · punctuation           in Module › App › App › App › App
+   │       │                │ │   │    │ │        │    ││ │        │    ││└── ")" · punctuation           in Module › App › App › App › App › App
+   │       │                │ │   │    │ │        │    ││ │        │    │└─── ")" · punctuation           in Module › App › App › App › App › App › App
+   │       │                │ │   │    │ │        │    ││ │        │    └──── Identifier · variableName   in Module › App › App › App › App › App › App
+   │       │                │ │   │    │ │        │    ││ │        └───────── Keyword · keyword           in Module › App › App › App › App › App › App
+   │       │                │ │   │    │ │        │    ││ └────────────────── "(" · punctuation           in Module › App › App › App › App › App › App
+   │       │                │ │   │    │ │        │    │└──────────────────── ")" · punctuation           in Module › App › App › App › App › App › App
+   │       │                │ │   │    │ │        │    └───────────────────── Identifier · variableName   in Module › App › App › App › App › App › App
+   │       │                │ │   │    │ │        └────────────────────────── Keyword · keyword           in Module › App › App › App › App › App › App
+   │       │                │ │   │    │ └─────────────────────────────────── "(" · punctuation           in Module › App › App › App › App › App › App
+   │       │                │ │   │    └───────────────────────────────────── Identifier · variableName   in Module › App › App › App › App › App
+   │       │                │ │   └────────────────────────────────────────── Keyword · keyword           in Module › App › App › App › App › App
+   │       │                │ └────────────────────────────────────────────── "(" · punctuation           in Module › App › App › App › App › App
+   │       │                └──────────────────────────────────────────────── Keyword · keyword           in Module › App › App › App › App
+   │       └───────────────────────────────────────────────────────────────── "(" · punctuation           in Module › App › App › App › App
+25 │       (f64.convert_i32_s (local.get $len))))
+   │       │└───────────────┤ │└───────┤ └──┤│││└─ ")" · punctuation           in Module › App › App
+   │       │                │ │        │    │││└── ")" · punctuation           in Module › App › App › App
+   │       │                │ │        │    ││└─── ")" · punctuation           in Module › App › App › App › App
+   │       │                │ │        │    │└──── ")" · punctuation           in Module › App › App › App › App › App
+   │       │                │ │        │    └───── Identifier · variableName   in Module › App › App › App › App › App
+   │       │                │ │        └────────── Keyword · keyword           in Module › App › App › App › App › App
+   │       │                │ └─────────────────── "(" · punctuation           in Module › App › App › App › App › App
+   │       │                └───────────────────── Keyword · keyword           in Module › App › App › App › App
+   │       └────────────────────────────────────── "(" · punctuation           in Module › App › App › App › App
+26 │ )
+   │ └─ ")" · punctuation
+   │    in Module › App

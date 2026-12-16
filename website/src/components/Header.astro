@@ -1,0 +1,56 @@
+---
+import * as stylex from '@stylexjs/stylex'
+
+import { controls, focus } from '../styles/shared.ts'
+import { headerStyles as styles } from './Header.styles.ts'
+import Icon from './Icon.astro'
+import Logo from './Logo.astro'
+---
+
+<header {...stylex.props(styles.header)}>
+  <div {...stylex.props(styles.inner)}>
+    <a href="/" {...stylex.props(styles.brand, focus.outer)}>
+      <Logo />
+      <span {...stylex.props(styles.brandText)}>
+        lezer<span {...stylex.props(styles.brandDim)}>-grammars</span>
+      </span>
+    </a>
+    <nav aria-label="Site" {...stylex.props(styles.nav)}>
+      <a href="/#languages" {...stylex.props(styles.link, focus.inset)}>
+        Languages
+      </a>
+      <a
+        href="https://lezer.codemirror.net/"
+        {...stylex.props(styles.link, styles.hideSmall, focus.inset)}
+      >
+        Lezer
+      </a>
+      <button
+        type="button"
+        data-theme-toggle
+        {...stylex.props(controls.iconButton, focus.inset)}
+        aria-label="Switch to dark theme"
+      >
+        <span data-theme-icon="light">
+          <Icon name="moon" />
+        </span>
+        <span data-theme-icon="dark" hidden>
+          <Icon name="sun" />
+        </span>
+      </button>
+      <a
+        href="https://github.com/prosekit/lezer-grammars"
+        {...stylex.props(controls.iconButton, focus.inset)}
+        aria-label="GitHub repository"
+      >
+        <Icon name="github" />
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  import { setupThemeToggle } from '../client/theme.ts'
+
+  setupThemeToggle()
+</script>

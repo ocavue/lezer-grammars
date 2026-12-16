@@ -1,0 +1,35 @@
+1 │ # full line comment
+  │ └─────────────────┴─ Comment · comment
+  │                      in Script
+2 │ echo hi # trailing comment
+  │ └──┤ └┤ └────────────────┴─ Comment · comment     in Script
+  │    │  └──────────────────── Word                  in Script › Command
+  │    └─────────────────────── Word · variableName   in Script › Command › CommandName
+3 │ echo a#b c#d
+  │ └──┤ └─┤ └─┴─ Word                  in Script › Command
+  │    │   └───── Word                  in Script › Command
+  │    └───────── Word · variableName   in Script › Command › CommandName
+4 │ echo ${#var} $#
+  │ └──┤ └┤│└─┤│ └┴─ Variable · variableName        in Script › Command
+  │    │  ││  │└──── "}" · punctuation              in Script › Command › ParameterExpansion
+  │    │  ││  └───── VariableName · variableName    in Script › Command › ParameterExpansion
+  │    │  │└──────── ExpansionOperator · operator   in Script › Command › ParameterExpansion
+  │    │  └───────── "${" · punctuation             in Script › Command › ParameterExpansion
+  │    └──────────── Word · variableName            in Script › Command › CommandName
+5 │ echo '#not' "#not"
+  │ └──┤ └────┤ │    └─ "\"" · string         in Script › Command › String
+  │    │      │ └────── "\"" · string         in Script › Command › String
+  │    │      └──────── RawString · string    in Script › Command
+  │    └─────────────── Word · variableName   in Script › Command › CommandName
+6 │ x=1;# after semicolon
+  │ ││││└───────────────┴─ Comment · comment                        in Script
+  │ │││└────────────────── ";" · punctuation                        in Script
+  │ ││└─────────────────── Word                                     in Script › Command › Assignment
+  │ │└──────────────────── "=" · operator                           in Script › Command › Assignment
+  │ └───────────────────── VariableName · variableName.definition   in Script › Command › Assignment
+7 │   # indented
+  │   └────────┴─ Comment · comment
+  │               in Script
+8 │ echo foo\#bar
+  │ └──┤ └──────┴─ Word                  in Script › Command
+  │    └────────── Word · variableName   in Script › Command › CommandName

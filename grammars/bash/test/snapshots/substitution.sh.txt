@@ -1,0 +1,97 @@
+ 1 │ now=$(date +%s)
+   │ └─┤│└┤└──┤ └─┤└─ ")" · punctuation                        in Script › Command › Assignment › CommandSubstitution
+   │   ││ │   │   └── Word                                     in Script › Command › Assignment › CommandSubstitution › Command
+   │   ││ │   └────── Word · variableName                      in Script › Command › Assignment › CommandSubstitution › Command › CommandName
+   │   ││ └────────── "$(" · punctuation                       in Script › Command › Assignment › CommandSubstitution
+   │   │└──────────── "=" · operator                           in Script › Command › Assignment
+   │   └───────────── VariableName · variableName.definition   in Script › Command › Assignment
+ 2 │ old=`date`
+   │ └─┤││└──┤└─ "`" · punctuation                        in Script › Command › Assignment › CommandSubstitution
+   │   │││   └── Word · variableName                      in Script › Command › Assignment › CommandSubstitution › Command › CommandName
+   │   ││└────── "`" · punctuation                        in Script › Command › Assignment › CommandSubstitution
+   │   │└─────── "=" · operator                           in Script › Command › Assignment
+   │   └──────── VariableName · variableName.definition   in Script › Command › Assignment
+ 3 │ nested=$(echo $(echo inner))
+   │ └────┤│└┤└──┤ └┤└──┤ └───┤│└─ ")" · punctuation                        in Script › Command › Assignment › CommandSubstitution
+   │      ││ │   │  │   │     │└── ")" · punctuation                        in Script › Command › Assignment › CommandSubstitution › Command › CommandSubstitution
+   │      ││ │   │  │   │     └─── Word                                     in Script › Command › Assignment › CommandSubstitution › Command › CommandSubstitution › Command
+   │      ││ │   │  │   └───────── Word · variableName                      in Script › Command › Assignment › CommandSubstitution › Command › CommandSubstitution › Command › CommandName
+   │      ││ │   │  └───────────── "$(" · punctuation                       in Script › Command › Assignment › CommandSubstitution › Command › CommandSubstitution
+   │      ││ │   └──────────────── Word · variableName                      in Script › Command › Assignment › CommandSubstitution › Command › CommandName
+   │      ││ └──────────────────── "$(" · punctuation                       in Script › Command › Assignment › CommandSubstitution
+   │      │└────────────────────── "=" · operator                           in Script › Command › Assignment
+   │      └─────────────────────── VariableName · variableName.definition   in Script › Command › Assignment
+ 4 │ quoted="$(echo "a b" | tr ' ' '_')"
+   │ └────┤││└┤└──┤ │   │ │ └┤ └─┤ └─┤│└─ "\"" · string                            in Script › Command › Assignment › String
+   │      │││ │   │ │   │ │  │   │   │└── ")" · punctuation                        in Script › Command › Assignment › String › CommandSubstitution
+   │      │││ │   │ │   │ │  │   │   └─── RawString · string                       in Script › Command › Assignment › String › CommandSubstitution › Pipeline › Command
+   │      │││ │   │ │   │ │  │   └─────── RawString · string                       in Script › Command › Assignment › String › CommandSubstitution › Pipeline › Command
+   │      │││ │   │ │   │ │  └─────────── Word · variableName                      in Script › Command › Assignment › String › CommandSubstitution › Pipeline › Command › CommandName
+   │      │││ │   │ │   │ └────────────── "|" · operator                           in Script › Command › Assignment › String › CommandSubstitution › Pipeline
+   │      │││ │   │ │   └──────────────── "\"" · string                            in Script › Command › Assignment › String › CommandSubstitution › Pipeline › Command › String
+   │      │││ │   │ └──────────────────── "\"" · string                            in Script › Command › Assignment › String › CommandSubstitution › Pipeline › Command › String
+   │      │││ │   └────────────────────── Word · variableName                      in Script › Command › Assignment › String › CommandSubstitution › Pipeline › Command › CommandName
+   │      │││ └────────────────────────── "$(" · punctuation                       in Script › Command › Assignment › String › CommandSubstitution
+   │      ││└──────────────────────────── "\"" · string                            in Script › Command › Assignment › String
+   │      │└───────────────────────────── "=" · operator                           in Script › Command › Assignment
+   │      └────────────────────────────── VariableName · variableName.definition   in Script › Command › Assignment
+ 5 │ echo "Files: $(ls | wc -l)"
+   │ └──┤ │       └┤└┤ │ └┤ └┤│└─ "\"" · string           in Script › Command › String
+   │    │ │        │ │ │  │  │└── ")" · punctuation       in Script › Command › String › CommandSubstitution
+   │    │ │        │ │ │  │  └─── Option · propertyName   in Script › Command › String › CommandSubstitution › Pipeline › Command
+   │    │ │        │ │ │  └────── Word · variableName     in Script › Command › String › CommandSubstitution › Pipeline › Command › CommandName
+   │    │ │        │ │ └───────── "|" · operator          in Script › Command › String › CommandSubstitution › Pipeline
+   │    │ │        │ └─────────── Word · variableName     in Script › Command › String › CommandSubstitution › Pipeline › Command › CommandName
+   │    │ │        └───────────── "$(" · punctuation      in Script › Command › String › CommandSubstitution
+   │    │ └────────────────────── "\"" · string           in Script › Command › String
+   │    └──────────────────────── Word · variableName     in Script › Command › CommandName
+ 6 │ result=$(
+   │ └────┤│└┴─ "$(" · punctuation                       in Script › Command › Assignment › CommandSubstitution
+   │      │└─── "=" · operator                           in Script › Command › Assignment
+   │      └──── VariableName · variableName.definition   in Script › Command › Assignment
+ 7 │   cd /tmp
+   │   └┤ └──┴─ Word                  in Script › Command › Assignment › CommandSubstitution › Command
+   │    └────── Word · variableName   in Script › Command › Assignment › CommandSubstitution › Command › CommandName
+ 8 │   ls -1
+   │   └┤ └┴─ Option · propertyName   in Script › Command › Assignment › CommandSubstitution › Command
+   │    └──── Word · variableName     in Script › Command › Assignment › CommandSubstitution › Command › CommandName
+ 9 │ )
+   │ └─ ")" · punctuation
+   │    in Script › Command › Assignment › CommandSubstitution
+10 │ echo `echo backtick` and "`echo inside quotes`"
+   │ └──┤ │└──┤ └──────┤│ └─┤ ││└──┤ └────┤ └────┤│└─ "\"" · string         in Script › Command › String
+   │    │ │   │        ││   │ ││   │      │      │└── "`" · punctuation     in Script › Command › String › CommandSubstitution
+   │    │ │   │        ││   │ ││   │      │      └─── Word                  in Script › Command › String › CommandSubstitution › Command
+   │    │ │   │        ││   │ ││   │      └────────── Word                  in Script › Command › String › CommandSubstitution › Command
+   │    │ │   │        ││   │ ││   └───────────────── Word · variableName   in Script › Command › String › CommandSubstitution › Command › CommandName
+   │    │ │   │        ││   │ │└───────────────────── "`" · punctuation     in Script › Command › String › CommandSubstitution
+   │    │ │   │        ││   │ └────────────────────── "\"" · string         in Script › Command › String
+   │    │ │   │        ││   └──────────────────────── Word                  in Script › Command
+   │    │ │   │        │└──────────────────────────── "`" · punctuation     in Script › Command › CommandSubstitution
+   │    │ │   │        └───────────────────────────── Word                  in Script › Command › CommandSubstitution › Command
+   │    │ │   └────────────────────────────────────── Word · variableName   in Script › Command › CommandSubstitution › Command › CommandName
+   │    │ └────────────────────────────────────────── "`" · punctuation     in Script › Command › CommandSubstitution
+   │    └──────────────────────────────────────────── Word · variableName   in Script › Command › CommandName
+11 │ case_in_sub=$(case x in x) echo x ;; esac)
+   │ └─────────┤│└┤└──┤ │ └┤ ││ └──┤ │ └┤ └──┤└─ ")" · punctuation                        in Script › Command › Assignment › CommandSubstitution
+   │           ││ │   │ │  │ ││    │ │  │    └── esac · keyword                           in Script › Command › Assignment › CommandSubstitution › CaseStatement
+   │           ││ │   │ │  │ ││    │ │  └─────── ";;" · punctuation                       in Script › Command › Assignment › CommandSubstitution › CaseStatement › CaseItem
+   │           ││ │   │ │  │ ││    │ └────────── Word                                     in Script › Command › Assignment › CommandSubstitution › CaseStatement › CaseItem › Command
+   │           ││ │   │ │  │ ││    └──────────── Word · variableName                      in Script › Command › Assignment › CommandSubstitution › CaseStatement › CaseItem › Command › CommandName
+   │           ││ │   │ │  │ │└───────────────── ")" · punctuation                        in Script › Command › Assignment › CommandSubstitution › CaseStatement › CaseItem
+   │           ││ │   │ │  │ └────────────────── Word                                     in Script › Command › Assignment › CommandSubstitution › CaseStatement › CaseItem
+   │           ││ │   │ │  └──────────────────── in · keyword                             in Script › Command › Assignment › CommandSubstitution › CaseStatement
+   │           ││ │   │ └─────────────────────── Word                                     in Script › Command › Assignment › CommandSubstitution › CaseStatement
+   │           ││ │   └───────────────────────── case · keyword                           in Script › Command › Assignment › CommandSubstitution › CaseStatement
+   │           ││ └───────────────────────────── "$(" · punctuation                       in Script › Command › Assignment › CommandSubstitution
+   │           │└─────────────────────────────── "=" · operator                           in Script › Command › Assignment
+   │           └──────────────────────────────── VariableName · variableName.definition   in Script › Command › Assignment
+12 │ diff <(ls a) >(cat)
+   │ └──┤ └┤└┤ ││ └┤└─┤└─ ")" · punctuation     in Script › Command › ProcessSubstitution
+   │    │  │ │ ││  │  └── Word · variableName   in Script › Command › ProcessSubstitution › Command › CommandName
+   │    │  │ │ ││  └───── ">(" · punctuation    in Script › Command › ProcessSubstitution
+   │    │  │ │ │└──────── ")" · punctuation     in Script › Command › ProcessSubstitution
+   │    │  │ │ └───────── Word                  in Script › Command › ProcessSubstitution › Command
+   │    │  │ └─────────── Word · variableName   in Script › Command › ProcessSubstitution › Command › CommandName
+   │    │  └───────────── "<(" · punctuation    in Script › Command › ProcessSubstitution
+   │    └──────────────── Word · variableName   in Script › Command › CommandName
