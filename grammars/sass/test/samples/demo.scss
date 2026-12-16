@@ -1,0 +1,42 @@
+// Buttons
+@use "sass:math";
+
+$accent: #0f7b5f;
+$radius: 0.5rem !default;
+$sizes: small, large;
+
+@mixin focus-ring($color: $accent) {
+  outline: 2px solid $color;
+  outline-offset: 2px;
+}
+
+@function rem($px) {
+  @return math.div($px, 16px) * 1rem;
+}
+
+.button {
+  display: inline-flex;
+  padding: rem(8px) rem(20px);
+  border-radius: $radius;
+  background: $accent;
+
+  &:hover:not([disabled]) {
+    background: darken($accent, 8%);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  @each $name in $sizes {
+    --font-#{$name}: rem(14px);
+  }
+
+  &.large {
+    font-size: rem(18px);
+  }
+
+  @media (max-width: 600px) {
+    width: 100%;
+  }
+}
