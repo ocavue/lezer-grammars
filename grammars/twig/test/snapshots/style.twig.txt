@@ -1,0 +1,77 @@
+ 1 │ <style>{% if dark %}.a{color:red}{% endif %}</style>
+   │ └─────┤└┤ └┤ └──┤ └┤└───────────┤└┤ └───┤ └┤└──────┴─ Text · punctuation            in Template
+   │       │ │  │    │  │            │ │     │  └───────── "%}" · punctuation            in Template › IfStatement › EndTag
+   │       │ │  │    │  │            │ │     └──────────── endif · keyword               in Template › IfStatement › EndTag
+   │       │ │  │    │  │            │ └────────────────── "{%" · punctuation            in Template › IfStatement › EndTag
+   │       │ │  │    │  │            └──────────────────── Text                          in Template › IfStatement
+   │       │ │  │    │  └───────────────────────────────── "%}" · punctuation            in Template › IfStatement › Tag
+   │       │ │  │    └──────────────────────────────────── VariableName · variableName   in Template › IfStatement › Tag
+   │       │ │  └───────────────────────────────────────── if · keyword                  in Template › IfStatement › Tag
+   │       │ └──────────────────────────────────────────── "{%" · punctuation            in Template › IfStatement › Tag
+   │       └────────────────────────────────────────────── Text · punctuation            in Template
+ 2 │ <style>
+   │ └─────┴─ Text · punctuation
+   │          in Template
+ 3 │     .a { color: red; }
+   │ └────────────────────┴─ Text · punctuation
+   │                         in Template
+ 4 │     {% if compact %}.b { color: blue; }{% endif %}
+   │ └──┤└┤ └┤ └─────┤ └┤└─────────────────┤└┤ └───┤ └┴─ "%}" · punctuation            in Template › IfStatement › EndTag
+   │    │ │  │       │  │                  │ │     └──── endif · keyword               in Template › IfStatement › EndTag
+   │    │ │  │       │  │                  │ └────────── "{%" · punctuation            in Template › IfStatement › EndTag
+   │    │ │  │       │  │                  └──────────── Text                          in Template › IfStatement
+   │    │ │  │       │  └─────────────────────────────── "%}" · punctuation            in Template › IfStatement › Tag
+   │    │ │  │       └────────────────────────────────── VariableName · variableName   in Template › IfStatement › Tag
+   │    │ │  └────────────────────────────────────────── if · keyword                  in Template › IfStatement › Tag
+   │    │ └───────────────────────────────────────────── "{%" · punctuation            in Template › IfStatement › Tag
+   │    └─────────────────────────────────────────────── Text · punctuation            in Template
+ 5 │     .c { width: {{ width }}px; }
+   │ └──────────────┤└┤ └───┤ └┤└───┴─ Text · atom                   in Template
+   │                │ │     │  └────── "}}" · punctuation            in Template › Interpolation
+   │                │ │     └───────── VariableName · variableName   in Template › Interpolation
+   │                │ └─────────────── "{{" · punctuation            in Template › Interpolation
+   │                └───────────────── Text                          in Template
+ 6 │     :root {
+   │ └─────────┴─ Text · atom
+   │              in Template
+ 7 │         {% for name, value in colors %}
+   │ └──────┤└┤ └─┤ └──┤│ └───┤ └┤ └────┤ └┴─ "%}" · punctuation                     in Template › ForStatement › Tag
+   │        │ │   │    ││     │  │      └──── VariableName · variableName            in Template › ForStatement › Tag
+   │        │ │   │    ││     │  └─────────── in · keyword                           in Template › ForStatement › Tag
+   │        │ │   │    ││     └────────────── Definition · variableName.definition   in Template › ForStatement › Tag
+   │        │ │   │    │└──────────────────── "," · punctuation                      in Template › ForStatement › Tag
+   │        │ │   │    └───────────────────── Definition · variableName.definition   in Template › ForStatement › Tag
+   │        │ │   └────────────────────────── for · keyword                          in Template › ForStatement › Tag
+   │        │ └────────────────────────────── "{%" · punctuation                     in Template › ForStatement › Tag
+   │        └──────────────────────────────── Text · atom                            in Template
+ 8 │         --color-{{ name }}: {{ value }};
+   │ └──────────────┤└┤ └──┤ └┤└┤└┤ └───┤ └┤└─ Text · punctuation            in Template › ForStatement
+   │                │ │    │  │ │ │     │  └── "}}" · punctuation            in Template › ForStatement › Interpolation
+   │                │ │    │  │ │ │     └───── VariableName · variableName   in Template › ForStatement › Interpolation
+   │                │ │    │  │ │ └─────────── "{{" · punctuation            in Template › ForStatement › Interpolation
+   │                │ │    │  │ └───────────── Text · punctuation            in Template › ForStatement
+   │                │ │    │  └─────────────── "}}" · punctuation            in Template › ForStatement › Interpolation
+   │                │ │    └────────────────── VariableName · variableName   in Template › ForStatement › Interpolation
+   │                │ └─────────────────────── "{{" · punctuation            in Template › ForStatement › Interpolation
+   │                └───────────────────────── Text                          in Template › ForStatement
+ 9 │         {% endfor %}
+   │ └──────┤└┤ └────┤ └┴─ "%}" · punctuation   in Template › ForStatement › EndTag
+   │        │ │      └──── endfor · keyword     in Template › ForStatement › EndTag
+   │        │ └─────────── "{%" · punctuation   in Template › ForStatement › EndTag
+   │        └───────────── Text · punctuation   in Template › ForStatement
+10 │     }
+   │ └───┴─ Text
+   │        in Template
+11 │ </style>
+   │ └──────┴─ Text
+   │           in Template
+12 │ <script>var theme = {{ theme|json_encode|raw }};</script>
+   │ └──────────────────┤└┤ └───┤│└─────────┤│└─┤ └┤└────────┴─ Text · punctuation            in Template
+   │                    │ │     ││          ││  │  └─────────── "}}" · punctuation            in Template › Interpolation
+   │                    │ │     ││          ││  └────────────── FilterName · variableName2    in Template › Interpolation › FilterExpression
+   │                    │ │     ││          │└───────────────── FilterOp · operator           in Template › Interpolation › FilterExpression
+   │                    │ │     ││          └────────────────── FilterName · variableName2    in Template › Interpolation › FilterExpression › FilterExpression
+   │                    │ │     │└───────────────────────────── FilterOp · operator           in Template › Interpolation › FilterExpression › FilterExpression
+   │                    │ │     └────────────────────────────── VariableName · variableName   in Template › Interpolation › FilterExpression › FilterExpression
+   │                    │ └──────────────────────────────────── "{{" · punctuation            in Template › Interpolation
+   │                    └────────────────────────────────────── Text                          in Template

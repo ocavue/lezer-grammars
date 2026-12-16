@@ -1,0 +1,249 @@
+// Ported from https://code.haverbeke.berlin/codemirror/lang-jinja/src/commit/e317d9b9da2ab0e04ad8f181348870ca44c18e1c/src/jinja.grammar#L1-L181
+
+@precedence {
+  member
+  call
+  filter @left
+  prefix
+  power @right
+  is @left
+  mult @left
+  concat @left
+  add @left
+  range @left
+  compare @left
+  bitAnd @left
+  bitXor @left
+  bitOr @left
+  not
+  and @left
+  xor @left
+  or @left
+  coalesce @right
+  ternary @right
+  arrow @right
+  arg
+  eager
+}
+
+@top Template { element* }
+
+element { Text | Interpolation | statement | Tag | setTag | blockShortTag | importTag | includeTag | Comment }
+
+Text { (!eager text)+ }
+
+statement[@isGroup=Statement] {
+  IfStatement { kwTag1<"if"> (element | kwTag1<"elseif">)* (kwTag<"else"> element*)? kwTagEnd<"endif"> } |
+  ForStatement { forTag element* (kwTag<"else"> element*)? kwTagEnd<"endfor"> } |
+  VerbatimStatement { kwTag<"verbatim"> RawText { rawText+ } endverbatimTag } |
+  BlockStatement { blockTag element* endBlockTag } |
+  MacroStatement { macroTag element* endMacroTag } |
+  SetStatement { setOpenTag element* kwTagEnd<"endset"> } |
+  ApplyStatement { applyTag element* kwTagEnd<"endapply"> } |
+  EmbedStatement { embedTag element* kwTagEnd<"endembed"> } |
+  WithStatement { withTag element* kwTagEnd<"endwith"> } |
+  AutoescapeStatement { kwTag0<"autoescape"> element* kwTagEnd<"endautoescape"> } |
+  SandboxStatement { kwTag<"sandbox"> element* kwTagEnd<"endsandbox"> } |
+  CacheStatement { cacheTag element* kwTagEnd<"endcache"> } |
+  GuardStatement { guardTag element* (kwTag<"else"> element*)? kwTagEnd<"endguard"> }
+}
+
+@skip {} {
+  StringLiteral { stringSingle | stringStart (stringContent | Escape | StringInterpolation)* stringEnd }
+}
+
+Comment { commentTagStart commentText* commentTagEnd }
+
+@skip { space | LineComment } {
+  forTag[@name=Tag] { tagStart tagName<"for"> Definition ("," Definition)? kw<"in"> expression (kw<"if"> expression)? tagEnd }
+
+  blockTag[@name=Tag] { tagStart tagName<"block"> Definition kwx<"deferred">? tagEnd }
+
+  blockShortTag[@name=Tag] { tagStart tagName<"block"> Definition expression tagEnd }
+
+  macroTag[@name=Tag] { tagStart tagName<"macro"> Definition ParamList tagEnd }
+
+  applyTag[@name=Tag] { tagStart tagName<"apply"> filter (FilterOp filter)* tagEnd }
+
+  setTag[@name=Tag] { tagStart tagName<"set"> Definition ("," Definition)* AssignOp expression ("," expression)* tagEnd }
+
+  setOpenTag[@name=Tag] { tagStart tagName<"set"> Definition tagEnd }
+
+  embedTag[@name=Tag] { tagStart tagName<"embed"> expression includeOptions tagEnd }
+
+  withTag[@name=Tag] { tagStart tagName<"with"> expression? kwx<"only">? tagEnd }
+
+  guardTag[@name=Tag] { tagStart tagName<"guard"> (kwx<"function"> | kwx<"filter"> | kwx<"test">) guardName tagEnd }
+
+  guardName[@name=VariableName] { identifier }
+
+  cacheTag[@name=Tag] { tagStart tagName<"cache"> tagArg* tagEnd }
+
+  importTag[@name=Tag] {
+    tagStart (
+      tagName<"import"> expression kwx<"as"> Definition |
+      tagName<"from"> expression kwx<"import"> ImportItem ("," ImportItem)*
+    ) tagEnd
+  }
+
+  ImportItem { Definition | VariableName kwx<"as"> Definition }
+
+  includeTag[@name=Tag] { tagStart tagName<"include"> expression includeOptions tagEnd }
+
+  includeOptions { (kwx<"ignore"> kwx<"missing">)? (kwx<"with"> expression)? kwx<"only">? }
+
+  endBlockTag[@name=EndTag] { tagStart tagName<"endblock"> Definition? tagEnd }
+
+  endMacroTag[@name=EndTag] { tagStart tagName<"endmacro"> Definition? tagEnd }
+
+  endverbatimTag[@name=EndTag] { endrawTagStart tagName<"endverbatim"> tagEnd }
+
+  VariableName { identifier ~arrow }
+  Definition { identifier ~arrow }
+
+  expression[@isGroup=Expression] {
+    VariableName |
+    MemberExpression { expression !member ("." | "?.") (PropertyName | NumberLiteral | "(" expression ")") } |
+    SubscriptExpression { expression !member "[" (expression | expression? ":" expression?) "]" } |
+    CallExpression { expression !call ArgumentList } |
+    FilterExpression { expression !filter FilterOp filter } |
+    UnaryExpression { addOp !prefix expression } |
+    NotExpression { kw<"not"> !not expression } |
+    BinaryExpression {
+      expression !power powerOp expression |
+      expression !mult multOp expression |
+      expression !concat ConcatOp expression |
+      expression !add addOp expression |
+      expression !range RangeOp expression |
+      expression !compare (CompareOp | kw<"in"> | kw<"not"> kw<"in"> | kwx<"matches"> | (kwx<"starts"> | kwx<"ends">) kwx<"with"> | kwx<"has"> (kwx<"some"> | kwx<"every">)) expression |
+      expression !bitAnd kw<"b-and"> expression |
+      expression !bitXor kw<"b-xor"> expression |
+      expression !bitOr kw<"b-or"> expression |
+      expression !and kw<"and"> expression |
+      expression !xor kw<"xor"> expression |
+      expression !or kw<"or"> expression |
+      expression !coalesce (coalesceOp | elvisOp) expression
+    } |
+    TestExpression { expression !is kw<"is"> kw<"not">? TestName (!call (ArgumentList | testArg))? } |
+    ConditionalExpression { expression !ternary "?" expression (":" expression)? } |
+    ArrowFunction { (Definition | "(" commaSep<Definition> ")") !arrow "=>" expression } |
+    ArrayExpression { "[" commaSepTrail<expression | SpreadElement> "]" } |
+    ParenthesizedExpression { "(" expression ")" } |
+    HashExpression { "{" commaSepTrail<Entry> "}" } |
+    BooleanLiteral |
+    NullLiteral |
+    StringLiteral |
+    NumberLiteral
+  }
+
+  Entry {
+    (hashKey | BooleanLiteral | NullLiteral | StringLiteral | NumberLiteral | "(" expression ")") ":" expression |
+    hashKey elvisOp expression |
+    VariableName |
+    SpreadElement
+  }
+
+  hashKey[@name=PropertyName] { identifier }
+
+  SpreadElement { "..." expression }
+
+  TestName { testWord (!call testWord)? }
+
+  testWord { identifier | kwx<"as"> | kwx<"by"> | NullLiteral | BooleanLiteral }
+
+  testArg { VariableName | NumberLiteral | StringLiteral | BooleanLiteral | NullLiteral }
+
+  StringInterpolation { stringInterpolationStart expression "}" }
+
+  filter {
+    FilterName |
+    FilterCall { FilterName !call ArgumentList }
+  }
+
+  Interpolation { interpolationStart (expression | SpreadElement) interpolationEnd }
+
+  Tag { tagStart TagName tagArg* tagEnd }
+
+  tagArg { !arg expression | "," | AssignOp | ":" | kwx<"with"> | kwx<"only"> | kwx<"as"> | kwx<"ignore"> | kwx<"missing"> | kwx<"import"> }
+
+  ParamList { "(" commaSep<Definition | OptionalParameter { Definition AssignOp expression } | "..." Definition> ")" }
+
+  ArgumentList { "(" commaSepTrail<expression | NamedArgument { VariableName (AssignOp | ":") expression } | SpreadElement> ")" }
+
+  BooleanLiteral { @specialize<identifier, "true" | "false" | "TRUE" | "FALSE" | "True" | "False"> }
+  NullLiteral { @specialize<identifier, "null" | "none" | "NULL" | "NONE" | "Null" | "None"> }
+
+  kw<word> { @specialize[@name={word}]<identifier, word> }
+  kwx[@dynamicPrecedence=1]<word> { @extend[@name={word}]<identifier, word> }
+  tagName<word> { @specialize[@name={word}]<TagName, word> }
+  kwTag[@name=Tag]<word> { tagStart tagName<word> tagEnd }
+  kwTag0[@name=Tag]<word> { tagStart tagName<word> expression? tagEnd }
+  kwTag1[@name=Tag]<word> { tagStart tagName<word> expression tagEnd }
+  kwTagEnd[@name=EndTag]<word> { tagStart tagName<word> tagEnd }
+  commaSep<expr> { (expr ("," expr)*)? }
+  commaSepTrail<expr> { (expr ("," expr?)*)? }
+}
+
+@external tokens base from "./tokens.ts" {
+  interpolationStart[@name="{{", closedBy="}}"]
+  commentTagStart[@name="{#", closedBy="#}"]
+  tagStart[@name="{%", closedBy="%}"]
+  text
+}
+
+@external tokens raw from "./tokens.ts" {
+  endrawTagStart[@name="{%", closedBy="%}"]
+  rawText
+}
+
+@local tokens {
+  commentTagEnd[@name="#}", openedBy="{#"] { "#}" }
+  @else commentText
+}
+
+@local tokens {
+  stringEnd[@name='"'] { '"' }
+  stringInterpolationStart[@name="#{"] { "#{" }
+  Escape { "\\" _ }
+  @else stringContent
+}
+
+@tokens {
+  letter { @asciiLetter | "_" | $[\u007F-\uFEFE\uFF00-\u{10FFFF}] }
+  identifier { letter (letter | @digit)* | "b-and" | "b-or" | "b-xor" }
+  PropertyName { letter (letter | @digit)* }
+  FilterName { letter (letter | @digit)* }
+  TagName { letter (letter | @digit)* }
+
+  stringSingle { "'" (!['\\] | "\\" _)* "'" }
+  stringStart[@name='"'] { '"' }
+
+  NumberLiteral {
+    @digit ("_" | @digit)* ("." @digit ("_" | @digit)*)?
+    ($[eE] $[+\-]? @digit ("_" | @digit)*)?
+  }
+
+  space { (" " | "\t" | "\r" | "\n")+ }
+
+  LineComment { "#" ![\n]* }
+
+  interpolationEnd[@name="}}", openedBy="{{"] { $[\-~]? "}}" }
+  tagEnd[@name="%}", openedBy="{%"] { $[\-~]? "%}" }
+
+  CompareOp { "!=" | "==" | "===" | "!==" | "<=>" | $[<>] "="? }
+  powerOp[@name=ArithOp] { "**" }
+  multOp[@name=ArithOp] { "/" | "//" | "%" | "*" }
+  addOp[@name=ArithOp] { "+" | "-" }
+  ConcatOp { "~" }
+  RangeOp { ".." }
+  coalesceOp[@name=LogicOp] { "??" }
+  elvisOp[@name=LogicOp] { "?:" }
+  AssignOp { "=" }
+  FilterOp { "|" }
+
+  "(" ")" "[" "]" "{" "}" ":" "," "." "?." "..." "=>" "?"
+}
+
+@detectDelim
+
+@external propSource twigHighlighting from "./highlight.ts"
