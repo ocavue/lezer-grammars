@@ -1,0 +1,86 @@
+ 1 │ const a = ;
+   │ └───┤ │ │ └─ ";" · punctuation
+   │     │ │ │ └─ ⚠
+   │     │ │ └─── "=" · operator
+   │     │ └───── Identifier · variableName.definition
+   │     └─────── const · keyword
+   │              in SourceFile › VariableDeclaration
+ 2 │ const b = 1;
+   │ └───┤ │ │ │└─ ";" · punctuation
+   │     │ │ │ └── Number · number
+   │     │ │ └──── "=" · operator
+   │     │ └────── Identifier · variableName.definition
+   │     └──────── const · keyword
+   │               in SourceFile › VariableDeclaration
+ 3 │ fn broken( {
+   │ └┤ └────┤│ └─ "{" · punctuation                      in SourceFile › FunctionDeclaration › Block
+   │  │      ││ └─ ⚠                                      in SourceFile › FunctionDeclaration
+   │  │      ││ └─ ⚠                                      in SourceFile › FunctionDeclaration › ParamList
+   │  │      │└─── "(" · punctuation                      in SourceFile › FunctionDeclaration › ParamList
+   │  │      └──── Identifier · variableName.definition   in SourceFile › FunctionDeclaration
+   │  └─────────── fn · keyword                           in SourceFile › FunctionDeclaration
+ 4 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › FunctionDeclaration › Block
+ 5 │ fn ok() void {}
+   │ └┤ └┤││ └──┤ │└─ "}" · punctuation                      in SourceFile › FunctionDeclaration › Block
+   │  │  │││    │ └── "{" · punctuation                      in SourceFile › FunctionDeclaration › Block
+   │  │  │││    └──── Identifier · variableName.definition   in SourceFile › FunctionDeclaration
+   │  │  ││└───────── ")" · punctuation                      in SourceFile › FunctionDeclaration › ParamList
+   │  │  │└────────── "(" · punctuation                      in SourceFile › FunctionDeclaration › ParamList
+   │  │  └─────────── Identifier · variableName.definition   in SourceFile › FunctionDeclaration
+   │  └────────────── fn · keyword                           in SourceFile › FunctionDeclaration
+ 6 │ const c = struct { x: u8 = };
+   │ └───┤ │ │ └────┤ │ ││ └┤ │ │└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ │ │      │ │ ││  │ │ └── "}" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody
+   │     │ │ │      │ │ ││  │ │ └── ⚠                                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │     │ │ │      │ │ ││  │ └──── "=" · operator                         in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │     │ │ │      │ │ ││  └────── Identifier · variableName              in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │     │ │ │      │ │ │└───────── ":" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │     │ │ │      │ │ └────────── Identifier · propertyName.definition   in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField › FieldName
+   │     │ │ │      │ └──────────── "{" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody
+   │     │ │ │      └────────────── struct · keyword                       in SourceFile › VariableDeclaration › ContainerDeclaration
+   │     │ │ └───────────────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ └─────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └───────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+ 7 │ const d = 2;
+   │ └───┤ │ │ │└─ ";" · punctuation
+   │     │ │ │ └── Number · number
+   │     │ │ └──── "=" · operator
+   │     │ └────── Identifier · variableName.definition
+   │     └──────── const · keyword
+   │               in SourceFile › VariableDeclaration
+ 8 │ const e = "unterminated
+   │ └───┤ │ │ └─ "\"" · string                          in SourceFile › VariableDeclaration › String
+   │     │ │ └─── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ └───── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └─────── const · keyword                        in SourceFile › VariableDeclaration
+ 9 │ const f = 3;
+   │ └───┤ │ │ │└─ ";" · punctuation
+   │ │   │ │ │ └── Number · number
+   │ │   │ │ └──── "=" · operator
+   │ │   │ └────── Identifier · variableName.definition
+   │ │   └──────── const · keyword
+   │ └──────────── ⚠
+   │               in SourceFile › VariableDeclaration
+10 │ const g = switch (x) { 1 => };
+   │ └───┤ │ │ └────┤ │││ │ │ └┤ │└─ ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │ │ │      │ │││ │ │  │ └── "}" · punctuation                      in SourceFile › VariableDeclaration › SwitchExpression
+   │     │ │ │      │ │││ │ │  │ └── ⚠                                      in SourceFile › VariableDeclaration › SwitchExpression › SwitchProng
+   │     │ │ │      │ │││ │ │  └──── "=>" · operator                        in SourceFile › VariableDeclaration › SwitchExpression › SwitchProng
+   │     │ │ │      │ │││ │ └─────── Number · number                        in SourceFile › VariableDeclaration › SwitchExpression › SwitchProng › SwitchItem
+   │     │ │ │      │ │││ └───────── "{" · punctuation                      in SourceFile › VariableDeclaration › SwitchExpression
+   │     │ │ │      │ ││└─────────── ")" · punctuation                      in SourceFile › VariableDeclaration › SwitchExpression
+   │     │ │ │      │ │└──────────── Identifier · variableName              in SourceFile › VariableDeclaration › SwitchExpression
+   │     │ │ │      │ └───────────── "(" · punctuation                      in SourceFile › VariableDeclaration › SwitchExpression
+   │     │ │ │      └─────────────── switch · keyword                       in SourceFile › VariableDeclaration › SwitchExpression
+   │     │ │ └────────────────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ └──────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └────────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+11 │ const h = 4;
+   │ └───┤ │ │ │└─ ";" · punctuation
+   │     │ │ │ └── Number · number
+   │     │ │ └──── "=" · operator
+   │     │ └────── Identifier · variableName.definition
+   │     └──────── const · keyword
+   │               in SourceFile › VariableDeclaration

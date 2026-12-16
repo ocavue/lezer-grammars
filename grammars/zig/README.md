@@ -1,0 +1,56 @@
+# @lezer-grammars/zig
+
+[![NPM version](https://img.shields.io/npm/v/@lezer-grammars/zig)](https://www.npmjs.com/package/@lezer-grammars/zig)
+
+A [Zig](https://ziglang.org/) grammar for [Lezer](https://lezer.codemirror.net/).
+
+## Install
+
+```sh
+npm install @lezer-grammars/zig
+```
+
+## Usage
+
+```ts
+import { parser } from '@lezer-grammars/zig'
+
+const tree = parser.parse('const x: u8 = 42;')
+```
+
+With [CodeMirror 6](https://codemirror.net/):
+
+```ts
+import { LanguageSupport, LRLanguage } from '@codemirror/language'
+import { parser } from '@lezer-grammars/zig'
+
+const zig = new LanguageSupport(LRLanguage.define({ parser }))
+```
+
+With [ProseMirror](https://prosemirror.net/) + [prosemirror-highlight](https://github.com/ocavue/prosemirror-highlight):
+
+```ts
+import { parser as zig } from '@lezer-grammars/zig'
+import { classHighlighter } from '@lezer/highlight'
+import { createHighlightPlugin } from 'prosemirror-highlight'
+import { createParser } from 'prosemirror-highlight/lezer'
+
+const parsers = new Map([
+  ['zig', zig],
+  // ... more languages
+])
+
+const highlightPlugin = createHighlightPlugin({
+  parser: createParser({
+    highlighter: classHighlighter,
+    parse: ({ content, language }) => {
+      const parser = language ? parsers.get(language) : null
+      return parser?.parse(content)
+    },
+  }),
+})
+```
+
+## License
+
+MIT

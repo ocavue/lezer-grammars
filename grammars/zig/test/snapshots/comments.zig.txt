@@ -1,0 +1,80 @@
+ 1 │ //! Module documentation.
+   │ └───────────────────────┴─ DocComment · comment
+   │                            in SourceFile
+ 2 │ //! Second line.
+   │ └──────────────┴─ DocComment · comment
+   │                   in SourceFile
+ 3 │
+ 4 │ // A plain comment.
+   │ └─────────────────┴─ LineComment · comment
+   │                      in SourceFile
+ 5 │ //// Four slashes is a plain comment.
+   │ └───────────────────────────────────┴─ LineComment · comment
+   │                                        in SourceFile
+ 6 │
+ 7 │ /// Documented constant.
+   │ └──────────────────────┴─ DocComment · comment
+   │                           in SourceFile
+ 8 │ /// With two lines.
+   │ └─────────────────┴─ DocComment · comment
+   │                      in SourceFile
+ 9 │ const answer = 42; // trailing comment
+   │ └───┤ └────┤ │ └┤│ └─────────────────┴─ LineComment · comment                  in SourceFile
+   │     │      │ │  │└───────────────────── ";" · punctuation                      in SourceFile › VariableDeclaration
+   │     │      │ │  └────────────────────── Number · number                        in SourceFile › VariableDeclaration
+   │     │      │ └───────────────────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │      └─────────────────────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └────────────────────────────────── const · keyword                        in SourceFile › VariableDeclaration
+10 │
+11 │ /// A documented struct.
+   │ └──────────────────────┴─ DocComment · comment
+   │                           in SourceFile
+12 │ const S = struct {
+   │ └───┤ │ │ └────┤ └─ "{" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody
+   │     │ │ │      └─── struct · keyword                       in SourceFile › VariableDeclaration › ContainerDeclaration
+   │     │ │ └────────── "=" · operator                         in SourceFile › VariableDeclaration
+   │     │ └──────────── Identifier · variableName.definition   in SourceFile › VariableDeclaration
+   │     └────────────── const · keyword                        in SourceFile › VariableDeclaration
+13 │     /// A documented field.
+   │     └─────────────────────┴─ DocComment · comment
+   │                              in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody
+14 │     field: u8,
+   │     └───┤│ └┤└─ "," · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │         ││  └── Identifier · variableName              in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │         │└───── ":" · punctuation                      in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField
+   │         └────── Identifier · propertyName.definition   in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody › ContainerField › FieldName
+15 │ };
+   │ │└─ ";" · punctuation   in SourceFile › VariableDeclaration
+   │ └── "}" · punctuation   in SourceFile › VariableDeclaration › ContainerDeclaration › ContainerBody
+16 │
+17 │ test answer {
+   │ └──┤ └────┤ └─ "{" · punctuation           in SourceFile › TestDeclaration › Block
+   │    │      └─── Identifier · variableName   in SourceFile › TestDeclaration
+   │    └────────── test · keyword              in SourceFile › TestDeclaration
+18 │     // comment in a test
+   │     └──────────────────┴─ LineComment · comment
+   │                           in SourceFile › TestDeclaration › Block
+19 │     try expect(answer == 42);
+   │     └─┤ └────┤│└────┤ └┤ └┤│└─ ";" · punctuation           in SourceFile › TestDeclaration › Block › ExpressionStatement
+   │       │      ││     │  │  │└── ")" · punctuation           in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList
+   │       │      ││     │  │  └─── Number · number             in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList › BinaryExpression
+   │       │      ││     │  └────── "==" · operator             in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList › BinaryExpression
+   │       │      ││     └───────── Identifier · variableName   in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList › BinaryExpression
+   │       │      │└─────────────── "(" · punctuation           in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression › ArgList
+   │       │      └──────────────── Identifier · variableName   in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression › CallExpression
+   │       └─────────────────────── try · keyword               in SourceFile › TestDeclaration › Block › ExpressionStatement › UnaryExpression
+20 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › TestDeclaration › Block
+21 │
+22 │ test {
+   │ └──┤ └─ "{" · punctuation   in SourceFile › TestDeclaration › Block
+   │    └─── test · keyword      in SourceFile › TestDeclaration
+23 │     _ = S;
+   │     │ │ │└─ ";" · punctuation           in SourceFile › TestDeclaration › Block › ExpressionStatement
+   │     │ │ └── Identifier · variableName   in SourceFile › TestDeclaration › Block › ExpressionStatement › AssignmentExpression
+   │     │ └──── "=" · operator              in SourceFile › TestDeclaration › Block › ExpressionStatement › AssignmentExpression
+   │     └────── Identifier · variableName   in SourceFile › TestDeclaration › Block › ExpressionStatement › AssignmentExpression
+24 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › TestDeclaration › Block

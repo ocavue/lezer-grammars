@@ -55,6 +55,7 @@ You can also install the package of a single language, such as `@lezer-grammars/
 - [`@lezer-grammars/wast`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/wast)
 - [`@lezer-grammars/xml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/xml)
 - [`@lezer-grammars/yaml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/yaml)
+- [`@lezer-grammars/zig`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/zig)
 
 ## Development
 
