@@ -1,4 +1,4 @@
-// Copied from https://code.haverbeke.berlin/codemirror/lang-jinja/src/commit/e317d9b9da2ab0e04ad8f181348870ca44c18e1c/src/jinja.ts#L22-L47
+// Copied from https://code.haverbeke.berlin/codemirror/lang-jinja/src/tag/6.0.1/src/jinja.ts#L22-L47
 
 import type { NodePropSource } from '@lezer/common'
 import { styleTags, tags } from '@lezer/highlight'

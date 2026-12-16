@@ -1,0 +1,73 @@
+1 │ {{ 'single quoted' }}
+  │ └┤ └─────────────┤ └┴─ "}}" · punctuation
+  │  │               └──── StringLiteral · string
+  │  └──────────────────── "{{" · punctuation
+  │                        in Template › Interpolation
+2 │ {{ 'it\'s escaped' }}
+  │ └┤ └─────────────┤ └┴─ "}}" · punctuation
+  │  │               └──── StringLiteral · string
+  │  └──────────────────── "{{" · punctuation
+  │                        in Template › Interpolation
+3 │ {{ "double quoted" }}
+  │ └┤ │             │ └┴─ "}}" · punctuation   in Template › Interpolation
+  │  │ │             └──── "\"" · string        in Template › Interpolation › StringLiteral
+  │  │ └────────────────── "\"" · string        in Template › Interpolation › StringLiteral
+  │  └──────────────────── "{{" · punctuation   in Template › Interpolation
+4 │ {{ "with \"escapes\" and \n" }}
+  │ └┤ │     └┤└─────┤└┤└───┤└┤│ └┴─ "}}" · punctuation       in Template › Interpolation
+  │  │ │      │      │ │    │ │└──── "\"" · string            in Template › Interpolation › StringLiteral
+  │  │ │      │      │ │    │ └───── Escape · string2         in Template › Interpolation › StringLiteral
+  │  │ │      │      │ │    └─────── StringLiteral · string   in Template › Interpolation
+  │  │ │      │      │ └──────────── Escape · string2         in Template › Interpolation › StringLiteral
+  │  │ │      │      └────────────── StringLiteral · string   in Template › Interpolation
+  │  │ │      └───────────────────── Escape · string2         in Template › Interpolation › StringLiteral
+  │  │ └──────────────────────────── "\"" · string            in Template › Interpolation › StringLiteral
+  │  └────────────────────────────── "{{" · punctuation       in Template › Interpolation
+5 │ {{ "Hello #{name}!" }}
+  │ └┤ │      └┤└──┤│└│ └┴─ "}}" · punctuation            in Template › Interpolation
+  │  │ │       │   ││ └──── "\"" · string                 in Template › Interpolation › StringLiteral
+  │  │ │       │   ││ └──── StringLiteral · string        in Template › Interpolation
+  │  │ │       │   │└────── "}" · punctuation             in Template › Interpolation › StringLiteral › StringInterpolation
+  │  │ │       │   └─────── VariableName · variableName   in Template › Interpolation › StringLiteral › StringInterpolation
+  │  │ │       └─────────── "#{" · punctuation            in Template › Interpolation › StringLiteral › StringInterpolation
+  │  │ └─────────────────── "\"" · string                 in Template › Interpolation › StringLiteral
+  │  └───────────────────── "{{" · punctuation            in Template › Interpolation
+6 │ {{ "nested #{user.name|upper ~ "x"} done" }}
+  │ └┤ │       └┤└──┤│└──┤│└───┤ │ │ ││└────│ └┴─ "}}" · punctuation            in Template › Interpolation
+  │  │ │        │   ││   ││    │ │ │ ││     └──── "\"" · string                 in Template › Interpolation › StringLiteral
+  │  │ │        │   ││   ││    │ │ │ ││     └──── StringLiteral · string        in Template › Interpolation
+  │  │ │        │   ││   ││    │ │ │ │└────────── "}" · punctuation             in Template › Interpolation › StringLiteral › StringInterpolation
+  │  │ │        │   ││   ││    │ │ │ └─────────── "\"" · string                 in Template › Interpolation › StringLiteral › StringInterpolation › BinaryExpression › StringLiteral
+  │  │ │        │   ││   ││    │ │ └───────────── "\"" · string                 in Template › Interpolation › StringLiteral › StringInterpolation › BinaryExpression › StringLiteral
+  │  │ │        │   ││   ││    │ └─────────────── ConcatOp · operator           in Template › Interpolation › StringLiteral › StringInterpolation › BinaryExpression
+  │  │ │        │   ││   ││    └───────────────── FilterName · variableName2    in Template › Interpolation › StringLiteral › StringInterpolation › BinaryExpression › FilterExpression
+  │  │ │        │   ││   │└────────────────────── FilterOp · operator           in Template › Interpolation › StringLiteral › StringInterpolation › BinaryExpression › FilterExpression
+  │  │ │        │   ││   └─────────────────────── PropertyName · propertyName   in Template › Interpolation › StringLiteral › StringInterpolation › BinaryExpression › FilterExpression › MemberExpression
+  │  │ │        │   │└─────────────────────────── "." · operator                in Template › Interpolation › StringLiteral › StringInterpolation › BinaryExpression › FilterExpression › MemberExpression
+  │  │ │        │   └──────────────────────────── VariableName · variableName   in Template › Interpolation › StringLiteral › StringInterpolation › BinaryExpression › FilterExpression › MemberExpression
+  │  │ │        └──────────────────────────────── "#{" · punctuation            in Template › Interpolation › StringLiteral › StringInterpolation
+  │  │ └───────────────────────────────────────── "\"" · string                 in Template › Interpolation › StringLiteral
+  │  └─────────────────────────────────────────── "{{" · punctuation            in Template › Interpolation
+7 │ {{ "#{a + b} at start" }}
+  │ └┤ │└┤│ │ ││└────────│ └┴─ "}}" · punctuation            in Template › Interpolation
+  │  │ │ ││ │ ││         └──── "\"" · string                 in Template › Interpolation › StringLiteral
+  │  │ │ ││ │ ││         └──── StringLiteral · string        in Template › Interpolation
+  │  │ │ ││ │ │└────────────── "}" · punctuation             in Template › Interpolation › StringLiteral › StringInterpolation
+  │  │ │ ││ │ └─────────────── VariableName · variableName   in Template › Interpolation › StringLiteral › StringInterpolation › BinaryExpression
+  │  │ │ ││ └───────────────── ArithOp · operator            in Template › Interpolation › StringLiteral › StringInterpolation › BinaryExpression
+  │  │ │ │└─────────────────── VariableName · variableName   in Template › Interpolation › StringLiteral › StringInterpolation › BinaryExpression
+  │  │ │ └──────────────────── "#{" · punctuation            in Template › Interpolation › StringLiteral › StringInterpolation
+  │  │ └────────────────────── "\"" · string                 in Template › Interpolation › StringLiteral
+  │  └──────────────────────── "{{" · punctuation            in Template › Interpolation
+8 │ {{ "a hash # that is not interpolation" }}
+  │ └┤ │                                  │ └┴─ "}}" · punctuation   in Template › Interpolation
+  │  │ │                                  └──── "\"" · string        in Template › Interpolation › StringLiteral
+  │  │ └─────────────────────────────────────── "\"" · string        in Template › Interpolation › StringLiteral
+  │  └───────────────────────────────────────── "{{" · punctuation   in Template › Interpolation
+9 │ {{ '' ~ "" }}
+  │ └┤ └┤ │ ││ └┴─ "}}" · punctuation       in Template › Interpolation
+  │  │  │ │ │└──── "\"" · string            in Template › Interpolation › BinaryExpression › StringLiteral
+  │  │  │ │ └───── "\"" · string            in Template › Interpolation › BinaryExpression › StringLiteral
+  │  │  │ └─────── ConcatOp · operator      in Template › Interpolation › BinaryExpression
+  │  │  └───────── StringLiteral · string   in Template › Interpolation › BinaryExpression
+  │  └──────────── "{{" · punctuation       in Template › Interpolation

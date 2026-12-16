@@ -1,4 +1,4 @@
-// Ported from https://code.haverbeke.berlin/codemirror/lang-sql/src/commit/62abf00f18da6146b8de63f654a48b0faabd9f7a/src/tokens.ts#L1-L336
+// Ported from https://code.haverbeke.berlin/codemirror/lang-sql/src/tag/6.10.0/src/tokens.ts#L1-L336
 
 import type { InputStream } from '@lezer/lr'
 import { ExternalTokenizer } from '@lezer/lr'
