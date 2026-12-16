@@ -23,7 +23,7 @@ export const vimHighlighting: NodePropSource = styleTags({
   KeyNotation: tags.special(tags.string),
   EventList: tags.className,
   AutocmdGroup: tags.labelName,
-  AutocmdPattern: tags.regexp,
+  'AutocmdPattern Pattern': tags.regexp,
   'AutocmdFlag CommandAttribute': tags.attributeName,
   CompareOp: tags.compareOperator,
   'MultOp "+" "-"': tags.arithmeticOperator,

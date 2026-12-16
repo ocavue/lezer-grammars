@@ -22,7 +22,7 @@ line { Comment | statement (bar statement?)* Comment? }
 
 statement { Range command? | colons command? | command }
 
-command { Modifier+ (Range | colons)? commandBody? | commandBody }
+command { Modifier (Range | colons)? command? | commandBody }
 
 commandBody {
   LetCommand |
@@ -32,6 +32,8 @@ commandBody {
   ReturnCommand |
   CallCommand |
   EchoCommand |
+  UnletCommand |
+  AugroupCommand |
   FunctionCommand |
   DefCommand |
   SetCommand |
@@ -57,9 +59,13 @@ CallCommand { callKeyword expr }
 
 EchoCommand { echoKeyword (expr (juxt expr)*)? }
 
+UnletCommand { unletKeyword (expr (juxt expr)*)? }
+
+AugroupCommand { augroupKeyword AutocmdGroup? }
+
 ExpressionStatement { expr (AssignOp expr | Heredoc)? }
 
-FunctionCommand { functionKeyword (FunctionName ParamList? FunctionModifier*)? }
+FunctionCommand { functionKeyword (FunctionName ParamList? FunctionModifier* | Pattern)? }
 
 DefCommand { defKeyword (FunctionName ParamList? TypeAnnotation?)? }
 
@@ -74,7 +80,7 @@ VariableDefinition { identifier (memberDot Property)? }
 TypeAnnotation { colon Type }
 
 Type {
-  TypeName (typeOpen Type (comma Type)* typeClose)? |
+  TypeName (typeOpen paramType (comma paramType)* typeClose)? |
   TypeName parenOpen (paramType (comma paramType)*)? parenClose (colon Type)? |
   TypeName colon Type
 }
@@ -85,7 +91,11 @@ SetCommand { setKeyword (OptionName (SetOperator OptionValue?)?)* }
 
 MapCommand { mapKeyword (KeyNotation | keyText)* }
 
-CommandDefinition { commandKeyword CommandAttribute* (CommandName (KeyNotation | keyText)*)? }
+CommandDefinition {
+  commandKeyword CommandAttribute* (CommandName (KeyNotation | rhsText)* CommandBlock?)?
+}
+
+CommandBlock { blockOpen blockLine? (newline blockLine?)* blockClose }
 
 AutocmdCommand {
   autocmdKeyword AutocmdGroup? (EventList (AutocmdPattern AutocmdFlag* statement?)?)?
@@ -110,6 +120,7 @@ expr {
   Option |
   EnvironmentVariable |
   Register |
+  KeyNotation |
   List |
   Dictionary |
   Lambda |
@@ -161,7 +172,9 @@ Dictionary { (dictOpen | literalDictOpen) (DictEntry (comma DictEntry)* comma?)?
 
 DictEntry { expr colon expr }
 
-Lambda { lambdaOpen (VariableDefinition (comma VariableDefinition)*)? arrow expr braceClose }
+Lambda { lambdaOpen (lambdaParam (comma lambdaParam)*)? arrow expr braceClose }
+
+lambdaParam { VariableDefinition | ellipsis }
 
 ArrowFunction {
   arrowParen (Param (comma Param)* comma?)? parenClose TypeAnnotation? fatArrow (expr | LambdaBlock)
@@ -207,6 +220,10 @@ LambdaBlock { blockOpen blockLine? (newline blockLine?)* blockClose }
   commentText
   eolText
   keyText
+  rhsText
+  Pattern
+  unletKeyword[@name=Keyword]
+  augroupKeyword[@name=Keyword]
   KeyNotation
   OptionName
   SetOperator

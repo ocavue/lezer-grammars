@@ -1,0 +1,93 @@
+ 1 │ nnoremap x :echo 1<Bar>echo 2<CR> | echo 3
+   │ └──────┤          └───┤      └──┤ │ └──┤ └─ Number · number         in Script › EchoCommand
+   │        │              │         │ │    └─── Keyword · keyword       in Script › EchoCommand
+   │        │              │         │ └──────── "|" · punctuation       in Script
+   │        │              │         └────────── KeyNotation · string2   in Script › MapCommand
+   │        │              └──────────────────── KeyNotation · string2   in Script › MapCommand
+   │        └─────────────────────────────────── Keyword · keyword       in Script › MapCommand
+ 2 │ map <buffer> a b|c
+   │ └─┤ └──────┤    │└─ Keyword · keyword       in Script › GenericCommand
+   │   │        │    └── "|" · punctuation       in Script
+   │   │        └─────── KeyNotation · string2   in Script › MapCommand
+   │   └──────────────── Keyword · keyword       in Script › MapCommand
+ 3 │ nnoremap y :echo 1\|echo 2<CR>
+   │ └──────┤                  └──┴─ KeyNotation · string2
+   │        └─────────────────────── Keyword · keyword
+   │                                 in Script › MapCommand
+ 4 │ command -bar -nargs=0 Two echo 1 | echo 2
+   │ └─────┤ └──┤ └──────┤ └─┤        │ └──┤ └─ Number · number                         in Script › EchoCommand
+   │       │    │        │   │        │    └─── Keyword · keyword                       in Script › EchoCommand
+   │       │    │        │   │        └──────── "|" · punctuation                       in Script
+   │       │    │        │   └───────────────── CommandName · variableName.definition   in Script › CommandDefinition
+   │       │    │        └───────────────────── CommandAttribute · propertyName         in Script › CommandDefinition
+   │       │    └────────────────────────────── CommandAttribute · propertyName         in Script › CommandDefinition
+   │       └─────────────────────────────────── Keyword · keyword                       in Script › CommandDefinition
+ 5 │ command -nargs=0 One echo 1 | echo 2
+   │ └─────┤ └──────┤ └─┴─ CommandName · variableName.definition
+   │       │        └───── CommandAttribute · propertyName
+   │       └────────────── Keyword · keyword
+   │                       in Script › CommandDefinition
+ 6 │ let l:Cb = {err, ... -> 1}
+   │ └─┤ └┤└┤ │ │└─┤│ └─┤ └┤ │└─ "}" · punctuation                              in Script › LetCommand › Lambda
+   │   │  │ │ │ │  ││   │  │ └── Number · number                                in Script › LetCommand › Lambda
+   │   │  │ │ │ │  ││   │  └──── "->" · operator                                in Script › LetCommand › Lambda
+   │   │  │ │ │ │  ││   └─────── "..." · operator                               in Script › LetCommand › Lambda
+   │   │  │ │ │ │  │└─────────── "," · punctuation                              in Script › LetCommand › Lambda
+   │   │  │ │ │ │  └──────────── VariableDefinition · variableName.definition   in Script › LetCommand › Lambda
+   │   │  │ │ │ └─────────────── "{" · punctuation                              in Script › LetCommand › Lambda
+   │   │  │ │ └───────────────── AssignOp · operator                            in Script › LetCommand
+   │   │  │ └─────────────────── VariableName · variableName                    in Script › LetCommand
+   │   │  └───────────────────── Scope · namespace                              in Script › LetCommand › VariableName
+   │   └──────────────────────── Keyword · keyword                              in Script › LetCommand
+ 7 │ silent 5verbose call F()
+   │ └────┤ │└─────┤ └──┤ ││└─ ")" · punctuation             in Script › CallCommand › CallExpression › ArgList
+   │      │ │      │    │ │└── "(" · punctuation             in Script › CallCommand › CallExpression › ArgList
+   │      │ │      │    │ └─── VariableName · variableName   in Script › CallCommand › CallExpression
+   │      │ │      │    └───── Keyword · keyword             in Script › CallCommand
+   │      │ │      └────────── Modifier · keyword            in Script
+   │      │ └───────────────── Range · meta                  in Script
+   │      └─────────────────── Modifier · keyword            in Script
+ 8 │ let x = get(g: , 'x')
+   │ └─┤ │ │ └─┤│└┤ │ └─┤└─ ")" · punctuation             in Script › LetCommand › CallExpression › ArgList
+   │   │ │ │   ││ │ │   └── String · string               in Script › LetCommand › CallExpression › ArgList
+   │   │ │ │   ││ │ └────── "," · punctuation             in Script › LetCommand › CallExpression › ArgList
+   │   │ │ │   ││ └──────── Scope · namespace             in Script › LetCommand › CallExpression › ArgList › VariableName
+   │   │ │ │   │└────────── "(" · punctuation             in Script › LetCommand › CallExpression › ArgList
+   │   │ │ │   └─────────── VariableName · variableName   in Script › LetCommand › CallExpression
+   │   │ │ └─────────────── AssignOp · operator           in Script › LetCommand
+   │   │ └───────────────── VariableName · variableName   in Script › LetCommand
+   │   └─────────────────── Keyword · keyword             in Script › LetCommand
+ 9 │ let {l:scope}:{l:name} = get({l:scope}:, l:name, 0)
+   │ └─┤ └────────────────┤ │ └─┤│└────────┤│ └┤└──┤│ │└─ ")" · punctuation             in Script › LetCommand › CallExpression › ArgList
+   │   │                  │ │   ││         ││  │   ││ └── Number · number               in Script › LetCommand › CallExpression › ArgList
+   │   │                  │ │   ││         ││  │   │└──── "," · punctuation             in Script › LetCommand › CallExpression › ArgList
+   │   │                  │ │   ││         ││  │   └───── VariableName · variableName   in Script › LetCommand › CallExpression › ArgList
+   │   │                  │ │   ││         ││  └───────── Scope · namespace             in Script › LetCommand › CallExpression › ArgList › VariableName
+   │   │                  │ │   ││         │└──────────── "," · punctuation             in Script › LetCommand › CallExpression › ArgList
+   │   │                  │ │   ││         └───────────── VariableName · variableName   in Script › LetCommand › CallExpression › ArgList
+   │   │                  │ │   │└─────────────────────── "(" · punctuation             in Script › LetCommand › CallExpression › ArgList
+   │   │                  │ │   └──────────────────────── VariableName · variableName   in Script › LetCommand › CallExpression
+   │   │                  │ └──────────────────────────── AssignOp · operator           in Script › LetCommand
+   │   │                  └────────────────────────────── VariableName · variableName   in Script › LetCommand
+   │   └───────────────────────────────────────────────── Keyword · keyword             in Script › LetCommand
+10 │ silent function /^Test_
+   │ └────┤ └──────┤ └─────┴─ Pattern · string2    in Script › FunctionCommand
+   │      │        └───────── Keyword · keyword    in Script › FunctionCommand
+   │      └────────────────── Modifier · keyword   in Script
+11 │ edit =fixture=.txt
+   │ └──┴─ Keyword · keyword
+   │       in Script › GenericCommand
+12 │ unlet! g:x s:y
+   │ └────┤ └┤│ └┤└─ VariableName · variableName   in Script › UnletCommand
+   │      │  ││  └── Scope · namespace             in Script › UnletCommand › VariableName
+   │      │  │└───── VariableName · variableName   in Script › UnletCommand
+   │      │  └────── Scope · namespace             in Script › UnletCommand › VariableName
+   │      └───────── Keyword · keyword             in Script › UnletCommand
+13 │ augroup MyGroup
+   │ └─────┤ └─────┴─ AutocmdGroup · labelName
+   │       └───────── Keyword · keyword
+   │                  in Script › AugroupCommand
+14 │ augroup END
+   │ └─────┤ └─┴─ AutocmdGroup · labelName
+   │       └───── Keyword · keyword
+   │              in Script › AugroupCommand

@@ -17,6 +17,7 @@ import {
   CARRIAGE_RETURN,
   COLON,
   COMMA,
+  CONTROL_V,
   DIGIT_NINE,
   DIGIT_ZERO,
   DOLLAR,
@@ -181,6 +182,8 @@ setKind(
     'tlnoremenu',
 )
 setKind(terms.commandKeyword, 'command')
+setKind(terms.unletKeyword, 'unlet lockvar unlockvar')
+setKind(terms.augroupKeyword, 'augroup')
 setKind(terms.autocmdKeyword, 'autocmd')
 setKind(terms.scriptKeyword, 'python py3 python3 pythonx pyx perl lua ruby tcl mzscheme loadkeymap')
 setKind(
@@ -211,6 +214,7 @@ const expressionCommands = new Set([
   terms.returnKeyword,
   terms.callKeyword,
   terms.echoKeyword,
+  terms.unletKeyword,
 ])
 
 const events = new Set(autocmdEvents.toLowerCase().split(' '))
@@ -291,6 +295,7 @@ function looksLikeExpressionAt(input: InputStream, offset: number): boolean {
   if (!isAssignment(input, offset)) return false
   const operator = readWhile(input, offset + 1, (c) => c === EQUALS || c === DOT || c === LESS_THAN)
   if (at(input, operator - 1) === LESS_THAN) return true
+  if (!isSpace(at(input, operator))) return false
   const value = skipSpaces(input, operator)
   return isIdentChar(at(input, value)) || at(input, value) === MINUS || startsOperand(input, value)
 }
@@ -436,18 +441,30 @@ function isCommentStart(input: InputStream, offset: number): boolean {
 
 function rawText(input: InputStream, term: number): boolean {
   let offset = 0
+  const bar = term === terms.rhsText && lineHasBarAttribute(input)
   while (true) {
     const char = at(input, offset)
     if (isEnd(char)) break
     if (term === terms.keyText) {
       if (char === LESS_THAN && readKeyNotation(input, offset) > 0) break
-    } else if (char === SINGLE_QUOTE && isSpace(at(input, offset - 1))) {
+    } else if (term !== terms.rhsText && char === SINGLE_QUOTE && isSpace(at(input, offset - 1))) {
       const end = readSingleQuoted(input, offset, false)
       if (at(input, end - 1) === SINGLE_QUOTE && end > offset + 1) {
         if (offset > 0) break
         input.acceptToken(terms.String, end)
         return true
       }
+    }
+    if (term === terms.rhsText) {
+      if (char === LESS_THAN && readKeyNotation(input, offset) > 0) break
+      if (char === BAR && bar && at(input, offset - 1) !== BACKSLASH) break
+      if (char === BRACE_OPEN && offset === 0 && isRestBlank(input, offset + 1)) {
+        break
+      }
+    }
+    if (term === terms.keyText && char === BAR) {
+      const previous = at(input, offset - 1)
+      if (previous !== BACKSLASH && previous !== CONTROL_V) break
     }
     if (term === terms.barText || term === terms.commentText) {
       if (char === BAR && at(input, offset - 1) !== BACKSLASH) break
@@ -460,6 +477,12 @@ function rawText(input: InputStream, term: number): boolean {
   if (offset === 0) return false
   input.acceptToken(term, offset)
   return true
+}
+
+function lineHasBarAttribute(input: InputStream): boolean {
+  let start = -1
+  while (!isEnd(at(input, start))) start--
+  return / -bar\b/.test(readText(input, start + 1, 0))
 }
 
 function setToken(input: InputStream, stack: Stack): boolean {
@@ -730,11 +753,17 @@ function continuedLine(input: InputStream, offset: number): number {
   return at(input, next) === BACKSLASH ? next + 1 : -1
 }
 
+function isStringEnd(input: InputStream, offset: number): boolean {
+  const char = at(input, offset)
+  if (char === CARRIAGE_RETURN) return at(input, offset + 1) === NEWLINE
+  return char < 0 || char === NEWLINE
+}
+
 function readInterpolation(input: InputStream, offset: number): number {
   let depth = 0
   while (true) {
     const char = at(input, offset)
-    if (isEnd(char)) {
+    if (isStringEnd(input, offset)) {
       const next = continuedLine(input, offset)
       if (next < 0) return offset
       offset = next
@@ -752,7 +781,7 @@ function readDoubleQuoted(input: InputStream, offset: number, interpolated: bool
   offset++
   while (true) {
     const char = at(input, offset)
-    if (isEnd(char)) {
+    if (isStringEnd(input, offset)) {
       const next = continuedLine(input, offset)
       if (next < 0) return offset
       offset = next
@@ -769,7 +798,7 @@ function readSingleQuoted(input: InputStream, offset: number, interpolated: bool
   offset++
   while (true) {
     const char = at(input, offset)
-    if (isEnd(char)) {
+    if (isStringEnd(input, offset)) {
       const next = continuedLine(input, offset)
       if (next < 0) return offset
       offset = next
@@ -871,7 +900,9 @@ function isScopeAt(input: InputStream): number {
   if (after === COLON || after === EQUALS) return 0
   if (isSpace(after)) {
     const next = at(input, skipSpaces(input, 2))
-    if (!isEnd(next) && next !== COLON && next !== BAR && next !== PAREN_CLOSE) return 0
+    if (!isEnd(next) && next !== COLON && next !== BAR && next !== PAREN_CLOSE && next !== COMMA) {
+      return 0
+    }
   }
   return 2
 }
@@ -1061,6 +1092,7 @@ function readName(input: InputStream, offset: number): number {
       const end = readCurly(input, offset)
       if (end < 0) return offset
       offset = end
+      if (at(input, offset) === COLON && !isSpace(at(input, offset + 1))) offset++
     } else return offset
   }
 }
@@ -1141,6 +1173,7 @@ function wordToken(input: InputStream, stack: Stack): boolean {
 
 function isCurlyName(input: InputStream, end: number): boolean {
   if (isIdentChar(at(input, end))) return true
+  if (at(input, end) === COLON && !isSpace(at(input, end + 1))) return true
   const inner = readText(input, 1, end - 1)
   return /^[\w:]/.test(inner) && !/[,'"]|: |->/.test(inner) && !/^\w+:$/.test(inner)
 }
@@ -1231,6 +1264,13 @@ function operandToken(input: InputStream, stack: Stack): boolean {
       return true
     }
   }
+  if (char === LESS_THAN && stack.canShift(terms.KeyNotation) && isScopeAt(input) === 0) {
+    const end = readKeyNotation(input, 0)
+    if (end > 0) {
+      input.acceptToken(terms.KeyNotation, end)
+      return true
+    }
+  }
   if (char === HASH && next === BRACE_OPEN && stack.canShift(terms.literalDictOpen)) {
     input.acceptToken(terms.literalDictOpen, 2)
     return true
@@ -1283,7 +1323,7 @@ function expressionToken(input: InputStream, stack: Stack): void {
   operatorToken(input, stack)
 }
 
-const rawTerms = [terms.keyText, terms.eolText, terms.barText, terms.commentText]
+const rawTerms = [terms.keyText, terms.rhsText, terms.eolText, terms.barText, terms.commentText]
 
 export const tokenizer: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
@@ -1308,7 +1348,8 @@ export const tokenizer: ExternalTokenizer = new ExternalTokenizer(
       return
     }
     if (stack.canShift(terms.barKeyword) && commandToken(input, stack)) return
-    if (stack.canShift(terms.KeyNotation) && char === LESS_THAN) {
+    const scoped = char === LESS_THAN && stack.canShift(terms.Scope) && isScopeAt(input) > 0
+    if (stack.canShift(terms.KeyNotation) && char === LESS_THAN && !scoped) {
       const end = readKeyNotation(input, 0)
       if (end > 0) {
         input.acceptToken(terms.KeyNotation, end)
@@ -1318,6 +1359,10 @@ export const tokenizer: ExternalTokenizer = new ExternalTokenizer(
     if (commandDefinitionToken(input, stack)) return
     if (stack.canShift(terms.HeredocStart) && char === LESS_THAN && at(input, 1) === LESS_THAN) {
       input.acceptToken(terms.HeredocStart, lineEnd(input, 0))
+      return
+    }
+    if (char === SLASH && stack.canShift(terms.Pattern)) {
+      input.acceptToken(terms.Pattern, lineEnd(input, 0))
       return
     }
     for (const term of rawTerms) {

@@ -1,6 +1,7 @@
 export const TAB = 9
 export const NEWLINE = 10
 export const CARRIAGE_RETURN = 13
+export const CONTROL_V = 22
 export const SPACE = 32
 export const EXCLAMATION = 33
 export const DOUBLE_QUOTE = 34
