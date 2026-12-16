@@ -1,6 +1,6 @@
 # @lezer-grammars/properties
 
-A [Java properties](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Properties.html#load(java.io.Reader)) grammar for [Lezer](https://lezer.codemirror.net/).
+A [Java properties](<https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Properties.html#load(java.io.Reader)>) grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
 
