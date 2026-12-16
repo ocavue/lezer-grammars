@@ -8,7 +8,9 @@ Property { (PropertyName | "@") "=" (String | Dword | Binary | "-") }
 
 Dword { DwordType ":" Number }
 
-Binary { HexType ("(" Number ")")? ":" (Continuation? Byte ("," Continuation? Byte)*)? }
+Binary { HexType ("(" Number ")")? ":" (byte ("," byte)*)? }
+
+byte { (Continuation Comment? continuedLine)? Byte }
 
 LegacyProperty { LegacyPath "=" LegacyString? }
 
@@ -18,6 +20,8 @@ LegacyProperty { LegacyPath "=" LegacyString? }
   PropertyName { quote content? quote }
   String { quote content? quote }
 }
+
+@external tokens continuation from "./tokens.ts" { continuedLine }
 
 @tokens {
   dosEnd { "\u{1a}" }
@@ -35,7 +39,7 @@ LegacyProperty { LegacyPath "=" LegacyString? }
   HexType { $[Hh] $[Ee] $[Xx] }
   Number { $[0-9a-fA-F]+ }
   Byte { $[0-9a-fA-F] $[0-9a-fA-F] }
-  Continuation { "\\" $[ \t]* newline }
+  Continuation { "\\" }
 
   "[" "]" "(" ")" "@" "=" "-" ":" ","
 }
