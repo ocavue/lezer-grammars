@@ -36,6 +36,7 @@ You can also install the package of a single language, such as `@lezer-grammars/
 - [`@lezer-grammars/makefile`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/makefile)
 - [`@lezer-grammars/markdown`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/markdown)
 - [`@lezer-grammars/php`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/php)
+- [`@lezer-grammars/properties`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/properties)
 - [`@lezer-grammars/python`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/python)
 - [`@lezer-grammars/rust`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/rust)
 - [`@lezer-grammars/sass`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/sass)
