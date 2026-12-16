@@ -10,7 +10,7 @@ Dword { DwordType ":" Number }
 
 Binary { HexType ("(" Number ")")? ":" (byte ("," byte)*)? }
 
-byte { (Continuation Comment? continuedLine)? Byte }
+byte { (Continuation Comment? (commentLine Comment)* continuedLine)? Byte }
 
 LegacyProperty { LegacyPath "=" LegacyString? }
 
@@ -21,7 +21,7 @@ LegacyProperty { LegacyPath "=" LegacyString? }
   String { quote content? quote }
 }
 
-@external tokens continuation from "./tokens.ts" { continuedLine }
+@external tokens continuation from "./tokens.ts" { commentLine, continuedLine }
 
 @tokens {
   dosEnd { "\u{1a}" }
