@@ -113,6 +113,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/rust`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/rust)
 - [`@lezer-grammars/sass`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/sass)
 - [`@lezer-grammars/shellsession`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/shellsession)
+- [`@lezer-grammars/solidity`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/solidity)
 - [`@lezer-grammars/sql`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/sql)
 - [`@lezer-grammars/ssh-config`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ssh-config)
 - [`@lezer-grammars/svelte`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/svelte)
