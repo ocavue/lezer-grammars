@@ -14,6 +14,8 @@ export const
   tail = 43,
   Comment = 8,
   missing = 44,
+  boundary = 45,
+  endBreak = 46,
   Continuation = 9,
   Program = 10,
   ProcedureDefinition = 11,

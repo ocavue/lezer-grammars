@@ -69,20 +69,6 @@ function endLine(input: InputStream, pos: number): boolean {
   )
 }
 
-function startsLine(input: InputStream): boolean {
-  let i = -1
-  while (space(input.peek(i))) i--
-  if (input.peek(i) < 0) return true
-  if (!lineBreak(input.peek(i))) return false
-  if (input.peek(i) === LF && input.peek(i - 1) === CR) i--
-  let j = i - 1
-  const tilde = input.peek(j) === TILDE
-  if (tilde) j--
-  const start = j
-  while (input.peek(j) === BACKSLASH) j--
-  return ((start - j) % 2 === 0) !== tilde
-}
-
 function barEnd(input: InputStream, pos: number): number {
   while (input.peek(pos) >= 0) {
     const c = input.peek(pos)
@@ -103,7 +89,18 @@ const numeric = /^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i
 export const words: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     const first = input.next
-    if (first < 0 || space(first) || lineBreak(first)) return
+    if (first < 0 || space(first)) return
+    if (lineBreak(first)) {
+      const next = afterCharacter(input, 0)
+      if (!endLine(input, next)) return
+      if (stack.canShift(terms.missing)) input.acceptToken(terms.missing)
+      else if (stack.canShift(terms.boundary)) input.acceptToken(terms.boundary)
+      else if (stack.canShift(terms.endBreak)) {
+        input.advance(next)
+        input.acceptToken(terms.endBreak)
+      }
+      return
+    }
     if (
       first === SEMICOLON ||
       (first === HASH && input.peek(1) === BANG && (input.pos === 0 || lineBreak(input.peek(-1))))
@@ -180,13 +177,8 @@ export const words: ExternalTokenizer = new ExternalTokenizer(
     else if (origin && /^@-?\d+$/.test(value)) type = terms.Origin
     else {
       const name = value.toLowerCase()
-      if (name === 'end' && pos === 3 && startsLine(input) && endsLine(input, pos)) {
-        if (stack.canShift(terms.missing)) {
-          input.acceptToken(terms.missing)
-          return
-        }
-        type = terms.End
-      } else if (name === 'to' || name === '.macro') type = terms.To
+      if (name === 'end' && stack.canShift(terms.End)) type = terms.End
+      else if (name === 'to' || name === '.macro') type = terms.To
       else if (controls.has(name)) type = terms.Control
     }
     input.advance(pos)

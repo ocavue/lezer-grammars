@@ -1,12 +1,13 @@
 @top Program { (ProcedureDefinition | item | newline)* }
 
-ProcedureDefinition { To ProcedureName ParameterList newline (item | newline)* End }
+ProcedureDefinition { To ProcedureName ParameterList (newline (item | newline)*)? endBreak End }
 ProcedureName { word | Control }
 ParameterList { VariableName* OptionalParameter* RestParameter? Number? }
 OptionalParameter { "[" VariableName data+ "]" }
 RestParameter { "[" VariableName "]" }
 
-item { atom | List<"]"> | Array<"}"> | ParenthesizedExpression<")"> }
+item { atom | List<close<"]">> | Array<close<"}">> | ParenthesizedExpression<close<")">> }
+close<t> { boundary? t }
 atom { Command | Control | VariableName | String | Number | Operator }
 Command { word }
 String { quoted | joined more* tail }
@@ -21,7 +22,7 @@ ParenthesizedExpression<close> { "(" (atom | group | ParenthesizedExpression<(")
 
 @external tokens words from "./tokens.ts" {
   word, To, End, Control, VariableName, Number, DataWord, Origin,
-  quoted, joined, more, tail, Comment, missing
+  quoted, joined, more, tail, Comment, missing, boundary, endBreak
 }
 
 @tokens {
