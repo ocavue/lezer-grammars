@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gate"]
+size = Vector2(96, 24)
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+colors = PackedColorArray(0, 0.1, 0.3, 1, 0, 0.8, 1, 1)
+
+[node name="Checkpoint" type="Area2D" groups=["gates"]]
+position = Vector2(320, 180)
+monitoring = true
+metadata/reward = {"coins": 5, "label": &"river"}
+
+[node name="Trigger" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_gate")
+
+[node name="Glow" type="Line2D" parent="."]
+points = PackedVector2Array(-48, 0, 48, 0)
+width = 12.0
+gradient = SubResource("Gradient_glow")
+
+[node name="Sound" type="AudioStreamPlayer2D" parent="."]
+volume_db = -6.0
+
+[connection signal="body_entered" from="." to="Sound" method="play" unbinds=1]
