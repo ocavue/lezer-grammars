@@ -12,7 +12,7 @@ export const regexHighlighting: NodePropSource = styleTags({
   Comment: tags.comment,
   Condition: tags.special(tags.variableName),
   '"|" "-" ClassSetOperator': tags.operator,
-  '"(?=" "(?!" "(?<=" "(?<!" "(?>" "(?(" "(?|"': tags.keyword,
+  '"(?=" "(?!" "(?<=" "(?<!" "(?>" "(?(" "(?|" "?=" "?!" "?<=" "?<!"': tags.keyword,
   '"(" ")" "(?:" "(?<" "(?P<" "(?\'" ">" "\'" ":"': tags.paren,
   '"[" "[^" "]"': tags.squareBracket,
 })

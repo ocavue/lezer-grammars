@@ -136,22 +136,57 @@
    │ │└────────────────── Character                   in Regex › Pattern › Group
    │ └─────────────────── "(" · punctuation           in Regex › Pattern › Group
 12 │ (?<name>a)(b)(?R)?(?1)(?-1)(?+1)(?&name)(?P>name)(c)
-   │ └─┤└──┤││││││└──┤│└──┤└───┤└───┤└──────┤└───────┤│││└─ Pattern                     in Regex
-   │   │   │││││││   ││   │    │    │       │        │││└── ")" · punctuation           in Regex › Pattern › Group
-   │   │   │││││││   ││   │    │    │       │        ││└─── Character                   in Regex › Pattern › Group
-   │   │   │││││││   ││   │    │    │       │        │└──── "(" · punctuation           in Regex › Pattern › Group
-   │   │   │││││││   ││   │    │    │       │        └───── Recursion · variableName2   in Regex › Pattern
-   │   │   │││││││   ││   │    │    │       └────────────── Recursion · variableName2   in Regex › Pattern
-   │   │   │││││││   ││   │    │    └────────────────────── Recursion · variableName2   in Regex › Pattern
-   │   │   │││││││   ││   │    └─────────────────────────── Recursion · variableName2   in Regex › Pattern
-   │   │   │││││││   ││   └──────────────────────────────── Recursion · variableName2   in Regex › Pattern
-   │   │   │││││││   │└──────────────────────────────────── Quantifier · operator       in Regex › Pattern
-   │   │   │││││││   └───────────────────────────────────── Recursion · variableName2   in Regex › Pattern
-   │   │   ││││││└───────────────────────────────────────── ")" · punctuation           in Regex › Pattern › Group
-   │   │   │││││└────────────────────────────────────────── Character                   in Regex › Pattern › Group
-   │   │   ││││└─────────────────────────────────────────── "(" · punctuation           in Regex › Pattern › Group
-   │   │   │││└──────────────────────────────────────────── ")" · punctuation           in Regex › Pattern › NamedGroup
-   │   │   ││└───────────────────────────────────────────── Character                   in Regex › Pattern › NamedGroup
-   │   │   │└────────────────────────────────────────────── ">" · punctuation           in Regex › Pattern › NamedGroup
-   │   │   └─────────────────────────────────────────────── GroupName · labelName       in Regex › Pattern › NamedGroup
-   │   └─────────────────────────────────────────────────── "(?<" · punctuation         in Regex › Pattern › NamedGroup
+   │ └─┤└──┤││││││└──┤│└──┤└───┤└───┤└──────┤└───────┤││└─ ")" · punctuation           in Regex › Pattern › Group
+   │   │   │││││││   ││   │    │    │       │        ││└── Character                   in Regex › Pattern › Group
+   │   │   │││││││   ││   │    │    │       │        │└─── "(" · punctuation           in Regex › Pattern › Group
+   │   │   │││││││   ││   │    │    │       │        └──── Recursion · variableName2   in Regex › Pattern
+   │   │   │││││││   ││   │    │    │       └───────────── Recursion · variableName2   in Regex › Pattern
+   │   │   │││││││   ││   │    │    └───────────────────── Recursion · variableName2   in Regex › Pattern
+   │   │   │││││││   ││   │    └────────────────────────── Recursion · variableName2   in Regex › Pattern
+   │   │   │││││││   ││   └─────────────────────────────── Recursion · variableName2   in Regex › Pattern
+   │   │   │││││││   │└─────────────────────────────────── Quantifier · operator       in Regex › Pattern
+   │   │   │││││││   └──────────────────────────────────── Recursion · variableName2   in Regex › Pattern
+   │   │   ││││││└──────────────────────────────────────── ")" · punctuation           in Regex › Pattern › Group
+   │   │   │││││└───────────────────────────────────────── Character                   in Regex › Pattern › Group
+   │   │   ││││└────────────────────────────────────────── "(" · punctuation           in Regex › Pattern › Group
+   │   │   │││└─────────────────────────────────────────── ")" · punctuation           in Regex › Pattern › NamedGroup
+   │   │   ││└──────────────────────────────────────────── Character                   in Regex › Pattern › NamedGroup
+   │   │   │└───────────────────────────────────────────── ">" · punctuation           in Regex › Pattern › NamedGroup
+   │   │   └────────────────────────────────────────────── GroupName · labelName       in Regex › Pattern › NamedGroup
+   │   └────────────────────────────────────────────────── "(?<" · punctuation         in Regex › Pattern › NamedGroup
+13 │ (?<ñame>x)(?<a1_é>a)(?<$x>a)
+   │ └─┤└──┤│││└─┤└──┤│││└─┤└┤││└─ ")" · punctuation
+   │   │   ││││  │   ││││  │ ││└── Character
+   │   │   ││││  │   ││││  │ │└─── ">" · punctuation
+   │   │   ││││  │   ││││  │ └──── GroupName · labelName
+   │   │   ││││  │   ││││  └────── "(?<" · punctuation
+   │   │   ││││  │   │││└───────── ")" · punctuation
+   │   │   ││││  │   ││└────────── Character
+   │   │   ││││  │   │└─────────── ">" · punctuation
+   │   │   ││││  │   └──────────── GroupName · labelName
+   │   │   ││││  └──────────────── "(?<" · punctuation
+   │   │   │││└─────────────────── ")" · punctuation
+   │   │   ││└──────────────────── Character
+   │   │   │└───────────────────── ">" · punctuation
+   │   │   └────────────────────── GroupName · labelName
+   │   └────────────────────────── "(?<" · punctuation
+   │                               in Regex › Pattern › NamedGroup
+14 │ (?(?=a)b|c)(?(?<!x)y)
+   │ └─┤└┤││││││└─┤└─┤│││└─ ")" · punctuation   in Regex › Pattern › Conditional
+   │   │ │││││││  │  │││└── Character           in Regex › Pattern › Conditional
+   │   │ │││││││  │  ││└─── ")" · punctuation   in Regex › Pattern › Conditional
+   │   │ │││││││  │  │└──── Character           in Regex › Pattern › Conditional › Lookbehind
+   │   │ │││││││  │  └───── "?<!" · keyword     in Regex › Pattern › Conditional › Lookbehind
+   │   │ │││││││  └──────── "(?(" · keyword     in Regex › Pattern › Conditional
+   │   │ ││││││└─────────── ")" · punctuation   in Regex › Pattern › Conditional
+   │   │ │││││└──────────── Character           in Regex › Pattern › Conditional
+   │   │ ││││└───────────── "|" · operator      in Regex › Pattern › Conditional
+   │   │ │││└────────────── Character           in Regex › Pattern › Conditional
+   │   │ ││└─────────────── ")" · punctuation   in Regex › Pattern › Conditional
+   │   │ │└──────────────── Character           in Regex › Pattern › Conditional › Lookahead
+   │   │ └───────────────── "?=" · keyword      in Regex › Pattern › Conditional › Lookahead
+   │   └─────────────────── "(?(" · keyword     in Regex › Pattern › Conditional
+15 │ (?#note)*
+   │ └──────┤│└─ Pattern                 in Regex
+   │        │└── Quantifier · operator   in Regex › Pattern
+   │        └─── Comment · comment       in Regex › Pattern

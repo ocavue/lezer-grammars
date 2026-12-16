@@ -2,7 +2,7 @@
 
 [![NPM version](https://img.shields.io/npm/v/@lezer-grammars/regex)](https://www.npmjs.com/package/@lezer-grammars/regex)
 
-A [regular expression](https://tc39.es/ecma262/#sec-patterns) grammar for [Lezer](https://lezer.codemirror.net/).
+A [regular expression](https://tc39.es/ecma262/#sec-patterns) grammar for [Lezer](https://lezer.codemirror.net/). It parses the pattern text only, without the `/…/flags` delimiters.
 
 ## Install
 

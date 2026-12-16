@@ -4,7 +4,11 @@ Pattern { disjunction }
 
 disjunction { term* ("|" term*)* }
 
-term { atom Quantifier? | Comment }
+term { atom Quantifier? | Comment Quantifier? }
+
+groupBody { groupTerm* ("|" groupTerm*)* }
+
+groupTerm { term | continuation }
 
 atom {
   Character |
@@ -26,24 +30,28 @@ atom {
   Conditional
 }
 
-Group { "(" disjunction ")" }
+Group { "(" groupBody ")" }
 
-NonCapturingGroup { ("(?:" | "(?|") disjunction ")" }
+NonCapturingGroup { ("(?:" | "(?|") groupBody ")" }
 
 NamedGroup {
-  ("(?<" | "(?P<") GroupName ">" disjunction ")" |
-  "(?'" GroupName "'" disjunction ")"
+  ("(?<" | "(?P<") GroupName ">" groupBody ")" |
+  "(?'" GroupName "'" groupBody ")"
 }
 
-AtomicGroup { "(?>" disjunction ")" }
+AtomicGroup { "(?>" groupBody ")" }
 
-Lookahead { ("(?=" | "(?!") disjunction ")" }
+Lookahead { ("(?=" | "(?!") groupBody ")" }
 
-Lookbehind { ("(?<=" | "(?<!") disjunction ")" }
+Lookbehind { ("(?<=" | "(?<!") groupBody ")" }
 
-ModifierGroup { InlineFlags (")" | ":" disjunction ")") }
+ModifierGroup { InlineFlags (")" | ":" groupBody ")") }
 
-Conditional { "(?(" Condition ")" disjunction ")" }
+Conditional { "(?(" (Condition | LookaheadCondition | LookbehindCondition) ")" groupBody ")" }
+
+LookaheadCondition[@name=Lookahead] { ("?=" | "?!") groupBody }
+
+LookbehindCondition[@name=Lookbehind] { ("?<=" | "?<!") groupBody }
 
 CharacterClass { ("[" | "[^") classItem* "]" }
 
@@ -51,20 +59,22 @@ classItem {
   classAtom |
   ClassRange |
   NestedClass |
-  bracketCharacter |
   PosixClass |
   ClassStringDisjunction |
   ClassSetOperator |
-  classDash
+  classDash |
+  continuation
 }
 
 NestedClass[@name=CharacterClass] { (nestedOpen | nestedOpenNegated) classItem* "]" }
 
 ClassRange { classAtom rangeDash classAtom }
 
-classAtom { classCharacter | Escape | CharacterClassEscape | UnicodeProperty }
+classAtom { classCharacter | bracketCharacter | Escape | CharacterClassEscape | UnicodeProperty }
 
 @external tokens rangeDashTokenizer from "./tokens.ts" { rangeDash[@name="-"] }
+
+@external tokens continuationTokenizer from "./tokens.ts" { continuation }
 
 @external tokens nestedClassTokenizer from "./tokens.ts" {
   nestedOpen[@name="["],
@@ -79,7 +89,7 @@ classAtom { classCharacter | Escape | CharacterClassEscape | UnicodeProperty }
 
   classCharacter[@name=Character] { ![\\[\]\n\r-] }
 
-  classDash[@name="-"] { "-" }
+  classDash[@name=Character] { "-" }
 
   AnyCharacter { "." }
 
@@ -87,7 +97,7 @@ classAtom { classCharacter | Escape | CharacterClassEscape | UnicodeProperty }
 
   hex { @digit | $[a-fA-F] }
 
-  name { $[a-zA-Z_] $[a-zA-Z0-9_]* }
+  name { $[a-zA-Z_$\u{a1}-\u{10ffff}] $[a-zA-Z0-9_$\u{a1}-\u{10ffff}]* }
 
   Escape {
     "\\" ![\n\r] |
@@ -121,7 +131,7 @@ classAtom { classCharacter | Escape | CharacterClassEscape | UnicodeProperty }
 
   Comment { "(?#" ![)\n\r]* ")" }
 
-  Condition { ![)\n\r]+ }
+  Condition { ![?)\n\r] ![)\n\r]* }
 
   GroupName { name }
 
@@ -135,7 +145,7 @@ classAtom { classCharacter | Escape | CharacterClassEscape | UnicodeProperty }
 
   @precedence { Anchor, CharacterClassEscape, UnicodeProperty, Backreference, ClassStringDisjunction, Escape }
 
-  "(" ")" "(?:" "(?|" "(?<" "(?P<" "(?'" "(?>" "(?=" "(?!" "(?<=" "(?<!" "(?(" "[" "[^" "]" "|" ":" ">" "'"
+  "(" ")" "(?:" "(?|" "(?<" "(?P<" "(?'" "(?>" "(?=" "(?!" "(?<=" "(?<!" "(?(" "?=" "?!" "?<=" "?<!" "[" "[^" "]" "|" ":" ">" "'"
 }
 
 @external propSource regexHighlighting from "./highlight.ts"
