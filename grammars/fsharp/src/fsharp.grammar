@@ -1,8 +1,11 @@
 @top Program { body }
 @external propSource highlighting from "./highlight.ts"
 @context layout from "./tokens.ts"
-@external tokens contextual from "./tokens.ts" { indent, dedent, newline, innerBreak, caseBreak, directiveBreak, branchBreak, commentBreak, AttributeEnd }
-@external tokens literals from "./tokens.ts" { Comment, String, Character, Directive, trailingFloat[@name=Number], Operator, Equal, Arrow, Bar, Dot, Colon }
+@external tokens contextual from "./tokens.ts" {
+  indent, branchIndent, dedent, newline, innerBreak, caseBreak, caseIf, caseElse, caseEnd,
+  directiveBreak, branchBreak, commentBreak, AttributeEnd, Directive
+}
+@external tokens literals from "./tokens.ts" { Comment, String, Character, trailingFloat[@name=Number], Operator, Equal, Arrow, Bar, Dot, Colon }
 @skip { space | Comment | commentBreak }
 
 body { newline* (statement newline+)* statement? }
@@ -20,19 +23,21 @@ Binding {
   (VariableName !binding Equal | Pattern Equal) (rhs Block? | Block | Conditional) |
   Pattern Block
 }
-Conditional { directiveBreak Directive Block? (branchBreak Directive Block?)* }
+Conditional { directiveBreak Directive branch? (branchBreak Directive branch?)* }
+branch[@name=Block] { branchIndent body dedent }
 Pattern { head+ }
-head { Hash | atom | Operator | Dot | Colon | Arrow | Bar | "," | ";" }
+head { hash | atom | Operator | Dot | Colon | Arrow | Bar | "," | ";" }
 TypeDeclaration { TypeKeyword head+ (Equal rhs?)? Block? }
 ModuleDeclaration { ModuleKeyword head+ (Equal rhs?)? Block? }
 OpenDeclaration { OpenKeyword head+ Block? }
 MemberDeclaration { MemberKeyword head+ (Equal rhs?)? Block? }
 ValueDeclaration { ValKeyword head+ Block? }
-MatchExpression { MatchKeyword rhs? Block? (caseBreak Case)* }
+MatchExpression { MatchKeyword rhs? Block? cases }
+cases { (caseBreak Case | caseIf Directive cases (caseElse Directive cases)? caseEnd Directive)* }
 IfExpression { IfKeyword rhs? Block? }
 LoopExpression { LoopKeyword rhs? Block? }
 TryExpression { HandlerKeyword rhs? Block? }
-Case { Bar CasePattern? (Arrow rhs?)? Block? }
+Case { Bar CasePattern? (Arrow rhs?)? branch? }
 CasePattern { (atom | Operator | Dot | Colon | Equal | Bar | "," | ";")+ }
 
 rhs[@name=Expression] { (operand | op | special)+ }
@@ -43,13 +48,15 @@ application { primary | ApplicationExpression }
 primary { simple | FieldExpression }
 FieldExpression { simple (!field Dot Property)+ }
 Property { VariableName | TypeName | ListExpression | ParenthesizedExpression }
-@precedence { attr, binding, field @left, apply @left, infix @left }
+@precedence { constraint, attr, binding, field @left, apply @left, infix @left }
 
 ApplicationExpression { primary !apply primary (!apply primary)* }
 simple { VariableName | TypeName | TypeVariable | Number | trailingFloat | String | Boolean | Character |
   ParenthesizedExpression | ListExpression | ArrayExpression | RecordExpression | Attribute | Null }
 atom { simple | Keyword | HandlerKeyword | MemberKeyword | ValKeyword | TypeKeyword }
-op { Hash | Operator | Dot | Equal | Arrow | Colon | "," | ";" }
+hash { Hash | HashConstraint }
+HashConstraint { Hash !constraint (TypeName | VariableName) }
+op { hash | Operator | Dot | Equal | Arrow | Colon | "," | ";" }
 special { AndKeyword | Keyword | LetKeyword | MatchKeyword | TypeKeyword | ModuleKeyword | OpenKeyword |
   MemberKeyword | ValKeyword | IfKeyword | LoopKeyword | HandlerKeyword | Bar }
 ParenthesizedExpression { "(" contents ")" }

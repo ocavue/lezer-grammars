@@ -18,3 +18,6 @@ module Constraints =
     let resultOf (x: #result) = x
     let many (x: #I list) = x
     let ok = 4
+    let multiline (x:
+                       #I list) = x
+    let after = 4

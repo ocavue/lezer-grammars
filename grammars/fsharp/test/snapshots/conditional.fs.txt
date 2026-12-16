@@ -1,0 +1,190 @@
+ 1 │ module Conditional
+   │ └────┤ └─────────┴─ TypeName · typeName
+   │      └───────────── ModuleKeyword · keyword
+   │                     in Program › ModuleDeclaration
+ 2 │
+ 3 │ let wideFirst =
+   │ └─┤ └───────┤ └─ Equal · operator              in Program › LetDeclaration › Binding
+   │   │         └─── VariableName · variableName   in Program › LetDeclaration › Binding
+   │   └───────────── LetKeyword · keyword          in Program › LetDeclaration
+ 4 │ #if DEBUG
+   │ └───────┴─ Directive · meta
+   │            in Program › LetDeclaration › Binding › Conditional
+ 5 │         1
+   │         └─ Number · number
+   │            in Program › LetDeclaration › Binding › Conditional › Block › Expression
+ 6 │ #else
+   │ └───┴─ Directive · meta
+   │        in Program › LetDeclaration › Binding › Conditional
+ 7 │     2
+   │     └─ Number · number
+   │        in Program › LetDeclaration › Binding › Conditional › Block › Expression
+ 8 │ #endif
+   │ └────┴─ Directive · meta
+   │         in Program › LetDeclaration › Binding › Conditional
+ 9 │ let ok = 4
+   │ └─┤ └┤ │ └─ Number · number               in Program › LetDeclaration › Binding › Expression
+   │   │  │ └─── Equal · operator              in Program › LetDeclaration › Binding
+   │   │  └───── VariableName · variableName   in Program › LetDeclaration › Binding
+   │   └──────── LetKeyword · keyword          in Program › LetDeclaration
+10 │
+11 │ let narrowFirst =
+   │ └─┤ └─────────┤ └─ Equal · operator              in Program › LetDeclaration › Binding
+   │   │           └─── VariableName · variableName   in Program › LetDeclaration › Binding
+   │   └─────────────── LetKeyword · keyword          in Program › LetDeclaration
+12 │ #if DEBUG
+   │ └───────┴─ Directive · meta
+   │            in Program › LetDeclaration › Binding › Conditional
+13 │     1
+   │     └─ Number · number
+   │        in Program › LetDeclaration › Binding › Conditional › Block › Expression
+14 │ #else
+   │ └───┴─ Directive · meta
+   │        in Program › LetDeclaration › Binding › Conditional
+15 │         2
+   │         └─ Number · number
+   │            in Program › LetDeclaration › Binding › Conditional › Block › Expression
+16 │ #endif
+   │ └────┴─ Directive · meta
+   │         in Program › LetDeclaration › Binding › Conditional
+17 │
+18 │ let nested =
+   │ └─┤ └────┤ └─ Equal · operator              in Program › LetDeclaration › Binding
+   │   │      └─── VariableName · variableName   in Program › LetDeclaration › Binding
+   │   └────────── LetKeyword · keyword          in Program › LetDeclaration
+19 │ #if A
+   │ └───┴─ Directive · meta
+   │        in Program › LetDeclaration › Binding › Conditional
+20 │ #if DEBUG
+   │ └───────┴─ Directive · meta
+   │            in Program › LetDeclaration › Binding › Conditional
+21 │             1
+   │             └─ Number · number
+   │                in Program › LetDeclaration › Binding › Conditional › Block › Expression
+22 │ #else
+   │ └───┴─ Directive · meta
+   │        in Program › LetDeclaration › Binding › Conditional
+23 │         2
+   │         └─ Number · number
+   │            in Program › LetDeclaration › Binding › Conditional › Block › Expression
+24 │ #endif
+   │ └────┴─ Directive · meta
+   │         in Program › LetDeclaration › Binding › Conditional
+25 │ #else
+   │ └───┴─ Directive · meta
+   │        in Program › LetDeclaration › Binding › Conditional
+26 │     3
+   │     └─ Number · number
+   │        in Program › LetDeclaration › Binding › Conditional › Block › Expression
+27 │ #endif
+   │ └────┴─ Directive · meta
+   │         in Program › LetDeclaration › Binding › Conditional
+28 │
+29 │ let classify x =
+   │ └─┤ └──────┤ │ └─ Equal · operator              in Program › LetDeclaration › Binding
+   │   │        │ └─── VariableName · variableName   in Program › LetDeclaration › Binding › Pattern
+   │   │        └───── VariableName · variableName   in Program › LetDeclaration › Binding › Pattern
+   │   └────────────── LetKeyword · keyword          in Program › LetDeclaration
+30 │     match x with
+   │     └───┤ │ └──┴─ HandlerKeyword · keyword      in Program › LetDeclaration › Binding › Block › MatchExpression › Expression
+   │         │ └────── VariableName · variableName   in Program › LetDeclaration › Binding › Block › MatchExpression › Expression
+   │         └──────── MatchKeyword · keyword        in Program › LetDeclaration › Binding › Block › MatchExpression
+31 │ #if DEBUG
+   │ └───────┴─ Directive · meta
+   │            in Program › LetDeclaration › Binding › Block › MatchExpression
+32 │     | 0 -> 0
+   │     │ │ └┤ └─ Number · number    in Program › LetDeclaration › Binding › Block › MatchExpression › Case › Expression
+   │     │ │  └─── Arrow · operator   in Program › LetDeclaration › Binding › Block › MatchExpression › Case
+   │     │ └────── Number · number    in Program › LetDeclaration › Binding › Block › MatchExpression › Case › CasePattern
+   │     └──────── Bar · operator     in Program › LetDeclaration › Binding › Block › MatchExpression › Case
+33 │ #endif
+   │ └────┴─ Directive · meta
+   │         in Program › LetDeclaration › Binding › Block › MatchExpression
+34 │     | _ -> 1
+   │     │ │ └┤ └─ Number · number               in Program › LetDeclaration › Binding › Block › MatchExpression › Case › Expression
+   │     │ │  └─── Arrow · operator              in Program › LetDeclaration › Binding › Block › MatchExpression › Case
+   │     │ └────── VariableName · variableName   in Program › LetDeclaration › Binding › Block › MatchExpression › Case › CasePattern
+   │     └──────── Bar · operator                in Program › LetDeclaration › Binding › Block › MatchExpression › Case
+35 │
+36 │ let choose x =
+   │ └─┤ └────┤ │ └─ Equal · operator              in Program › LetDeclaration › Binding
+   │   │      │ └─── VariableName · variableName   in Program › LetDeclaration › Binding › Pattern
+   │   │      └───── VariableName · variableName   in Program › LetDeclaration › Binding › Pattern
+   │   └──────────── LetKeyword · keyword          in Program › LetDeclaration
+37 │     match x with
+   │     └───┤ │ └──┴─ HandlerKeyword · keyword      in Program › LetDeclaration › Binding › Block › MatchExpression › Expression
+   │         │ └────── VariableName · variableName   in Program › LetDeclaration › Binding › Block › MatchExpression › Expression
+   │         └──────── MatchKeyword · keyword        in Program › LetDeclaration › Binding › Block › MatchExpression
+38 │ #if A
+   │ └───┴─ Directive · meta
+   │        in Program › LetDeclaration › Binding › Block › MatchExpression
+39 │ #if DEBUG
+   │ └───────┴─ Directive · meta
+   │            in Program › LetDeclaration › Binding › Block › MatchExpression
+40 │     | 1 -> 1
+   │     │ │ └┤ └─ Number · number    in Program › LetDeclaration › Binding › Block › MatchExpression › Case › Expression
+   │     │ │  └─── Arrow · operator   in Program › LetDeclaration › Binding › Block › MatchExpression › Case
+   │     │ └────── Number · number    in Program › LetDeclaration › Binding › Block › MatchExpression › Case › CasePattern
+   │     └──────── Bar · operator     in Program › LetDeclaration › Binding › Block › MatchExpression › Case
+41 │ #else
+   │ └───┴─ Directive · meta
+   │        in Program › LetDeclaration › Binding › Block › MatchExpression
+42 │     | 2 -> 2
+   │     │ │ └┤ └─ Number · number    in Program › LetDeclaration › Binding › Block › MatchExpression › Case › Expression
+   │     │ │  └─── Arrow · operator   in Program › LetDeclaration › Binding › Block › MatchExpression › Case
+   │     │ └────── Number · number    in Program › LetDeclaration › Binding › Block › MatchExpression › Case › CasePattern
+   │     └──────── Bar · operator     in Program › LetDeclaration › Binding › Block › MatchExpression › Case
+43 │ #endif
+   │ └────┴─ Directive · meta
+   │         in Program › LetDeclaration › Binding › Block › MatchExpression
+44 │ #endif
+   │ └────┴─ Directive · meta
+   │         in Program › LetDeclaration › Binding › Block › MatchExpression
+45 │     | _ -> 3
+   │     │ │ └┤ └─ Number · number               in Program › LetDeclaration › Binding › Block › MatchExpression › Case › Expression
+   │     │ │  └─── Arrow · operator              in Program › LetDeclaration › Binding › Block › MatchExpression › Case
+   │     │ └────── VariableName · variableName   in Program › LetDeclaration › Binding › Block › MatchExpression › Case › CasePattern
+   │     └──────── Bar · operator                in Program › LetDeclaration › Binding › Block › MatchExpression › Case
+46 │
+47 │ let wrapped x =
+   │ └─┤ └─────┤ │ └─ Equal · operator              in Program › LetDeclaration › Binding
+   │   │       │ └─── VariableName · variableName   in Program › LetDeclaration › Binding › Pattern
+   │   │       └───── VariableName · variableName   in Program › LetDeclaration › Binding › Pattern
+   │   └───────────── LetKeyword · keyword          in Program › LetDeclaration
+48 │ #if DEBUG
+   │ └───────┴─ Directive · meta
+   │            in Program › LetDeclaration › Binding › Conditional
+49 │         match x with
+   │         └───┤ │ └──┴─ HandlerKeyword · keyword      in Program › LetDeclaration › Binding › Conditional › Block › MatchExpression › Expression
+   │             │ └────── VariableName · variableName   in Program › LetDeclaration › Binding › Conditional › Block › MatchExpression › Expression
+   │             └──────── MatchKeyword · keyword        in Program › LetDeclaration › Binding › Conditional › Block › MatchExpression
+50 │ #if A
+   │ └───┴─ Directive · meta
+   │        in Program › LetDeclaration › Binding › Conditional › Block › MatchExpression
+51 │         | 0 -> 0
+   │         │ │ └┤ └─ Number · number    in Program › LetDeclaration › Binding › Conditional › Block › MatchExpression › Case › Expression
+   │         │ │  └─── Arrow · operator   in Program › LetDeclaration › Binding › Conditional › Block › MatchExpression › Case
+   │         │ └────── Number · number    in Program › LetDeclaration › Binding › Conditional › Block › MatchExpression › Case › CasePattern
+   │         └──────── Bar · operator     in Program › LetDeclaration › Binding › Conditional › Block › MatchExpression › Case
+52 │ #endif
+   │ └────┴─ Directive · meta
+   │         in Program › LetDeclaration › Binding › Conditional › Block › MatchExpression
+53 │         | _ -> 1
+   │         │ │ └┤ └─ Number · number               in Program › LetDeclaration › Binding › Conditional › Block › MatchExpression › Case › Expression
+   │         │ │  └─── Arrow · operator              in Program › LetDeclaration › Binding › Conditional › Block › MatchExpression › Case
+   │         │ └────── VariableName · variableName   in Program › LetDeclaration › Binding › Conditional › Block › MatchExpression › Case › CasePattern
+   │         └──────── Bar · operator                in Program › LetDeclaration › Binding › Conditional › Block › MatchExpression › Case
+54 │ #else
+   │ └───┴─ Directive · meta
+   │        in Program › LetDeclaration › Binding › Conditional
+55 │     2
+   │     └─ Number · number
+   │        in Program › LetDeclaration › Binding › Conditional › Block › Expression
+56 │ #endif
+   │ └────┴─ Directive · meta
+   │         in Program › LetDeclaration › Binding › Conditional
+57 │ let last = 4
+   │ └─┤ └──┤ │ └─ Number · number               in Program › LetDeclaration › Binding › Expression
+   │   │    │ └─── Equal · operator              in Program › LetDeclaration › Binding
+   │   │    └───── VariableName · variableName   in Program › LetDeclaration › Binding
+   │   └────────── LetKeyword · keyword          in Program › LetDeclaration

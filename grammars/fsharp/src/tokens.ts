@@ -58,8 +58,7 @@ function line(c: number) {
   return c === LF || c === CR
 }
 
-function indentation(input: InputStream) {
-  let end = 0
+function indentation(input: InputStream, end = 0) {
   let start = 0
   do {
     if (input.peek(end) === CR && input.peek(end + 1) === LF) end++
@@ -78,18 +77,25 @@ function indentation(input: InputStream) {
 
 interface Level {
   column: number
+  branch: boolean
   parent: Level | null
   hash: number
 }
 
 export const layout: ContextTracker<Level> = new ContextTracker<Level>({
-  start: { column: 0, parent: null, hash: 0 },
+  start: { column: 0, branch: false, parent: null, hash: 0 },
   hash: (level) => level.hash,
   shift(level, term, _stack, input) {
     if (term === t.dedent) return level.parent ?? level
-    if (term !== t.indent || !line(input.next)) return level
+    if ((term !== t.indent && term !== t.branchIndent) || !line(input.next)) return level
     const { column } = indentation(input)
-    return { column, parent: level, hash: Math.imul(level.hash, 31) + column }
+    const branch = term === t.branchIndent || level.branch
+    return {
+      column,
+      branch,
+      parent: level,
+      hash: Math.imul(level.hash, 31) + column * 2 + Number(branch),
+    }
   },
 })
 
@@ -123,6 +129,22 @@ function directive(input: InputStream, offset: number) {
   }
 }
 
+function conditional(name: string | null) {
+  return name === 'if' || name === 'else' || name === 'endif'
+}
+
+function startsCases(input: InputStream, offset: number) {
+  let i = offset
+  while (true) {
+    while (input.peek(i) >= 0 && !line(input.peek(i))) i++
+    if (input.peek(i) < 0) return false
+    i = indentation(input, i).code
+    const c = input.peek(i)
+    if (line(c) || (c === SLASH && input.peek(i + 1) === SLASH)) continue
+    return c === BAR || (c === HASH && conditional(directive(input, i)))
+  }
+}
+
 export const contextual: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     const level = stack.context as Level
@@ -132,6 +154,14 @@ export const contextual: ExternalTokenizer = new ExternalTokenizer(
     }
     if (input.next === GREATER && input.peek(1) === BRACKET && stack.canShift(t.AttributeEnd)) {
       input.acceptToken(t.AttributeEnd, 2)
+      return
+    }
+    if (input.next === HASH && atLineStart(input)) {
+      const name = directive(input, 0)
+      if (name && (conditional(name) || !stack.canShift(t.innerBreak))) {
+        while (input.peek(0) >= 0 && !line(input.peek(0))) input.advance()
+        input.acceptToken(t.Directive)
+      }
       return
     }
     if (!line(input.next)) return
@@ -144,9 +174,15 @@ export const contextual: ExternalTokenizer = new ExternalTokenizer(
     )
       input.acceptToken(t.commentBreak, end)
     else if (stack.canShift(t.innerBreak)) input.acceptToken(t.innerBreak, end)
+    else if (name === 'if' && stack.canShift(t.caseIf) && startsCases(input, end))
+      input.acceptToken(t.caseIf, end)
+    else if (name === 'else' && stack.canShift(t.caseElse)) input.acceptToken(t.caseElse, end)
+    else if (name === 'endif' && stack.canShift(t.caseEnd)) input.acceptToken(t.caseEnd, end)
     else if (name && stack.canShift(t.branchBreak)) input.acceptToken(t.branchBreak, end)
     else if (name && stack.canShift(t.directiveBreak)) input.acceptToken(t.directiveBreak, end)
-    else if (name === 'if' || name === 'else' || name === 'endif') input.acceptToken(t.newline, end)
+    else if (level.branch && (name === 'else' || name === 'endif') && stack.canShift(t.dedent))
+      input.acceptToken(t.dedent)
+    else if (conditional(name)) input.acceptToken(t.newline, end)
     else if (
       column === level.column &&
       next === BAR &&
@@ -156,6 +192,8 @@ export const contextual: ExternalTokenizer = new ExternalTokenizer(
       input.acceptToken(t.caseBreak, end)
     else if (next < 0) input.acceptToken(t.newline, end)
     else if (column < level.column && stack.canShift(t.dedent)) input.acceptToken(t.dedent)
+    else if (column > level.column && stack.canShift(t.branchIndent))
+      input.acceptToken(t.branchIndent, end)
     else if (column > level.column && stack.canShift(t.indent)) input.acceptToken(t.indent, end)
     else input.acceptToken(t.newline, end)
   },
@@ -244,10 +282,7 @@ const operators = new Map([
 
 export const literals: ExternalTokenizer = new ExternalTokenizer((input) => {
   const c = input.next
-  if (c === HASH && atLineStart(input) && directive(input, 0)) {
-    while (input.peek(0) >= 0 && !line(input.peek(0))) input.advance()
-    input.acceptToken(t.Directive)
-  } else if (digit(c)) {
+  if (digit(c)) {
     let i = 1
     while (digit(input.peek(i)) || input.peek(i) === UNDERSCORE) i++
     if (input.peek(i) === DOT && input.peek(i + 1) !== DOT && !digit(input.peek(i + 1))) {
