@@ -103,6 +103,9 @@ const argumentKeywords = new Set(
     'ENV CACHE PARENT_SCOPE FORCE INTERNAL BOOL STRING PATH FILEPATH',
     'NAMES HINTS PATHS PATH_SUFFIXES DOC NO_DEFAULT_PATH',
     'TARGETS FILES DIRECTORY DESTINATION EXPORT NAMESPACE COMPONENT',
+    'VERSION LANGUAGES STATUS WARNING FATAL_ERROR SEND_ERROR AUTHOR_WARNING DEPRECATION',
+    'APPEND DEPENDS PROPERTIES PROPERTY OUTPUT COMMENT WORKING_DIRECTORY SOURCES',
+    'GLOB GLOB_RECURSE REGEX REPLACE',
   ]
     .join(' ')
     .split(' '),
@@ -241,9 +244,9 @@ export const text: ExternalTokenizer = new ExternalTokenizer(
     }
     const next = peek(input, 0)
     if (
-      (next === QUOTE ||
-        ((next === PAREN_CLOSE || next === NEWLINE || next === CARRIAGE_RETURN) &&
-          stack.canShift(terms.genexText))) &&
+      (stack.canShift(terms.genexText)
+        ? next === PAREN_CLOSE || next === NEWLINE || next === CARRIAGE_RETURN
+        : next === QUOTE) &&
       stack.canShift(terms.genexCut)
     ) {
       input.acceptToken(terms.genexCut)
