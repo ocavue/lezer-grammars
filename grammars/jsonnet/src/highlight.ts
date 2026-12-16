@@ -14,7 +14,7 @@ export const jsonnetHighlighting: NodePropSource = styleTags({
   'self super Root': tags.self,
   'local function tailstrict import importbin importstr': tags.keyword,
   'if then else for assert error': tags.controlKeyword,
-  'in Visibility ":" "=" "+" "-" "*" "/" "%" "!" "~" "<<" ">>" "<" "<=" ">" ">=" "==" "!=" "&" "|" "^" "&&" "||"':
+  'in ":" "=" "+" "-" "*" "/" "%" "!" "~" "<<" ">>" "<" "<=" ">" ">=" "==" "!=" "&" "|" "^" "&&" "||"':
     tags.operator,
   '( )': tags.paren,
   '[ ]': tags.squareBracket,

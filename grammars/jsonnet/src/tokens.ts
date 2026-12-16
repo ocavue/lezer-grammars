@@ -3,7 +3,7 @@ import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
 import * as terms from './parser.gen.terms.ts'
 import { PIPE, LF, TAB, SPACE, MINUS, CR } from './unicode.ts'
 
-export const blockString: ExternalTokenizer = new ExternalTokenizer((input) => {
+export const blockText: ExternalTokenizer = new ExternalTokenizer((input) => {
   const delimiter = () => input.next === PIPE && input.peek(1) === PIPE && input.peek(2) === PIPE
   const indent = () => {
     let length = 0
@@ -13,25 +13,26 @@ export const blockString: ExternalTokenizer = new ExternalTokenizer((input) => {
     }
     return length
   }
-  if (!delimiter()) return
-  input.advance(3)
-  if (input.next === MINUS) input.advance()
+  if (input.peek(0) === MINUS) input.advance()
   indent()
   if (input.peek(0) === CR) input.advance()
   if (input.peek(0) !== LF) return
+  input.advance()
   let width = 0
-  while (input.advance() !== -1) {
+  while (input.next !== -1) {
     const n = indent()
-    if (n === 0 && input.peek(0) === LF) continue
+    if (n === 0 && input.peek(0) === LF) {
+      input.advance()
+      continue
+    }
     if (width === 0) width = n
-    if (n < width || !width) {
-      if (delimiter()) {
-        input.advance(3)
-        input.acceptToken(terms.BlockString)
-      }
+    if (width === 0) return
+    if (n < width) {
+      if (delimiter()) input.acceptToken(terms.blockContent)
       return
     }
     while (input.peek(0) !== LF && input.peek(0) !== -1) input.advance()
+    input.advance()
   }
 })
 
