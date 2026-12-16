@@ -17,7 +17,8 @@ Captures { CaptureSection end (Capture end)* }
 Capture { Property ":" Query argument* }
 Asserts { AssertSection end (Assert end)* }
 Assert { Query argument* Predicate }
-Predicate { Operator argument | PredicateName argument? }
+Predicate { Not? (Operator argument | PredicateName argument?) }
+Not { @specialize<word, "not"> }
 Query { word }
 argument { MultilineString | String | Number | Boolean | Null | RegExp | Filter | Template | Bytes | Literal }
 Filter { word }
@@ -37,6 +38,8 @@ Array { "[" newline* (json newline* ("," newline* json newline*)*)? "]" }
 json { Object | Array | String | Number | Boolean | Null | Template }
 end { newline+ | eof }
 
+@skip {} { Bytes { multilineBase64 | byteData ";" } }
+
 @skip { space | Comment }
 
 @context recovery from "./tokens.ts"
@@ -45,6 +48,7 @@ end { newline+ | eof }
 }
 @external propSource hurlHighlighting from "./highlight.ts"
 @tokens {
+  "{" "}" "[" "]" ":" ","
   space { $[ \t\u{feff}]+ }
   eof { @eof }
   newline { "\r"? "\n" }
@@ -62,11 +66,16 @@ end { newline+ | eof }
   Null { "null" }
   Operator { "==" | "!=" | "<" | ">" | "<=" | ">=" }
   RegExp { "/" (![/\\\r\n] | "\\" ![\r\n])* "/" }
-  Bytes { ("base64," | "hex," | "file,") ![;]* ";" }
+  byteData {
+    "hex," $[ \t]* ($[a-fA-F0-9] $[a-fA-F0-9])* $[ \t]* |
+    "base64," $[a-zA-Z0-9+/ \t]+ "="? "="? $[ \t]* |
+    "file," (![;\\\r\n#] | "\\" ![\r\n])*
+  }
+  multilineBase64 { "base64," $[a-zA-Z0-9+/ \t\r\n]+ "="? "="? $[ \t\r\n]* ";" }
   Literal { "`" (![`\\\r\n] | "\\" ![\r\n])* "`" }
-  MultilineString { "```" (![`] | "`" ![`] | "``" ![`])* "```" }
+  MultilineString { "```" (("`" | "``")? (![\\`] | "\\" ![\r\n]))* "```" }
   @precedence { OpenTemplate, Text }
-  @precedence { Boolean, Null, Bytes, word }
+  @precedence { Boolean, Null, multilineBase64, byteData, word }
   @precedence { MultilineString, Literal }
 }
 @detectDelim

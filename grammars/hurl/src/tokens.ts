@@ -1,37 +1,50 @@
-import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
+import { ContextTracker, ExternalTokenizer, type InputStream } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { LF, CR, SPACE, TAB, HASH, LT } from './unicode.ts'
+import {
+  LF,
+  CR,
+  SPACE,
+  TAB,
+  HASH,
+  LT,
+  BACKSLASH,
+  GT,
+  SINGLE_QUOTE,
+  DOUBLE_QUOTE,
+  SLASH,
+} from './unicode.ts'
 
 export const start: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     if (input.next < 0 || [SPACE, TAB, LF, CR, HASH].includes(input.next)) return
     if (input.next === LT && stack.canShift(terms.XML)) {
-      let length = 0
-      while (true) {
-        let line = ''
-        while (input.peek(length) >= 0 && ![LF, CR].includes(input.peek(length)))
-          line += String.fromCharCode(input.peek(length++))
-        if (/^\s*(?:HTTP(?:\/[\d.]+)?\s|[A-Z]+\s+(?:https?:|\/|\{\{))/.test(line)) break
+      const length = xmlLength(input)
+      if (length) {
         input.advance(length)
-        length = 0
-        while ([LF, CR].includes(input.peek(length))) length++
-        if (input.peek(length) < 0) break
+        input.acceptToken(terms.XML)
       }
-      input.acceptToken(terms.XML)
       return
     }
     let line = ''
+    let separator = false
     while (input.peek(line.length) >= 0 && ![LF, CR, HASH].includes(input.peek(line.length))) {
-      line += String.fromCharCode(input.peek(line.length))
-      if (line.endsWith(':')) break
+      const char = input.peek(line.length)
+      line += String.fromCharCode(char)
+      if (line.endsWith(':')) {
+        separator = true
+        break
+      }
+      const next = input.peek(line.length)
+      if (char === BACKSLASH && next >= 0 && next !== CR && next !== LF)
+        line += String.fromCharCode(next)
     }
     const section =
-      /^\[(QueryStringParams|Query|FormParams|Form|MultipartFormData|Multipart|Cookies|BasicAuth|Options|Asserts|Captures)\]/.exec(
+      /^\[(QueryStringParams|Query|FormParams|Form|MultipartFormData|Multipart|Cookies|BasicAuth|Options|Asserts|Captures)\]\s*$/.exec(
         line,
       )
     if (section) {
-      input.advance(section[0].length)
+      input.advance(line.trimEnd().length)
       input.acceptToken(
         section[1] === 'Asserts'
           ? terms.AssertSection
@@ -46,10 +59,11 @@ export const start: ExternalTokenizer = new ExternalTokenizer(
       input.advance(method.length)
       input.acceptToken(/^HTTP(?:\/|$)/.test(method) ? terms.HttpVersion : terms.Method)
     } else if (
-      line.endsWith(':') &&
+      separator &&
       line.length > 1 &&
+      !/^\[.*["{]/.test(line) &&
       stack.canShift(terms.Property) &&
-      !/^(?:\{(?!\{)|[["<`]|(?:file|base64|hex),|[a-z]+\s+(?:\S.*)?")/.test(line)
+      !/^(?:\{(?!\{)|["<`]|(?:file|base64|hex),|[a-z]+\s+(?:\S.*)?")/.test(line)
     ) {
       input.advance(line.length - 1)
       input.acceptToken(terms.Property)
@@ -71,3 +85,55 @@ export const recovery: ContextTracker<number> = new ContextTracker<number>({
     return previous < 0 ? 1 : 0
   },
 })
+
+function xmlLength(input: InputStream): number {
+  const elements: string[] = []
+  let pos = 0
+  function at(text: string): boolean {
+    for (let i = 0; i < text.length; i++) {
+      if (input.peek(pos + i) !== text.charCodeAt(i)) return false
+    }
+    return true
+  }
+  while (input.peek(pos) >= 0) {
+    if (input.peek(pos) !== LT) {
+      pos++
+      continue
+    }
+    const marker = at('<!--') ? '-->' : at('<![CDATA[') ? ']]>' : at('<?') ? '?>' : null
+    if (marker) {
+      pos += 2
+      while (input.peek(pos) >= 0 && !at(marker)) pos++
+      if (input.peek(pos) < 0) return 0
+      pos += marker.length
+      continue
+    }
+    const declaration = at('<!')
+    const closing = at('</')
+    pos += closing ? 2 : 1
+    let name = ''
+    while (input.peek(pos) >= 0 && !/[\s/>]/.test(String.fromCharCode(input.peek(pos)))) {
+      name += String.fromCharCode(input.peek(pos++))
+    }
+    if (!name) return 0
+    let quote = 0
+    while (input.peek(pos) >= 0) {
+      const char = input.peek(pos)
+      if (quote) {
+        if (char === quote) quote = 0
+      } else if (char === DOUBLE_QUOTE || char === SINGLE_QUOTE) quote = char
+      else if (char === GT) break
+      else if (char === LT) return 0
+      pos++
+    }
+    if (input.peek(pos) < 0) return 0
+    const empty = input.peek(pos - 1) === SLASH
+    pos++
+    if (declaration) continue
+    if (closing) {
+      if (elements.pop() !== name) return 0
+    } else if (!empty) elements.push(name)
+    if (elements.length === 0) return pos
+  }
+  return 0
+}

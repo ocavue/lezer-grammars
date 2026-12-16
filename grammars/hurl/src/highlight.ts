@@ -2,7 +2,7 @@ import type { NodePropSource } from '@lezer/common'
 import { styleTags, tags } from '@lezer/highlight'
 export const hurlHighlighting: NodePropSource = styleTags({
   Comment: tags.lineComment,
-  'Method HttpVersion Query Filter PredicateName': tags.keyword,
+  'Method HttpVersion Query Filter Not PredicateName': tags.keyword,
   'SectionName AssertSection CaptureSection': tags.heading,
   Property: tags.propertyName,
   'Text String Literal MultilineString XML Bytes': tags.string,
