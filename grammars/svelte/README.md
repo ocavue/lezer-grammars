@@ -29,8 +29,7 @@ const svelte = new LanguageSupport(LRLanguage.define({ parser }))
 
 - [@lezer/html](https://github.com/lezer-parser/html) by Marijn Haverbeke (MIT): the element tokenizer and the element context tracker are ported from it.
 - [@lezer/javascript](https://github.com/lezer-parser/javascript) and [@lezer/css](https://github.com/lezer-parser/css) by Marijn Haverbeke (MIT): parse the embedded scripts, styles, and expressions.
-- [Svelte](https://github.com/sveltejs/svelte) by the Svelte contributors (MIT): the table of elements that an open tag closes is copied from its `html-tree-validation.js`. Its parser and its test samples were used to check the parser.
-- [tree-sitter-svelte](https://github.com/tree-sitter-grammars/tree-sitter-svelte) by Amaan Qureshi (MIT): reference for the syntax tree.
+- [Svelte](https://github.com/sveltejs/svelte) by the Svelte contributors (MIT): the table of elements that an open tag closes is copied from its `html-tree-validation.js`.
 
 ## License
 
