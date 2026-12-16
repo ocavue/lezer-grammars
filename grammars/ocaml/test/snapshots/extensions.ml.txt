@@ -1,0 +1,70 @@
+1 │ module type T = S with type t = int
+  │ └────┤ └──┤ │ │ │ └──┤ └──┤ │ │ └─┴─ TypeName · typeName
+  │      │    │ │ │ │    │    │ │ └───── Equal · operator
+  │      │    │ │ │ │    │    │ └─────── TypeName · typeName
+  │      │    │ │ │ │    │    └───────── type · keyword
+  │      │    │ │ │ │    └────────────── with · keyword
+  │      │    │ │ │ └─────────────────── Constructor · typeName
+  │      │    │ │ └───────────────────── Equal · operator
+  │      │    │ └─────────────────────── Constructor · typeName
+  │      │    └───────────────────────── type · keyword
+  │      └────────────────────────────── module · keyword
+  │                                      in Program › ModuleDeclaration
+2 │ module F = functor (X : S) -> struct let x = X.x end
+  │ └────┤ │ │ └─────┤ ││ │ ││ └┤ └────┤ └─┤ │ │ │││ └─┴─ end · keyword                 in Program › ModuleDeclaration › FunctorExpression › Structure
+  │      │ │ │       │ ││ │ ││  │      │   │ │ │ ││└───── Property · propertyName       in Program › ModuleDeclaration › FunctorExpression › Structure › LetDeclaration › Binding › FieldExpression
+  │      │ │ │       │ ││ │ ││  │      │   │ │ │ │└────── "." · punctuation             in Program › ModuleDeclaration › FunctorExpression › Structure › LetDeclaration › Binding › FieldExpression
+  │      │ │ │       │ ││ │ ││  │      │   │ │ │ └─────── Constructor · typeName        in Program › ModuleDeclaration › FunctorExpression › Structure › LetDeclaration › Binding › FieldExpression
+  │      │ │ │       │ ││ │ ││  │      │   │ │ └───────── Equal · operator              in Program › ModuleDeclaration › FunctorExpression › Structure › LetDeclaration › Binding
+  │      │ │ │       │ ││ │ ││  │      │   │ └─────────── VariableName · variableName   in Program › ModuleDeclaration › FunctorExpression › Structure › LetDeclaration › Binding › Pattern
+  │      │ │ │       │ ││ │ ││  │      │   └───────────── let · keyword                 in Program › ModuleDeclaration › FunctorExpression › Structure › LetDeclaration
+  │      │ │ │       │ ││ │ ││  │      └───────────────── struct · keyword              in Program › ModuleDeclaration › FunctorExpression › Structure
+  │      │ │ │       │ ││ │ ││  └──────────────────────── Arrow · operator              in Program › ModuleDeclaration › FunctorExpression
+  │      │ │ │       │ ││ │ │└─────────────────────────── ")" · punctuation             in Program › ModuleDeclaration › FunctorExpression › ModuleParameter
+  │      │ │ │       │ ││ │ └──────────────────────────── Constructor · typeName        in Program › ModuleDeclaration › FunctorExpression › ModuleParameter
+  │      │ │ │       │ ││ └────────────────────────────── Colon · operator              in Program › ModuleDeclaration › FunctorExpression › ModuleParameter
+  │      │ │ │       │ │└──────────────────────────────── Constructor · typeName        in Program › ModuleDeclaration › FunctorExpression › ModuleParameter
+  │      │ │ │       │ └───────────────────────────────── "(" · punctuation             in Program › ModuleDeclaration › FunctorExpression › ModuleParameter
+  │      │ │ │       └─────────────────────────────────── functor · keyword             in Program › ModuleDeclaration › FunctorExpression
+  │      │ │ └─────────────────────────────────────────── Equal · operator              in Program › ModuleDeclaration
+  │      │ └───────────────────────────────────────────── Constructor · typeName        in Program › ModuleDeclaration
+  │      └─────────────────────────────────────────────── module · keyword              in Program › ModuleDeclaration
+3 │ let%test _ = true
+  │ └──────┤ │ │ └──┴─ true · bool                   in Program › LetDeclaration › Binding › Boolean
+  │        │ │ └────── Equal · operator              in Program › LetDeclaration › Binding
+  │        │ └──────── VariableName · variableName   in Program › LetDeclaration › Binding › Pattern
+  │        └────────── ExtensionName · meta          in Program › LetDeclaration
+4 │ let a = [%foo 1]
+  │ └─┤ │ │ └┤└─┤ │└─ "]" · punctuation             in Program › LetDeclaration › Binding › Extension
+  │   │ │ │  │  │ └── Number · number               in Program › LetDeclaration › Binding › Extension
+  │   │ │ │  │  └──── Property · propertyName       in Program › LetDeclaration › Binding › Extension
+  │   │ │ │  └─────── ExtensionOpen · meta          in Program › LetDeclaration › Binding › Extension
+  │   │ │ └────────── Equal · operator              in Program › LetDeclaration › Binding
+  │   │ └──────────── VariableName · variableName   in Program › LetDeclaration › Binding › Pattern
+  │   └────────────── let · keyword                 in Program › LetDeclaration
+5 │ [%%foo let a = 2]
+  │ └─┤└─┤ └─┤ │ │ │└─ "]" · punctuation             in Program › ExtensionItem
+  │   │  │   │ │ │ └── Number · number               in Program › ExtensionItem › LetDeclaration › Binding
+  │   │  │   │ │ └──── Equal · operator              in Program › ExtensionItem › LetDeclaration › Binding
+  │   │  │   │ └────── VariableName · variableName   in Program › ExtensionItem › LetDeclaration › Binding › Pattern
+  │   │  │   └──────── let · keyword                 in Program › ExtensionItem › LetDeclaration
+  │   │  └──────────── Property · propertyName       in Program › ExtensionItem
+  │   └─────────────── ItemOpen · meta               in Program › ExtensionItem
+6 │ let x = [|1; 2|]
+  │ └─┤ │ │ └┤││ │└┴─ "|]" · punctuation            in Program › LetDeclaration › Binding › ArrayExpression
+  │   │ │ │  │││ └─── Number · number               in Program › LetDeclaration › Binding › ArrayExpression
+  │   │ │ │  ││└───── ";" · punctuation             in Program › LetDeclaration › Binding › ArrayExpression
+  │   │ │ │  │└────── Number · number               in Program › LetDeclaration › Binding › ArrayExpression
+  │   │ │ │  └─────── "[|" · punctuation            in Program › LetDeclaration › Binding › ArrayExpression
+  │   │ │ └────────── Equal · operator              in Program › LetDeclaration › Binding
+  │   │ └──────────── VariableName · variableName   in Program › LetDeclaration › Binding › Pattern
+  │   └────────────── let · keyword                 in Program › LetDeclaration
+7 │ let y = a.(0)
+  │ └─┤ │ │ ││││└─ ")" · punctuation             in Program › LetDeclaration › Binding › IndexExpression › ParenthesizedExpression
+  │   │ │ │ │││└── Number · number               in Program › LetDeclaration › Binding › IndexExpression › ParenthesizedExpression
+  │   │ │ │ ││└─── "(" · punctuation             in Program › LetDeclaration › Binding › IndexExpression › ParenthesizedExpression
+  │   │ │ │ │└──── "." · punctuation             in Program › LetDeclaration › Binding › IndexExpression
+  │   │ │ │ └───── VariableName · variableName   in Program › LetDeclaration › Binding › IndexExpression
+  │   │ │ └─────── Equal · operator              in Program › LetDeclaration › Binding
+  │   │ └───────── VariableName · variableName   in Program › LetDeclaration › Binding › Pattern
+  │   └─────────── let · keyword                 in Program › LetDeclaration
