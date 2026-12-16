@@ -1,0 +1,109 @@
+@top Script { (statement (";" statement)* ";"?)? }
+
+statement { LetStatement | Query }
+LetStatement { kw<"let"> Definition AssignOp (FunctionDefinition | Query) }
+FunctionDefinition { "(" list<Column>? ")" "{" (LetStatement ";")* Query ";"? "}" }
+Column { Definition ":" TypeName }
+TypeName { identifier }
+Definition { identifier | QuotedName }
+QuotedName { "[" String "]" }
+
+Query { (Print | Range | Union | expression) (Pipe operator)* }
+Print { kw<"print"> list<item> }
+Range { kw<"range"> Definition kw<"from"> expression kw<"to"> expression kw<"step"> expression }
+Union { kw<"union"> list<expression> }
+Pipe { "|" }
+operator {
+  Filter | Project | Summarize | Sort | Top | Take | Count | Join | Union |
+  Distinct | Expand | Render
+}
+Filter { (kw<"where"> | kw<"filter">) expression }
+Project { (kw<"project"> | kw<"extend"> | ProjectVariant) list<item> }
+Summarize { kw<"summarize"> (list<item> GroupBy? | GroupBy) }
+GroupBy { kw<"by"> list<item> }
+Sort { (kw<"order"> | kw<"sort">) kw<"by"> list<SortKey> }
+SortKey { expression (kw<"asc"> | kw<"desc">)? (kw<"nulls"> (kw<"first"> | kw<"last">))? }
+Top { kw<"top"> expression kw<"by"> SortKey }
+Take { (kw<"take"> | kw<"limit"> | kw<"sample">) expression }
+Count { kw<"count"> (kw<"as"> Definition)? }
+Join { (kw<"join"> | kw<"lookup">) JoinKind? expression kw<"on"> list<expression> }
+JoinKind[@dynamicPrecedence=1] { kw<"kind"> AssignOp JoinType }
+JoinType { identifier }
+Distinct { kw<"distinct"> (Star | list<expression>) }
+Expand { ExpandKeyword list<item> }
+Render { kw<"render"> VariableName }
+item { Assignment | expression }
+Assignment { Definition AssignOp expression }
+list<x> { x ("," x)* }
+
+@precedence { postfix @left, unary, product @left, sum @left, compare @left, and @left, or @left }
+
+expression {
+  VariableName | QuotedName | Number | Duration | TypedLiteral | String | Boolean |
+  Dynamic | DataTable | ParenthesizedExpression | CallExpression | MemberExpression |
+  UnaryExpression | BinaryExpression | BetweenExpression | InExpression
+}
+VariableName { identifier | Side }
+ParenthesizedExpression { "(" Query ")" }
+CallExpression { expression !postfix "(" (Star | list<item>)? ")" }
+MemberExpression { expression !postfix ("." PropertyName | "[" expression "]") }
+PropertyName { identifier }
+UnaryExpression { AddOp !unary expression }
+BinaryExpression {
+  expression !product (Star | ProductOp) expression |
+  expression !sum AddOp expression |
+  expression !compare (CompareOp | StringOp) expression |
+  expression !and kw<"and"> expression |
+  expression !or kw<"or"> expression
+}
+BetweenExpression { expression !compare (kw<"between"> | NotBetween) "(" expression ".." expression ")" }
+InExpression { expression !compare (kw<"in"> | InOp | kw<"has_any"> | kw<"has_all">) "(" list<expression> ")" }
+StringOp {
+  kw<"has"> | kw<"contains"> | kw<"startswith"> | kw<"endswith"> |
+  kw<"has_cs"> | kw<"contains_cs"> | kw<"startswith_cs"> | kw<"endswith_cs"> | kw<"matches"> kw<"regex"> | NegativeOp
+}
+Boolean { @specialize<identifier,"true" | "false"> }
+DataTable { kw<"datatable"> "(" list<Column> ")" "[" (expression ("," expression)* ","?)? "]" }
+Dynamic[@dynamicPrecedence=1] { kw<"dynamic"> "(" value ")" }
+value { Object | Array | String | AddOp? Number | Boolean | Null | TypedLiteral | Duration }
+Null { @specialize<identifier,"null"> }
+Object { "{" list<Property>? "}" }
+Property { String ":" value }
+Array { "[" list<value>? "]" }
+kw<x> { @extend[@name=Keyword]<identifier,x> }
+
+@skip { space | Comment }
+@tokens {
+  space { @whitespace+ }
+  Comment { "//" ![\n\r]* }
+  identifier { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  Side { "$left" | "$right" }
+  ProjectVariant { "project-" ("away" | "keep" | "rename" | "reorder") }
+  ExpandKeyword { "mv-expand" }
+  AssignOp { "=" }
+  Star { "*" }
+  ProductOp { "/" | "%" }
+  AddOp { "+" | "-" }
+  CompareOp { "==" | "!=" | "=~" | "!~" | "<" | ">" | "<=" | ">=" }
+  InOp { "!in" | "in~" | "!in~" }
+  NotBetween { "!between" }
+  NegativeOp { "!" ("has" | "contains" | "startswith" | "endswith") "_cs"? }
+  digits { @digit+ }
+  Number { digits ("." digits)? ($[eE] $[+\-]? digits)? | "0x" $[a-fA-F0-9]+ }
+  Duration { digits ("." digits)? ("d" | "h" | "m" | "s" | "ms" | "microsecond" | "tick") }
+  TypedLiteral { ("datetime" | "time" | "timespan" | "guid" | "long" | "int" | "real" | "decimal" | "bool") "(" ![)\n\r]* ")" }
+  escape { "\\" ![\n\r] }
+  String { $[hH]? (
+    '"' (![\\\n\r"] | escape)* '"' |
+    "'" (![\\\n\r'] | escape)* "'" |
+    '@"' (!["\n\r] | '""')* '"' |
+    "@'" (!['\n\r] | "''")* "'" |
+    "~~~" (![~] | "~" ![~] | "~~" ![~])* "~~~" |
+    "\u{60}\u{60}\u{60}" (![\u{60}] | "\u{60}" ![\u{60}] | "\u{60}\u{60}" ![\u{60}])* "\u{60}\u{60}\u{60}"
+  ) }
+  @precedence { Comment, ProductOp }
+  @precedence { Duration, Number }
+  @precedence { ProjectVariant, ExpandKeyword, TypedLiteral, String, InOp, identifier }
+}
+@detectDelim
+@external propSource kustoHighlighting from "./highlight.ts"
