@@ -1,0 +1,39 @@
+1 │ {namespace broken}
+  │ └────────┤ └────┤└─ "}" · punctuation
+  │          │      └── Identifier · variableName
+  │          └───────── Command · keyword
+  │                     in Document › Namespace
+2 │ {template broken}
+  │ └───────┤ └────┤└─ "}" · punctuation
+  │         │      └── Identifier · variableName
+  │         └───────── Command · keyword
+  │                    in Document › Template
+3 │   {$x + }
+  │ └┤│└┤ │ └─ "}" · punctuation             in Document › Template › Print
+  │  ││ │ │ └─ ⚠                             in Document › Template › Print › BinaryExpression
+  │  ││ │ └─── "+" · operator                in Document › Template › Print › BinaryExpression
+  │  ││ └───── VariableName · variableName   in Document › Template › Print › BinaryExpression
+  │  │└─────── "{" · punctuation             in Document › Template › Print
+  │  └──────── Text                          in Document › Template
+4 │   {$ok}
+  │ └┤│└─┤└─ "}" · punctuation             in Document › Template › Print
+  │  ││  └── VariableName · variableName   in Document › Template › Print
+  │  │└───── "{" · punctuation             in Document › Template › Print
+  │  └────── Text                          in Document › Template
+5 │   {if }missing{/if}
+  │ └┤└─┤ │└─────┤└───┴─ Command · keyword   in Document › Template › If
+  │  │  │ │      └────── Text                in Document › Template › If
+  │  │  │ └───────────── "}" · punctuation   in Document › Template › If
+  │  │  │ └───────────── ⚠                   in Document › Template › If
+  │  │  └─────────────── Command · keyword   in Document › Template › If
+  │  └────────────────── Text                in Document › Template
+6 │   {if $ready}done{/if}
+  │ └┤└─┤ └────┤│└──┤└───┴─ Command · keyword             in Document › Template › If
+  │  │  │      ││   └────── Text                          in Document › Template › If
+  │  │  │      │└────────── "}" · punctuation             in Document › Template › If
+  │  │  │      └─────────── VariableName · variableName   in Document › Template › If
+  │  │  └────────────────── Command · keyword             in Document › Template › If
+  │  └───────────────────── Text                          in Document › Template
+7 │ {/template}
+  │ └─────────┴─ Command · keyword
+  │              in Document › Template
