@@ -1,4 +1,4 @@
-@precedence { annotation @right }
+@precedence { annotation @right, suffix @right }
 @top Module { topItem* }
 
 topItem {
@@ -22,22 +22,39 @@ item {
   declaration | Statement
 }
 
-ObjectBody { "{" (RemoteMethod | FunctionDefinition | ResourceFunction | declaration | Statement)* "}" }
+ObjectBody {
+  "{" (RemoteMethod | FunctionDefinition | ResourceFunction | Annotation | Modifier |
+       ObjectField | Misplaced<action> | Misplaced<CallStatement> | Misplaced<ReturnStatement> |
+       Misplaced<ControlStatement> | Misplaced<WorkerDeclaration> | Misplaced<AssignmentStatement>)* "}"
+}
+ObjectField {
+  typePrimary ((UnionOp | IntersectionOp) typePrimary)* (kw<"key"> Parentheses)?
+    VariableName (assignment | ";") |
+  Star typePrimary ";"
+}
+AssignmentStatement { reference Operator? assignment }
+action { (ActionKeyword | Keyword) part* ";" }
+CallStatement { reference (Operator VariableName)? Parentheses ";" }
+reference { VariableName (~reference ":" VariableName | "." VariableName | ~reference Brackets)* ~reference }
 
 QueryAction { part* FromClause+ kw<"do"> Block ";"? }
 FromClause { kw<"from"> (kw<"on"> | kw<"let"> | part | MappingConstructor | "=")+ }
-QueryExpression { FromClause+ (kw<"do"> Block | (kw<"select"> | kw<"collect">) Expression) }
+QueryExpression { FromClause+ (kw<"do"> Block | projection Expression) }
+projection { kw<"select"> | kw<"collect"> }
 MatchStatement { kw<"match"> part+ "{" MatchClause+ "}" }
 MatchClause { (part | MappingConstructor | kw<"if">)+ Arrow Block }
 
 ImportDeclaration { kw<"import"> part+ ";" }
 Annotation { "@" name (!annotation ":" name)? (!annotation "{" nested* "}")? }
-VariableDeclaration { FunctionType VariableName (assignment | ";") }
+VariableDeclaration {
+  FunctionType (OptionalOp | Brackets)* ((UnionOp | IntersectionOp) typePrimary)*
+  VariableName (assignment | ";")
+}
 FunctionDefinition { kw<"function"> name Parentheses signature }
 ResourceFunction { kw<"resource"> kw<"function"> name ResourcePath Parentheses signature }
 ResourcePath { (name | "." | Slash | Brackets)+ }
 signature { ReturnType? (Block | "=" Expression ";" | Arrow Expression ";" | ";") }
-ReturnType { kw<"returns"> Annotation* part+ ~binding }
+ReturnType { kw<"returns"> Annotation* (part | FunctionType | Modifier)+ }
 ServiceDeclaration { kw<"service"> part* kw<"on"> part+ ObjectBody }
 RemoteMethod { kw<"remote"> Modifier* kw<"function"> name Parentheses ReturnType? (Block ";"? |
   Arrow Expression ";" | ";") }
@@ -45,15 +62,21 @@ ClassDefinition { part* kw<"service">? kw<"class"> name ObjectBody ";"? }
 EnumDeclaration { kw<"enum"> name MappingConstructor }
 TypeDefinition { kw<"type"> TypeName TypeDescriptor ";" }
 TypeDescriptor { TypeMember (UnionOp TypeMember)* }
-TypeMember { (atom | kw<"service"> | kw<"function"> | kw<"returns">)+ ObjectBody? }
+TypeMember { (atom | kw<"service"> | FunctionType | Modifier)+ ObjectBody? }
 WorkerDeclaration { kw<"worker"> name ReturnType? Block }
 ControlStatement { (ControlKeyword+ | kw<"on">) (part | Modifier)* Block }
-ReturnStatement { kw<"return"> Expression? ";" }
+ReturnStatement { kw<"return"> (Expression? ";" | unfinishedExpression) }
 Statement {
+  part+ unfinishedGroup |
   part+ (MappingConstructor? assignment | kw<"function"> ";" | kw<"on"> kw<"type"> ";" | ";") |
   MappingConstructor assignment | ControlKeyword !annotation ":" part+ ";"
 }
-assignment { "=" (Expression ";" | unfinishedAssignment | missingValue) }
+assignment { "=" (Expression ";" | unfinishedExpression | missingValue) }
+unfinishedExpression {
+  (kw<"let"> operand+ ("=" operand+)* "=" | operand* FromClause+ projection)?
+  operand* (brokenString | unfinishedGroup)
+}
+unfinishedGroup { ("(" | "[" | "{") nested* (brokenString | unfinishedGroup) }
 Block { "{" item* "}" }
 
 Expression { operand* FunctionType | operand* QueryExpression | operand+ | LetExpression }
@@ -61,20 +84,29 @@ LetExpression { kw<"let"> operand+ ("=" operand+)+ }
 operand { FunctionExpression | part | MappingConstructor | special }
 special { kw<"service"> | Arrow | Modifier | ControlKeyword | kw<"on"> | kw<"returns"> |
   Annotation }
-FunctionType { kw<"function"> Parentheses ReturnType? }
+FunctionType { kw<"function"> (!suffix Parentheses (!suffix functionReturn)?)? ~binding }
+functionReturn[@name=ReturnType] {
+  kw<"returns"> Annotation* Modifier* typePrimary (!suffix (UnionOp | IntersectionOp) typePrimary)*
+}
+typePrimary {
+  (String | Number | Boolean | (VariableName | BuiltinType) (!suffix ":" name)? ~reference | Parentheses | Brackets | RecordType |
+   FunctionType) (!suffix Brackets | !suffix OptionalOp | !suffix TypeArguments)*
+}
 FunctionExpression { FunctionType (Block | Arrow) }
+TypeArguments { OpenAngle typePrimary (("," | UnionOp | IntersectionOp) typePrimary)* CloseAngle }
 part { atom | UnionOp }
 atom {
   VariableName | BuiltinType | Keyword | Boolean | Number | String | Template | NaturalExpression |
   Parentheses | Brackets | RecordType | QueryKeyword | ActionKeyword |
-  Operator | Slash | "." | "," | ":"
+  Operator | Star | OptionalOp | IntersectionOp | Slash | "." | "," | ":" |
+  OpenAngle (!suffix FunctionType CloseAngle)? | CloseAngle
 }
 RecordType { kw<"record"> ("{|" Field* "|}" | "{" Field* "}") }
-Field { (part | Modifier | Annotation)+ ("=" Expression)? ";" }
+Field { (part | Modifier | Annotation | FunctionType)+ (assignment | ";") }
 Parentheses { "(" nested* ")" }
-Brackets { "[" nested* "]" }
+Brackets { ~reference "[" nested* "]" }
 MappingConstructor { "{" (nested+ ";")* nested* "}" }
-nested { kw<"function"> | kw<"remote"> | kw<"let"> | part | MappingConstructor | special | "=" |
+nested { FunctionType | kw<"remote"> | kw<"let"> | part | MappingConstructor | special | "=" |
   kw<"type"> | kw<"from"> | kw<"select"> | kw<"collect"> | kw<"resource"> | kw<"return"> }
 name { kw<"select"> | kw<"collect"> | VariableName | Keyword | BuiltinType | QueryKeyword |
   ActionKeyword }
@@ -104,7 +136,7 @@ ControlKeyword {
 Keyword {
   kw<"const"> | kw<"var"> | kw<"new"> | kw<"in"> | kw<"is"> | kw<"as"> | kw<"check"> |
   kw<"checkpanic"> | kw<"trap"> | kw<"panic"> | kw<"fail"> | kw<"continue"> | kw<"break"> |
-  kw<"rollback"> | kw<"commit"> | kw<"typeof"> | kw<"key"> | kw<"xmlns"> | kw<"annotation"> |
+  kw<"rollback"> | kw<"commit"> | kw<"typeof"> | ~binding kw<"key"> | kw<"xmlns"> | kw<"annotation"> |
   kw<"external"> | kw<"listener"> | kw<"source"> | kw<"parameter"> | kw<"field"> | kw<"abstract"> |
   kw<"re"> | kw<"base16"> | kw<"base64">
 }
@@ -134,8 +166,8 @@ recovery { @specialize<identifier, ""> }
 @skip {} {
   Misplaced<construct> { construct recovery }
   missingValue { ";" recovery }
-  unfinishedAssignment { unfinishedString stringBreak recovery }
-  unfinishedString[@name=String] { quote (stringText | Escape)* trailingBackslash? }
+  brokenString { stringPrefix stringBreak recovery }
+  stringPrefix[@name=String] { quote (stringText | Escape)* trailingBackslash? }
   String { quote (stringText | Escape)* stringEnd }
   prompt { "{" (PromptText | PromptDollar | insertion)* promptEnd }
   insertion[@name=Interpolation] { promptStart space? substitution }
@@ -175,11 +207,17 @@ substitution { Expression "}" }
   Arrow { "=>" }
   Slash { "/" }
   UnionOp { "|" }
+  Star[@name=Operator] { "*" }
+  OptionalOp[@name=Operator] { "?" }
+  IntersectionOp[@name=Operator] { "&" }
+  OpenAngle[@name=Operator] { "<" }
+  CloseAngle[@name=Operator] { ">" }
   Operator { "..." | "..<" | ".." | "->>" | "->" | "<-" | "?." | "?:" | "==" | "===" | "!=" |
-  "!==" | "||" | "&&" | "<=" | ">=" | $[+\-*%!<>&^?~] }
+  "!==" | "||" | "&&" | "<=" | ">=" | $[+\-%!^~] }
   "(" ")" "{" "}" "[" "]" "{|" "|}" ";" "," "." ":" "@" "="
   @precedence { Comment, Slash }
   @precedence { "|}", Operator, UnionOp }
+  @precedence { Operator, OptionalOp, IntersectionOp, OpenAngle, CloseAngle }
   @precedence { Arrow, "=" }
 }
 

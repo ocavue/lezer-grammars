@@ -13,3 +13,21 @@ function recover() {
     service / on l {}
     return;
 }
+
+function concatText() {
+    string text = "a" + "bad
+    int count = 1;
+    log("prefix" + "bad
+    int saved = 2;
+    return;
+}
+
+service / on l {
+    foo();
+    resource function get .() {}
+}
+
+class Holder {
+    foo();
+    function () cb;
+}

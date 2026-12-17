@@ -9,6 +9,7 @@ export const ballerinaHighlighting: NodePropSource = styleTags({
   'RemoteMethod/VariableName FunctionDefinition/VariableName ResourceFunction/VariableName':
     tags.function(tags.definition(tags.variableName)),
   'TypeName BuiltinType/...': tags.typeName,
+  'ObjectField/key': tags.keyword,
   'Keyword/... else foreach while lock transaction retry fork ActionKeyword/... QueryKeyword/... Modifier/... remote let if do natural select collect match from import function resource service on returns type class enum worker return record':
     tags.keyword,
   'Boolean/...': tags.bool,
