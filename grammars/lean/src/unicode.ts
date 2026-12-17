@@ -5,3 +5,6 @@ export const R = 114
 export const HASH = 35
 export const QUOTE = 34
 export const LEFT_ANGLE = '⟨'
+export const DOT = 46
+export const ZERO = 48
+export const NINE = 57

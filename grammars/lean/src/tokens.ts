@@ -1,7 +1,7 @@
 import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { SLASH, DASH, BANG, LEFT_ANGLE, R, HASH, QUOTE } from './unicode.ts'
+import { DOT, ZERO, NINE, SLASH, DASH, BANG, LEFT_ANGLE, R, HASH, QUOTE } from './unicode.ts'
 
 const words = new Map<string, number>()
 function add(term: number, names: string) {
@@ -40,7 +40,13 @@ export function specialize(value: unknown, _stack: unknown): number {
 }
 
 export const literals: ExternalTokenizer = new ExternalTokenizer((input) => {
-  if (input.next === SLASH && input.peek(1) === DASH) {
+  if (input.next === DOT) {
+    const next = input.peek(1)
+    if (next >= ZERO && next <= NINE) {
+      input.advance()
+      input.acceptToken(terms.projectionDot)
+    }
+  } else if (input.next === SLASH && input.peek(1) === DASH) {
     const doc = input.peek(2) === DASH || input.peek(2) === BANG
     input.advance(2)
     let depth = 1

@@ -34,7 +34,7 @@ item {
 
 term {
   comment | SyntaxQuotation | Parenthesized | Braces | Brackets | Tuple | Array |
-  VariableName | Keyword | Tactic | TypeName | Boolean |
+  Projection | VariableName | Keyword | Tactic | TypeName | Boolean |
   Number | Char | String | RawString | InterpolatedString |
   Quantifier | Operator | ":" | "," | ";" | "." | "=>" | "→" | "←"
 }
@@ -46,6 +46,7 @@ Brackets { "[" item* "]" }
 Tuple { "⟨" item* "⟩" }
 Array { "#[" item* "]" }
 VariableName { identifier }
+Projection { projectionDot projectionIndex }
 
 @skip {} {
   InterpolatedString { StringStart (StringContent | Escape | Interpolation)* StringEnd }
@@ -64,7 +65,7 @@ expression { item* "}" }
 
 @context nesting from "./tokens.ts"
 
-@external tokens literals from "./tokens.ts" { BlockComment, DocComment, RawString }
+@external tokens literals from "./tokens.ts" { BlockComment, DocComment, RawString, projectionDot[@name="."] }
 
 @external specialize {identifier} specialize from "./tokens.ts" {
   ClassKeyword, DeclarationKeyword, CommandKeyword, ImportKeyword, NamespaceKeyword,
@@ -80,6 +81,7 @@ expression { item* "}" }
   Char { "'" (!['\\\n] | "\\" ("u" hex hex hex hex | "x" hex hex | _)) "'" }
   hex { @digit | $[a-fA-F] }
   digits { @digit ($[0-9_])* }
+  projectionIndex[@name=Number] { @digit+ }
   Number {
     "0" $[xX] hex (hex | "_")* | "0" $[bB] $[01_]+ | "0" $[oO] $[0-7_]+ |
     digits ("." digits?)? ($[eE] $[+\-]? digits)?
