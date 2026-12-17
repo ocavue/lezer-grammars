@@ -1,0 +1,10 @@
+export const STAR = 42
+export const SLASH = 47
+export const LF = 10
+export const CR = 13
+export const SPACE = 32
+export const TAB = 9
+export const SEMICOLON = 59
+export const BOM = 65279
+export const DOT = 46
+export const PAREN_OPEN = 40
