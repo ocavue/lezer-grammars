@@ -1,0 +1,173 @@
+@precedence { args, continuation }
+@top TypeSpecScript { topStatement* }
+
+topStatement { statement }
+
+@skip { space | LineComment | BlockComment }
+
+statement {
+  ";" | ImportStatement | UsingStatement |
+  annotation* (AugmentDecoratorStatement | NamespaceStatement | ModelStatement | ScalarStatement |
+    AliasStatement | ConstStatement | OperationStatement | InterfaceStatement |
+    EnumStatement | UnionStatement | FunctionDeclaration | DecoratorDeclaration)
+}
+
+kw<word> { @specialize[@name={word}]<identifier, word> }
+list<item> { nonempty<item>? }
+nonempty<item> { item ("," item)* ","? }
+members<item> { (item (separator item)* separator?)? }
+separator { "," | ";" }
+
+ImportStatement { kw<"import"> String ";" }
+UsingStatement { kw<"using"> NamespaceName ";" }
+NamespaceStatement { modifier* kw<"namespace"> NamespaceName (";" | "{" statement* "}") }
+NamespaceName { identifier ("." identifier)* }
+
+annotation { Decorator !continuation | Directive }
+Decorator { "@" DecoratorName (!args Arguments)? }
+DecoratorName { identifier ("." identifier)* }
+AugmentDecoratorStatement { "@@" DecoratorName Arguments ";" }
+Arguments { "(" list<expression> ")" }
+@skip { horizontal | LineComment | BlockComment } {
+  Directive { DirectiveName (String | VariableName)* newline }
+}
+
+ModelStatement {
+  modifier* kw<"model"> TypeName TemplateParameters?
+  (kw<"is"> expression (ModelExpression | ";") | modelBody)
+}
+modelBody { (kw<"extends"> expression)? ModelExpression }
+ModelExpression { "{" members<field> "}" }
+fieldAnnotation { annotation }
+field { fieldAnnotation* (Property | Spread) }
+Property { key "?"? ":" expression ("=" expression)? }
+key { PropertyName | String }
+Spread { "..." expression }
+
+AliasStatement { modifier* kw<"alias"> TypeName TemplateParameters? "=" expression ";" }
+ConstStatement { modifier* kw<"const"> VariableName (":" expression)? "=" expression ";" }
+ScalarStatement {
+  modifier* kw<"scalar"> TypeName TemplateParameters? (kw<"extends"> expression)?
+  (";" | scalarBody)
+}
+scalarBody { "{" members<ScalarConstructor> "}" }
+ScalarConstructor { annotation* kw<"init"> FunctionName Parameters }
+
+InterfaceStatement {
+  modifier* kw<"interface"> TypeName TemplateParameters? (kw<"extends"> expression ("," expression)*)?
+  "{" members<InterfaceOperation> "}"
+}
+InterfaceOperation { annotation* modifier* kw<"op">? signature }
+OperationStatement { modifier* kw<"op"> signature ";" }
+signature {
+  FunctionName TemplateParameters?
+  ("(" list<field> ")" ":" expression | kw<"is"> expression)
+}
+
+modifier { kw<"internal"> | kw<"extern"> | kw<"auto"> }
+DecoratorDeclaration { modifier* kw<"dec"> DecoratorName Parameters ";" }
+FunctionDeclaration { modifier* kw<"fn"> FunctionName Parameters (":" expression)? ";" }
+Parameters { "(" list<Parameter> ")" }
+Parameter { "..."? VariableName "?"? (":" expression)? }
+
+EnumStatement { modifier* kw<"enum"> TypeName enumBody }
+enumBody { "{" members<EnumMember> "}" }
+EnumMember { annotation* (Spread | key (":" (String | Number))?) }
+UnionStatement { modifier* kw<"union"> TypeName unionBody }
+unionBody { TemplateParameters? (kw<"extends"> expression)? "{" members<UnionVariant> "}" }
+UnionVariant { annotation* (key ":")? expression }
+
+TemplateParameters { "<" nonempty<TemplateParameter> ">" }
+TemplateParameter { TypeName (kw<"extends"> expression)? ("=" expression)? }
+TemplateArguments { "<" nonempty<TemplateArgument> ">" }
+TemplateArgument { (PropertyName "=")? expression }
+
+expression { UnionExpression | intersection }
+UnionExpression { "|" intersection (!continuation "|" intersection)* | intersection (!continuation "|" intersection)+ }
+intersection { IntersectionExpression | operand }
+IntersectionExpression { "&" operand (!continuation "&" operand)* | operand (!continuation "&" operand)+ }
+operand { ArrayExpression | primary }
+ArrayExpression { primary (!continuation "[" "]")+ }
+primary {
+  TypeReference | ModelExpression | TupleExpression | String | Boolean | Number |
+  ObjectLiteral | ArrayLiteral | ParenthesizedExpression |
+  kw<"void"> | kw<"never"> | kw<"unknown"> |
+  ValueOfExpression | TypeOfExpression | FunctionTypeExpression |
+  ModelDeclarationExpression | EnumDeclarationExpression |
+  UnionDeclarationExpression | ScalarDeclarationExpression
+}
+ModelDeclarationExpression {
+  Decorator* kw<"model"> TypeName? TemplateParameters?
+  (kw<"is"> expression (!args ModelExpression)? | modelBody)
+}
+EnumDeclarationExpression { Decorator* kw<"enum"> TypeName? enumBody }
+UnionDeclarationExpression { Decorator* kw<"union"> TypeName? unionBody }
+ScalarDeclarationExpression {
+  Decorator* kw<"scalar"> TypeName? TemplateParameters?
+  (kw<"extends"> TypeReference)? (!args scalarBody)?
+}
+FunctionTypeExpression { kw<"fn"> Parameters ("=>" expression)? }
+ValueOfExpression { kw<"valueof"> expression }
+TypeOfExpression { kw<"typeof"> primary }
+ParenthesizedExpression { "(" expression ")" }
+TupleExpression { "[" list<expression> "]" }
+ObjectLiteral { "#" "{" members<ObjectMember> "}" }
+ObjectMember { Spread | key ":" expression }
+ArrayLiteral { "#" "[" list<expression> "]" }
+TypeReference { TypeName (("." | "::") MemberName)* (TemplateArguments | Arguments)? }
+Boolean { @specialize<identifier, "true" | "false"> }
+TypeName { identifier }
+VariableName { identifier }
+PropertyName { member }
+MemberName { member }
+member {
+  identifier | kw<"internal"> | kw<"op"> | kw<"model"> | kw<"namespace"> | kw<"alias"> |
+  kw<"enum"> | kw<"scalar"> | kw<"interface"> | kw<"union"> | kw<"is"> |
+  kw<"extends"> | kw<"import"> | kw<"using"> | kw<"const"> |
+  kw<"init"> | kw<"fn"> | kw<"dec"> | kw<"auto"> | kw<"extern">
+}
+FunctionName { identifier }
+
+Interpolation { expression "}" }
+@skip {} {
+  String {
+    quote (text | Escape | Substitution)* quote |
+    triple (multiText | MultiEscape | MultiSubstitution)* endTriple
+  }
+  Substitution { interpolationStart Interpolation }
+  MultiSubstitution[@name=Substitution] { multiStart Interpolation }
+}
+
+@tokens {
+  horizontal { $[ \t\u{FEFF}]+ }
+  newline { "\r\n" | $[\r\n] }
+  space { (horizontal | newline)+ }
+  LineComment { "//" ![\r\n]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  letter { @asciiLetter | $[_$] | $[\u{80}-\u{FEFE}\u{FF00}-\u{FFFF}] }
+  identifier { letter (letter | @digit)* | "`" (![`\\\r\n] | "\\" _)* "`" }
+  DirectiveName { "#" @asciiLetter+ }
+  Number {
+    $[+\-]? ("0x" $[a-fA-F0-9]+ | "0b" $[01]+ |
+      @digit+ ("." @digit+)? ($[Ee] $[+\-]? @digit+)?)
+  }
+  quote { '"' }
+  triple { '"""' }
+  @precedence { triple, quote }
+  "@" "@@" "#" "..." "." "::" ":" "?" "=" "=>" "|" "&" "," ";" "(" ")" "[" "]" "{" "}" "<" ">"
+
+  Escape { "\\" ![\r\n] }
+  interpolationStart[@name=InterpolationStart] { "${" }
+  text { !["$\\\r\n]+ | "$" }
+  @precedence { interpolationStart, text }
+  @precedence { DirectiveName, "#" }
+}
+
+@local tokens {
+  endTriple { '"""' }
+  MultiEscape[@name=Escape] { "\\" _ }
+  multiStart[@name=InterpolationStart] { "${" }
+  @else multiText
+}
+
+@external propSource typespecHighlighting from "./highlight.ts"
