@@ -1,5 +1,6 @@
+import { trackNestingWith, type Nested } from '@lezer-grammars/nesting'
 import type { InputStream, Stack } from '@lezer/lr'
-import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
+import { type ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
@@ -151,23 +152,29 @@ const startTerms = new Set([
 
 const endTerms = new Set([terms.stringEnd, terms.labelEnd, terms.sigilEnd])
 
-export const trackContext: ContextTracker<Frame | null> = new ContextTracker<Frame | null>({
-  start: null,
-  shift: (frame, term, stack, input) => {
-    if (startTerms.has(term)) return frameFromEnd(input, stack.pos, term, frame)
-    if (endTerms.has(term)) return frame?.parent ?? null
-    return frame
+export const trackContext: ContextTracker<Nested<Frame | null>> = trackNestingWith<Frame | null>(
+  { openers: ['(', '[', '{', '#{', 'do', 'fn'], closers: [')', ']', '}', 'end'], recovery: true },
+  {
+    start: null,
+    shift: (frame, term, stack, input) => {
+      if (startTerms.has(term)) return frameFromEnd(input, stack.pos, term, frame)
+      if (endTerms.has(term)) return frame?.parent ?? null
+      return frame
+    },
+    hash: (frame) => {
+      let hash = 0
+      for (let current = frame; current; current = current.parent) {
+        hash =
+          (hash * 31 +
+            current.close * 4 +
+            (current.triple ? 2 : 0) +
+            (current.interpolate ? 1 : 0)) %
+          0x7fffffff
+      }
+      return hash
+    },
   },
-  hash: (frame) => {
-    let hash = 0
-    for (let current = frame; current; current = current.parent) {
-      hash =
-        (hash * 31 + current.close * 4 + (current.triple ? 2 : 0) + (current.interpolate ? 1 : 0)) %
-        0x7fffffff
-    }
-    return hash
-  },
-})
+)
 
 const contextual = { contextual: true }
 
@@ -227,7 +234,7 @@ function modifiersLength(input: InputStream, offset: number): number {
 }
 
 export const stringTokenizer: ExternalTokenizer = new ExternalTokenizer((input, stack) => {
-  const frame = stack.context as Frame | null
+  const frame = (stack.context as Nested<Frame | null>).value
   if (!frame || !stack.canShift(terms.stringContent)) return
   const char = input.next
   if (char < 0) return

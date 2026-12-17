@@ -1,4 +1,4 @@
-import { ContextTracker, ExternalTokenizer, type InputStream } from '@lezer/lr'
+import { ExternalTokenizer, type InputStream } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
@@ -48,13 +48,6 @@ export const heredoc: ExternalTokenizer = new ExternalTokenizer((input) => {
       return
     }
   }
-})
-
-export const depth: ContextTracker<number> = new ContextTracker<number>({
-  start: 0,
-  shift: (level, term) => (term === terms.blockStart ? level + 1 : level),
-  reduce: (level, term) => (term === terms.Block ? level - 1 : level),
-  hash: (level) => level,
 })
 
 export const division: ExternalTokenizer = new ExternalTokenizer(

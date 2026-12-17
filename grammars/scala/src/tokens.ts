@@ -1,5 +1,6 @@
+import { trackNestingWith, type Nested } from '@lezer-grammars/nesting'
 import type { InputStream, Stack } from '@lezer/lr'
-import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
+import { type ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
@@ -362,7 +363,7 @@ function closes(stack: Stack, c: number): boolean {
 
 export const newlines: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
-    const context = stack.context as Frame
+    const context = (stack.context as Nested<Frame>).value
     const c = peek(input, 0)
     if (c < 0 || c === PAREN_CLOSE || c === BRACKET_CLOSE || c === BRACE_CLOSE || c === COMMA) {
       if (context.kind === INDENT && stack.canShift(terms.dedent) && !closes(stack, c)) {
@@ -458,43 +459,51 @@ function popBracket(context: Frame): Frame {
   return frame.parent
 }
 
-export const indentation: ContextTracker<Frame> = new ContextTracker<Frame>({
-  start: new Frame(null, 0, BASE, false),
-  shift(context, term, stack, input) {
-    if (term === terms.indent) {
-      const end = stack.pos - input.pos
-      let width = 0
-      while (isSpace(peek(input, end - 1 - width))) width++
-      const before = peek(input, end - 1 - width)
-      if (!isLineBreak(before)) return context
-      return new Frame(context, width, INDENT, false)
-    }
-    if (term === terms.dedent) {
-      return context.kind === INDENT && context.parent ? context.parent : context
-    }
-    if (isOpenBracket(term)) {
-      if (!isBracketChar(peek(input, 0))) return context
-      return new Frame(context, bracketIndent(input, context), BRACKET, false)
-    }
-    if (isCloseBracket(term)) {
-      if (!isBracketChar(peek(input, 0))) return context
-      return popBracket(context)
-    }
-    if (term === terms.guardIf) return setGuard(context, true)
-    if (
-      term === terms.arrow ||
-      term === terms.semi ||
-      term === terms.leftArrow ||
-      term === terms.eq
-    ) {
-      return setGuard(context, false)
-    }
-    return context
+export const indentation: ContextTracker<Nested<Frame>> = trackNestingWith<Frame>(
+  {
+    openers: ['(', '[', '{', '${'],
+    closers: [')', ']', '}'],
+    recovery: true,
+    emptyTokens: [terms.dedent],
   },
-  hash(context) {
-    return context.hash
+  {
+    start: new Frame(null, 0, BASE, false),
+    shift(context, term, stack, input) {
+      if (term === terms.indent) {
+        const end = stack.pos - input.pos
+        let width = 0
+        while (isSpace(peek(input, end - 1 - width))) width++
+        const before = peek(input, end - 1 - width)
+        if (!isLineBreak(before)) return context
+        return new Frame(context, width, INDENT, false)
+      }
+      if (term === terms.dedent) {
+        return context.kind === INDENT && context.parent ? context.parent : context
+      }
+      if (isOpenBracket(term)) {
+        if (!isBracketChar(peek(input, 0))) return context
+        return new Frame(context, bracketIndent(input, context), BRACKET, false)
+      }
+      if (isCloseBracket(term)) {
+        if (!isBracketChar(peek(input, 0))) return context
+        return popBracket(context)
+      }
+      if (term === terms.guardIf) return setGuard(context, true)
+      if (
+        term === terms.arrow ||
+        term === terms.semi ||
+        term === terms.leftArrow ||
+        term === terms.eq
+      ) {
+        return setGuard(context, false)
+      }
+      return context
+    },
+    hash(context) {
+      return context.hash
+    },
   },
-})
+)
 
 export const comments: ExternalTokenizer = new ExternalTokenizer((input) => {
   if (peek(input, 0) !== SLASH || peek(input, 1) !== ASTERISK) return
@@ -665,7 +674,8 @@ export const brackets: ExternalTokenizer = new ExternalTokenizer(
         : stack.canShift(terms.forOpen)
           ? ''
           : null
-    const lambda = stack.canShift(terms.lambdaParen) && !(stack.context as Frame).guard
+    const lambda =
+      stack.canShift(terms.lambdaParen) && !(stack.context as Nested<Frame>).value.guard
     if (condition === null && !lambda) return
     const end = matchingClose(input, 0)
     if (end < 0) return
@@ -1137,7 +1147,7 @@ export const words: ExternalTokenizer = new ExternalTokenizer(
       return
     }
     if (
-      !(stack.context as Frame).guard &&
+      !(stack.context as Nested<Frame>).value.guard &&
       stack.canShift(terms.lambdaParam) &&
       (followsArrow(input, length) ||
         ((afterImplicit(input) || afterBrace(input)) && followsTypedArrow(input, length)))

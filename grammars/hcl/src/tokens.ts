@@ -1,5 +1,6 @@
+import { trackNestingWith, type Nested } from '@lezer-grammars/nesting'
 import type { InputStream } from '@lezer/lr'
-import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
+import { type ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
@@ -74,22 +75,25 @@ function readHeredocName(input: InputStream): string {
   return name
 }
 
-export const trackTemplate: ContextTracker<Frame | null> = new ContextTracker<Frame | null>({
-  start: null,
-  shift: (context, term, _stack, input) => {
-    if (term === terms.stringStart)
-      return push(context, peek(input, 0) === DOUBLE_QUOTE ? null : '')
-    if (term === terms.HeredocStart) {
-      return push(context, heredocStartLength(input) > 0 ? readHeredocName(input) : '')
-    }
-    return context
+export const trackTemplate: ContextTracker<Nested<Frame | null>> = trackNestingWith<Frame | null>(
+  { openers: ['(', '[', '{', '%{', '${'], closers: [')', ']', '}'] },
+  {
+    start: null,
+    shift: (context, term, _stack, input) => {
+      if (term === terms.stringStart)
+        return push(context, peek(input, 0) === DOUBLE_QUOTE ? null : '')
+      if (term === terms.HeredocStart) {
+        return push(context, heredocStartLength(input) > 0 ? readHeredocName(input) : '')
+      }
+      return context
+    },
+    reduce: (context, term) => {
+      if ((term === terms.String || term === terms.Heredoc) && context) return context.parent
+      return context
+    },
+    hash: (context) => (context ? context.hash : 0),
   },
-  reduce: (context, term) => {
-    if ((term === terms.String || term === terms.Heredoc) && context) return context.parent
-    return context
-  },
-  hash: (context) => (context ? context.hash : 0),
-})
+)
 
 const contextual = { contextual: true }
 
@@ -182,7 +186,7 @@ function isTemplateStart(input: InputStream, offset: number): boolean {
 }
 
 export const templateTokenizer: ExternalTokenizer = new ExternalTokenizer((input, stack) => {
-  const frame = stack.context as Frame | null
+  const frame = (stack.context as Nested<Frame | null>).value
   if (!frame || !stack.canShift(terms.TemplateContent)) return
   const name = frame.heredoc
   if (name === '') return

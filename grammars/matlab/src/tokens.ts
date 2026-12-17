@@ -1,5 +1,6 @@
+import { trackNestingWith, type Nested } from '@lezer-grammars/nesting'
 import type { InputStream, Stack } from '@lezer/lr'
-import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
+import { type ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
@@ -71,23 +72,25 @@ class Brackets {
 
 const ROOT = new Brackets(-1, null)
 
-export const trackBrackets: ContextTracker<Brackets> = new ContextTracker<Brackets>({
-  start: ROOT,
-  shift(context, term) {
-    if (term === terms.parenOpen || term === terms.braceIndexOpen) {
-      return new Brackets(PAREN, context)
-    }
-    if (term === terms.bracketOpen || term === terms.cellOpen) {
-      return new Brackets(MATRIX, context)
-    }
-    if (term === terms.parenClose || term === terms.bracketClose || term === terms.braceClose) {
-      return context.parent ?? context
-    }
-    return context
+export const trackBrackets: ContextTracker<Nested<Brackets>> = trackNestingWith<Brackets>(
+  { openers: ['(', '[', '{'], closers: [')', ']', '}'] },
+  {
+    start: ROOT,
+    shift(context, term) {
+      if (term === terms.parenOpen || term === terms.braceIndexOpen) {
+        return new Brackets(PAREN, context)
+      }
+      if (term === terms.bracketOpen || term === terms.cellOpen) {
+        return new Brackets(MATRIX, context)
+      }
+      if (term === terms.parenClose || term === terms.bracketClose || term === terms.braceClose) {
+        return context.parent ?? context
+      }
+      return context
+    },
+    hash: (context) => context.hash,
   },
-  hash: (context) => context.hash,
-  strict: false,
-})
+)
 
 const isSpace = (c: number): boolean => c === SPACE || c === TAB
 const isLineEnd = (c: number): boolean => c === NEWLINE || c === CARRIAGE_RETURN || c < 0
@@ -204,7 +207,7 @@ export const newlineTokenizer: ExternalTokenizer = new ExternalTokenizer(
     if (input.next === NEWLINE) length = 1
     else if (input.next === CARRIAGE_RETURN) length = peek(input, 1) === NEWLINE ? 2 : 1
     if (length === 0) return
-    const context = stack.context as Brackets
+    const context = (stack.context as Nested<Brackets>).value
     if (context.kind === PAREN) input.acceptToken(terms.parenNewline, length)
     else if (context.kind === MATRIX) input.acceptToken(terms.rowNewline, length)
     else input.acceptToken(terms.newline, length)
@@ -253,7 +256,7 @@ function startsElement(c: number, next: number): boolean {
 export const separatorTokenizer: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     if (!isSpace(input.next)) return
-    const kind = (stack.context as Brackets).kind
+    const kind = (stack.context as Nested<Brackets>).value.kind
     const term = kind === MATRIX ? terms.elementSep : kind < 0 ? terms.conditionEnd : -1
     if (term < 0 || !stack.canShift(term)) return
     const length = skipSpaces(input, 0)
@@ -356,7 +359,10 @@ const blockKeywords = new Map<string, number>([
 
 export function keywords(value: unknown, stack: unknown): number {
   if (value === 'end') {
-    if (((stack as Stack).context as Brackets).depth > 0 && (stack as Stack).canShift(terms.End)) {
+    if (
+      ((stack as Stack).context as Nested<Brackets>).value.depth > 0 &&
+      (stack as Stack).canShift(terms.End)
+    ) {
       return terms.End
     }
     return (stack as Stack).canShift(terms.endKeyword) ? terms.endKeyword : -1
@@ -584,7 +590,7 @@ export const quoteTokenizer: ExternalTokenizer = new ExternalTokenizer(
     const spaced = isSpace(peek(input, -1))
     if (
       stack.canShift(terms.transpose) &&
-      !(spaced && (stack.context as Brackets).kind === MATRIX)
+      !(spaced && (stack.context as Nested<Brackets>).value.kind === MATRIX)
     ) {
       input.acceptToken(terms.transpose, 1)
       return
