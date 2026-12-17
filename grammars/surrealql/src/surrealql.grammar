@@ -1,0 +1,77 @@
+@top SurrealQL { statements }
+@skip { space | Comment | BlockComment }
+@precedence { property, range @right, bind, call }
+
+statements { (Statement? ";")* Statement? }
+Statement { SelectStatement | LetStatement | RelateStatement | DefineStatement | ReturnStatement | part item* }
+SelectStatement { Select item+ }
+LetStatement { Let Parameter item+ }
+RelateStatement { Relate item+ }
+DefineStatement { Define (FunctionDefinition | (part | Select | Let | Relate | Define | Return) item*) }
+FunctionDefinition { FunctionKeyword Keyword* FunctionName Parens item* }
+ReturnStatement { Return item* }
+
+item { FunctionKeyword | part | Select | Let | Relate | Define | Return }
+part { value | "," }
+value {
+  name | RecordId | Parameter | FunctionName | LastIndex | Number | Duration | String | Bool | Null |
+  Keyword | TypeName | Operator | Range | "." | Projection | Colon | Lookup | CallExpression |
+  Parens | Array | Object | Block
+}
+name { Identifier | QuotedIdentifier }
+RecordId { name !bind Colon (recordKey (!range rangeTail)? | rangeTail) }
+recordKey { RecordKey | Array | Object | Generator }
+rangeTail { !range Range (!range (Number | name | Array | Object))? }
+Lookup { Arrow (RecordId | name | Parens | Wildcard | Array | Parameter | Keyword | TypeName) }
+CallExpression { (name | FunctionName | TypeName) !call Parens }
+Parens { "(" statements ")" }
+Array { "[" item* "]" }
+Projection { "." !bind "{" projectionItem ("," projectionItem)* ","? "}" }
+projectionItem { Property | field+ }
+Object { "{" (Property ("," Property)* ","?)? "}" }
+Property { (name | String | Keyword | TypeName | Number) !property PropertyColon PropertyValue }
+PropertyValue { field+ }
+field { FunctionKeyword | value | Select | Let | Relate | Define | Return }
+Block { "{" Statement (";" Statement)* ";"? "}" }
+
+@external specialize { Identifier } specialize from "./tokens.ts" {
+  Select, Let, Relate, Define, Return, FunctionKeyword, Keyword, TypeName, Bool, Null
+}
+
+@external tokens property from "./tokens.ts" { PropertyColon[@name=Colon] }
+
+@tokens {
+  ";" "," "." "(" ")" "[" "]" "{" "}"
+  space { $[ \t\n\r\u{FEFF}]+ }
+  Comment { ("--" | "//" | "#") ![\n\r]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  word { $[A-Za-z_] $[A-Za-z_0-9]* }
+  quoted { "`" (![\u{60}\\] | "\\" _)* "`" | "⟨" ![⟩]* "⟩" }
+  Identifier { word }
+  QuotedIdentifier { quoted }
+  LastIndex { "$" }
+  @precedence { Parameter, LastIndex }
+  Parameter { "$" (word | quoted) }
+  FunctionName { word ("::" word)+ }
+  RecordKey { $[a-zA-Z0-9_]+ | quoted }
+  Generator { ("ulid" | "uuid" | "rand") "()" }
+  Range { ".." "="? }
+  digits { @digit (@digit | "_")* }
+  Number { digits ("." digits)? ($[eE] $[+\-]? digits)? ("f" | "dec")? }
+  Duration { (digits ("ns" | "us" | "µs" | "ms" | $[smhdwy]))+ }
+  String { ($[bdfrsu] | "pd" | "pt" | "ts" | "ivl")? ('"' (!["\\] | "\\" _)* '"' | "'" (!['\\] | "\\" _)* "'") }
+
+  Colon { ":" }
+  Arrow { "->" | "<-" | "<->" }
+  Wildcard { "?" }
+  Operator {
+    $[+\-*/%=!?<>~&|^@×÷∈∉∋∌⊆⊇⊂⊃∪∩] "="? |
+    "==" | "!==" | "??" | "?:" | "&&" | "||" | "**" | "+?=" | "..." | "@@" | "!~" | "::"
+  }
+  @precedence { Comment, BlockComment, Arrow, Operator, Range, "." }
+  @precedence { Duration, Number }
+  @precedence { String, FunctionName, Identifier }
+  @precedence { Generator, RecordKey }
+}
+@detectDelim
+@external propSource surrealqlHighlighting from "./highlight.ts"
