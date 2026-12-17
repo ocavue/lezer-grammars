@@ -19,15 +19,16 @@ Property {
 }
 Required { kw<"required"> PropertyName }
 Type { TypeName ("." TypeName)* ("<" Type ">")? }
-value { ObjectDefinition | ObjectArray | ScriptValue }
+value { objectStart (ObjectDefinition | ObjectArray) | ScriptValue }
 ObjectArray { "[" ObjectDefinition ("," ObjectDefinition)* ","? "]" }
 InlineComponent { kw<"component"> TypeName ":" ObjectDefinition }
 Enum { kw<"enum"> TypeName "{" EnumMember ("," EnumMember)* ","? "}" }
 EnumMember { Identifier ("=" "-"? Number)? }
 Signal { kw<"signal"> PropertyName ("(" (SignalParameter ("," SignalParameter)*)? ")")? }
 SignalParameter { Type VariableDefinition | VariableDefinition ":" Type }
-Method { kw<"function"> PropertyName "(" (Parameter ("," Parameter)*)? ")" (":" Type)? MethodBody }
-Parameter { VariableDefinition (":" Type)? }
+Method { kw<"function"> PropertyName "(" (RestParameter | Parameter ("," Parameter)* ("," RestParameter)?)? ")" (":" Type)? MethodBody }
+Parameter { VariableDefinition (":" Type)? ("=" DefaultValue)? }
+RestParameter { "..." VariableDefinition (":" Type)? }
 
 Identifier { word }
 TypeName { word ~path }
@@ -37,11 +38,12 @@ kw<term> { @extend[@name=Keyword]<word, term> }
 
 @skip { space | LineComment | BlockComment }
 
-@external tokens script from "./tokens.ts" { ScriptValue }
+@external tokens script from "./tokens.ts" { ScriptValue, objectStart }
+@external tokens initializer from "./tokens.ts" { DefaultValue }
 @external tokens method from "./tokens.ts" { MethodBody }
 
 @tokens {
-  "{" "}" "[" "]" "(" ")" "<" ">" "@" "." "=" "-" ":" ";" ","
+  "..." "{" "}" "[" "]" "(" ")" "<" ">" "@" "." "=" "-" ":" ";" ","
   space { $[ \t\n\r\u{b}\u{c}\u{a0}\u{feff}]+ }
   LineComment { "//" ![\n\r]* }
   BlockComment { "/*" (![*] | "*" ![/])* "*"+ "/" }

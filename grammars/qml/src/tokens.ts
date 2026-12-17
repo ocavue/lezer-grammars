@@ -30,15 +30,15 @@ function skipTrivia(input: InputStream, start: number): number {
   }
 }
 
-function startsObject(input: InputStream): boolean {
+function qualifiedNameDelimiter(input: InputStream): string {
   let i = char(input, 0) === '[' ? skipTrivia(input, 1) : 0
   while (true) {
-    if (!/[\p{L}_$]/u.test(char(input, i))) return false
+    if (!/[\p{L}_$]/u.test(char(input, i))) return ''
     do {
       i++
     } while (/[\p{L}\p{N}_$]/u.test(char(input, i)))
     i = skipTrivia(input, i)
-    if (char(input, i) !== '.') return char(input, i) === '{'
+    if (char(input, i) !== '.') return char(input, i)
     i = skipTrivia(input, i + 1)
   }
 }
@@ -66,8 +66,8 @@ function continuesStatement(input: InputStream, offset: number): boolean {
   )
 }
 
-function scriptEnd(input: InputStream): number {
-  const block = char(input, 0) === '{'
+function scriptEnd(input: InputStream, parameter = false): number {
+  const block = !parameter && char(input, 0) === '{'
   const templates: number[] = []
   let depth = 0
   let end = 0
@@ -77,13 +77,15 @@ function scriptEnd(input: InputStream): number {
   while (true) {
     const c = char(input, i)
     if (!c || (!depth && c === '}')) return end
+    if (parameter && !depth && (c === ',' || c === ')')) return end
     if (!depth && c === ';' && !continuesStatement(input, skipTrivia(input, i + 1))) return end
     if (c === CR || c === LF) {
       i = skipTrivia(input, i + 1)
       if (
+        !parameter &&
         !depth &&
         !operand &&
-        !/[.?:+*/%&|<>=-]/.test(char(input, i)) &&
+        !/[([.?:+*/%&|<>=-]/.test(char(input, i)) &&
         !continuesStatement(input, i)
       )
         return end
@@ -135,17 +137,30 @@ function scriptEnd(input: InputStream): number {
   }
 }
 
-export const script: ExternalTokenizer = new ExternalTokenizer((input) => {
+function atTriviaOrEnd(input: InputStream): boolean {
   const first = char(input, 0)
-  if (
-    !first ||
-    /\s/.test(first) ||
-    (first === '/' && /[/*]/.test(char(input, 1))) ||
-    startsObject(input)
-  )
-    return
-  const length = scriptEnd(input)
-  if (length) input.acceptToken(terms.ScriptValue, length)
+  return !first || /\s/.test(first) || (first === '/' && /[/*]/.test(char(input, 1)))
+}
+
+export const script: ExternalTokenizer = new ExternalTokenizer(
+  (input) => {
+    if (atTriviaOrEnd(input)) return
+    const delimiter = qualifiedNameDelimiter(input)
+    if (delimiter === ':') return
+    if (delimiter === '{') {
+      input.acceptToken(terms.objectStart)
+      return
+    }
+    const length = scriptEnd(input)
+    if (length) input.acceptToken(terms.ScriptValue, length)
+  },
+  { contextual: true },
+)
+
+export const initializer: ExternalTokenizer = new ExternalTokenizer((input) => {
+  if (atTriviaOrEnd(input)) return
+  const length = scriptEnd(input, true)
+  if (length) input.acceptToken(terms.DefaultValue, length)
 })
 
 export const method: ExternalTokenizer = new ExternalTokenizer((input) => {

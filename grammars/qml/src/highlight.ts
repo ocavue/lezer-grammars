@@ -20,6 +20,6 @@ export const qmlHighlighting: NodePropSource = styleTags({
   '< >': tags.angleBracket,
   '@': tags.meta,
   '.': tags.derefOperator,
-  '= -': tags.operator,
+  '= - "..."': tags.operator,
   ': ; ,': tags.separator,
 })
