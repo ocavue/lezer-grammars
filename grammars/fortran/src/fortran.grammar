@@ -1,0 +1,59 @@
+@top Program { separator* (Statement separator+)* Statement? }
+separator { newline | ";" }
+
+@dialects { fixed, free }
+Definition { identifier }
+VariableName { identifier }
+Property { identifier }
+Statement { Label? (Declaration | UnitStatement | ControlStatement | IOStatement | CallStatement | KeywordStatement | AssignmentStatement | NamedConstruct) }
+Declaration { TypeName (attribute+ (DoubleColon value+)? | DoubleColon value+) }
+attribute { Modifier | value }
+UnitStatement { UnitKeyword Definition item* }
+ControlStatement { ControlKeyword item* }
+IOStatement { IOKeyword item* }
+CallStatement { CallKeyword VariableName item* }
+KeywordStatement { Keyword item* }
+AssignmentStatement { VariableName target* AssignOp value+ }
+NamedConstruct { VariableName ":" ControlStatement }
+target { Parentheses | Brackets | Member }
+Member { Selector Property }
+Parentheses { "(" item* ")" }
+Brackets { "[" item* "]" }
+item { Modifier | value | DoubleColon }
+value {
+  target | VariableName | integerLiteral | Number | Boolean | String |
+  Operator | comparison | AssignOp | CompareOp | LogicOp | DefinedOp | "," | ":"
+}
+
+@skip { space | fixedComment | Comment | Directive | LineContinuation }
+@external tokens layout from "./tokens.ts" {
+  fixedComment[@name=Comment], LineContinuation, Label, integerLiteral[@name=Number]
+}
+@external tokens words from "./tokens.ts" {
+  UnitKeyword, TypeName, ControlKeyword, IOKeyword, CallKeyword, Keyword, Modifier, identifier, Boolean, DefinedOp, LogicOp, CompareOp
+}
+@tokens {
+  space { $[ \t\u{b}\u{c}\u{feff}]+ }
+  newline { "\r\n" | $[\r\n] }
+  Comment { "!" ![\r\n]* }
+  Directive { "#" ![\r\n]* }
+  digits { @digit+ }
+  kind { "_" (@asciiLetter | @digit | "_")+ }
+  exponent { $[eEdDqQ] $[+\-]? digits }
+  Number {
+    (digits ("." @digit*)? | "." digits) exponent? kind? |
+    $[bBoOzZ] ("'" $[a-fA-F0-9 ]+ "'" | '"' $[a-fA-F0-9 ]+ '"')
+  }
+  join { "&" $[ \t]* "\r"? "\n" $[ \t]* "&" }
+  String {
+    "'" (!['\r\n] | "''" | join)* "'" |
+    '"' (!["\r\n] | '""' | join)* '"'
+  }
+  DoubleColon { "::" }
+  Selector { "%" }
+  Operator { "+" | "-" | "*" | "**" | "/" | "//" }
+  AssignOp { "=" | "=>" }
+  comparison[@name=CompareOp] { "==" | "/=" | "<" | ">" | "<=" | ">=" }
+  @precedence { comparison, AssignOp, Operator }
+}
+@external propSource fortranHighlighting from "./highlight.ts"

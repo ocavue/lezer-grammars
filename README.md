@@ -111,6 +111,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/fennel`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/fennel)
 - [`@lezer-grammars/fish`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/fish)
 - [`@lezer-grammars/fluent`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/fluent)
+- [`@lezer-grammars/fortran`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/fortran)
 - [`@lezer-grammars/fsharp`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/fsharp)
 - [`@lezer-grammars/gdresource`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/gdresource)
 - [`@lezer-grammars/gdshader`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/gdshader)
