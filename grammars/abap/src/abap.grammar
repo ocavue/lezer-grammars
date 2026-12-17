@@ -1,0 +1,91 @@
+@top Program { (MethodDefinition | FormDefinition | statement)* }
+@skip { space | Comment | StarComment }
+
+statement[@isGroup=Statement] {
+  EmptyStatement | Declaration | Assignment | Command | IfStatement | LoopStatement | WhileStatement |
+  DoStatement | TryStatement | CaseStatement
+}
+
+IfStatement { IfKey Expression "." statement* ElseIfClause* ElseClause? EndifKey "." }
+ElseIfClause { ElseifKey Expression "." statement* }
+ElseClause { ElseKey "." statement* }
+LoopStatement { LoopKey Expression "." statement* EndloopKey "." }
+WhileStatement { WhileKey Expression "." statement* EndwhileKey "." }
+DoStatement { DoKey Expression? "." statement* EnddoKey "." }
+TryStatement { TryKey "." statement* CatchClause* CleanupClause? EndtryKey "." }
+CatchClause { CatchKey Expression "." statement* }
+CleanupClause { CleanupKey Expression? "." statement* }
+CaseStatement { CaseKey Expression "." WhenClause* EndcaseKey "." }
+WhenClause { WhenKey Expression "." statement* }
+MethodDefinition { MethodKey Expression "." statement* EndmethodKey "." }
+FormDefinition { FormKey Expression "." statement* EndformKey "." }
+
+EmptyStatement { "." }
+Declaration { Declare ":"? Declarator ("," Declarator)* "." }
+Declarator { (DefinitionName | StructureKey) part* }
+DefinitionName { Definition | FieldSymbol }
+Assignment { (Target | InlineDeclaration | FieldSymbol) AssignOp (Expression | missingValue VariableName) "." }
+InlineDeclaration { Inline "(" Definition ")" }
+Command { (CommandName | VariableName | FieldSymbol (Selector | TableExpression) | Pragma | Literal | Operator) part* ("," Expression)* IncompleteString? "." }
+Expression { part+ }
+part { VariableName | Keyword | Literal | FieldSymbol | Operator | Pragma | Parenthesized | TableExpression | ":" }
+Parenthesized { "(" (part | ",")* ")" }
+TableExpression { "[" (part | ",")* "]" }
+Literal { Number | String | StringTemplate }
+
+@skip {} {
+  StringTemplate { "|" (TemplateText | Escape | Interpolation)* templateEnd }
+}
+Interpolation { templateStart Expression "}" }
+@local tokens {
+  templateStart[@name="{"] { "{" }
+  templateEnd[@name="|"] { "|" }
+  Escape { "\\" _ }
+  @else TemplateText
+}
+
+@external tokens words from "./tokens.ts" {
+  missingValue,
+  StarComment[@name=Comment], Target[@name=VariableName], Declare[@name=Keyword], CommandName[@name=Keyword],
+  Definition[@name=VariableName], StructureKey[@name=Keyword], Inline[@name=Keyword], Keyword, VariableName,
+  IfKey[@name=Keyword],
+  ElseifKey[@name=Keyword],
+  ElseKey[@name=Keyword],
+  EndifKey[@name=Keyword],
+  LoopKey[@name=Keyword],
+  EndloopKey[@name=Keyword],
+  WhileKey[@name=Keyword],
+  EndwhileKey[@name=Keyword],
+  DoKey[@name=Keyword],
+  EnddoKey[@name=Keyword],
+  TryKey[@name=Keyword],
+  CatchKey[@name=Keyword],
+  CleanupKey[@name=Keyword],
+  EndtryKey[@name=Keyword],
+  CaseKey[@name=Keyword],
+  WhenKey[@name=Keyword],
+  EndcaseKey[@name=Keyword],
+  MethodKey[@name=Keyword],
+  EndmethodKey[@name=Keyword],
+  FormKey[@name=Keyword],
+  EndformKey[@name=Keyword]
+}
+
+@tokens {
+  "(" ")" "[" "]" "}" "." "," ":" "|"
+  space { (@whitespace | "\u{FEFF}")+ }
+  Comment { '"' ![\n\r]* }
+  String { "'" (!['\n\r] | "''")* "'" | "`" (![`\n\r] | "``")* "`" }
+  IncompleteString[@name=String] { "'" !['\n\r]* | "`" ![`\n\r]* }
+  @precedence { String, IncompleteString }
+  Number { @digit+ }
+  FieldSymbol { "<" $[a-zA-Z0-9_%/]+ ">" }
+  Pragma { "##" $[a-zA-Z0-9_]+ }
+  Selector { "->" | "-" | "~" | "+" }
+  AssignOp { "=" | "+=" | "-=" | "*=" | "/=" | "&&=" | "?=" }
+  Operator { "\\" | $[+\-*/<>=?&#~%@!^$] | "->" | "=>" | "<>" | "<=" | ">=" | "&&" | "**" | "->*" }
+  @precedence { AssignOp, Selector }
+  @precedence { FieldSymbol, Pragma, Operator }
+}
+@external propSource abapHighlighting from "./highlight.ts"
+@context recovery from "./tokens.ts"

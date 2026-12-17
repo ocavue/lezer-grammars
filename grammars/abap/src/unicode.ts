@@ -1,0 +1,11 @@
+export const STAR = 42
+export const LF = 10
+export const CR = 13
+export const SPACE = 32
+export const TAB = 9
+export const EQUAL = 61
+export const GREATER = 62
+export const PAREN = 40
+export const DASH = 45
+export const AMP = 38
+export const PERIOD = 46
