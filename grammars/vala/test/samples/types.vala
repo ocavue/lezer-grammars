@@ -10,3 +10,7 @@ namespace Store {
         }
     }
 }
+
+void weak_list (List<weak Object> items) {}
+void gen (List<unowned string> items) {}
+void nested (HashTable<string, List<weak Object>> groups) {}

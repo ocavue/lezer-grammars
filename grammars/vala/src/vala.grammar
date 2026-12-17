@@ -45,7 +45,8 @@ VariableDeclarator { Definition ("=" (expression | Initializer))? }
 ParameterList { "(" list<Parameter>? ")" }
 Parameter { "..." | Attribute* ParameterModifier* Type Definition ("=" (expression | Initializer))? }
 TypeParameters { "<" list<Definition> ">" }
-TypeArguments { "<" list<Type> ">" }
+TypeArguments { "<" list<typeArgument> ">" }
+typeArgument { Ownership? Type }
 baseType { (PrimitiveType | qualified) (!type TypeArguments)? }
 Type { baseType (!type "?" | !type "*" | ArrayType)* }
 ArrayType { !type "[" ((expression ("," expression)*) | ","+)? "]" }
@@ -117,6 +118,7 @@ AssignmentExpression { expression !assign ("=" | AssignOp) expression }
 LambdaExpression { ("(" list<Definition>? ")" | Definition) "=>" !lambda (expression | Block) }
 
 @skip {} {
+  String { stringStart '"' | rawString }
   TemplateString { '@"' (templateText | Escape | Interpolation)* '"' }
   Interpolation { "$" (VariableName | ParenthesizedExpression) }
 }
@@ -134,12 +136,14 @@ LambdaExpression { ("(" list<Definition>? ")" | Definition) "=>" !lambda (expres
     ("0" $[xX] $[A-Fa-f0-9]+ | "0" $[bB] $[01]+ | digits ("." digits)? ($[eE] $[+\-]? digits)?) $[uUlLfFdD]*
   }
   escape { "\\" ![\n\r] }
-  String { '"' (!["\\\n\r] | escape)* '"' | '"""' (!["] | '"' !["] | '""' !["])* '"""' }
+  stringStart { '"' (!["\\\n\r] | escape)* }
+  rawString { '"""' (!["] | '"' !["] | '""' !["])* '"""' }
   Character { "'" (!['\\\n\r] | escape)+ "'" }
   templateText { !["\\$\n\r]+ }
   Escape { escape | "$$" }
   RegExp { "/" (![\\/\n\r] | escape)+ "/" $[imsx]* }
   AssignOp { $[+\-*/%&|^] "=" | "<<=" | ">>=" }
+  @precedence { rawString, stringStart }
   @precedence { Comment, BlockComment, RegExp, AssignOp, "/" }
 }
 
