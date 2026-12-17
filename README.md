@@ -57,6 +57,7 @@ To get every language from one package, install `lezer-grammars` and import from
 ## Packages
 
 - [`lezer-grammars`](https://github.com/prosekit/lezer-grammars/tree/master/packages/lezer-grammars)
+- [`@lezer-grammars/abap`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/abap)
 - [`@lezer-grammars/actionscript-3`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/actionscript-3)
 - [`@lezer-grammars/angular`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/angular)
 - [`@lezer-grammars/apache`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/apache)
