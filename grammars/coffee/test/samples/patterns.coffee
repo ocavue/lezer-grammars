@@ -14,3 +14,8 @@ fn = ->
 tags = ///
   [#] \# a#b #{suffix} # literal hashes
 ///i
+a = x++ / 2 / 3
+b = y-- /2/ 3
+c = ++x / 2 / 3
+d = --y + /word/.test text
+e = x+++ /x/.test text

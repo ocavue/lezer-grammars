@@ -13,3 +13,9 @@ if ready
 two'
 prompt = "Details
   key = "
+msg = "first
+  key = ".trim()
+summary = 'data
+  value = ' + value
+show "label
+  name = ", name

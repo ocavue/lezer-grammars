@@ -9,3 +9,5 @@ if ready
   good = yes
   done = 2
 end()
+missing = "open
+next = "closed"

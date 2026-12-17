@@ -99,7 +99,21 @@ function startsLiteralAssignment(input: InputStream, after: number, delimiter: n
   if (delimiter === SLASH) return triple(input, SLASH, value)
   if (input.peek(value) !== delimiter) return false
   const next = spaces(input, value + 1)
-  return input.peek(next) !== -1 && !line(input.peek(next)) && !/[+,)\]}]/.test(char(input, next))
+  const first = input.peek(next)
+  if (first === delimiter || first === BACKSLASH) return true
+  if (first === HASH) return delimiter === DOUBLE && input.peek(next + 1) === BRACE
+  const word = wordAt(input, next)
+  const kind = words.get(word)
+  if (word && kind !== terms.WordOp && kind !== terms.ControlKeyword && kind !== terms.For)
+    return true
+  for (let i = next; input.peek(i) !== -1 && !line(input.peek(i)); i += escaped(input, i)) {
+    if (input.peek(i) === HASH) break
+    if (input.peek(i) === delimiter) {
+      const afterQuote = input.peek(spaces(input, i + 1))
+      return afterQuote === -1 || line(afterQuote)
+    }
+  }
+  return false
 }
 
 function patternSpace(input: InputStream, at: number) {
@@ -180,6 +194,11 @@ function allowsRegex(input: InputStream) {
   while (input.peek(prev) === SPACE || input.peek(prev) === TAB) prev--
   const last = char(input, prev)
   if (/['"]/.test(last)) return false
+  if (last === '+' || last === '-') {
+    let count = 1
+    while (char(input, prev - count) === last) count++
+    return count % 2 === 1
+  }
   const implicit = prev < -1 && !/\s/.test(char(input, 1))
   if (/[)\]}]/.test(last)) return implicit
   if (!wordChar.test(last)) return true
@@ -223,14 +242,14 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
           end > start ||
           line(next) ||
           /[)}\]#]/.test(char(input, end)) ||
-          !/[)}\]]/.test(char(input, -1))
+          (level.width === 0 && !/[)}\]]/.test(char(input, -1)))
         )
           input.acceptToken(terms.continuation, start)
         return
       }
       if (line(next) || lineComment(input, end)) {
         if (stack.canShift(terms.indent) && blockWidth(input) > level.width)
-          input.acceptToken(terms.indent, end)
+          input.acceptToken(terms.indent)
         return
       }
       if (
@@ -240,7 +259,7 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
       )
         return input.acceptToken(terms.dedent)
       if (next !== -1 && end - start > level.width && stack.canShift(terms.indent))
-        return input.acceptToken(terms.indent, end)
+        return input.acceptToken(terms.indent)
       return
     }
     if (c === SPACE || c === TAB) {
