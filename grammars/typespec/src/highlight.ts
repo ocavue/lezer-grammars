@@ -18,7 +18,7 @@ export const typespecHighlighting: NodePropSource = styleTags({
   Boolean: tags.bool,
   Number: tags.number,
   '"." "::"': tags.derefOperator,
-  '"=" "|" "&" "?" "..." "#"': tags.operator,
+  '"=" "=>" "|" "&" "?" "..." "#"': tags.operator,
   '"," ";" ":"': tags.separator,
   '"<" ">"': tags.angleBracket,
   '( )': tags.paren,
