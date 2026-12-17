@@ -1,0 +1,204 @@
+@top Script { (statement | newline | ";")* }
+
+@context indentation from "./tokens.ts"
+@external tokens layout from "./tokens.ts" { indent, dedent, eof, softBreak, lambdaBreak }
+@skip { space | Comment | softBreak | continued }
+@skip {} { continued { continuation space? (Comment newline space?)* } }
+
+statement {
+  simple end | Annotation | FunctionDefinition | ClassDefinition | IfStatement |
+  WhileStatement | ForStatement | MatchStatement | PropertyDeclaration | lambdaStatementBlock
+}
+
+end { newline | ";" | eof }
+block { inlineBody | indentedBody }
+inlineBody[@name=Block] {
+  FunctionDefinition | lambdaStatementBlock |
+  simple (";"+ simple)* (";"+ lambdaStatementBlock | ";"* (newline | eof))
+}
+lambdaStatementBlock { LambdaDeclaration | lambdaReturn }
+
+simple {
+  VariableDeclaration | ConstantDeclaration | SignalDeclaration | EnumDeclaration |
+  ExtendsStatement | ClassNameDeclaration | ReturnStatement | BreakStatement |
+  ContinueStatement | PassStatement | BreakpointStatement | ExpressionStatement
+}
+
+Annotation { AnnotationName (!attach ArgList)? }
+ExtendsStatement { extendsKeyword base }
+base { (String | TypeName) (!attach "." TypeName)* }
+ClassNameDeclaration { classNameKeyword TypeName ExtendsStatement? }
+ClassDefinition { classKeyword TypeName ExtendsStatement? ":" block }
+SignalDeclaration { signalKeyword Definition ParamList? }
+EnumDeclaration { enumKeyword TypeName? openBrace list<EnumMember> closeBrace }
+EnumMember { Definition (AssignOp expression)? }
+
+variable { staticKeyword? varKeyword Definition }
+binding { variable TypeAnnotation? (initializer expression)? }
+initializer { AssignOp | InferOp | ":" AssignOp }
+VariableDeclaration { binding }
+ConstantDeclaration { constKeyword Definition TypeAnnotation? initializer expression }
+PropertyDeclaration {
+  (variable | variable TypeAnnotation | variable TypeAnnotation? initializer expression) ":"
+  (inlineAccessor ("," inlineAccessor)? end | newline newline* indent (Accessor | newline)+ dedent)
+}
+inlineAccessor[@name=Accessor,@dynamicPrecedence=1] { (get | set) AssignOp VariableName }
+Accessor { (get (openParen closeParen)? | set (openParen Definition closeParen)?) (":" block | AssignOp VariableName ("," | end)) }
+get[@name=get] { @extend<identifier,"get"> }
+set[@name=set] { @extend<identifier,"set"> }
+
+FunctionDefinition { staticKeyword? funcKeyword Definition signature (!attach ":" block | end) }
+signature { ParamList (Arrow Type)? }
+ParamList { openParen list<Parameter> closeParen }
+Parameter { VarArgs? Definition TypeAnnotation? (initializer expression)? }
+TypeAnnotation { ":" Type }
+Type { TypeName (!attach "." TypeName)* (!attach openSquare list<Type> closeSquare)? }
+TypeName { identifier }
+Definition { identifier | Builtin }
+VariableName { identifier }
+PropertyName { attribute }
+
+IfStatement { (ifKeyword | elifKeyword) expression ":" block | elseKeyword ":" block }
+WhileStatement { whileKeyword expression ":" block }
+ForStatement { forKeyword Definition TypeAnnotation? inKeyword expression ":" block }
+MatchStatement { matchKeyword expression ":" newline newline* indent (MatchArm | Annotation | PassStatement end | newline)+ dedent }
+pattern { expression | PatternBinding }
+MatchArm { pattern ("," pattern)* (whenKeyword expression)? ":" block }
+PatternBinding { varKeyword Definition }
+ReturnStatement { returnKeyword expression? }
+BreakStatement { breakKeyword }
+ContinueStatement { continueKeyword }
+PassStatement { passKeyword }
+BreakpointStatement { breakpointKeyword }
+ExpressionStatement { expression ((AssignOp | UpdateOp) expression)? }
+LambdaDeclaration { (variable TypeAnnotation? initializer | expression AssignOp) blockLambda }
+lambdaReturn[@name=ReturnStatement] { returnKeyword blockLambda }
+blockLambda[@name=LambdaExpression] { lambdaHead ":" indentedBody }
+indentedBody[@name=Block] { newline+ indent (statement | newline | ";")+ dedent }
+lambdaHead { funcKeyword Definition? signature }
+LambdaExpression { lambdaHead ":" (lambdaLine | LambdaBody) }
+LambdaBody { lambdaBreak lambdaLine (!attach lambdaBreak lambdaLine)* }
+lambdaLine { lambdaStatement (!attach ";" (!lambda lambdaStatement)?)* !lambda }
+lambdaStatement { PassStatement | lambdaExit | expression (!attach (AssignOp | UpdateOp) expression)? !lambda }
+lambdaExit[@name=ReturnStatement] { returnKeyword (!lambda expression)? !empty }
+
+list<item> { (item ("," item)* ","?)? }
+
+@precedence {
+  attach, member @left, await, power @left, unary, multiply @left, add @left, shift @left,
+  bitAnd @left, bitXor @left, bitOr @left, compare @left, not, and @left, or @left,
+  conditional @right, cast @left, lambda, empty
+}
+expression[@isGroup=Expression] {
+  VariableName | Number | String | Boolean | Null | Self | Super | Builtin |
+  NodePath | ArrayExpression | DictionaryExpression | ParenthesizedExpression |
+  MemberExpression | CallExpression | UnaryExpression | BinaryExpression |
+  ConditionalExpression | CastExpression | LambdaExpression | Rest
+}
+NodePrefix { "$" | "%" }
+NodePath { NodePrefix pathPart (!attach "/" pathPart)* }
+pathPart { "%"? String | PathName }
+ArrayExpression { openSquare list<pattern> closeSquare }
+DictionaryExpression { openBrace list<Property> closeBrace }
+Property { expression ((":" | AssignOp) pattern)? }
+ParenthesizedExpression { openParen expression closeParen }
+MemberExpression { expression !member ("." PropertyName | openSquare expression closeSquare) }
+CallExpression { expression !member ArgList }
+ArgList { openParen list<expression> closeParen }
+UnaryExpression {
+  awaitKeyword !await expression |
+  (AddOp | BitNot) !unary expression |
+  (notKeyword | Bang) !not expression
+}
+BinaryExpression {
+  expression !power PowerOp expression |
+  expression !multiply (MulOp | "/" | "%") expression |
+  expression !add AddOp expression |
+  expression !shift ShiftOp expression |
+  expression !bitAnd "&" expression |
+  expression !bitXor "^" expression |
+  expression !bitOr "|" expression |
+  expression !compare (CompareOp | notKeyword? inKeyword) expression |
+  expression !and (andKeyword | "&&") expression |
+  expression !or (orKeyword | "||") expression
+}
+ConditionalExpression { expression !conditional ifKeyword expression elseKeyword expression }
+CastExpression { expression !cast asKeyword Type | expression !member isKeyword notKeyword? Type }
+
+Boolean { @specialize<identifier, "true" | "false"> }
+Null { @specialize<identifier, "null"> }
+Self { @specialize<identifier, "self"> }
+Super { @specialize<identifier, "super"> }
+Builtin { @specialize<identifier, "PI" | "TAU" | "INF" | "NAN"> }
+andKeyword[@name=and] { @specialize<identifier, "and"> }
+asKeyword[@name=as] { @specialize<identifier, "as"> }
+awaitKeyword[@name=await] { @specialize<identifier, "await"> }
+breakKeyword[@name=break] { @specialize<identifier, "break"> }
+breakpointKeyword[@name=breakpoint] { @specialize<identifier, "breakpoint"> }
+classKeyword[@name=class] { @specialize<identifier, "class"> }
+classNameKeyword[@name=class_name] { @specialize<identifier, "class_name"> }
+constKeyword[@name=const] { @specialize<identifier, "const"> }
+continueKeyword[@name=continue] { @specialize<identifier, "continue"> }
+elifKeyword[@name=elif] { @specialize<identifier, "elif"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+enumKeyword[@name=enum] { @specialize<identifier, "enum"> }
+extendsKeyword[@name=extends] { @specialize<identifier, "extends"> }
+forKeyword[@name=for] { @specialize<identifier, "for"> }
+funcKeyword[@name=func] { @specialize<identifier, "func"> }
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+inKeyword[@name=in] { @specialize<identifier, "in"> }
+isKeyword[@name=is] { @specialize<identifier, "is"> }
+matchKeyword[@name=match] { @extend<identifier, "match"> }
+notKeyword[@name=not] { @specialize<identifier, "not"> }
+orKeyword[@name=or] { @specialize<identifier, "or"> }
+passKeyword[@name=pass] { @specialize<identifier, "pass"> }
+returnKeyword[@name=return] { @specialize<identifier, "return"> }
+signalKeyword[@name=signal] { @specialize<identifier, "signal"> }
+staticKeyword[@name=static] { @specialize<identifier, "static"> }
+varKeyword[@name=var] { @specialize<identifier, "var"> }
+whenKeyword[@name=when] { @extend<identifier, "when"> }
+whileKeyword[@name=while] { @specialize<identifier, "while"> }
+
+@tokens {
+  "/" "%" "&" "^" "|" "&&" "||" "." "," ":" ";"
+  space { $[ \t\u{feff}]+ }
+  newline { "\r\n" | $[\r\n] }
+  continuation { "\\" newline }
+  Comment { "#" ![\r\n]* }
+  identifier { $[a-zA-Z_\u{80}-\u{fefe}\u{ff00}-\u{ffff}] $[a-zA-Z_0-9\u{80}-\u{fefe}\u{ff00}-\u{ffff}]* }
+  attribute { identifier }
+  AnnotationName { "@" identifier }
+  PathName { "%"? identifier }
+  digits { @digit $[0-9_]* }
+  Number { "0x" $[0-9A-Fa-f_]+ | "0b" $[01_]+ | (digits ("." digits?)? | "." digits) ($[eE] $[+\-]? digits)? }
+  escape { "\\" _ }
+  String { "r" ('"' (!["\\] | escape)* '"' | "'" (!['\\] | escape)* "'") | $[r&^]? (
+    '"' (!["\\\r\n] | escape)* '"' |
+    "'" (!['\\\r\n] | escape)* "'" |
+    '"""' (('"' '"'? )? (!["\\] | escape))* '"""' |
+    "'''" (("'" "'"? )? (!['\\] | escape))* "'''"
+  ) }
+  openParen[@name="("] { "(" }
+  closeParen[@name=")"] { ")" }
+  openSquare[@name="["] { "[" }
+  closeSquare[@name="]"] { "]" }
+  openBrace[@name="{"] { "{" }
+  closeBrace[@name="}"] { "}" }
+  Arrow { "->" }
+  AssignOp { "=" }
+  InferOp { ":=" }
+  UpdateOp { ("+" | "-" | "*" | "**" | "/" | "%" | "&" | "|" | "^" | "<<" | ">>") "=" }
+  AddOp { "+" | "-" }
+  MulOp { "*" }
+  PowerOp { "**" }
+  ShiftOp { "<<" | ">>" }
+  BitNot { "~" }
+  Bang { "!" }
+  CompareOp { "==" | "!=" | "<=" | ">=" | "<" | ">" }
+  VarArgs { "..." }
+  Rest { ".." }
+  @precedence { String, identifier }
+  @precedence { Number, "." }
+  @precedence { String, PathName, "%" }
+}
+@external propSource gdscriptHighlighting from "./highlight.ts"
