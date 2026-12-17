@@ -17,11 +17,24 @@ const styles = new Map([
   ['stylus', stylus],
 ])
 
-function language(template: SyntaxNode, input: Input) {
-  let args = template.parent
+function member(node: SyntaxNode | null, input: Input, object: string, name: string) {
+  if (node?.name !== 'MemberExpression') return false
+  const base = node.firstChild
+  const property = node.lastChild
+  return (
+    base?.name === 'VariableName' &&
+    input.read(base.from, base.to) === object &&
+    property?.name === 'PropertyName' &&
+    input.read(property.from, property.to) === name
+  )
+}
+
+function language(literal: SyntaxNode, input: Input) {
+  let args = literal.parent
   let style = css
   if (args?.name === 'TaggedTemplateExpression') {
     const tag = args.firstChild
+    if (member(tag, input, 'vine', 'vapor')) return vue
     if (tag?.name !== 'VariableName') return null
     const name = input.read(tag.from, tag.to)
     if (name === 'vine') return vue
@@ -31,13 +44,8 @@ function language(template: SyntaxNode, input: Input) {
     args = args.parent
   }
   if (args?.name !== 'ArgList' || args.parent?.name !== 'CallExpression') return null
-  let callee = args.parent.firstChild
-  if (callee?.name === 'MemberExpression') {
-    const property = callee.lastChild
-    if (property?.name !== 'PropertyName' || input.read(property.from, property.to) !== 'scoped')
-      return null
-    callee = callee.firstChild
-  }
+  const callee = args.parent.firstChild
+  if (member(callee, input, 'vineStyle', 'scoped')) return style
   return callee?.name === 'VariableName' && input.read(callee.from, callee.to) === 'vineStyle'
     ? style
     : null
@@ -46,12 +54,14 @@ function language(template: SyntaxNode, input: Input) {
 export const parser: LRParser = javascript.configure({
   dialect: 'ts',
   wrap: parseMixed((node, input) => {
-    if (node.name !== 'TemplateString' || node.to - node.from <= 2) return null
-    const template = node.node
-    if (template.getChild('Interpolation')) return null
-    const parser = language(template, input)
+    if (node.name !== 'TemplateString' && node.name !== 'String') return null
+    if (node.to - node.from <= 2) return null
+    const literal = node.node
+    if (node.name === 'TemplateString' && literal.getChild('Interpolation')) return null
+    const parser = language(literal, input)
     if (!parser) return null
-    const to = input.read(node.to - 1, node.to) === '`' ? node.to - 1 : node.to
+    const quote = input.read(node.from, node.from + 1)
+    const to = input.read(node.to - 1, node.to) === quote ? node.to - 1 : node.to
     return { parser, overlay: [{ from: node.from + 1, to }] }
   }),
 })
