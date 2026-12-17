@@ -16,7 +16,7 @@ InfixName { "(" (infixPower | MulOp | AddOp | SumOp | UnionOp | CompareOp | "=" 
 body { "=" expression | Relation }
 
 @precedence {
-  dot @left, apply @left, power @right, unary,
+  infix, dot @left, apply @left, power @right, unary,
   product @left, sum @left, union @left, compare @left, negate,
   conjunction @left, disjunction @left, implies @right, reverse @left,
   restriction @left, override @left, tuple @left, alternative @left,
@@ -28,7 +28,10 @@ expression {
   IfExpression | Quantifier | Abstraction
 }
 Name { "::"? VariableName ("::" VariableName)* Symbol* }
-VariableName { id | caretId | InfixName }
+VariableName {
+  id | caretId | InfixName |
+  customProduct | customSum | customUnion | customComparison
+}
 Relation { "{" expression? "}" }
 ParenthesizedExpression { "(" expression? ")" }
 ArgList { "(" expression? ")" }
@@ -64,6 +67,11 @@ Boolean { @specialize<id, "true" | "false"> }
 kw<word> { @specialize[@name={word}]<id, word> }
 contextual<word> { @extend[@name={word}]<id, word> }
 
+MulOp { productToken | customProduct !infix }
+SumOp { intersection | customSum !infix }
+UnionOp { unionToken | customUnion !infix }
+CompareOp { comparison | customComparison !infix }
+
 @tokens {
   "(" ")" "[" "]" "{" "}" "," ";" ":" "::" "." "=" "∧" "¬" "∀" "∃" "|" "#" "∨" "⇒" "⇐"
   pair { @digit @digit }
@@ -87,18 +95,22 @@ contextual<word> { @extend[@name={word}]<id, word> }
   infixPower[@name=Power] { "^" }
   @precedence { caretId, infixPower }
   Power { "^" }
-  MulOp { $[*/%÷×⊗⊙] }
+  productToken { $[*/%÷×] }
+  customProduct { $[⊗⊙] }
   AddOp { $[+\-] }
-  SumOp { $[⊕∩⊓] }
-  UnionOp { $[∪⊔] }
+  intersection { "∩" }
+  customSum { $[⊕⊓] }
+  unionToken { "∪" }
+  customUnion { "⊔" }
   RestrictionOp { ":>" | "<:" }
   OverrideOp { "++>" | "<++" }
-  CompareOp { $[<>≠≥≤∈⊃⊂⊇⊆∼≼≽≺≻→←≈] | ">=" | "<=" | "!=" }
+  customComparison { $[∼≼≽≺≻→←≈] }
+  comparison { $[<>≠≥≤∈⊃⊂⊇⊆] | ">=" | "<=" | "!=" }
   XorOp { $[⊻≢⇎] }
   EquivalenceOp { $[⇔≡] }
-  @precedence { Comment, BlockComment, MulOp }
+  @precedence { Comment, BlockComment, productToken }
   @precedence { String, id }
-  @precedence { OverrideOp, AddOp, RestrictionOp, CompareOp, "::", Symbol, ":" }
+  @precedence { OverrideOp, AddOp, RestrictionOp, comparison, "::", Symbol, ":" }
 }
 @detectDelim
 @external propSource relHighlighting from "./highlight.ts"
