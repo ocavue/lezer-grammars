@@ -5,7 +5,7 @@ export const pugHighlighting: NodePropSource = styleTags({
   TagName: tags.tagName,
   Class: tags.className,
   Id: tags.labelName,
-  'If Else Each In While When CaseKeyword Default MixinKeyword IncludeKeyword BlockKeyword Yield AttributesKeyword':
+  'Control Otherwise If Else Each In While When CaseKeyword Default MixinKeyword IncludeKeyword BlockKeyword Yield AttributesKeyword':
     tags.keyword,
   'DoctypeKeyword TypeName FilterName': tags.meta,
   'MixinName BlockName': tags.function(tags.variableName),

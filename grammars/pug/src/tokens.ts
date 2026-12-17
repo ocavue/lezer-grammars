@@ -12,6 +12,7 @@ import {
   BANG,
   BACKSLASH,
   LEFT_BRACE,
+  RIGHT_BRACE,
   LEFT_BRACKET,
   LEFT_PAREN,
   COLON,
@@ -129,6 +130,8 @@ function scan(input: InputStream, term: number) {
     previous = '',
     n = 0
   const closes: string[] = []
+  let inlineMode = 'tag'
+  let inlineDepth = 0
   while (input.peek(n) >= 0) {
     const c = char(input, n)
     if (
@@ -138,6 +141,33 @@ function scan(input: InputStream, term: number) {
       quote !== '`'
     )
       break
+    if (term === t.InlineTag && !quote && closes.length === 0) {
+      if (c === ']') {
+        if (!inlineDepth) break
+        inlineDepth--
+        inlineMode = 'text'
+        n++
+        continue
+      }
+      if (inlineMode === 'tag') {
+        if (c === '=' || (c === '-' && !previous)) inlineMode = 'code'
+        else if (blank(input.peek(n))) inlineMode = 'text'
+      }
+      if (inlineMode === 'text') {
+        if (c === '\\' && !end(input.peek(n + 1))) n++
+        else if (c === '#' && char(input, n + 1) === '[') {
+          inlineDepth++
+          inlineMode = 'tag'
+          previous = ''
+          n++
+        } else if ((c === '#' || c === '!') && char(input, n + 1) === '{') {
+          closes.push('}')
+          n++
+        }
+        n++
+        continue
+      }
+    }
     if (quote) {
       if (c === '\\' && input.peek(n + 1) >= 0) n++
       else if (c === quote) quote = ''
@@ -168,12 +198,7 @@ function scan(input: InputStream, term: number) {
             continue
           }
         }
-        if (
-          (term === t.ArgumentText && c === ')') ||
-          (term === t.InlineTag && c === ']') ||
-          (term === t.Expression && c === '}')
-        )
-          break
+        if ((term === t.ArgumentText && c === ')') || (term === t.Expression && c === '}')) break
       }
       if (c === '"' || c === "'" || c === '`') quote = c
       else if (c === '(') closes.push(')')
@@ -209,6 +234,20 @@ export const attributes: ExternalTokenizer = new ExternalTokenizer(
   { contextual: true },
 )
 
+function script(input: InputStream) {
+  if (blank(input.next)) return
+  let line = ''
+  while (!end(input.peek(line.length))) line += char(input, line.length)
+  const text = line.trim()
+  if (text.startsWith('}'))
+    return input.acceptToken(text.endsWith('{') ? t.ScriptBranch : t.ScriptEnd, line.length)
+  if (text.endsWith('{')) return input.acceptToken(t.ScriptStart, line.length)
+  if (text === 'else') return input.acceptToken(t.Otherwise, line.length)
+  const control = /^(?:else\s+)?(?:if|while)(?=\s*\()/.exec(line)
+  if (control && text.endsWith(')')) return input.acceptToken(t.Control, control[0].length)
+  return scan(input, t.Script)
+}
+
 export const code: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     if (breakAt(input.next) && stack.canShift(t.ArgumentText)) return scan(input, t.ArgumentText)
@@ -216,7 +255,9 @@ export const code: ExternalTokenizer = new ExternalTokenizer(
     if (input.next === LEFT_PAREN && stack.canShift(t.ArgOpen))
       return input.acceptToken(t.ArgOpen, 1)
 
-    for (const term of [t.Expression, t.Script, t.ArgumentText, t.Test, t.Binding, t.InlineTag]) {
+    if (stack.canShift(t.Script) || (input.next === RIGHT_BRACE && stack.canShift(t.ScriptEnd)))
+      return script(input)
+    for (const term of [t.Expression, t.ArgumentText, t.Test, t.Binding, t.InlineTag]) {
       if (stack.canShift(term)) return scan(input, term)
     }
   },

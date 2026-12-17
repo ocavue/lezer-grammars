@@ -2,7 +2,12 @@
 @top Content { (part | newline)* }
 
 line { blankLine | newline | padding? Statement }
-Statement { statement end Block? }
+Statement { statement end Block? | ScriptBlock end }
+ScriptBlock {
+  dash ScriptStart end Block?
+  (padding? dash ScriptBranch end Block?)*
+  padding? dash ScriptEnd
+}
 Block { indent line+ dedent }
 end { newline | eof }
 
@@ -21,7 +26,8 @@ Attribute { AttributeName (Assign Value)? }
 Spread { AttributesKeyword Arguments }
 Arguments { ArgOpen ArgumentText? ")" }
 BufferedCode { Buffer Expression }
-Code { BufferedCode | Dash (Script | RawBody)? }
+dash { Dash space? }
+Code { BufferedCode | dash (Script | RawBody | Control Expression | Otherwise)? }
 Conditional { If space Expression | Else (space If space Expression)? }
 Iteration { Each space Binding space In space Expression | While space Expression }
 Case { CaseKeyword space Expression | When space Test Expansion? | Default Expansion? }
@@ -46,7 +52,7 @@ TagInterpolation { TagOpen InlineTag TagClose }
   IncludeKeyword, BlockKeyword, DoctypeKeyword, Yield
 }
 @external tokens attributes from "./tokens.ts" { AttributeName, Assign, Value }
-@external tokens code from "./tokens.ts" { ArgOpen, Script, Expression, Test, ArgumentText, Binding, InlineTag }
+@external tokens code from "./tokens.ts" { ArgOpen, Script, ScriptStart, ScriptBranch, ScriptEnd, Control, Otherwise, Expression, Test, ArgumentText, Binding, InlineTag }
 @external tokens rest from "./tokens.ts" { Path, TypeName, BlockName }
 @external tokens content from "./tokens.ts" { Text }
 @tokens {

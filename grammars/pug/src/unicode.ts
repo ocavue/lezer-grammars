@@ -7,6 +7,7 @@ export const HASH = 35
 export const BANG = 33
 export const BACKSLASH = 92
 export const LEFT_BRACE = 123
+export const RIGHT_BRACE = 125
 export const LEFT_BRACKET = 91
 export const LEFT_PAREN = 40
 export const COLON = 58
