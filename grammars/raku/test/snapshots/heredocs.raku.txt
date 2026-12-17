@@ -1,0 +1,99 @@
+ 1 │ my $name = 'World';
+   │ └┤ └───┤ │ │└───┤│└─ ";" · punctuation             in Program
+   │  │     │ │ │    │└── StringEnd · string            in Program › Statement › String
+   │  │     │ │ │    └─── StringContent · string        in Program › Statement › String
+   │  │     │ │ └──────── StringStart · string          in Program › Statement › String
+   │  │     │ └────────── Operator · operator           in Program › Statement
+   │  │     └──────────── VariableName · variableName   in Program › Statement
+   │  └────────────────── Keyword · keyword             in Program › Statement
+ 2 │ say q:to/END/;
+   │ └─┤ └───────┤└─ ";" · punctuation             in Program
+   │   │         └── HeredocStart · string         in Program › Statement
+   │   └──────────── FunctionName · variableName   in Program › Statement
+ 3 │     Plain $name
+   │ └─────────────┴─ StringContent · string
+   │                  in Program › HeredocBody
+ 4 │       END not here
+   │ └────────────────┴─ StringContent · string
+   │                     in Program › HeredocBody
+ 5 │     END
+   │ └─────┴─ HeredocEnd · string
+   │          in Program › HeredocBody
+ 6 │ say qq:to 'DONE';
+   │ └─┤ └──────────┤└─ ";" · punctuation             in Program
+   │   │            └── HeredocStart · string         in Program › Statement
+   │   └─────────────── FunctionName · variableName   in Program › Statement
+ 7 │     Hello $name { 1 + 1 } $name.uc()
+   │ └────────┤└───┤││ │ │ │ ││└───┤│└┤│└─ ")" · punctuation             in Program › HeredocBody › ArgList
+   │          │    │││ │ │ │ ││    ││ │└── "(" · punctuation             in Program › HeredocBody › ArgList
+   │          │    │││ │ │ │ ││    ││ └─── MethodName · propertyName     in Program › HeredocBody
+   │          │    │││ │ │ │ ││    │└───── "." · operator                in Program › HeredocBody
+   │          │    │││ │ │ │ ││    └────── VariableName · variableName   in Program › HeredocBody
+   │          │    │││ │ │ │ │└─────────── StringContent · string        in Program › HeredocBody
+   │          │    │││ │ │ │ └──────────── "}" · punctuation             in Program › HeredocBody › Interpolation
+   │          │    │││ │ │ └────────────── Number · number               in Program › HeredocBody › Interpolation › Statement
+   │          │    │││ │ └──────────────── Operator · operator           in Program › HeredocBody › Interpolation › Statement
+   │          │    │││ └────────────────── Number · number               in Program › HeredocBody › Interpolation › Statement
+   │          │    ││└──────────────────── "{" · punctuation             in Program › HeredocBody › Interpolation
+   │          │    │└───────────────────── StringContent · string        in Program › HeredocBody
+   │          │    └────────────────────── VariableName · variableName   in Program › HeredocBody
+   │          └─────────────────────────── StringContent · string        in Program › HeredocBody
+ 8 │     DONE
+   │ └──────┴─ HeredocEnd · string
+   │           in Program › HeredocBody
+ 9 │ sub show(*@values) { .say for @values }
+   │ └─┤ └──┤││└─────┤│ │ │└─┤ └─┤ └─────┤ └─ "}" · punctuation                       in Program › Statement › RoutineDeclaration › Block
+   │   │    │││      ││ │ │  │   │       └─── VariableName · variableName             in Program › Statement › RoutineDeclaration › Block › Statement
+   │   │    │││      ││ │ │  │   └─────────── ControlKeyword · keyword                in Program › Statement › RoutineDeclaration › Block › Statement
+   │   │    │││      ││ │ │  └─────────────── MethodName · propertyName               in Program › Statement › RoutineDeclaration › Block › Statement
+   │   │    │││      ││ │ └────────────────── "." · operator                          in Program › Statement › RoutineDeclaration › Block › Statement
+   │   │    │││      ││ └──────────────────── "{" · punctuation                       in Program › Statement › RoutineDeclaration › Block
+   │   │    │││      │└────────────────────── ")" · punctuation                       in Program › Statement › RoutineDeclaration › Signature
+   │   │    │││      └─────────────────────── VariableName · variableName             in Program › Statement › RoutineDeclaration › Signature › Statement
+   │   │    ││└────────────────────────────── Operator · operator                     in Program › Statement › RoutineDeclaration › Signature › Statement
+   │   │    │└─────────────────────────────── "(" · punctuation                       in Program › Statement › RoutineDeclaration › Signature
+   │   │    └──────────────────────────────── RoutineName · variableName.definition   in Program › Statement › RoutineDeclaration
+   │   └───────────────────────────────────── Keyword · keyword                       in Program › Statement › RoutineDeclaration
+10 │ show(q:to/A/, 'between', qq:to/B/.lines);
+   │ └──┤│└─────┤│ │└─────┤││ └──────┤│└───┤│└─ ";" · punctuation             in Program
+   │    ││      ││ │      │││        ││    │└── ")" · punctuation             in Program › Statement › ArgList
+   │    ││      ││ │      │││        ││    └─── MethodName · propertyName     in Program › Statement › ArgList › Statement
+   │    ││      ││ │      │││        │└──────── "." · operator                in Program › Statement › ArgList › Statement
+   │    ││      ││ │      │││        └───────── HeredocStart · string         in Program › Statement › ArgList › Statement
+   │    ││      ││ │      ││└────────────────── "," · punctuation             in Program › Statement › ArgList › Statement
+   │    ││      ││ │      │└─────────────────── StringEnd · string            in Program › Statement › ArgList › Statement › String
+   │    ││      ││ │      └──────────────────── StringContent · string        in Program › Statement › ArgList › Statement › String
+   │    ││      ││ └─────────────────────────── StringStart · string          in Program › Statement › ArgList › Statement › String
+   │    ││      │└───────────────────────────── "," · punctuation             in Program › Statement › ArgList › Statement
+   │    ││      └────────────────────────────── HeredocStart · string         in Program › Statement › ArgList › Statement
+   │    │└───────────────────────────────────── "(" · punctuation             in Program › Statement › ArgList
+   │    └────────────────────────────────────── FunctionName · variableName   in Program › Statement
+11 │     first
+   │ └───────┴─ StringContent · string
+   │            in Program › HeredocBody
+12 │     A
+   │ └───┴─ HeredocEnd · string
+   │        in Program › HeredocBody
+13 │     second $name
+   │ └─────────┤└───┴─ VariableName · variableName
+   │           └────── StringContent · string
+   │                   in Program › HeredocBody
+14 │     B
+   │ └───┴─ HeredocEnd · string
+   │        in Program › HeredocBody
+15 │ say Q:to«END»;
+   │ └─┤ └───────┤└─ ";" · punctuation             in Program
+   │   │         └── HeredocStart · string         in Program › Statement
+   │   └──────────── FunctionName · variableName   in Program › Statement
+16 │ raw \n $name
+   │ └──────────┴─ StringContent · string
+   │               in Program › HeredocBody
+17 │ END
+   │ └─┴─ HeredocEnd · string
+   │      in Program › HeredocBody
+18 │ say 'after';
+   │ └─┤ │└───┤│└─ ";" · punctuation             in Program
+   │   │ │    │└── StringEnd · string            in Program › Statement › String
+   │   │ │    └─── StringContent · string        in Program › Statement › String
+   │   │ └──────── StringStart · string          in Program › Statement › String
+   │   └────────── FunctionName · variableName   in Program › Statement

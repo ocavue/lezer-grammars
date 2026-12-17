@@ -1,0 +1,178 @@
+ 1 │ grammar Calculator {
+   │ └─────┤ └────────┤ └─ "{" · punctuation           in Program › Statement › PackageDeclaration › Block
+   │       │          └─── TypeDefinition · typeName   in Program › Statement › PackageDeclaration
+   │       └────────────── Keyword · keyword           in Program › Statement › PackageDeclaration
+ 2 │     token TOP { <sum> }
+   │     └───┤ └─┤ │ │└─┤│ └─ "}" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │   │ │ │  │└─── ">" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │         │   │ │ │  └──── AssertionName · variableName          in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │         │   │ │ └─────── "<" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │         │   │ └───────── "{" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │   └─────────── RegexName · variableName.definition   in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+   │         └─────────────── Keyword · keyword                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+ 3 │     rule sum { <product>+ %% [ $<op>=<[+-]> ] }
+   │     └──┤ └─┤ │ │└─────┤││ └┤ │ └───┤│││└┤││ │ └─ "}" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │        │   │ │ │      │││  │ │     ││││ │││ └─── "]" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup
+   │        │   │ │ │      │││  │ │     ││││ ││└───── ">" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup › RegexAssertion
+   │        │   │ │ │      │││  │ │     ││││ │└────── "]" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup › RegexAssertion › CharacterClass
+   │        │   │ │ │      │││  │ │     ││││ └─────── ClassContent · string2                in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup › RegexAssertion › CharacterClass
+   │        │   │ │ │      │││  │ │     │││└───────── "[" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup › RegexAssertion › CharacterClass
+   │        │   │ │ │      │││  │ │     ││└────────── "<" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup › RegexAssertion
+   │        │   │ │ │      │││  │ │     │└─────────── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup
+   │        │   │ │ │      │││  │ │     └──────────── SpecialVariable · variableName2       in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup
+   │        │   │ │ │      │││  │ └────────────────── "[" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup
+   │        │   │ │ │      │││  └──────────────────── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │        │   │ │ │      ││└─────────────────────── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │        │   │ │ │      │└──────────────────────── ">" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │   │ │ │      └───────────────────────── AssertionName · variableName          in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │   │ │ └──────────────────────────────── "<" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │   │ └────────────────────────────────── "{" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │        │   └──────────────────────────────────── RegexName · variableName.definition   in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+   │        └──────────────────────────────────────── Keyword · keyword                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+ 4 │     rule product { <value> * %% '*' } # a product
+   │     └──┤ └─────┤ │ │└───┤│ │ └┤ │││ │ └─────────┴─ Comment · comment                     in Program › Statement › PackageDeclaration › Block
+   │        │       │ │ │    ││ │  │ │││ └───────────── "}" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │        │       │ │ │    ││ │  │ ││└─────────────── StringEnd · string                    in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │        │       │ │ │    ││ │  │ │└──────────────── StringContent · string                in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │        │       │ │ │    ││ │  │ └───────────────── StringStart · string                  in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │        │       │ │ │    ││ │  └─────────────────── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │        │       │ │ │    ││ └────────────────────── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │        │       │ │ │    │└──────────────────────── ">" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │       │ │ │    └───────────────────────── AssertionName · variableName          in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │       │ │ └────────────────────────────── "<" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │       │ └──────────────────────────────── "{" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │        │       └────────────────────────────────── RegexName · variableName.definition   in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+   │        └────────────────────────────────────────── Keyword · keyword                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+ 5 │     proto token value { * }
+   │     └───┤ └───┤ └───┤ │ │ └─ "}" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │     │     │ │ └─── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │     │     │ └───── "{" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │     │     └─────── RegexName · variableName.definition   in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+   │         │     └───────────── Keyword · keyword                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+   │         └─────────────────── Keyword · keyword                     in Program › Statement › PackageDeclaration › Block › Statement
+ 6 │     token value:sym<number> { '-'? \d+ [ '.' \d+ ]? }
+   │     └───┤ └───────────────┤ │ ││││ └┤│ │ │││ └┤│ ││ └─ "}" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │                 │ │ ││││  ││ │ │││  ││ │└─── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │                 │ │ ││││  ││ │ │││  ││ └──── "]" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup
+   │         │                 │ │ ││││  ││ │ │││  │└────── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup
+   │         │                 │ │ ││││  ││ │ │││  └─────── Escape · string2                      in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup
+   │         │                 │ │ ││││  ││ │ ││└────────── StringEnd · string                    in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup › String
+   │         │                 │ │ ││││  ││ │ │└─────────── StringContent · string                in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup › String
+   │         │                 │ │ ││││  ││ │ └──────────── StringStart · string                  in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup › String
+   │         │                 │ │ ││││  ││ └────────────── "[" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup
+   │         │                 │ │ ││││  │└──────────────── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │                 │ │ ││││  └───────────────── Escape · string2                      in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │                 │ │ │││└──────────────────── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │                 │ │ ││└───────────────────── StringEnd · string                    in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │                 │ │ │└────────────────────── StringContent · string                in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │                 │ │ └─────────────────────── StringStart · string                  in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │                 │ └───────────────────────── "{" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │                 └─────────────────────────── RegexName · variableName.definition   in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+   │         └───────────────────────────────────────────── Keyword · keyword                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+ 7 │     token value:sym<parens> { '(' ~ ')' <sum> }
+   │     └───┤ └───────────────┤ │ │││ │ │││ │└─┤│ └─ "}" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │                 │ │ │││ │ │││ │  │└─── ">" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │         │                 │ │ │││ │ │││ │  └──── AssertionName · variableName          in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │         │                 │ │ │││ │ │││ └─────── "<" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │         │                 │ │ │││ │ ││└───────── StringEnd · string                    in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │                 │ │ │││ │ │└────────── StringContent · string                in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │                 │ │ │││ │ └─────────── StringStart · string                  in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │                 │ │ │││ └───────────── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │                 │ │ ││└─────────────── StringEnd · string                    in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │                 │ │ │└──────────────── StringContent · string                in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │                 │ │ └───────────────── StringStart · string                  in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │                 │ └─────────────────── "{" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │                 └───────────────────── RegexName · variableName.definition   in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+   │         └─────────────────────────────────────── Keyword · keyword                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+ 8 │     regex quoted($quote = '"') { $quote ~ $quote [ <-["\\]> | \\ . ]* }
+   │     └───┤ └────┤│└────┤ │ ││││ │ └────┤ │ └────┤ │ ││││└┤││ │ └┤ │ ││ └─ "}" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │      ││     │ │ ││││ │      │ │      │ │ ││││ │││ │  │ │ │└─── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │      ││     │ │ ││││ │      │ │      │ │ ││││ │││ │  │ │ └──── "]" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup
+   │         │      ││     │ │ ││││ │      │ │      │ │ ││││ │││ │  │ └────── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup
+   │         │      ││     │ │ ││││ │      │ │      │ │ ││││ │││ │  └──────── Escape · string2                      in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup
+   │         │      ││     │ │ ││││ │      │ │      │ │ ││││ │││ └─────────── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup
+   │         │      ││     │ │ ││││ │      │ │      │ │ ││││ ││└───────────── ">" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup › RegexAssertion
+   │         │      ││     │ │ ││││ │      │ │      │ │ ││││ │└────────────── "]" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup › RegexAssertion › CharacterClass
+   │         │      ││     │ │ ││││ │      │ │      │ │ ││││ └─────────────── Escape · string2                      in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup › RegexAssertion › CharacterClass
+   │         │      ││     │ │ ││││ │      │ │      │ │ │││└───────────────── ClassContent · string2                in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup › RegexAssertion › CharacterClass
+   │         │      ││     │ │ ││││ │      │ │      │ │ ││└────────────────── "[" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup › RegexAssertion › CharacterClass
+   │         │      ││     │ │ ││││ │      │ │      │ │ │└─────────────────── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup › RegexAssertion
+   │         │      ││     │ │ ││││ │      │ │      │ │ └──────────────────── "<" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup › RegexAssertion
+   │         │      ││     │ │ ││││ │      │ │      │ └────────────────────── "[" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexGroup
+   │         │      ││     │ │ ││││ │      │ │      └──────────────────────── VariableName · variableName           in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │      ││     │ │ ││││ │      │ └─────────────────────────────── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │      ││     │ │ ││││ │      └───────────────────────────────── VariableName · variableName           in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │      ││     │ │ ││││ └──────────────────────────────────────── "{" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │      ││     │ │ │││└────────────────────────────────────────── ")" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › Signature
+   │         │      ││     │ │ ││└─────────────────────────────────────────── StringEnd · string                    in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › Signature › Statement › String
+   │         │      ││     │ │ │└──────────────────────────────────────────── StringContent · string                in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › Signature › Statement › String
+   │         │      ││     │ │ └───────────────────────────────────────────── StringStart · string                  in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › Signature › Statement › String
+   │         │      ││     │ └─────────────────────────────────────────────── Operator · operator                   in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › Signature › Statement
+   │         │      ││     └───────────────────────────────────────────────── VariableName · variableName           in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › Signature › Statement
+   │         │      │└─────────────────────────────────────────────────────── "(" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › Signature
+   │         │      └──────────────────────────────────────────────────────── RegexName · variableName.definition   in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+   │         └─────────────────────────────────────────────────────────────── Keyword · keyword                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+ 9 │     token comment:sym<#> { '#' \N* }
+   │     └───┤ └────────────┤ │ │││ └┤│ └─ "}" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │              │ │ │││  │└─── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │              │ │ │││  └──── Escape · string2                      in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │              │ │ ││└─────── StringEnd · string                    in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │              │ │ │└──────── StringContent · string                in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │              │ │ └───────── StringStart · string                  in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │              │ └─────────── "{" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │              └───────────── RegexName · variableName.definition   in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+   │         └──────────────────────────── Keyword · keyword                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+10 │ }
+   │ └─ "}" · punctuation
+   │    in Program › Statement › PackageDeclaration › Block
+11 │
+12 │ class Actions {
+   │ └───┤ └─────┤ └─ "{" · punctuation           in Program › Statement › PackageDeclaration › Block
+   │     │       └─── TypeDefinition · typeName   in Program › Statement › PackageDeclaration
+   │     └─────────── Keyword · keyword           in Program › Statement › PackageDeclaration
+13 │     method TOP($/) { make $<sum>.made }
+   │     └────┤ └─┤│└┤│ │ └──┤ └────┤│└──┤ └─ "}" · punctuation                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block
+   │          │   ││ ││ │    │      ││   └─── MethodName · propertyName               in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+   │          │   ││ ││ │    │      │└─────── "." · operator                          in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+   │          │   ││ ││ │    │      └──────── SpecialVariable · variableName2         in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+   │          │   ││ ││ │    └─────────────── FunctionName · variableName             in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+   │          │   ││ ││ └──────────────────── "{" · punctuation                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block
+   │          │   ││ │└────────────────────── ")" · punctuation                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature
+   │          │   ││ └─────────────────────── SpecialVariable · variableName2         in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature › Statement
+   │          │   │└───────────────────────── "(" · punctuation                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature
+   │          │   └────────────────────────── RoutineName · variableName.definition   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration
+   │          └────────────────────────────── Keyword · keyword                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration
+14 │     method value:sym<number>($/) { make +$/ }
+   │     └────┤ └───────────────┤│└┤│ │ └──┤ │└┤ └─ "}" · punctuation                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block
+   │          │                 ││ ││ │    │ │ └─── SpecialVariable · variableName2         in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+   │          │                 ││ ││ │    │ └───── Operator · operator                     in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+   │          │                 ││ ││ │    └─────── FunctionName · variableName             in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+   │          │                 ││ ││ └──────────── "{" · punctuation                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block
+   │          │                 ││ │└────────────── ")" · punctuation                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature
+   │          │                 ││ └─────────────── SpecialVariable · variableName2         in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature › Statement
+   │          │                 │└───────────────── "(" · punctuation                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature
+   │          │                 └────────────────── RoutineName · variableName.definition   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration
+   │          └──────────────────────────────────── Keyword · keyword                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration
+15 │ }
+   │ └─ "}" · punctuation
+   │    in Program › Statement › PackageDeclaration › Block
+16 │
+17 │ say Calculator.parse('1 + 2 * 3', actions => Actions.new).made;
+   │ └─┤ └────────┤│└───┤││└───────┤││ └─────┤ └┤ └─────┤│└─┤││└──┤└─ ";" · punctuation             in Program
+   │   │          ││    │││        │││       │  │       ││  │││   └── MethodName · propertyName     in Program › Statement
+   │   │          ││    │││        │││       │  │       ││  ││└────── "." · operator                in Program › Statement
+   │   │          ││    │││        │││       │  │       ││  │└─────── ")" · punctuation             in Program › Statement › ArgList
+   │   │          ││    │││        │││       │  │       ││  └──────── MethodName · propertyName     in Program › Statement › ArgList › Statement
+   │   │          ││    │││        │││       │  │       │└─────────── "." · operator                in Program › Statement › ArgList › Statement
+   │   │          ││    │││        │││       │  │       └──────────── TypeName · typeName           in Program › Statement › ArgList › Statement
+   │   │          ││    │││        │││       │  └──────────────────── Operator · operator           in Program › Statement › ArgList › Statement
+   │   │          ││    │││        │││       └─────────────────────── PropertyName · propertyName   in Program › Statement › ArgList › Statement
+   │   │          ││    │││        ││└─────────────────────────────── "," · punctuation             in Program › Statement › ArgList › Statement
+   │   │          ││    │││        │└──────────────────────────────── StringEnd · string            in Program › Statement › ArgList › Statement › String
+   │   │          ││    │││        └───────────────────────────────── StringContent · string        in Program › Statement › ArgList › Statement › String
+   │   │          ││    ││└────────────────────────────────────────── StringStart · string          in Program › Statement › ArgList › Statement › String
+   │   │          ││    │└─────────────────────────────────────────── "(" · punctuation             in Program › Statement › ArgList
+   │   │          ││    └──────────────────────────────────────────── MethodName · propertyName     in Program › Statement
+   │   │          │└───────────────────────────────────────────────── "." · operator                in Program › Statement
+   │   │          └────────────────────────────────────────────────── TypeName · typeName           in Program › Statement
+   │   └───────────────────────────────────────────────────────────── FunctionName · variableName   in Program › Statement

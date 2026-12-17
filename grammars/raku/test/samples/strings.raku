@@ -1,0 +1,14 @@
+my $name = 'O\'Brien \\ $no';
+my @list = 1, 2;
+my %hash = a => 1;
+say "Hello $name, @list[], %hash<a> and %hash{'b'}";
+say "Sum { 1 + 2 } and $(3 + 4), \x[41]\n\c[SNOWMAN] \$5 me@example.com 100%";
+say "$name.uc() $name.uc $name.substr(0, 1).lc() @list.join(', ')";
+say ‘single’, “double $name”, „low”, ｢raw \n｣;
+say q[brackets [nested] \]], q{a}, q (b), q/c/, q<<d>>;
+say qq{$name {1}}, Q"raw $name", Q:s/only $name @list[]/;
+say qw/a b/, qqw{a $name}, qx/ls/, q:w/a b/, qq:!s/$name/;
+say q[[a ] b]], q「corner」, qq⟦$name⟧;
+my %map = q => 1, m => 2, s => 3, y => 4;
+say "$name.chars[0] @list.elems() @list>>.uc() &say.() @(1) %(a => 1) $name.?uc()";
+say q{ outer { inner { deep } } }, <a <b> c>, Q[ [1] [2] ];
