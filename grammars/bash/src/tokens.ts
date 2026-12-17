@@ -327,8 +327,8 @@ function markerFromText(text: string): { name: string; quoted: boolean } {
 
 export const trackContext: ContextTracker<Nested<Context>> = trackNestingWith<Context>(
   {
-    openers: ['(', '[', '{', '[[', '((', '$((', '${', '$(', '<(', '>(', '`'],
-    closers: [')', ']', '}', terms.backtickEnd, ']]', '))'],
+    openers: ['(', '[', '{', '[[', '((', '$((', '${', '$(', '<(', '>(', '`', terms.stringStart],
+    closers: [')', ']', '}', terms.backtickEnd, ']]', '))', terms.stringEnd],
     recovery: true,
     emptyTokens: [terms.concat, terms.heredocStart],
   },
