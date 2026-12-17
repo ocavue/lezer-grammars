@@ -1,4 +1,4 @@
-@top Module { (ModuleDeclaration | ImportDeclaration | declaration)* }
+@top Module { ModuleDeclaration? ImportDeclaration* declaration* }
 
 @precedence {
   postfix @left, unary, power @right, product @left, sum @left, compare @left,
@@ -6,7 +6,7 @@
   body @right
 }
 
-@skip { space | Comment | BlockComment | ";" }
+@skip { space | newline | Comment | BlockComment | ";" }
 
 Modifier { (Kabstract | Kopen | Kexternal | Kfixed | Khidden | Klocal | Kconst) }
 header { Annotation+ Modifier* | Modifier+ }
@@ -38,8 +38,13 @@ TypeParameters { "<" list<TypeParameter> ">" }
 TypeParameter { (Kin | Kout)? TypeName }
 TypeAnnotation { ":" type }
 type { UnionType | simpleType }
-UnionType { simpleType (!postfix "|" simpleType)+ }
-simpleType { NamedType | String ~generic | (Kunknown | Knothing | Kmodule ~generic | Kthis ~generic) | FunctionType | ParenthesizedType | NullableType | ConstrainedType | DefaultType }
+UnionType {
+  DefaultType unionTail+ |
+  simpleType unionTail+ |
+  simpleType unionTail* !postfix "|" DefaultType unionTail*
+}
+unionTail { !postfix "|" simpleType }
+simpleType { NamedType | String ~generic | (Kunknown | Knothing | Kmodule ~generic | Kthis ~generic) | FunctionType | ParenthesizedType | NullableType | ConstrainedType }
 NamedType { qualified (!postfix TypeArguments)? }
 TypeArguments { "<" list<type> ">" }
 FunctionType { "(" list<type>? ")" !postfix "->" !body type }
@@ -71,7 +76,7 @@ IfExpression { Kif "(" expr ")" expr Kelse !body expr }
 LetExpression { Klet "(" Parameter "=" expr ")" !body expr }
 FunctionExpression { Parameters "->" !body expr }
 ParenthesizedExpression { "(" expr ")" }
-@external tokens continuation from "./tokens.ts" { subscript[@name="["], callOpen[@name="("], subtract[@name="-"] }
+@external tokens continuation from "./tokens.ts" { subscript[@name="["], callOpen[@name="("], subtract[@name="-"], comparisonOpen[@name="<"] }
 callArgs[@name=Arguments] { callOpen list<expr>? ")" }
 GenericArguments[@name=TypeArguments,@dynamicPrecedence=1] { "<" ~generic list<type> ">" }
 Arguments { "(" list<expr>? ")" }
@@ -87,7 +92,7 @@ BinaryExpression {
   expr !power "**" expr |
   expr !product ("*" | "/" | "~/" | "%") expr |
   expr !sum ("+" | subtract) expr |
-  expr !compare ("<" ~generic | ">" | "<=" | ">=") expr |
+  expr !compare ("<" ~generic | comparisonOpen | ">" | "<=" | ">=") expr |
   expr !equal ("==" | "!=") expr |
   expr !and "&&" expr |
   expr !or "||" expr |
@@ -95,18 +100,19 @@ BinaryExpression {
   expr !fallback "??" expr
 }
 
-@context strings from "./tokens.ts"
+@context context from "./tokens.ts"
 @external tokens stringTokens from "./tokens.ts" { StringStart, StringEnd, StringContent, Escape, InterpolationStart }
 @skip {} {
   String { StringStart (StringContent | Escape | Interpolation)* StringEnd }
-  Interpolation { InterpolationStart (space | Comment | BlockComment | ";")* embedded }
+  Interpolation { InterpolationStart (space | newline | Comment | BlockComment | ";")* embedded }
 }
 embedded { expr ")" }
 
 @tokens {
   "!!" "!" "!=" "%" "&&" "(" ")" "*" "**" "+" "," "-" "->" "." "..." "...?" "/" ":" ";" "<" "<=" "=" "==" ">" ">=" "?" "?." "??" "@" "[" "]" "{" "|" "|>" "||" "}" "~/"
 
-  space { $[ \t\n\r\u{feff}]+ }
+  space { $[ \t\u{feff}]+ }
+  newline { $[\n\r]+ }
   Comment { ("//" | "#!") ![\n\r]* }
   BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
   id { ($[a-zA-Z_$\u{80}-\u{fefe}\u{ff00}-\u{ffff}] $[a-zA-Z0-9_$\u{80}-\u{fefe}\u{ff00}-\u{ffff}]* | "\u{60}" ![\u{60}\n\r]+ "\u{60}") }

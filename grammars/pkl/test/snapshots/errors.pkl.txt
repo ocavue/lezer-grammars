@@ -1,20 +1,94 @@
-1 │ x = )
-  │ │ │ └─ ")" · punctuation             in Module › Property › FunctionExpression › Parameters
-  │ │ │ └─ ⚠                             in Module › Property › FunctionExpression › Parameters
-  │ │ └─── "=" · operator                in Module › Property
-  │ └───── PropertyName · propertyName   in Module › Property
-2 │ y = 1
-  │ │ │ └─ Number · number               in Module › Property
-  │ │ └─── "=" · operator                in Module › Property
-  │ └───── PropertyName · propertyName   in Module › Property
-  │ └───── ⚠                             in Module › Property › FunctionExpression
-3 │ bad = "unfinished
-  │ └─┤ │ │└────────┤└─ ⚠                             in Module › Property › String
-  │   │ │ │         └── StringContent · string        in Module › Property › String
-  │   │ │ └──────────── StringStart · string          in Module › Property › String
-  │   │ └────────────── "=" · operator                in Module › Property
-  │   └──────────────── PropertyName · propertyName   in Module › Property
-4 │ good = true
-  │ └──┤ │ └──┴─ true · bool                   in Module › Property › Boolean
-  │    │ └────── "=" · operator                in Module › Property
-  │    └──────── PropertyName · propertyName   in Module › Property
+ 1 │ x = )
+   │ │ │ └─ ")" · punctuation             in Module › Property › FunctionExpression › Parameters
+   │ │ │ └─ ⚠                             in Module › Property › FunctionExpression › Parameters
+   │ │ └─── "=" · operator                in Module › Property
+   │ └───── PropertyName · propertyName   in Module › Property
+ 2 │ y = 1
+   │ │ │ └─ Number · number               in Module › Property
+   │ │ └─── "=" · operator                in Module › Property
+   │ └───── PropertyName · propertyName   in Module › Property
+   │ └───── ⚠                             in Module › Property › FunctionExpression
+ 3 │ bad = "unfinished
+   │ └─┤ │ │└────────┤└─ ⚠                             in Module › Property › String
+   │   │ │ │         └── StringContent · string        in Module › Property › String
+   │   │ │ └──────────── StringStart · string          in Module › Property › String
+   │   │ └────────────── "=" · operator                in Module › Property
+   │   └──────────────── PropertyName · propertyName   in Module › Property
+ 4 │ good = true
+   │ └──┤ │ └──┴─ true · bool                   in Module › Property › Boolean
+   │    │ └────── "=" · operator                in Module › Property
+   │    └──────── PropertyName · propertyName   in Module › Property
+ 5 │ text = "abc\(
+   │ └──┤ │ │└─┤││└─ ⚠                             in Module › Property › String
+   │    │ │ │  ││└── StringContent · string        in Module › Property › String
+   │    │ │ │  │└─── ⚠                             in Module › Property › String
+   │    │ │ │  └──── StringContent · string        in Module › Property › String
+   │    │ │ └─────── StringStart · string          in Module › Property › String
+   │    │ └───────── "=" · operator                in Module › Property
+   │    └─────────── PropertyName · propertyName   in Module › Property
+ 6 │ next = true
+   │ └──┤ │ └──┴─ true · bool                   in Module › Property › Boolean
+   │    │ └────── "=" · operator                in Module › Property
+   │    └──────── PropertyName · propertyName   in Module › Property
+ 7 │ later = 2
+   │ └───┤ │ └─ Number · number
+   │     │ └─── "=" · operator
+   │     └───── PropertyName · propertyName
+   │            in Module › Property
+ 8 │ code = "\u{110000}"
+   │ └──┤ │ ││└───────┤└─ StringEnd · string            in Module › Property › String
+   │    │ │ ││        └── StringContent · string        in Module › Property › String
+   │    │ │ │└─────────── ⚠                             in Module › Property › String
+   │    │ │ └──────────── StringStart · string          in Module › Property › String
+   │    │ └────────────── "=" · operator                in Module › Property
+   │    └──────────────── PropertyName · propertyName   in Module › Property
+ 9 │ valid = 3
+   │ └───┤ │ └─ Number · number
+   │     │ └─── "=" · operator
+   │     └───── PropertyName · propertyName
+   │            in Module › Property
+10 │ typealias A = *Int
+   │ └───────┤ │ │ │└─┴─ TypeName · typeName   in Module › TypeAlias › UnionType › DefaultType › NamedType
+   │         │ │ │ └──── "*" · operator        in Module › TypeAlias › UnionType › DefaultType
+   │         │ │ └────── "=" · operator        in Module › TypeAlias
+   │         │ └──────── TypeName · typeName   in Module › TypeAlias
+   │         └────────── typealias · keyword   in Module › TypeAlias
+11 │ afterA = 4
+   │ └────┤ │ └─ Number · number               in Module › Property
+   │ │    │ └─── "=" · operator                in Module › Property
+   │ │    └───── PropertyName · propertyName   in Module › Property
+   │ └────────── ⚠                             in Module › TypeAlias › UnionType
+12 │ typealias B = *Int | *String
+   │ └───────┤ │ │ │└─┤ │ │└────┴─ TypeName · typeName   in Module › TypeAlias › UnionType › NamedType
+   │         │ │ │ │  │ │ └─────── "*" · operator        in Module › TypeAlias › UnionType › ⚠
+   │         │ │ │ │  │ └───────── "|" · operator        in Module › TypeAlias › UnionType
+   │         │ │ │ │  └─────────── TypeName · typeName   in Module › TypeAlias › UnionType › DefaultType › NamedType
+   │         │ │ │ └────────────── "*" · operator        in Module › TypeAlias › UnionType › DefaultType
+   │         │ │ └──────────────── "=" · operator        in Module › TypeAlias
+   │         │ └────────────────── TypeName · typeName   in Module › TypeAlias
+   │         └──────────────────── typealias · keyword   in Module › TypeAlias
+13 │ afterB = 5
+   │ └────┤ │ └─ Number · number
+   │      │ └─── "=" · operator
+   │      └───── PropertyName · propertyName
+   │             in Module › Property
+14 │ module a
+   │ └────┤ └─ PropertyName · propertyName   in Module › Property
+   │      └─── ⚠                             in Module
+15 │ afterModule = 6
+   │ └─────────┤ │ └─ Number · number
+   │ │         │ └─── "=" · operator
+   │ │         └───── PropertyName · propertyName
+   │ └─────────────── ⚠
+   │                  in Module › Property
+16 │ import "abc"
+   │ └────┤ │└─┤└─ StringEnd · string       in Module › Property › Annotation › String
+   │      │ │  └── StringContent · string   in Module › Property › Annotation › String
+   │      │ └───── StringStart · string     in Module › Property › Annotation › String
+   │      │ └───── ⚠                        in Module › Property › Annotation
+   │      └─────── ⚠                        in Module
+17 │ afterImport = 7
+   │ └─────────┤ │ └─ Number · number
+   │           │ └─── "=" · operator
+   │           └───── PropertyName · propertyName
+   │                  in Module › Property

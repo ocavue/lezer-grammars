@@ -16,3 +16,6 @@ export const SEMICOLON = 59
 export const N = 110
 export const R = 114
 export const T = 116
+export const LESS = 60
+export const EQUALS = 61
+export const BOM = 65279

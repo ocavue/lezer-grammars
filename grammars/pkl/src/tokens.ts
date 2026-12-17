@@ -3,6 +3,9 @@ import { ContextTracker, ExternalTokenizer, type InputStream } from '@lezer/lr'
 import * as terms from './parser.gen.terms.ts'
 import {
   SEMICOLON,
+  LESS,
+  EQUALS,
+  BOM,
   MINUS,
   GREATER,
   BRACKET,
@@ -37,23 +40,61 @@ function delimiter(input: InputStream) {
   return { hashes, width }
 }
 
-export const strings: ContextTracker<Frame | null> = new ContextTracker<Frame | null>({
-  start: null,
-  hash: (frame) => frame?.hash ?? 0,
-  shift(frame, term, _stack, input) {
+interface Context {
+  frame: Frame | null
+  boundary: boolean
+}
+
+function resume(state: Context) {
+  return state.boundary ? { frame: state.frame, boundary: false } : state
+}
+
+export const context: ContextTracker<Context> = new ContextTracker<Context>({
+  start: { frame: null, boundary: false },
+  hash: ({ frame, boundary }) => (frame?.hash ?? 0) * 2 + Number(boundary),
+  shift(state, term, _stack, input) {
+    const { frame } = state
     if (term === terms.StringStart) {
       const d = delimiter(input)
       if (d)
         return {
-          ...d,
-          parent: frame,
-          hash: ((frame?.hash ?? 0) * 31 + d.hashes * 4 + d.width) % 2147483647,
+          boundary: false,
+          frame: {
+            ...d,
+            parent: frame,
+            hash: ((frame?.hash ?? 0) * 31 + d.hashes * 4 + d.width) % 2147483647,
+          },
         }
     }
-    if (term === terms.StringEnd) return frame?.parent ?? null
-    return frame
+    if (term === terms.StringEnd) return { boundary: false, frame: frame?.parent ?? null }
+    if (input.next === LF || input.next === CR || input.next === SEMICOLON)
+      return { frame, boundary: true }
+    if (
+      input.next === SPACE ||
+      input.next === TAB ||
+      input.next === BOM ||
+      term === terms.Comment ||
+      term === terms.BlockComment
+    )
+      return state
+    return resume(state)
+  },
+  reuse(state, node) {
+    if (node.type.id === terms.BlockComment || node.type.id === terms.Comment) return state
+    return resume(state)
   },
 })
+
+function startsProperty(input: InputStream, offset: number) {
+  while (input.peek(offset) === SPACE || input.peek(offset) === TAB) offset++
+  if (input.peek(offset) !== LF && input.peek(offset) !== CR) return false
+  while (/[ \t\r\n]/.test(String.fromCharCode(input.peek(offset)))) offset++
+  const start = offset
+  while (input.peek(offset) >= 0 && /[\w$]/.test(String.fromCharCode(input.peek(offset)))) offset++
+  if (offset === start) return false
+  while (input.peek(offset) === SPACE || input.peek(offset) === TAB) offset++
+  return input.peek(offset) === EQUALS && input.peek(offset + 1) !== EQUALS
+}
 
 function marker(input: InputStream, frame: Frame) {
   const quote = input.next === QUOTE
@@ -68,7 +109,7 @@ const escapeLetters = new Set<number>([N, R, T])
 
 export const stringTokens: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
-    const frame = stack.context as Frame | null
+    const { frame } = stack.context as Context
     if (!frame || !stack.canShift(terms.StringEnd)) {
       const d = delimiter(input)
       if (d) input.acceptToken(terms.StringStart, d.width + d.hashes)
@@ -82,13 +123,19 @@ export const stringTokens: ExternalTokenizer = new ExternalTokenizer(
       }
       const next = input.peek(size)
       if (next === OPEN) {
+        if (frame.width === 1 && startsProperty(input, size + 1)) return
         input.acceptToken(terms.InterpolationStart, size + 1)
         return
       }
       let end = size + 1
       if (next === U && input.peek(end) === LEFT) {
         const start = ++end
-        while (/[a-f0-9]/i.test(String.fromCharCode(input.peek(end)))) end++
+        let point = 0
+        while (/[a-f0-9]/i.test(String.fromCharCode(input.peek(end)))) {
+          point = point * 16 + Number.parseInt(String.fromCharCode(input.peek(end)), 16)
+          if (point > 0x10ffff) return
+          end++
+        }
         if (end === start || input.peek(end) !== RIGHT) return
         end++
       } else if (next === CR || next === LF) {
@@ -115,6 +162,11 @@ export const stringTokens: ExternalTokenizer = new ExternalTokenizer(
 
 export const continuation: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
+    if ((stack.context as Context).boundary) {
+      if (input.next === LESS && input.peek(1) !== EQUALS && stack.canShift(terms.comparisonOpen))
+        input.acceptToken(terms.comparisonOpen, 1)
+      return
+    }
     const term =
       input.next === OPEN
         ? terms.callOpen
@@ -124,10 +176,7 @@ export const continuation: ExternalTokenizer = new ExternalTokenizer(
             ? terms.subtract
             : null
     if (!term || !stack.canShift(term)) return
-    let i = -1
-    while (input.peek(i) === SPACE || input.peek(i) === TAB) i--
-    if (input.peek(i) !== SEMICOLON && input.peek(i) !== LF && input.peek(i) !== CR)
-      input.acceptToken(term, 1)
+    input.acceptToken(term, 1)
   },
   { contextual: true },
 )
