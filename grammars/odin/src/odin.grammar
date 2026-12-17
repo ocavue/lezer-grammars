@@ -19,13 +19,15 @@ ControlStatement { ControlKeyword part* }
 expression { atom part* }
 
 part { Binding | ImportDeclaration | atom | ControlKeyword | ReturnKeyword }
-atom { operand | ConditionalBranch | ":" }
-ConditionalBranch { "?" newline* (operand | ConditionalBranch)+ ":" }
+atom { operand | Operator | ConditionalBranch | ":" }
+ConditionalBranch {
+  "?" newline* (operand | (Operator | ControlKeyword | ConditionalBranch) newline*)+ ":"
+}
 operand {
   CallExpression | VariableName | Selector | Procedure | Aggregate |
   Block | ParenthesizedExpression | Brackets | Attribute | Directive |
   Number | rangeStart | multiline | String | Rune | RawString | Boolean | Nil | TypeName | Keyword |
-  Operator | "," | "." | "@" | "$"
+  "," | "." | "@" | "$"
 }
 
 Declaration { Binding newline* (atom | ControlKeyword | ReturnKeyword) part* }
@@ -42,7 +44,7 @@ Block { "{" body "}" }
 ParameterList { "(" elements ")" }
 ArgumentList { "(" elements ")" }
 ParenthesizedExpression { "(" elements ")" }
-Brackets { "[" (operand | ":" | "?" | ControlKeyword | separator)* "]" }
+Brackets { "[" (operand | Operator | ":" | "?" | ControlKeyword | separator)* "]" }
 elements { (part | separator)* }
 
 @external tokens literals from "./tokens.ts" { rangeStart[@name=Number], BlockComment, RawString, multiline[@name=String] }
