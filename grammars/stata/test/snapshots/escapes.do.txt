@@ -1,0 +1,39 @@
+1 │ local x \`foo'
+  │ └───┤ │ └────┴─ EscapedMacro · string
+  │     │ └──────── VariableName · variableName
+  │     └────────── CommandName · keyword
+  │                 in Document › Command
+2 │ local a \$foo
+  │ └───┤ │ └───┴─ EscapedMacro · string
+  │     │ └─────── VariableName · variableName
+  │     └───────── CommandName · keyword
+  │                in Document › Command
+3 │ local b \${foo}
+  │ └───┤ │ └─────┴─ EscapedMacro · string
+  │     │ └───────── VariableName · variableName
+  │     └─────────── CommandName · keyword
+  │                  in Document › Command
+4 │ local c \\`foo'
+  │ └───┤ │ └┤└└─┴─ MacroContent · variableName2   in Document › Command › LocalMacro
+  │     │ │  │    └ LocalMacro · variableName2     in Document › Command
+  │     │ │  └───── Escape · string2               in Document › Command
+  │     │ └──────── VariableName · variableName    in Document › Command
+  │     └────────── CommandName · keyword          in Document › Command
+5 │ local d \\$foo
+  │ └───┤ │ └┤└──┴─ GlobalMacro · variableName2
+  │     │ │  └───── Escape · string2
+  │     │ └──────── VariableName · variableName
+  │     └────────── CommandName · keyword
+  │                 in Document › Command
+6 │ di "\`foo' \$foo"
+  │ └┤ │└┤└───┤└┤└─┤└─ Quote · string           in Document › Command › String
+  │  │ │ │    │ │  └── StringContent · string   in Document › Command › String
+  │  │ │ │    │ └───── Escape · string2         in Document › Command › String
+  │  │ │ │    └─────── StringContent · string   in Document › Command › String
+  │  │ │ └──────────── Escape · string2         in Document › Command › String
+  │  │ └────────────── Quote · string           in Document › Command › String
+  │  └──────────────── CommandName · keyword    in Document › Command
+7 │ list x
+  │ └──┤ └─ VariableName · variableName
+  │    └─── CommandName · keyword
+  │         in Document › Command
