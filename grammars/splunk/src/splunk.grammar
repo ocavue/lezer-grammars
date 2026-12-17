@@ -7,43 +7,54 @@ stage { "|" Command }
 Search { arguments }
 Command {
   (CommandName | Macro) arguments? |
-  sortCommand SortLimit? SortField (","? SortField)* |
+  evalCommand evalArguments |
+  sortCommand SortLimit? SortField (","? SortField)* descending? |
   foreachCommand (foreachItem ","?)+ ForeachBody
 }
+evalCommand[@name=CommandName] { evalWord | whereWord }
+whereWord { @specialize<word, "WHERE"> }
+evalWord { @specialize<word, "eval" | "EVAL" | "where"> }
+evalArguments { evalArgument (","? evalArgument)* ","? }
+evalArgument { expression<evalArguments> | Keyword | LogicOp }
 sortCommand[@name=CommandName] { sortWord }
 sortWord { @specialize<word, "sort" | "SORT"> }
 foreachCommand[@name=CommandName] { foreachWord }
 foreachWord { @specialize<word, "foreach" | "FOREACH"> }
 ForeachBody { "[" "|"? Command stage* "]" }
-SortLimit { Number }
-SortField { Sign? (Field | CallExpression | String) }
-foreachItem { (fieldPattern | quotedField | String) (CompareOp (fieldPattern | String))? }
+descending[@name=Keyword, @dynamicPrecedence=1] { @extend<word, "desc" | "DESC"> }
+SortLimit { (LimitLabel equals)? Number }
+LimitLabel { limitWord }
+limitWord { @specialize<word, "limit" | "LIMIT"> }
+SortField { Sign? (Field | CallExpression<arguments> | String) }
+foreachItem { (fieldPattern | quotedField | String) ((CompareOp | equals) (fieldPattern | String))? }
 quotedField[@name=Field] { quoted }
-CommandName { word | searchKeyword | Keyword }
-argument { expression | Keyword | LogicOp }
+CommandName { word | searchKeyword | otherKeyword }
+argument { expression<arguments> | pathPattern | Keyword | LogicOp }
 arguments { argument (","? argument)* ","? }
 
-expression {
+expression<args> {
   Placeholder | Pattern | Field | String | Number | Address | Time | Macro | Variable | Wildcard |
-  CallExpression | Group | Subsearch |
-  UnaryExpression | BinaryExpression
+  CallExpression<args> | Group<args> | Subsearch |
+  UnaryExpression<args> | BinaryExpression<args>
 }
 
-Field { word | searchKeyword | sortWord | foreachWord | quoted }
-Pattern { Field !call Suffix | Path | Glob }
-CallExpression { Field !call ArgList }
-ArgList { "(" arguments? ")" }
-Group { "(" arguments ")" }
+Field { limitWord | evalWord | word | searchKeyword | sortWord | foreachWord | quoted }
+Pattern { Field !call Suffix | Glob }
+pathPattern[@name=Pattern] { Path }
+CallExpression<args> { Field !call ArgList<args> }
+ArgList<args> { "(" args? ")" }
+Group<args> { "(" args ")" }
 Subsearch { "[" Pipeline "]" }
-UnaryExpression { (Sign | "!") !unary expression }
-BinaryExpression {
-  expression !power "^" expression |
-  expression !product (Multiply | Divide | "/" | "%") expression |
-  expression !sum (Sign | ".") expression |
-  expression !compare CompareOp expression
+UnaryExpression<args> { (Sign | "!") !unary expression<args> }
+BinaryExpression<args> {
+  expression<args> !power "^" expression<args> |
+  expression<args> !product (Multiply | Divide | "/" | "%") expression<args> |
+  expression<args> !sum (Sign | ".") expression<args> |
+  expression<args> !compare (CompareOp | equals) (expression<args> | pathPattern)
 }
 Wildcard { Star | "?" }
-Keyword { @specialize<word, "as" | "AS" | "by" | "BY" | "OUTPUT" | "OUTPUTNEW" | "FROM" | "WHERE" | "OVER"> }
+Keyword { whereWord | otherKeyword }
+otherKeyword { @specialize<word, "as" | "AS" | "by" | "BY" | "OUTPUT" | "OUTPUTNEW" | "FROM" | "OVER"> }
 LogicOp { @specialize<word, "AND" | "OR" | "NOT" | "XOR" | "IN" | "LIKE"> }
 searchKeyword[@name=SearchKeyword] { @specialize<word, "search" | "SEARCH"> }
 
@@ -70,10 +81,11 @@ searchKeyword[@name=SearchKeyword] { @specialize<word, "search" | "SEARCH"> }
   Address { @digit+ "." @digit+ "." @digit+ "." @digit+ ("/" @digit+)? }
   Time { (@digit+ $[a-zA-Z]+ ("@" $[a-zA-Z0-9]+)? | "@" $[a-zA-Z0-9]+) }
   Sign { "+" | "-" }
-  CompareOp { "=" | "==" | "!=" | "<" | ">" | "<=" | ">=" }
+  equals[@name=CompareOp] { "=" }
+  CompareOp { "==" | "!=" | "<" | ">" | "<=" | ">=" }
   @precedence { Comment, Macro }
   @precedence { Address, Time, Number }
-  @precedence { Placeholder, CompareOp, "!" }
+  @precedence { Placeholder, CompareOp, equals, "!" }
   @precedence { Glob, word }
   @precedence { Path, "/" }
   "|" "(" ")" "[" "]" "," "/" "%" "." "^" "!" "?"

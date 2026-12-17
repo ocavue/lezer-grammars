@@ -3,7 +3,7 @@ import { styleTags, tags } from '@lezer/highlight'
 
 export const splunkHighlighting: NodePropSource = styleTags({
   Comment: tags.blockComment,
-  'CommandName Keyword SearchKeyword': tags.keyword,
+  'LimitLabel CommandName Keyword SearchKeyword': tags.keyword,
   LogicOp: tags.logicOperator,
   Field: tags.propertyName,
   'CallExpression/Field': tags.function(tags.variableName),
