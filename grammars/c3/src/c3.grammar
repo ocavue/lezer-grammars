@@ -38,18 +38,25 @@ InterfaceList { "(" (interfaceType ("," interfaceType)*)? ")" }
 interfaceType { Namespace* TypeName GenericArguments? }
 aggregate { kw<"struct" | "union"> }
 bits { kw<"bitstruct"> }
-bitType[@name=Type] { Namespace* typeWord ("*" | Index)* }
+nonGenericType[@name=Type] { Namespace* typeWord ("*" | Index)* }
 StructDeclaration {
-  (aggregate TypeName InterfaceList? | bits TypeName InterfaceList? ":" bitType) Attribute* StructBody
+  (aggregate TypeName InterfaceList? | bits TypeName InterfaceList? ":" nonGenericType) Attribute* StructBody
 }
 StructBody { openBrace (VariableDeclaration | NestedMember)* closeBrace }
 NestedMember {
-  (aggregate VariableName? | bits VariableName? ":" bitType) Attribute* StructBody
+  (aggregate VariableName? | bits VariableName? ":" nonGenericType) Attribute* StructBody
 }
 EnumDeclaration {
   excuseKeyword (Initializer | (Constant | TypeName) (Initializer | ";")) |
-  kw<"enum" | "constset"> TypeName (":" inlineKeyword? Type?)? Arguments? Attribute* Initializer
+  (kw<"enum"> TypeName InterfaceList? | kw<"constset"> TypeName) EnumSpec? Attribute* EnumBody
 }
+EnumSpec {
+  ":" (inlineKeyword? nonGenericType EnumParameters? | constKeyword inlineKeyword? nonGenericType | EnumParameters)
+}
+EnumParameters { "(" EnumParameter ("," EnumParameter)* ")" }
+EnumParameter { inlineKeyword? Type VariableName Attribute* }
+EnumBody { openBrace (EnumConstant ("," EnumConstant)* ","?)? closeBrace }
+EnumConstant { Constant Attribute* (Initializer | "=" part+)? }
 AliasDeclaration {
   kw<"typedef"> TypeName InterfaceList? Attribute* "=" inlineKeyword? Type ";" |
   kw<"alias" | "def"> (name | TypeName | MacroName) Attribute* ("=" (functionKeyword | inlineKeyword)? (AliasType | expression))? ";"
@@ -58,7 +65,8 @@ AliasType[@dynamicPrecedence=1] { Type }
 modifier { kw<"static" | "extern" | "tlocal"> | inlineKeyword }
 inlineKeyword { kw<"inline"> }
 functionKeyword { kw<"fn"> }
-binding { kw<"const" | "var"> }
+constKeyword { kw<"const"> }
+binding { constKeyword | kw<"var"> }
 jump { kw<"return" | "break" | "continue" | "nextcase"> }
 VariableDeclaration[@dynamicPrecedence=2] {
   modifier* (Type name | binding Type? name) ("," name)* Attribute* (":" expression | "=" expression)? ";"
