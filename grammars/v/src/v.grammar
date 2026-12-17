@@ -51,11 +51,12 @@ CallExpression { VariableName (!attach Subscript)? !call ArgumentList }
 IndexExpression { VariableName !attach Subscript }
 Subscript { openBracket item* closeBracket }
 ArgumentList { !call openParen item* closeParen }
-MapType { mapKeyword !attach ArrayExpression (MapType | (ArrayExpression | Operator)* (VariableName dot)? collectionValue) }
-collectionValue { TypeName (!call TypeArguments)? }
+MapType { mapKeyword !attach ArrayExpression (ArrayExpression | Operator)* (VariableName dot)? collectionValue }
+collectionValue { TypeName (!call TypeArguments)? | MapType }
 MapLiteral { MapType !attach Block | InferredMap }
 InferredMap { blockStart (String | Number | Rune) !call colon statement* blockEnd }
-ArrayType { ArrayExpression !attach collectionValue }
+ArrayType { ArrayExpression !attach collectionValue | emptyDimension ArrayType }
+emptyDimension[@dynamicPrecedence=1] { openBracket closeBracket ~dimension }
 ArrayLiteral { ArrayType !attach Block }
 StructLiteral { TypeName !attach Block | GenericType !attach Block }
 MatchExpression { @specialize[@name=Keyword]<word, "match"> atom+ blockStart MatchArm* blockEnd }
@@ -63,7 +64,7 @@ MatchArm { atom+ Block }
 statement { item }
 Block { blockStart statement* blockEnd }
 Parenthesized { openParen item* closeParen }
-ArrayExpression { openBracket item* arrayBreak? closeBracket }
+ArrayExpression { openBracket item* arrayBreak? closeBracket ~dimension }
 
 atom {
   VariableName !finish | TypeName !finish | mapKeyword !finish | Keyword | Boolean | None | Number | String | RawString |
