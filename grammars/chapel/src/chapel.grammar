@@ -1,0 +1,203 @@
+@top Program { topItem* }
+topItem { statement }
+
+@precedence {
+  upper, access @left, prefix, cast @left, power @right, reduce @left, unary,
+  product @left, sign, shift @left, bitAnd @left, bitXor @left, bitOr @left,
+  sum @left, range @left, compare @left, equal @left, and @left, or @left,
+  stride @left, binding @left, array, otherwise
+}
+
+statement {
+  Attribute* modifier* declaration | ExternBlock |
+  Block | LoopStatement | IfStatement | SelectStatement | TaskStatement |
+  ReturnStatement | YieldStatement | JumpStatement | ExpressionStatement | TryStatement | DeleteStatement | RequireStatement | EmptyStatement
+}
+
+Attribute { "@" Identifier ("." Property)* ArgList? }
+modifier { kw<"public"> | kw<"private"> | kw<"inline"> | kw<"override"> | kw<"extern"> String? | kw<"export"> | kw<"config"> | kw<"prototype"> }
+declaration {
+  ModuleDeclaration | UseStatement | ImportStatement | VariableDeclaration |
+  ProcedureDeclaration | IteratorDeclaration | OperatorDeclaration |
+  ClassDeclaration | RecordDeclaration | EnumDeclaration
+}
+
+ExternBlock { kw<"extern"> ForeignCode }
+Block { "{" statement* "}" ~brace }
+ModuleDeclaration { kw<"module"> Definition Block }
+UseStatement { kw<"use"> list<path> ((kw<"only"> | kw<"except">) list<path>?)? ";" }
+ImportStatement { kw<"import"> list<path> ";" }
+path { Identifier ("." (Property | "{" list<path> "}"))* (kw<"as"> Definition)? }
+ClassDeclaration { kw<"class"> TypeDefinition Inheritance? Block }
+RecordDeclaration { kw<"record"> TypeDefinition Inheritance? Block }
+Inheritance { ":" expr ("," expr)* }
+EnumDeclaration { kw<"enum"> TypeDefinition "{" list<Variable<value>> "}" }
+VariableDeclaration { (kind list<Variable<value>> | kw<"type"> list<Variable<typeValue>>) ";" }
+kind { kw<"var"> | kw<"const"> kw<"ref">? | kw<"ref"> | kw<"param"> }
+Variable<rhs> { pattern TypeAnnotation? Initializer<rhs>? }
+pattern { Definition | TuplePattern }
+TuplePattern { "(" list<pattern> ")" }
+TypeAnnotation { ":" kw<"sync">? typeExpr }
+typeExpr { expr ~tuple | ArrayType | tupleType | StarTupleType<Number> | StarTupleType<Identifier> | StarTupleType<tupleType> }
+typeValue { typeExpr | IfExpression | LoopExpression }
+Initializer<rhs> { "=" rhs }
+
+ProcedureDeclaration { kw<"proc"> intent? name "="? signature }
+IteratorDeclaration { kw<"iter"> intent? name "="? signature }
+OperatorDeclaration { kw<"operator"> (Identifier ".")? Operator signature }
+Operator { "^" | "&" | "|" | "<<" | ">>" | "!" | "~" | kw<"by"> | kw<"align"> | "#" | AssignOp | "+" | "-" | "*" | "/" | "%" | "**" | "==" | "!=" | "<" | ">" | "<=" | ">=" | ":" }
+name { (Identifier ".")* Definition }
+signature { ParamList? intent? TypeAnnotation? kw<"throws">? WhereClause? (body | ";") }
+WhereClause { kw<"where"> expr }
+ParamList { "(" list<Parameter>? ")" }
+Parameter { valueIntent? formal<value> | kw<"type"> formal<typeValue> }
+formal<rhs> { pattern TypeAnnotation? ("..." value?)? Initializer<rhs>? }
+intent { valueIntent | kw<"type"> }
+valueIntent { kw<"const"> (kw<"in"> | kw<"ref">)? | kw<"in"> | kw<"inout"> | kw<"out"> | kw<"ref"> | kw<"param"> }
+
+body { Block | kw<"do"> statement }
+LoopStatement { loop iterand WithClause? body | BracketLoop Block | kw<"while"> expr body | kw<"do"> Block kw<"while"> expr ";" }
+loop { kw<"for"> kw<"param">? | kw<"forall"> | kw<"coforall"> | kw<"foreach"> }
+WithClause { kw<"with"> "(" list<TaskIntent> ")" }
+TaskIntent { (intent | kw<"var"> | (reduceOp | Identifier) kw<"reduce">) Variable<value> }
+TaskStatement {
+  (kw<"begin"> | kw<"cobegin">) WithClause? statement |
+  (kw<"sync"> | kw<"defer">) statement |
+  kw<"on"> expr body
+}
+IfStatement { kw<"if"> expr (Block | kw<"then"> statement) (!otherwise kw<"else"> statement)? }
+SelectStatement { kw<"select"> expr "{" WhenClause* OtherwiseClause? "}" }
+WhenClause { kw<"when"> expr ("," expr)* body }
+OtherwiseClause { kw<"otherwise"> kw<"do">? statement }
+ReturnStatement { kw<"return"> value? ";" }
+YieldStatement { kw<"yield"> value ";" }
+JumpStatement { (kw<"break"> | kw<"continue">) Identifier? ";" | kw<"throw"> expr ";" }
+EmptyStatement { ";" }
+DeleteStatement { kw<"delete"> list<expr> ";" }
+RequireStatement { kw<"require"> list<expr> ";" }
+TryStatement { kw<"try"> "!"? Block CatchClause* }
+CatchClause { kw<"catch"> (Definition TypeAnnotation?)? Block }
+ExpressionStatement { expr (AssignOp value)? ";" }
+AssignOp { kw<"reduce"> "=" | "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "**=" | "&=" | "|=" | "^=" | "&&=" | "||=" | "<<=" | ">>=" | "<=>" }
+
+value { expr | IfExpression | LoopExpression }
+IfExpression { kw<"if"> expr kw<"then"> value (!otherwise kw<"else"> value)? }
+LoopExpression { loop iterand kw<"do"> value }
+iterand { InExpression | expr }
+BracketLoop { "[" InExpression WithClause? "]" }
+
+expr {
+  Identifier | Number | String | Boolean | Nil | TypeName | Query |
+  TupleExpression | ArrayExpression ~index | DomainExpression | unambiguousArrayType |
+  CallExpression<expr> | IndexExpression | MemberExpression<expr> | NewExpression |
+  UnaryExpression | BinaryExpression | RangeExpression | ReductionExpression |
+  CastExpression | ManagedType | ForallExpression | TryExpression
+}
+TupleExpression { "(" list<tupleElement>? ")" }
+tupleElement { kw<"sync">? value ~tuple }
+ArrayExpression { "[" (list<element> (";"+ list<element>)* ";"*)? "]" }
+element { value ("=>" value)? }
+ForallExpression { BracketLoop !array (expr | IfExpression) }
+TryExpression { kw<"try"> "!"? !array expr }
+unambiguousArrayType[@name=ArrayType] { ArrayExpression !array elementType<nonTupleStart> }
+ArrayType[@dynamicPrecedence=1] { ArrayExpression ~index (ArrayType | unambiguousArrayType) | ArrayExpression !array elementType<tupleType> }
+nonTupleStart { StarTupleType<Number> | kw<"sync"> !array typeExpr | ManagedType | Query | TypeName | Identifier }
+typeAtom { nonTupleStart | tupleType }
+elementType<base> {
+  base | StarTupleType<elementType<base>> |
+  CallExpression<elementType<base>> | MemberExpression<elementType<base>> | nilableType<base>
+}
+tupleType[@name=TupleExpression] { "(" list<typeElement> ")" }
+typeElement { kw<"sync">? typeValue ~tuple }
+StarTupleType<count> { count !product "*" (elementType<typeAtom> | ArrayType | unambiguousArrayType) }
+nilableType[@name=UnaryExpression]<base> { elementType<base> !access "?" }
+DomainExpression { "{" list<expr>? "}" ~brace }
+Query { "?" Identifier? }
+NewExpression { kw<"new"> !prefix expr }
+ManagedType { (kw<"owned"> | kw<"borrowed"> | kw<"shared"> | kw<"unmanaged"> | kw<"atomic"> | kw<"sparse">) !prefix expr }
+TypeName { @specialize<identifier, "int" | "uint" | "real" | "imag" | "complex" | "bool" | "string" | "bytes" | "void"> }
+Boolean { @specialize<identifier, "true" | "false"> }
+Nil { @specialize<identifier, "nil"> }
+CallExpression<base> { base !access ArgList }
+ArgList { "(" list<argument>? ")" }
+argument { (Identifier "=")? value }
+IndexExpression { expr !access "[" list<value>? "]" }
+MemberExpression<base> { base !access "." Property }
+CastExpression { expr !cast ":" expr }
+UnaryExpression { !upper ("+" | "-") !sign expr | !upper ("!" | "~" | "...") !unary expr | expr !access ("!" | "?") }
+RangeExpression { expr !range RangeOp (!range expr | !array ()) | RangeOp (!range expr | !array ()) }
+RangeOp { ".." | "..<" }
+InExpression { expr !binding kw<"in"> expr }
+ReductionExpression { (reduceOp | expr !reduce) (kw<"reduce"> | kw<"scan">) !reduce expr }
+reduceOp { "+" | "*" | "&" | "|" | "^" | "&&" | "||" }
+BinaryExpression {
+  expr !power "**" expr |
+  expr !product ("*" | "/" | "%") expr |
+  expr !shift ("<<" | ">>") expr |
+  expr !bitAnd "&" expr | expr !bitXor "^" expr | expr !bitOr "|" expr |
+  expr !sum ("+" | "-") expr |
+  expr !compare ("<" | ">" | "<=" | ">=") expr |
+  expr !equal ("==" | "!=") expr |
+  expr !and "&&" expr | expr !or "||" expr |
+  expr !stride (kw<"by"> | kw<"align"> | "#" | kw<"dmapped">) expr
+}
+
+list<item> { item ("," item)* ","? }
+kw<word> { @specialize[@name={word}]<identifier, word> }
+Identifier { identifier }
+Property { identifier | kw<"type"> }
+Definition { identifier }
+TypeDefinition { identifier }
+
+@skip { space | LineComment | BlockComment }
+@skip {} {
+  BlockComment { commentOpen (NestedComment | commentText)* commentClose }
+  NestedComment[@name=BlockComment] { nestedOpen (NestedComment | commentText)* commentClose }
+}
+@local tokens {
+  nestedOpen { "/*" }
+  commentClose { "*/" }
+  @else commentText
+}
+
+@skip {} {
+  ForeignCode { foreignOpen (innerCode | foreignText)* foreignClose }
+  innerCode { innerOpen (innerCode | foreignText)* foreignClose }
+}
+@local tokens {
+  innerOpen { "{" }
+  foreignClose { "}" }
+  @else foreignText
+}
+
+@tokens {
+  foreignOpen { "{" }
+  commentOpen { "/*" }
+  space { (@whitespace | "\u{feff}")+ }
+  LineComment { "//" ![\n\r]* }
+  identifier { $[a-zA-Z_] $[a-zA-Z0-9_$]* }
+  digits { @digit $[0-9_]* }
+  hex { $[0-9a-fA-F] $[0-9a-fA-F_]* }
+  signChar { $[+\-] }
+  exponent { $[Ee] signChar? digits }
+  hexExponent { $[Pp] signChar? digits }
+  Number {
+    (digits (("." digits exponent?) | ("."? exponent))? |
+     "." digits exponent? |
+     "0" $[xX] (hex (("." hex hexExponent?) | ("."? hexExponent))? | "." hex hexExponent?) |
+     "0" $[bB] $[01] $[01_]* | "0" $[oO] $[0-7] $[0-7_]*) "i"?
+  }
+  String { "b"? (
+    '"' (!["\\\n\r] | "\\" _)* '"' |
+    "'" (!['\\\n\r] | "\\" _)* "'" |
+    '"""' (!["] | '"' !["] | '""' !["])* '"""' |
+    "'''" (!['] | "'" !['] | "''" !['])* "'''"
+  ) }
+  @precedence { String, identifier }
+  @precedence { LineComment, commentOpen, "/" }
+  @precedence { "...", "..<", "..", Number, "." }
+  "(" ")" "[" "]" "{" "}" "," ";" ":" "@" "?" "!" "~" "#"
+  "." "..." "=>" "+" "-" "*" "/" "%" "**" "<<" ">>" "&" "|" "^" "<" ">" "<=" ">=" "==" "!=" "&&" "||" "="
+}
+@external propSource chapelHighlighting from "./highlight.ts"
+@detectDelim
