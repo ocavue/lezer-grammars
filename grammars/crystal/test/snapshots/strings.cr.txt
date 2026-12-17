@@ -1,0 +1,73 @@
+1 │ pattern = /([a-z]+)\s+\d+/i
+  │ └─────┤ │ │└──────┤└┤│└┤│└┴─ Quote · string2               in Program › Statement › Regex
+  │       │ │ │       │ ││ │└─── StringContent · string2       in Program › Statement › Regex
+  │       │ │ │       │ ││ └──── Escape · string2              in Program › Statement › Regex
+  │       │ │ │       │ │└────── StringContent · string2       in Program › Statement › Regex
+  │       │ │ │       │ └─────── Escape · string2              in Program › Statement › Regex
+  │       │ │ │       └───────── StringContent · string2       in Program › Statement › Regex
+  │       │ │ └───────────────── StringStart · string2         in Program › Statement › Regex
+  │       │ └─────────────────── Operator · operator           in Program › Statement
+  │       └───────────────────── VariableName · variableName   in Program › Statement
+2 │ puts $1 if "row 42" =~ pattern
+  │ └──┤ └┤ └┤ │└────┤│ └┤ └─────┴─ VariableName · variableName      in Program › Statement
+  │    │  │  │ │     ││  └───────── Operator · operator              in Program › Statement
+  │    │  │  │ │     │└──────────── Quote · string                   in Program › Statement › String
+  │    │  │  │ │     └───────────── StringContent · string           in Program › Statement › String
+  │    │  │  │ └─────────────────── StringStart · string             in Program › Statement › String
+  │    │  │  └───────────────────── Keyword · keyword                in Program › Statement
+  │    │  └──────────────────────── GlobalVariable · variableName2   in Program › Statement
+  │    └─────────────────────────── VariableName · variableName      in Program › Statement
+3 │ text = "total\t#{[1, 2].join(", ")}"
+  │ └──┤ │ │└───┤└┤└┤│││ │││└──┤││└┤│││└─ Quote · string                     in Program › Statement › String
+  │    │ │ │    │ │ ││││ │││   │││ │││└── "}" · punctuation                  in Program › Statement › String › Interpolation
+  │    │ │ │    │ │ ││││ │││   │││ ││└─── ")" · punctuation                  in Program › Statement › String › Interpolation › Statement › ParenthesizedExpression
+  │    │ │ │    │ │ ││││ │││   │││ │└──── Quote · string                     in Program › Statement › String › Interpolation › Statement › ParenthesizedExpression › Statement › String
+  │    │ │ │    │ │ ││││ │││   │││ └───── StringContent · string             in Program › Statement › String › Interpolation › Statement › ParenthesizedExpression › Statement › String
+  │    │ │ │    │ │ ││││ │││   ││└─────── StringStart · string               in Program › Statement › String › Interpolation › Statement › ParenthesizedExpression › Statement › String
+  │    │ │ │    │ │ ││││ │││   │└──────── "(" · punctuation                  in Program › Statement › String › Interpolation › Statement › ParenthesizedExpression
+  │    │ │ │    │ │ ││││ │││   └───────── PropertyName · propertyName        in Program › Statement › String › Interpolation › Statement
+  │    │ │ │    │ │ ││││ ││└───────────── "." · punctuation                  in Program › Statement › String › Interpolation › Statement
+  │    │ │ │    │ │ ││││ │└────────────── "]" · punctuation                  in Program › Statement › String › Interpolation › Statement › ArrayLiteral
+  │    │ │ │    │ │ ││││ └─────────────── Number · number                    in Program › Statement › String › Interpolation › Statement › ArrayLiteral › Statement
+  │    │ │ │    │ │ │││└───────────────── "," · punctuation                  in Program › Statement › String › Interpolation › Statement › ArrayLiteral › Statement
+  │    │ │ │    │ │ ││└────────────────── Number · number                    in Program › Statement › String › Interpolation › Statement › ArrayLiteral › Statement
+  │    │ │ │    │ │ │└─────────────────── "[" · punctuation                  in Program › Statement › String › Interpolation › Statement › ArrayLiteral
+  │    │ │ │    │ │ └──────────────────── InterpolationStart · punctuation   in Program › Statement › String › Interpolation
+  │    │ │ │    │ └────────────────────── Escape · string2                   in Program › Statement › String
+  │    │ │ │    └──────────────────────── StringContent · string             in Program › Statement › String
+  │    │ │ └───────────────────────────── StringStart · string               in Program › Statement › String
+  │    │ └─────────────────────────────── Operator · operator                in Program › Statement
+  │    └───────────────────────────────── VariableName · variableName        in Program › Statement
+4 │ raw = %q{a {nested} value}
+  │ └─┤ │ └─┤└┤│└────┤│└────┤└─ Quote · string                in Program › Statement › PercentString
+  │   │ │   │ ││     ││     └── StringContent · string        in Program › Statement › PercentString
+  │   │ │   │ ││     │└──────── StringContent · string        in Program › Statement › PercentString
+  │   │ │   │ ││     └───────── StringContent · string        in Program › Statement › PercentString
+  │   │ │   │ │└─────────────── StringContent · string        in Program › Statement › PercentString
+  │   │ │   │ └──────────────── StringContent · string        in Program › Statement › PercentString
+  │   │ │   └────────────────── StringStart · string          in Program › Statement › PercentString
+  │   │ └────────────────────── Operator · operator           in Program › Statement
+  │   └──────────────────────── VariableName · variableName   in Program › Statement
+5 │ line = <<-TEXT
+  │ └──┤ │ └─────┴─ HeredocStart · string
+  │    │ └───────── Operator · operator
+  │    └─────────── VariableName · variableName
+  │                 in Program › Statement
+6 │   Here is #{text}
+  │ └────────┤└┤└──┤└─ "}" · punctuation                  in Program › HeredocBody › Interpolation
+  │          │ │   └── VariableName · variableName        in Program › HeredocBody › Interpolation › Statement
+  │          │ └────── InterpolationStart · punctuation   in Program › HeredocBody › Interpolation
+  │          └──────── StringContent · string             in Program › HeredocBody
+7 │   TEXT
+  │ └────┴─ HeredocEnd · string
+  │         in Program › HeredocBody
+8 │ puts text if text.matches? /total/
+  │ └──┤ └──┤ └┤ └──┤│└──────┤ │└───┤└─ Quote · string2               in Program › Statement › Regex
+  │    │    │  │    ││       │ │    └── StringContent · string2       in Program › Statement › Regex
+  │    │    │  │    ││       │ └─────── StringStart · string2         in Program › Statement › Regex
+  │    │    │  │    ││       └───────── PropertyName · propertyName   in Program › Statement
+  │    │    │  │    │└───────────────── "." · punctuation             in Program › Statement
+  │    │    │  │    └────────────────── VariableName · variableName   in Program › Statement
+  │    │    │  └─────────────────────── Keyword · keyword             in Program › Statement
+  │    │    └────────────────────────── VariableName · variableName   in Program › Statement
+  │    └─────────────────────────────── VariableName · variableName   in Program › Statement
