@@ -4,3 +4,7 @@
 (define n 4)
 #u8(bad)
 (list n)
+(a . )
+(define x 1)
+(a . #;x )
+(define y 2)

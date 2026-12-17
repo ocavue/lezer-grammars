@@ -16,5 +16,5 @@ export const schemeHighlighting: NodePropSource = styleTags({
   'Label Reference': tags.labelName,
   Dot: tags.punctuation,
   '"\'" "`" "," ",@"': tags.operator,
-  '"(" ")" "#(" "#u8("': tags.paren,
+  '"(" ")" "#(" "#u8(" "#U8("': tags.paren,
 })

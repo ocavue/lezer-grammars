@@ -7,9 +7,9 @@ datum {
   Quote | Quasiquote | Unquote | UnquoteSplicing | LabelledDatum | Reference
 }
 number { Number | specialNumber }
-List { "(" ((SpecialForm | Operator | datum) datum* (Dot datum)?)? ")" }
+List { "(" ((SpecialForm | Operator | datum) datum* (Dot (datum | beforeClose missingDatum))?)? ")" }
 Vector { "#(" datum* ")" }
-ByteVector { "#u8(" number* ")" }
+ByteVector { ("#u8(" | "#U8(") number* ")" }
 DatumComment { "#;" datum }
 Quote { "'" datum }
 Quasiquote { "`" datum }
@@ -35,12 +35,13 @@ LabelledDatum { Label datum }
   Escape { "\\" (_ | $[xX] $[0-9a-fA-F]+ ";" | $[ \t]* ("\r\n" | $[\r\n]) $[ \t]*) }
 }
 
+@external tokens dottedTail from "./tokens.ts" { beforeClose, missingDatum }
 @external specialize { Symbol } classify from "./tokens.ts" { SpecialForm, Operator, specialNumber[@name=Number] }
 
 @tokens {
   space { (@whitespace | "\u{FEFF}")+ }
   Comment { ";" ![\n\r]* }
-  Directive { "#!" ("fold-case" | "no-fold-case") }
+  Directive { "#!" ($[nN] $[oO] "-")? $[fF] $[oO] $[lL] $[dD] "-" $[cC] $[aA] $[sS] $[eE] }
   Label { "#" @digit+ "=" }
   Reference { "#" @digit+ "#" }
   Boolean { "#" ($[tT] ($[rR] $[uU] $[eE])? | $[fF] ($[aA] $[lL] $[sS] $[eE])?) }
@@ -73,6 +74,6 @@ LabelledDatum { Label datum }
     radix<$[xX]> complex<fraction<$[0-9a-fA-F]+>>
   }
   @precedence { space, Number, Symbol, Dot }
-  "(" ")" "#(" "#u8(" "'" "`" "," ",@" "#;"
+  "(" ")" "#(" "#u8(" "#U8(" "'" "`" "," ",@" "#;"
 }
 @external propSource schemeHighlighting from "./highlight.ts"

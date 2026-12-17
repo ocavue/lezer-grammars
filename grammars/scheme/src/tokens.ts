@@ -1,6 +1,8 @@
+import { ExternalTokenizer } from '@lezer/lr'
 import type { Stack } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
+import { CLOSE_PAREN } from './unicode.ts'
 
 const forms = new Set([
   'and',
@@ -63,3 +65,12 @@ export function classify(value: unknown, context: unknown): number {
   if (!(context as Stack).canShift(terms.Operator)) return -1
   return forms.has(String(value)) ? terms.SpecialForm : terms.Operator
 }
+
+export const dottedTail: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
+    if (input.next === CLOSE_PAREN && stack.canShift(terms.beforeClose)) {
+      input.acceptToken(terms.beforeClose)
+    }
+  },
+  { contextual: true },
+)
