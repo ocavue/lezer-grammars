@@ -1,0 +1,669 @@
+@precedence {
+  collection
+  typeArgs
+  refine
+  postfix @left
+  newCall
+  newArgs
+  call @left
+  clone @right
+  update
+  await @right
+  power @right
+  type @left
+  prefix @right
+  mult @left
+  add @left
+  shift @left
+  rel @left
+  eq @left
+  bitAnd @left
+  bitXor @left
+  bitOr @left
+  and @left
+  or @left
+  nullish @right
+  cond @left
+  pipe @left
+  assign @right
+  print @right
+  include @right
+  lambda @right
+  else @right
+}
+
+@top Program { Hashbang? OpenTag? topItem* }
+
+topItem {
+  FileAttributeList |
+  NamespaceDeclaration |
+  UseDeclaration |
+  ClassDeclaration |
+  InterfaceDeclaration |
+  TraitDeclaration |
+  EnumDeclaration |
+  EnumClassDeclaration |
+  FunctionDeclaration |
+  TypeAliasDeclaration |
+  CaseTypeDeclaration |
+  ContextAliasDeclaration |
+  ConstantDeclaration |
+  ModuleDeclaration |
+  ModuleMembership |
+  statement
+}
+
+namespaceItem { topItem }
+
+ConstantDeclaration { constKeyword constants ";" }
+
+FileAttributeList { fileAttributeOpen fileKeyword ":" commaSep<Attribute> attributeClose }
+
+NamespaceDeclaration {
+  namespaceKeyword (namespacePath ";" | namespacePath? NamespaceBody { braceOpen namespaceItem* braceClose })
+}
+
+namespacePath { (NamespaceName "\\")* lastNamespace }
+
+UseDeclaration {
+  useKeyword useKind? (
+    commaSep<UseClause> |
+    "\\"? (NamespaceName "\\")+ UseGroup { braceOpen commaSep<UseGroupClause> braceClose }
+  ) ";"
+}
+
+useKind { typeKeyword | namespaceKeyword | functionKeyword | constKeyword }
+
+UseClause { name useAlias? }
+
+UseGroupClause[@name=UseClause] { useKind? name useAlias? }
+
+useAlias { asKeyword (TypeDefinition | xhpClassDefinition) }
+
+ModuleDeclaration { AttributeList? newKeyword moduleKeyword ModuleName braceOpen braceClose }
+
+ModuleMembership { moduleKeyword ModuleName ";" }
+
+ModuleName { moduleNamePart ("." moduleNamePart)* }
+
+moduleNamePart { anyName | defaultKeyword }
+
+ClassDeclaration {
+  AttributeList? modifier* (xhpKeyword classKeyword xhpTypeDefinition | classKeyword className)
+  TypeParameters? (
+    ExtendsClause? ImplementsClause? ClassBody |
+    "=" type ";"
+  )
+}
+
+InterfaceDeclaration {
+  AttributeList? modifier* interfaceKeyword className TypeParameters? ExtendsClause? ClassBody
+}
+
+TraitDeclaration {
+  AttributeList? modifier* xhpKeyword? traitKeyword className TypeParameters? ExtendsClause? ImplementsClause? ClassBody
+}
+
+className { TypeDefinition | xhpClassDefinition }
+
+ExtendsClause { extendsKeyword commaSep1<anyType> }
+
+ImplementsClause { implementsKeyword commaSep1<anyType> }
+
+EnumDeclaration {
+  AttributeList? modifier* enumKeyword TypeDefinition (":" anyType)? TypeConstraint?
+  EnumBody { braceOpen TraitUse* EnumMember* braceClose }
+}
+
+EnumMember { ConstantDefinition "=" expression ";" }
+
+EnumClassDeclaration {
+  AttributeList? modifier* enumKeyword classKeyword TypeDefinition ":" type ExtendsClause?
+  EnumClassBody[@name=EnumBody] { braceOpen (TypeConstantDeclaration | EnumClassMember)* braceClose }
+}
+
+EnumClassMember[@name=EnumMember] { modifier* type ConstantDefinition ("=" expression)? ";" }
+
+TypeAliasDeclaration {
+  AttributeList? modifier* moduleKeyword? (typeKeyword | newtypeKeyword) TypeDefinition TypeParameters?
+  TypeConstraint* "=" anyType ";"
+}
+
+CaseTypeDeclaration {
+  AttributeList? modifier* caseKeyword typeKeyword TypeDefinition TypeParameters?
+  (asKeyword commaSep1<type>)? "=" "|"? CaseTypeVariant ("|" CaseTypeVariant)* ";"
+}
+
+CaseTypeVariant { type WhereClause? }
+
+ContextAliasDeclaration {
+  AttributeList? newctxKeyword TypeDefinition ContextConstraint* ("=" ContextList)? ";"
+}
+
+FunctionDeclaration {
+  AttributeList? modifier* functionKeyword FunctionDefinition functionSignature (Block | ";")
+}
+
+functionSignature {
+  TypeParameters? ParamList ContextList? returnType? WhereClause?
+}
+
+returnType { ":" (readonlyKeyword anyType? | anyType) }
+
+ParamList { parenOpen commaSep<Parameter> parenClose }
+
+Parameter {
+  AttributeList? (visibility | parameterModifier)* (
+    "..."? (type "..."?)? VariableName ("=" expression)? |
+    type? "..."
+  )
+}
+
+visibility { publicKeyword | protectedKeyword | privateKeyword | internalKeyword }
+
+parameterModifier { optionalKeyword | inoutKeyword | namedKeyword | readonlyKeyword }
+
+TypeParameters { typeArgsOpen commaSep<TypeParameter> typeArgsClose }
+
+TypeParameter {
+  AttributeList? reifyKeyword? ("+" | "-")? TypeDefinition TypeConstraint*
+}
+
+TypeConstraint { (asKeyword | superKeyword) anyType }
+
+ContextConstraint { (asKeyword | superKeyword) ContextList }
+
+WhereClause { whereKeyword (WhereConstraint ","?)* }
+
+WhereConstraint { anyType (asKeyword | superKeyword | "=") anyType }
+
+ContextList {
+  bracketOpen commaSep<type | ContextParameter { ctxKeyword VariableName } | TypeConstant { VariableName "::" memberTypeName }> bracketClose
+}
+
+AttributeList { attributeOpen commaSep<Attribute> attributeClose }
+
+Attribute { name ArgList? }
+
+ClassBody { braceOpen classMember* braceClose }
+
+classMember {
+  TraitUse |
+  RequireClause |
+  ClassConstantDeclaration |
+  TypeConstantDeclaration |
+  ContextConstantDeclaration |
+  PropertyDeclaration |
+  MethodDeclaration |
+  XHPAttributeDeclaration |
+  XHPChildrenDeclaration |
+  XHPCategoryDeclaration
+}
+
+modifier {
+  abstractKeyword | finalKeyword | publicKeyword | protectedKeyword | privateKeyword |
+  internalKeyword | staticKeyword | readonlyKeyword | asyncModifier
+}
+
+TraitUse { useKeyword commaSep1<type> ";" }
+
+RequireClause {
+  requireKeyword (
+    (extendsKeyword | implementsKeyword | classKeyword) type |
+    thisKeyword asKeyword type
+  ) ";"
+}
+
+ClassConstantDeclaration[@name=ConstantDeclaration] {
+  AttributeList? modifier* constKeyword constants ";"
+}
+
+constants { anyType? commaSep1<ConstantDeclarator> }
+
+ConstantDeclarator { ConstantDefinition ("=" expression)? }
+
+TypeConstantDeclaration {
+  AttributeList? modifier* constKeyword typeConstant ";"
+}
+
+ContextConstantDeclaration {
+  AttributeList? modifier* constKeyword contextConstant ";"
+}
+
+typeConstant { typeKeyword memberTypeDefinition TypeParameters? TypeConstraint* ("=" anyType)? }
+
+contextConstant { ctxKeyword memberTypeDefinition TypeParameters? ContextConstraint* ("=" ContextList)? }
+
+PropertyDeclaration {
+  AttributeList? modifier* type? commaSep1<PropertyDeclarator> ";"
+}
+
+PropertyDeclarator { VariableName ("=" expression)? }
+
+MethodDeclaration {
+  AttributeList? modifier* functionKeyword FunctionDefinition functionSignature
+  (Block | ";" | "=" TraitMethod { (simpleType | GenericType) !typeArgs "::" MethodName { anyName } } ";")
+}
+
+XHPAttributeDeclaration { attributeKeyword commaSep1<XHPAttributeDeclarator> ";" }
+
+XHPAttributeDeclarator {
+  xhpType |
+  (anyType | varKeyword | XHPEnumType { "~"? enumKeyword braceOpen commaSep<expression> braceClose })
+  XHPAttributeName ("=" expression)? ("@" (requiredKeyword | lateinitKeyword))?
+}
+
+XHPChildrenDeclaration { childrenKeyword childrenPattern ";" }
+
+childrenPattern { childrenTerm ("|" childrenTerm)* }
+
+childrenTerm {
+  (emptyKeyword | xhpChild | XHPCategoryName | parenOpen commaSep1<childrenPattern> parenClose) ("*" | "+" | question)?
+}
+
+XHPCategoryDeclaration { categoryKeyword commaSep<XHPCategoryName> ";" }
+
+anyType { type | AttributedType { AttributeList anyType } }
+
+type[@isGroup=Type] {
+  simpleType |
+  GenericType |
+  TypeConstant |
+  NullableType { question !type anyType } |
+  LikeType { "~" !type anyType } |
+  TupleType { parenOpen (tupleTypeElement ("," tupleTypeElement)* ","?)? parenClose } |
+  UnionType { parenOpen tupleTypeElement ("|" tupleTypeElement)+ "|"? parenClose } |
+  IntersectionType { parenOpen tupleTypeElement ("&" tupleTypeElement)+ "&"? parenClose } |
+  FunctionType |
+  ShapeType |
+  RefinedType { type !refine withKeyword braceOpen (typeRefinement (";" typeRefinement)* ";"?)? braceClose }
+}
+
+GenericType { (simpleType | classKeyword | tupleKeyword) TypeArguments }
+
+simpleType { PredefinedType | collection | TypeName | QualifiedType[@name=QualifiedName] { qualifier memberTypeName } | xhpType }
+
+tupleTypeElement { optionalKeyword? "..."? anyType "..."? }
+
+FunctionType {
+  parenOpen readonlyKeyword? anonymousFunction TypeParameters? FunctionTypeParams[@name=ParamList] { parenOpen commaSep<FunctionTypeParam> parenClose }
+  ContextList? ":" readonlyKeyword? anyType parenClose
+}
+
+FunctionTypeParam[@name=Parameter] {
+  parameterModifier* ("..."? anyType VariableName? "..."? | "...")
+}
+
+ShapeType {
+  shapeKeyword parenOpen (shapeTypeField ("," shapeTypeField)*)? ","? (anyType? "...")? parenClose
+}
+
+shapeTypeField {
+  ShapeField { question? shapeTypeKey "=>" anyType } |
+  AbsentField[@name=ShapeField] { absentKeyword shapeTypeKey } |
+  SpreadType { "..." anyType }
+}
+
+shapeTypeKey {
+  String |
+  Number |
+  ShapeTypeClass[@name=NameofExpression] { nameofKeyword simpleType } |
+  ShapeTypeConstant[@name=ScopedExpression] {
+    (simpleType | selfKeyword | parentKeyword | staticKeyword) !typeArgs "::" PropertyName
+  }
+}
+
+typeRefinement { typeConstant | contextConstant }
+
+TypeArguments { typeArgsOpen commaSep<ReifiedType { reifyKeyword anyType } | anyType> typeArgsClose }
+
+collection { vecKeyword | dictKeyword | keysetKeyword | varrayKeyword | darrayKeyword }
+
+Block { braceOpen statement* braceClose }
+
+statement[@isGroup=Statement] {
+  Block |
+  ExpressionStatement |
+  EmptyStatement { ";" } |
+  IfStatement { ifKeyword ParenthesizedExpression statement (!else elseKeyword statement)? } |
+  WhileStatement { whileKeyword ParenthesizedExpression statement } |
+  DoStatement { doKeyword statement whileKeyword ParenthesizedExpression ";" } |
+  ForStatement {
+    forKeyword parenOpen commaSep<expression> ";" expression? ";" commaSep<expression> parenClose statement
+  } |
+  ForeachStatement {
+    foreachKeyword parenOpen expression awaitKeyword? foreachAs expression ("=>" expression)? parenClose statement
+  } |
+  SwitchStatement { switchKeyword ParenthesizedExpression SwitchBody } |
+  MatchStatement { matchKeyword ParenthesizedExpression MatchBody { braceOpen MatchArm* braceClose } } |
+  TryStatement { tryKeyword Block CatchClause* FinallyClause { finallyKeyword Block }? } |
+  ReturnStatement |
+  ThrowStatement |
+  BreakStatement { breakKeyword ";" } |
+  ContinueStatement { continueKeyword ";" } |
+  YieldBreakStatement { yieldKeyword breakKeyword ";" } |
+  EchoStatement |
+  UnsetStatement { unsetKeyword ArgList ";" } |
+  ConcurrentStatement { concurrentKeyword statement } |
+  UsingStatement {
+    awaitKeyword? usingKeyword (expression ";" | usingOpen commaSep1<expression> parenClose statement)
+  }
+}
+
+ExpressionStatement { expression ";" }
+
+ReturnStatement { returnKeyword expression? ";" }
+
+ThrowStatement { throwKeyword expression ";" }
+
+EchoStatement { echoKeyword commaSep<expression> ";" }
+
+SwitchBody { braceOpen (CaseLabel | DefaultLabel | FallthroughStatement | statement)* braceClose }
+
+CaseLabel { caseKeyword expression (":" | ";") }
+
+DefaultLabel { defaultKeyword (":" | ";") }
+
+FallthroughStatement { fallthroughKeyword ";" }
+
+MatchArm { pattern "=>" statement }
+
+pattern[@isGroup=Pattern] {
+  VariablePattern { VariableName } |
+  ConstructorPattern { simpleType PatternList { parenOpen commaSep<pattern> parenClose }? } |
+  RefinementPattern { (VariableName | simpleType) ":" type }
+}
+
+CatchClause { catchKeyword parenOpen anyType VariableName parenClose Block }
+
+expression[@isGroup=Expression] {
+  assignable |
+  typeArgsTarget |
+  literal |
+  GenericExpression |
+  CallExpression { expression !call ArgList } |
+  NewExpression { newKeyword !newArgs expression (!newCall ArgList)? } |
+  UpdateExpression { ("++" | "--") !power expression | expression !update ("++" | "--") } |
+  UnaryExpression {
+    ("!" | "~" | "+" | "-") !prefix expression |
+    "@" !power expression |
+    (cloneKeyword | packageKeyword) !clone expression |
+    (awaitKeyword | delayKeyword | readonlyKeyword) !await expression |
+    printKeyword !print expression
+  } |
+  NameofExpression { nameofKeyword !clone expression } |
+  PackageDefault[@name=UnaryExpression] { packageKeyword defaultKeyword } |
+  IncludeExpression {
+    (includeKeyword | includeOnceKeyword | requireKeyword | requireOnceKeyword) !include expression
+  } |
+  CastExpression { castOpen PredefinedType parenClose !power expression } |
+  BinaryExpression |
+  IsExpression { expression !type isKeyword anyType } |
+  AsExpression { expression !type (asKeyword | nullableAs) anyType } |
+  ConditionalExpression { expression !cond question expression? ":" expression } |
+  AssignmentExpression { assignable ("=" | assignOp) !assign expression } |
+  YieldExpression { yieldKeyword (!lambda expression ("=>" expression)?)? } |
+  ParenthesizedExpression |
+  PipeVariable |
+  CollectionExpression { collection TypeArguments? !collection VectorElements[@name=ElementList] { bracketOpen commaSep<element> bracketClose } } |
+  CollectionLiteral[@name=CollectionExpression] {
+    (typeArgsTarget | GenericExpression) LiteralElements[@name=ElementList] { collectionOpen commaSep<element> braceClose }
+  } |
+  IssetExpression { issetKeyword ArgList } |
+  EvalExpression { evalKeyword ParenthesizedExpression } |
+  EnumClassLabel { (expression !call)? "#" LabelName { anyName } } |
+  PrefixedString { qualifier? stringPrefix String } |
+  ExpressionTree { typeArgsTarget? treeOpen (expression | Block) treeClose } |
+  SpliceExpression { spliceOpen expression braceClose } |
+  LambdaExpression { AttributeList? asyncKeyword? lambdaSignature "==>" !lambda (expression | Block) } |
+  FunctionExpression {
+    AttributeList? asyncKeyword? anonymousFunction TypeParameters? ParamList ContextList? returnType?
+    UseVariables { useKeyword parenOpen commaSep<VariableName | ThisVariable> parenClose }? Block
+  } |
+  AsyncExpression { AttributeList? asyncKeyword Block } |
+  XHPElement
+}
+
+lambdaSignature {
+  LambdaParam[@name=Parameter] { VariableName } |
+  LambdaParamList[@name=ParamList] { lambdaOpen commaSep<Parameter> parenClose } ContextList? returnType? |
+  anonymousFunction TypeParameters? ParamList ContextList? returnType?
+}
+
+assignable {
+  VariableName |
+  ThisVariable |
+  DynamicVariable |
+  MemberExpression |
+  ScopedExpression |
+  SubscriptExpression { expression !postfix bracketOpen expression? bracketClose } |
+  TupleExpression { tupleKeyword parenOpen (tupleElement ("," tupleElement)*)? ","? "..."? parenClose } |
+  ShapeExpression { shapeKeyword parenOpen (shapeElement ("," shapeElement)*)? ","? "..."? parenClose } |
+  ListExpression { listKeyword parenOpen expression? ("," expression?)* parenClose }
+}
+
+member {
+  PropertyName |
+  ThisVariable |
+  VariableName |
+  DynamicVariable |
+  xhpClassName |
+  braceOpen expression braceClose
+}
+
+typeArgsTarget { name | selfKeyword | parentKeyword | staticKeyword | xhpName }
+
+name { Name | QualifiedName { qualifier qualifiedName } }
+
+qualifier { "\\" (NamespaceName "\\")* | (NamespaceName "\\")+ }
+
+literal { Number | Boolean | nullKeyword | String | Heredoc | Nowdoc }
+
+BinaryExpression {
+  expression !power "**" expression |
+  expression !mult ("*" | "/" | "%") expression |
+  expression !add ("+" | "-" | ".") expression |
+  expression !shift (shiftLeft | shiftRight) expression |
+  expression !rel (lessThan | greaterThan | lessEqual | greaterEqual | spaceship) expression |
+  expression !eq ("==" | "===" | "!=" | "!==") expression |
+  expression !bitAnd "&" expression |
+  expression !bitXor "^" expression |
+  expression !bitOr "|" expression |
+  expression !and "&&" expression |
+  expression !or "||" expression |
+  expression !nullish "??" expression |
+  expression !cond elvis expression |
+  expression !pipe ("|>" | "|?>") expression
+}
+
+assignOp {
+  "+=" | "-=" | "*=" | "/=" | "%=" | "**=" | ".=" | "&=" | "|=" | "^=" | shiftLeftAssign | shiftRightAssign | "??="
+}
+
+ParenthesizedExpression { parenOpen expression parenClose }
+
+ArgList { parenOpen commaSep<argument> parenClose }
+
+argument {
+  expression |
+  inoutKeyword expression |
+  SpreadElement { "..." expression } |
+  NamedArgument { ArgumentName { identifier } "=" expression }
+}
+
+element { expression | KeyValue { expression "=>" expression } }
+
+tupleElement { optionalKeyword? expression }
+
+shapeElement {
+  ShapeField[@name=ShapeField] { question? expression "=>" expression } |
+  ShorthandField[@name=ShapeField] { question? VariableName } |
+  SpreadElement { "..." expression }
+}
+
+DynamicVariable { "$" (VariableName | DynamicVariable) }
+
+MemberExpression { expression !postfix ("->" | "?->") member }
+
+ScopedExpression { expression !postfix "::" (classKeyword | member) }
+
+GenericExpression { (typeArgsTarget | MemberExpression | ScopedExpression | collection) !typeArgs TypeArguments }
+
+TypeConstant { (simpleType | TypeConstant | selfKeyword) !typeArgs "::" memberTypeName }
+
+XHPElement {
+  XHPSelfClosingTag { xhpOpen XHPTagName xhpAttribute* xhpSelfClose } |
+  XHPOpenTag { xhpOpen XHPTagName xhpAttribute* xhpTagEnd }
+  (XHPText | XHPComment | XHPElement | XHPExpression)*
+  XHPCloseTag { xhpCloseOpen XHPTagName xhpCloseEnd }
+}
+
+xhpAttribute {
+  XHPAttribute { XHPAttributeName "=" (xhpString | XHPExpression) } |
+  XHPSpreadAttribute { braceOpen "..." expression braceClose }
+}
+
+XHPExpression { braceOpen expression braceClose }
+
+@skip {} {
+  String {
+    singleQuoteOpen (singleQuoteContent | Escape)* singleQuoteClose |
+    doubleQuoteOpen (doubleQuoteContent | Escape | interpolated)* doubleQuoteClose
+  }
+
+  Heredoc { HeredocStart (heredocContent | Escape | interpolated)* HeredocEnd }
+
+  Nowdoc { nowdocStart nowdocContent* HeredocEnd }
+
+  interpolatedVariable { stringVariable | stringThis }
+
+  interpolated {
+    interpolatedVariable |
+    StringMember[@name=MemberExpression] { interpolatedVariable stringArrow stringProperty } |
+    StringSubscript[@name=SubscriptExpression] {
+      interpolatedVariable stringIndexOpen (stringIndexName | stringIndexNumber | interpolatedVariable) stringIndexClose
+    } |
+    Interpolation
+  }
+}
+
+Interpolation { (interpolationOpen | interpolationDollarOpen) expression braceClose }
+
+commaSep<x> { (x ("," x)* ","?)? }
+
+commaSep1<x> { x ("," x)* }
+
+anyName { identifier | keywordName }
+
+Name { identifier }
+qualifiedName[@name=Name] { anyName }
+TypeName { identifier }
+memberTypeName[@name=TypeName] { anyName }
+lastNamespace[@name=NamespaceName] { identifier | keywordName }
+TypeDefinition { identifier }
+memberTypeDefinition[@name=TypeDefinition] { anyName }
+FunctionDefinition { anyName }
+ConstantDefinition { anyName }
+PropertyName { anyName }
+
+ThisVariable { @specialize<VariableName, "$this"> }
+
+@context delimiters from "./tokens.ts"
+
+@external tokens strings from "./tokens.ts" {
+  singleQuoteContent, singleQuoteClose, doubleQuoteContent, doubleQuoteClose, heredocContent,
+  nowdocContent, HeredocEnd, Escape, interpolationOpen[@name="{"], interpolationDollarOpen[@name="${"], stringVariable[@name=VariableName], stringThis[@name=ThisVariable],
+  stringArrow[@name="->"], stringProperty[@name=PropertyName], stringIndexOpen[@name="["],
+  stringIndexName[@name=Name], stringIndexNumber[@name=Number], stringIndexClose[@name="]"]
+}
+
+@external tokens xhp from "./tokens.ts" {
+  XHPText, XHPComment, xhpString[@name=String], XHPTagName, XHPAttributeName,
+  xhpType[@name=TypeName], xhpName[@name=Name], xhpClassName[@name=PropertyName], xhpClassDefinition[@name=TypeDefinition],
+  xhpTypeDefinition[@name=TypeDefinition], xhpChild[@name=TypeName], XHPCategoryName
+}
+
+@external tokens comments from "./tokens.ts" { LineComment, BlockComment }
+
+@external tokens words from "./tokens.ts" {
+  identifier, keywordName, stringPrefix[@name=Name], NamespaceName, PredefinedType, Boolean,
+  absentKeyword[@name=absent], abstractKeyword[@name=abstract], asKeyword[@name=as],
+  asyncKeyword[@name=async], attributeKeyword[@name=attribute], awaitKeyword[@name=await],
+  breakKeyword[@name=break], caseKeyword[@name=case], catchKeyword[@name=catch],
+  categoryKeyword[@name=category], childrenKeyword[@name=children], classKeyword[@name=class],
+  cloneKeyword[@name=clone], concurrentKeyword[@name=concurrent], constKeyword[@name=const],
+  continueKeyword[@name=continue], ctxKeyword[@name=ctx], darrayKeyword[@name=darray],
+  defaultKeyword[@name=default], delayKeyword[@name=delay], dictKeyword[@name=dict],
+  doKeyword[@name=do], echoKeyword[@name=echo], elseKeyword[@name=else],
+  emptyKeyword[@name=empty], enumKeyword[@name=enum], evalKeyword[@name=eval],
+  extendsKeyword[@name=extends], fallthroughKeyword[@name=fallthrough], fileKeyword[@name=file],
+  finalKeyword[@name=final], finallyKeyword[@name=finally], forKeyword[@name=for],
+  foreachKeyword[@name=foreach], functionKeyword[@name=function], ifKeyword[@name=if],
+  implementsKeyword[@name=implements], includeKeyword[@name=include],
+  includeOnceKeyword[@name=include_once], inoutKeyword[@name=inout],
+  interfaceKeyword[@name=interface], internalKeyword[@name=internal], isKeyword[@name=is],
+  issetKeyword[@name=isset], keysetKeyword[@name=keyset], lateinitKeyword[@name=lateinit],
+  listKeyword[@name=list], matchKeyword[@name=match], moduleKeyword[@name=module],
+  namedKeyword[@name=named], nameofKeyword[@name=nameof], namespaceKeyword[@name=namespace],
+  newKeyword[@name=new], newctxKeyword[@name=newctx], newtypeKeyword[@name=newtype],
+  nullKeyword[@name=null], optionalKeyword[@name=optional], packageKeyword[@name=package],
+  parentKeyword[@name=parent], printKeyword[@name=print], privateKeyword[@name=private],
+  protectedKeyword[@name=protected], publicKeyword[@name=public], readonlyKeyword[@name=readonly],
+  reifyKeyword[@name=reify], requireKeyword[@name=require],
+  requireOnceKeyword[@name=require_once], requiredKeyword[@name=required],
+  returnKeyword[@name=return], selfKeyword[@name=self], shapeKeyword[@name=shape],
+  staticKeyword[@name=static], superKeyword[@name=super], switchKeyword[@name=switch],
+  thisKeyword[@name=this], throwKeyword[@name=throw], traitKeyword[@name=trait],
+  tryKeyword[@name=try], tupleKeyword[@name=tuple], typeKeyword[@name=type],
+  unsetKeyword[@name=unset], useKeyword[@name=use], usingKeyword[@name=using],
+  varKeyword[@name=var], varrayKeyword[@name=varray], vecKeyword[@name=vec],
+  whereKeyword[@name=where], whileKeyword[@name=while], withKeyword[@name=with],
+  xhpKeyword[@name=xhp], yieldKeyword[@name=yield], asyncModifier[@name=async],
+  anonymousFunction[@name=function], foreachAs[@name=as]
+}
+
+@external tokens punctuation from "./tokens.ts" {
+  OpenTag, PipeVariable, HeredocStart, nowdocStart[@name=HeredocStart], typeArgsOpen[@name="<"], lessThan[@name="<"],
+  typeArgsClose[@name=">"], attributeOpen[@name="<<"], fileAttributeOpen[@name="<<"], attributeClose[@name=">>"], xhpOpen[@name="<"],
+  xhpCloseOpen[@name="</"], xhpTagEnd[@name=">"], xhpCloseEnd[@name=">"], xhpSelfClose[@name="/>"],
+  castOpen[@name="("], lambdaOpen[@name="("], usingOpen[@name="("], parenOpen[@name="("], collectionOpen[@name="{"], treeOpen[@name="`"], treeClose[@name="`"],
+  shiftLeft[@name="<<"], shiftLeftAssign[@name="<<="], lessEqual[@name="<="], spaceship[@name="<=>"],
+  greaterThan[@name=">"], greaterEqual[@name=">="], shiftRight[@name=">>"],
+  shiftRightAssign[@name=">>="], question[@name="?"], elvis[@name="?:"], nullableAs[@name="?as"]
+}
+
+@skip { space | LineComment | BlockComment }
+
+@tokens {
+  space { $[ \t\n\r﻿]+ }
+  Hashbang { "#!" ![\n]* }
+  nameStart { $[a-zA-Z_\u{7F}-\u{FEFE}\u{FF00}-\u{10FFFF}] }
+  VariableName { "$" nameStart (nameStart | @digit)* }
+  spliceOpen[@name="${"] { "${" }
+  hex { $[0-9a-fA-F] }
+  exponent { $[eE] $[+\-]? @digit+ }
+  Number {
+    "0" $[xX] hex+ |
+    "0" $[bB] $[01]+ |
+    @digit+ ("." @digit*)? exponent? |
+    "." @digit+ exponent?
+  }
+  singleQuoteOpen[@name="'"] { "'" }
+  doubleQuoteOpen[@name='"'] { '"' }
+  parenClose[@name=")"] { ")" }
+  braceOpen[@name="{"] { "{" }
+  braceClose[@name="}"] { "}" }
+  bracketOpen[@name="["] { "[" }
+  bracketClose[@name="]"] { "]" }
+  "\\" "," ";" ":" "::" "#" "@" "$"
+  "." "..." ".=" "=" "==" "===" "=>" "==>" "!" "!=" "!=="
+  "+" "+=" "++" "-" "-=" "--" "->" "*" "*=" "**" "**=" "/" "/=" "%" "%="
+  "&" "&=" "&&" "|" "|=" "||" "|>" "|?>" "^" "^=" "~" "??" "??=" "?->"
+  @precedence { Number, "...", ".=", "." }
+  @precedence { VariableName, spliceOpen, "$" }
+  @precedence { Hashbang, "#" }
+}
+
+@external propSource hackHighlighting from "./highlight.ts"
+
+@detectDelim

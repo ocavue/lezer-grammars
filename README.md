@@ -135,6 +135,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/go`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/go)
 - [`@lezer-grammars/graphql`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/graphql)
 - [`@lezer-grammars/groovy`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/groovy)
+- [`@lezer-grammars/hack`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/hack)
 - [`@lezer-grammars/haml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/haml)
 - [`@lezer-grammars/handlebars`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/handlebars)
 - [`@lezer-grammars/haskell`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/haskell)
