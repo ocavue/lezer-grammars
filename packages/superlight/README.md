@@ -4,7 +4,7 @@
 
 A lightweight syntax highlighter powered by [Lezer](https://lezer.codemirror.net/) grammars.
 
-*WIP*
+_WIP_
 
 ## Acknowledgements
 
