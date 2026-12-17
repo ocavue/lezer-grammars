@@ -1,0 +1,171 @@
+@top Module { (declaration | newline)* }
+
+@context context from "./tokens.ts"
+@external tokens layout from "./tokens.ts" { indent, dedent, eof, newline, softBreak }
+@skip { space | Comment | softBreak | continuation }
+
+declaration {
+  FunctionDef | EventDef | StructDef | FlagDef | InterfaceDef | (ModuleDeclaration | simple) end
+}
+statement { If | For | simple end }
+end { newline | eof }
+Block { ":" (simple end | newline+ indent (statement | newline)+ dedent) }
+
+FunctionDef { Decorator* DefKeyword Definition ParamList (Arrow Type)? Block }
+Decorator { "@" VariableName ArgList? newline+ }
+ParamList { lp list<Parameter> rp }
+Parameter { Definition ":" Type (AssignOp expr)? }
+EventDef { EventKeyword TypeName (lp rp)? Block }
+StructDef { StructKeyword TypeName Block }
+FlagDef { (FlagKeyword | EnumKeyword) TypeName Block }
+InterfaceDef { InterfaceKeyword TypeName InterfaceBody }
+
+InterfaceBody { ":" newline+ indent (FunctionDef | simple end | newline)+ dedent }
+
+If { IfKeyword expr Block (ElifKeyword expr Block)* (ElseKeyword Block)? }
+For { ForKeyword Definition (":" Type)? InKeyword expr Block }
+
+simple {
+  Import | ImportFrom | AnnAssign | Assign | AugAssign |
+  Return | Log | Assert | Raise | Break | Continue | Pass | Expr
+}
+Import { ImportKeyword path (AsKeyword Definition)? }
+ImportFrom { FromKeyword ("."+ path? | path) ImportKeyword VariableName (AsKeyword Definition)? }
+path { VariableName ("." Property)* }
+ModuleDeclaration[@dynamicPrecedence=1] { (UsesKeyword | InitializesKeyword | ImplementsKeyword | ExportsKeyword) ":" expr }
+AnnAssign { VariableName ":" Type (AssignOp expr)? }
+Assign { sequence AssignOp sequence }
+AugAssign { expr UpdateOp expr }
+Return { ReturnKeyword sequence? }
+Log { LogKeyword expr }
+Assert { AssertKeyword expr ("," expr)? }
+Raise { RaiseKeyword expr? }
+Break { BreakKeyword }
+Continue { ContinueKeyword }
+Pass { PassKeyword }
+Expr { expr }
+
+Type { TypeName ("." TypeName)* (ls list<typeArg> rs | lp list<Type> rp)* | lp list<typeArg> rp }
+typeArg { Type | Number | typeBinary | typeUnary }
+typeBinary[@name=BinOp] { binary<typeArg> }
+typeUnary[@name=UnaryOp] { (AddOp | BitNot) !unary typeArg }
+TypeName { id }
+Definition { id }
+VariableName { id }
+Property { id }
+
+list<item> { (item ("," item)* ","?)? }
+sequence { expr | Tuple }
+Tuple { expr "," list<expr> }
+
+@precedence {
+  postfix @left, power @right, unary, mul @left, add @left,
+  shift @left, bitAnd @left, bitXor @left, bitOr @left, compare @left,
+  negation, and @left, or @left, conditional @right
+}
+
+expr {
+  VariableName | Number | Str | Boolean | Ellipsis | List | Dict |
+  ParenthesizedExpression | Call | Attribute | Subscript | UnaryOp | BinOp |
+  Compare | BoolOp | IfExp | ExtCall | StaticCall
+}
+Str { String+ }
+ParenthesizedExpression { lp sequence? rp }
+List { ls list<expr> rs }
+Dict { lb list<Pair> rb }
+Pair { expr ":" expr }
+Call { expr !postfix ArgList }
+ArgList { lp list<argument> rp }
+argument { expr | KeywordArgument }
+KeywordArgument { VariableName AssignOp expr }
+Attribute { expr !postfix "." Property }
+Subscript { expr !postfix ls list<index> rs }
+index { expr | Binding }
+Binding { VariableName BindOp expr }
+ExtCall { ExtcallKeyword !unary expr }
+StaticCall { StaticcallKeyword !unary expr }
+UnaryOp { (AddOp | BitNot) !unary expr | NotKeyword !negation expr }
+BinOp { binary<expr> }
+binary<value> {
+  value !power PowerOp value |
+  value !mul MulOp value |
+  value !add AddOp value |
+  value !shift ShiftOp value |
+  value !bitAnd "&" value |
+  value !bitXor "^" value |
+  value !bitOr "|" value
+}
+Compare { expr !compare (CompareOp | NotKeyword? InKeyword) expr }
+BoolOp { expr !and AndKeyword expr | expr !or OrKeyword expr }
+IfExp { expr !conditional IfKeyword expr ElseKeyword expr }
+Boolean { @specialize<id,"True"> | @specialize<id,"False"> }
+
+@tokens {
+  "." "," ":" "@" "&" "|" "^"
+  space { $[ \t\u{c}]+ }
+  continuation { "\\" ("\r\n" | $[\r\n]) }
+  Comment { "#" ![\r\n]* }
+  id { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  digits { @digit ("_"? @digit)* }
+  Number {
+    "0" ($[xX] $[a-fA-F0-9_]+ | $[bB] $[01_]+) |
+    (digits ("." digits?)? | "." digits) ($[eE] $[+\-]? digits)?
+  }
+  escape { "\\" _ }
+  String { $[bBxXrR]? (
+    '"' (!["\\\r\n] | escape)* '"' |
+    "'" (!['\\\r\n] | escape)* "'" |
+    '"""' ('"'? '"'? (!["\\] | escape))* '"""' |
+    "'''" ("'"? "'"? (!['\\] | escape))* "'''"
+  ) }
+  lp[@name="("] { "(" }
+  rp[@name=")"] { ")" }
+  ls[@name="["] { "[" }
+  rs[@name="]"] { "]" }
+  lb[@name="{"] { "{" }
+  rb[@name="}"] { "}" }
+  Ellipsis { "..." }
+  Arrow { "->" }
+  AssignOp { "=" }
+  BindOp { ":=" }
+  AddOp { "+" | "-" }
+  MulOp { "*" | "/" | "//" | "%" }
+  PowerOp { "**" }
+  ShiftOp { "<<" | ">>" }
+  BitNot { "~" }
+  CompareOp { "==" | "!=" | "<=" | ">=" | "<" | ">" }
+  UpdateOp { (AddOp | MulOp | PowerOp | ShiftOp | "&" | "|" | "^") "=" }
+  @precedence { String, id }
+  @precedence { Number, "." }
+}
+@external propSource highlighting from "./highlight.ts"
+DefKeyword[@name=def] { @specialize<id, "def"> }
+EventKeyword[@name=event] { @specialize<id, "event"> }
+StructKeyword[@name=struct] { @specialize<id, "struct"> }
+FlagKeyword[@name=flag] { @specialize<id, "flag"> }
+EnumKeyword[@name=enum] { @specialize<id, "enum"> }
+InterfaceKeyword[@name=interface] { @specialize<id, "interface"> }
+IfKeyword[@name=if] { @specialize<id, "if"> }
+ElifKeyword[@name=elif] { @specialize<id, "elif"> }
+ElseKeyword[@name=else] { @specialize<id, "else"> }
+ForKeyword[@name=for] { @specialize<id, "for"> }
+InKeyword[@name=in] { @specialize<id, "in"> }
+ImportKeyword[@name=import] { @specialize<id, "import"> }
+FromKeyword[@name=from] { @specialize<id, "from"> }
+AsKeyword[@name=as] { @specialize<id, "as"> }
+UsesKeyword[@name=uses] { @extend<id, "uses"> }
+InitializesKeyword[@name=initializes] { @extend<id, "initializes"> }
+ImplementsKeyword[@name=implements] { @extend<id, "implements"> }
+ExportsKeyword[@name=exports] { @extend<id, "exports"> }
+ReturnKeyword[@name=return] { @specialize<id, "return"> }
+LogKeyword[@name=log] { @specialize<id, "log"> }
+AssertKeyword[@name=assert] { @specialize<id, "assert"> }
+RaiseKeyword[@name=raise] { @specialize<id, "raise"> }
+BreakKeyword[@name=break] { @specialize<id, "break"> }
+ContinueKeyword[@name=continue] { @specialize<id, "continue"> }
+PassKeyword[@name=pass] { @specialize<id, "pass"> }
+ExtcallKeyword[@name=extcall] { @specialize<id, "extcall"> }
+StaticcallKeyword[@name=staticcall] { @specialize<id, "staticcall"> }
+NotKeyword[@name=not] { @specialize<id, "not"> }
+AndKeyword[@name=and] { @specialize<id, "and"> }
+OrKeyword[@name=or] { @specialize<id, "or"> }
