@@ -1,0 +1,191 @@
+ 1 │ import std/[strutils, tables]
+   │ └────┤ └─┤││└──────┤│ └────┤└─ "]" · punctuation             in Module › ImportStatement › BracketList
+   │      │   │││       ││      └── VariableName · variableName   in Module › ImportStatement › BracketList
+   │      │   │││       │└───────── "," · punctuation             in Module › ImportStatement › BracketList
+   │      │   │││       └────────── VariableName · variableName   in Module › ImportStatement › BracketList
+   │      │   ││└────────────────── "[" · punctuation             in Module › ImportStatement › BracketList
+   │      │   │└─────────────────── Operator · operator           in Module › ImportStatement
+   │      │   └──────────────────── VariableName · variableName   in Module › ImportStatement
+   │      └──────────────────────── ImportKeyword · keyword       in Module › ImportStatement
+ 2 │
+ 3 │ type Reading = object
+   │ └──┤ └─────┤ │ └────┴─ Keyword · keyword
+   │    │       │ └──────── Operator · operator
+   │    │       └────────── TypeDefinition · typeName
+   │    └────────────────── TypeKeyword · keyword
+   │                        in Module › TypeDeclaration
+ 4 │   station: string
+   │   └─────┤│ └────┴─ VariableName · variableName
+   │         │└──────── Operator · operator
+   │         └───────── VariableName · variableName
+   │                    in Module › TypeDeclaration › Block › ExpressionStatement
+ 5 │   value: int
+   │   └───┤│ └─┴─ VariableName · variableName
+   │       │└───── Operator · operator
+   │       └────── VariableName · variableName
+   │               in Module › TypeDeclaration › Block › ExpressionStatement
+ 6 │
+ 7 │ proc parseReading(line: string): Reading =
+   │ └──┤ └──────────┤│└──┤│ └────┤││ └─────┤ └─ Operator · operator                    in Module › RoutineDeclaration
+   │    │            ││   ││      │││       └─── VariableName · variableName            in Module › RoutineDeclaration
+   │    │            ││   ││      ││└─────────── Operator · operator                    in Module › RoutineDeclaration
+   │    │            ││   ││      │└──────────── ")" · punctuation                      in Module › RoutineDeclaration › Parenthesized
+   │    │            ││   ││      └───────────── VariableName · variableName            in Module › RoutineDeclaration › Parenthesized
+   │    │            ││   │└──────────────────── Operator · operator                    in Module › RoutineDeclaration › Parenthesized
+   │    │            ││   └───────────────────── VariableName · variableName            in Module › RoutineDeclaration › Parenthesized
+   │    │            │└───────────────────────── "(" · punctuation                      in Module › RoutineDeclaration › Parenthesized
+   │    │            └────────────────────────── Definition · variableName.definition   in Module › RoutineDeclaration
+   │    └─────────────────────────────────────── RoutineKeyword · keyword               in Module › RoutineDeclaration
+ 8 │   let parts = line.split(',')
+   │   └─┤ └───┤ │ └──┤│└───┤│└─┤└─ ")" · punctuation                      in Module › RoutineDeclaration › Block › VariableDeclaration › CallExpression › ArgumentList
+   │     │     │ │    ││    ││  └── Character · string                     in Module › RoutineDeclaration › Block › VariableDeclaration › CallExpression › ArgumentList
+   │     │     │ │    ││    │└───── "(" · punctuation                      in Module › RoutineDeclaration › Block › VariableDeclaration › CallExpression › ArgumentList
+   │     │     │ │    ││    └────── Property · propertyName                in Module › RoutineDeclaration › Block › VariableDeclaration › CallExpression › MemberExpression
+   │     │     │ │    │└─────────── Dot · operator                         in Module › RoutineDeclaration › Block › VariableDeclaration › CallExpression › MemberExpression
+   │     │     │ │    └──────────── VariableName · variableName            in Module › RoutineDeclaration › Block › VariableDeclaration
+   │     │     │ └───────────────── Operator · operator                    in Module › RoutineDeclaration › Block › VariableDeclaration
+   │     │     └─────────────────── Definition · variableName.definition   in Module › RoutineDeclaration › Block › VariableDeclaration
+   │     └───────────────────────── BindingKeyword · keyword               in Module › RoutineDeclaration › Block › VariableDeclaration
+ 9 │   if parts.len != 2:
+   │   └┤ └───┤│└─┤ └┤ │└─ Operator · operator           in Module › RoutineDeclaration › Block › ControlStatement
+   │    │     ││  │  │ └── Number · number               in Module › RoutineDeclaration › Block › ControlStatement
+   │    │     ││  │  └──── Operator · operator           in Module › RoutineDeclaration › Block › ControlStatement
+   │    │     ││  └─────── Property · propertyName       in Module › RoutineDeclaration › Block › ControlStatement › MemberExpression
+   │    │     │└────────── Dot · operator                in Module › RoutineDeclaration › Block › ControlStatement › MemberExpression
+   │    │     └─────────── VariableName · variableName   in Module › RoutineDeclaration › Block › ControlStatement
+   │    └───────────────── ControlKeyword · keyword      in Module › RoutineDeclaration › Block › ControlStatement
+10 │     raise newException(ValueError, "Expected station,value")
+   │     └───┤ └──────────┤│└────────┤│ └──────────────────────┤└─ ")" · punctuation             in Module › RoutineDeclaration › Block › ControlStatement › Block › ControlStatement › CallExpression › ArgumentList
+   │         │            ││         ││                        └── String · string               in Module › RoutineDeclaration › Block › ControlStatement › Block › ControlStatement › CallExpression › ArgumentList
+   │         │            ││         │└─────────────────────────── "," · punctuation             in Module › RoutineDeclaration › Block › ControlStatement › Block › ControlStatement › CallExpression › ArgumentList
+   │         │            ││         └──────────────────────────── VariableName · variableName   in Module › RoutineDeclaration › Block › ControlStatement › Block › ControlStatement › CallExpression › ArgumentList
+   │         │            │└────────────────────────────────────── "(" · punctuation             in Module › RoutineDeclaration › Block › ControlStatement › Block › ControlStatement › CallExpression › ArgumentList
+   │         │            └─────────────────────────────────────── VariableName · variableName   in Module › RoutineDeclaration › Block › ControlStatement › Block › ControlStatement › CallExpression
+   │         └──────────────────────────────────────────────────── ControlKeyword · keyword      in Module › RoutineDeclaration › Block › ControlStatement › Block › ControlStatement
+11 │   result.station = parts[0].strip()
+   │   └────┤│└─────┤ │ └───┤││││└───┤│└─ ")" · punctuation             in Module › RoutineDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList
+   │        ││      │ │     │││││    │└── "(" · punctuation             in Module › RoutineDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList
+   │        ││      │ │     │││││    └─── Property · propertyName       in Module › RoutineDeclaration › Block › ExpressionStatement › CallExpression › MemberExpression
+   │        ││      │ │     ││││└──────── Dot · operator                in Module › RoutineDeclaration › Block › ExpressionStatement › CallExpression › MemberExpression
+   │        ││      │ │     │││└───────── "]" · punctuation             in Module › RoutineDeclaration › Block › ExpressionStatement › BracketList
+   │        ││      │ │     ││└────────── Number · number               in Module › RoutineDeclaration › Block › ExpressionStatement › BracketList
+   │        ││      │ │     │└─────────── "[" · punctuation             in Module › RoutineDeclaration › Block › ExpressionStatement › BracketList
+   │        ││      │ │     └──────────── VariableName · variableName   in Module › RoutineDeclaration › Block › ExpressionStatement
+   │        ││      │ └────────────────── Operator · operator           in Module › RoutineDeclaration › Block › ExpressionStatement
+   │        ││      └──────────────────── Property · propertyName       in Module › RoutineDeclaration › Block › ExpressionStatement › MemberExpression
+   │        │└─────────────────────────── Dot · operator                in Module › RoutineDeclaration › Block › ExpressionStatement › MemberExpression
+   │        └──────────────────────────── VariableName · variableName   in Module › RoutineDeclaration › Block › ExpressionStatement
+12 │   result.value = parseInt(parts[1])
+   │   └────┤│└───┤ │ └──────┤│└───┤│││└─ ")" · punctuation             in Module › RoutineDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList
+   │        ││    │ │        ││    │││└── "]" · punctuation             in Module › RoutineDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList › BracketList
+   │        ││    │ │        ││    ││└─── Number · number               in Module › RoutineDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList › BracketList
+   │        ││    │ │        ││    │└──── "[" · punctuation             in Module › RoutineDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList › BracketList
+   │        ││    │ │        ││    └───── VariableName · variableName   in Module › RoutineDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList
+   │        ││    │ │        │└────────── "(" · punctuation             in Module › RoutineDeclaration › Block › ExpressionStatement › CallExpression › ArgumentList
+   │        ││    │ │        └─────────── VariableName · variableName   in Module › RoutineDeclaration › Block › ExpressionStatement › CallExpression
+   │        ││    │ └──────────────────── Operator · operator           in Module › RoutineDeclaration › Block › ExpressionStatement
+   │        ││    └────────────────────── Property · propertyName       in Module › RoutineDeclaration › Block › ExpressionStatement › MemberExpression
+   │        │└─────────────────────────── Dot · operator                in Module › RoutineDeclaration › Block › ExpressionStatement › MemberExpression
+   │        └──────────────────────────── VariableName · variableName   in Module › RoutineDeclaration › Block › ExpressionStatement
+13 │
+14 │ proc totals(lines: openArray[string]): Table[string, int] =
+   │ └──┤ └────┤│└───┤│ └───────┤│└────┤│││ └───┤│└────┤│ └─┤│ └─ Operator · operator                    in Module › RoutineDeclaration
+   │    │      ││    ││         ││     ││││     ││     ││   │└─── "]" · punctuation                      in Module › RoutineDeclaration › BracketList
+   │    │      ││    ││         ││     ││││     ││     ││   └──── VariableName · variableName            in Module › RoutineDeclaration › BracketList
+   │    │      ││    ││         ││     ││││     ││     │└──────── "," · punctuation                      in Module › RoutineDeclaration › BracketList
+   │    │      ││    ││         ││     ││││     ││     └───────── VariableName · variableName            in Module › RoutineDeclaration › BracketList
+   │    │      ││    ││         ││     ││││     │└─────────────── "[" · punctuation                      in Module › RoutineDeclaration › BracketList
+   │    │      ││    ││         ││     ││││     └──────────────── VariableName · variableName            in Module › RoutineDeclaration
+   │    │      ││    ││         ││     │││└────────────────────── Operator · operator                    in Module › RoutineDeclaration
+   │    │      ││    ││         ││     ││└─────────────────────── ")" · punctuation                      in Module › RoutineDeclaration › Parenthesized
+   │    │      ││    ││         ││     │└──────────────────────── "]" · punctuation                      in Module › RoutineDeclaration › Parenthesized › BracketList
+   │    │      ││    ││         ││     └───────────────────────── VariableName · variableName            in Module › RoutineDeclaration › Parenthesized › BracketList
+   │    │      ││    ││         │└─────────────────────────────── "[" · punctuation                      in Module › RoutineDeclaration › Parenthesized › BracketList
+   │    │      ││    ││         └──────────────────────────────── VariableName · variableName            in Module › RoutineDeclaration › Parenthesized
+   │    │      ││    │└────────────────────────────────────────── Operator · operator                    in Module › RoutineDeclaration › Parenthesized
+   │    │      ││    └─────────────────────────────────────────── VariableName · variableName            in Module › RoutineDeclaration › Parenthesized
+   │    │      │└──────────────────────────────────────────────── "(" · punctuation                      in Module › RoutineDeclaration › Parenthesized
+   │    │      └───────────────────────────────────────────────── Definition · variableName.definition   in Module › RoutineDeclaration
+   │    └──────────────────────────────────────────────────────── RoutineKeyword · keyword               in Module › RoutineDeclaration
+15 │   ## Ignore empty rows in the sensor log.
+   │   └─────────────────────────────────────┴─ DocComment · comment
+   │                                            in Module › RoutineDeclaration › Block › ExpressionStatement
+16 │   for line in lines:
+   │   └─┤ └──┤ └┤ └───┤└─ Operator · operator
+   │     │    │  │     └── VariableName · variableName
+   │     │    │  └──────── WordOperator · keyword
+   │     │    └─────────── VariableName · variableName
+   │     └──────────────── ControlKeyword · keyword
+   │                       in Module › RoutineDeclaration › Block › ControlStatement
+17 │     if line.len == 0:
+   │     └┤ └──┤│└─┤ └┤ │└─ Operator · operator           in Module › RoutineDeclaration › Block › ControlStatement › Block › ControlStatement
+   │      │    ││  │  │ └── Number · number               in Module › RoutineDeclaration › Block › ControlStatement › Block › ControlStatement
+   │      │    ││  │  └──── Operator · operator           in Module › RoutineDeclaration › Block › ControlStatement › Block › ControlStatement
+   │      │    ││  └─────── Property · propertyName       in Module › RoutineDeclaration › Block › ControlStatement › Block › ControlStatement › MemberExpression
+   │      │    │└────────── Dot · operator                in Module › RoutineDeclaration › Block › ControlStatement › Block › ControlStatement › MemberExpression
+   │      │    └─────────── VariableName · variableName   in Module › RoutineDeclaration › Block › ControlStatement › Block › ControlStatement
+   │      └──────────────── ControlKeyword · keyword      in Module › RoutineDeclaration › Block › ControlStatement › Block › ControlStatement
+18 │       continue
+   │       └──────┴─ ControlKeyword · keyword
+   │                 in Module › RoutineDeclaration › Block › ControlStatement › Block › ControlStatement › Block › ControlStatement
+19 │     let reading = parseReading(line)
+   │     └─┤ └─────┤ │ └──────────┤│└──┤└─ ")" · punctuation                      in Module › RoutineDeclaration › Block › ControlStatement › Block › VariableDeclaration › CallExpression › ArgumentList
+   │       │       │ │            ││   └── VariableName · variableName            in Module › RoutineDeclaration › Block › ControlStatement › Block › VariableDeclaration › CallExpression › ArgumentList
+   │       │       │ │            │└────── "(" · punctuation                      in Module › RoutineDeclaration › Block › ControlStatement › Block › VariableDeclaration › CallExpression › ArgumentList
+   │       │       │ │            └─────── VariableName · variableName            in Module › RoutineDeclaration › Block › ControlStatement › Block › VariableDeclaration › CallExpression
+   │       │       │ └──────────────────── Operator · operator                    in Module › RoutineDeclaration › Block › ControlStatement › Block › VariableDeclaration
+   │       │       └────────────────────── Definition · variableName.definition   in Module › RoutineDeclaration › Block › ControlStatement › Block › VariableDeclaration
+   │       └────────────────────────────── BindingKeyword · keyword               in Module › RoutineDeclaration › Block › ControlStatement › Block › VariableDeclaration
+20 │     result.mgetOrPut(reading.station, 0) += reading.value
+   │     └────┤│└───────┤│└─────┤│└─────┤│ ││ └┤ └─────┤│└───┴─ Property · propertyName       in Module › RoutineDeclaration › Block › ControlStatement › Block › ExpressionStatement › MemberExpression
+   │          ││        ││      ││      ││ ││  │       │└────── Dot · operator                in Module › RoutineDeclaration › Block › ControlStatement › Block › ExpressionStatement › MemberExpression
+   │          ││        ││      ││      ││ ││  │       └─────── VariableName · variableName   in Module › RoutineDeclaration › Block › ControlStatement › Block › ExpressionStatement
+   │          ││        ││      ││      ││ ││  └─────────────── Operator · operator           in Module › RoutineDeclaration › Block › ControlStatement › Block › ExpressionStatement
+   │          ││        ││      ││      ││ │└────────────────── ")" · punctuation             in Module › RoutineDeclaration › Block › ControlStatement › Block › ExpressionStatement › CallExpression › ArgumentList
+   │          ││        ││      ││      ││ └─────────────────── Number · number               in Module › RoutineDeclaration › Block › ControlStatement › Block › ExpressionStatement › CallExpression › ArgumentList
+   │          ││        ││      ││      │└───────────────────── "," · punctuation             in Module › RoutineDeclaration › Block › ControlStatement › Block › ExpressionStatement › CallExpression › ArgumentList
+   │          ││        ││      ││      └────────────────────── Property · propertyName       in Module › RoutineDeclaration › Block › ControlStatement › Block › ExpressionStatement › CallExpression › ArgumentList › MemberExpression
+   │          ││        ││      │└───────────────────────────── Dot · operator                in Module › RoutineDeclaration › Block › ControlStatement › Block › ExpressionStatement › CallExpression › ArgumentList › MemberExpression
+   │          ││        ││      └────────────────────────────── VariableName · variableName   in Module › RoutineDeclaration › Block › ControlStatement › Block › ExpressionStatement › CallExpression › ArgumentList
+   │          ││        │└───────────────────────────────────── "(" · punctuation             in Module › RoutineDeclaration › Block › ControlStatement › Block › ExpressionStatement › CallExpression › ArgumentList
+   │          ││        └────────────────────────────────────── Property · propertyName       in Module › RoutineDeclaration › Block › ControlStatement › Block › ExpressionStatement › CallExpression › MemberExpression
+   │          │└─────────────────────────────────────────────── Dot · operator                in Module › RoutineDeclaration › Block › ControlStatement › Block › ExpressionStatement › CallExpression › MemberExpression
+   │          └──────────────────────────────────────────────── VariableName · variableName   in Module › RoutineDeclaration › Block › ControlStatement › Block › ExpressionStatement
+21 │
+22 │ when isMainModule:
+   │ └──┤ └──────────┤└─ Operator · operator
+   │    │            └── VariableName · variableName
+   │    └─────────────── ControlKeyword · keyword
+   │                     in Module › ControlStatement
+23 │   let rows = ["hill,3", "lake,2", "", "hill,4"]
+   │   └─┤ └──┤ │ │└──────┤│ └──────┤│ └┤│ └──────┤└─ "]" · punctuation                      in Module › ControlStatement › Block › VariableDeclaration › BracketList
+   │     │    │ │ │       ││        ││  ││        └── String · string                        in Module › ControlStatement › Block › VariableDeclaration › BracketList
+   │     │    │ │ │       ││        ││  │└─────────── "," · punctuation                      in Module › ControlStatement › Block › VariableDeclaration › BracketList
+   │     │    │ │ │       ││        ││  └──────────── String · string                        in Module › ControlStatement › Block › VariableDeclaration › BracketList
+   │     │    │ │ │       ││        │└─────────────── "," · punctuation                      in Module › ControlStatement › Block › VariableDeclaration › BracketList
+   │     │    │ │ │       ││        └──────────────── String · string                        in Module › ControlStatement › Block › VariableDeclaration › BracketList
+   │     │    │ │ │       │└───────────────────────── "," · punctuation                      in Module › ControlStatement › Block › VariableDeclaration › BracketList
+   │     │    │ │ │       └────────────────────────── String · string                        in Module › ControlStatement › Block › VariableDeclaration › BracketList
+   │     │    │ │ └────────────────────────────────── "[" · punctuation                      in Module › ControlStatement › Block › VariableDeclaration › BracketList
+   │     │    │ └──────────────────────────────────── Operator · operator                    in Module › ControlStatement › Block › VariableDeclaration
+   │     │    └────────────────────────────────────── Definition · variableName.definition   in Module › ControlStatement › Block › VariableDeclaration
+   │     └─────────────────────────────────────────── BindingKeyword · keyword               in Module › ControlStatement › Block › VariableDeclaration
+24 │   for station, total in totals(rows):
+   │   └─┤ └─────┤│ └───┤ └┤ └────┤│└──┤│└─ Operator · operator           in Module › ControlStatement › Block › ControlStatement
+   │     │       ││     │  │      ││   │└── ")" · punctuation             in Module › ControlStatement › Block › ControlStatement › CallExpression › ArgumentList
+   │     │       ││     │  │      ││   └─── VariableName · variableName   in Module › ControlStatement › Block › ControlStatement › CallExpression › ArgumentList
+   │     │       ││     │  │      │└─────── "(" · punctuation             in Module › ControlStatement › Block › ControlStatement › CallExpression › ArgumentList
+   │     │       ││     │  │      └──────── VariableName · variableName   in Module › ControlStatement › Block › ControlStatement › CallExpression
+   │     │       ││     │  └─────────────── WordOperator · keyword        in Module › ControlStatement › Block › ControlStatement
+   │     │       ││     └────────────────── VariableName · variableName   in Module › ControlStatement › Block › ControlStatement
+   │     │       │└──────────────────────── "," · punctuation             in Module › ControlStatement › Block › ControlStatement
+   │     │       └───────────────────────── VariableName · variableName   in Module › ControlStatement › Block › ControlStatement
+   │     └───────────────────────────────── ControlKeyword · keyword      in Module › ControlStatement › Block › ControlStatement
+25 │     echo station, ": ", total
+   │     └──┤ └─────┤│ └──┤│ └───┴─ VariableName · variableName
+   │        │       ││    │└─────── "," · punctuation
+   │        │       ││    └──────── String · string
+   │        │       │└───────────── "," · punctuation
+   │        │       └────────────── VariableName · variableName
+   │        └────────────────────── VariableName · variableName
+   │                                in Module › ControlStatement › Block › ControlStatement › Block › ExpressionStatement
