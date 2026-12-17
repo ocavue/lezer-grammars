@@ -11,19 +11,21 @@ Element {
   OpenTag item* CloseTag |
   SelfClosingTag |
   ScriptTag ScriptText? CloseTag |
-  StyleTag Styles? CloseTag
+  StyleTag Styles? CloseTag |
+  TextareaTag (TextareaText | Placeholder)* CloseTag
 }
 
 OpenTag { StartTag head EndTag }
-SelfClosingTag { (StartTag | StartScript | StartStyle) head SelfClose | StartVoid head (SelfClose | EndTag) }
+SelfClosingTag { (StartTag | StartScript | StartStyle | StartTextarea) head SelfClose | StartVoid head (SelfClose | EndTag) }
 ScriptTag[@name=OpenTag] { StartScript head EndTag }
 StyleTag[@name=OpenTag] { StartStyle head EndTag }
+TextareaTag[@name=OpenTag] { StartTextarea head EndTag }
 CloseTag { StartClose TagName? EndTag }
 head { (TagName | Placeholder) part* }
 ConciseTag { ConciseName part* lineEnd }
 
 part {
-  Shorthand | TagVariable | TagParameters | Arguments | MethodParameters | Attribute |
+  Shorthand (Placeholder ShorthandSuffix?)* | TagVariable | TagParameters | Arguments | MethodParameters | Attribute |
   SpreadAttribute | DefaultAttribute | MethodBody | separator | TypeArguments
 }
 TagVariable { Slash Binding }
@@ -32,10 +34,11 @@ Attribute { AttributeName (Assign Value)? }
 DefaultAttribute { DirectAssign Value }
 SpreadAttribute { Spread Value }
 
+@external tokens textarea from "./tokens.ts" { TextareaText[@name=Text] }
 @external tokens content from "./tokens.ts" {
   Text, EntityReference, Comment, DoctypeDecl, Dollar, StartPlaceholder,
   StartTag, StartVoid[@name=StartTag], StartScript[@name=StartTag], StartStyle[@name=StartTag],
-  StartClose, WithKeyword, Declaration, StaticKeyword, StyleKeyword, ConciseName[@name=TagName],
+  StartTextarea[@name=StartTag], StartClose, WithKeyword, Declaration, StaticKeyword, StyleKeyword, ConciseName[@name=TagName],
   LineComment[@name=Comment], BlockComment[@name=Comment], TextStart
 }
 @external tokens raw from "./tokens.ts" { ScriptText, Styles, StyleText }
@@ -45,7 +48,7 @@ SpreadAttribute { Spread Value }
 @external tokens binding from "./tokens.ts" { Binding }
 @external tokens parameters from "./tokens.ts" { Parameters }
 @external tokens header from "./tokens.ts" {
- TagName, AttributeName, EndTag, SelfClose, Slash, Pipe, Shorthand, Arguments, MethodParameters,
+ TagName, AttributeName, EndTag, SelfClose, Slash, Pipe, Shorthand, ShorthandSuffix[@name=Shorthand], Arguments, MethodParameters,
  Assign, DirectAssign[@name=Assign], Spread, MethodBody, separator, lineEnd, TypeArguments
 }
 @tokens { space { $[ \t]+ } "{" "}" }

@@ -51,6 +51,16 @@ function word(i: InputStream, offset = 0) {
   return s
 }
 
+export const textarea: ExternalTokenizer = new ExternalTokenizer((i) => {
+  const start = i.pos
+  while (i.next >= 0) {
+    if (starts(i, '</textarea>') || starts(i, '</>') || placeholder(i)) break
+    if (char(i) === '\\' && (char(i, 1) === '$' || char(i, 1) === '\\')) i.advance()
+    i.advance()
+  }
+  if (i.pos > start) i.acceptToken(t.TextareaText)
+})
+
 export const content: ExternalTokenizer = new ExternalTokenizer(
   (i, stack) => {
     const start = i.pos
@@ -82,7 +92,9 @@ export const content: ExternalTokenizer = new ExternalTokenizer(
             ? t.StartScript
             : name === 'style'
               ? t.StartStyle
-              : t.StartTag,
+              : name === 'textarea'
+                ? t.StartTextarea
+                : t.StartTag,
         1,
       )
     }
@@ -283,16 +295,21 @@ export const header: ExternalTokenizer = new ExternalTokenizer(
       return i.acceptToken(t.separator)
     }
     const tag = stack.canShift(t.TagName)
-    const short = c === '.' || c === '#'
+    const suffix =
+      char(i, -1) === '}' && c !== '.' && c !== '#' && stack.canShift(t.ShorthandSuffix)
+    const short = suffix || c === '.' || c === '#'
     i.advance()
     while (
       i.next >= 0 &&
       !/[\s,=|/(){}<>]/.test(char(i)) &&
       !starts(i, ':=') &&
+      (!short || !placeholder(i)) &&
       (!(short || tag) || !/[.#]/.test(char(i)))
     )
       i.advance()
-    i.acceptToken(tag ? t.TagName : short ? t.Shorthand : t.AttributeName)
+    i.acceptToken(
+      tag ? t.TagName : suffix ? t.ShorthandSuffix : short ? t.Shorthand : t.AttributeName,
+    )
   },
   { contextual: true },
 )
