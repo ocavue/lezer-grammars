@@ -1,0 +1,9 @@
+export const SPACE = 32
+export const TAB = 9
+export const LF = 10
+export const CR = 13
+export const HASH = 35
+export const COMMA = 44
+export const CLOSE_PAREN = 41
+export const CLOSE_BRACE = 125
+export const CLOSE_SQUARE = 93
