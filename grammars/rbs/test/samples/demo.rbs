@@ -1,0 +1,25 @@
+# A cache for downloaded documents
+module Documents
+  type key = [String, Integer]
+  type entry = { body: String, expires: Time }
+
+  interface _Store
+    def fetch: (key) -> entry?
+    def save: (key, entry) -> void
+  end
+
+  class Cache
+    include _Store
+
+    DEFAULT_TTL: Integer
+    @items: Hash[key, entry]
+
+    attr_reader ttl: Integer
+
+    def initialize: (?ttl: Integer) -> void
+    def fetch: (key) -> entry?
+             | (key) { () -> entry } -> entry
+    def save: (key, entry) -> void
+    def clear: () -> self
+  end
+end
