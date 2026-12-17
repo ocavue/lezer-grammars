@@ -20,7 +20,7 @@ WhenClause { WhenKey Expression "." statement* }
 MethodDefinition {
   MethodKey Expression (
     "." statement* EndmethodKey |
-    DatabaseBy DatabaseHeader "." DatabaseBody? DatabaseEnd
+    DatabaseBy DatabaseHeader "." HeaderComment? DatabaseBody? DatabaseEnd
   ) "."
 }
 DatabaseHeader { part+ }
@@ -59,7 +59,7 @@ Interpolation { templateStart Expression "}" }
 }
 
 @external tokens database from "./database.ts" {
-  DatabaseName[@name=VariableName], DatabaseOperator[@name=Operator], DatabaseNumber[@name=Number],
+  HeaderComment[@name=Comment], DatabaseName[@name=VariableName], DatabaseOperator[@name=Operator], DatabaseNumber[@name=Number],
   DatabaseString[@name=String], DatabaseComment[@name=Comment], DatabaseEnd[@name=Keyword]
 }
 

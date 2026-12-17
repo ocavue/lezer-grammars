@@ -1,12 +1,22 @@
 import { ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { CR, LF, DASH, QUOTE, SINGLE, SLASH, STAR, PERIOD } from './unicode.ts'
+import { nextCode } from './tokens.ts'
+import { SPACE, TAB, CR, LF, DASH, QUOTE, SINGLE, SLASH, STAR, PERIOD } from './unicode.ts'
 
 export const database: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     const first = input.next
     if (first < 0 || !stack.canShift(terms.DatabaseEnd)) return
+    if (first === QUOTE && stack.canShift(terms.HeaderComment)) {
+      let i = -1
+      while ([SPACE, TAB].includes(input.peek(i))) i--
+      if (input.peek(i) === PERIOD) {
+        while (input.next >= 0 && ![LF, CR].includes(input.next)) input.advance()
+        input.acceptToken(terms.HeaderComment)
+        return
+      }
+    }
     if (
       (first === DASH && input.peek(1) === DASH) ||
       (first === STAR && [LF, CR].includes(input.peek(-1)))
@@ -45,13 +55,9 @@ export const database: ExternalTokenizer = new ExternalTokenizer(
         input.acceptToken(terms.DatabaseOperator)
         return
       }
-      if (word.toUpperCase() === 'ENDMETHOD') {
-        let i = 0
-        while (/\s/.test(String.fromCharCode(input.peek(i)))) i++
-        if (input.peek(i) === PERIOD) {
-          input.acceptToken(terms.DatabaseEnd)
-          return
-        }
+      if (word.toUpperCase() === 'ENDMETHOD' && input.peek(nextCode(input)) === PERIOD) {
+        input.acceptToken(terms.DatabaseEnd)
+        return
       }
       input.acceptToken(/^\d+$/.test(word) ? terms.DatabaseNumber : terms.DatabaseName)
     }

@@ -8,6 +8,8 @@ METHOD m.
   begin = end.
   if( ).
   WRITE 1.
+  if->m( ). WRITE 2.
+  if=>m( ). WRITE 3.
   IF ( if = 1 ).
     <r>-x = 1.
     <r> = 2.

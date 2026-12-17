@@ -10,8 +10,6 @@ import {
   STAR,
   LF,
   CR,
-  SPACE,
-  TAB,
   EQUAL,
   GREATER,
   PAREN,
@@ -56,10 +54,10 @@ const additions = new Set(
   ),
 )
 
-function nextCode(input: InputStream): number {
+export function nextCode(input: InputStream): number {
   let i = 0
   while (true) {
-    while ([SPACE, TAB, LF, CR].includes(input.peek(i))) i++
+    while (/\s/.test(String.fromCharCode(input.peek(i)))) i++
     const c = input.peek(i)
     if (c !== QUOTE && !(c === STAR && [LF, CR].includes(input.peek(i - 1)))) return i
     while (input.peek(i) >= 0 && ![LF, CR].includes(input.peek(i))) i++
@@ -117,6 +115,8 @@ export const words: ExternalTokenizer = new ExternalTokenizer(
       )
     } else if (name === 'BY' && stack.canShift(terms.DatabaseBy) && followedBy(input, 'DATABASE')) {
       input.acceptToken(terms.DatabaseBy)
+    } else if ((input.next === DASH || input.next === EQUAL) && input.peek(1) === GREATER) {
+      input.acceptToken(terms.VariableName)
     } else if (!stack.canShift(terms.Keyword)) {
       if (input.next === PAREN) {
         input.acceptToken(name === 'DATA' || name === 'FINAL' ? terms.Inline : terms.VariableName)
