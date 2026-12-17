@@ -1,0 +1,210 @@
+ 1 │ module Errors where
+   │ └────┤ └────┤ └───┴─ where · keyword           in Module › ModuleHeader
+   │      │      └─────── Constructor · namespace   in Module › ModuleHeader › ModuleName
+   │      └────────────── module · keyword          in Module › ModuleHeader
+ 2 │ bad =
+   │ └─┤ │└─ ⚠
+   │   │ └── Equals · operator
+   │   └──── Definition · variableName.definition
+   │         in Module › ValueDeclaration
+ 3 │ good = 1
+   │ └──┤ │ └─ Number · number                        in Module › ValueDeclaration › Expression
+   │    │ └─── Equals · operator                      in Module › ValueDeclaration
+   │    └───── Definition · variableName.definition   in Module › ValueDeclaration
+ 4 │ missing ::
+   │ └─────┤ └┤└─ ⚠
+   │       │  └── Annotation · operator
+   │       └───── Definition · variableName.definition
+   │              in Module › TypeSignature
+ 5 │ fine = true
+   │ └──┤ │ └──┴─ Boolean · bool                         in Module › ValueDeclaration › Expression
+   │    │ └────── Equals · operator                      in Module › ValueDeclaration
+   │    └──────── Definition · variableName.definition   in Module › ValueDeclaration
+ 6 │ badArray = [1
+   │ └──────┤ │ ││└─ ⚠                                      in Module › ValueDeclaration › Expression › Array
+   │        │ │ │└── Number · number                        in Module › ValueDeclaration › Expression › Array
+   │        │ │ └─── "[" · punctuation                      in Module › ValueDeclaration › Expression › Array
+   │        │ └───── Equals · operator                      in Module › ValueDeclaration
+   │        └─────── Definition · variableName.definition   in Module › ValueDeclaration
+ 7 │ afterArray = true
+   │ └────────┤ │ └──┴─ Boolean · bool                         in Module › ValueDeclaration › Expression
+   │          │ └────── Equals · operator                      in Module › ValueDeclaration
+   │          └──────── Definition · variableName.definition   in Module › ValueDeclaration
+ 8 │ nextArray = 2
+   │ └───────┤ │ └─ Number · number                        in Module › ValueDeclaration › Expression
+   │         │ └─── Equals · operator                      in Module › ValueDeclaration
+   │         └───── Definition · variableName.definition   in Module › ValueDeclaration
+ 9 │ badRecord = { x: 1
+   │ └───────┤ │ │ ││ │└─ ⚠                                      in Module › ValueDeclaration › Expression › Record
+   │         │ │ │ ││ └── Number · number                        in Module › ValueDeclaration › Expression › Record › Field
+   │         │ │ │ │└──── Operator · operator                    in Module › ValueDeclaration › Expression › Record › Field
+   │         │ │ │ └───── Property · propertyName                in Module › ValueDeclaration › Expression › Record › Field
+   │         │ │ └─────── "{" · punctuation                      in Module › ValueDeclaration › Expression › Record
+   │         │ └───────── Equals · operator                      in Module › ValueDeclaration
+   │         └─────────── Definition · variableName.definition   in Module › ValueDeclaration
+10 │ afterRecord = true
+   │ └─────────┤ │ └──┴─ Boolean · bool                         in Module › ValueDeclaration › Expression
+   │           │ └────── Equals · operator                      in Module › ValueDeclaration
+   │           └──────── Definition · variableName.definition   in Module › ValueDeclaration
+11 │ nextRecord = 2
+   │ └────────┤ │ └─ Number · number                        in Module › ValueDeclaration › Expression
+   │          │ └─── Equals · operator                      in Module › ValueDeclaration
+   │          └───── Definition · variableName.definition   in Module › ValueDeclaration
+12 │ badParen = (1
+   │ └──────┤ │ ││└─ ⚠                                      in Module › ValueDeclaration › Expression › Parenthesized
+   │        │ │ │└── Number · number                        in Module › ValueDeclaration › Expression › Parenthesized
+   │        │ │ └─── "(" · punctuation                      in Module › ValueDeclaration › Expression › Parenthesized
+   │        │ └───── Equals · operator                      in Module › ValueDeclaration
+   │        └─────── Definition · variableName.definition   in Module › ValueDeclaration
+13 │ afterParen = true
+   │ └────────┤ │ └──┴─ Boolean · bool                         in Module › ValueDeclaration › Expression
+   │          │ └────── Equals · operator                      in Module › ValueDeclaration
+   │          └──────── Definition · variableName.definition   in Module › ValueDeclaration
+14 │ nextParen = 2
+   │ └───────┤ │ └─ Number · number                        in Module › ValueDeclaration › Expression
+   │         │ └─── Equals · operator                      in Module › ValueDeclaration
+   │         └───── Definition · variableName.definition   in Module › ValueDeclaration
+15 │ emptyRecord = {
+   │ └─────────┤ │ │└─ ⚠                                      in Module › ValueDeclaration › Expression › Record
+   │           │ │ └── "{" · punctuation                      in Module › ValueDeclaration › Expression › Record
+   │           │ └──── Equals · operator                      in Module › ValueDeclaration
+   │           └────── Definition · variableName.definition   in Module › ValueDeclaration
+16 │ afterEmpty = true
+   │ └────────┤ │ └──┴─ Boolean · bool                         in Module › ValueDeclaration › Expression
+   │          │ └────── Equals · operator                      in Module › ValueDeclaration
+   │          └──────── Definition · variableName.definition   in Module › ValueDeclaration
+17 │ nextEmpty = 2
+   │ └───────┤ │ └─ Number · number                        in Module › ValueDeclaration › Expression
+   │         │ └─── Equals · operator                      in Module › ValueDeclaration
+   │         └───── Definition · variableName.definition   in Module › ValueDeclaration
+18 │ unfinished = [1
+   │ └────────┤ │ ││└─ ⚠                                      in Module › ValueDeclaration › Expression › Array
+   │          │ │ │└── Number · number                        in Module › ValueDeclaration › Expression › Array
+   │          │ │ └─── "[" · punctuation                      in Module › ValueDeclaration › Expression › Array
+   │          │ └───── Equals · operator                      in Module › ValueDeclaration
+   │          └─────── Definition · variableName.definition   in Module › ValueDeclaration
+19 │ foo x = x
+   │ └─┤ │ │ └─ VariableName · variableName            in Module › ValueDeclaration › Expression
+   │   │ │ └─── Equals · operator                      in Module › ValueDeclaration
+   │   │ └───── VariableName · variableName            in Module › ValueDeclaration › Pattern
+   │   └─────── Definition · variableName.definition   in Module › ValueDeclaration
+20 │ bar :: Int
+   │ └─┤ └┤ └─┴─ Constructor · typeName                 in Module › TypeSignature › Type
+   │   │  └───── Annotation · operator                  in Module › TypeSignature
+   │   └──────── Definition · variableName.definition   in Module › TypeSignature
+21 │ bar = 1
+   │ └─┤ │ └─ Number · number                        in Module › ValueDeclaration › Expression
+   │   │ └─── Equals · operator                      in Module › ValueDeclaration
+   │   └───── Definition · variableName.definition   in Module › ValueDeclaration
+22 │ brokenParen = (1
+   │ └─────────┤ │ ││└─ ⚠                                      in Module › ValueDeclaration › Expression › Parenthesized
+   │           │ │ │└── Number · number                        in Module › ValueDeclaration › Expression › Parenthesized
+   │           │ │ └─── "(" · punctuation                      in Module › ValueDeclaration › Expression › Parenthesized
+   │           │ └───── Equals · operator                      in Module › ValueDeclaration
+   │           └─────── Definition · variableName.definition   in Module › ValueDeclaration
+23 │ idInt :: Int -> Int
+   │ └───┤ └┤ └─┤ └┤ └─┴─ Constructor · typeName                 in Module › TypeSignature › Type
+   │     │  │   │  └───── Arrow · operator                       in Module › TypeSignature › Type
+   │     │  │   └──────── Constructor · typeName                 in Module › TypeSignature › Type
+   │     │  └──────────── Annotation · operator                  in Module › TypeSignature
+   │     └─────────────── Definition · variableName.definition   in Module › TypeSignature
+24 │ idInt x = x
+   │ └───┤ │ │ └─ VariableName · variableName            in Module › ValueDeclaration › Expression
+   │     │ │ └─── Equals · operator                      in Module › ValueDeclaration
+   │     │ └───── VariableName · variableName            in Module › ValueDeclaration › Pattern
+   │     └─────── Definition · variableName.definition   in Module › ValueDeclaration
+25 │ brokenRecord = { n: 1
+   │ └──────────┤ │ │ ││ │└─ ⚠                                      in Module › ValueDeclaration › Expression › Record
+   │            │ │ │ ││ └── Number · number                        in Module › ValueDeclaration › Expression › Record › Field
+   │            │ │ │ │└──── Operator · operator                    in Module › ValueDeclaration › Expression › Record › Field
+   │            │ │ │ └───── Property · propertyName                in Module › ValueDeclaration › Expression › Record › Field
+   │            │ │ └─────── "{" · punctuation                      in Module › ValueDeclaration › Expression › Record
+   │            │ └───────── Equals · operator                      in Module › ValueDeclaration
+   │            └─────────── Definition · variableName.definition   in Module › ValueDeclaration
+26 │ choose x y = x
+   │ └────┤ │ │ │ └─ VariableName · variableName            in Module › ValueDeclaration › Expression
+   │      │ │ │ └─── Equals · operator                      in Module › ValueDeclaration
+   │      │ │ └───── VariableName · variableName            in Module › ValueDeclaration › Pattern
+   │      │ └─────── VariableName · variableName            in Module › ValueDeclaration › Pattern
+   │      └───────── Definition · variableName.definition   in Module › ValueDeclaration
+27 │ result :: Int
+   │ └────┤ └┤ └─┴─ Constructor · typeName                 in Module › TypeSignature › Type
+   │      │  └───── Annotation · operator                  in Module › TypeSignature
+   │      └──────── Definition · variableName.definition   in Module › TypeSignature
+28 │ result = 42
+   │ └────┤ │ └┴─ Number · number                        in Module › ValueDeclaration › Expression
+   │      │ └──── Equals · operator                      in Module › ValueDeclaration
+   │      └────── Definition · variableName.definition   in Module › ValueDeclaration
+29 │ numberPattern = [1
+   │ └───────────┤ │ ││└─ ⚠                                      in Module › ValueDeclaration › Expression › Array
+   │             │ │ │└── Number · number                        in Module › ValueDeclaration › Expression › Array
+   │             │ │ └─── "[" · punctuation                      in Module › ValueDeclaration › Expression › Array
+   │             │ └───── Equals · operator                      in Module › ValueDeclaration
+   │             └─────── Definition · variableName.definition   in Module › ValueDeclaration
+30 │ isZero 0 = true
+   │ └────┤ │ │ └──┴─ Boolean · bool                         in Module › ValueDeclaration › Expression
+   │      │ │ └────── Equals · operator                      in Module › ValueDeclaration
+   │      │ └──────── Number · number                        in Module › ValueDeclaration › Pattern
+   │      └────────── Definition · variableName.definition   in Module › ValueDeclaration
+31 │ isZero _ = false
+   │ └────┤ │ │ └───┴─ Boolean · bool                         in Module › ValueDeclaration › Expression
+   │      │ │ └─────── Equals · operator                      in Module › ValueDeclaration
+   │      │ └───────── Wildcard · variableName2               in Module › ValueDeclaration › Pattern
+   │      └─────────── Definition · variableName.definition   in Module › ValueDeclaration
+32 │ constructorPattern = (1
+   │ └────────────────┤ │ ││└─ ⚠                                      in Module › ValueDeclaration › Expression › Parenthesized
+   │                  │ │ │└── Number · number                        in Module › ValueDeclaration › Expression › Parenthesized
+   │                  │ │ └─── "(" · punctuation                      in Module › ValueDeclaration › Expression › Parenthesized
+   │                  │ └───── Equals · operator                      in Module › ValueDeclaration
+   │                  └─────── Definition · variableName.definition   in Module › ValueDeclaration
+33 │ unwrap (Just x) = x
+   │ └────┤ │└──┤ ││ │ └─ VariableName · variableName            in Module › ValueDeclaration › Expression
+   │      │ │   │ ││ └─── Equals · operator                      in Module › ValueDeclaration
+   │      │ │   │ │└───── ")" · punctuation                      in Module › ValueDeclaration › Pattern › Parenthesized
+   │      │ │   │ └────── VariableName · variableName            in Module › ValueDeclaration › Pattern › Parenthesized
+   │      │ │   └──────── Constructor · typeName                 in Module › ValueDeclaration › Pattern › Parenthesized
+   │      │ └──────────── "(" · punctuation                      in Module › ValueDeclaration › Pattern › Parenthesized
+   │      └────────────── Definition · variableName.definition   in Module › ValueDeclaration
+34 │ unwrap Nothing = 0
+   │ └────┤ └─────┤ │ └─ Number · number                        in Module › ValueDeclaration › Expression
+   │      │       │ └─── Equals · operator                      in Module › ValueDeclaration
+   │      │       └───── Constructor · typeName                 in Module › ValueDeclaration › Pattern
+   │      └───────────── Definition · variableName.definition   in Module › ValueDeclaration
+35 │ recordPattern = { n: 1
+   │ └───────────┤ │ │ ││ │└─ ⚠                                      in Module › ValueDeclaration › Expression › Record
+   │             │ │ │ ││ └── Number · number                        in Module › ValueDeclaration › Expression › Record › Field
+   │             │ │ │ │└──── Operator · operator                    in Module › ValueDeclaration › Expression › Record › Field
+   │             │ │ │ └───── Property · propertyName                in Module › ValueDeclaration › Expression › Record › Field
+   │             │ │ └─────── "{" · punctuation                      in Module › ValueDeclaration › Expression › Record
+   │             │ └───────── Equals · operator                      in Module › ValueDeclaration
+   │             └─────────── Definition · variableName.definition   in Module › ValueDeclaration
+36 │ getX { x } = x
+   │ └──┤ │ │ │ │ └─ VariableName · variableName            in Module › ValueDeclaration › Expression
+   │    │ │ │ │ └─── Equals · operator                      in Module › ValueDeclaration
+   │    │ │ │ └───── "}" · punctuation                      in Module › ValueDeclaration › Pattern › Record
+   │    │ │ └─────── Property · propertyName                in Module › ValueDeclaration › Pattern › Record › Field
+   │    │ └───────── "{" · punctuation                      in Module › ValueDeclaration › Pattern › Record
+   │    └─────────── Definition · variableName.definition   in Module › ValueDeclaration
+37 │ getX _ = 0
+   │ └──┤ │ │ └─ Number · number                        in Module › ValueDeclaration › Expression
+   │    │ │ └─── Equals · operator                      in Module › ValueDeclaration
+   │    │ └───── Wildcard · variableName2               in Module › ValueDeclaration › Pattern
+   │    └─────── Definition · variableName.definition   in Module › ValueDeclaration
+38 │ arrayPattern = [1
+   │ └──────────┤ │ ││└─ ⚠                                      in Module › ValueDeclaration › Expression › Array
+   │            │ │ │└── Number · number                        in Module › ValueDeclaration › Expression › Array
+   │            │ │ └─── "[" · punctuation                      in Module › ValueDeclaration › Expression › Array
+   │            │ └───── Equals · operator                      in Module › ValueDeclaration
+   │            └─────── Definition · variableName.definition   in Module › ValueDeclaration
+39 │ single [x] = x
+   │ └────┤ │││ │ └─ VariableName · variableName            in Module › ValueDeclaration › Expression
+   │      │ │││ └─── Equals · operator                      in Module › ValueDeclaration
+   │      │ ││└───── "]" · punctuation                      in Module › ValueDeclaration › Pattern › Array
+   │      │ │└────── VariableName · variableName            in Module › ValueDeclaration › Pattern › Array
+   │      │ └─────── "[" · punctuation                      in Module › ValueDeclaration › Pattern › Array
+   │      └───────── Definition · variableName.definition   in Module › ValueDeclaration
+40 │ single _ = 0
+   │ └────┤ │ │ └─ Number · number                        in Module › ValueDeclaration › Expression
+   │      │ │ └─── Equals · operator                      in Module › ValueDeclaration
+   │      │ └───── Wildcard · variableName2               in Module › ValueDeclaration › Pattern
+   │      └─────── Definition · variableName.definition   in Module › ValueDeclaration
