@@ -1,0 +1,61 @@
+@top Document { (Pragma | Import)* Annotation* ObjectDefinition }
+
+Pragma { kw<"pragma"> Identifier (":" Identifier ("," Identifier)*)? ";"? }
+Import { kw<"import"> (ModuleName Version? | String) (kw<"as"> TypeName)? ";"? }
+ModuleName { Identifier ("." Identifier)* }
+Annotation { "@" Type ObjectBody }
+ObjectDefinition { Type (kw<"on"> PropertyPath)? ObjectBody }
+ObjectBody { "{" (Annotation* member ";"?)* "}" }
+
+member {
+  ObjectDefinition | Binding | Property | Signal | Method | Enum | InlineComponent | Required
+}
+
+Binding { PropertyPath ":" value }
+PropertyPath { PropertyName ("." PropertyName)* }
+Property {
+  (kw<"default"> | kw<"readonly"> | kw<"required">)*
+  kw<"property"> Type PropertyName (":" value)?
+}
+Required { kw<"required"> PropertyName }
+Type { TypeName ("." TypeName)* ("<" Type ">")? }
+value { objectStart (ObjectDefinition | ObjectArray) | ScriptValue }
+ObjectArray { "[" ObjectDefinition ("," ObjectDefinition)* ","? "]" }
+InlineComponent { kw<"component"> TypeName ":" ObjectDefinition }
+Enum { kw<"enum"> TypeName "{" EnumMember ("," EnumMember)* ","? "}" }
+EnumMember { Identifier ("=" "-"? Number)? }
+Signal { kw<"signal"> PropertyName ("(" (SignalParameter ("," SignalParameter)*)? ")")? }
+SignalParameter { Type VariableDefinition | VariableDefinition ":" Type }
+Method { kw<"function"> PropertyName "(" (RestParameter | Parameter ("," Parameter)* ("," RestParameter)?)? ")" (":" Type)? MethodBody }
+Parameter { VariableDefinition (":" Type)? ("=" DefaultValue)? }
+RestParameter { "..." VariableDefinition (":" Type)? }
+
+Identifier { word }
+TypeName { word ~path }
+PropertyName { word ~path }
+VariableDefinition { word ~path }
+kw<term> { @extend[@name=Keyword]<word, term> }
+
+@skip { space | LineComment | BlockComment }
+
+@external tokens script from "./tokens.ts" { ScriptValue, objectStart }
+@external tokens initializer from "./tokens.ts" { DefaultValue }
+@external tokens method from "./tokens.ts" { MethodBody }
+
+@tokens {
+  "..." "{" "}" "[" "]" "(" ")" "<" ">" "@" "." "=" "-" ":" ";" ","
+  space { $[ \t\n\r\u{b}\u{c}\u{a0}\u{feff}]+ }
+  LineComment { "//" ![\n\r]* }
+  BlockComment { "/*" (![*] | "*" ![/])* "*"+ "/" }
+  letter { @asciiLetter | $[_$\u{c0}-\u{fefe}\u{ff00}-\u{ffff}] }
+  word { letter (letter | @digit)* }
+  Version { @digit+ ("." @digit+)? }
+  Number { @digit+ | "0" $[xX] (@digit | $[a-fA-F])+ }
+  String {
+    '"' (!["\\\n\r] | "\\" _)* '"' |
+    "'" (!['\\\n\r] | "\\" _)* "'"
+  }
+}
+
+@detectDelim
+@external propSource qmlHighlighting from "./highlight.ts"
