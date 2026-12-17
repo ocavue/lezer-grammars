@@ -1,0 +1,80 @@
+@top Document { (Expression? separator)* Expression? }
+
+@skip { space | Comment | Continuation }
+
+separator { newline | ";" }
+Expression { Assignment | replacements }
+Assignment { replacements (assignOp newline* replacements)+ }
+assignOp {
+  @specialize[@name=AssignOp]<Operator, "=" | ":=" | "^=" | "^:=" | "+=" | "-=" | "*=" | "/=" | "//=">
+}
+
+replacements { rules | ReplaceAll }
+ReplaceAll { rules (replaceOp newline* rules)+ }
+replaceOp { @specialize[@name=ReplaceOp]<Operator, "/." | "//."> }
+
+rules { value | Rule }
+Rule { value (ruleOp newline* value)+ }
+ruleOp { @specialize[@name=RuleOp]<Operator, "->" | ":>" | "→"> }
+value { term+ | Function (Arguments | Part)* term* }
+Function { term+ @specialize[@name=FunctionOp]<Operator, "&"> }
+
+term { Call | atom | Operator | Span }
+Call { atom (Arguments | Part | Derivative)+ }
+Arguments { "[" body "]" }
+Part { "[" "[" body "]" "]" | "〚" body "〛" }
+List { "{" body "}" }
+Association { "<|" body "|>" }
+Group { "(" body ")" }
+body { (Expression? ("," | separator))* Expression? }
+
+atom {
+  Symbol | Pattern | Number | String | Slot | SlotSequence | Out |
+  List | Association | Group | bool | constant
+}
+bool { @specialize[@name=Boolean]<Symbol, "True" | "False"> }
+constant { @specialize[@name=Constant]<Symbol, "Pi" | "Infinity" | "Null" | "E" | "I" | "Automatic" | "All" | "None"> }
+
+@external tokens comments from "./tokens.ts" { Comment }
+
+@tokens {
+  space { $[ \t\u{B}\u{C}\u{a0}\u{feff}]+ }
+  newline { $[\r\n]+ }
+  Continuation { "\\" "\r"? "\n" }
+  letter { @asciiLetter | "$" | $[\u{c0}-\u{1fff}\u{2100}-\u{218f}\u{3040}-\u{d7ff}\u{e000}-\u{fdff}] |
+           "\\[" @asciiLetter (@asciiLetter | @digit)* "]" }
+  name { letter (letter | @digit)* }
+  Symbol { "`"? name ("`" name)* }
+  Pattern { Symbol? ("_." | ("_" | "__" | "___") Symbol?) }
+  Slot { "#" (@digit+ | name)? }
+  SlotSequence { "##" @digit* }
+  Out { "%"+ | "%" @digit+ }
+  decimal { @digit+ ("." @digit*)? | "." @digit+ }
+  radix { @digit | @asciiLetter }
+  Number {
+    (decimal | @digit+ "^^" (radix+ ("." radix*)? | "." radix+))
+    ("`" ("`"? $[+\-]? decimal)?)?
+    ("*^" $[+\-]? @digit+)?
+  }
+  String { '"' (!["\\] | "\\" _)* '"' }
+  Span { ";;" }
+  Derivative { "'"+ }
+  Operator {
+    "=" | ":=" | "^=" | "^:=" | "+=" | "-=" | "*=" | "/=" | "//=" |
+    "->" | ":>" | $[\u{2190}-\u{22ff}] |
+    $[+\-*/^!:<>?@&|~.\\] |
+    "==" | "===" | "=!=" | "!=" | "<=" | ">=" | "&&" | "||" | "!!" |
+    "++" | "--" | "**" | "<>" | "~~" | ".." | "..." | "::" |
+    "/." | "//." | "/;" | "/:" | "/@" | "//@" | "@@" | "@@@" | "@*" |
+    "//" | "/*" | "<<" | ">>" | ">>>" | "=."
+  }
+  "(" ")" "[" "]" "{" "}" "," ";" "<|" "|>" "〚" "〛"
+  @precedence { Pattern, Symbol, Operator }
+  @precedence { Number, Operator }
+  @precedence { "<|", "|>", Operator }
+  @precedence { Span, ";" }
+  @precedence { SlotSequence, Slot }
+  @precedence { Continuation, Operator }
+}
+
+@external propSource wolframHighlighting from "./highlight.ts"
