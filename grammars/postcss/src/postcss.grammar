@@ -94,9 +94,10 @@ AtRule {
 
 parameter {
   KeywordQuery { identifier } | VariableName | NumberLiteral | StringLiteral |
-  ColorLiteral { hashNameColor } | CallExpression { Callee { callee } ArgList { "(" parameter* ")" } } | PlaceholderSelector |
+  ColorLiteral { hashNameColor } | PlaceholderSelector | CallLiteral |
+  CallExpression { Callee { callee } ArgList { "(" parameter* ")" } } |
   "(" parameter* ")" | "[" parameter* "]" |
-  "," | ":" | "." | CompareOp | BinOp | NestingSelector
+  "," | ":" | "." | CompareOp | inequality | BinOp | NestingSelector
 }
 
 Block[@dynamicPrecedence=1] { "{" blockContent "}" }
@@ -245,7 +246,9 @@ queryCalleeKw<name> { @specialize[@name={name}]<QueryCallee, name> }
 
 atKw<name> { @specialize[@name={name}]<AtKeyword, "@" name> }
 
-Important { "!" ("important" | "default" | "global") }
+@external tokens flag from "./tokens.ts" { bang }
+
+Important { bang ("important" | "default" | "global") }
 
 @external tokens descendant from "./tokens.ts" {
   descendantOp
@@ -281,6 +284,8 @@ Important { "!" ("important" | "default" | "global") }
 
   ChildOp { ">" ">"? }
 
+  inequality[@name=CompareOp] { "!=" }
+
   CompareOp { $[<>] "="? | "=" }
 
   SiblingOp { "~" | "+" }
@@ -295,7 +300,9 @@ Important { "!" ("important" | "default" | "global") }
 
   @precedence { whitespace, ParenthesizedContent, "/*" }
 
-  hashName { "#" ($[-_a-zA-Z0-9\u{a1}-\u{10ffff}] | "\\" ![\n])+ }
+  hashChar { $[-_a-zA-Z0-9\u{a1}-\u{10ffff}] }
+
+  hashName { "#" ("$(" hashChar+ ")" | hashChar | "\\" ![\n])+ }
 
   numberLiteralInner { ("+" | "-")? (@digit+ ("." @digit*)? | "." @digit+) (("e" | "E") ("+" | "-")? @digit+)? }
 

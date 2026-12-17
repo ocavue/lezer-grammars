@@ -26,3 +26,5 @@ export const DIGIT_9 = 57
 export const LOWERCASE_F = 102
 export const UPPERCASE_F = 70
 export const SPACE = 32
+export const BANG = 33
+export const EQUALS = 61

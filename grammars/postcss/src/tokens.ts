@@ -14,6 +14,8 @@ import {
   UPPERCASE_F,
   SPACE,
   COLON,
+  BANG,
+  EQUALS,
   PAREN_OPEN,
   UNDERSCORE,
   BRACKET_OPEN,
@@ -113,6 +115,7 @@ export const descendant: ExternalTokenizer = new ExternalTokenizer((input) => {
       isAlpha(next) ||
       next == UNDERSCORE ||
       next == HASH ||
+      (next === DOLLAR && input.peek(1) === PAREN_OPEN) ||
       next == PERIOD ||
       next == ASTERISK ||
       next == BRACKET_OPEN ||
@@ -148,3 +151,7 @@ export function hashColor(name: unknown, _stack: unknown): number {
     ? terms.hashNameColor
     : -1
 }
+
+export const flag: ExternalTokenizer = new ExternalTokenizer((input) => {
+  if (input.next === BANG && input.peek(1) !== EQUALS) input.acceptToken(terms.bang, 1)
+})
