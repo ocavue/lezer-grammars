@@ -1,4 +1,4 @@
-@top Module { newline* (statement newline+)* statement? }
+@top Module { statements<statement> }
 
 @context indentation from "./tokens.ts"
 @external tokens layout from "./tokens.ts" { indent, dedent, newline }
@@ -6,21 +6,29 @@
 
 @skip { space }
 
+statements<entry> { separator* (entry separator+)* entry? }
+separator { newline | ";" }
+
 statement {
   RoutineDeclaration | VariableDeclaration | TypeDeclaration |
   ImportStatement | ControlStatement | ExpressionStatement
 }
 
 RoutineDeclaration { RoutineKeyword ((Definition | other) item*)? Block* }
-VariableDeclaration { BindingKeyword ((Definition | other) item*)? Block* }
-TypeDeclaration { TypeKeyword ((TypeDefinition | other) item*)? Block* }
+VariableDeclaration { BindingKeyword (BindingSection | binding<Definition>)? }
+BindingSection { indent statements<Binding> dedent }
+Binding { binding<Definition> }
+TypeDeclaration { TypeKeyword (TypeSection | binding<TypeDefinition>)? }
+TypeSection { indent statements<TypeBinding> dedent }
+TypeBinding { binding<TypeDefinition> }
+binding<name> { (name | other) item* Block* }
 ImportStatement { ImportKeyword item* Block* }
 ControlStatement { ControlKeyword item* Block* }
 ExpressionStatement { atom item* Block* }
 
 Definition { identifier | QuotedIdentifier }
 TypeDefinition { identifier | QuotedIdentifier }
-Block { indent (statement newline+)* statement? dedent }
+Block { indent statements<statement> dedent }
 
 item { reference | other }
 other { value | RoutineKeyword | BindingKeyword | TypeKeyword | ImportKeyword | ControlKeyword }
@@ -38,7 +46,7 @@ Dot { @specialize<Operator, "."> }
 value {
   Number | String | Character | Boolean | Nil |
   Keyword | WordOperator | Operator | Dot | Comment | DocComment |
-  Parenthesized | BracketList | SetOrTable | Pragma | "," | ";"
+  Parenthesized | BracketList | SetOrTable | Pragma | ","
 }
 
 VariableName { identifier }
@@ -46,7 +54,7 @@ Parenthesized { "(" contents ")" }
 BracketList { "[" contents "]" }
 SetOrTable { "{" contents "}" }
 Pragma { "{." contents ".}" }
-contents { (item | lineBreak)* }
+contents { (item | lineBreak | ";")* }
 
 @external specialize {identifier} specialize from "./tokens.ts" {
   RoutineKeyword, BindingKeyword, TypeKeyword, ImportKeyword, ControlKeyword,
@@ -57,14 +65,15 @@ contents { (item | lineBreak)* }
   "(" ")" "[" "]" "{" "}" "{." ".}" "," ";"
   space { $[ \t\u{c}\u{b}\u{feff}]+ }
   lineBreak { $[\r\n]+ }
-  identifier { $[a-zA-Z_\u{80}-\u{fefe}\u{ff00}-\u{10ffff}] $[a-zA-Z_0-9\u{80}-\u{fefe}\u{ff00}-\u{10ffff}]* }
+  letter { $[a-zA-Z_] | ![\u{0}-\u{7f}\u{feff}±×∘∙∧∨∩∪⊓⊔⊕⊖⊗⊘⊙⊛⊞⊟⊠⊡■□★☆⟇⟑⩓⩔] }
+  identifier { letter (letter | @digit)* }
   digits { @digit $[0-9_]* }
   Number {
     ("0" ($[xX] $[0-9a-fA-F_]+ | $[bB] $[01_]+ | $[oO] $[0-7_]+) |
      digits ("." digits)? ($[eE] $[+\-]? digits)?)
     ("'" $[a-zA-Z0-9_]+ | $[uUiIfFdD] @digit*)?
   }
-  Operator { $[+\-*/\\<>!?^.|=%&$@~:]+ }
+  Operator { $[+\-*/\\<>!?^.|=%&$@~:±×∘∙∧∨∩∪⊓⊔⊕⊖⊗⊘⊙⊛⊞⊟⊠⊡■□★☆⟇⟑⩓⩔]+ }
   @precedence { ".}", Operator }
   @precedence { "{.", "{" }
 }

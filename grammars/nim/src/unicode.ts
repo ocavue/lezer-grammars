@@ -17,3 +17,5 @@ export const BACKTICK = 96
 export const LOWER_A = 97
 export const LOWER_Z = 122
 export const NON_ASCII = 128
+export const LOWER_R = 114
+export const UPPER_R = 82

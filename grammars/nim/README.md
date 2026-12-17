@@ -54,7 +54,7 @@ const highlightPlugin = createHighlightPlugin({
 
 ## Credits
 
-- [Nim](https://github.com/nim-lang/Nim/blob/v2.4.4/doc/keywords.txt) by Andreas Rumpf (MIT) supplied the keyword list.
+- [Nim](https://github.com/nim-lang/Nim/blob/v2.4.4/doc/keywords.txt) by Andreas Rumpf (MIT) supplied the keyword list and [Unicode operators](https://github.com/nim-lang/Nim/blob/v2.4.4/compiler/lexer.nim#L862-L908).
 
 ## License
 

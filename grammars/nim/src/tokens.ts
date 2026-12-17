@@ -18,6 +18,8 @@ import {
   CLOSE,
   UNDERSCORE,
   BACKTICK,
+  LOWER_R,
+  UPPER_R,
   LOWER_A,
   LOWER_Z,
   NON_ASCII,
@@ -135,6 +137,9 @@ function word(c: number): boolean {
 }
 
 export const literals: ExternalTokenizer = new ExternalTokenizer((input) => {
+  if ((input.next === LOWER_R || input.next === UPPER_R) && input.peek(1) === QUOTE) {
+    input.advance()
+  }
   const quote = input.next
   if (quote === HASH) return comment(input)
   if (quote !== QUOTE && quote !== APOSTROPHE && quote !== BACKTICK) return
