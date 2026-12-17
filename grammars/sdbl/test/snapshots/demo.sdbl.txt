@@ -1,0 +1,151 @@
+ 1 │ // Find items that need replenishment
+   │ └───────────────────────────────────┴─ Comment · comment
+   │                                        in Program
+ 2 │ SELECT
+   │ └────┴─ Select · keyword
+   │         in Program › Query › SelectStatement
+ 3 │     Stock.Item AS Item,
+   │     └───┤│└──┤ └┤ └──┤└─ "," · punctuation                in Program › Query › SelectStatement
+   │         ││   │  │    └── Name · variableName.definition   in Program › Query › SelectStatement › Field › Alias
+   │         ││   │  └─────── As · keyword                     in Program › Query › SelectStatement › Field › Alias
+   │         ││   └────────── Property · propertyName          in Program › Query › SelectStatement › Field
+   │         │└────────────── "." · operator                   in Program › Query › SelectStatement › Field
+   │         └─────────────── Name · variableName              in Program › Query › SelectStatement › Field
+ 4 │     SUM(Stock.QuantityBalance) AS Available
+   │     └─┤│└───┤│└─────────────┤│ └┤ └───────┴─ Name · variableName.definition   in Program › Query › SelectStatement › Field › Alias
+   │       ││    ││              ││  └─────────── As · keyword                     in Program › Query › SelectStatement › Field › Alias
+   │       ││    ││              │└────────────── ")" · punctuation                in Program › Query › SelectStatement › Field › CallExpression › Arguments
+   │       ││    ││              └─────────────── Property · propertyName          in Program › Query › SelectStatement › Field › CallExpression › Arguments
+   │       ││    │└────────────────────────────── "." · operator                   in Program › Query › SelectStatement › Field › CallExpression › Arguments
+   │       ││    └─────────────────────────────── Name · variableName              in Program › Query › SelectStatement › Field › CallExpression › Arguments
+   │       │└──────────────────────────────────── "(" · punctuation                in Program › Query › SelectStatement › Field › CallExpression › Arguments
+   │       └───────────────────────────────────── FunctionName · variableName      in Program › Query › SelectStatement › Field › CallExpression
+ 5 │ INTO Inventory
+   │ └──┤ └───────┴─ Name · variableName
+   │    └─────────── Into · keyword
+   │                 in Program › Query › SelectStatement › IntoClause
+ 6 │ FROM
+   │ └──┴─ From · keyword
+   │       in Program › Query › SelectStatement › FromClause
+ 7 │     AccumulationRegister.Stock.Balance(&AsOf, Warehouse = &Warehouse) AS Stock
+   │     └──────────────────┤│└───┤│└─────┤│└───┤│ └───────┤ │ └────────┤│ └┤ └───┴─ Name · variableName.definition   in Program › Query › SelectStatement › FromClause › Table › Alias
+   │                        ││    ││      ││    ││         │ │          ││  └─────── As · keyword                     in Program › Query › SelectStatement › FromClause › Table › Alias
+   │                        ││    ││      ││    ││         │ │          │└────────── ")" · punctuation                in Program › Query › SelectStatement › FromClause › Table › Arguments
+   │                        ││    ││      ││    ││         │ │          └─────────── Parameter · variableName2        in Program › Query › SelectStatement › FromClause › Table › Arguments › ComparisonExpression
+   │                        ││    ││      ││    ││         │ └────────────────────── CompareOp · operator             in Program › Query › SelectStatement › FromClause › Table › Arguments › ComparisonExpression
+   │                        ││    ││      ││    ││         └──────────────────────── Name · variableName              in Program › Query › SelectStatement › FromClause › Table › Arguments › ComparisonExpression
+   │                        ││    ││      ││    │└────────────────────────────────── "," · punctuation                in Program › Query › SelectStatement › FromClause › Table › Arguments
+   │                        ││    ││      ││    └─────────────────────────────────── Parameter · variableName2        in Program › Query › SelectStatement › FromClause › Table › Arguments
+   │                        ││    ││      │└──────────────────────────────────────── "(" · punctuation                in Program › Query › SelectStatement › FromClause › Table › Arguments
+   │                        ││    ││      └───────────────────────────────────────── Property · propertyName          in Program › Query › SelectStatement › FromClause › Table › Path
+   │                        ││    │└──────────────────────────────────────────────── "." · operator                   in Program › Query › SelectStatement › FromClause › Table › Path
+   │                        ││    └───────────────────────────────────────────────── Property · propertyName          in Program › Query › SelectStatement › FromClause › Table › Path
+   │                        │└────────────────────────────────────────────────────── "." · operator                   in Program › Query › SelectStatement › FromClause › Table › Path
+   │                        └─────────────────────────────────────────────────────── Name · variableName              in Program › Query › SelectStatement › FromClause › Table › Path
+ 8 │ GROUP BY
+   │ └───┤ └┴─ By · keyword
+   │     └──── Group · keyword
+   │           in Program › Query › SelectStatement › GroupBy
+ 9 │     Stock.Item
+   │     └───┤│└──┴─ Property · propertyName
+   │         │└───── "." · operator
+   │         └────── Name · variableName
+   │                 in Program › Query › SelectStatement › GroupBy
+10 │ INDEX BY
+   │ └───┤ └┴─ By · keyword
+   │     └──── Index · keyword
+   │           in Program › Query › IndexBy
+11 │     Item;
+   │     └──┤└─ ";" · punctuation     in Program
+   │        └── Name · variableName   in Program › Query › IndexBy
+12 │
+13 │ SELECT TOP 50
+   │ └────┤ └─┤ └┴─ Number · number
+   │      │   └──── Top · keyword
+   │      └──────── Select · keyword
+   │                in Program › Query › SelectStatement
+14 │     Items.Description AS Product,
+   │     └───┤│└─────────┤ └┤ └─────┤└─ "," · punctuation                in Program › Query › SelectStatement
+   │         ││          │  │       └── Name · variableName.definition   in Program › Query › SelectStatement › Field › Alias
+   │         ││          │  └────────── As · keyword                     in Program › Query › SelectStatement › Field › Alias
+   │         ││          └───────────── Property · propertyName          in Program › Query › SelectStatement › Field
+   │         │└──────────────────────── "." · operator                   in Program › Query › SelectStatement › Field
+   │         └───────────────────────── Name · variableName              in Program › Query › SelectStatement › Field
+15 │     Items.MinimumStock - ISNULL(Inventory.Available, 0) AS Shortage
+   │     └───┤│└──────────┤ │ └────┤│└───────┤│└───────┤│ ││ └┤ └──────┴─ Name · variableName.definition   in Program › Query › SelectStatement › Field › Alias
+   │         ││           │ │      ││        ││        ││ ││  └────────── As · keyword                     in Program › Query › SelectStatement › Field › Alias
+   │         ││           │ │      ││        ││        ││ │└───────────── ")" · punctuation                in Program › Query › SelectStatement › Field › AddExpression › CallExpression › Arguments
+   │         ││           │ │      ││        ││        ││ └────────────── Number · number                  in Program › Query › SelectStatement › Field › AddExpression › CallExpression › Arguments
+   │         ││           │ │      ││        ││        │└──────────────── "," · punctuation                in Program › Query › SelectStatement › Field › AddExpression › CallExpression › Arguments
+   │         ││           │ │      ││        ││        └───────────────── Property · propertyName          in Program › Query › SelectStatement › Field › AddExpression › CallExpression › Arguments
+   │         ││           │ │      ││        │└────────────────────────── "." · operator                   in Program › Query › SelectStatement › Field › AddExpression › CallExpression › Arguments
+   │         ││           │ │      ││        └─────────────────────────── Name · variableName              in Program › Query › SelectStatement › Field › AddExpression › CallExpression › Arguments
+   │         ││           │ │      │└──────────────────────────────────── "(" · punctuation                in Program › Query › SelectStatement › Field › AddExpression › CallExpression › Arguments
+   │         ││           │ │      └───────────────────────────────────── FunctionName · variableName      in Program › Query › SelectStatement › Field › AddExpression › CallExpression
+   │         ││           │ └──────────────────────────────────────────── AddOp · operator                 in Program › Query › SelectStatement › Field › AddExpression
+   │         ││           └────────────────────────────────────────────── Property · propertyName          in Program › Query › SelectStatement › Field › AddExpression
+   │         │└────────────────────────────────────────────────────────── "." · operator                   in Program › Query › SelectStatement › Field › AddExpression
+   │         └─────────────────────────────────────────────────────────── Name · variableName              in Program › Query › SelectStatement › Field › AddExpression
+16 │ FROM
+   │ └──┴─ From · keyword
+   │       in Program › Query › SelectStatement › FromClause
+17 │     Catalog.Items AS Items
+   │     └─────┤│└───┤ └┤ └───┴─ Name · variableName.definition   in Program › Query › SelectStatement › FromClause › Table › Alias
+   │           ││    │  └─────── As · keyword                     in Program › Query › SelectStatement › FromClause › Table › Alias
+   │           ││    └────────── Property · propertyName          in Program › Query › SelectStatement › FromClause › Table › Path
+   │           │└─────────────── "." · operator                   in Program › Query › SelectStatement › FromClause › Table › Path
+   │           └──────────────── Name · variableName              in Program › Query › SelectStatement › FromClause › Table › Path
+18 │     LEFT JOIN Inventory AS Inventory
+   │     └──┤ └──┤ └───────┤ └┤ └───────┴─ Name · variableName.definition   in Program › Query › SelectStatement › FromClause › JoinClause › Table › Alias
+   │        │    │         │  └─────────── As · keyword                     in Program › Query › SelectStatement › FromClause › JoinClause › Table › Alias
+   │        │    │         └────────────── Name · variableName              in Program › Query › SelectStatement › FromClause › JoinClause › Table › Path
+   │        │    └──────────────────────── Join · keyword                   in Program › Query › SelectStatement › FromClause › JoinClause
+   │        └───────────────────────────── Left · keyword                   in Program › Query › SelectStatement › FromClause › JoinClause
+19 │     ON Items.Ref = Inventory.Item
+   │     └┤ └───┤│└─┤ │ └───────┤│└──┴─ Property · propertyName   in Program › Query › SelectStatement › FromClause › JoinClause › ComparisonExpression
+   │      │     ││  │ │         │└───── "." · operator            in Program › Query › SelectStatement › FromClause › JoinClause › ComparisonExpression
+   │      │     ││  │ │         └────── Name · variableName       in Program › Query › SelectStatement › FromClause › JoinClause › ComparisonExpression
+   │      │     ││  │ └──────────────── CompareOp · operator      in Program › Query › SelectStatement › FromClause › JoinClause › ComparisonExpression
+   │      │     ││  └────────────────── Property · propertyName   in Program › Query › SelectStatement › FromClause › JoinClause › ComparisonExpression
+   │      │     │└───────────────────── "." · operator            in Program › Query › SelectStatement › FromClause › JoinClause › ComparisonExpression
+   │      │     └────────────────────── Name · variableName       in Program › Query › SelectStatement › FromClause › JoinClause › ComparisonExpression
+   │      └──────────────────────────── On · keyword              in Program › Query › SelectStatement › FromClause › JoinClause
+20 │ WHERE
+   │ └───┴─ Where · keyword
+   │        in Program › Query › SelectStatement › WhereClause
+21 │     NOT Items.IsFolder
+   │     └─┤ └───┤│└──────┴─ Property · propertyName
+   │       │     │└───────── "." · operator
+   │       │     └────────── Name · variableName
+   │       └──────────────── Not · keyword
+   │                         in Program › Query › SelectStatement › WhereClause › AndExpression › NotExpression
+22 │     AND Items.MinimumStock > ISNULL(Inventory.Available, 0)
+   │     └─┤ └───┤│└──────────┤ │ └────┤│└───────┤│└───────┤│ │└─ ")" · punctuation             in Program › Query › SelectStatement › WhereClause › AndExpression › ComparisonExpression › CallExpression › Arguments
+   │       │     ││           │ │      ││        ││        ││ └── Number · number               in Program › Query › SelectStatement › WhereClause › AndExpression › ComparisonExpression › CallExpression › Arguments
+   │       │     ││           │ │      ││        ││        │└──── "," · punctuation             in Program › Query › SelectStatement › WhereClause › AndExpression › ComparisonExpression › CallExpression › Arguments
+   │       │     ││           │ │      ││        ││        └───── Property · propertyName       in Program › Query › SelectStatement › WhereClause › AndExpression › ComparisonExpression › CallExpression › Arguments
+   │       │     ││           │ │      ││        │└────────────── "." · operator                in Program › Query › SelectStatement › WhereClause › AndExpression › ComparisonExpression › CallExpression › Arguments
+   │       │     ││           │ │      ││        └─────────────── Name · variableName           in Program › Query › SelectStatement › WhereClause › AndExpression › ComparisonExpression › CallExpression › Arguments
+   │       │     ││           │ │      │└──────────────────────── "(" · punctuation             in Program › Query › SelectStatement › WhereClause › AndExpression › ComparisonExpression › CallExpression › Arguments
+   │       │     ││           │ │      └───────────────────────── FunctionName · variableName   in Program › Query › SelectStatement › WhereClause › AndExpression › ComparisonExpression › CallExpression
+   │       │     ││           │ └──────────────────────────────── CompareOp · operator          in Program › Query › SelectStatement › WhereClause › AndExpression › ComparisonExpression
+   │       │     ││           └────────────────────────────────── Property · propertyName       in Program › Query › SelectStatement › WhereClause › AndExpression › ComparisonExpression
+   │       │     │└────────────────────────────────────────────── "." · operator                in Program › Query › SelectStatement › WhereClause › AndExpression › ComparisonExpression
+   │       │     └─────────────────────────────────────────────── Name · variableName           in Program › Query › SelectStatement › WhereClause › AndExpression › ComparisonExpression
+   │       └───────────────────────────────────────────────────── And · keyword                 in Program › Query › SelectStatement › WhereClause › AndExpression
+23 │ ORDER BY
+   │ └───┤ └┴─ By · keyword
+   │     └──── Order · keyword
+   │           in Program › Query › OrderBy
+24 │     Shortage DESC,
+   │     └──────┤ └──┤└─ "," · punctuation     in Program › Query › OrderBy
+   │            │    └── Desc · keyword        in Program › Query › OrderBy › SortKey
+   │            └─────── Name · variableName   in Program › Query › OrderBy › SortKey
+25 │     Product;
+   │     └─────┤└─ ";" · punctuation     in Program
+   │           └── Name · variableName   in Program › Query › OrderBy › SortKey
+26 │
+27 │ DROP Inventory;
+   │ └──┤ └───────┤└─ ";" · punctuation     in Program
+   │    │         └── Name · variableName   in Program › DropStatement
+   │    └──────────── Drop · keyword        in Program › DropStatement

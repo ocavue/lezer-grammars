@@ -1,0 +1,147 @@
+@top Program { (statement (";" statement)* ";"?)? }
+
+statement { Query | DropStatement }
+DropStatement { Drop Name }
+Query { SelectStatement (Union All? SelectStatement)* OrderBy? Autoorder? Totals* IndexBy? }
+SelectStatement {
+  Select (Allowed | Distinct | Top Number)* projection FromClause?
+  WhereClause? GroupBy? HavingClause? ForUpdate?
+}
+
+projection { fields<projectionStar> IntoClause? }
+fields<star> { Field<star> ("," Field<star>)* }
+Field<star> { star | expression Alias? }
+Alias { As? Name }
+IntoClause { (Into | Append To?) Name }
+fromKeyword[@dynamicPrecedence=10] { From }
+FromClause[@dynamicPrecedence=10] { fromKeyword source ("," source)* }
+source { Table JoinClause* }
+Table { (Path Arguments? | Parameter | Subquery) Alias? }
+JoinClause { (Inner | (Left | Right | Full) Outer?)? Join source On expression }
+Subquery { "(" Query ")" }
+WhereClause { Where expression }
+GroupBy { Group By (GroupingSets | expressions) }
+GroupingSets { Grouping Sets "(" (expression | EmptySet) ("," (expression | EmptySet))* ")" }
+EmptySet { "(" ")" }
+HavingClause { Having expression }
+ForUpdate { For Update (Of? Path ("," Path)*)? }
+OrderBy { Order By SortKey ("," SortKey)* }
+SortKey { expression Hierarchy? (Asc | Desc)? }
+IndexBy { Index By (expressions Unique? | Sets "(" IndexSet ("," IndexSet)* ")") }
+IndexSet { Tuple Unique? }
+Totals { TotalsKeyword (Overall | fields<"*">? By TotalKey ("," TotalKey)*) }
+TotalKey { Overall | expression (Only? Hierarchy | Periods Arguments)? Alias? }
+
+expressions { expression ("," expression)* }
+expression { andExpr | OrExpression }
+OrExpression { andExpr (Or andExpr)+ }
+andExpr { negation | AndExpression }
+AndExpression { negation (And negation)+ }
+negation { NotExpression | predicate }
+NotExpression { Not negation }
+predicate { sum | ComparisonExpression }
+ComparisonExpression {
+  sum (CompareOp sum | Is Not? Null | Refs Path |
+       Not? (Between sum And sum | Like sum (Escape sum)? | In InHierarchy? (Subquery | Tuple | Parameter)))
+}
+sum { product | AddExpression }
+AddExpression { product (AddOp product)+ }
+product { unary | MultiplyExpression }
+MultiplyExpression { unary (("*" | "/") unary)+ }
+unary { UnaryExpression | value }
+UnaryExpression { AddOp unary }
+value {
+  Number | Date | String | Boolean | Null | Undefined |
+  (Parameter | Name | CallExpression | CastExpression | CaseExpression | Tuple | Subquery)
+    ("." Property Arguments?)* ("." ("*" | NestedFields))?
+}
+Tuple { "(" expressions ")" }
+NestedFields { "(" fields<"*"> ")" }
+CallExpression { FunctionName Arguments }
+FunctionName { identifier }
+Arguments { "(" (Distinct expression | "*" | expression? ("," expression?)*) ")" }
+CastExpression { Cast "(" expression As Path Arguments? ")" }
+CaseExpression { Case expression? WhenClause+ (Else expression)? End }
+WhenClause { When expression Then expression }
+Path { Name ("." Property)* }
+Property { identifier }
+Name { identifier }
+
+@skip { space | Comment }
+@tokens {
+  space { (@whitespace | "\u{feff}")+ }
+  Comment { "//" ![\n\r]* }
+  @precedence { Comment, "/" }
+  letter { $[a-zA-Z_\u{400}-\u{4ff}] }
+  projectionStar[@name="*"] { "*" }
+  identifier[@export] { letter (letter | @digit)* }
+  Parameter { "&" identifier }
+  Number { @digit+ ("." @digit+)? }
+  Date { "'" @digit+ "'" }
+  String { '"' (!["] | '""')* '"' }
+  AddOp { "+" | "-" }
+  CompareOp { "=" | "<>" | "<" | ">" | "<=" | ">=" }
+  "(" ")" "." "," ";" "*" "/"
+}
+@detectDelim
+@external propSource sdblHighlighting from "./highlight.ts"
+@external specialize { identifier } keyword from "./tokens.ts" {
+  Select,
+  Allowed,
+  Distinct,
+  Top,
+  As,
+  Into,
+  From,
+  Where,
+  Group,
+  By,
+  Having,
+  Order,
+  Autoorder,
+  Asc,
+  Desc,
+  TotalsKeyword,
+  Overall,
+  Only,
+  Hierarchy,
+  Periods,
+  Index,
+  Drop,
+  Union,
+  All,
+  For,
+  Update,
+  Of,
+  Join,
+  Inner,
+  Left,
+  Right,
+  Full,
+  Outer,
+  On,
+  And,
+  Or,
+  Not,
+  Like,
+  Escape,
+  Between,
+  Is,
+  In,
+  InHierarchy,
+  Null,
+  Undefined,
+  Boolean,
+  Cast,
+  Case,
+  When,
+  Then,
+  Else,
+  End,
+  Append,
+  To,
+  Unique,
+  Grouping,
+  Sets
+}
+@external extend { identifier } reference from "./tokens.ts" { Refs }
