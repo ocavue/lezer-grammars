@@ -1,0 +1,89 @@
+ 1 │ # Count visits by route.
+   │ └──────────────────────┴─ Comment · comment
+   │                           in Script
+ 2 │ set visits {
+   │ └─┤ └────┤ └─ BracedWord · string   in Script › Command › Word
+   │   │      └─── Text · string         in Script › Command › Word
+   │   └────────── Text · variableName   in Script › Command › CommandName
+ 3 │     /news /home /home
+   │ └───────────────────┴─ BracedWord · string
+   │                        in Script › Command › Word
+ 4 │     /help /home /news
+   │ └───────────────────┴─ BracedWord · string
+   │                        in Script › Command › Word
+ 5 │ }
+   │ └─ BracedWord · string
+   │    in Script › Command › Word
+ 6 │
+ 7 │ proc tally {routes} {
+   │ └──┤ └───┤ └──────┤ └─ BracedWord · string   in Script › Command › Word
+   │    │     │        └─── BracedWord · string   in Script › Command › Word
+   │    │     └──────────── Text · string         in Script › Command › Word
+   │    └────────────────── Text · variableName   in Script › Command › CommandName
+ 8 │     set counts {}
+   │ └──────────────└┴─ BracedWord · string   in Script › Command › Word › BracedWord
+   │                 └─ BracedWord · string   in Script › Command › Word
+ 9 │     foreach route $routes {
+   │ └─────────────────────────└─ BracedWord · string   in Script › Command › Word › BracedWord
+   │                           └─ BracedWord · string   in Script › Command › Word
+10 │         dict incr counts $route
+   │ └─────────────────────────────┴─ BracedWord · string   in Script › Command › Word › BracedWord
+   │                               └─ BracedWord · string   in Script › Command › Word
+11 │     }
+   │ └───┴─ BracedWord · string   in Script › Command › Word › BracedWord
+   │     └─ BracedWord · string   in Script › Command › Word
+12 │     return $counts
+   │ └────────────────┴─ BracedWord · string
+   │                     in Script › Command › Word
+13 │ }
+   │ └─ BracedWord · string
+   │    in Script › Command › Word
+14 │
+15 │ set totals [tally $visits]
+   │ └─┤ └────┤ │└───┤ └─────┤└─ CloseBracket · punctuation   in Script › Command › Word › CommandSubstitution
+   │   │      │ │    │       └── Scalar · variableName        in Script › Command › Word › CommandSubstitution › Command › Word › Variable
+   │   │      │ │    └────────── Text · variableName          in Script › Command › Word › CommandSubstitution › Command › CommandName
+   │   │      │ └─────────────── OpenBracket · punctuation    in Script › Command › Word › CommandSubstitution
+   │   │      └───────────────── Text · string                in Script › Command › Word
+   │   └──────────────────────── Text · variableName          in Script › Command › CommandName
+16 │ set routes [lsort [dict keys $totals]]
+   │ └─┤ └────┤ │└───┤ │└──┤ └──┤ └─────┤│└─ CloseBracket · punctuation   in Script › Command › Word › CommandSubstitution
+   │   │      │ │    │ │   │    │       │└── CloseBracket · punctuation   in Script › Command › Word › CommandSubstitution › Command › Word › CommandSubstitution
+   │   │      │ │    │ │   │    │       └─── Scalar · variableName        in Script › Command › Word › CommandSubstitution › Command › Word › CommandSubstitution › Command › Word › Variable
+   │   │      │ │    │ │   │    └─────────── Text · string                in Script › Command › Word › CommandSubstitution › Command › Word › CommandSubstitution › Command › Word
+   │   │      │ │    │ │   └──────────────── Text · variableName          in Script › Command › Word › CommandSubstitution › Command › Word › CommandSubstitution › Command › CommandName
+   │   │      │ │    │ └──────────────────── OpenBracket · punctuation    in Script › Command › Word › CommandSubstitution › Command › Word › CommandSubstitution
+   │   │      │ │    └────────────────────── Text · variableName          in Script › Command › Word › CommandSubstitution › Command › CommandName
+   │   │      │ └─────────────────────────── OpenBracket · punctuation    in Script › Command › Word › CommandSubstitution
+   │   │      └───────────────────────────── Text · string                in Script › Command › Word
+   │   └──────────────────────────────────── Text · variableName          in Script › Command › CommandName
+17 │ puts [format "%-12s %5s" Route Hits]
+   │ └──┤ │└────┤ └─────────┤ └───┤ └──┤└─ CloseBracket · punctuation   in Script › Command › Word › CommandSubstitution
+   │    │ │     │           │     │    └── Text · string                in Script › Command › Word › CommandSubstitution › Command › Word
+   │    │ │     │           │     └─────── Text · string                in Script › Command › Word › CommandSubstitution › Command › Word
+   │    │ │     │           └───────────── String · string              in Script › Command › Word › CommandSubstitution › Command › Word
+   │    │ │     └───────────────────────── Text · variableName          in Script › Command › Word › CommandSubstitution › Command › CommandName
+   │    │ └─────────────────────────────── OpenBracket · punctuation    in Script › Command › Word › CommandSubstitution
+   │    └───────────────────────────────── Text · variableName          in Script › Command › CommandName
+18 │ foreach route $routes {
+   │ └─────┤ └───┤ └─────┤ └─ BracedWord · string     in Script › Command › Word
+   │       │     │       └─── Scalar · variableName   in Script › Command › Word › Variable
+   │       │     └─────────── Text · string           in Script › Command › Word
+   │       └───────────────── Text · variableName     in Script › Command › CommandName
+19 │     set hits [dict get $totals $route]
+   │ └────────────────────────────────────┴─ BracedWord · string
+   │                                         in Script › Command › Word
+20 │     puts [format "%-12s %5d" $route $hits]
+   │ └────────────────────────────────────────┴─ BracedWord · string
+   │                                             in Script › Command › Word
+21 │ }
+   │ └─ BracedWord · string
+   │    in Script › Command › Word
+22 │ puts "Total: [llength $visits]"
+   │ └──┤ └──────┤│└─────┤ └─────┤│└─ String · string              in Script › Command › Word
+   │    │        ││      │       │└── CloseBracket · punctuation   in Script › Command › Word › String › CommandSubstitution
+   │    │        ││      │       └─── Scalar · variableName        in Script › Command › Word › String › CommandSubstitution › Command › Word › Variable
+   │    │        ││      └─────────── Text · variableName          in Script › Command › Word › String › CommandSubstitution › Command › CommandName
+   │    │        │└────────────────── OpenBracket · punctuation    in Script › Command › Word › String › CommandSubstitution
+   │    │        └─────────────────── String · string              in Script › Command › Word
+   │    └──────────────────────────── Text · variableName          in Script › Command › CommandName
