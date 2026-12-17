@@ -1,6 +1,6 @@
 @top Document { line (newline line)* }
 
-line { space? (Comment | statement space?)? }
+line { space? (Comment | statement (boundary statement)* space?)? }
 
 statement { NamespaceDefinition | LiteralDefinition | TypeDefinition | ClassDeclaration }
 
@@ -34,14 +34,17 @@ Coproduct {
   "[" space? (newline space? ((Comment | Option)? newline space?)*)? "]"
 }
 
-Option { Term (space ("<-" space value space?)?)? }
+Option { Term (space "<-" space value)? }
+
+@external tokens declarationBoundary from "./tokens.ts" { boundary }
 
 @tokens {
   "namespace" "literal" "type" "class"
   "::" "*" "?" "->" "<-" "{" "}" "[" "]"
 
   space { $[ \t]+ }
-  newline { "\r"? "\n" }
+  @precedence { newline, space }
+  newline { $[ \t]* "\r"? "\n" }
   Comment { "#" ![\n\r]* }
   letter { $[a-zA-Z] }
   hex { $[a-fA-F0-9] }
@@ -50,7 +53,7 @@ Option { Term (space ("<-" space value space?)?)? }
   Term { identifier ":" (character | "/" | "?")+ }
   NamespaceURI {
     letter (letter | @digit | $[+.\-])* ":"
-    (("//" (character | "[" | "]")+) | "/"? character+) ("/" character+)* $[/?#]
+    (("//" (character | "[" | "]")*) | "/"? character+) ("/" character+)* $[/?#]
   }
 }
 
