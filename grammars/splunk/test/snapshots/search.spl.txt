@@ -1,0 +1,95 @@
+1 │ search index=orders host=api* src=192.0.2.0/24
+  │ └────┤ └───┤│└────┤ └──┤│└─┤│ └─┤│└──────────┴─ Address · literal         in Query › Pipeline › Search › BinaryExpression
+  │      │     ││     │    ││  ││   │└───────────── CompareOp · operator      in Query › Pipeline › Search › BinaryExpression
+  │      │     ││     │    ││  ││   └────────────── Field · propertyName      in Query › Pipeline › Search › BinaryExpression
+  │      │     ││     │    ││  │└────────────────── Suffix · string2          in Query › Pipeline › Search › BinaryExpression › Pattern
+  │      │     ││     │    ││  └─────────────────── Field · propertyName      in Query › Pipeline › Search › BinaryExpression › Pattern
+  │      │     ││     │    │└────────────────────── CompareOp · operator      in Query › Pipeline › Search › BinaryExpression
+  │      │     ││     │    └─────────────────────── Field · propertyName      in Query › Pipeline › Search › BinaryExpression
+  │      │     ││     └──────────────────────────── Field · propertyName      in Query › Pipeline › Search › BinaryExpression
+  │      │     │└────────────────────────────────── CompareOp · operator      in Query › Pipeline › Search › BinaryExpression
+  │      │     └─────────────────────────────────── Field · propertyName      in Query › Pipeline › Search › BinaryExpression
+  │      └───────────────────────────────────────── SearchKeyword · keyword   in Query › Pipeline › Search › Field
+2 │     AND status IN (400, 403, 429) NOT "test account"
+  │     └─┤ └────┤ └┤ │└─┤│ └─┤│ └─┤│ └─┤ └────────────┴─ String · string        in Query › Pipeline › Search
+  │       │      │  │ │  ││   ││   ││   └──────────────── LogicOp · operator     in Query › Pipeline › Search
+  │       │      │  │ │  ││   ││   │└──────────────────── ")" · punctuation      in Query › Pipeline › Search › Group
+  │       │      │  │ │  ││   ││   └───────────────────── Number · number        in Query › Pipeline › Search › Group
+  │       │      │  │ │  ││   │└───────────────────────── "," · punctuation      in Query › Pipeline › Search › Group
+  │       │      │  │ │  ││   └────────────────────────── Number · number        in Query › Pipeline › Search › Group
+  │       │      │  │ │  │└────────────────────────────── "," · punctuation      in Query › Pipeline › Search › Group
+  │       │      │  │ │  └─────────────────────────────── Number · number        in Query › Pipeline › Search › Group
+  │       │      │  │ └────────────────────────────────── "(" · punctuation      in Query › Pipeline › Search › Group
+  │       │      │  └──────────────────────────────────── LogicOp · operator     in Query › Pipeline › Search
+  │       │      └─────────────────────────────────────── Field · propertyName   in Query › Pipeline › Search
+  │       └────────────────────────────────────────────── LogicOp · operator     in Query › Pipeline › Search
+3 │ | fields + host status src
+  │ │ └────┤ │ └──┤ └────┤ └─┴─ Field · propertyName    in Query › Pipeline › Command
+  │ │      │ │    │      └───── Field · propertyName    in Query › Pipeline › Command
+  │ │      │ │    └──────────── Field · propertyName    in Query › Pipeline › Command › UnaryExpression
+  │ │      │ └───────────────── Sign · operator         in Query › Pipeline › Command › UnaryExpression
+  │ │      └─────────────────── CommandName · keyword   in Query › Pipeline › Command
+  │ └────────────────────────── "|" · operator          in Query › Pipeline
+4 │ | search index=x * OR host=y
+  │ │ └────┤ └───┤││ │ └┤ └──┤│└─ Field · propertyName      in Query › Pipeline › Command › BinaryExpression
+  │ │      │     │││ │  │    │└── CompareOp · operator      in Query › Pipeline › Command › BinaryExpression
+  │ │      │     │││ │  │    └─── Field · propertyName      in Query › Pipeline › Command › BinaryExpression
+  │ │      │     │││ │  └──────── LogicOp · operator        in Query › Pipeline › Command
+  │ │      │     │││ └─────────── Star · string2            in Query › Pipeline › Command › Wildcard
+  │ │      │     ││└───────────── Field · propertyName      in Query › Pipeline › Command › BinaryExpression
+  │ │      │     │└────────────── CompareOp · operator      in Query › Pipeline › Command › BinaryExpression
+  │ │      │     └─────────────── Field · propertyName      in Query › Pipeline › Command › BinaryExpression
+  │ │      └───────────────────── SearchKeyword · keyword   in Query › Pipeline › Command › CommandName
+  │ └──────────────────────────── "|" · operator            in Query › Pipeline
+5 │ | search source=/var/log/app* AND (* OR host=api)
+  │ │ └────┤ └────┤│└───────────┤ └─┤ ││ └┤ └──┤│└─┤└─ ")" · punctuation         in Query › Pipeline › Command › Group
+  │ │      │      ││            │   │ ││  │    ││  └── Field · propertyName      in Query › Pipeline › Command › Group › BinaryExpression
+  │ │      │      ││            │   │ ││  │    │└───── CompareOp · operator      in Query › Pipeline › Command › Group › BinaryExpression
+  │ │      │      ││            │   │ ││  │    └────── Field · propertyName      in Query › Pipeline › Command › Group › BinaryExpression
+  │ │      │      ││            │   │ ││  └─────────── LogicOp · operator        in Query › Pipeline › Command › Group
+  │ │      │      ││            │   │ │└────────────── Star · string2            in Query › Pipeline › Command › Group › Wildcard
+  │ │      │      ││            │   │ └─────────────── "(" · punctuation         in Query › Pipeline › Command › Group
+  │ │      │      ││            │   └───────────────── LogicOp · operator        in Query › Pipeline › Command
+  │ │      │      ││            └───────────────────── Path · string2            in Query › Pipeline › Command › BinaryExpression › Pattern
+  │ │      │      │└────────────────────────────────── CompareOp · operator      in Query › Pipeline › Command › BinaryExpression
+  │ │      │      └─────────────────────────────────── Field · propertyName      in Query › Pipeline › Command › BinaryExpression
+  │ │      └────────────────────────────────────────── SearchKeyword · keyword   in Query › Pipeline › Command › CommandName
+  │ └───────────────────────────────────────────────── "|" · operator            in Query › Pipeline
+6 │ | search source=/app.log
+  │ │ └────┤ └────┤│└──────┴─ Path · string2            in Query › Pipeline › Command › BinaryExpression › Pattern
+  │ │      │      │└───────── CompareOp · operator      in Query › Pipeline › Command › BinaryExpression
+  │ │      │      └────────── Field · propertyName      in Query › Pipeline › Command › BinaryExpression
+  │ │      └───────────────── SearchKeyword · keyword   in Query › Pipeline › Command › CommandName
+  │ └──────────────────────── "|" · operator            in Query › Pipeline
+7 │ | search index=x * ```hi``` OR host=y
+  │ │ └────┤ └───┤││ │ └──────┤ └┤ └──┤│└─ Field · propertyName      in Query › Pipeline › Command › BinaryExpression
+  │ │      │     │││ │        │  │    │└── CompareOp · operator      in Query › Pipeline › Command › BinaryExpression
+  │ │      │     │││ │        │  │    └─── Field · propertyName      in Query › Pipeline › Command › BinaryExpression
+  │ │      │     │││ │        │  └──────── LogicOp · operator        in Query › Pipeline › Command
+  │ │      │     │││ │        └─────────── Comment · comment         in Query › Pipeline › Command
+  │ │      │     │││ └──────────────────── Star · string2            in Query › Pipeline › Command › Wildcard
+  │ │      │     ││└────────────────────── Field · propertyName      in Query › Pipeline › Command › BinaryExpression
+  │ │      │     │└─────────────────────── CompareOp · operator      in Query › Pipeline › Command › BinaryExpression
+  │ │      │     └──────────────────────── Field · propertyName      in Query › Pipeline › Command › BinaryExpression
+  │ │      └────────────────────────────── SearchKeyword · keyword   in Query › Pipeline › Command › CommandName
+  │ └───────────────────────────────────── "|" · operator            in Query › Pipeline
+8 │ | append [ search source=/other.log host=api* | eval price=cost* 2 ]
+  │ │ └────┤ │ └────┤ └────┤│└────────┤ └──┤│└─┤│ │ └──┤ └───┤│└──┤│ │ └─ "]" · punctuation         in Query › Pipeline › Command › Subsearch
+  │ │      │ │      │      ││         │    ││  ││ │    │     ││   ││ └─── Number · number           in Query › Pipeline › Command › Subsearch › Pipeline › Command › BinaryExpression › BinaryExpression
+  │ │      │ │      │      ││         │    ││  ││ │    │     ││   │└───── Multiply · operator       in Query › Pipeline › Command › Subsearch › Pipeline › Command › BinaryExpression › BinaryExpression
+  │ │      │ │      │      ││         │    ││  ││ │    │     ││   └────── Field · propertyName      in Query › Pipeline › Command › Subsearch › Pipeline › Command › BinaryExpression › BinaryExpression
+  │ │      │ │      │      ││         │    ││  ││ │    │     │└────────── CompareOp · operator      in Query › Pipeline › Command › Subsearch › Pipeline › Command › BinaryExpression
+  │ │      │ │      │      ││         │    ││  ││ │    │     └─────────── Field · propertyName      in Query › Pipeline › Command › Subsearch › Pipeline › Command › BinaryExpression
+  │ │      │ │      │      ││         │    ││  ││ │    └───────────────── CommandName · keyword     in Query › Pipeline › Command › Subsearch › Pipeline › Command
+  │ │      │ │      │      ││         │    ││  ││ └────────────────────── "|" · operator            in Query › Pipeline › Command › Subsearch › Pipeline
+  │ │      │ │      │      ││         │    ││  │└──────────────────────── Suffix · string2          in Query › Pipeline › Command › Subsearch › Pipeline › Search › BinaryExpression › Pattern
+  │ │      │ │      │      ││         │    ││  └───────────────────────── Field · propertyName      in Query › Pipeline › Command › Subsearch › Pipeline › Search › BinaryExpression › Pattern
+  │ │      │ │      │      ││         │    │└──────────────────────────── CompareOp · operator      in Query › Pipeline › Command › Subsearch › Pipeline › Search › BinaryExpression
+  │ │      │ │      │      ││         │    └───────────────────────────── Field · propertyName      in Query › Pipeline › Command › Subsearch › Pipeline › Search › BinaryExpression
+  │ │      │ │      │      ││         └────────────────────────────────── Path · string2            in Query › Pipeline › Command › Subsearch › Pipeline › Search › BinaryExpression › Pattern
+  │ │      │ │      │      │└──────────────────────────────────────────── CompareOp · operator      in Query › Pipeline › Command › Subsearch › Pipeline › Search › BinaryExpression
+  │ │      │ │      │      └───────────────────────────────────────────── Field · propertyName      in Query › Pipeline › Command › Subsearch › Pipeline › Search › BinaryExpression
+  │ │      │ │      └──────────────────────────────────────────────────── SearchKeyword · keyword   in Query › Pipeline › Command › Subsearch › Pipeline › Search › Field
+  │ │      │ └─────────────────────────────────────────────────────────── "[" · punctuation         in Query › Pipeline › Command › Subsearch
+  │ │      └───────────────────────────────────────────────────────────── CommandName · keyword     in Query › Pipeline › Command
+  │ └──────────────────────────────────────────────────────────────────── "|" · operator            in Query › Pipeline

@@ -1,0 +1,21 @@
+1 │ `orders($region$)`
+  │ └────────────────┴─ Macro · macroName
+  │                     in Query › Pipeline › Search
+2 │ | `normalize(user)`
+  │ │ └───────────────┴─ Macro · macroName   in Query › Pipeline › Command
+  │ └─────────────────── "|" · operator      in Query › Pipeline
+3 │ | lookup owners id AS user OUTPUT team
+  │ │ └────┤ └────┤ └┤ └┤ └──┤ └────┤ └──┴─ Field · propertyName    in Query › Pipeline › Command
+  │ │      │      │  │  │    │      └────── Keyword · keyword       in Query › Pipeline › Command
+  │ │      │      │  │  │    └───────────── Field · propertyName    in Query › Pipeline › Command
+  │ │      │      │  │  └────────────────── Keyword · keyword       in Query › Pipeline › Command
+  │ │      │      │  └───────────────────── Field · propertyName    in Query › Pipeline › Command
+  │ │      │      └──────────────────────── Field · propertyName    in Query › Pipeline › Command
+  │ │      └─────────────────────────────── CommandName · keyword   in Query › Pipeline › Command
+  │ └────────────────────────────────────── "|" · operator          in Query › Pipeline
+4 │ | stats count BY team
+  │ │ └───┤ └───┤ └┤ └──┴─ Field · propertyName    in Query › Pipeline › Command
+  │ │     │     │  └────── Keyword · keyword       in Query › Pipeline › Command
+  │ │     │     └───────── Field · propertyName    in Query › Pipeline › Command
+  │ │     └─────────────── CommandName · keyword   in Query › Pipeline › Command
+  │ └───────────────────── "|" · operator          in Query › Pipeline
