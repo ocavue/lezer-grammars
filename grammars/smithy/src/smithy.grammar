@@ -1,0 +1,74 @@
+@top Document { (ControlStatement | MetadataStatement | NamespaceStatement | UseStatement | ApplyStatement | ShapeStatement)* }
+
+@skip { space | Comment | "," }
+
+ControlStatement { "$" key ":" value }
+MetadataStatement { kw<"metadata"> key "=" value }
+NamespaceStatement { kw<"namespace"> Namespace }
+UseStatement { kw<"use"> AbsoluteShapeId }
+ApplyStatement { kw<"apply"> ShapeId (Trait | openBrace Trait* closeBrace) }
+
+ShapeStatement { Trait* (SimpleShape | EnumShape | AggregateShape | EntityShape | OperationShape) }
+SimpleShape { SimpleType TypeName Mixins? }
+SimpleType { @extend<identifier, "blob" | "boolean" | "document" | "string" | "byte" | "short" | "integer" | "long" | "float" | "double" | "bigInteger" | "bigDecimal" | "timestamp"> }
+EnumShape { kw<"enum" | "intEnum"> TypeName Mixins? openBrace EnumMember* closeBrace }
+EnumMember { Trait* PropertyName DefaultValue? }
+AggregateShape { kw<"list" | "set" | "map" | "structure" | "union"> TypeName structure }
+structure { ForResource? Mixins? ShapeMembers }
+ForResource { kw<"for"> ShapeId }
+Mixins { kw<"with"> openBracket ShapeId+ closeBracket }
+ShapeMembers { openBrace Member* closeBrace }
+Member { Trait* MemberIndex? (ElidedMember | PropertyName ":" target) DefaultValue? }
+DefaultValue { "=" value }
+target { ShapeId | ListTarget | MapTarget }
+ListTarget { openBracket target closeBracket }
+MapTarget { openBrace target ":" target closeBrace }
+
+EntityShape { kw<"resource" | "service"> TypeName Mixins? Object }
+OperationShape { kw<"operation"> TypeName Mixins? openBrace OperationProperty* closeBrace }
+OperationProperty { (kw<"input" | "output"> (":" ShapeId | InlineShape)) | kw<"errors"> ":" openBracket ShapeId* closeBracket }
+InlineShape { ":=" Trait* structure }
+
+Trait { "@" ShapeId TraitBody? }
+TraitBody { openParen (Property+ | value)? closeParen }
+Property { key ":" value }
+key { PropertyName | String }
+value { Object | Array | String | TextBlock | TaggedString | Number | Boolean | Null | ShapeId }
+Object { openBrace Property* closeBrace }
+Array { openBracket value* closeBracket }
+TaggedString { Tag (String | TextBlock) }
+Boolean[@dynamicPrecedence=1] { @extend<identifier, "true" | "false"> }
+Null[@dynamicPrecedence=1] { @extend<identifier, "null"> }
+
+kw<word> { @extend[@name=Keyword]<identifier, word> }
+TypeName { identifier }
+PropertyName { identifier }
+ShapeId { identifier | AbsoluteShapeId | MemberId }
+
+@tokens {
+  space { $[ \t\r\n\uFEFF]+ }
+  Comment { "//" ![\r\n]* }
+  identifier { @asciiLetter (@asciiLetter | @digit | "_")* | "_"+ (@asciiLetter | @digit) (@asciiLetter | @digit | "_")* }
+  Namespace { identifier ("." identifier)* }
+  AbsoluteShapeId { Namespace "#" identifier }
+  MemberId { (AbsoluteShapeId | identifier) "$" identifier }
+  ElidedMember { "$" identifier }
+  Tag { "#" identifier }
+  MemberIndex { $[1-9] @digit* "." }
+  Number { "-"? ("0" | $[1-9] @digit*) ("." @digit+)? ($[Ee] $[+-]? @digit+)? }
+  char { !["\\] | "\\" _ }
+  String { '"' char* '"' }
+  TextBlock { '"""' $[ \t]* "\r"? "\n" (char | '"' char | '""' char)* '"""' }
+  @precedence { MemberId, AbsoluteShapeId, identifier }
+  @precedence { TextBlock, String }
+  openBrace[@name="{"] { "{" }
+  openBracket[@name="["] { "[" }
+  closeBrace[@name="}"] { "}" }
+  closeBracket[@name="]"] { "]" }
+  openParen[@name="("] { "(" }
+  closeParen[@name=")"] { ")" }
+  "," ":" ":=" "=" "@" "$"
+}
+
+@external propSource smithyHighlighting from "./highlight.ts"
+@context nesting from "./tokens.ts"
