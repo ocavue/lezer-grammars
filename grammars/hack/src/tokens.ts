@@ -333,6 +333,27 @@ function isAssignment(input: InputStream, offset: number): boolean {
   return peek(input, offset) === EQUALS && second !== EQUALS && second !== GREATER_THAN
 }
 
+function hasParameter(input: InputStream, offset: number, end: number): boolean {
+  while (offset < end) {
+    offset = skipTrivia(input, offset)
+    const char = peek(input, offset)
+    if (char === DOLLAR) return true
+    if (char === SINGLE_QUOTE || char === DOUBLE_QUOTE) {
+      offset = quotedEnd(input, offset)
+    } else if (isNameStart(char)) {
+      const start = offset
+      offset = nameEnd(input, start)
+      if (readText(input, start, offset) !== 'function') continue
+      while (offset < end && peek(input, offset) !== PAREN_OPEN) offset++
+      offset = closingOffset(input, offset)
+      if (offset < 0) return true
+    } else {
+      offset++
+    }
+  }
+  return false
+}
+
 function hasTypeBeforeArrow(input: InputStream, offset: number): boolean {
   const limit = offset + TYPE_SCAN_CHARS
   let angles = 0
@@ -349,8 +370,9 @@ function hasTypeBeforeArrow(input: InputStream, offset: number): boolean {
     }
     if (char === PAREN_OPEN) {
       if (word !== '' && word !== 'shape' && word !== 'readonly') return false
-      offset = closingOffset(input, offset)
-      if (offset < 0) return false
+      const end = closingOffset(input, offset)
+      if (end < 0 || (word !== 'shape' && hasParameter(input, offset + 1, end))) return false
+      offset = end
       word = ''
       continue
     }
@@ -689,6 +711,12 @@ function singleQuoted(input: InputStream): void {
   else if (input.next === BACKSLASH) input.acceptToken(terms.Escape, 2)
 }
 
+function interpolatedVariable(input: InputStream): void {
+  const length = nameEnd(input, 1)
+  const isThis = readText(input, 0, length) === '$this'
+  input.acceptToken(isThis ? terms.stringThis : terms.stringVariable, length)
+}
+
 function isExpressionDollar(input: InputStream, offset: number): boolean {
   const next = peek(input, offset + 1)
   return next === DOLLAR || next === BRACE_OPEN || isNameStart(next)
@@ -722,7 +750,7 @@ function interpolatedText(input: InputStream, content: number, quote: number): v
     if (char === DOLLAR && (next === BRACE_OPEN || isNameStart(next))) {
       if (length === 0) {
         if (next === BRACE_OPEN) input.acceptToken(terms.interpolationDollarOpen, 2)
-        else input.acceptToken(terms.stringVariable, nameEnd(input, 1))
+        else interpolatedVariable(input)
         return
       }
       break
@@ -740,7 +768,7 @@ function variableSuffix(input: InputStream, stack: Stack): boolean {
     return true
   }
   if (stack.canShift(terms.stringIndexName)) {
-    if (next === DOLLAR) input.acceptToken(terms.stringVariable, nameEnd(input, 1))
+    if (next === DOLLAR) interpolatedVariable(input)
     else if (isDigit(next)) input.acceptToken(terms.stringIndexNumber, nameEnd(input, 0))
     else if (isNameStart(next)) input.acceptToken(terms.stringIndexName, nameEnd(input, 0))
     return true
@@ -901,6 +929,7 @@ function reservedTerm(
   }
   if (word !== 'async') return term
   if (next === PAREN_OPEN || next === BRACE_OPEN || next === DOLLAR) return term
+  if (!isNameStart(next) && stack.canShift(terms.identifier)) return terms.identifier
   const end = nameEnd(input, after)
   if (readText(input, after, end) !== 'function') return terms.asyncModifier
   const following = peek(input, skipTrivia(input, end))

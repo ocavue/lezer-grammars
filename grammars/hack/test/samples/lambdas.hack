@@ -23,5 +23,8 @@ function lambdas(): void {
   };
   $grouped = ($a) + ($b);
   $ternary = $a ? ($b) : ($c ==> $d);
+  $either = $a ? ($b) : ($c) ==> $d;
+  $named = $a ? (A::B) : (int $c): int ==> $c;
+  $tupled = ($x): (int, (function(named int $y): int)) ==> tuple($x, $f);
   $cond = $a ? ($b) : $c;
 }

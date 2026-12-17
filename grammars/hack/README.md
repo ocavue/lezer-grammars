@@ -2,7 +2,7 @@
 
 [![NPM version](https://img.shields.io/npm/v/@lezer-grammars/hack)](https://www.npmjs.com/package/@lezer-grammars/hack)
 
-A [Hack](https://docs.hhvm.com/hack/) grammar for [Lezer](https://lezer.codemirror.net/).
+A [Hack](https://docs.hhvm.com/hack-overview/) grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
 

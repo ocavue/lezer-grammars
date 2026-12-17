@@ -24,6 +24,7 @@ function expressions(): void {
   $list = dict['a' => 1, 'b' => vec[2], 'c' => keyset[1, 2]];
   $typed = vec<int>[1, 2];
   $legacy = Map {'a' => 1, 'b' => Vector<int> {1, 2}};
+  $constants = vec[FOO, \BAR, Set {BAZ}, __DIR__];
   $tuple = tuple(1, 'two', optional 3);
   $shape = shape('a' => 1, Foo::KEY => 2, $punned, ...$rest);
   list($a, , list($b, $_)) = $tuple;

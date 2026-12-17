@@ -35,9 +35,9 @@
    │          └────────────────────────────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression
  5 │   $typed = (int $x, ?string $y = null)[io]: vec<int> ==> vec[$x];
    │   └────┤ │ │└─┤ └┤│ │└────┤ └┤ │ └──┤││└┤││ └─┤│└─┤│ └─┤ └─┤│└┤│└─ ";" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement
-   │        │ │ │  │  ││ │     │  │ │    │││ │││   ││  ││   │   ││ │└── "]" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › CollectionExpression
-   │        │ │ │  │  ││ │     │  │ │    │││ │││   ││  ││   │   ││ └─── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › CollectionExpression
-   │        │ │ │  │  ││ │     │  │ │    │││ │││   ││  ││   │   │└───── "[" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › CollectionExpression
+   │        │ │ │  │  ││ │     │  │ │    │││ │││   ││  ││   │   ││ │└── "]" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › CollectionExpression › ElementList
+   │        │ │ │  │  ││ │     │  │ │    │││ │││   ││  ││   │   ││ └─── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › CollectionExpression › ElementList
+   │        │ │ │  │  ││ │     │  │ │    │││ │││   ││  ││   │   │└───── "[" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › CollectionExpression › ElementList
    │        │ │ │  │  ││ │     │  │ │    │││ │││   ││  ││   │   └────── vec · typeName                in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › CollectionExpression
    │        │ │ │  │  ││ │     │  │ │    │││ │││   ││  ││   └────────── "==>" · operator              in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression
    │        │ │ │  │  ││ │     │  │ │    │││ │││   ││  │└────────────── ">" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › GenericType › TypeArguments
@@ -275,7 +275,71 @@
    │          │ │  └─────────────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression
    │          │ └────────────────────────── "=" · operator                in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression
    │          └──────────────────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression
-26 │   $cond = $a ? ($b) : $c;
+26 │   $either = $a ? ($b) : ($c) ==> $d;
+   │   └─────┤ │ └┤ │ │└┤│ │ │└┤│ └─┤ └┤└─ ";" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement
+   │         │ │  │ │ │ ││ │ │ ││   │  └── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › LambdaExpression
+   │         │ │  │ │ │ ││ │ │ ││   └───── "==>" · operator              in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › LambdaExpression
+   │         │ │  │ │ │ ││ │ │ │└───────── ")" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › LambdaExpression › ParamList
+   │         │ │  │ │ │ ││ │ │ └────────── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › LambdaExpression › ParamList › Parameter
+   │         │ │  │ │ │ ││ │ └──────────── "(" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › LambdaExpression › ParamList
+   │         │ │  │ │ │ ││ └────────────── ":" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression
+   │         │ │  │ │ │ │└──────────────── ")" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › ParenthesizedExpression
+   │         │ │  │ │ │ └───────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › ParenthesizedExpression
+   │         │ │  │ │ └─────────────────── "(" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › ParenthesizedExpression
+   │         │ │  │ └───────────────────── "?" · operator                in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression
+   │         │ │  └─────────────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression
+   │         │ └────────────────────────── "=" · operator                in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression
+   │         └──────────────────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression
+27 │   $named = $a ? (A::B) : (int $c): int ==> $c;
+   │   └────┤ │ └┤ │ ││└┤││ │ │└─┤ └┤││ └─┤ └─┤ └┤└─ ";" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement
+   │        │ │  │ │ ││ │││ │ │  │  │││   │   │  └── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › LambdaExpression
+   │        │ │  │ │ ││ │││ │ │  │  │││   │   └───── "==>" · operator              in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › LambdaExpression
+   │        │ │  │ │ ││ │││ │ │  │  │││   └───────── PredefinedType · typeName     in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › LambdaExpression
+   │        │ │  │ │ ││ │││ │ │  │  ││└───────────── ":" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › LambdaExpression
+   │        │ │  │ │ ││ │││ │ │  │  │└────────────── ")" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › LambdaExpression › ParamList
+   │        │ │  │ │ ││ │││ │ │  │  └─────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › LambdaExpression › ParamList › Parameter
+   │        │ │  │ │ ││ │││ │ │  └────────────────── PredefinedType · typeName     in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › LambdaExpression › ParamList › Parameter
+   │        │ │  │ │ ││ │││ │ └───────────────────── "(" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › LambdaExpression › ParamList
+   │        │ │  │ │ ││ │││ └─────────────────────── ":" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression
+   │        │ │  │ │ ││ ││└───────────────────────── ")" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › ParenthesizedExpression
+   │        │ │  │ │ ││ │└────────────────────────── PropertyName · propertyName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › ParenthesizedExpression › ScopedExpression
+   │        │ │  │ │ ││ └─────────────────────────── "::" · operator               in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › ParenthesizedExpression › ScopedExpression
+   │        │ │  │ │ │└───────────────────────────── Name · className              in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › ParenthesizedExpression › ScopedExpression
+   │        │ │  │ │ └────────────────────────────── "(" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression › ParenthesizedExpression
+   │        │ │  │ └──────────────────────────────── "?" · operator                in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression
+   │        │ │  └────────────────────────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression
+   │        │ └───────────────────────────────────── "=" · operator                in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression
+   │        └─────────────────────────────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression
+28 │   $tupled = ($x): (int, (function(named int $y): int)) ==> tuple($x, $f);
+   │   └─────┤ │ │└┤││ │└─┤│ │└──────┤│└───┤ └─┤ └┤││ └─┤││ └─┤ └───┤│└┤│ └┤│└─ ";" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement
+   │         │ │ │ │││ │  ││ │       ││    │   │  │││   │││   │     ││ ││  │└── ")" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleExpression
+   │         │ │ │ │││ │  ││ │       ││    │   │  │││   │││   │     ││ ││  └─── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleExpression
+   │         │ │ │ │││ │  ││ │       ││    │   │  │││   │││   │     ││ │└────── "," · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleExpression
+   │         │ │ │ │││ │  ││ │       ││    │   │  │││   │││   │     ││ └─────── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleExpression
+   │         │ │ │ │││ │  ││ │       ││    │   │  │││   │││   │     │└───────── "(" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleExpression
+   │         │ │ │ │││ │  ││ │       ││    │   │  │││   │││   │     └────────── tuple · keyword               in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleExpression
+   │         │ │ │ │││ │  ││ │       ││    │   │  │││   │││   └──────────────── "==>" · operator              in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression
+   │         │ │ │ │││ │  ││ │       ││    │   │  │││   ││└──────────────────── ")" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleType
+   │         │ │ │ │││ │  ││ │       ││    │   │  │││   │└───────────────────── ")" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleType › FunctionType
+   │         │ │ │ │││ │  ││ │       ││    │   │  │││   └────────────────────── PredefinedType · typeName     in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleType › FunctionType
+   │         │ │ │ │││ │  ││ │       ││    │   │  ││└────────────────────────── ":" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleType › FunctionType
+   │         │ │ │ │││ │  ││ │       ││    │   │  │└─────────────────────────── ")" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleType › FunctionType › ParamList
+   │         │ │ │ │││ │  ││ │       ││    │   │  └──────────────────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleType › FunctionType › ParamList › Parameter
+   │         │ │ │ │││ │  ││ │       ││    │   └─────────────────────────────── PredefinedType · typeName     in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleType › FunctionType › ParamList › Parameter
+   │         │ │ │ │││ │  ││ │       ││    └─────────────────────────────────── named · keyword               in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleType › FunctionType › ParamList › Parameter
+   │         │ │ │ │││ │  ││ │       │└──────────────────────────────────────── "(" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleType › FunctionType › ParamList
+   │         │ │ │ │││ │  ││ │       └───────────────────────────────────────── function · keyword            in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleType › FunctionType
+   │         │ │ │ │││ │  ││ └───────────────────────────────────────────────── "(" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleType › FunctionType
+   │         │ │ │ │││ │  │└─────────────────────────────────────────────────── "," · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleType
+   │         │ │ │ │││ │  └──────────────────────────────────────────────────── PredefinedType · typeName     in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleType
+   │         │ │ │ │││ └─────────────────────────────────────────────────────── "(" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › TupleType
+   │         │ │ │ ││└───────────────────────────────────────────────────────── ":" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression
+   │         │ │ │ │└────────────────────────────────────────────────────────── ")" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › ParamList
+   │         │ │ │ └─────────────────────────────────────────────────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › ParamList › Parameter
+   │         │ │ └───────────────────────────────────────────────────────────── "(" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › LambdaExpression › ParamList
+   │         │ └─────────────────────────────────────────────────────────────── "=" · operator                in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression
+   │         └───────────────────────────────────────────────────────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression
+29 │   $cond = $a ? ($b) : $c;
    │   └───┤ │ └┤ │ │└┤│ │ └┤└─ ";" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement
    │       │ │  │ │ │ ││ │  └── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression
    │       │ │  │ │ │ ││ └───── ":" · punctuation             in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression
@@ -286,6 +350,6 @@
    │       │ │  └────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression › ConditionalExpression
    │       │ └───────────────── "=" · operator                in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression
    │       └─────────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › ExpressionStatement › AssignmentExpression
-27 │ }
+30 │ }
    │ └─ "}" · punctuation
    │    in Program › FunctionDeclaration › Block

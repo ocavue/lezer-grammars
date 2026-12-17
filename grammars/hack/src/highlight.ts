@@ -37,8 +37,9 @@ export const hackHighlighting: NodePropSource = styleTags({
     tags.className,
   'CollectionExpression/Name CollectionExpression/QualifiedName/Name CollectionExpression/GenericExpression/Name':
     tags.className,
-  'EnumClassLabel/Name EnumClassLabel/QualifiedName/Name': tags.className,
-  'ScopedExpression/static NewExpression/static UnaryExpression/static': tags.self,
+  'EnumClassLabel/Name EnumClassLabel/QualifiedName/Name NameofExpression/Name NameofExpression/QualifiedName/Name':
+    tags.className,
+  'ScopedExpression/static NewExpression/static NameofExpression/static': tags.self,
   'CallExpression/Name CallExpression/QualifiedName/Name CallExpression/GenericExpression/Name CallExpression/GenericExpression/QualifiedName/Name':
     tags.function(tags.variableName),
   'CallExpression/MemberExpression/PropertyName CallExpression/ScopedExpression/PropertyName CallExpression/GenericExpression/MemberExpression/PropertyName CallExpression/GenericExpression/ScopedExpression/PropertyName MethodName':

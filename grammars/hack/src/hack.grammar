@@ -307,7 +307,7 @@ shapeTypeField {
 shapeTypeKey {
   String |
   Number |
-  ShapeTypeClass[@name=UnaryExpression] { nameofKeyword simpleType } |
+  ShapeTypeClass[@name=NameofExpression] { nameofKeyword simpleType } |
   ShapeTypeConstant[@name=ScopedExpression] {
     (simpleType | selfKeyword | parentKeyword | staticKeyword) !typeArgs "::" PropertyName
   }
@@ -387,10 +387,11 @@ expression[@isGroup=Expression] {
   UnaryExpression {
     ("!" | "~" | "+" | "-") !prefix expression |
     "@" !power expression |
-    (cloneKeyword | nameofKeyword | packageKeyword) !clone expression |
+    (cloneKeyword | packageKeyword) !clone expression |
     (awaitKeyword | delayKeyword | readonlyKeyword) !await expression |
     printKeyword !print expression
   } |
+  NameofExpression { nameofKeyword !clone expression } |
   PackageDefault[@name=UnaryExpression] { packageKeyword defaultKeyword } |
   IncludeExpression {
     (includeKeyword | includeOnceKeyword | requireKeyword | requireOnceKeyword) !include expression
@@ -404,9 +405,9 @@ expression[@isGroup=Expression] {
   YieldExpression { yieldKeyword (!lambda expression ("=>" expression)?)? } |
   ParenthesizedExpression |
   PipeVariable |
-  CollectionExpression { collection TypeArguments? !collection bracketOpen commaSep<element> bracketClose } |
+  CollectionExpression { collection TypeArguments? !collection VectorElements[@name=ElementList] { bracketOpen commaSep<element> bracketClose } } |
   CollectionLiteral[@name=CollectionExpression] {
-    (typeArgsTarget | GenericExpression) collectionOpen commaSep<element> braceClose
+    (typeArgsTarget | GenericExpression) LiteralElements[@name=ElementList] { collectionOpen commaSep<element> braceClose }
   } |
   IssetExpression { issetKeyword ArgList } |
   EvalExpression { evalKeyword ParenthesizedExpression } |
@@ -534,11 +535,13 @@ XHPExpression { braceOpen expression braceClose }
 
   Nowdoc { nowdocStart nowdocContent* HeredocEnd }
 
+  interpolatedVariable { stringVariable | stringThis }
+
   interpolated {
-    stringVariable |
-    StringMember[@name=MemberExpression] { stringVariable stringArrow stringProperty } |
+    interpolatedVariable |
+    StringMember[@name=MemberExpression] { interpolatedVariable stringArrow stringProperty } |
     StringSubscript[@name=SubscriptExpression] {
-      stringVariable stringIndexOpen (stringIndexName | stringIndexNumber | stringVariable) stringIndexClose
+      interpolatedVariable stringIndexOpen (stringIndexName | stringIndexNumber | interpolatedVariable) stringIndexClose
     } |
     Interpolation
   }
@@ -569,7 +572,7 @@ ThisVariable { @specialize<VariableName, "$this"> }
 
 @external tokens strings from "./tokens.ts" {
   singleQuoteContent, singleQuoteClose, doubleQuoteContent, doubleQuoteClose, heredocContent,
-  nowdocContent, HeredocEnd, Escape, interpolationOpen[@name="{"], interpolationDollarOpen[@name="${"], stringVariable[@name=VariableName],
+  nowdocContent, HeredocEnd, Escape, interpolationOpen[@name="{"], interpolationDollarOpen[@name="${"], stringVariable[@name=VariableName], stringThis[@name=ThisVariable],
   stringArrow[@name="->"], stringProperty[@name=PropertyName], stringIndexOpen[@name="["],
   stringIndexName[@name=Name], stringIndexNumber[@name=Number], stringIndexClose[@name="]"]
 }
