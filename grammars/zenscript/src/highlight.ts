@@ -21,7 +21,7 @@ export const zenscriptHighlighting: NodePropSource = styleTags({
   PropertyName: tags.propertyName,
   TypeName: tags.typeName,
   TypeDefinition: tags.definition(tags.typeName),
-  Accessors: tags.modifier,
+  Accessor: tags.modifier,
   String: tags.string,
   BracketText: tags.atom,
   Number: tags.number,
