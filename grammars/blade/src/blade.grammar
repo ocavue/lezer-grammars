@@ -1,0 +1,20 @@
+@top Template { Body }
+Body { item* }
+item { Text | Comment | Escape | Echo | RawEcho | Directive | Block | Verbatim | PhpBlock }
+Echo { EchoOpen Expression EchoClose }
+RawEcho { RawOpen RawExpression RawClose }
+Directive { DirectiveName arguments? }
+arguments { space? OpenParen Arguments? CloseParen }
+Block { BlockStart arguments? item* BlockEnd }
+Verbatim { VerbatimStart Literal? VerbatimEnd }
+PhpBlock { PhpStart Code? PhpEnd }
+
+@external tokens content from "./tokens.ts" {
+  Expression, RawExpression, Arguments, Code, Literal,
+  EchoClose, RawClose, CloseParen, PhpEnd, VerbatimEnd
+}
+@external tokens markup from "./tokens.ts" {
+  Text, Comment, Escape, EchoOpen, RawOpen, DirectiveName, BlockStart, BlockEnd,
+  VerbatimStart, PhpStart, space, OpenParen
+}
+@external propSource highlighting from "./highlight.ts"

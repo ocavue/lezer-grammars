@@ -1,0 +1,172 @@
+import { ExternalTokenizer, type InputStream } from '@lezer/lr'
+
+import * as terms from './parser.gen.terms.ts'
+import {
+  AT,
+  BRACE,
+  END_BRACE,
+  OPEN,
+  CLOSE,
+  QUOTE,
+  DOUBLE_QUOTE,
+  BACKTICK,
+  BACKSLASH,
+} from './unicode.ts'
+
+function matches(input: InputStream, value: string, offset = 0) {
+  for (let i = 0; i < value.length; i++)
+    if (input.peek(offset + i) !== value.charCodeAt(i)) return false
+  return true
+}
+
+function scan(input: InputStream, end: string, literal = false) {
+  let depth = 0
+  let quote = 0
+  let comment = ''
+  while (input.next >= 0) {
+    const c = input.next
+    if (literal) {
+      if (matches(input, end)) break
+    } else if (comment) {
+      if (matches(input, comment)) {
+        input.advance(comment.length)
+        comment = ''
+        continue
+      }
+    } else if (quote) {
+      if (end !== '@endphp' && matches(input, '\n')) {
+        let next = 1
+        while (char(input, next) === ' ' || char(input, next) === '\t') next++
+        if (matches(input, '{{', next) || matches(input, '{!!', next)) break
+      }
+      if (c === BACKSLASH && input.peek(1) >= 0) {
+        input.advance(2)
+        continue
+      }
+      if (c === quote) quote = 0
+    } else if (!depth && matches(input, end)) break
+    else if (c === QUOTE || c === DOUBLE_QUOTE || c === BACKTICK) quote = c
+    else if (matches(input, '/*')) {
+      comment = '*/'
+      input.advance(2)
+      continue
+    } else if (matches(input, '//') || (matches(input, '#') && !matches(input, '#[')))
+      comment = '\n'
+    else if (c === OPEN || c === BRACE) {
+      if (end !== '@endphp' && (matches(input, '{{') || matches(input, '{!!'))) break
+      depth++
+    } else if (depth && (c === CLOSE || c === END_BRACE)) depth--
+    input.advance()
+  }
+}
+
+const bodies = [
+  [terms.Expression, terms.EchoClose, '}}'],
+  [terms.RawExpression, terms.RawClose, '!!}'],
+  [terms.Arguments, terms.CloseParen, ')'],
+  [terms.Code, terms.PhpEnd, '@endphp'],
+  [terms.Literal, terms.VerbatimEnd, '@endverbatim'],
+] as const
+export const content: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
+    for (const [body, close, end] of bodies) {
+      const start = input.pos
+      if (stack.canShift(close) && matches(input, end)) {
+        input.acceptToken(close, end.length)
+        return
+      }
+      if (!stack.canShift(body)) continue
+      scan(input, end, body === terms.Literal)
+      if (input.pos > start) input.acceptToken(body)
+      return
+    }
+  },
+  { contextual: true },
+)
+
+const blocks = new Set(
+  'if unless isset empty auth guest env production hasSection sectionMissing switch for foreach forelse while can cannot canany error session context once pushOnce prependOnce fragment'.split(
+    ' ',
+  ),
+)
+const ends = new Set(Array.from(blocks, (name) => 'end' + name))
+const word = /\w/
+const letter = /[a-z_]/i
+const whitespace = /\s/
+function char(input: InputStream, offset: number) {
+  return String.fromCharCode(input.peek(offset))
+}
+function spaces(input: InputStream, offset: number) {
+  while (whitespace.test(char(input, offset))) offset++
+  return offset
+}
+const cssRules = new Set([
+  'media',
+  'supports',
+  'import',
+  'keyframes',
+  'layer',
+  'container',
+  'font',
+  'charset',
+  'page',
+  'theme',
+])
+function directive(input: InputStream) {
+  let name = ''
+  for (let i = 1; word.test(char(input, i)); i++) name += char(input, i)
+  return name
+}
+function special(input: InputStream) {
+  if (input.next === BRACE) return matches(input, '{{') || matches(input, '{!!')
+  if (input.next !== AT) return false
+  const name = directive(input)
+  if (cssRules.has(name) || char(input, name.length + 1) === '=') return false
+  return (
+    matches(input, '@@') ||
+    matches(input, '@{{') ||
+    matches(input, '@{!!') ||
+    (!word.test(char(input, -1)) && letter.test(char(input, 1)))
+  )
+}
+export const markup: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
+    if (stack.canShift(terms.OpenParen)) {
+      const n = spaces(input, 0)
+      if (input.peek(n) === OPEN) {
+        input.acceptToken(n ? terms.space : terms.OpenParen, n || 1)
+        return
+      }
+    }
+    if (!special(input)) {
+      const start = input.pos
+      while (input.next >= 0 && !special(input)) input.advance()
+      if (input.pos > start) input.acceptToken(terms.Text)
+    } else if (matches(input, '{{--')) {
+      input.advance(4)
+      scan(input, '--}}', true)
+      if (input.next >= 0) input.advance(4)
+      input.acceptToken(terms.Comment)
+    } else if (matches(input, '{{')) input.acceptToken(terms.EchoOpen, 2)
+    else if (matches(input, '{!!')) input.acceptToken(terms.RawOpen, 3)
+    else if (matches(input, '@@')) input.acceptToken(terms.Escape, 2)
+    else if (input.peek(1) === BRACE) {
+      const raw = matches(input, '@{!!')
+      input.advance(raw ? 4 : 3)
+      scan(input, raw ? '!!}' : '}}', true)
+      if (input.next >= 0) input.advance(raw ? 3 : 2)
+      input.acceptToken(terms.Escape)
+    } else {
+      const name = directive(input)
+      const size = name.length + 1
+      const args = input.peek(spaces(input, size)) === OPEN
+      let term = terms.DirectiveName
+      if (name === 'verbatim') term = terms.VerbatimStart
+      else if (name === 'php' && !args) term = terms.PhpStart
+      else if (blocks.has(name) && (name !== 'empty' || args)) term = terms.BlockStart
+      else if (ends.has(name)) term = terms.BlockEnd
+      input.acceptToken(term, size)
+    }
+  },
+  { contextual: true },
+)

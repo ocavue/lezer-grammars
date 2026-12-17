@@ -1,0 +1,9 @@
+export const AT = 64
+export const BRACE = 123
+export const BACKSLASH = 92
+export const QUOTE = 39
+export const DOUBLE_QUOTE = 34
+export const BACKTICK = 96
+export const OPEN = 40
+export const CLOSE = 41
+export const END_BRACE = 125
