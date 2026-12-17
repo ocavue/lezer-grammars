@@ -1,0 +1,48 @@
+1 │ alias Bad = ;
+  │ └───┤ └─┤ │ └─ ";" · punctuation     in TypeSpecScript
+  │     │   │ │ └─ ⚠                     in TypeSpecScript › AliasStatement
+  │     │   │ └─── "=" · operator        in TypeSpecScript › AliasStatement
+  │     │   └───── TypeName · typeName   in TypeSpecScript › AliasStatement
+  │     └───────── alias · keyword       in TypeSpecScript › AliasStatement
+2 │ alias Good = string;
+  │ └───┤ └──┤ │ └────┤└─ ";" · punctuation     in TypeSpecScript › AliasStatement
+  │     │    │ │      └── TypeName · typeName   in TypeSpecScript › AliasStatement › TypeReference
+  │     │    │ └───────── "=" · operator        in TypeSpecScript › AliasStatement
+  │     │    └─────────── TypeName · typeName   in TypeSpecScript › AliasStatement
+  │     └──────────────── alias · keyword       in TypeSpecScript › AliasStatement
+3 │ model Broken { id: ; }
+  │ └───┤ └────┤ │ └┤│ │ └─ "}" · punctuation             in TypeSpecScript › ModelStatement › ModelExpression
+  │     │      │ │  ││ └─── ";" · punctuation             in TypeSpecScript › ModelStatement › ModelExpression
+  │     │      │ │  ││ └─── ⚠                             in TypeSpecScript › ModelStatement › ModelExpression › Property
+  │     │      │ │  │└───── ":" · punctuation             in TypeSpecScript › ModelStatement › ModelExpression › Property
+  │     │      │ │  └────── PropertyName · propertyName   in TypeSpecScript › ModelStatement › ModelExpression › Property
+  │     │      │ └───────── "{" · punctuation             in TypeSpecScript › ModelStatement › ModelExpression
+  │     │      └─────────── TypeName · typeName           in TypeSpecScript › ModelStatement
+  │     └────────────────── model · keyword               in TypeSpecScript › ModelStatement
+4 │ model Fine { id: int32; }
+  │ └───┤ └──┤ │ └┤│ └───┤│ └─ "}" · punctuation             in TypeSpecScript › ModelStatement › ModelExpression
+  │     │    │ │  ││     │└─── ";" · punctuation             in TypeSpecScript › ModelStatement › ModelExpression
+  │     │    │ │  ││     └──── TypeName · typeName           in TypeSpecScript › ModelStatement › ModelExpression › Property › TypeReference
+  │     │    │ │  │└────────── ":" · punctuation             in TypeSpecScript › ModelStatement › ModelExpression › Property
+  │     │    │ │  └─────────── PropertyName · propertyName   in TypeSpecScript › ModelStatement › ModelExpression › Property
+  │     │    │ └────────────── "{" · punctuation             in TypeSpecScript › ModelStatement › ModelExpression
+  │     │    └──────────────── TypeName · typeName           in TypeSpecScript › ModelStatement
+  │     └───────────────────── model · keyword               in TypeSpecScript › ModelStatement
+5 │ op missing(): ;
+  │ └┤ └─────┤│││ └─ ";" · punctuation
+  │  │       ││││ └─ ⚠
+  │  │       │││└─── ":" · punctuation
+  │  │       ││└──── ")" · punctuation
+  │  │       │└───── "(" · punctuation
+  │  │       └────── FunctionName · variableName
+  │  └────────────── op · keyword
+  │                  in TypeSpecScript › OperationStatement
+6 │ op ready(): void;
+  │ └┤ └───┤│││ └──┤└─ ";" · punctuation
+  │  │     ││││    └── void · keyword
+  │  │     │││└─────── ":" · punctuation
+  │  │     ││└──────── ")" · punctuation
+  │  │     │└───────── "(" · punctuation
+  │  │     └────────── FunctionName · variableName
+  │  └──────────────── op · keyword
+  │                    in TypeSpecScript › OperationStatement
