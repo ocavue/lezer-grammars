@@ -202,6 +202,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/tasl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/tasl)
 - [`@lezer-grammars/tcl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/tcl)
 - [`@lezer-grammars/toml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/toml)
+- [`@lezer-grammars/turtle`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/turtle)
 - [`@lezer-grammars/twig`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/twig)
 - [`@lezer-grammars/typespec`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/typespec)
 - [`@lezer-grammars/typst`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/typst)

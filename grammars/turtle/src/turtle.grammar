@@ -1,0 +1,128 @@
+@top Document { (Directive | Triples)* }
+
+@skip { space | Comment }
+
+Directive {
+  AtBase IRI "." |
+  AtPrefix Namespace IRI "." |
+  Base IRI |
+  Prefix Namespace IRI
+}
+
+Triples { (Subject properties | BlankNodePropertyList properties?) "." }
+
+Subject { iri | BlankNode | Collection }
+
+properties { Property (";" Property?)* }
+
+Property { Predicate Object ("," Object)* }
+
+Predicate { iri | TypeKeyword }
+
+Object { iri | BlankNode | Collection | BlankNodePropertyList | Literal }
+
+BlankNode { BlankNodeLabel | "[" "]" }
+
+BlankNodePropertyList { "[" properties "]" }
+
+Collection { "(" Object* ")" }
+
+Literal { String (LanguageTag | Datatype)? | Boolean | Integer | Decimal | Double }
+
+Datatype { "^^" iri }
+
+iri { IRI | PrefixedName }
+
+@skip {} {
+  String {
+    dq (dqText | Escape)* lineEnd? dqEnd |
+    sq (sqText | Escape)* lineEnd? sqEnd |
+    longDq (longDqText | dqPart | longEscape)* longDqEnd |
+    longSq (longSqText | sqPart | longSingleEscape)* longSqEnd
+  }
+}
+
+@external tokens shortStringEnd from "./tokens.ts" { lineEnd }
+
+@local tokens {
+  longDqText { !["\\\r\n]+ | $[\r\n] }
+  longEscape[@name=Escape] { escape }
+  dqPart { '"' '"'? }
+  longDqEnd { '"""' }
+  @precedence { longDqEnd, dqPart }
+}
+
+@local tokens {
+  longSqText { !['\\\r\n]+ | $[\r\n] }
+  longSingleEscape[@name=Escape] { escape }
+  sqPart { "'" "'"? }
+  longSqEnd { "'''" }
+  @precedence { longSqEnd, sqPart }
+}
+
+@tokens {
+  dqText { !["\\\r\n]+ }
+  Escape { escape }
+  dqEnd { '"' }
+  sqText { !['\\\r\n]+ }
+  sqEnd { "'" }
+
+  space { $[ \t\r\n]+ }
+  Comment { "#" ![\r\n]* }
+
+  AtBase { "@base" }
+  AtPrefix { "@prefix" }
+  Base { $[Bb] $[Aa] $[Ss] $[Ee] }
+  Prefix { $[Pp] $[Rr] $[Ee] $[Ff] $[Ii] $[Xx] }
+  TypeKeyword { "a" }
+  Boolean { "true" | "false" }
+  LanguageTag { "@" $[a-zA-Z]+ ("-" $[a-zA-Z0-9]+)* }
+
+  dq { '"' }
+  sq { "'" }
+  longDq { '"""' }
+  longSq { "'''" }
+  @precedence { longDq, dq }
+  @precedence { longSq, sq }
+
+  hex { $[0-9a-fA-F] }
+  highByteSet { ("0" $[1-9a-fA-F] | $[1-9a-ce-fA-CE-F] hex | $[dD] $[0-7]) hex hex }
+  scalar { "00" hex hex | highByteSet }
+  iriScalar {
+    highByteSet |
+    "00" ("2" $[13-9a-fA-F] | "3" $[0-9aAbBdDfF] | "4" hex |
+          "5" $[0-9aAbBdDfF] | "6" $[1-9a-fA-F] | "7" $[0-9aAeEfF] | $[89a-fA-F] hex)
+  }
+  quad { hex hex hex hex }
+  unicodeEscape<code> { "\\" ("u" code | "U00" ("00" code | ("0" $[1-9a-fA-F] | "10") quad)) }
+  escape { unicodeEscape<scalar> | "\\" $[tbnrf"'\\] }
+  IRI { "<" (![\u{0}-\u{20}<>"{}|^\u{60}\\] | unicodeEscape<iriScalar>)* ">" }
+
+  letter {
+    $[a-zA-Z\u{c0}-\u{d6}\u{d8}-\u{f6}\u{f8}-\u{2ff}\u{370}-\u{37d}\u{37f}-\u{1fff}] |
+    $[\u{200c}-\u{200d}\u{2070}-\u{218f}\u{2c00}-\u{2fef}\u{3001}-\u{d7ff}] |
+    $[\u{f900}-\u{fdcf}\u{fdf0}-\u{fffd}] |
+    $[\u{10000}-\u{effff}]
+  }
+  initial { letter | "_" | @digit }
+  part { initial | $[\-\u{b7}\u{300}-\u{36f}\u{203f}-\u{2040}] }
+  namespace { (letter ("."* part)*)? ":" }
+  Namespace { namespace }
+  localEscape { "%" hex hex | "\\" $[_~.\-!$&'()*+,;=/?#@%] }
+  local { (initial | ":" | localEscape) ("."* (part | ":" | localEscape))* }
+  PrefixedName { namespace local? }
+  BlankNodeLabel { "_:" initial ("."* part)* }
+
+  sign { $[+\-] }
+  exponent { $[eE] sign? @digit+ }
+  Integer { sign? @digit+ }
+  Decimal { sign? @digit* "." @digit+ }
+  Double { sign? (@digit+ ("." @digit*)? | "." @digit+) exponent }
+
+  "." ";" "," "^^" "(" ")" "[" "]"
+
+  @precedence { PrefixedName, Base, Prefix, TypeKeyword, Boolean }
+  @precedence { Double, Decimal, Integer, "." }
+}
+
+@external propSource turtleHighlighting from "./highlight.ts"
