@@ -1,0 +1,9 @@
+export const SLASH = 47
+export const STAR = 42
+export const OPEN = 40
+export const PERCENT = 37
+export const ASCII_LIMIT = 128
+export const HIGH_SURROGATE_START = 0xd800
+export const LOW_SURROGATE_START = 0xdc00
+export const SURROGATE_END = 0xdfff
+export const EXTRA_DIGITS = '²³¹⁰⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉'
