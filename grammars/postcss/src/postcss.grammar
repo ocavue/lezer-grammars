@@ -296,13 +296,20 @@ Important { bang ("important" | "default" | "global") }
 
   whitespace { @whitespace+ }
 
-  ParenthesizedContent { !['")] ![)]* }
+  interpolation { "$(" hashChar+ ")" }
+
+  urlEscape { "\\" _ }
+
+  ParenthesizedContent {
+    (!['")\\\n\r] | urlEscape | interpolation)
+    (![)\\\n\r] | urlEscape | interpolation)*
+  }
 
   @precedence { whitespace, ParenthesizedContent, "/*" }
 
   hashChar { $[-_a-zA-Z0-9\u{a1}-\u{10ffff}] }
 
-  hashName { "#" ("$(" hashChar+ ")" | hashChar | "\\" ![\n])+ }
+  hashName { "#" (interpolation | hashChar | "\\" ![\n])+ }
 
   numberLiteralInner { ("+" | "-")? (@digit+ ("." @digit*)? | "." @digit+) (("e" | "E") ("+" | "-")? @digit+)? }
 
