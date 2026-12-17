@@ -4,22 +4,23 @@
 
 separator { newline | ";" }
 Expression { Assignment | replacements }
-Assignment { replacements (assignOp newline* replacements)+ }
+Assignment { replacements (assignOp lineBreak* replacements)+ }
 assignOp {
   @specialize[@name=AssignOp]<Operator, "=" | ":=" | "^=" | "^:=" | "+=" | "-=" | "*=" | "/=" | "//=">
 }
 
-replacements { rules | ReplaceAll }
-ReplaceAll { rules (replaceOp newline* rules)+ }
+replacements { rules<value> | ReplaceAll }
+ReplaceAll { rules<value> (replaceOp lineBreak* rules<terms>)+ }
 replaceOp { @specialize[@name=ReplaceOp]<Operator, "/." | "//."> }
 
-rules { value | Rule }
-Rule { value (ruleOp newline* value)+ }
+rules<left> { left | Rule<left> }
+Rule<left> { left (ruleOp lineBreak* terms)+ }
 ruleOp { @specialize[@name=RuleOp]<Operator, "->" | ":>" | "→"> }
-value { term+ | Function (Arguments | Part)* term* }
-Function { term+ @specialize[@name=FunctionOp]<Operator, "&"> }
+terms { term+ }
+value { terms | Function (Arguments | Part)* term* }
+Function { replacements @specialize[@name=FunctionOp]<Operator, "&"> }
 
-term { Call | atom | Operator | Span }
+term { Call | atom | Operator | unset | Span }
 Call { atom (Arguments | Part | Derivative)+ }
 Arguments { "[" body "]" }
 Part { "[" "[" body "]" "]" | "〚" body "〛" }
@@ -35,13 +36,20 @@ atom {
 bool { @specialize[@name=Boolean]<Symbol, "True" | "False"> }
 constant { @specialize[@name=Constant]<Symbol, "Pi" | "Infinity" | "Null" | "E" | "I" | "Automatic" | "All" | "None"> }
 
+@external tokens lineBreaks from "./tokens.ts" { lineBreak }
+
+@external tokens numbers from "./tokens.ts" {
+  unset[@name=Operator],
+  Number
+}
+
 @external tokens comments from "./tokens.ts" { Comment }
 
 @tokens {
   space { $[ \t\u{B}\u{C}\u{a0}\u{feff}]+ }
   newline { $[\r\n]+ }
   Continuation { "\\" "\r"? "\n" }
-  letter { @asciiLetter | "$" | $[\u{c0}-\u{1fff}\u{2100}-\u{218f}\u{3040}-\u{d7ff}\u{e000}-\u{fdff}] |
+  letter { @asciiLetter | "$" | $[\u{c0}-\u{d6}\u{d8}-\u{f6}\u{f8}-\u{1fff}\u{2100}-\u{218f}\u{3040}-\u{d7ff}\u{e000}-\u{fdff}] |
            "\\[" @asciiLetter (@asciiLetter | @digit)* "]" }
   name { letter (letter | @digit)* }
   Symbol { "`"? name ("`" name)* }
@@ -49,28 +57,20 @@ constant { @specialize[@name=Constant]<Symbol, "Pi" | "Infinity" | "Null" | "E" 
   Slot { "#" (@digit+ | name)? }
   SlotSequence { "##" @digit* }
   Out { "%"+ | "%" @digit+ }
-  decimal { @digit+ ("." @digit*)? | "." @digit+ }
-  radix { @digit | @asciiLetter }
-  Number {
-    (decimal | @digit+ "^^" (radix+ ("." radix*)? | "." radix+))
-    ("`" ("`"? $[+\-]? decimal)?)?
-    ("*^" $[+\-]? @digit+)?
-  }
   String { '"' (!["\\] | "\\" _)* '"' }
   Span { ";;" }
   Derivative { "'"+ }
   Operator {
     "=" | ":=" | "^=" | "^:=" | "+=" | "-=" | "*=" | "/=" | "//=" |
-    "->" | ":>" | $[\u{2190}-\u{22ff}] |
+    "×" | "÷" | "->" | ":>" | $[\u{2190}-\u{22ff}] |
     $[+\-*/^!:<>?@&|~.\\] |
     "==" | "===" | "=!=" | "!=" | "<=" | ">=" | "&&" | "||" | "!!" |
     "++" | "--" | "**" | "<>" | "~~" | ".." | "..." | "::" |
     "/." | "//." | "/;" | "/:" | "/@" | "//@" | "@@" | "@@@" | "@*" |
-    "//" | "/*" | "<<" | ">>" | ">>>" | "=."
+    "//" | "/*" | "<<" | ">>" | ">>>"
   }
   "(" ")" "[" "]" "{" "}" "," ";" "<|" "|>" "〚" "〛"
   @precedence { Pattern, Symbol, Operator }
-  @precedence { Number, Operator }
   @precedence { "<|", "|>", Operator }
   @precedence { Span, ";" }
   @precedence { SlotSequence, Slot }
