@@ -253,6 +253,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/vb`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vb)
 - [`@lezer-grammars/vim`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vim)
 - [`@lezer-grammars/vue`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vue)
+- [`@lezer-grammars/vyper`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vyper)
 - [`@lezer-grammars/wast`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/wast)
 - [`@lezer-grammars/wenyan`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/wenyan)
 - [`@lezer-grammars/wgsl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/wgsl)
