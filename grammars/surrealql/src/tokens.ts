@@ -1,7 +1,7 @@
 import { ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { COLON, DOT, EQUALS } from './unicode.ts'
+import { COLON, DIGIT_0, DIGIT_9, DOT, EQUALS, MINUS } from './unicode.ts'
 
 const words = new Map<string, number>([
   ['SELECT', terms.Select],
@@ -57,7 +57,13 @@ export const rangeKey: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     const previous = input.peek(-1)
     if (previous !== DOT && previous !== EQUALS) return
-    if (/[\w`⟨{[\-]/u.test(String.fromCharCode(input.next)) && stack.canShift(terms.joinedKey)) {
+    if (input.next === MINUS) {
+      const digit = input.peek(1)
+      if (digit < DIGIT_0 || digit > DIGIT_9) return
+    } else if (!/[\w`⟨{[]/u.test(String.fromCharCode(input.next))) {
+      return
+    }
+    if (stack.canShift(terms.joinedKey)) {
       input.acceptToken(terms.joinedKey)
     }
   },
