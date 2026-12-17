@@ -1,0 +1,9 @@
+export const SLASH = 47
+export const STAR = 42
+export const AT = 64
+export const BRACE = 123
+export const QUOTE = 34
+export const PAREN = 40
+export const CLOSE = 41
+export const LF = 10
+export const CR = 13
