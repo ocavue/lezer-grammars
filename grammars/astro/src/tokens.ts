@@ -1,5 +1,6 @@
+import { trackNestingWith, type Nested } from '@lezer-grammars/nesting'
 import type { InputStream, Stack } from '@lezer/lr'
-import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
+import { type ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
@@ -171,7 +172,7 @@ class ElementContext {
 }
 
 function getContext(stack: Stack): ElementContext | null {
-  return stack.context as ElementContext | null
+  return (stack.context as Nested<ElementContext | null>).value
 }
 
 function peek(input: InputStream, offset: number): number {
@@ -267,35 +268,37 @@ function openElement(
   return new ElementContext(tagNameAfter(input, 1), term === terms.StartRawTag, context, false)
 }
 
-export const elementContext: ContextTracker<ElementContext | null> =
-  new ContextTracker<ElementContext | null>({
-    start: null,
-    shift(context, term, _stack, input) {
-      if (term === terms.implicitCloseTag) return context && withClosedChild(context, true)
-      if (context?.closedChild) context = withClosedChild(context, false)
-      if (elementStarts.has(term)) return openElement(term, input, context)
-      return context
+export const elementContext: ContextTracker<Nested<ElementContext | null>> =
+  trackNestingWith<ElementContext | null>(
+    { openers: ['{'], closers: ['}'] },
+    {
+      start: null,
+      shift(context, term, _stack, input) {
+        if (term === terms.implicitCloseTag) return context && withClosedChild(context, true)
+        if (context?.closedChild) context = withClosedChild(context, false)
+        if (elementStarts.has(term)) return openElement(term, input, context)
+        return context
+      },
+      reduce(context, term) {
+        if (!context || term !== terms.Element) return context
+        return context.closedChild && context.parent
+          ? withClosedChild(context.parent, true)
+          : context.parent
+      },
+      reuse(context, node, _stack, input) {
+        const type = node.type.id
+        if (elementStarts.has(type)) return openElement(type, input, context)
+        if (elementOpens.has(type)) {
+          const raw = type === terms.OpenRawTag
+          return openElement(raw ? terms.StartRawTag : terms.StartTag, input, context)
+        }
+        return context
+      },
+      hash(context) {
+        return context ? context.hash : 0
+      },
     },
-    reduce(context, term) {
-      if (!context || term !== terms.Element) return context
-      return context.closedChild && context.parent
-        ? withClosedChild(context.parent, true)
-        : context.parent
-    },
-    reuse(context, node, _stack, input) {
-      const type = node.type.id
-      if (elementStarts.has(type)) return openElement(type, input, context)
-      if (elementOpens.has(type)) {
-        const raw = type === terms.OpenRawTag
-        return openElement(raw ? terms.StartRawTag : terms.StartTag, input, context)
-      }
-      return context
-    },
-    hash(context) {
-      return context ? context.hash : 0
-    },
-    strict: false,
-  })
+  )
 
 function hasRawAttribute(input: InputStream, offset: number): boolean {
   let quote = 0
