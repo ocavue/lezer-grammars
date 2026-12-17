@@ -62,7 +62,7 @@ export const lines: ExternalTokenizer = new ExternalTokenizer(
       }
       return
     }
-    if (input.peek(-1) !== LF || input.peek(-2) === BACKSLASH) return
+    if (input.peek(-1) !== LF) return
     const width = spaces(input)
     const next = input.peek(width)
     if (next === LF || next === CR || next === HASH || next === -1) return
@@ -87,15 +87,34 @@ export const lines: ExternalTokenizer = new ExternalTokenizer(
   { contextual: true },
 )
 
-export const xor: ExternalTokenizer = new ExternalTokenizer((input) => {
-  if (input.next !== CARET || input.peek(1) === EQUALS) return
-  let offset = 1
-  while (input.peek(offset) === SPACE || input.peek(offset) === TAB) offset++
-  const after = input.peek(offset)
-  if (after < 0) return
-  const char = String.fromCharCode(after)
-  if (/[\w"']/u.test(char) || (offset > 1 && '([{-+~'.includes(char))) {
-    input.advance()
-    input.acceptToken(terms.Xor)
-  }
-})
+export const xor: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
+    if (input.next !== CARET || input.peek(1) === EQUALS) return
+    let offset = 1
+    const nested = (stack.context as Level).nested
+    while (true) {
+      const next = input.peek(offset)
+      if (next === SPACE || next === TAB || (nested && (next === LF || next === CR))) {
+        offset++
+      } else if (nested && next === HASH) {
+        while (input.peek(offset) !== LF && input.peek(offset) !== -1) offset++
+      } else if (
+        next === BACKSLASH &&
+        input.peek(offset + 1) === CR &&
+        input.peek(offset + 2) === LF
+      ) {
+        offset += 3
+      } else if (next === BACKSLASH && input.peek(offset + 1) === LF) {
+        offset += 2
+      } else break
+    }
+    const after = input.peek(offset)
+    if (after < 0) return
+    const char = String.fromCharCode(after)
+    if (/[\w"']/u.test(char) || (offset > 1 && '([{-+~'.includes(char))) {
+      input.advance()
+      input.acceptToken(terms.Xor)
+    }
+  },
+  { contextual: true },
+)

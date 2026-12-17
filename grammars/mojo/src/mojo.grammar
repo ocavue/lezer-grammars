@@ -62,19 +62,23 @@ primary {
 FunctionType { Kdef ParameterList? ParamList effects }
 CallExpression { primary ArgList }
 MemberExpression { primary "." PropertyName }
-IndexExpression { primary openSquare items closeSquare }
+IndexExpression { primary openSquare (index ("," index)* ","?)? closeSquare }
+index { Slice | ArgumentValue }
+ArgumentValue[@name=Argument] { expr ("=" (expr | Slice))? | Kref | "/" | "//" | "*" }
+Slice { expr? ":" expr? (":" expr?)? }
 TransferExpression { primary "^" }
 TupleExpression { openParen items closeParen }
 ArrayExpression { openSquare items closeSquare }
-DictionaryExpression { openBrace items closeBrace }
+DictionaryExpression { openBrace (entry ("," entry)* ","?)? closeBrace }
+entry { Property | expr }
+Property { expr (":" | "=") expr }
 ParamList { openParen items closeParen }
 ParameterList { openSquare items closeSquare }
 ArgList { openParen items closeParen }
 CaptureList { openBrace items closeBrace }
 items { (item ("," item)* ","?)? }
-item { Argument | Slice | "/" | "//" | "*" }
-Argument { Kvar "^"? | Kvar expr (":" Type)? ("=" expr)? | Kref | expr (":" Type)? ("=" (expr | Slice | expr ":" expr | Kvar Definition))? }
-Slice { ":" expr? (":" expr?)? | expr ":" | expr ":" expr? ":" expr? }
+item { Argument | "/" | "//" | "*" }
+Argument { Kvar "^"? | Kvar expr (":" Type)? ("=" expr)? | Kref | expr (":" Type)? ("=" (expr | Kvar Definition))? }
 Convention { Knone | Kimm | Kdeinit | Kmut | Kout (!origin ParameterList)? | Kread | Kowned | Kinout | Kborrowed | Kref (!origin ParameterList)? }
 UnaryOp { "+" | "-" | "~" | Knot | "*" | "**" }
 BinaryOp { guardOp | Kelse }
@@ -92,7 +96,7 @@ None { KNone }
   "=" "+" "-" "*" "**" "/" "//" "%" "@" "<<" ">>" "&" "|" "<" ">" "<=" ">=" "==" "!=" "->" "^" "~" ":="
   ":" ";" "," "."
   space { $[ \t\r\u{c}\u{feff}]+ }
-  continuation { "\\" "\r"? "\n" }
+  continuation { "\\" "\r"? "\n" $[ \t]* }
   newline { "\n" }
   Comment { "#" ![\n\r]* }
   identifier { ($[a-zA-Z_] | $[\u{80}-\u{fefe}\u{ff00}-\u{ffff}]) ($[a-zA-Z_0-9] | $[\u{80}-\u{fefe}\u{ff00}-\u{ffff}])* | "\u{60}" ![\u{60}\n]+ "\u{60}" }
