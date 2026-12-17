@@ -1,0 +1,198 @@
+@top Document { Section | expression }
+
+@precedence { handler @right }
+
+Section { Record? kw<"section"> VariableDefinition? ";" (SectionMember ";")* }
+
+SectionMember { Record? kw<"shared">? VariableDefinition "=" expression }
+
+expression {
+  LetExpression | IfExpression | EachExpression | FunctionExpression |
+  ErrorExpression | TryExpression | coalesce
+}
+
+LetExpression { kw<"let"> commaSep<Binding> kw<"in"> expression }
+
+Binding { VariableDefinition "=" expression }
+
+IfExpression { kw<"if"> expression kw<"then"> expression kw<"else"> expression }
+
+EachExpression { kw<"each"> expression }
+
+ErrorExpression { kw<"error"> expression }
+
+TryExpression {
+  kw<"try"> expression (!handler kw<"otherwise"> expression | !handler soft<"catch"> FunctionExpression)?
+}
+
+FunctionExpression { ParameterList annotation? "=>" expression }
+
+ParameterList { "(" commaSep<Parameter>? ")" }
+
+Parameter { soft<"optional">? VariableDefinition annotation? ~param }
+
+annotation { kw<"as"> PrimitiveType }
+
+coalesce { logicalOr | CoalesceExpression }
+
+CoalesceExpression { logicalOr "??" coalesce }
+
+logicalOr { logicalAnd | OrExpression }
+
+OrExpression { logicalOr kw<"or"> logicalAnd }
+
+logicalAnd { isExpr | AndExpression }
+
+AndExpression { logicalAnd kw<"and"> isExpr }
+
+isExpr { asExpr | IsExpression }
+
+IsExpression { isExpr kw<"is"> PrimitiveType }
+
+asExpr { equality | AsExpression }
+
+AsExpression { asExpr annotation }
+
+equality { relation | EqualityExpression }
+
+EqualityExpression { equality ("=" | "<>") relation }
+
+relation { sum | RelationalExpression }
+
+RelationalExpression { relation ("<" | ">" | "<=" | ">=") sum }
+
+sum { product | AdditiveExpression }
+
+AdditiveExpression { sum ("+" | "-" | "&") product }
+
+product { metadata | MultiplicativeExpression }
+
+MultiplicativeExpression { product ("*" | "/") metadata }
+
+metadata { unary | MetadataExpression }
+
+MetadataExpression { unary kw<"meta"> unary }
+
+unary { UnaryExpression | TypeExpression | primary }
+
+UnaryExpression { ("+" | "-" | kw<"not">) unary }
+
+primary { atom | Record | List | FieldAccess | ItemAccess<primary> | CallExpression<primary> }
+
+atom {
+  VariableName | InclusiveReference | SectionAccess | ParenthesizedExpression |
+  Number | String | Boolean | Null ~nullType | Builtin | "..."
+}
+
+InclusiveReference { "@" VariableName }
+
+SectionAccess { VariableName "!" VariableName }
+
+ParenthesizedExpression { "(" expression ")" }
+
+CallExpression<base> { base ArgList }
+
+ArgList { "(" commaSep<expression>? ")" }
+
+ItemAccess<base> { base "{" expression "}" "?"? }
+
+FieldAccess { primary? (FieldSelector | Projection) "?"? }
+
+FieldSelector { "[" PropertyName "]" }
+
+Projection { "[" commaSep<FieldSelector> "]" }
+
+Record { "[" commaSep<Property>? "]" }
+
+Property { PropertyName "=" expression }
+
+PropertyName { quoted | fieldName }
+
+List { "{" commaSep<item>? "}" }
+
+item { expression | Range }
+
+Range { expression ".." expression }
+
+TypeExpression { kw<"type"> primaryType }
+
+type { primaryType | typeValue }
+
+typeValue { atom | typeAccess | ItemAccess<typeValue> | CallExpression<typeValue> }
+
+typeAccess[@name=FieldAccess] { typeValue (FieldSelector | Projection) "?"? }
+
+primaryType { TypeName | NullableType | ListType | RecordType | TableType | FunctionType }
+
+PrimitiveType { soft<"nullable">? TypeName }
+
+TypeName[@dynamicPrecedence=1] {
+  @extend<identifier,
+    "any" | "anynonnull" | "binary" | "date" | "datetime" | "datetimezone" |
+    "duration" | "list" | "logical" | "none" | "number" |
+    "record" | "text" | "time"
+  > | soft<"table"> | soft<"function"> | kw<"type"> | Null ~nullType
+}
+
+NullableType { soft<"nullable"> type }
+
+ListType { "{" type "}" }
+
+RecordType { "[" ("..." | FieldType ("," FieldType)* ("," "...")?)? "]" }
+
+FieldType { optionalField? PropertyName ("=" type)? }
+
+TableType { soft<"table"> tableRow }
+
+tableRow[@name=RecordType] { "[" commaSep<FieldType>? "]" }
+
+FunctionType { soft<"function"> "(" commaSep<ParameterType>? ")" kw<"as"> type }
+
+ParameterType { soft<"optional">? VariableDefinition kw<"as"> type }
+
+VariableName { name ~param }
+
+VariableDefinition { name ~param }
+
+name { identifier | quoted }
+
+Boolean { @specialize<identifier, "true" | "false"> }
+
+Null { @specialize<identifier, "null"> }
+
+kw<word> { @specialize[@name={word}]<identifier, word> }
+
+soft<word> { @extend[@name={word}]<identifier, word> }
+
+@external tokens optionalMarker from "./tokens.ts" { optionalField[@name=optional] }
+
+commaSep<rule> { rule ("," rule)* }
+
+@skip { space | LineComment | BlockComment }
+
+@tokens {
+  space { $[ \t\n\r\u{b}\u{c}\u{85}\u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]+ }
+  LineComment { "//" ![\n\r\u{85}\u{2028}\u{2029}]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  letter { @asciiLetter | "_" | $[\u{c0}-\u{167f}\u{1681}-\u{1fff}\u{200b}-\u{2027}\u{202a}-\u{202e}\u{2030}-\u{205e}\u{2060}-\u{2fff}\u{3001}-\u{fefe}\u{ff00}-\u{ffff}] }
+  word { letter (letter | @digit)* }
+  identifier { word ("." word)* }
+  fieldWord { @digit? word ("." word)* }
+  fieldName { fieldWord (" "+ fieldWord)* }
+  String { '"' (!["] | '""')* '"' }
+  quoted { "#" String }
+  Number {
+    "0" $[xX] $[0-9A-Fa-f]+ |
+    (@digit+ ("." @digit+)? | "." @digit+) ($[eE] $[+-]? @digit+)? |
+    "#nan" | "#infinity"
+  }
+  Builtin {
+    "#date" | "#time" | "#datetime" | "#datetimezone" | "#duration" |
+    "#binary" | "#table" | "#shared" | "#sections"
+  }
+  "(" ")" "[" "]" "{" "}" "," ";" "=" "=>" "!" "@" "?" "??" ".." "..."
+  "+" "-" "*" "/" "&" "<" ">" "<=" ">=" "<>"
+  @precedence { LineComment, BlockComment, "/" }
+}
+
+@external propSource powerqueryHighlighting from "./highlight.ts"
