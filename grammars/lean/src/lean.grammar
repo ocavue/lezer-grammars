@@ -1,0 +1,109 @@
+@top Module { body (Declaration | command | Directive | Attribute body | DocComment body)* }
+
+@skip { space }
+
+comment { LineComment | BlockComment }
+
+Declaration {
+  (DeclarationKeyword | ClassKeyword DeclarationKeyword?) comment* Definition
+  term* (Assignment | TacticProof)?
+}
+Assignment { ":=" body }
+Definition { identifier | Keyword | Tactic | TypeName | Boolean }
+
+command { Import | Namespace | Section | End | Instance | Example | SyntaxDeclaration | Command }
+Import { ImportKeyword body }
+Namespace { NamespaceKeyword body }
+Section { SectionKeyword body }
+End { EndKeyword body }
+Instance { InstanceKeyword term* (Assignment | TacticProof)? }
+Example { ExampleKeyword term* (Assignment | TacticProof)? }
+SyntaxDeclaration { SyntaxKeyword body }
+Command { CommandKeyword body }
+Directive { DirectiveName body }
+Attribute { "@[" item* "]" }
+
+body { (term | ":=")* TacticProof? }
+TacticProof { By (term | ":=" | By)* }
+
+item {
+  term | ":=" | DocComment | ClassKeyword | DeclarationKeyword | CommandKeyword |
+  ImportKeyword | NamespaceKeyword | SectionKeyword | EndKeyword | InstanceKeyword |
+  ExampleKeyword | SyntaxKeyword | By | Attribute
+}
+
+term {
+  comment | SyntaxQuotation | Parenthesized | Braces | Brackets | Tuple | Array |
+  VariableName | Keyword | Tactic | TypeName | Boolean |
+  Number | Char | String | RawString | InterpolatedString |
+  Quantifier | Operator | ":" | "," | ";" | "." | "=>" | "→" | "←"
+}
+
+SyntaxQuotation { "`(" (item | DirectiveName)* ")" }
+Parenthesized { "(" item* ")" }
+Braces { "{" item* "}" }
+Brackets { "[" item* "]" }
+Tuple { "⟨" item* "⟩" }
+Array { "#[" item* "]" }
+VariableName { identifier }
+
+@skip {} {
+  InterpolatedString { StringStart (StringContent | Escape | Interpolation)* StringEnd }
+  Interpolation { InterpolationStart expression }
+}
+
+expression { item* "}" }
+
+@local tokens {
+  Escape { "\\" _ | "{{" }
+  InterpolationStart { "{" }
+  StringEnd { '"' }
+  @precedence { Escape, InterpolationStart }
+  @else StringContent
+}
+
+@context nesting from "./tokens.ts"
+
+@external tokens literals from "./tokens.ts" { BlockComment, DocComment, RawString }
+
+@external specialize {identifier} specialize from "./tokens.ts" {
+  ClassKeyword, DeclarationKeyword, CommandKeyword, ImportKeyword, NamespaceKeyword,
+  SectionKeyword, EndKeyword, InstanceKeyword, ExampleKeyword, SyntaxKeyword, Keyword, Tactic, TypeName, Boolean, By
+}
+
+@tokens {
+  "`(" "(" ")" "[" "]" "{" "}" "⟨" "⟩" "#[" "@[" ":" "," ";" "." ":=" "=>" "→" "←"
+  space { $[ \t\r\n\u{feff}]+ }
+  LineComment { "--" ![\n\r]* }
+  StringStart { ("s!" | "m!" | "f!") '"' }
+  String { '"' (!["\\] | "\\" _)* '"' }
+  Char { "'" (!['\\\n] | "\\" ("u" hex hex hex hex | "x" hex hex | _)) "'" }
+  hex { @digit | $[a-fA-F] }
+  digits { @digit ($[0-9_])* }
+  Number {
+    "0x" hex (hex | "_")* | "0b" $[01_]+ | "0o" $[0-7_]+ |
+    digits ("." digits)? ($[eE] $[+\-]? digits)?
+  }
+  letter { @asciiLetter | "_" | $[À-ÖØ-öø-ɏα-κμ-ωΑ-Ωἀ-῾℀-⅏一-鿿] | $[\u{10000}-\u{10ffff}] }
+  part { letter (letter | @digit | $['!?₀-₟ᵢ-ᵪ])* | "«" ![»]* "»" }
+  identifier { part ("." part)* }
+  Quantifier { "∀" | "∃" | "λ" }
+  DirectiveName {
+    "#" (
+      "check" | "check_failure" | "eval" "!"? | "print" | "reduce" | "synth" |
+      "guard" | "guard_msgs" | "lint" | "exit" | "help" | "where" | "version" | "time" |
+      "count_heartbeats" | "compile" | "explode" | "assert_not_exists"
+    )
+  }
+  Operator {
+    "==" | "!=" | "<=" | ">=" | "++" | "::" | "&&" | "||" | "<-" | "->" | "<;>" | "|>" | "<|" | ".." |
+    ![a-zA-Z0-9_ \t\r\n\u{feff}(){}\[\]⟨⟩",;:.«]
+  }
+  @precedence {
+    LineComment, Quantifier, Char, StringStart, identifier, DirectiveName,
+    "`(", "@[", "#[", "=>", "→", "←", Operator
+  }
+}
+
+@detectDelim
+@external propSource leanHighlighting from "./highlight.ts"
