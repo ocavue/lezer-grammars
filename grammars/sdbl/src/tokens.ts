@@ -123,9 +123,10 @@ export function keyword(value: unknown, stack: unknown): number {
   const term = keywords.get(word)
   if (term === undefined) return -1
   const state = stack as Stack
+  if (term === terms.From && state.canShift(terms.Top)) return term
   if (word === 'по' && state.canShift(terms.On)) return terms.On
   if (word === 'hierarchy' && state.canShift(terms.InHierarchy)) return terms.InHierarchy
-  return state.canShift(term) ? term : -1
+  return state.canShift(term) || !state.canShift(terms.identifier) ? term : -1
 }
 
 export function reference(value: unknown, _stack: unknown): number {

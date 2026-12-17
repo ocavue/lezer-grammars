@@ -4,16 +4,17 @@ statement { Query | DropStatement }
 DropStatement { Drop Name }
 Query { SelectStatement (Union All? SelectStatement)* OrderBy? Autoorder? Totals* IndexBy? }
 SelectStatement {
-  Select modifiers fields IntoClause? FromClause?
+  Select (Allowed | Distinct | Top Number)* projection FromClause?
   WhereClause? GroupBy? HavingClause? ForUpdate?
 }
 
-modifiers { (Allowed | Distinct | Top Number)* }
+projection { fields IntoClause? }
 fields { Field ("," Field)* }
 Field { "*" | expression Alias? }
 Alias { As? Name }
 IntoClause { (Into | Append To?) Name }
-FromClause { From source ("," source)* }
+fromKeyword[@dynamicPrecedence=10] { From }
+FromClause[@dynamicPrecedence=10] { fromKeyword source ("," source)* }
 source { Table JoinClause* }
 Table { (Path Arguments? | Parameter | Subquery) Alias? }
 JoinClause { (Inner | (Left | Right | Full) Outer?)? Join source On expression }
@@ -26,7 +27,7 @@ HavingClause { Having expression }
 ForUpdate { For Update (Of? Path ("," Path)*)? }
 OrderBy { Order By SortKey ("," SortKey)* }
 SortKey { expression Hierarchy? (Asc | Desc)? }
-IndexBy { Index By (expressions | Sets "(" IndexSet ("," IndexSet)* ")") }
+IndexBy { Index By (expressions Unique? | Sets "(" IndexSet ("," IndexSet)* ")") }
 IndexSet { Tuple Unique? }
 Totals { TotalsKeyword (Overall | fields? By TotalKey ("," TotalKey)*) }
 TotalKey { Overall | expression (Only? Hierarchy | Periods Arguments)? Alias? }
@@ -72,7 +73,7 @@ Name { identifier }
   Comment { "//" ![\n\r]* }
   @precedence { Comment, "/" }
   letter { $[a-zA-Z_\u{400}-\u{4ff}] }
-  identifier { letter (letter | @digit)* }
+  identifier[@export] { letter (letter | @digit)* }
   Parameter { "&" identifier }
   Number { @digit+ ("." @digit+)? }
   Date { "'" @digit+ "'" }

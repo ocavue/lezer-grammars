@@ -71,6 +71,7 @@ export const
   String = 70,
   Parameter = 71,
   Name = 72,
+  identifier = 149,
   CallExpression = 73,
   FunctionName = 74,
   Arguments = 77,
