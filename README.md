@@ -184,6 +184,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/rust`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/rust)
 - [`@lezer-grammars/sass`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/sass)
 - [`@lezer-grammars/scala`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/scala)
+- [`@lezer-grammars/scheme`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/scheme)
 - [`@lezer-grammars/shaderlab`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/shaderlab)
 - [`@lezer-grammars/shellsession`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/shellsession)
 - [`@lezer-grammars/solidity`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/solidity)
