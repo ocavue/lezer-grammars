@@ -1,0 +1,87 @@
+@top Program { topItem* }
+topItem { item }
+
+@precedence { body, call }
+@skip { space | BlockComment | MacroComment }
+
+item { step | statement | end | MacroDefinition }
+step { DataStep | ProcStep }
+DataStep { DataStatement (!body statement)* (!body end)? }
+ProcStep { ProcStatement (!body statement)* (!body end)? }
+DataStatement { DataKeyword part* semi }
+ProcStatement { ProcKeyword ProcedureName part* semi }
+ProcedureName { word | MacroVariable }
+end { RunStatement | QuitStatement }
+RunStatement { RunKeyword part* semi }
+QuitStatement { QuitKeyword part* semi }
+MacroDefinition { MacroKeyword MacroName part* semi item* fragment? MendKeyword part* semi }
+MacroName { word }
+
+statement { Statement | Comment | InlineData | MacroCall | semi }
+Statement { fragment semi }
+fragment { (word | atom | MacroDirective) part* }
+MacroCall { MacroNameRef (!call Arguments)? }
+InlineData { LinesKeyword semi DataText? semi | Lines4Keyword semi DataText4? fourSemis }
+
+part { plain | MacroDirective }
+plain { word | atom | MacroCall | Star }
+word { Identifier | Keyword }
+atom {
+  String | Missing | Number | MacroVariable | Operator | Parenthesized | Subscript |
+  comma | dot | colon | dollar | at | hash
+}
+Arguments { openParen (part | semi)* closeParen }
+Parenthesized { openParen plain* (MacroDirective (part | semi)*)? closeParen }
+Subscript { openSquare part* closeSquare | openBrace part* closeBrace }
+
+@external tokens dataText from "./tokens.ts" {
+  DataText
+}
+@external tokens dataText4 from "./tokens.ts" {
+  DataText4[@name=DataText]
+}
+@external tokens missing from "./tokens.ts" { Missing }
+@external tokens heads from "./tokens.ts" {
+  DataKeyword, ProcKeyword, RunKeyword, QuitKeyword, LinesKeyword, Lines4Keyword,
+  Comment
+}
+@external specialize { Identifier } specialize from "./tokens.ts" { Keyword }
+@external specialize { MacroNameRef } macro from "./tokens.ts" {
+  MacroKeyword, MendKeyword, MacroDirective
+}
+@tokens {
+  hash[@name="#"] { "#" }
+  at[@name="@"] { "@" }
+  dollar[@name="$"] { "$" }
+  colon[@name=":"] { ":" }
+  fourSemis[@name=";;;;"] { ";;;;" }
+  dot[@name="."] { "." }
+  comma[@name=","] { "," }
+  semi[@name=";"] { ";" }
+  closeBrace[@name="}"] { "}" }
+  openBrace[@name="{"] { "{" }
+  closeSquare[@name="]"] { "]" }
+  openSquare[@name="["] { "[" }
+  closeParen[@name=")"] { ")" }
+  openParen[@name="("] { "(" }
+  space { @whitespace+ }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  MacroComment { "%*" (![;'"] | single | double)* ";" }
+  single { "'" (!['] | "''")* "'" }
+  double { '"' (!["] | '""')* '"' }
+  String { (single | double) ($[dD] $[tT]? | $[nNtTxXbB])? }
+  name { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  Identifier { name }
+  MacroNameRef { "%" name }
+  MacroVariable { "&"+ name "."? }
+  Number {
+    (@digit+ ("." @digit*)? | "." @digit+) ($[Ee] $[+\-]? @digit+)?
+  }
+  Star { "*" | "**" }
+  Operator { ">=" | "<=" | "^=" | "~=" | "||" | $[+\-/=<>~^&|!%?\\`] }
+  @precedence { MacroComment, MacroNameRef, MacroVariable, BlockComment, Operator }
+  @precedence { Number, dot }
+}
+@external propSource sasHighlighting from "./highlight.ts"
+
+@detectDelim

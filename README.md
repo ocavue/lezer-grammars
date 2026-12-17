@@ -217,6 +217,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/rosmsg`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/rosmsg)
 - [`@lezer-grammars/ruby`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ruby)
 - [`@lezer-grammars/rust`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/rust)
+- [`@lezer-grammars/sas`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/sas)
 - [`@lezer-grammars/sass`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/sass)
 - [`@lezer-grammars/scala`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/scala)
 - [`@lezer-grammars/scheme`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/scheme)
