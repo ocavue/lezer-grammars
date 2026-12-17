@@ -1,0 +1,255 @@
+@precedence { membership, branch, message }
+
+@top Compilation { item* }
+
+@skip { space | Comment }
+
+item { declaration | executable | WithClause | Generic | Kprivate | Kseparate Arguments }
+
+WithClause { Klimited? Kwith paths ";" }
+UseClause { Kuse Kall? Ktype? paths ";" }
+paths { path ("," path)* }
+path { VariableName ("." Property)* }
+VariableName { identifier }
+Property { identifier }
+TypeName { identifier }
+Definition { identifier }
+definitions { Definition ("," Definition)* }
+
+declaration {
+  PackageDeclaration | Subprogram | TypeDeclaration | ObjectDeclaration |
+  SubtypeDeclaration | UseClause | Pragma | TaskDeclaration | EntryDeclaration |
+  RepresentationClause
+}
+
+Pragma { Kpragma PragmaName Arguments? ";" }
+PragmaName { identifier }
+Generic { Kgeneric | Kwith Subprogram | Kwith PackageDeclaration }
+PackageDeclaration {
+  Kpackage Kbody? path Aspects?
+  (Krenames path | Kis (Instantiation | Kseparate | contents)) Aspects? ";"
+}
+contents { (declaration | Generic | Kprivate)* (Kbegin handled)? finish }
+finish { Kend (path | String)? }
+Instantiation { Knew path Arguments? }
+
+Subprogram {
+  (Knot? Koverriding)? specification Aspects?
+  (Krenames Name | Kis (Kabstract | Kseparate | Knull | Box | Arguments | Instantiation | body) Aspects?)? ";"
+}
+specification { (Kprocedure | Kfunction) (path | String) Parameters? (Kreturn subtype)? }
+body[@dynamicPrecedence=10] { (declaration | Generic)* Kbegin handled finish }
+Parameters { "(" (Box | Parameter (";" Parameter)*) ")" }
+Parameter { definitions ":" Kaliased? Kin? Kout? subtype Initializer? }
+Initializer { Assign expression }
+Assignment { Assign expression }
+Aspects { Kwith Aspect ("," Aspect)* }
+Aspect { AspectName (Tick AttributeName)? (Arrow (expression | Box))? }
+AspectName { identifier }
+
+ObjectDeclaration {
+  definitions ":" Kaliased?
+  (Kconstant Initializer | Kconstant? (Kexception | ArrayType | subtype) (Initializer | Krenames Name)?)
+  Aspects? ";"
+}
+SubtypeDeclaration { Ksubtype TypeName Kis subtype Aspects? ";" }
+subtype { (Knot Knull)? (Kaccess (Kconstant | Kall | Kprotected)?)? (typeMark constraint? | profile) }
+profile { (Kprocedure | Kfunction) Parameters? (Kreturn typeMark)? }
+typeMark { TypeName ("." TypeName)* Attribute* Arguments? }
+constraint { Krange range | (Kdigits | Kdelta) expression (Krange range)? }
+TypeDeclaration {
+  Ktype TypeName Parameters? (Kis Kabstract? Ktagged? Klimited? Ksynchronized? typeDefinition)? Aspects? ";"
+}
+typeDefinition {
+  Kprivate | Kinterface (Kand typeMark)* | Kmod expression | Krange (Box | range) |
+  (Kdigits | Kdelta) (Box | expression) (Kdigits expression)? (Krange range)? |
+  ArrayType | RecordType | Arguments | DerivedType |
+  (Knot Knull)? Kaccess (Kall | Kconstant | Kprotected)? subtype
+}
+DerivedType {
+  Knew typeMark (Kand typeMark)* (~extension Kwith (RecordType | Kprivate) | constraint | () ~extension)
+}
+ArrayType { Karray Arguments Kof Kaliased? subtype }
+RecordType { Knull Krecord | Krecord component* Kend Krecord }
+component { ObjectDeclaration | Pragma | Knull ";" | VariantPart }
+VariantPart { Kcase expression Kis (Kwhen choices Arrow component*)+ Kend Kcase ";" }
+RepresentationClause {
+  Kfor Name Kuse (Kat? expression | Krecord (Name Kat expression Krange range ";")* Kend Krecord) ";"
+}
+TaskDeclaration {
+  (Ktask | Kprotected) (Kbody | Ktype)? path Parameters? Aspects? (Kis contents)? ";"
+}
+EntryDeclaration { Kentry Definition Parameters? (Kwhen expression Kis body)? ";" }
+
+handled { statement* (Kexception Handler+)? }
+Handler { Kwhen (Definition ":")? choices Arrow statement* }
+statement { executable | Pragma | Label }
+executable {
+  SimpleStatement | IfStatement | LoopStatement | CaseStatement | BlockStatement |
+  AcceptStatement | SelectStatement | ExtendedReturnStatement
+}
+Label { "<<" Definition ">>" | Definition ":" }
+SimpleStatement {
+  (Name Assignment? | Knull | Kreturn expression? |
+   Kexit VariableName? (Kwhen expression)? | Kgoto VariableName |
+   Kraise (path (Kwith expression)?)? | delay |
+   Kabort paths | Krequeue Name (Kwith Kabort)? | Kterminate) ";"
+}
+ExtendedReturnStatement {
+  Kreturn Definition ":" Kaliased? Kconstant? subtype Initializer?
+  (Kdo handled Kend Kreturn)? ";"
+}
+conditionalStatement { statement }
+IfStatement {
+  Kif expression Kthen conditionalStatement* (Kelsif expression Kthen conditionalStatement*)*
+  (Kelse statement*)? Kend Kif ";"
+}
+LoopStatement { Kparallel? (Kwhile expression | Iterator)? Kloop statement* Kend Kloop VariableName? ";" }
+Iterator { Kfor Definition (Kin | Kof) Kreverse? range (Kwhen expression)? }
+CaseStatement[@dynamicPrecedence=-1] { Kcase expression Kis CaseAlternative+ Kend Kcase ";" }
+CaseAlternative { CaseChoices caseItem+ }
+CaseChoices { Kwhen choices Arrow }
+caseItem { statement }
+BlockStatement { (Kdeclare declaration*)? Kbegin handled finish ";" }
+AcceptStatement { Kaccept Definition Parameters? (Kdo handled finish)? ";" }
+delay { Kdelay Kuntil? expression }
+SelectStatement {
+  Kselect alternative (Kor alternative)* ((Kelse | Kthen Kabort) statement*)? Kend Kselect ";"
+}
+alternative {
+  (Kwhen expression Arrow)? (AcceptStatement statement* | Kterminate ";" | delay ";" statement*) |
+  Name ";" statement*
+}
+
+choices { range ("|" range)* }
+range { expression (RangeOp expression | Krange (Box | expression RangeOp expression))? }
+RaiseExpression { Kraise path (!message Kwith sum)? }
+expression {
+  RaiseExpression | relation ((Kand Kthen? | Kor Kelse? | Kxor) (relation | RaiseExpression))*
+}
+relation { sum (CompareOp sum | Knot? Kin member (!membership "|" member)*)? }
+member { sum (!membership RangeOp sum)? }
+sum { AddOp? product ((AddOp | "&") product)* }
+product { factor ((MultiplyOp | Kmod | Krem) factor)* }
+factor[@inline] { (Knot | Kabs)? primary (Power primary)? }
+primary { Name | Number | Character | Knull | Kothers | "@" | Knew Name | Arguments | Aggregate }
+Name { (VariableName | String) (Selector | Attribute | Arguments | QualifiedExpression)* }
+Selector { "." (Property | Kall | String | Character) }
+Attribute { Tick (AttributeName | Kaccess | Kdelta | Kdigits | Kmod | Krange) }
+AttributeName { identifier }
+QualifiedExpression { Tick (Arguments | Aggregate) }
+Arguments { "(" argumentList ")" }
+Aggregate { "[" argumentList? "]" }
+argumentList { argument ("," argument)* }
+argument { choices (Arrow (expression | Box))? | IfExpression | CaseExpression | QuantifiedExpression | Box }
+IfExpression { Kif expression Kthen expression (Kelsif expression Kthen expression)* (Kelse expression)? }
+CaseExpression { Kcase expression Kis Kwhen choices Arrow expression (!branch "," Kwhen choices Arrow expression)* }
+QuantifiedExpression { Kfor (Kall | Ksome) Definition (Kin | Kof) range Arrow expression }
+
+@tokens {
+  space { $[ \t\n\r\u{b}\u{c}\u{feff}]+ }
+  Comment { "--" ![\n\r\u{b}\u{c}]* }
+  identifier { letter ("_"? (letter | @digit))* }
+  letter { @asciiLetter | $[\u{80}-\u{fefe}\u{ff00}-\u{ffff}] }
+  digits { @digit ("_"? @digit)* }
+  extended { $[0-9a-fA-F] ("_"? $[0-9a-fA-F])* }
+  Number { digits ("." digits | "#" extended ("." extended)? "#")? ($[eE] $[+\-]? digits)? }
+  Character { "'" ![\n\r] "'" }
+  String { '"' (!["\n\r\u{b}\u{c}] | '""')* '"' }
+  Tick { "'" }
+  Assign { ":=" }
+  Arrow { "=>" }
+  RangeOp { ".." }
+  Box { "<>" }
+  CompareOp { "=" | "/=" | "<" | ">" | "<=" | ">=" }
+  AddOp { "+" | "-" }
+  MultiplyOp { "*" | "/" }
+  Power { "**" }
+
+  "(" ")" "[" "]" "," ";" ":" "." "<<" ">>" "&" "|" "@"
+
+  @precedence { Comment, AddOp }
+  @precedence { Arrow, Box, "<<", ">>", CompareOp, MultiplyOp }
+  @precedence { Power, MultiplyOp }
+  @precedence { RangeOp, "." }
+  @precedence { Assign, ":" }
+}
+
+@external propSource adaHighlighting from "./highlight.ts"
+
+@external specialize { identifier } specialize from "./tokens.ts" {
+  Kabort[@name=abort],
+  Kabs[@name=abs],
+  Kabstract[@name=abstract],
+  Kaccept[@name=accept],
+  Kaccess[@name=access],
+  Kaliased[@name=aliased],
+  Kall[@name=all],
+  Kand[@name=and],
+  Karray[@name=array],
+  Kat[@name=at],
+  Kbegin[@name=begin],
+  Kbody[@name=body],
+  Kcase[@name=case],
+  Kconstant[@name=constant],
+  Kdeclare[@name=declare],
+  Kdelay[@name=delay],
+  Kdelta[@name=delta],
+  Kdigits[@name=digits],
+  Kdo[@name=do],
+  Kelse[@name=else],
+  Kelsif[@name=elsif],
+  Kend[@name=end],
+  Kentry[@name=entry],
+  Kexception[@name=exception],
+  Kexit[@name=exit],
+  Kfor[@name=for],
+  Kfunction[@name=function],
+  Kgeneric[@name=generic],
+  Kgoto[@name=goto],
+  Kif[@name=if],
+  Kin[@name=in],
+  Kinterface[@name=interface],
+  Kis[@name=is],
+  Klimited[@name=limited],
+  Kloop[@name=loop],
+  Kmod[@name=mod],
+  Knew[@name=new],
+  Knot[@name=not],
+  Knull[@name=null],
+  Kof[@name=of],
+  Kor[@name=or],
+  Kothers[@name=others],
+  Kout[@name=out],
+  Koverriding[@name=overriding],
+  Kpackage[@name=package],
+  Kparallel[@name=parallel],
+  Kpragma[@name=pragma],
+  Kprivate[@name=private],
+  Kprocedure[@name=procedure],
+  Kprotected[@name=protected],
+  Kraise[@name=raise],
+  Krange[@name=range],
+  Krecord[@name=record],
+  Krem[@name=rem],
+  Krenames[@name=renames],
+  Krequeue[@name=requeue],
+  Kreturn[@name=return],
+  Kreverse[@name=reverse],
+  Kselect[@name=select],
+  Kseparate[@name=separate],
+  Ksome[@name=some],
+  Ksubtype[@name=subtype],
+  Ksynchronized[@name=synchronized],
+  Ktagged[@name=tagged],
+  Ktask[@name=task],
+  Kterminate[@name=terminate],
+  Kthen[@name=then],
+  Ktype[@name=type],
+  Kuntil[@name=until],
+  Kuse[@name=use],
+  Kwhen[@name=when],
+  Kwhile[@name=while],
+  Kwith[@name=with],
+  Kxor[@name=xor]
+}
