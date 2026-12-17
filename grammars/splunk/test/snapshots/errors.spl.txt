@@ -1,0 +1,35 @@
+1 │ index="oops
+  │ └───┤││└──┴─ Field · propertyName
+  │     ││└───── ⚠
+  │     │└────── CompareOp · operator
+  │     └─────── Field · propertyName
+  │              in Query › Pipeline › Search › BinaryExpression
+2 │ | stats count by host
+  │ │ └───┤ └───┤ └┤ └──┴─ Field · propertyName    in Query › Pipeline › Command
+  │ │     │     │  └────── Keyword · keyword       in Query › Pipeline › Command
+  │ │     │     └───────── Field · propertyName    in Query › Pipeline › Command
+  │ │     └─────────────── CommandName · keyword   in Query › Pipeline › Command
+  │ └───────────────────── "|" · operator          in Query › Pipeline
+3 │ | eval total=
+  │ │ └──┤ └───┤└─ CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
+  │ │    │     └── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
+  │ │    └──────── CommandName · keyword   in Query › Pipeline › Command
+  │ └───────────── "|" · operator          in Query › Pipeline
+4 │ | table host
+  │ │ └───┤ └──┴─ Field · propertyName    in Query › Pipeline › Command
+  │ │     └────── CommandName · keyword   in Query › Pipeline › Command
+  │ └──────────── "|" · operator          in Query › Pipeline
+  │ └──────────── ⚠                       in Query › Pipeline › Command › BinaryExpression
+5 │ | where (count>3
+  │ │ └───┤ │└───┤│└─ Number · number         in Query › Pipeline › Command › Group › BinaryExpression
+  │ │     │ │    │└── CompareOp · operator    in Query › Pipeline › Command › Group › BinaryExpression
+  │ │     │ │    └─── Field · propertyName    in Query › Pipeline › Command › Group › BinaryExpression
+  │ │     │ └──────── "(" · punctuation       in Query › Pipeline › Command › Group
+  │ │     └────────── CommandName · keyword   in Query › Pipeline › Command
+  │ └──────────────── "|" · operator          in Query › Pipeline
+6 │ | sort - count
+  │ │ └──┤ │ └───┴─ Field · propertyName    in Query › Pipeline › Command › UnaryExpression
+  │ │    │ └─────── Sign · operator         in Query › Pipeline › Command › UnaryExpression
+  │ │    └───────── CommandName · keyword   in Query › Pipeline › Command
+  │ └────────────── "|" · operator          in Query › Pipeline
+  │ └────────────── ⚠                       in Query › Pipeline › Command › Group

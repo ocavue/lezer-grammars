@@ -1,0 +1,68 @@
+@top Query { Pipeline? }
+
+@precedence { call, unary, power @right, product @left, sum @left, compare @left }
+
+Pipeline { Search stage* | stage+ }
+stage { "|" Command }
+Search { arguments }
+Command { (CommandName | Macro) arguments? }
+CommandName { word | searchKeyword | Keyword }
+argument { expression | Keyword | LogicOp }
+arguments { argument (","? argument)* ","? }
+
+expression {
+  Placeholder | Pattern | Field | String | Number | Address | Time | Macro | Variable | Wildcard |
+  CallExpression | Group | Subsearch |
+  UnaryExpression | BinaryExpression
+}
+
+Field { word | searchKeyword | quoted }
+Pattern { Field !call Suffix | Path | Glob }
+CallExpression { Field !call ArgList }
+ArgList { "(" arguments? ")" }
+Group { "(" arguments ")" }
+Subsearch { "[" Pipeline "]" }
+UnaryExpression { (Sign | "!") !unary expression }
+BinaryExpression {
+  expression !power "^" expression |
+  expression !product (Multiply | "/" | "%") expression |
+  expression !sum (Sign | ".") expression |
+  expression !compare CompareOp expression
+}
+Wildcard { Star | "?" }
+Keyword { @specialize<word, "as" | "AS" | "by" | "BY" | "OUTPUT" | "OUTPUTNEW" | "FROM" | "WHERE" | "OVER"> }
+LogicOp { @specialize<word, "AND" | "OR" | "NOT" | "XOR" | "IN" | "LIKE"> }
+searchKeyword[@name=SearchKeyword] { @specialize<word, "search" | "SEARCH"> }
+
+@external tokens stars from "./tokens.ts" { Suffix, Star, Multiply }
+
+@skip { space | Comment }
+
+@tokens {
+  space { $[ \n\r\t\u{FEFF}]+ }
+  Comment { "```" (![`] | "`" ![`] | "``" ![`])* "```" }
+  Macro { "`" ![`\n\r]+ "`" }
+  Path { "/" $[a-zA-Z0-9_.*\-]+ "/" $[a-zA-Z0-9_./*\-]+ }
+  Glob { word ".*" }
+  Placeholder { "<<" $[a-zA-Z0-9_]+ ">>" }
+  Variable { "$" $[a-zA-Z0-9_.:]+ "$" }
+  String { '"' (!["\\] | "\\" ![\n\r])* '"' }
+  quoted { "'" (!['\\\n\r] | "\\" ![\n\r])* "'" }
+  name { $[a-zA-Z_:\u{80}-\u{FEFE}] }
+  part { (name | @digit)+ "{}"? }
+  word { name (name | @digit)* "{}"? ("." part)* }
+  Number { @digit+ ("." @digit+)? ($[Ee] $[+\-]? @digit+)? }
+  Address { @digit+ "." @digit+ "." @digit+ "." @digit+ ("/" @digit+)? }
+  Time { (@digit+ $[a-zA-Z]+ ("@" $[a-zA-Z0-9]+)? | "@" $[a-zA-Z0-9]+) }
+  Sign { "+" | "-" }
+  CompareOp { "=" | "==" | "!=" | "<" | ">" | "<=" | ">=" }
+  @precedence { Comment, Macro }
+  @precedence { Address, Time, Number }
+  @precedence { Placeholder, CompareOp, "!" }
+  @precedence { Glob, word }
+  @precedence { Path, "/" }
+  "|" "(" ")" "[" "]" "," "/" "%" "." "^" "!" "?"
+}
+
+@detectDelim
+@external propSource splunkHighlighting from "./highlight.ts"
