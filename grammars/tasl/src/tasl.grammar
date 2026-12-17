@@ -1,0 +1,57 @@
+@top Document { line (newline line)* }
+
+line { space? (Comment | statement space?)? }
+
+statement { NamespaceDefinition | LiteralDefinition | TypeDefinition | ClassDeclaration }
+
+NamespaceDefinition { "namespace" space Namespace space NamespaceURI }
+
+LiteralDefinition { "literal" space TypeName space Term }
+
+TypeDefinition { "type" space TypeName space value }
+
+ClassDeclaration { "class" space Term space ("::" space)? value }
+
+Namespace { identifier }
+
+TypeName { identifier }
+
+value { TypeName | URI | Reference | Optional | Product | Coproduct }
+
+URI { "<>" }
+
+Reference { "*" space? Term }
+
+Optional { "?" space? value }
+
+Product {
+  "{" space? (newline space? ((Comment | Component space?)? newline space?)*)? "}"
+}
+
+Component { Term space "->" space value }
+
+Coproduct {
+  "[" space? (newline space? ((Comment | Option)? newline space?)*)? "]"
+}
+
+Option { Term (space ("<-" space value space?)?)? }
+
+@tokens {
+  "namespace" "literal" "type" "class"
+  "::" "*" "?" "->" "<-" "{" "}" "[" "]"
+
+  space { $[ \t]+ }
+  newline { "\r"? "\n" }
+  Comment { "#" ![\n\r]* }
+  letter { $[a-zA-Z] }
+  hex { $[a-fA-F0-9] }
+  identifier { letter (letter | @digit)* }
+  character { letter | @digit | $[.!$&'()*+,;=:@_~\-] | "%" hex hex }
+  Term { identifier ":" (character | "/" | "?")+ }
+  NamespaceURI {
+    letter (letter | @digit | $[+.\-])* ":"
+    (("//" (character | "[" | "]")+) | "/"? character+) ("/" character+)* $[/?#]
+  }
+}
+
+@external propSource taslHighlighting from "./highlight.ts"

@@ -1,0 +1,52 @@
+ 1 │ namespace bad https://example.org
+   │ └───────┤ └─┤ └─────────────────┴─ ⚠
+   │         │   └───────────────────── Namespace · namespace
+   │         └───────────────────────── namespace · keyword
+   │                                    in Document › NamespaceDefinition
+ 2 │ namespace ok https://example.org/
+   │ └───────┤ └┤ └──────────────────┴─ NamespaceURI · url
+   │         │  └────────────────────── Namespace · namespace
+   │         └───────────────────────── namespace · keyword
+   │                                    in Document › NamespaceDefinition
+ 3 │ literal Lost
+   │ └─────┤ └──┤└─ ⚠
+   │       │    └── TypeName · typeName
+   │       └─────── literal · keyword
+   │                in Document › LiteralDefinition
+ 4 │ literal Text ok:text
+   │ └─────┤ └──┤ └─────┴─ Term · typeName
+   │       │    └───────── TypeName · typeName
+   │       └────────────── literal · keyword
+   │                       in Document › LiteralDefinition
+ 5 │ class ok:Entry {
+   │ └───┤ └──────┤ └─ "{" · punctuation   in Document › ClassDeclaration › Product
+   │     │        └─── Term · typeName     in Document › ClassDeclaration
+   │     └──────────── class · keyword     in Document › ClassDeclaration
+ 6 │   ok:broken ->
+   │   └───────┤ └┤└─ ⚠
+   │           │  └── "->" · operator
+   │           └───── Term · propertyName
+   │                  in Document › ClassDeclaration › Product › Component
+ 7 │   ok:title -> Text
+   │   └──────┤ └┤ └──┴─ TypeName · typeName
+   │          │  └────── "->" · operator
+   │          └───────── Term · propertyName
+   │                     in Document › ClassDeclaration › Product › Component
+ 8 │ }
+   │ └─ "}" · punctuation
+   │    in Document › ClassDeclaration › Product
+ 9 │ class ok:State [
+   │ └───┤ └──────┤ └─ "[" · punctuation   in Document › ClassDeclaration › Coproduct
+   │     │        └─── Term · typeName     in Document › ClassDeclaration
+   │     └──────────── class · keyword     in Document › ClassDeclaration
+10 │   ok:missing <-
+   │   └────────┤ └┤└─ ⚠
+   │            │  └── "<-" · operator
+   │            └───── Term · propertyName
+   │                   in Document › ClassDeclaration › Coproduct › Option
+11 │   ok:ready
+   │   └──────┴─ Term · propertyName
+   │             in Document › ClassDeclaration › Coproduct › Option
+12 │ ]
+   │ └─ "]" · punctuation
+   │    in Document › ClassDeclaration › Coproduct
