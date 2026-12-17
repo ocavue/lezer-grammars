@@ -17,16 +17,30 @@ CatchClause { CatchKey Expression "." statement* }
 CleanupClause { CleanupKey Expression? "." statement* }
 CaseStatement { CaseKey Expression "." WhenClause* EndcaseKey "." }
 WhenClause { WhenKey Expression "." statement* }
-MethodDefinition { MethodKey Expression "." statement* EndmethodKey "." }
+MethodDefinition {
+  MethodKey Expression (
+    "." statement* EndmethodKey |
+    DatabaseBy DatabaseHeader "." DatabaseBody? DatabaseEnd
+  ) "."
+}
+DatabaseHeader { part+ }
+DatabaseBody { (DatabaseName | DatabaseString | DatabaseComment | DatabaseOperator | DatabaseNumber)+ }
 FormDefinition { FormKey Expression "." statement* EndformKey "." }
 
 EmptyStatement { "." }
 Declaration { Declare ":"? Declarator ("," Declarator)* "." }
 Declarator { (DefinitionName | StructureKey) part* }
 DefinitionName { Definition | FieldSymbol }
-Assignment { (Target | InlineDeclaration | FieldSymbol) AssignOp (Expression | missingValue VariableName) "." }
+Assignment {
+  (Target | InlineDeclaration | FieldSymbol (Component ComponentTarget)?)
+  AssignOp (Expression | missingValue VariableName) "."
+}
 InlineDeclaration { Inline "(" Definition ")" }
-Command { (CommandName | VariableName | FieldSymbol (Selector | TableExpression) | Pragma | Literal | Operator) part* ("," Expression)* IncompleteString? "." }
+Command {
+  (CommandName | VariableName | fieldAccess | Pragma | Literal | Operator)
+  part* ("," Expression)* IncompleteString? "."
+}
+fieldAccess { FieldSymbol (Component (ComponentName | Parenthesized) | Selector | TableExpression) }
 Expression { part+ }
 part { VariableName | Keyword | Literal | FieldSymbol | Operator | Pragma | Parenthesized | TableExpression | ":" }
 Parenthesized { "(" (part | ",")* ")" }
@@ -44,8 +58,14 @@ Interpolation { templateStart Expression "}" }
   @else TemplateText
 }
 
+@external tokens database from "./database.ts" {
+  DatabaseName[@name=VariableName], DatabaseOperator[@name=Operator], DatabaseNumber[@name=Number],
+  DatabaseString[@name=String], DatabaseComment[@name=Comment], DatabaseEnd[@name=Keyword]
+}
+
 @external tokens words from "./tokens.ts" {
-  missingValue,
+  ComponentTarget[@name=VariableName], ComponentName[@name=VariableName],
+  missingValue, DatabaseBy[@name=Keyword],
   StarComment[@name=Comment], Target[@name=VariableName], Declare[@name=Keyword], CommandName[@name=Keyword],
   Definition[@name=VariableName], StructureKey[@name=Keyword], Inline[@name=Keyword], Keyword, VariableName,
   IfKey[@name=Keyword],
@@ -81,10 +101,11 @@ Interpolation { templateStart Expression "}" }
   Number { @digit+ }
   FieldSymbol { "<" $[a-zA-Z0-9_%/]+ ">" }
   Pragma { "##" $[a-zA-Z0-9_]+ }
-  Selector { "->" | "-" | "~" | "+" }
+  Component[@name=Selector] { "-" }
+  Selector { "->" | "~" | "+" }
   AssignOp { "=" | "+=" | "-=" | "*=" | "/=" | "&&=" | "?=" }
   Operator { "\\" | $[+\-*/<>=?&#~%@!^$] | "->" | "=>" | "<>" | "<=" | ">=" | "&&" | "**" | "->*" }
-  @precedence { AssignOp, Selector }
+  @precedence { AssignOp, Selector, Component }
   @precedence { FieldSymbol, Pragma, Operator }
 }
 @external propSource abapHighlighting from "./highlight.ts"

@@ -1,7 +1,21 @@
 import { ContextTracker, ExternalTokenizer, type InputStream, type Stack } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { PERIOD, DASH, AMP, STAR, LF, CR, SPACE, TAB, EQUAL, GREATER, PAREN } from './unicode.ts'
+import {
+  PERCENT,
+  QUOTE,
+  PERIOD,
+  DASH,
+  AMP,
+  STAR,
+  LF,
+  CR,
+  SPACE,
+  TAB,
+  EQUAL,
+  GREATER,
+  PAREN,
+} from './unicode.ts'
 
 const blocks = new Map([
   ['IF', terms.IfKey],
@@ -37,10 +51,38 @@ const commands = new Set(
   ),
 )
 const additions = new Set(
-  'TYPE LIKE TABLE OF REF TO STANDARD SORTED HASHED WITH UNIQUE NON-UNIQUE KEY EMPTY BEGIN END LENGTH DECIMALS VALUE NEW CONV CORRESPONDING CAST COND SWITCH REDUCE FILTER FOR LET IN BASE WHERE FROM INTO ASSIGNING AT FIELD-SYMBOL DATA TRANSPORTING NO FIELDS TIMES OTHERS IS INITIAL BOUND ASSIGNED NOT AND OR EQUIV EQ NE LT LE GT GE CP NP CO CN CA NA CS NS BETWEEN DIV MOD DEFINITION IMPLEMENTATION FINAL PUBLIC SECTION PRIVATE PROTECTED IMPORTING EXPORTING CHANGING RETURNING RAISING EXCEPTIONS OPTIONAL DEFAULT SINGLE AS BY GROUP ORDER ASCENDING DESCENDING WIDTH ALPHA OUT'.split(
+  'TYPE LIKE TABLE OF REF TO STANDARD SORTED HASHED WITH UNIQUE NON-UNIQUE KEY EMPTY LENGTH DECIMALS VALUE NEW CONV CORRESPONDING CAST COND SWITCH REDUCE FILTER FOR LET IN BASE WHERE FROM INTO ASSIGNING AT FIELD-SYMBOL DATA TRANSPORTING NO FIELDS TIMES OTHERS IS INITIAL BOUND ASSIGNED NOT AND OR EQUIV EQ NE LT LE GT GE CP NP CO CN CA NA CS NS BETWEEN DIV MOD DATABASE PROCEDURE FUNCTION LANGUAGE SQLSCRIPT OPTIONS READ-ONLY USING DEFINITION IMPLEMENTATION FINAL PUBLIC SECTION PRIVATE PROTECTED IMPORTING EXPORTING CHANGING RETURNING RAISING EXCEPTIONS OPTIONAL DEFAULT SINGLE AS BY GROUP ORDER ASCENDING DESCENDING WIDTH ALPHA OUT'.split(
     ' ',
   ),
 )
+
+function nextCode(input: InputStream): number {
+  let i = 0
+  while (true) {
+    while ([SPACE, TAB, LF, CR].includes(input.peek(i))) i++
+    const c = input.peek(i)
+    if (c !== QUOTE && !(c === STAR && [LF, CR].includes(input.peek(i - 1)))) return i
+    while (input.peek(i) >= 0 && ![LF, CR].includes(input.peek(i))) i++
+  }
+}
+
+function followedBy(input: InputStream, word: string): boolean {
+  const offset = nextCode(input)
+  for (let i = 0; i < word.length; i++) {
+    if (String.fromCharCode(input.peek(offset + i)).toUpperCase() !== word[i]) return false
+  }
+  return !/[\w-]/.test(String.fromCharCode(input.peek(offset + word.length)))
+}
+
+function isAssignment(input: InputStream): boolean {
+  const i = nextCode(input)
+  const next = input.peek(i)
+  return (
+    (next === EQUAL && input.peek(i + 1) !== GREATER) ||
+    ('+-*/?'.includes(String.fromCharCode(next)) && input.peek(i + 1) === EQUAL) ||
+    (next === AMP && input.peek(i + 1) === AMP && input.peek(i + 2) === EQUAL)
+  )
+}
 
 export const words: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
@@ -53,6 +95,8 @@ export const words: ExternalTokenizer = new ExternalTokenizer(
       input.acceptToken(terms.StarComment)
       return
     }
+    const component = stack.canShift(terms.ComponentName)
+    if (component && input.next === PERCENT) input.advance()
     if (!/[a-z_]/i.test(String.fromCharCode(input.next))) return
     let name = ''
     while (
@@ -63,27 +107,28 @@ export const words: ExternalTokenizer = new ExternalTokenizer(
       input.advance()
     }
     name = name.toUpperCase()
-    if (stack.canShift(terms.Definition)) {
-      input.acceptToken(name === 'BEGIN' || name === 'END' ? terms.StructureKey : terms.Definition)
+    if (component) {
+      input.acceptToken(isAssignment(input) ? terms.ComponentTarget : terms.ComponentName)
+    } else if (stack.canShift(terms.Definition)) {
+      input.acceptToken(
+        (name === 'BEGIN' || name === 'END') && followedBy(input, 'OF')
+          ? terms.StructureKey
+          : terms.Definition,
+      )
+    } else if (name === 'BY' && stack.canShift(terms.DatabaseBy) && followedBy(input, 'DATABASE')) {
+      input.acceptToken(terms.DatabaseBy)
     } else if (!stack.canShift(terms.Keyword)) {
-      if ((name === 'DATA' || name === 'FINAL') && input.next === PAREN) {
-        input.acceptToken(terms.Inline)
+      if (input.next === PAREN) {
+        input.acceptToken(name === 'DATA' || name === 'FINAL' ? terms.Inline : terms.VariableName)
         return
       }
-      let i = 0
-      while ([SPACE, TAB, LF, CR].includes(input.peek(i))) i++
-      const next = input.peek(i)
-      if (
-        (next === EQUAL && input.peek(i + 1) !== GREATER) ||
-        ('+-*/?'.includes(String.fromCharCode(next)) && input.peek(i + 1) === EQUAL) ||
-        (next === AMP && input.peek(i + 1) === AMP && input.peek(i + 2) === EQUAL)
-      ) {
+      if (isAssignment(input)) {
         input.acceptToken(terms.Target)
         return
       }
       const block = blocks.get(name)
       if (block !== undefined) input.acceptToken(block)
-      else if (declarations.has(name) && input.next !== PAREN) input.acceptToken(terms.Declare)
+      else if (declarations.has(name)) input.acceptToken(terms.Declare)
       else if (commands.has(name)) input.acceptToken(terms.CommandName)
       else input.acceptToken(terms.VariableName)
     } else {

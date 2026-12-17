@@ -9,3 +9,7 @@ export const PAREN = 40
 export const DASH = 45
 export const AMP = 38
 export const PERIOD = 46
+export const QUOTE = 34
+export const SINGLE = 39
+export const SLASH = 47
+export const PERCENT = 37
