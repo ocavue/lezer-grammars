@@ -45,9 +45,9 @@ MatchClause { (part | MappingConstructor | kw<"if">)+ Arrow Block }
 
 ImportDeclaration { kw<"import"> part+ ";" }
 Annotation { "@" name (!annotation ":" name)? (!annotation "{" nested* "}")? }
-VariableDeclaration[@dynamicPrecedence=2] {
+VariableDeclaration { variableType VariableName (assignment | ";") }
+variableType[@dynamicPrecedence=2] {
   (FunctionType typeSuffix* | typeHead<initialType> (typeSuffix+ | typeJoin)) typeJoin*
-  VariableName (assignment | ";")
 }
 FunctionDefinition { kw<"function"> name Parentheses signature }
 ResourceFunction { kw<"resource"> kw<"function"> name ResourcePath Parentheses signature }
@@ -227,4 +227,5 @@ substitution { Expression "}" }
   @precedence { Arrow, "=" }
 }
 
+@context nesting from "./nesting.ts"
 @external propSource ballerinaHighlighting from "./highlight.ts"
