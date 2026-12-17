@@ -16,9 +16,10 @@ export const relHighlighting: NodePropSource = styleTags({
   String: tags.string,
   Character: tags.character,
   Symbol: tags.atom,
-  'Power MulOp AddOp': tags.arithmeticOperator,
+  'Power MulOp AddOp SumOp': tags.arithmeticOperator,
   'CompareOp "="': tags.compareOperator,
-  'OrOp ImplicationOp "∧" "¬" "∀" "∃" "|" "#" "Σ"': tags.operator,
+  'UnionOp RestrictionOp OverrideOp XorOp EquivalenceOp "∧" "¬" "∀" "∃" "|" "#" "∨" "⇒" "⇐"':
+    tags.operator,
   '"." "::"': tags.derefOperator,
   '"," ";" ":"': tags.separator,
   '( )': tags.paren,
