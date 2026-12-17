@@ -24,8 +24,8 @@ modifier {
   kw<"public"> ("(" (kw<"friend"> | soft<"package">) ")")? | kw<"native"> | soft<"entry"> |
   soft<"inline">
 }
-Attribute { "#" "[" list<attribute> "]" }
-attribute { Path (tuple<attribute> | "=" (literal | Path))? }
+Attribute { "#" "[" list<AttributeItem> "]" }
+AttributeItem { Path (tuple<AttributeItem> | "=" (literal | Path))? }
 UseDeclaration { kw<"use"> importPath ";" }
 importPath { (Name | Number) ("::" (importPath | braces<importPath>) | kw<"as"> Name)? }
 FriendDeclaration { kw<"friend"> Path ";" }
@@ -67,7 +67,8 @@ block {
   expression? "}"
 }
 LetStatement { kw<"let"> Pattern (":" Type)? ("=" expression)? ";" }
-Pattern { Path TypeArguments? (braces<Binding> | tuple<Pattern>)? | tuple<Pattern> | literal }
+Pattern { Path TypeArguments? (braces<Binding> | tuple<positionalBinding>)? | tuple<Pattern> | literal }
+positionalBinding { Pattern | ".." }
 Binding { PropertyName (":" Pattern)? | ".." }
 
 expression {
@@ -95,7 +96,7 @@ ControlExpression {
   (kw<"return"> (!postfix expression)? | kw<"abort"> expression | (kw<"break"> | kw<"continue">) Label?)
   !control
 }
-LambdaParameter { VariableName (":" Type)? }
+LambdaParameter { Pattern (":" Type)? }
 LambdaExpression { "|" list<LambdaParameter>? "|" expression !control }
 FieldExpression { expression !postfix "." field }
 field { (PropertyName | Number) ~generic (TypeArguments? ArgumentList)? }
