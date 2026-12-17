@@ -4,6 +4,8 @@
 
 A lightweight syntax highlighter powered by [Lezer](https://lezer.codemirror.net/) grammars.
 
+*WIP*
+
 ## Acknowledgements
 
 Thanks to [osdevisnot](https://github.com/osdevisnot) for transferring the `superlight` package name on npm.
