@@ -170,6 +170,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/markdown`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/markdown)
 - [`@lezer-grammars/marko`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/marko)
 - [`@lezer-grammars/matlab`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/matlab)
+- [`@lezer-grammars/mdc`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/mdc)
 - [`@lezer-grammars/mdx`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/mdx)
 - [`@lezer-grammars/mermaid`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/mermaid)
 - [`@lezer-grammars/narrat`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/narrat)
