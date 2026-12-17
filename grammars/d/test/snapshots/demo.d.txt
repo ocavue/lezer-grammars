@@ -1,0 +1,139 @@
+ 1 │ module tally;
+   │ └────┤ └───┤└─ ";" · punctuation             in Program › ModuleDeclaration
+   │      │     └── VariableName · variableName   in Program › ModuleDeclaration › QualifiedName
+   │      └──────── module · keyword              in Program › ModuleDeclaration
+ 2 │
+ 3 │ import std.stdio : writeln;
+   │ └────┤ └─┤│└───┤ │ └─────┤└─ ";" · punctuation             in Program › ImportDeclaration
+   │      │   ││    │ │       └── VariableName · variableName   in Program › ImportDeclaration › SelectiveImports › Binding
+   │      │   ││    │ └────────── ":" · punctuation             in Program › ImportDeclaration
+   │      │   ││    └──────────── Property · propertyName       in Program › ImportDeclaration › ImportList › ImportPath › QualifiedName
+   │      │   │└───────────────── "." · operator                in Program › ImportDeclaration › ImportList › ImportPath › QualifiedName
+   │      │   └────────────────── VariableName · variableName   in Program › ImportDeclaration › ImportList › ImportPath › QualifiedName
+   │      └────────────────────── import · keyword              in Program › ImportDeclaration
+ 4 │ import std.string : split, toLower;
+   │ └────┤ └─┤│└────┤ │ └───┤│ └─────┤└─ ";" · punctuation             in Program › ImportDeclaration
+   │      │   ││     │ │     ││       └── VariableName · variableName   in Program › ImportDeclaration › SelectiveImports › Binding
+   │      │   ││     │ │     │└────────── "," · punctuation             in Program › ImportDeclaration › SelectiveImports
+   │      │   ││     │ │     └─────────── VariableName · variableName   in Program › ImportDeclaration › SelectiveImports › Binding
+   │      │   ││     │ └───────────────── ":" · punctuation             in Program › ImportDeclaration
+   │      │   ││     └─────────────────── TypeName · typeName           in Program › ImportDeclaration › ImportList › ImportPath › QualifiedName
+   │      │   │└───────────────────────── "." · operator                in Program › ImportDeclaration › ImportList › ImportPath › QualifiedName
+   │      │   └────────────────────────── VariableName · variableName   in Program › ImportDeclaration › ImportList › ImportPath › QualifiedName
+   │      └────────────────────────────── import · keyword              in Program › ImportDeclaration
+ 5 │
+ 6 │ size_t[string] countWords(string text)
+   │ └────┤│└────┤│ └────────┤│└────┤ └──┤└─ ")" · punctuation             in Program › Statement › Reference › ArgList
+   │      ││     ││          ││     │    └── VariableName · variableName   in Program › Statement › Reference › ArgList › Reference
+   │      ││     ││          ││     └─────── TypeName · typeName           in Program › Statement › Reference › ArgList
+   │      ││     ││          │└───────────── "(" · punctuation             in Program › Statement › Reference › ArgList
+   │      ││     ││          └────────────── VariableName · variableName   in Program › Statement › Reference
+   │      ││     │└───────────────────────── "]" · punctuation             in Program › Statement › BracketExpression
+   │      ││     └────────────────────────── TypeName · typeName           in Program › Statement › BracketExpression
+   │      │└──────────────────────────────── "[" · punctuation             in Program › Statement › BracketExpression
+   │      └───────────────────────────────── TypeName · typeName           in Program › Statement
+ 7 │ {
+   │ └─ "{" · punctuation
+   │    in Program › Statement › Block
+ 8 │     size_t[string] counts;
+   │     └────┤│└────┤│ └────┤└─ ";" · punctuation             in Program › Statement › Block › Statement
+   │          ││     ││      └── VariableName · variableName   in Program › Statement › Block › Statement › Reference
+   │          ││     │└───────── "]" · punctuation             in Program › Statement › Block › Statement › BracketExpression
+   │          ││     └────────── TypeName · typeName           in Program › Statement › Block › Statement › BracketExpression
+   │          │└──────────────── "[" · punctuation             in Program › Statement › Block › Statement › BracketExpression
+   │          └───────────────── TypeName · typeName           in Program › Statement › Block › Statement
+ 9 │     foreach (word; text.toLower.split)
+   │     └─────┤ │└──┤│ └──┤│└─────┤│└───┤└─ ")" · punctuation             in Program › Statement › Block › ControlStatement › ParenthesizedExpression
+   │           │ │   ││    ││      ││    └── Property · propertyName       in Program › Statement › Block › ControlStatement › ParenthesizedExpression › PropertyAccess
+   │           │ │   ││    ││      │└─────── "." · operator                in Program › Statement › Block › ControlStatement › ParenthesizedExpression › PropertyAccess
+   │           │ │   ││    ││      └──────── Property · propertyName       in Program › Statement › Block › ControlStatement › ParenthesizedExpression › PropertyAccess
+   │           │ │   ││    │└─────────────── "." · operator                in Program › Statement › Block › ControlStatement › ParenthesizedExpression › PropertyAccess
+   │           │ │   ││    └──────────────── VariableName · variableName   in Program › Statement › Block › ControlStatement › ParenthesizedExpression › Reference
+   │           │ │   │└───────────────────── ";" · punctuation             in Program › Statement › Block › ControlStatement › ParenthesizedExpression
+   │           │ │   └────────────────────── VariableName · variableName   in Program › Statement › Block › ControlStatement › ParenthesizedExpression › Reference
+   │           │ └────────────────────────── "(" · punctuation             in Program › Statement › Block › ControlStatement › ParenthesizedExpression
+   │           └──────────────────────────── ControlKeyword · keyword      in Program › Statement › Block › ControlStatement
+10 │     {
+   │     └─ "{" · punctuation
+   │        in Program › Statement › Block › ControlStatement › Block
+11 │         ++counts[word];
+   │         └┤└────┤│└──┤│└─ ";" · punctuation             in Program › Statement › Block › ControlStatement › Block › Statement
+   │          │     ││   │└── "]" · punctuation             in Program › Statement › Block › ControlStatement › Block › Statement › BracketExpression
+   │          │     ││   └─── VariableName · variableName   in Program › Statement › Block › ControlStatement › Block › Statement › BracketExpression › Reference
+   │          │     │└─────── "[" · punctuation             in Program › Statement › Block › ControlStatement › Block › Statement › BracketExpression
+   │          │     └──────── VariableName · variableName   in Program › Statement › Block › ControlStatement › Block › Statement › Reference
+   │          └────────────── Operator · operator           in Program › Statement › Block › ControlStatement › Block › Statement
+12 │     }
+   │     └─ "}" · punctuation
+   │        in Program › Statement › Block › ControlStatement › Block
+13 │     return counts;
+   │     └────┤ └────┤└─ ";" · punctuation             in Program › Statement › Block › ControlStatement
+   │          │      └── VariableName · variableName   in Program › Statement › Block › ControlStatement › Reference
+   │          └───────── ControlKeyword · keyword      in Program › Statement › Block › ControlStatement
+14 │ }
+   │ └─ "}" · punctuation
+   │    in Program › Statement › Block
+15 │
+16 │ void main()
+   │ └──┤ └──┤│└─ ")" · punctuation             in Program › Statement › Reference › ArgList
+   │    │    │└── "(" · punctuation             in Program › Statement › Reference › ArgList
+   │    │    └─── VariableName · variableName   in Program › Statement › Reference
+   │    └──────── TypeName · typeName           in Program › Statement
+17 │ {
+   │ └─ "{" · punctuation
+   │    in Program › Statement › Block
+18 │     auto counts = countWords("Red blue red");
+   │     └──┤ └────┤ │ └────────┤│└────────────┤│└─ ";" · punctuation             in Program › Statement › Block › Statement
+   │        │      │ │          ││             │└── ")" · punctuation             in Program › Statement › Block › Statement › Reference › ArgList
+   │        │      │ │          ││             └─── String · string               in Program › Statement › Block › Statement › Reference › ArgList
+   │        │      │ │          │└───────────────── "(" · punctuation             in Program › Statement › Block › Statement › Reference › ArgList
+   │        │      │ │          └────────────────── VariableName · variableName   in Program › Statement › Block › Statement › Reference
+   │        │      │ └───────────────────────────── AssignOp · operator           in Program › Statement › Block › Statement
+   │        │      └─────────────────────────────── VariableName · variableName   in Program › Statement › Block › Statement › Reference
+   │        └────────────────────────────────────── Modifier · keyword            in Program › Statement › Block › Statement
+19 │     foreach (word, count; counts)
+   │     └─────┤ │└──┤│ └───┤│ └────┤└─ ")" · punctuation             in Program › Statement › Block › ControlStatement › ParenthesizedExpression
+   │           │ │   ││     ││      └── VariableName · variableName   in Program › Statement › Block › ControlStatement › ParenthesizedExpression › Reference
+   │           │ │   ││     │└───────── ";" · punctuation             in Program › Statement › Block › ControlStatement › ParenthesizedExpression
+   │           │ │   ││     └────────── VariableName · variableName   in Program › Statement › Block › ControlStatement › ParenthesizedExpression › Reference
+   │           │ │   │└──────────────── "," · punctuation             in Program › Statement › Block › ControlStatement › ParenthesizedExpression
+   │           │ │   └───────────────── VariableName · variableName   in Program › Statement › Block › ControlStatement › ParenthesizedExpression › Reference
+   │           │ └───────────────────── "(" · punctuation             in Program › Statement › Block › ControlStatement › ParenthesizedExpression
+   │           └─────────────────────── ControlKeyword · keyword      in Program › Statement › Block › ControlStatement
+20 │         writeln(word, ": ", count);
+   │         └─────┤│└──┤│ └──┤│ └───┤│└─ ";" · punctuation             in Program › Statement › Block › ControlStatement
+   │               ││   ││    ││     │└── ")" · punctuation             in Program › Statement › Block › ControlStatement › Reference › ArgList
+   │               ││   ││    ││     └─── VariableName · variableName   in Program › Statement › Block › ControlStatement › Reference › ArgList › Reference
+   │               ││   ││    │└───────── "," · punctuation             in Program › Statement › Block › ControlStatement › Reference › ArgList
+   │               ││   ││    └────────── String · string               in Program › Statement › Block › ControlStatement › Reference › ArgList
+   │               ││   │└─────────────── "," · punctuation             in Program › Statement › Block › ControlStatement › Reference › ArgList
+   │               ││   └──────────────── VariableName · variableName   in Program › Statement › Block › ControlStatement › Reference › ArgList › Reference
+   │               │└──────────────────── "(" · punctuation             in Program › Statement › Block › ControlStatement › Reference › ArgList
+   │               └───────────────────── VariableName · variableName   in Program › Statement › Block › ControlStatement › Reference
+21 │ }
+   │ └─ "}" · punctuation
+   │    in Program › Statement › Block
+22 │
+23 │ unittest
+   │ └──────┴─ Keyword · keyword
+   │           in Program › Statement
+24 │ {
+   │ └─ "{" · punctuation
+   │    in Program › Statement › Block
+25 │     assert(countWords("One ONE")["one"] == 2);
+   │     └────┤│└────────┤│└───────┤││└───┤│ └┤ ││└─ ";" · punctuation             in Program › Statement › Block › Statement
+   │          ││         ││        │││    ││  │ │└── ")" · punctuation             in Program › Statement › Block › Statement › ParenthesizedExpression
+   │          ││         ││        │││    ││  │ └─── Number · number               in Program › Statement › Block › Statement › ParenthesizedExpression
+   │          ││         ││        │││    ││  └───── Operator · operator           in Program › Statement › Block › Statement › ParenthesizedExpression
+   │          ││         ││        │││    │└──────── "]" · punctuation             in Program › Statement › Block › Statement › ParenthesizedExpression › BracketExpression
+   │          ││         ││        │││    └───────── String · string               in Program › Statement › Block › Statement › ParenthesizedExpression › BracketExpression
+   │          ││         ││        ││└────────────── "[" · punctuation             in Program › Statement › Block › Statement › ParenthesizedExpression › BracketExpression
+   │          ││         ││        │└─────────────── ")" · punctuation             in Program › Statement › Block › Statement › ParenthesizedExpression › Reference › ArgList
+   │          ││         ││        └──────────────── String · string               in Program › Statement › Block › Statement › ParenthesizedExpression › Reference › ArgList
+   │          ││         │└───────────────────────── "(" · punctuation             in Program › Statement › Block › Statement › ParenthesizedExpression › Reference › ArgList
+   │          ││         └────────────────────────── VariableName · variableName   in Program › Statement › Block › Statement › ParenthesizedExpression › Reference
+   │          │└──────────────────────────────────── "(" · punctuation             in Program › Statement › Block › Statement › ParenthesizedExpression
+   │          └───────────────────────────────────── Keyword · keyword             in Program › Statement › Block › Statement
+26 │ }
+   │ └─ "}" · punctuation
+   │    in Program › Statement › Block

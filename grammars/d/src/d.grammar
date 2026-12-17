@@ -1,0 +1,93 @@
+@top Program { topItem* }
+topItem { item }
+
+@skip { space | LineComment | BlockComment | Directive }
+
+item {
+  ModuleDeclaration | ImportDeclaration | AggregateDeclaration | EnumDeclaration |
+  TemplateDeclaration | AliasDeclaration | ControlStatement | Statement | Block | semicolon
+}
+
+ModuleDeclaration { moduleKeyword QualifiedName semicolon }
+QualifiedName { (VariableName | TypeName) (dot (Property | TypeName))* }
+ImportDeclaration { importKeyword ImportList (colon SelectiveImports)? semicolon }
+ImportList { ImportPath (comma ImportPath)* }
+ImportPath { (VariableName AssignOp)? QualifiedName }
+SelectiveImports { Binding (comma Binding)* }
+Binding { (VariableName AssignOp)? (VariableName | TypeName) }
+Statement { atom part* end }
+AggregateDeclaration { AggregateKeyword part* end }
+EnumDeclaration { enumKeyword part* end }
+TemplateDeclaration { templateKeyword part* end }
+AliasDeclaration { aliasKeyword part+ end }
+ControlStatement { ControlKeyword part* end }
+end { semicolon | Block }
+Block {
+  openBrace item* (
+    atom part* | ControlKeyword part* | AggregateKeyword part* |
+    enumKeyword part* | templateKeyword part* | aliasKeyword part*
+  )? closeBrace
+}
+
+special { ControlKeyword | AggregateKeyword | enumKeyword | templateKeyword | aliasKeyword }
+part { atom | special | moduleKeyword | importKeyword | assignment }
+assignment { AssignOp (atom | special | Block) }
+
+atom {
+  ImportExpression | Reference | TypeName | Keyword | Modifier | Boolean | Null |
+  Number | String | Character | Operator | Attribute | PropertyAccess |
+  ParenthesizedExpression | BracketExpression | comma | colon | dot | Dollar | Bang | NegatedOperator
+}
+
+ImportExpression { importKeyword !call ParenthesizedExpression }
+Reference { VariableName suffix? }
+suffix { TemplateArguments (!call ArgList)? | !call ArgList }
+TemplateArguments {
+  !call Bang (ParenthesizedExpression | VariableName | TypeName | Number |
+    String | Boolean | Character | Null | Keyword | Modifier)
+}
+ArgList { !call openParen argument* closeParen }
+PropertyAccess { dot !member Property suffix? }
+Property { identifier }
+VariableName { identifier }
+Attribute { "@" (identifier | Keyword | Modifier | ParenthesizedExpression) }
+ParenthesizedExpression { openParen inner* closeParen }
+BracketExpression { openBracket inner* closeBracket }
+argument { part | Block }
+inner { part | Block | semicolon }
+
+@precedence { member, call }
+@context depth from "./tokens.ts"
+@external tokens literals from "./tokens.ts" { BlockComment, String, Character, Number, NegatedOperator }
+@external specialize {identifier} specialize from "./tokens.ts" {
+  moduleKeyword[@name=module], importKeyword[@name=import], TypeName, Keyword,
+  ControlKeyword, AggregateKeyword, enumKeyword[@name=enum], templateKeyword[@name=template],
+  aliasKeyword[@name=alias], Modifier, Boolean, Null
+}
+@tokens {
+  space { $[ \t\n\r\u{b}\u{c}\u{feff}\u{2028}\u{2029}]+ }
+  LineComment { "//" ![\n\r\u{2028}\u{2029}]* }
+  Directive { "#" ![\r\n]* }
+  letter { $[a-zA-Z_\u{80}-\u{2027}\u{202a}-\u{fefe}\u{ff00}-\u{ffff}] }
+  identifier { letter (letter | @digit)* }
+  openBrace[@name="{"] { "{" }
+  closeBrace[@name="}"] { "}" }
+  openParen[@name="("] { "(" }
+  closeParen[@name=")"] { ")" }
+  openBracket[@name="["] { "[" }
+  closeBracket[@name="]"] { "]" }
+  semicolon[@name=";"] { ";" }
+  comma[@name=","] { "," }
+  colon[@name=":"] { ":" }
+  dot[@name="."] { "." }
+  AssignOp { "=" }
+  Dollar { "$" }
+  Bang { "!" }
+  Operator {
+    $[+\-*/%~^?<>|&] "="? | "!=" | "==" | "=>" | "++" | "--" | "&&" | "||" |
+    ("^^" | "<<" | ">>" | ">>>") "="? | ".." "."?
+  }
+  @precedence { LineComment, Operator, dot, AssignOp }
+}
+@detectDelim
+@external propSource dHighlighting from "./highlight.ts"
