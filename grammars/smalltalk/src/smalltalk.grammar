@@ -1,0 +1,70 @@
+@top Program { body }
+
+@top Method { MethodHeader Pragma* body }
+MethodHeader { UnaryMessage | Operator VariableDefinition | (Keyword VariableDefinition)+ }
+Pragma { "<" (UnaryMessage | (Keyword (literal | Boolean | Nil))+) ">" }
+
+body { Temporaries? (expression "."+)* (expression | ReturnStatement "."*)? }
+Temporaries { "|" VariableDefinition* "|" }
+VariableDefinition { identifier }
+ReturnStatement { "^" expression }
+
+expression { Assignment | primary | MessageSend | Cascade }
+Assignment { VariableName ":=" expression }
+MessageSend { primary messages }
+Cascade { MessageSend (";" messages)+ }
+messages {
+  UnaryMessage+ BinaryMessage* KeywordMessage? |
+  BinaryMessage+ KeywordMessage? |
+  KeywordMessage
+}
+UnaryMessage { identifier | booleanWord | nilWord | selfWord | superWord | thisContextWord }
+BinaryMessage { Operator primary UnaryMessage* }
+KeywordMessage { (Keyword primary UnaryMessage* BinaryMessage*)+ }
+
+primary {
+  VariableName | Boolean | Nil | Self | Super | ThisContext |
+  literal | Block | DynamicArray | ParenthesizedExpression
+}
+VariableName { identifier }
+Boolean { booleanWord }
+booleanWord { @specialize<identifier, "true" | "false"> }
+Nil { nilWord }
+nilWord { @specialize<identifier, "nil"> }
+Self { selfWord }
+selfWord { @specialize<identifier, "self"> }
+Super { superWord }
+superWord { @specialize<identifier, "super"> }
+ThisContext { thisContextWord }
+thisContextWord { @specialize<identifier, "thisContext"> }
+Block { "[" BlockParameters? body "]" }
+BlockParameters { (":" VariableDefinition)+ "|" }
+ParenthesizedExpression { "(" expression ")" }
+DynamicArray { "{" (expression ( "." expression )* "."?)? "}" }
+
+literal { Number | String | Character | Symbol | LiteralArray | ByteArray }
+LiteralArray { "#(" elements ")" }
+elements { (literal | BareSymbol | arrayBoolean | arrayNil | nestedArray)* }
+arrayBoolean[@name=Boolean] { @specialize<BareSymbol, "true" | "false"> }
+arrayNil[@name=Nil] { @specialize<BareSymbol, "nil"> }
+nestedArray[@name=LiteralArray] { "(" elements ")" }
+ByteArray { "#[" Number* "]" }
+
+@skip { space | Comment }
+@external tokens keyword from "./tokens.ts" { Keyword }
+@tokens {
+  "[" "]" "(" ")" "{" "}" "#(" "#[" ":=" "^" "." ";" ":" "|" "<" ">"
+  space { $[ \t\n\r\u{c}\u{feff}]+ }
+  Comment { '"' !["]* '"' }
+  identifier { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  op { $[!%&*+,\-/<=>?@\\~|] }
+  Operator { op $[!%&*+,/<=>?@\\~|]* }
+  String { "'" ("''" | !['])* "'" }
+  Character { "$" _ }
+  selector { identifier | (identifier ":")+ | op+ }
+  Symbol { "#" (selector | String) }
+  BareSymbol { selector | "." | "^" | ":=" }
+  Number { "-"? @digit+ ("r" $[0-9A-Z]+)? ("." @digit+)? ($[edq] $[+\-]? @digit+ | "s" @digit*)? }
+  @precedence { Number, BareSymbol }
+}
+@external propSource smalltalkHighlighting from "./highlight.ts"
