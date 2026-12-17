@@ -1,0 +1,177 @@
+ 1 │ #lang racket/base
+   │ └───────────────┴─ Language · meta
+   │                    in Program
+ 2 │
+ 3 │ (require racket/port
+   │ │└─────┤ └─────────┴─ Symbol · variableName
+   │ │      └───────────── SpecialForm · keyword
+   │ └──────────────────── "(" · punctuation
+   │                       in Program › List
+ 4 │          racket/list
+   │          └─────────┴─ Symbol · variableName
+   │                       in Program › List
+ 5 │          racket/string)
+   │          └───────────┤└─ ")" · punctuation
+   │                      └── Symbol · variableName
+   │                          in Program › List
+ 6 │
+ 7 │ (provide frequent-words)
+   │ │└─────┤ └────────────┤└─ ")" · punctuation
+   │ │      │              └── Symbol · variableName
+   │ │      └───────────────── SpecialForm · keyword
+   │ └──────────────────────── "(" · punctuation
+   │                           in Program › List
+ 8 │
+ 9 │ (define (words line)
+   │ │└────┤ │└───┤ └──┤└─ ")" · punctuation         in Program › List › List
+   │ │     │ │    │    └── Symbol · variableName     in Program › List › List
+   │ │     │ │    └─────── Operator · variableName   in Program › List › List
+   │ │     │ └──────────── "(" · punctuation         in Program › List › List
+   │ │     └────────────── SpecialForm · keyword     in Program › List
+   │ └──────────────────── "(" · punctuation         in Program › List
+10 │   (regexp-match* #px"[[:alpha:]]+" (string-downcase line)))
+   │   │└───────────┤ └──┤            │ │└─────────────┤ └──┤││└─ ")" · punctuation         in Program › List
+   │   │            │    │            │ │              │    ││└── ")" · punctuation         in Program › List › List
+   │   │            │    │            │ │              │    │└─── ")" · punctuation         in Program › List › List › List
+   │   │            │    │            │ │              │    └──── Symbol · variableName     in Program › List › List › List
+   │   │            │    │            │ │              └───────── Operator · variableName   in Program › List › List › List
+   │   │            │    │            │ └──────────────────────── "(" · punctuation         in Program › List › List › List
+   │   │            │    │            └────────────────────────── "\"" · string2            in Program › List › List › RegExp
+   │   │            │    └─────────────────────────────────────── pattern · string2         in Program › List › List › RegExp
+   │   │            └──────────────────────────────────────────── Operator · variableName   in Program › List › List
+   │   └───────────────────────────────────────────────────────── "(" · punctuation         in Program › List › List
+11 │
+12 │ (define (frequent-words lines #:minimum [minimum 2])
+   │ │└────┤ │└────────────┤ └───┤ └───────┤ │└─────┤ ││└─ ")" · punctuation         in Program › List › List
+   │ │     │ │             │     │         │ │      │ │└── "]" · punctuation         in Program › List › List › List
+   │ │     │ │             │     │         │ │      │ └─── Number · number           in Program › List › List › List
+   │ │     │ │             │     │         │ │      └───── Operator · variableName   in Program › List › List › List
+   │ │     │ │             │     │         │ └──────────── "[" · punctuation         in Program › List › List › List
+   │ │     │ │             │     │         └────────────── Keyword · atom            in Program › List › List
+   │ │     │ │             │     └──────────────────────── Symbol · variableName     in Program › List › List
+   │ │     │ │             └────────────────────────────── Operator · variableName   in Program › List › List
+   │ │     │ └──────────────────────────────────────────── "(" · punctuation         in Program › List › List
+   │ │     └────────────────────────────────────────────── SpecialForm · keyword     in Program › List
+   │ └──────────────────────────────────────────────────── "(" · punctuation         in Program › List
+13 │   (define counts (make-hash))
+   │   │└────┤ └────┤ │└───────┤│└─ ")" · punctuation         in Program › List › List
+   │   │     │      │ │        │└── ")" · punctuation         in Program › List › List › List
+   │   │     │      │ │        └─── Operator · variableName   in Program › List › List › List
+   │   │     │      │ └──────────── "(" · punctuation         in Program › List › List › List
+   │   │     │      └────────────── Symbol · variableName     in Program › List › List
+   │   │     └───────────────────── SpecialForm · keyword     in Program › List › List
+   │   └─────────────────────────── "(" · punctuation         in Program › List › List
+14 │   (for* ([line (in-list lines)]
+   │   │└──┤ ││└──┤ │└─────┤ └───┤│└─ "]" · punctuation         in Program › List › List › List › List
+   │   │   │ ││   │ │      │     │└── ")" · punctuation         in Program › List › List › List › List › List
+   │   │   │ ││   │ │      │     └─── Symbol · variableName     in Program › List › List › List › List › List
+   │   │   │ ││   │ │      └───────── Operator · variableName   in Program › List › List › List › List › List
+   │   │   │ ││   │ └──────────────── "(" · punctuation         in Program › List › List › List › List › List
+   │   │   │ ││   └────────────────── Operator · variableName   in Program › List › List › List › List
+   │   │   │ │└────────────────────── "[" · punctuation         in Program › List › List › List › List
+   │   │   │ └─────────────────────── "(" · punctuation         in Program › List › List › List
+   │   │   └───────────────────────── SpecialForm · keyword     in Program › List › List
+   │   └───────────────────────────── "(" · punctuation         in Program › List › List
+15 │          [word (in-list (words line))])
+   │          │└──┤ │└─────┤ │└───┤ └──┤│││└─ ")" · punctuation         in Program › List › List › List
+   │          │   │ │      │ │    │    │││└── "]" · punctuation         in Program › List › List › List › List
+   │          │   │ │      │ │    │    ││└─── ")" · punctuation         in Program › List › List › List › List › List
+   │          │   │ │      │ │    │    │└──── ")" · punctuation         in Program › List › List › List › List › List › List
+   │          │   │ │      │ │    │    └───── Symbol · variableName     in Program › List › List › List › List › List › List
+   │          │   │ │      │ │    └────────── Operator · variableName   in Program › List › List › List › List › List › List
+   │          │   │ │      │ └─────────────── "(" · punctuation         in Program › List › List › List › List › List › List
+   │          │   │ │      └───────────────── Operator · variableName   in Program › List › List › List › List › List
+   │          │   │ └──────────────────────── "(" · punctuation         in Program › List › List › List › List › List
+   │          │   └────────────────────────── Operator · variableName   in Program › List › List › List › List
+   │          └────────────────────────────── "[" · punctuation         in Program › List › List › List › List
+16 │     (hash-update! counts word add1 0))
+   │     │└──────────┤ └────┤ └──┤ └──┤ ││└─ ")" · punctuation         in Program › List › List
+   │     │           │      │    │    │ │└── ")" · punctuation         in Program › List › List › List
+   │     │           │      │    │    │ └─── Number · number           in Program › List › List › List
+   │     │           │      │    │    └───── Symbol · variableName     in Program › List › List › List
+   │     │           │      │    └────────── Symbol · variableName     in Program › List › List › List
+   │     │           │      └─────────────── Symbol · variableName     in Program › List › List › List
+   │     │           └────────────────────── Operator · variableName   in Program › List › List › List
+   │     └────────────────────────────────── "(" · punctuation         in Program › List › List › List
+17 │   (sort
+   │   │└──┴─ Operator · variableName
+   │   └───── "(" · punctuation
+   │          in Program › List › List
+18 │    (for/list ([(word count) (in-hash counts)]
+   │    │└──────┤ │││└──┤ └───┤│ │└─────┤ └────┤│└─ "]" · punctuation         in Program › List › List › List › List › List
+   │    │       │ │││   │     ││ │      │      │└── ")" · punctuation         in Program › List › List › List › List › List › List
+   │    │       │ │││   │     ││ │      │      └─── Symbol · variableName     in Program › List › List › List › List › List › List
+   │    │       │ │││   │     ││ │      └────────── Operator · variableName   in Program › List › List › List › List › List › List
+   │    │       │ │││   │     ││ └───────────────── "(" · punctuation         in Program › List › List › List › List › List › List
+   │    │       │ │││   │     │└─────────────────── ")" · punctuation         in Program › List › List › List › List › List › List
+   │    │       │ │││   │     └──────────────────── Symbol · variableName     in Program › List › List › List › List › List › List
+   │    │       │ │││   └────────────────────────── Operator · variableName   in Program › List › List › List › List › List › List
+   │    │       │ ││└────────────────────────────── "(" · punctuation         in Program › List › List › List › List › List › List
+   │    │       │ │└─────────────────────────────── "[" · punctuation         in Program › List › List › List › List › List
+   │    │       │ └──────────────────────────────── "(" · punctuation         in Program › List › List › List › List
+   │    │       └────────────────────────────────── SpecialForm · keyword     in Program › List › List › List
+   │    └────────────────────────────────────────── "(" · punctuation         in Program › List › List › List
+19 │               #:when (>= count minimum))
+   │               └────┤ │└┤ └───┤ └─────┤│└─ ")" · punctuation         in Program › List › List › List › List
+   │                    │ │ │     │       │└── ")" · punctuation         in Program › List › List › List › List › List
+   │                    │ │ │     │       └─── Symbol · variableName     in Program › List › List › List › List › List
+   │                    │ │ │     └─────────── Symbol · variableName     in Program › List › List › List › List › List
+   │                    │ │ └───────────────── Operator · variableName   in Program › List › List › List › List › List
+   │                    │ └─────────────────── "(" · punctuation         in Program › List › List › List › List › List
+   │                    └───────────────────── Keyword · atom            in Program › List › List › List › List
+20 │      (cons word count))
+   │      │└──┤ └──┤ └───┤│└─ ")" · punctuation         in Program › List › List › List
+   │      │   │    │     │└── ")" · punctuation         in Program › List › List › List › List
+   │      │   │    │     └─── Symbol · variableName     in Program › List › List › List › List
+   │      │   │    └───────── Symbol · variableName     in Program › List › List › List › List
+   │      │   └────────────── Operator · variableName   in Program › List › List › List › List
+   │      └────────────────── "(" · punctuation         in Program › List › List › List › List
+21 │    > #:key cdr))
+   │    │ └───┤ └─┤│└─ ")" · punctuation       in Program › List
+   │    │     │   │└── ")" · punctuation       in Program › List › List
+   │    │     │   └─── Symbol · variableName   in Program › List › List
+   │    │     └─────── Keyword · atom          in Program › List › List
+   │    └───────────── Symbol · variableName   in Program › List › List
+22 │
+23 │ (module+ main
+   │ │└─────┤ └──┴─ Symbol · variableName
+   │ │      └────── SpecialForm · keyword
+   │ └───────────── "(" · punctuation
+   │                in Program › List
+24 │   (for ([entry (in-list (frequent-words (port->lines (current-input-port))))])
+   │   │└─┤ ││└───┤ │└─────┤ │└────────────┤ │└─────────┤ │└────────────────┤│││││└─ ")" · punctuation         in Program › List › List › List
+   │   │  │ ││    │ │      │ │             │ │          │ │                 │││││└── "]" · punctuation         in Program › List › List › List › List
+   │   │  │ ││    │ │      │ │             │ │          │ │                 ││││└─── ")" · punctuation         in Program › List › List › List › List › List
+   │   │  │ ││    │ │      │ │             │ │          │ │                 │││└──── ")" · punctuation         in Program › List › List › List › List › List › List
+   │   │  │ ││    │ │      │ │             │ │          │ │                 ││└───── ")" · punctuation         in Program › List › List › List › List › List › List › List
+   │   │  │ ││    │ │      │ │             │ │          │ │                 │└────── ")" · punctuation         in Program › List › List › List › List › List › List › List › List
+   │   │  │ ││    │ │      │ │             │ │          │ │                 └─────── Operator · variableName   in Program › List › List › List › List › List › List › List › List
+   │   │  │ ││    │ │      │ │             │ │          │ └───────────────────────── "(" · punctuation         in Program › List › List › List › List › List › List › List › List
+   │   │  │ ││    │ │      │ │             │ │          └─────────────────────────── Operator · variableName   in Program › List › List › List › List › List › List › List
+   │   │  │ ││    │ │      │ │             │ └────────────────────────────────────── "(" · punctuation         in Program › List › List › List › List › List › List › List
+   │   │  │ ││    │ │      │ │             └──────────────────────────────────────── Operator · variableName   in Program › List › List › List › List › List › List
+   │   │  │ ││    │ │      │ └────────────────────────────────────────────────────── "(" · punctuation         in Program › List › List › List › List › List › List
+   │   │  │ ││    │ │      └──────────────────────────────────────────────────────── Operator · variableName   in Program › List › List › List › List › List
+   │   │  │ ││    │ └─────────────────────────────────────────────────────────────── "(" · punctuation         in Program › List › List › List › List › List
+   │   │  │ ││    └───────────────────────────────────────────────────────────────── Operator · variableName   in Program › List › List › List › List
+   │   │  │ │└────────────────────────────────────────────────────────────────────── "[" · punctuation         in Program › List › List › List › List
+   │   │  │ └─────────────────────────────────────────────────────────────────────── "(" · punctuation         in Program › List › List › List
+   │   │  └───────────────────────────────────────────────────────────────────────── SpecialForm · keyword     in Program › List › List
+   │   └──────────────────────────────────────────────────────────────────────────── "(" · punctuation         in Program › List › List
+25 │     (printf "~a: ~a\n" (car entry) (cdr entry))))
+   │     │└────┤ │      └┤│ │└─┤ └───┤│ │└─┤ └───┤│││└─ ")" · punctuation         in Program › List
+   │     │     │ │       ││ │  │     ││ │  │     │││└── ")" · punctuation         in Program › List › List
+   │     │     │ │       ││ │  │     ││ │  │     ││└─── ")" · punctuation         in Program › List › List › List
+   │     │     │ │       ││ │  │     ││ │  │     │└──── ")" · punctuation         in Program › List › List › List › List
+   │     │     │ │       ││ │  │     ││ │  │     └───── Symbol · variableName     in Program › List › List › List › List
+   │     │     │ │       ││ │  │     ││ │  └─────────── Operator · variableName   in Program › List › List › List › List
+   │     │     │ │       ││ │  │     ││ └────────────── "(" · punctuation         in Program › List › List › List › List
+   │     │     │ │       ││ │  │     │└──────────────── ")" · punctuation         in Program › List › List › List › List
+   │     │     │ │       ││ │  │     └───────────────── Symbol · variableName     in Program › List › List › List › List
+   │     │     │ │       ││ │  └─────────────────────── Operator · variableName   in Program › List › List › List › List
+   │     │     │ │       ││ └────────────────────────── "(" · punctuation         in Program › List › List › List › List
+   │     │     │ │       │└──────────────────────────── "\"" · string             in Program › List › List › List › String
+   │     │     │ │       └───────────────────────────── Escape · string2          in Program › List › List › List › String
+   │     │     │ └───────────────────────────────────── "\"" · string             in Program › List › List › List › String
+   │     │     └─────────────────────────────────────── Operator · variableName   in Program › List › List › List
+   │     └───────────────────────────────────────────── "(" · punctuation         in Program › List › List › List

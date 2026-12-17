@@ -1,0 +1,48 @@
+ 1 │ "a\n\"b" #"bytes" #rx"x+" #px#"abc"
+   │ │ └┤└┤└│ └┤     │ └──┤  │ └───┤   └─ "\"" · string2      in Program › RegExp
+   │ │  │ │ │  │     │    │  │     └───── pattern · string2   in Program › RegExp
+   │ │  │ │ │  │     │    │  └─────────── "\"" · string2      in Program › RegExp
+   │ │  │ │ │  │     │    └────────────── pattern · string2   in Program › RegExp
+   │ │  │ │ │  │     └─────────────────── "\"" · string       in Program › ByteString
+   │ │  │ │ │  └───────────────────────── bytes · string      in Program › ByteString
+   │ │  │ │ └──────────────────────────── "\"" · string       in Program › String
+   │ │  │ │ └──────────────────────────── String · string     in Program
+   │ │  │ └────────────────────────────── Escape · string2    in Program › String
+   │ │  └──────────────────────────────── Escape · string2    in Program › String
+   │ └─────────────────────────────────── "\"" · string       in Program › String
+ 2 │ #<<END
+   │ └────┴─ HereString · string
+   │         in Program
+ 3 │ a "quoted" line
+   │ └─────────────┴─ HereString · string
+   │                  in Program
+ 4 │ END
+   │ └─┴─ HereString · string
+   │      in Program
+ 5 │ #\space #\) #\u03bb #\λ
+   │ └─────┤ └─┤ └─────┤ └─┴─ Character · string
+   │       │   │       └───── Character · string
+   │       │   └───────────── Character · string
+   │       └───────────────── Character · string
+   │                          in Program
+ 6 │ "\u0041B\U0001F600F\x3f\101"
+   │ │└────┤│└────────┤│└──┤└──┤└─ "\"" · string      in Program › String
+   │ │     ││         ││   │   └── Escape · string2   in Program › String
+   │ │     ││         ││   └────── Escape · string2   in Program › String
+   │ │     ││         │└────────── String · string    in Program
+   │ │     ││         └─────────── Escape · string2   in Program › String
+   │ │     │└───────────────────── String · string    in Program
+   │ │     └────────────────────── Escape · string2   in Program › String
+   │ └──────────────────────────── "\"" · string      in Program › String
+ 7 │ #<<END
+   │ └────┴─ HereString · string
+   │         in Program
+ 8 │ a␍END␍(define x 1)
+   │ └────────────────┴─ HereString · string
+   │                     in Program
+ 9 │ END
+   │ └─┴─ HereString · string
+   │      in Program
+10 │ 42
+   │ └┴─ Number · number
+   │     in Program
