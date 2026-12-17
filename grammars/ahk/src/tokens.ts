@@ -44,18 +44,24 @@ export const syntax: ExternalTokenizer = new ExternalTokenizer(
       for (let i = offset; !end(i); i++) line += at(i)
       return line
     }
-    function hasBody(offset: number) {
-      let i = offset
-      while (!end(i) && at(i) !== ')') i++
-      if (at(i) !== ')') return false
-      i++
-      while (blank(i)) i++
-      return at(end(i) ? nextLine(i) : i) === '{'
+    const legacy = !stack.dialectEnabled(terms.Dialect_ahk2)
+    const modern = !stack.dialectEnabled(terms.Dialect_ahk)
+    function commentEnd(offset: number) {
+      let i = offset + 2
+      while (at(i)) {
+        if (end(i)) {
+          i = nextLine(i)
+          if (at(i) === '*' && at(i + 1) === '/') return i + 2
+        } else if (modern && at(i) === '*' && at(i + 1) === '/') {
+          const close = i + 2
+          i = close
+          while (blank(i)) i++
+          if (end(i)) return close
+        } else i++
+      }
+      return i
     }
-    function resumesStatement(offset: number) {
-      const line = lineAt(offset)
-      if (keyPattern.test(line) || /^:[^:\s]*:.+?::/.test(line)) return true
-      if (!assignment.test(line)) return false
+    function scanExpression(offset: number) {
       let depth = 0
       let quote = ''
       let last = ''
@@ -66,17 +72,42 @@ export const syntax: ExternalTokenizer = new ExternalTokenizer(
         if (c === ESCAPE && !end(i + 1)) i++
         else if (quote) {
           if (c === quote) quote = ''
-        } else if (c === '"' || c === "'") quote = c
+        } else if (c === '"' || (modern && c === "'")) quote = c
         else if (c === ';' && blank(i - 1)) break
         else if (/[([{]/.test(c)) depth++
-        else if (/[)\]}]/.test(c) && --depth < 0) return false
+        else if (/[)\]}]/.test(c) && --depth < 0) break
         last = c
       }
+      return { i, depth, last }
+    }
+    function hasBody(offset: number) {
+      let { i } = scanExpression(offset)
+      if (at(i) !== ')') return false
+      i++
+      while (blank(i)) i++
+      return at(end(i) ? nextLine(i) : i) === '{'
+    }
+    function isBinding(line: string) {
+      return keyPattern.test(line) || /^:[^:\s]*:.+?::/.test(line)
+    }
+    function resumesStatement(offset: number) {
+      const line = lineAt(offset)
+      if (isBinding(line)) return true
+      if (!assignment.test(line)) return false
+      const { i, depth, last } = scanExpression(offset)
       if (depth || /[,?+*/&|.-]/.test(last)) return false
-      do {
-        i = nextLine(i)
-      } while (at(i) && (end(i) || at(i) === ';'))
-      return !/[,)}\]]/.test(at(i))
+      let next = nextLine(i)
+      while (at(next)) {
+        if (end(next) || at(next) === ';') next = nextLine(next)
+        else if (at(next) === '/' && at(next + 1) === '*') {
+          next = commentEnd(next)
+          while (blank(next)) next++
+        } else break
+      }
+      const following = lineAt(next)
+      return (
+        isBinding(following) || !/^(?:!=|[,)}\]?+*/&|.=:<>^~-]|(?:and|or|is)\b)/i.test(following)
+      )
     }
     const first = at(0)
     if (first && end(0)) {
@@ -90,8 +121,6 @@ export const syntax: ExternalTokenizer = new ExternalTokenizer(
     }
     if (end(0) || blank(0) || first === BOM) return
     const start = stack.canShift(terms.Key)
-    const legacy = !stack.dialectEnabled(terms.Dialect_ahk2)
-    const modern = !stack.dialectEnabled(terms.Dialect_ahk)
     if (
       first === ';' &&
       (start || blank(-1) || end(-1)) &&
@@ -101,20 +130,10 @@ export const syntax: ExternalTokenizer = new ExternalTokenizer(
       while (!end(i)) i++
       return emit(terms.Comment, i)
     }
-    if (start && first === '/' && at(1) === '*') {
-      let i = 2
-      while (at(i)) {
-        if (end(i)) {
-          i = nextLine(i)
-          if (at(i) === '*' && at(i + 1) === '/') return emit(terms.BlockComment, i + 2)
-        } else if (modern && at(i) === '*' && at(i + 1) === '/') {
-          const close = i + 2
-          i = close
-          while (blank(i)) i++
-          if (end(i)) return emit(terms.BlockComment, close)
-        } else i++
-      }
-      return emit(terms.BlockComment, i)
+    if (first === '/' && at(1) === '*' && stack.canShift(terms.BlockComment)) {
+      let i = -1
+      while (blank(i)) i--
+      if (end(i) || at(i) === BOM) return emit(terms.BlockComment, commentEnd(0))
     }
     const commandText = stack.canShift(terms.Text)
     const text = commandText || stack.canShift(terms.legacyText)
