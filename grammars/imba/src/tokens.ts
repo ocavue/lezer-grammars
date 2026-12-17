@@ -23,9 +23,11 @@ import {
   BACKTICK,
   BRACE_OPEN,
   BRACE_CLOSE,
+  FLORIN,
 } from './unicode.ts'
 
 const TYPE_SCAN_CHARS = 1000
+const LOOKAHEAD_MARGIN_CHARS = 26
 
 const wordChar = /[\w$\u{80}-\u{9F}\u{A1}-\u{FEFE}\u{FF00}-\u{FFFF}]/u
 const spaceChar = /[ \t\r\v\f\u{A0}\u{FEFF}]/u
@@ -97,8 +99,7 @@ interface Line {
   start: number
 }
 
-function nextLine(input: InputStream): Line {
-  let i = 0
+function nextLine(input: InputStream, i = 0): Line {
   while (input.peek(i) === LF) {
     const lineStart = i + 1
     const start = skipSpaces(input, lineStart)
@@ -111,6 +112,16 @@ function nextLine(input: InputStream): Line {
   return { width: -1, start: i }
 }
 
+function peekNextLine(input: InputStream): void {
+  let i = skipSpaces(input, 0)
+  for (let end = commentEnd(input, i); end > 0; end = commentEnd(input, i)) {
+    i = skipSpaces(input, end)
+  }
+  if (i > 0 && input.peek(i) === LF) {
+    input.peek(nextLine(input, i).start + LOOKAHEAD_MARGIN_CHARS)
+  }
+}
+
 function isBlankLine(input: InputStream): boolean {
   let i = skipSpacesBack(input)
   if (isLineEnd(input, i)) return true
@@ -118,25 +129,38 @@ function isBlankLine(input: InputStream): boolean {
   return lineCommentAt(input, skipSpaces(input, i))
 }
 
+const Mode = {
+  Code: 0,
+  Style: 1,
+  Selector: 2,
+  Tag: 3,
+  Value: 4,
+  Class: 5,
+  Object: 6,
+} as const
+
 interface Frame {
+  from: number
   close: number
   width: number
-  isStyle: boolean
-  isObject: boolean
+  mode: number
   parent: Frame | null
   hash: number
 }
 
+const BLOCK = 0
+const REGION = -1
+
 function push(
   parent: Frame | null,
+  from: number,
   close: number,
-  width: number,
-  isStyle: boolean,
-  isObject: boolean,
+  mode: number,
+  width = parent?.width ?? 0,
 ): Frame {
-  const key = ((close * 2 + (isStyle ? 1 : 0)) * 2 + (isObject ? 1 : 0)) * 131 + width
+  const key = ((close + 1) * 0x10000 + mode) * 131 + width
   const hash = ((parent?.hash ?? 7) * 31 + key) % 0x7fffffff
-  return { close, width, isStyle, isObject, parent, hash }
+  return { from, close, width, mode, parent, hash }
 }
 
 const pairs = new Map([
@@ -145,42 +169,131 @@ const pairs = new Map([
   [BRACE_OPEN, BRACE_CLOSE],
 ])
 
-const openTerms = new Set([
-  terms.parenOpen,
-  terms.callOpen,
-  terms.styleParen,
+const openModes = new Map<number, number>([
+  [terms.parenOpen, Mode.Code],
+  [terms.callOpen, Mode.Code],
+  [terms.styleParen, Mode.Style],
+  [terms.selectorParen, Mode.Selector],
+  [terms.bracketOpen, Mode.Code],
+  [terms.indexOpen, Mode.Code],
+  [terms.styleOpen, Mode.Style],
+  [terms.selectorBracket, Mode.Selector],
+  [terms.braceOpen, Mode.Code],
+  [terms.interpolationOpen, Mode.Code],
+])
+
+const selectorTerms = new Set([
+  terms.TagName,
+  terms.ClassName,
+  terms.IdName,
+  terms.PseudoClassName,
+  terms.MixinName,
+  terms.Reference,
+  terms.NestingSelector,
+  terms.Combinator,
+  terms.selectorComma,
   terms.selectorParen,
-  terms.bracketOpen,
-  terms.indexOpen,
-  terms.styleOpen,
   terms.selectorBracket,
-  terms.braceOpen,
-  terms.interpolationOpen,
+])
+
+const stringModes = [
+  [terms.singleQuote, terms.singleText, SINGLE, false],
+  [terms.doubleQuote, terms.doubleText, DOUBLE, false],
+  [terms.backtick, terms.templateText, BACKTICK, false],
+  [terms.tripleSingle, terms.tripleSingleText, SINGLE, true],
+  [terms.tripleDouble, terms.tripleDoubleText, DOUBLE, true],
+] as const
+
+const quoteModes = new Set<number>(stringModes.map(([open]) => open))
+
+const framedNodes = new Set([
+  terms.Block,
+  terms.ClassBlock,
+  terms.StyleBlock,
+  terms.ParenthesizedExpression,
+  terms.ArgList,
+  terms.StyleParens,
+  terms.ArrayExpression,
+  terms.IndexExpression,
+  terms.InlineStyle,
+  terms.ObjectExpression,
+  terms.Interpolation,
+  terms.String,
+  terms.Tag,
+  terms.AttributeValue,
+  terms.Selector,
+  terms.StyleRule,
 ])
 
 const closeTerms = new Set([terms.parenClose, terms.bracketClose, terms.braceClose])
 
 function nearest(frame: Frame | null, isBracket: boolean): Frame | null {
-  while (frame && frame.close > 0 !== isBracket) frame = frame.parent
+  while (frame && (isBracket ? frame.close <= BLOCK : frame.close !== BLOCK)) frame = frame.parent
   return frame
+}
+
+function container(frame: Frame | null): Frame | null {
+  while (frame?.close === REGION) frame = frame.parent
+  return frame
+}
+
+function leave(frame: Frame | null, matches: (mode: number) => boolean): Frame | null {
+  return frame?.close === REGION && matches(frame.mode) ? frame.parent : frame
 }
 
 export const frames: ContextTracker<Frame | null> = new ContextTracker<Frame | null>({
   start: null,
   shift(frame, term, stack, input) {
-    if (openTerms.has(term)) {
-      const close = pairs.get(input.next)
-      return close ? push(frame, close, frame?.width ?? 0, false, false) : frame
+    const { next, pos } = input
+    const mode = frame?.mode ?? Mode.Code
+    if (mode === Mode.Style && selectorTerms.has(term)) {
+      frame = push(frame, pos, REGION, Mode.Selector)
+    }
+    const openMode = openModes.get(term)
+    if (openMode !== undefined) {
+      const close = pairs.get(next)
+      return close ? push(frame, pos, close, openMode) : frame
     }
     if (closeTerms.has(term)) {
       const bracket = nearest(frame, true)
-      return bracket?.close === input.next ? bracket.parent : frame
+      return bracket?.close === next ? bracket.parent : frame
     }
-    if (term === terms.indent && input.next === LF) {
-      const isObject = /[={]/.test(char(input, skipSpacesBack(input)))
-      return push(frame, 0, nextLine(input).width, stack.canShift(terms.StyleName), isObject)
+    if (quoteModes.has(term)) return push(frame, pos, REGION, term)
+    switch (term) {
+      case terms.indent: {
+        if (next !== LF) return frame
+        let blockMode: number = Mode.Code
+        if (stack.canShift(terms.StyleName)) blockMode = Mode.Style
+        else if (/[={]/.test(char(input, skipSpacesBack(input)))) blockMode = Mode.Object
+        else if (stack.canShift(terms.SuperName)) blockMode = Mode.Class
+        return push(frame, pos, BLOCK, blockMode, nextLine(input).width)
+      }
+      case terms.dedent:
+        return nearest(frame, false)?.parent ?? null
+      case terms.styleKeyword:
+        return push(frame, pos, REGION, Mode.Style)
+      case terms.mixinStart:
+        return push(push(frame, pos, REGION, Mode.Style), pos, REGION, Mode.Selector)
+      case terms.tagOpen:
+        return push(frame, pos, REGION, Mode.Tag)
+      case terms.tagAssign:
+        return push(frame, pos, REGION, Mode.Value)
+      case terms.endQuote:
+        return leave(frame, (current) => quoteModes.has(current))
+      case terms.tagClose:
+        return leave(frame, (current) => current === Mode.Tag)
+      case terms.valueEnd:
+        return leave(frame, (current) => current === Mode.Value)
+      case terms.selectorEnd:
+        return leave(frame, (current) => current === Mode.Selector)
+      default:
+        return frame
     }
-    if (term === terms.dedent) return nearest(frame, false)?.parent ?? null
+  },
+  reduce(frame, term, stack, input) {
+    if (framedNodes.has(term)) {
+      while (frame && frame.from >= input.pos) frame = frame.parent
+    }
     return frame
   },
   hash: (frame) => (frame ? frame.hash * 0x10000 : 0),
@@ -212,8 +325,7 @@ const declarations =
 const declarationPrefixes =
   /^(?:global|declare|local|extend|abstract|strict|export|default|protected|private)$/
 const typePrefixes = /^(?:class|tag|interface|mixin|module|extends)$/
-const fieldPrefixes = /^(?:prop|attr)$/
-const modifierPrefixes = /^(?:static|declare|lazy|protected|private)$/
+const fieldPrefixes = /^(?:prop|attr|static|declare|lazy|protected|private|@.*|\$\w+\$)$/
 const bindingPrefixes = /^(?:let|const|var|for|own|catch|import|type)$/
 const nonArguments =
   /^(?:and|or|is|isnt|isa|in|of|instanceof|if|elif|else|unless|then|for|while|until|when|by|as|from|extends|catch|finally)$/
@@ -253,6 +365,23 @@ function readBefore(input: InputStream): Before {
   return { code, spaced: end < -1, word, isLineStart: isLineEnd(input, end) }
 }
 
+function startsMember(input: InputStream): boolean {
+  let end = skipSpacesBack(input)
+  while (!isLineEnd(input, end)) {
+    let start = end
+    while (/[\w$@#%-]/.test(char(input, start))) start--
+    if (!fieldPrefixes.test(text(input, start + 1, end + 1))) return false
+    end = skipSpacesBack(input, start)
+  }
+  return true
+}
+
+function isMethodHeader(input: InputStream): boolean {
+  let start = -1
+  while (!isLineEnd(input, start)) start--
+  return /^\s*(?:[\w$@]+\s+)*(?:def|set)\s(?!.*\sdo\b)/.test(text(input, start + 1, 0))
+}
+
 function followingWord(input: InputStream, end: number): string {
   const start = skipSpaces(input, end)
   return start > end ? text(input, start, wordEnd(input, start)) : ''
@@ -272,11 +401,14 @@ function startsArgument(input: InputStream, end: number): boolean {
   const next = char(input, start)
   if (/["'`{[(@]/.test(next)) return true
   const prefix = text(input, start, start + 5)
-  if (/^!(?:in|isa?|of)\b/.test(prefix)) return false
+  if (/^!(?:in|isa?|of|instanceof)\b/.test(text(input, start, start + 12))) return false
+  if (/^not\s+(?:in|of|isa|instanceof)\s/.test(text(input, start, start + 20))) return false
   if (/^(?:[-+!~]{1,2}[\w$(#"'.]|\.\d|\*[a-z_[]|\.{3}[\w$[{(])/i.test(prefix)) return true
   if (next === '<') return startsTag(input, start)
   if (next === '#' || next === ':') return isWord(input, start + 1)
-  return isWord(input, start) && !nonArguments.test(text(input, start, wordEnd(input, start)))
+  if (next === '/') return commentEnd(input, start) === 0 && regexLength(input, start) > 0
+  const word = text(input, start, wordEnd(input, start))
+  return word !== '' && !nonArguments.test(word) && !(word === 'do' && isMethodHeader(input))
 }
 
 function typeLength(input: InputStream, start: number, isGeneric: boolean): number {
@@ -297,14 +429,14 @@ function typeLength(input: InputStream, start: number, isGeneric: boolean): numb
   return isGeneric || stack.length > 0 ? 0 : i
 }
 
-function regexLength(input: InputStream): number {
-  let i = 1
-  if (isTriple(input, SLASH)) {
-    i = 3
+function regexLength(input: InputStream, start = 0): number {
+  let i = start + 1
+  if (isTriple(input, SLASH, start)) {
+    i = start + 3
     while (!isTriple(input, SLASH, i)) if (input.peek(i++) === EOF) return 0
     i += 3
   } else {
-    if (/^[\s=/]?$/.test(char(input, 1))) return 0
+    if (/^[\s=/]?$/.test(char(input, i))) return 0
     for (let isSet = false; isSet || input.peek(i) !== SLASH; i++) {
       if (input.peek(i) === BACKSLASH) i++
       else if (input.peek(i) === BRACKET_OPEN) isSet = true
@@ -314,7 +446,7 @@ function regexLength(input: InputStream): number {
     i++
   }
   while (/[a-z]/.test(char(input, i))) i++
-  return /\w/.test(char(input, i)) ? 0 : i
+  return /\w/.test(char(input, i)) ? 0 : i - start
 }
 
 function allowsRegex(input: InputStream, { code, spaced, word, isLineStart }: Before): boolean {
@@ -370,18 +502,8 @@ function acceptOperator(input: InputStream): void {
   input.acceptToken(term, operator.length)
 }
 
-const stringModes = [
-  [terms.singleText, SINGLE, false],
-  [terms.doubleText, DOUBLE, false],
-  [terms.templateText, BACKTICK, false],
-  [terms.tripleSingleText, SINGLE, true],
-  [terms.tripleDoubleText, DOUBLE, true],
-] as const
-
-function readString(input: InputStream, stack: Stack): void {
-  const mode = stringModes.find(([term]) => stack.canShift(term))
-  if (!mode) return
-  const [term, quote, isTripleQuote] = mode
+function readString(input: InputStream, string: (typeof stringModes)[number]): void {
+  const [, term, quote, isTripleQuote] = string
   const isPlain = term === terms.tripleSingleText
   let i = 0
   while (input.peek(i) !== EOF) {
@@ -418,7 +540,7 @@ function closeBracket(input: InputStream, stack: Stack): boolean {
   const { next } = input
   if (next !== PAREN_CLOSE && next !== BRACKET_CLOSE && next !== BRACE_CLOSE) return false
   const frame = stack.context as Frame | null
-  if (frame?.close === 0 && nearest(frame, true)?.close === next) {
+  if (container(frame)?.close === BLOCK && nearest(frame, true)?.close === next) {
     input.acceptToken(terms.dedent, 0)
   } else if (next === PAREN_CLOSE) input.acceptToken(terms.parenClose, 1)
   else if (next === BRACKET_CLOSE) input.acceptToken(terms.bracketClose, 1)
@@ -428,7 +550,7 @@ function closeBracket(input: InputStream, stack: Stack): boolean {
 
 const continuer = /^(?:,|\??\.(?![\d.])|(?:&&|\|\||and|or)\s)/
 const unfinished =
-  /\S\s+(?:[-+*/%^|&]|\*\*|<<|>>|[=!]==?|[<>]=|is|isnt|in|of|isa|not|typeof|delete|new|throw|extends)$/
+  /\S[^\S\n]+(?:[-+*/%^|&]|\*\*|<<|>>|[=!]==?|[<>]=|is|isnt|in|of|isa|not|typeof|delete|new|throw|extends)$/
 
 function continues(input: InputStream, start: number): boolean {
   if (continuer.test(text(input, start, start + 4))) return true
@@ -449,8 +571,7 @@ function readLineEnd(input: InputStream, stack: Stack): void {
     return
   }
   if (input.next === EOF) return
-  const isStyle = frame?.isStyle || stack.canShift(terms.StyleName)
-  if (!isStyle && continues(input, start)) {
+  if (frame?.mode !== Mode.Style && continues(input, start)) {
     input.acceptToken(terms.continuation, 1)
   } else if (width > (frame?.width ?? 0) && stack.canShift(terms.indent)) {
     input.acceptToken(terms.indent, 1)
@@ -631,7 +752,7 @@ function keywordTerm(input: InputStream, stack: Stack, name: string, before: Bef
   const { word, isLineStart } = before
   const isMember = stack.canShift(terms.memberKeyword)
   const isClassMember = stack.canShift(terms.FieldName)
-  const frame = stack.context as Frame | null
+  const frame = container(stack.context as Frame | null)
   switch (name) {
     case 'own':
       return word === 'for' ? terms.ControlKeyword : 0
@@ -639,7 +760,8 @@ function keywordTerm(input: InputStream, stack: Stack, name: string, before: Bef
     case 'set': {
       const target = skipSpaces(input, end)
       const isNamed = target > end && /[\w$[#@]/.test(char(input, target))
-      return isNamed && (isClassMember || (isLineStart && (isMember || frame?.isObject)))
+      return isNamed &&
+        (isClassMember || (isLineStart && (isMember || frame?.mode === Mode.Object)))
         ? terms.methodKeyword
         : 0
     }
@@ -735,8 +857,8 @@ function readWord(input: InputStream, stack: Stack, before: Before): void {
     input.acceptToken(terms.DefinitionName, end)
     return
   }
-  const { word, isLineStart } = before
-  if (stack.canShift(terms.FieldName) && fieldPrefixes.test(word)) {
+  const { word } = before
+  if (/^(?:prop|attr)$/.test(word) && stack.canShift(terms.FieldName) && startsMember(input)) {
     input.acceptToken(terms.FieldName, end)
     return
   }
@@ -750,8 +872,7 @@ function readWord(input: InputStream, stack: Stack, before: Before): void {
     input.acceptToken(keyword, end)
     return
   }
-  const isField = isLineStart || modifierPrefixes.test(word) || /^(?:@|\$\w+\$$)/.test(word)
-  const isValue = stack.canShift(terms.valueEnd)
+  const isValue = (stack.context as Frame | null)?.mode === Mode.Value
   const follower = char(input, end)
   const isCall =
     follower === '(' ||
@@ -760,7 +881,7 @@ function readWord(input: InputStream, stack: Stack, before: Before): void {
     (!isValue && !bindingPrefixes.test(word) && startsArgument(input, end))
   let term: number = isCall ? terms.FunctionName : terms.VariableName
   if (/^\$\w+\$$/.test(name)) term = terms.EnvironmentFlag
-  else if (stack.canShift(terms.FieldName) && isField) term = terms.FieldName
+  else if (startsMember(input) && stack.canShift(terms.FieldName)) term = terms.FieldName
   else if (before.code === LESS && stack.canShift(terms.SuperName)) term = terms.SuperName
   else if (typePrefixes.test(word) || /^[A-Z](?:$|.*[a-z])/.test(name)) term = terms.TypeName
   else if (/^\$\d$/.test(name)) term = terms.ArgumentName
@@ -857,9 +978,6 @@ function readPunctuation(input: InputStream, stack: Stack, before: Before): void
       if (!/[\d)]/.test(previous) || !stack.canShift(terms.Unit)) break
       input.acceptToken(terms.Unit, 1)
       return
-    case 'ƒ':
-      input.acceptToken(terms.doKeyword, 1)
-      return
   }
   acceptOperator(input)
 }
@@ -884,29 +1002,32 @@ function readCode(input: InputStream, stack: Stack): void {
   const length = prefixLength(input)
   const isRemainder = input.next === PERCENT && !before.spaced && /\d/.test(char(input, -1))
   if (length > 0 && !isRemainder && readPrefixed(input, stack, length, before)) return
-  if (first !== 'ƒ' && isWord(input, 0)) readWord(input, stack, before)
+  if (input.next === FLORIN) input.acceptToken(terms.doKeyword, 1)
+  else if (isWord(input, 0)) readWord(input, stack, before)
   else readPunctuation(input, stack, before)
 }
 
 export const tokens: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
-    if (stack.canShift(terms.endQuote)) {
-      readString(input, stack)
+    const mode = (stack.context as Frame | null)?.mode ?? Mode.Code
+    const string = stringModes.find(([open]) => open === mode)
+    if (string) {
+      readString(input, string)
       return
     }
-    if (stack.canShift(terms.selectorSpace)) {
+    if (mode === Mode.Selector) {
       readSelector(input, stack)
       return
     }
-    const isValue = stack.canShift(terms.valueEnd)
-    if (isValue && /^(?:[\s>]|\/>|$)/.test(text(input, 0, 2))) {
+    if (mode === Mode.Value && /^(?:[\s>]|\/>|$)/.test(text(input, 0, 2))) {
       input.acceptToken(terms.valueEnd, 0)
       return
     }
-    if (!isValue && stack.canShift(terms.tagSpace)) {
+    if (mode === Mode.Tag) {
       readTag(input, stack)
       return
     }
+    peekNextLine(input)
     if (input.next === LF || input.next === EOF) {
       readLineEnd(input, stack)
       return
@@ -914,7 +1035,7 @@ export const tokens: ExternalTokenizer = new ExternalTokenizer(
     if (input.next === SPACE || input.next === TAB || isSpace(input, 0)) return
     const comment = commentEnd(input, 0)
     if (comment > 0) input.acceptToken(terms.Comment, comment)
-    else if (stack.canShift(terms.StyleName)) readStyle(input, stack)
+    else if (mode === Mode.Style) readStyle(input, stack)
     else readCode(input, stack)
   },
   { contextual: true },

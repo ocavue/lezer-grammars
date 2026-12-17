@@ -19,3 +19,4 @@ export const BRACKET_CLOSE = 93
 export const BACKTICK = 96
 export const BRACE_OPEN = 123
 export const BRACE_CLOSE = 125
+export const FLORIN = 402

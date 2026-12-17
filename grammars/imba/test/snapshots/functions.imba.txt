@@ -47,7 +47,7 @@
    │   │    ││        │     │  │    │└────────────── "." · operator
    │   │    ││        │     │  │    └─────────────── Self · keyword
    │   │    ││        │     │  └──────────────────── ControlKeyword · keyword
-   │   │    ││        │     └─────────────────────── FunctionName · variableName
+   │   │    ││        │     └─────────────────────── VariableName · variableName
    │   │    ││        └───────────────────────────── PropertyName · propertyName
    │   │    │└────────────────────────────────────── "." · operator
    │   │    └─────────────────────────────────────── FunctionName · variableName
@@ -176,7 +176,13 @@
    │   │ │└──────────── "," · punctuation             in Program › Statement
    │   │ └───────────── Number · number               in Program › Statement
    │   └─────────────── FunctionName · variableName   in Program › Statement
-21 │ log [1, 2].concat(3), key: 'value', if: yes
+21 │ log /\d+/, 4
+   │ └─┤ └───┤│ └─ Number · number
+   │   │     │└─── "," · punctuation
+   │   │     └──── RegExp · string2
+   │   └────────── FunctionName · variableName
+   │               in Program › Statement
+22 │ log [1, 2].concat(3), key: 'value', if: yes
    │ └─┤ │││ │││└────┤││││ └─┤│ │└───┤││ └┤│ └─┴─ Boolean · bool                in Program › Statement
    │   │ │││ │││     │││││   ││ │    │││  │└───── ":" · punctuation             in Program › Statement
    │   │ │││ │││     │││││   ││ │    │││  └────── PropertyName · propertyName   in Program › Statement
@@ -198,7 +204,7 @@
    │   │ │└────────────────────────────────────── Number · number               in Program › Statement › ArrayExpression
    │   │ └─────────────────────────────────────── "[" · punctuation             in Program › Statement › ArrayExpression
    │   └───────────────────────────────────────── FunctionName · variableName   in Program › Statement
-22 │ foo..bar..baz(1)?.qux
+23 │ foo..bar..baz(1)?.qux
    │ └─┤└┤└─┤└┤└─┤│││└┤└─┴─ PropertyName · propertyName   in Program › Statement
    │   │ │  │ │  ││││ └──── Operator · operator           in Program › Statement
    │   │ │  │ │  │││└────── ")" · punctuation             in Program › Statement › ArgList
@@ -209,7 +215,7 @@
    │   │ │  └────────────── PropertyName · propertyName   in Program › Statement
    │   │ └───────────────── Operator · operator           in Program › Statement
    │   └─────────────────── VariableName · variableName   in Program › Statement
-23 │ el.addEventListener('click', &, passive: yes) do(e)
+24 │ el.addEventListener('click', &, passive: yes) do(e)
    │ └┤│└──────────────┤││└───┤││ ││ └─────┤│ └─┤│ └┤││└─ ")" · punctuation                in Program › Statement › ArgList
    │  ││               │││    │││ ││       ││   ││  ││└── VariableName · variableName      in Program › Statement › ArgList
    │  ││               │││    │││ ││       ││   ││  │└─── "(" · punctuation                in Program › Statement › ArgList
@@ -228,21 +234,21 @@
    │  ││               └───────────────────────────────── PropertyName · propertyName      in Program › Statement
    │  │└───────────────────────────────────────────────── "." · operator                   in Program › Statement
    │  └────────────────────────────────────────────────── VariableName · variableName      in Program › Statement
-24 │ →e.preventDefault!
+25 │ →e.preventDefault!
    │  ││└────────────┤└─ LogicOp · operator
    │  ││             └── PropertyName · propertyName
    │  │└──────────────── "." · operator
    │  └───────────────── VariableName · variableName
    │                     in Program › Statement › Block › Statement
-25 │ →yield e
+26 │ →yield e
    │  └───┤ └─ VariableName · variableName
    │      └─── ControlKeyword · keyword
    │           in Program › Statement › Block › Statement
-26 │
-27 │ promise
+27 │
+28 │ promise
    │ └─────┴─ VariableName · variableName
    │          in Program › Statement
-28 │ →.then do(res) res.json!
+29 │ →.then do(res) res.json!
    │  │└──┤ └┤│└─┤│ └─┤│└──┤└─ LogicOp · operator            in Program › Statement
    │  │   │  ││  ││   ││   └── PropertyName · propertyName   in Program › Statement
    │  │   │  ││  ││   │└────── "." · operator                in Program › Statement
@@ -253,37 +259,37 @@
    │  │   │  └──────────────── ControlKeyword · keyword      in Program › Statement
    │  │   └─────────────────── PropertyName · propertyName   in Program › Statement
    │  └─────────────────────── "." · operator                in Program › Statement
-29 │ →.catch do null
+30 │ →.catch do null
    │  │└───┤ └┤ └──┴─ Null · keyword
    │  │    │  └────── ControlKeyword · keyword
    │  │    └───────── PropertyName · propertyName
    │  └────────────── "." · operator
    │                  in Program › Statement
-30 │ →.finally(cleanup)
+31 │ →.finally(cleanup)
    │  │└─────┤│└─────┤└─ ")" · punctuation             in Program › Statement › ArgList
    │  │      ││      └── VariableName · variableName   in Program › Statement › ArgList
    │  │      │└───────── "(" · punctuation             in Program › Statement › ArgList
    │  │      └────────── PropertyName · propertyName   in Program › Statement
    │  └───────────────── "." · operator                in Program › Statement
-31 │
-32 │ call(
+32 │
+33 │ call(
    │ └──┤└─ "(" · punctuation             in Program › Statement › ArgList
    │    └── FunctionName · variableName   in Program › Statement
-33 │ →first,
+34 │ →first,
    │  └───┤└─ "," · punctuation
    │      └── VariableName · variableName
    │          in Program › Statement › ArgList › Block › Statement
-34 │ →second do
+35 │ →second do
    │  └────┤ └┴─ ControlKeyword · keyword
    │       └──── FunctionName · variableName
    │             in Program › Statement › ArgList › Block › Statement
-35 │ →→nested!
+36 │ →→nested!
    │   └────┤└─ LogicOp · operator
    │        └── FunctionName · variableName
    │            in Program › Statement › ArgList › Block › Statement › Block › Statement
-36 │ →third
+37 │ →third
    │  └───┴─ VariableName · variableName
    │         in Program › Statement › ArgList › Block › Statement
-37 │ )
+38 │ )
    │ └─ ")" · punctuation
    │    in Program › Statement › ArgList

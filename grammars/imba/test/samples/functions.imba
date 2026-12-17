@@ -18,6 +18,7 @@ let sum = list.reduce(&, 0) do(memo, value)
 	memo + value
 
 log 1, 2, 'three'
+log /\d+/, 4
 log [1, 2].concat(3), key: 'value', if: yes
 foo..bar..baz(1)?.qux
 el.addEventListener('click', &, passive: yes) do(e)

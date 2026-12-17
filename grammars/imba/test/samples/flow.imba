@@ -47,6 +47,8 @@ let typ = typeof value
 delete cache[key]
 let ok = value isa Array and key in map and value !isa Map
 let found = item in list ? item : null
+let missing = item not in list
+let other = value !instanceof Map
 let bits = flags & MASK | ~OTHER ^ 1 << 3 >>> 2
 total += 1
 total ||= 2

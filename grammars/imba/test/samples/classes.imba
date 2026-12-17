@@ -27,6 +27,11 @@ class Animal
 		document.body
 
 class Dog < Animal
+	def @near distance, unit # the decorator is the method name
+		distance + unit
+
+	def attr name, value do self[name] = value
+
 	def speak
 		super + 'woof'
 		arguments.length
