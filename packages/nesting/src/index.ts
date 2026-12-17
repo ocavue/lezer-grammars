@@ -6,7 +6,9 @@ export interface Nesting {
   readonly parent: Nesting | null
 }
 
-/** Openers and closers are node names or term ids. */
+/**
+ * Openers and closers are node names or term ids.
+ */
 export interface NestingOptions {
   readonly openers: readonly (string | number)[]
   readonly closers: readonly (string | number)[]
