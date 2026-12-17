@@ -1,0 +1,81 @@
+ 1 │ ; Running total
+   │ └─────────────┴─ Comment · comment
+   │                  in Script
+ 2 │ Name "Score board"
+   │ └──┤ └───────────┴─ String · string
+   │    └─────────────── CommandName · keyword
+   │                     in Script › Command
+ 3 │ Var total
+   │ └─┤ └───┴─ Word · string
+   │   └─────── CommandName · keyword
+   │            in Script › Command
+ 4 │ !define BONUS 5
+   │ └─────┤ └───┤ └─ Number · number
+   │       │     └─── Word · string
+   │       └───────── DirectiveName · macroName
+   │                  in Script › Directive
+ 5 │
+ 6 │ Function AddBonus
+   │ └──────┤ └──────┴─ Word · string
+   │        └────────── FunctionStart · keyword
+   │                    in Script › Function
+ 7 │   IntOp $total $total + ${BONUS}
+   │   └───┤ └────┤ └────┤ │ └──────┴─ Define · variableName
+   │       │      │      │ └────────── Operator · operator
+   │       │      │      └──────────── VariableName · variableName
+   │       │      └─────────────────── VariableName · variableName
+   │       └────────────────────────── CommandName · keyword
+   │                                   in Script › Function › Command
+ 8 │ FunctionEnd
+   │ └─────────┴─ FunctionEnd · keyword
+   │              in Script › Function
+ 9 │
+10 │ SectionGroup "Scores"
+   │ └──────────┤ └──────┴─ String · string
+   │            └────────── GroupStart · keyword
+   │                        in Script › SectionGroup
+11 │   Section "First round"
+   │   └─────┤ └───────────┴─ String · string
+   │         └─────────────── SectionStart · keyword
+   │                          in Script › SectionGroup › Section
+12 │     StrCpy $total 12
+   │     └────┤ └────┤ └┴─ Number · number
+   │          │      └──── VariableName · variableName
+   │          └─────────── CommandName · keyword
+   │                       in Script › SectionGroup › Section › Command
+13 │     Call AddBonus
+   │     └──┤ └──────┴─ Word · string
+   │        └────────── CommandName · keyword
+   │                    in Script › SectionGroup › Section › Command
+14 │     DetailPrint "Round one: $total"
+   │     └─────────┤ └──────────┤└────┤└─ String · string                      in Script › SectionGroup › Section › Command
+   │               │            │     └── VariableName · string.variableName   in Script › SectionGroup › Section › Command › String
+   │               │            └──────── String · string                      in Script › SectionGroup › Section › Command
+   │               └───────────────────── CommandName · keyword                in Script › SectionGroup › Section › Command
+15 │   SectionEnd
+   │   └────────┴─ SectionEnd · keyword
+   │               in Script › SectionGroup › Section
+16 │
+17 │   Section /o "Double points"
+   │   └─────┤ └┤ └─────────────┴─ String · string
+   │         │  └───────────────── Option · propertyName
+   │         └──────────────────── SectionStart · keyword
+   │                               in Script › SectionGroup › Section
+18 │     IntOp $total $total * 2
+   │     └───┤ └────┤ └────┤ │ └─ Number · number
+   │         │      │      │ └─── Operator · operator
+   │         │      │      └───── VariableName · variableName
+   │         │      └──────────── VariableName · variableName
+   │         └─────────────────── CommandName · keyword
+   │                              in Script › SectionGroup › Section › Command
+19 │     DetailPrint "Final score: $total"
+   │     └─────────┤ └────────────┤└────┤└─ String · string                      in Script › SectionGroup › Section › Command
+   │               │              │     └── VariableName · string.variableName   in Script › SectionGroup › Section › Command › String
+   │               │              └──────── String · string                      in Script › SectionGroup › Section › Command
+   │               └─────────────────────── CommandName · keyword                in Script › SectionGroup › Section › Command
+20 │   SectionEnd
+   │   └────────┴─ SectionEnd · keyword
+   │               in Script › SectionGroup › Section
+21 │ SectionGroupEnd
+   │ └─────────────┴─ GroupEnd · keyword
+   │                  in Script › SectionGroup

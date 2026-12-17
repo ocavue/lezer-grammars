@@ -151,6 +151,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/narrat`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/narrat)
 - [`@lezer-grammars/nginx`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nginx)
 - [`@lezer-grammars/nix`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nix)
+- [`@lezer-grammars/nsis`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nsis)
 - [`@lezer-grammars/nushell`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nushell)
 - [`@lezer-grammars/objective-c`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/objective-c)
 - [`@lezer-grammars/ocaml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ocaml)
