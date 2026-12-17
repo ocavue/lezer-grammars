@@ -35,24 +35,14 @@ iri { IRI | PrefixedName }
 
 @skip {} {
   String {
-    dq (dqText | Escape)* dqEnd |
-    sq (sqText | singleEscape)* sqEnd |
+    dq (dqText | Escape)* lineEnd? dqEnd |
+    sq (sqText | Escape)* lineEnd? sqEnd |
     longDq (longDqText | dqPart | longEscape)* longDqEnd |
     longSq (longSqText | sqPart | longSingleEscape)* longSqEnd
   }
 }
 
-@local tokens {
-  dqText { !["\\\r\n]+ }
-  Escape { escape }
-  dqEnd { '"' }
-}
-
-@local tokens {
-  sqText { !['\\\r\n]+ }
-  singleEscape[@name=Escape] { escape }
-  sqEnd { "'" }
-}
+@external tokens shortStringEnd from "./tokens.ts" { lineEnd }
 
 @local tokens {
   longDqText { !["\\\r\n]+ | $[\r\n] }
@@ -71,6 +61,12 @@ iri { IRI | PrefixedName }
 }
 
 @tokens {
+  dqText { !["\\\r\n]+ }
+  Escape { escape }
+  dqEnd { '"' }
+  sqText { !['\\\r\n]+ }
+  sqEnd { "'" }
+
   space { $[ \t\r\n]+ }
   Comment { "#" ![\r\n]* }
 
