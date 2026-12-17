@@ -1,0 +1,217 @@
+@top Script { topItem* }
+topItem { statement }
+
+@skip { space | LineComment | BlockComment }
+@precedence {
+  block @cut, otherwise @right, construct @right, post @left, prefix @right,
+  mul @left, add @left, shift @left, rel @left, equal @left,
+  bitAnd @left, bitXor @left, bitOr @left, and @left, or @left,
+  conditional @right, assign @right
+}
+
+statement {
+  PackageDeclaration | ImportDeclaration | UseNamespace | DefaultNamespace |
+  declaration | Block | IfStatement | ForStatement | WhileStatement | DoStatement |
+  TryStatement | SwitchStatement | ReturnStatement | ThrowStatement |
+  BreakStatement | LabeledStatement | WithStatement | IncludeDirective | ConfigBlock |
+  ExpressionStatement | EmptyStatement
+}
+
+PackageBody { "{" packageItem* "}" }
+packageItem { statement }
+ClassBody { "{" classItem* "}" }
+classItem { statement }
+Block { "{" !block statement* "}" }
+
+PackageDeclaration { Kpackage Path? PackageBody }
+Path { VariableName ("." PropertyName)* }
+ImportDeclaration { Kimport VariableName ("." (PropertyName | "*"))* semi }
+UseNamespace { Kuse Knamespace Path semi }
+DefaultNamespace { DefaultXML Knamespace "=" expression semi }
+
+declaration {
+  Metadata* Modifier* (ClassDeclaration | InterfaceDeclaration | FunctionDeclaration |
+    VariableDeclaration | NamespaceDeclaration)
+}
+Metadata[@dynamicPrecedence=3] { "[" MetadataName ArgList? "]" }
+MetadataName { VariableName ~meta }
+Modifier { Kpublic | Kprivate | Kprotected | Kinternal | Kstatic | identifier }
+NamespaceDeclaration { Knamespace VariableDefinition ("=" expression)? semi }
+
+ClassDeclaration { Kclass TypeName (Kextends Type)? (Kimplements list<Type>)? ClassBody }
+InterfaceDeclaration { Kinterface TypeName (Kextends list<Type>)? ClassBody }
+FunctionDeclaration { Kfunction (Accessor VariableDefinition | declarationName) signature (Block | semi) }
+declarationName[@name=VariableDefinition] { !block identifier }
+Accessor { @extend<identifier, "get" | "set"> }
+signature { ParamList TypeAnnotation? }
+ParamList { "(" list<Parameter>? ")" }
+Parameter { "..."? binding }
+
+VariableDeclaration { variables semi }
+variables { (Kvar | Kconst) list<binding> }
+binding { VariableDefinition TypeAnnotation? ("=" expression)? }
+VariableDefinition { identifier }
+TypeAnnotation { ":" Type }
+Type { "*" | Kvoid | TypeName ("." TypeName)* TypeArguments? }
+TypeName { identifier }
+TypeArguments { ".<" Type typeClose }
+semi { ";" | insertedSemi }
+list<item> { item ("," item)* }
+
+EmptyStatement { ";" }
+ExpressionStatement { list<expression> semi }
+IfStatement { Kif ParenthesizedExpression statement (!otherwise Kelse statement)? }
+WhileStatement { Kwhile ParenthesizedExpression statement }
+DoStatement { Kdo statement Kwhile ParenthesizedExpression semi }
+ForStatement {
+  Kfor Keach? "(" (
+    (variables | list<expression>)? ";" expression? ";" list<expression>? |
+    (Kvar | Kconst) VariableDefinition TypeAnnotation? Kin expression |
+    expression
+  ) ")" statement
+}
+TryStatement { Ktry Block CatchClause* FinallyClause? }
+CatchClause { Kcatch "(" VariableDefinition TypeAnnotation? ")" Block }
+FinallyClause { Kfinally Block }
+SwitchStatement { Kswitch ParenthesizedExpression "{" CaseClause* "}" }
+CaseClause { (Kcase expression | Kdefault) ":" statement* ~caseEnd }
+LabeledStatement { Label ":" statement }
+Label { identifier ~label }
+WithStatement { Kwith ParenthesizedExpression statement }
+IncludeDirective { Kinclude String semi }
+ConfigBlock { VariableName ~config "::" PropertyName Block }
+ReturnStatement { Kreturn (restrictedEnd | expression? semi) }
+ThrowStatement { Kthrow expression semi }
+BreakStatement { (Kbreak | Kcontinue) (restrictedEnd | VariableName? semi) }
+
+expression {
+  VariableName ~config ~meta | Number | String | RegExp | Ktrue | Kfalse | Knull | Kthis | Ksuper |
+  ParenthesizedExpression | ArrayExpression | ObjectExpression | FunctionExpression |
+  NewExpression | MemberExpression | CallExpression | UnaryExpression | PostfixExpression |
+  BinaryExpression | ConditionalExpression | AssignmentExpression | XML | Attribute
+}
+VariableName { identifier }
+ParenthesizedExpression { "(" list<expression> ")" }
+ArrayExpression { "[" (expression? ",")* expression? "]" }
+ObjectExpression { "{" (Property ("," Property)* ","?)? "}" }
+Property { (PropertyName | String | Number) ":" expression }
+PropertyName { identifier ~label }
+FunctionExpression { Kfunction VariableDefinition? signature Block }
+NewExpression {
+  Knew (
+    "<" Type typeClose ArrayExpression |
+    (VariableName | Kthis | ParenthesizedExpression)
+    (!construct ("." PropertyName | "::" PropertyName | "[" expression "]" | TypeArguments))*
+    (!construct ArgList)?
+  ) !post
+}
+CallExpression { expression !post ArgList }
+ArgList { "(" list<expression>? ")" }
+MemberExpression {
+  expression !post ("[" expression "]" | TypeArguments |
+    ("." | ".." | "::") (PropertyName | "*" | Attribute | ParenthesizedExpression))
+}
+Attribute { "@" (PropertyName | "*" | "[" expression "]") }
+UnaryExpression { ("!" | "~" | "+" | "-" | "++" | "--" | Kdelete | Ktypeof | Kvoid) !prefix expression }
+PostfixExpression { expression !post ("++" | "--") }
+BinaryExpression {
+  expression !mul ("*" | "/" | "%") expression |
+  expression !add ("+" | "-") expression |
+  expression !shift ("<<" | ">>" | ">>>") expression |
+  expression !rel ("<" | ">" | "<=" | ">=" | Kis | Kas | Kinstanceof | Kin) expression |
+  expression !equal ("==" | "!=" | "===" | "!==") expression |
+  expression !bitAnd "&" expression | expression !bitXor "^" expression | expression !bitOr "|" expression |
+  expression !and "&&" expression | expression !or "||" expression
+}
+ConditionalExpression { expression !conditional "?" expression ":" expression }
+AssignmentExpression { expression !assign ("=" | AssignOp) expression }
+
+XML {
+  "<" TagName? XMLAttribute* (
+    "/>" | ">" (XML | XMLText | CData | XMLComment | Interpolation)* "</" TagName? ">"
+  )
+}
+TagName { xmlName | Interpolation }
+XMLAttribute { AttributeName "=" (String | Interpolation) }
+AttributeName { xmlName }
+Interpolation { "{" expression "}" }
+DefaultXML { ~caseEnd Kdefault Kxml }
+
+@skip {} {
+  String { doubleString '"' | singleString "'" }
+}
+
+@external tokens boundaries from "./tokens.ts" { typeClose[@name=">"], XMLText, restrictedEnd }
+@tokens {
+  "(" ")" "[" "]" "{" "}" "," ";" "." ".." "..." ".<" "::" ":" "?" "@" "</" "/>"
+  "=" "+" "-" "*" "/" "%" "++" "--" "!" "&&" "||" "^" "&" "|" "~" "<<" ">>" ">>>"
+  "<" ">" "<=" ">=" "==" "!=" "===" "!=="
+
+  space { $[ \t\n\r\u{B}\u{C}\u{a0}\u{feff}]+ }
+  LineComment { "//" ![\n\r]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  identifier { $[a-zA-Z_$\u{80}-\u{9f}\u{a1}-\u{fefe}\u{ff00}-\u{ffff}] ( @digit | $[a-zA-Z_$\u{80}-\u{9f}\u{a1}-\u{fefe}\u{ff00}-\u{ffff}])* }
+  xmlName { $[a-zA-Z_:] $[a-zA-Z_0-9:.\-]* }
+  CData { "<![CDATA[" (![\]] | "]" ![\]] | "]"+ ![\]>])* "]]>" }
+  XMLComment { "<!--" (![-] | "-" ![-])* "-->" }
+  Number { "0" $[xX] $[0-9a-fA-F]+ | (@digit+ ("." @digit*)? | "." @digit+) ($[eE] $[+\-]? @digit+)? }
+  doubleString { '"' (!["\\\n\r] | "\\" _)* }
+  singleString { "'" (!['\\\n\r] | "\\" _)* }
+  RegExp { "/" (![/\\\[\n\r] | "\\" ![\n\r] | "[" (![\]\\\n\r] | "\\" ![\n\r])* "]")+ "/" $[gimsx]* }
+  AssignOp { ($[+\-*/%&|^] | "<<" | ">>" | ">>>" | "&&" | "||") "=" }
+  @precedence { LineComment, BlockComment, RegExp, "/" }
+  @precedence { CData, XMLComment, "</", "<" }
+  @precedence { "...", "..", ".<", Number, "." }
+}
+
+@external tokens semicolon from "./tokens.ts" { insertedSemi }
+@external propSource highlighting from "./highlight.ts"
+
+Kas[@name=as] { @specialize<identifier, "as"> }
+Kbreak[@name=break] { @specialize<identifier, "break"> }
+Kcase[@name=case] { @specialize<identifier, "case"> }
+Kcatch[@name=catch] { @specialize<identifier, "catch"> }
+Kclass[@name=class] { @specialize<identifier, "class"> }
+Kconst[@name=const] { @specialize<identifier, "const"> }
+Kcontinue[@name=continue] { @specialize<identifier, "continue"> }
+Kdefault[@name=default] { @specialize<identifier, "default"> }
+Kdelete[@name=delete] { @specialize<identifier, "delete"> }
+Kdo[@name=do] { @specialize<identifier, "do"> }
+Keach[@name=each] { @extend<identifier, "each"> }
+Kelse[@name=else] { @specialize<identifier, "else"> }
+Kextends[@name=extends] { @specialize<identifier, "extends"> }
+Kfalse[@name=false] { @specialize<identifier, "false"> }
+Kfinally[@name=finally] { @specialize<identifier, "finally"> }
+Kfor[@name=for] { @specialize<identifier, "for"> }
+Kfunction[@name=function] { @specialize<identifier, "function"> }
+Kif[@name=if] { @specialize<identifier, "if"> }
+Kinclude[@name=include] { @extend<identifier, "include"> }
+Kimplements[@name=implements] { @specialize<identifier, "implements"> }
+Kimport[@name=import] { @specialize<identifier, "import"> }
+Kin[@name=in] { @specialize<identifier, "in"> }
+Kinstanceof[@name=instanceof] { @specialize<identifier, "instanceof"> }
+Kinterface[@name=interface] { @specialize<identifier, "interface"> }
+Kinternal[@name=internal] { @specialize<identifier, "internal"> }
+Kis[@name=is] { @specialize<identifier, "is"> }
+Knamespace[@name=namespace] { @extend<identifier, "namespace"> }
+Knew[@name=new] { @specialize<identifier, "new"> }
+Knull[@name=null] { @specialize<identifier, "null"> }
+Kpackage[@name=package] { @specialize<identifier, "package"> }
+Kprivate[@name=private] { @specialize<identifier, "private"> }
+Kprotected[@name=protected] { @specialize<identifier, "protected"> }
+Kpublic[@name=public] { @specialize<identifier, "public"> }
+Kreturn[@name=return] { @specialize<identifier, "return"> }
+Kstatic[@name=static] { @specialize<identifier, "static"> }
+Ksuper[@name=super] { @specialize<identifier, "super"> }
+Kswitch[@name=switch] { @specialize<identifier, "switch"> }
+Kthis[@name=this] { @specialize<identifier, "this"> }
+Kthrow[@name=throw] { @specialize<identifier, "throw"> }
+Ktrue[@name=true] { @specialize<identifier, "true"> }
+Ktry[@name=try] { @specialize<identifier, "try"> }
+Ktypeof[@name=typeof] { @specialize<identifier, "typeof"> }
+Kuse[@name=use] { @extend<identifier, "use"> }
+Kvar[@name=var] { @specialize<identifier, "var"> }
+Kvoid[@name=void] { @specialize<identifier, "void"> }
+Kwhile[@name=while] { @specialize<identifier, "while"> }
+Kwith[@name=with] { @specialize<identifier, "with"> }
+Kxml[@name=xml] { @extend<identifier, "xml"> }
