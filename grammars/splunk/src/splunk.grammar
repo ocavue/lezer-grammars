@@ -5,7 +5,20 @@
 Pipeline { Search stage* | stage+ }
 stage { "|" Command }
 Search { arguments }
-Command { (CommandName | Macro) arguments? }
+Command {
+  (CommandName | Macro) arguments? |
+  sortCommand SortLimit? SortField (","? SortField)* |
+  foreachCommand (foreachItem ","?)+ ForeachBody
+}
+sortCommand[@name=CommandName] { sortWord }
+sortWord { @specialize<word, "sort" | "SORT"> }
+foreachCommand[@name=CommandName] { foreachWord }
+foreachWord { @specialize<word, "foreach" | "FOREACH"> }
+ForeachBody { "[" "|"? Command stage* "]" }
+SortLimit { Number }
+SortField { Sign? (Field | CallExpression | String) }
+foreachItem { (fieldPattern | quotedField | String) (CompareOp (fieldPattern | String))? }
+quotedField[@name=Field] { quoted }
 CommandName { word | searchKeyword | Keyword }
 argument { expression | Keyword | LogicOp }
 arguments { argument (","? argument)* ","? }
@@ -16,7 +29,7 @@ expression {
   UnaryExpression | BinaryExpression
 }
 
-Field { word | searchKeyword | quoted }
+Field { word | searchKeyword | sortWord | foreachWord | quoted }
 Pattern { Field !call Suffix | Path | Glob }
 CallExpression { Field !call ArgList }
 ArgList { "(" arguments? ")" }
@@ -25,7 +38,7 @@ Subsearch { "[" Pipeline "]" }
 UnaryExpression { (Sign | "!") !unary expression }
 BinaryExpression {
   expression !power "^" expression |
-  expression !product (Multiply | "/" | "%") expression |
+  expression !product (Multiply | Divide | "/" | "%") expression |
   expression !sum (Sign | ".") expression |
   expression !compare CompareOp expression
 }
@@ -34,7 +47,7 @@ Keyword { @specialize<word, "as" | "AS" | "by" | "BY" | "OUTPUT" | "OUTPUTNEW" |
 LogicOp { @specialize<word, "AND" | "OR" | "NOT" | "XOR" | "IN" | "LIKE"> }
 searchKeyword[@name=SearchKeyword] { @specialize<word, "search" | "SEARCH"> }
 
-@external tokens stars from "./tokens.ts" { Suffix, Star, Multiply }
+@external tokens operators from "./tokens.ts" { Suffix, Star, Multiply, Divide[@name="/"] }
 
 @skip { space | Comment }
 
@@ -42,11 +55,13 @@ searchKeyword[@name=SearchKeyword] { @specialize<word, "search" | "SEARCH"> }
   space { $[ \n\r\t\u{FEFF}]+ }
   Comment { "```" (![`] | "`" ![`] | "``" ![`])* "```" }
   Macro { "`" ![`\n\r]+ "`" }
+  fieldPattern[@name=Pattern] { (name | @digit | $[.*?\-{}])+ }
   Path { "/" $[a-zA-Z0-9_.*\-]+ "/" $[a-zA-Z0-9_./*\-]+ }
   Glob { word ".*" }
   Placeholder { "<<" $[a-zA-Z0-9_]+ ">>" }
   Variable { "$" $[a-zA-Z0-9_.:]+ "$" }
-  String { '"' (!["\\] | "\\" ![\n\r])* '"' }
+  escape { "\\" ![\n\r] }
+  String { '"' (!["\\\n\r] | escape)* (("\r\n" | "\n" | "\r") (![|"\\\n\r] | escape) (!["\\] | escape)*)? '"' }
   quoted { "'" (!['\\\n\r] | "\\" ![\n\r])* "'" }
   name { $[a-zA-Z_:\u{80}-\u{FEFE}] }
   part { (name | @digit)+ "{}"? }

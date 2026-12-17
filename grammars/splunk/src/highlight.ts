@@ -12,6 +12,7 @@ export const splunkHighlighting: NodePropSource = styleTags({
   'Address Time': tags.literal,
   Macro: tags.macroName,
   'Path Glob Suffix Star': tags.special(tags.string),
+  Pattern: tags.special(tags.string),
   Placeholder: tags.variableName,
   Variable: tags.variableName,
   CompareOp: tags.compareOperator,

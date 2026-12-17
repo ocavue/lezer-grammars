@@ -1,21 +1,23 @@
 import { ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { ASTERISK, SPACE, PIPE, COMMA, RIGHT_PAREN, RIGHT_BRACKET } from './unicode.ts'
+import { ASTERISK, SLASH, SPACE, PIPE, COMMA, RIGHT_PAREN, RIGHT_BRACKET } from './unicode.ts'
 
-export const stars: ExternalTokenizer = new ExternalTokenizer(
+export const operators: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
+    if (input.next === SLASH && input.peek(-1) > SPACE && stack.canShift(terms.Divide)) {
+      input.acceptToken(terms.Divide, 1)
+      return
+    }
     if (input.next !== ASTERISK) return
-    const next = input.peek(1)
+    let offset = 1
+    while (input.peek(offset) >= 0 && input.peek(offset) <= SPACE) offset++
+    const next = input.peek(offset)
     const end =
-      next <= SPACE ||
-      next === PIPE ||
-      next === COMMA ||
-      next === RIGHT_PAREN ||
-      next === RIGHT_BRACKET
-    if (end && input.peek(-1) > SPACE && stack.canShift(terms.Suffix)) {
+      next < 0 || next === PIPE || next === COMMA || next === RIGHT_PAREN || next === RIGHT_BRACKET
+    if ((end || offset > 1) && input.peek(-1) > SPACE && stack.canShift(terms.Suffix)) {
       input.acceptToken(terms.Suffix, 1)
-    } else if (stack.canShift(terms.Multiply) && !(end && (next < 0 || next > SPACE))) {
+    } else if (!end && stack.canShift(terms.Multiply)) {
       input.acceptToken(terms.Multiply, 1)
     } else {
       input.acceptToken(terms.Star, 1)
