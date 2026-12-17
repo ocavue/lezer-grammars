@@ -1,0 +1,72 @@
+@top Document { lineComment* ((Header | declaration) (declaration | lineComment)*)? }
+@top Script { (Statement end | lineComment)* }
+
+@skip { space | blank }
+declaration { Command | Settings | Tag }
+
+Header { headerStart (Match | lineComment)* "-" end }
+Match { Modifier* PropertyName ":" (RegExp | MatchValue) end }
+PropertyName { identifier }
+Settings { SettingsName "(" ")" ":" Comment? newline (indent (Assignment end | Comment (newline | eof)))+ }
+Tag { TagName "(" ")" ":" PropertyName end }
+Command { (Rule | Binding) ":" (Statement end | Block) }
+Block { Comment? newline (indent (Statement end | Comment (newline | eof)))+ }
+Binding { BindingName "(" KeySequence? ")" }
+Rule { "^"? choice "$"? }
+choice { sequence ("|" sequence)* }
+sequence { (atom ("+" | "*")?)+ }
+atom { Word | Capture | List | Group | Optional }
+Group { "(" choice ")" }
+Optional { "[" choice "]" }
+Capture { "<" PropertyName ">" }
+List { "{" PropertyName "}" }
+
+Statement { Assignment | expression | IfStatement | ForStatement }
+IfStatement { If expression ":" Statement }
+ForStatement { For VariableName In expression ":" Statement }
+Assignment { VariableName "=" expression }
+expression { value | BinaryExpression }
+BinaryExpression { value (Operator | Or) value }
+value { VariableName | CallExpression | String | Number | Boolean | UnaryExpression }
+UnaryExpression { "-" (Number | VariableName) }
+VariableName { identifier }
+CallExpression { ActionName ArgList | Key "(" (String | KeySequence) ")" }
+ActionName { identifier }
+ArgList { "(" (expression ("," expression)*)? ")" }
+Modifier { @extend<identifier, "and" | "not" | "or"> }
+If { @specialize<identifier, "if"> }
+For { @specialize<identifier, "for"> }
+In { @specialize<identifier, "in"> }
+Or { @extend<identifier, "or"> }
+Boolean { @specialize<identifier, "true" | "false"> }
+Key[@dynamicPrecedence=1] { @extend<identifier, "key"> }
+end { Comment? (newline | eof) }
+
+@skip {} {
+ String { '"' (doubleText | Escape | Interpolation | brace)* '"' | "'" (singleText | Escape | Interpolation | brace)* "'" }
+}
+
+@external tokens lines from "./tokens.ts" { headerStart, indent, blank, lineComment[@name=Comment], BindingName, SettingsName, TagName }
+@tokens {
+ "(" ")" "[" "]" "{" "}" "<" ">" ":" "," "=" "+" "-" "*" "|" "^" "$"
+ space { $[ \t]+ }
+ Comment { "#" ![\r\n]* }
+ newline { "\r"? "\n" }
+ eof { @eof }
+
+ identifier { $[a-zA-Z_] $[a-zA-Z0-9_.]* }
+ Word { $[a-zA-Z0-9_'\u{80}-\u{feFE}]+ ("-" $[a-zA-Z0-9_']+)* }
+ MatchValue { ![ \t#\r\n] ![#\r\n]* }
+ RegExp { "/" (![/\\\r\n] | "\\" ![\r\n])* "/" $[a-z]* }
+ KeySequence { ![ \t"'()\r\n] ![()\r\n]* }
+ Number { @digit+ ("." @digit+)? ("ms" | "s")? }
+ Operator { $[+*/%\-] }
+ doubleText { !["\\{}\r\n]+ }
+ singleText { !['\\{}\r\n]+ }
+ Escape { "\\" ![\r\n] | "{{" | "}}" }
+ brace { $[{}] }
+ Interpolation { "{" identifier (" or " ("''" | '""' | identifier | Number))? "}" }
+ @precedence { RegExp, MatchValue }
+ @precedence { Escape, Interpolation, brace }
+}
+@external propSource talonscriptHighlighting from "./highlight.ts"
