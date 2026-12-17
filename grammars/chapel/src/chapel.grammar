@@ -84,7 +84,7 @@ BracketLoop { "[" InExpression WithClause? "]" }
 
 expr {
   Identifier | Number | String | Boolean | Nil | TypeName | Query |
-  TupleExpression | ArrayExpression ~index | DomainExpression | ArrayType |
+  TupleExpression | ArrayExpression ~index ~call | DomainExpression | ArrayType |
   CallExpression<expr> | IndexExpression | MemberExpression<expr> | NewExpression |
   UnaryExpression | BinaryExpression | RangeExpression | ReductionExpression |
   CastExpression | ManagedType | ForallExpression | TryExpression
@@ -95,12 +95,14 @@ ArrayExpression { "[" (list<element> (";"+ list<element>)* ";"*)? "]" }
 element { value ("=>" value)? }
 ForallExpression { BracketLoop !array (expr | IfExpression) }
 TryExpression { kw<"try"> "!"? !array expr }
-ArrayType { ArrayExpression ~index ArrayType | ArrayExpression !array elementType }
+ArrayType[@dynamicPrecedence=1] { ArrayExpression ~index ArrayType | ArrayExpression ~call elementType }
 elementType {
-  kw<"sync"> !array expr | ManagedType | Query | TypeName | Identifier | TupleExpression |
+  kw<"sync"> !array expr | ManagedType | Query | TypeName | Identifier | tupleType |
   StarTupleType | CallExpression<elementType> | MemberExpression<elementType> | nilableType
 }
-StarTupleType { (Number | elementType) !product "*" (elementType | ArrayType) }
+tupleType[@name=TupleExpression] { "(" tupleElement "," list<tupleElement>? ")" }
+tupleCount[@name=TupleExpression] { "(" expr ")" }
+StarTupleType { (Number | tupleCount | elementType) !product "*" (elementType | ArrayType) }
 nilableType[@name=UnaryExpression] { elementType !access "?" }
 DomainExpression { "{" list<expr>? "}" ~brace }
 Query { "?" Identifier? }

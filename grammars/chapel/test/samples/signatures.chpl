@@ -12,3 +12,4 @@ operator R.<<(a: R, b: int) {}
 a.b;
 const window = a.b[1..<3];
 const fraction = .25 + 2.5;
+const item = [2, 4, 8](0);
