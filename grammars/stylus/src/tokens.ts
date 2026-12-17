@@ -35,6 +35,10 @@ function boundary(c: number): boolean {
   return c < 0 || c === LF || c === CR
 }
 
+function statementEnd(c: number): boolean {
+  return boundary(c) || c === CLOSE || c === SEMI
+}
+
 function word(c: number): boolean {
   return c >= 0 && /[\w$\u{80}-\u{FEFE}-]/u.test(String.fromCharCode(c))
 }
@@ -123,7 +127,7 @@ function continuationStart(input: InputStream, comma: number): number {
   while (input.peek(i) === CR || input.peek(i) === LF) i++
   if (i === start) return 0
   const next = skipTrivia(input, i)
-  return boundary(input.peek(next)) ? 0 : next
+  return statementEnd(input.peek(next)) ? 0 : next
 }
 
 function hasBlock(input: InputStream, width: number): boolean {
@@ -170,7 +174,7 @@ function startsProperty(input: InputStream): boolean {
   const end = interpolationEnd(input, 0, true)
   if (!end) return false
   const c = input.peek(spaces(input, end))
-  return !boundary(c) && c !== CLOSE && c !== SEMI
+  return !statementEnd(c)
 }
 
 export const continuation: ExternalTokenizer = new ExternalTokenizer((input) => {
@@ -182,11 +186,9 @@ export const heads: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     const c = input.next
     if (
-      boundary(c) ||
+      statementEnd(c) ||
       c === SPACE ||
       c === TAB ||
-      c === SEMI ||
-      c === CLOSE ||
       (c === SLASH && (input.peek(1) === SLASH || input.peek(1) === STAR))
     )
       return
@@ -210,9 +212,7 @@ export const heads: ExternalTokenizer = new ExternalTokenizer(
     if (
       i &&
       !call &&
-      !boundary(next) &&
-      next !== SEMI &&
-      next !== CLOSE &&
+      !statementEnd(next) &&
       /^[a-z_$-]/i.test(name) &&
       (j > i || next === COLON || next === OPEN)
     )
