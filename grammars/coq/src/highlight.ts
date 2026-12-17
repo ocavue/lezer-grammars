@@ -3,8 +3,8 @@ import { styleTags, tags } from '@lezer/highlight'
 
 export const coqHighlighting: NodePropSource = styleTags({
   Comment: tags.blockComment,
-  'DeclarationKeyword Keyword Modifier Match In EndMatch': tags.keyword,
-  Tactic: tags.controlKeyword,
+  'DeclarationKeyword Keyword Modifier ReductionFlag Match In EndMatch': tags.keyword,
+  'Tactic Reduction': tags.controlKeyword,
   Sort: tags.typeName,
   VariableName: tags.variableName,
   DefinitionName: tags.definition(tags.variableName),
@@ -16,6 +16,6 @@ export const coqHighlighting: NodePropSource = styleTags({
   Bullet: tags.punctuation,
   '"." "," ";" ":"': tags.separator,
   '"(" ")" ".("': tags.paren,
-  '"[" "]" ".["': tags.squareBracket,
+  '"#[" "[" "]" ".["': tags.squareBracket,
   '"{" "}"': tags.brace,
 })

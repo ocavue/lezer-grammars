@@ -4,16 +4,22 @@
 
 item { GoalSelector | Statement | ProofBlock | Bullet }
 
-Statement { Modifier* (Declaration | Command) }
+Statement { (Attribute | Modifier)* (Declaration | Command) }
+Attribute { "#[" bracketsPart* "]" }
 Declaration { DeclarationKeyword (DefinitionName | Parens | Braces) part* "." }
 DefinitionName { identifier }
-Command { head part* "." }
+Command { (SetCommand | head) part* "." }
 ProofBlock { openBrace item* "}" }
 
-head { MatchExpression | atom | Parens | Brackets }
-part { In | Match In | term }
-term { head | Braces | Modifier | DeclarationKeyword }
-MatchExpression { Match term matchPart* EndMatch }
+head { ReductionExpression | MatchExpression | atom | Parens | Brackets }
+part { In | term }
+term { head | Attribute | Braces | Modifier | DeclarationKeyword }
+MatchExpression { (Match | tacticMatch) term matchPart* EndMatch }
+tacticMatch[@name=Match,@dynamicPrecedence=1] { @extend<identifier, "lazymatch" | "multimatch"> }
+ReductionExpression {
+  Reduction (ReductionFlag | !flags Brackets | @extend[@name=Operator]<Operator, "-"> Brackets)*
+}
+@precedence { flags }
 Parens { openParen parensPart* ")" }
 Brackets { openBracket bracketsPart* "]" }
 Braces { openBrace bracesPart* "}" }
@@ -34,7 +40,7 @@ Projection { openProjection projectionPart* ")" | openIndex projectionPart* "]" 
 @external tokens comments from "./tokens.ts" { Comment }
 @external tokens markers from "./tokens.ts" { Bullet, GoalSelector }
 @external specialize { identifier } specialize from "./tokens.ts" {
-  Match, In, EndMatch, Modifier, DeclarationKeyword, Keyword, Tactic, Sort
+  SetCommand[@name=Keyword], Reduction, ReductionFlag, Match, In, EndMatch, Modifier, DeclarationKeyword, Keyword, Tactic, Sort
 }
 
 @tokens {
@@ -43,7 +49,7 @@ Projection { openProjection projectionPart* ")" | openIndex projectionPart* "]" 
   openBrace[@name="{"] { "{" }
   openBracket[@name="["] { "[" }
   openParen[@name="("] { "(" }
-  ")" "]" "}" "." "," ";" ":"
+  "#[" ")" "]" "}" "." "," ";" ":"
   space { $[ \t\r\n\u{c}\u{feff}]+ }
   letter { @asciiLetter | "_" | $[\u{c0}-\u{1fff}\u{2c00}-\u{d7ff}\u{f900}-\u{fefe}] }
   identifier { letter (letter | @digit | "'" | $[\u{2080}-\u{2089}])* }
@@ -54,7 +60,7 @@ Projection { openProjection projectionPart* ")" | openIndex projectionPart* "]" 
     "." $[|&^~] | ":=" | "::" | ":>" | "<:" | "..." | ".." |
     $[\u{a1}-\u{bf}!#$%&'*+\-/<=>?@\\^\u{60}|~\u{2000}-\u{2bff}\u{d800}-\u{f8ff}\u{ff00}-\u{ffff}]+
   }
-  @precedence { Field, openProjection, openIndex, Operator, ".", ":" }
+  @precedence { Field, openProjection, openIndex, "#[", Operator, ".", ":" }
 }
 
 @external propSource coqHighlighting from "./highlight.ts"

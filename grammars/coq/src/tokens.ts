@@ -63,7 +63,9 @@ register(
   terms.DeclarationKeyword,
   'Definition Lemma Theorem Corollary Proposition Fact Remark Example Fixpoint CoFixpoint Inductive CoInductive Variant Record Structure Class Axiom Parameter Variable Hypothesis Conjecture Ltac Section',
 )
-register(terms.Match, 'match lazymatch multimatch')
+register(terms.Match, 'match')
+register(terms.Reduction, 'cbv cbn lazy')
+const flags = new Set(['beta', 'delta', 'match', 'fix', 'cofix', 'iota', 'zeta'])
 register(terms.In, 'in')
 register(terms.EndMatch, 'end')
 register(terms.Modifier, 'Local Global Polymorphic Monomorphic Program')
@@ -77,13 +79,15 @@ Notation Infix Reserved Scope Open Close Delimit Bind Declare Hint Resolve Rewri
 )
 register(
   terms.Tactic,
-  `intro intros apply eapply exact eexact refine assumption reflexivity symmetry transitivity congruence discriminate injection inversion induction destruct case elim split constructor left right exists unfold fold simpl cbn cbv change replace rewrite erewrite repeat try now do first solve auto eauto trivial easy lia ring subst clear revert generalize pose assert specialize remember enough cut exfalso contradiction idtac fail admit abstract progress intuition tauto inversion_clear f_equal`,
+  `intro intros apply eapply exact eexact refine assumption reflexivity symmetry transitivity congruence discriminate injection inversion induction destruct case elim split constructor left right exists unfold fold simpl change replace rewrite erewrite repeat try now do first solve auto eauto trivial easy lia ring subst clear revert generalize pose assert specialize remember enough cut exfalso contradiction idtac fail admit abstract progress intuition tauto inversion_clear f_equal`,
 )
 
 export function specialize(value: unknown, stack: unknown): number {
-  const term = words.get(value as string)
+  if (typeof value !== 'string') return -1
+  if (value === 'Set' && (stack as Stack).canShift(terms.SetCommand)) return terms.SetCommand
+  if (flags.has(value) && (stack as Stack).canShift(terms.ReductionFlag)) return terms.ReductionFlag
+  const term = words.get(value)
   if (term === undefined) return -1
-  if (value === 'Set' && (stack as Stack).canShift(terms.DeclarationKeyword)) return terms.Keyword
   if (term !== terms.Match && term !== terms.EndMatch && !(stack as Stack).canShift(term)) return -1
   return term
 }
