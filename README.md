@@ -188,6 +188,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/ocaml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ocaml)
 - [`@lezer-grammars/odin`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/odin)
 - [`@lezer-grammars/openscad`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/openscad)
+- [`@lezer-grammars/org`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/org)
 - [`@lezer-grammars/perl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/perl)
 - [`@lezer-grammars/php`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/php)
 - [`@lezer-grammars/pkl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/pkl)
