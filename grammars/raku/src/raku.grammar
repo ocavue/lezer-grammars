@@ -1,0 +1,124 @@
+@precedence { nest @right, tail @left }
+
+@top Program { body }
+
+@context context from "./context.ts"
+
+@skip { space | Unspace | Comment | DocComment | Pod }
+
+body { (Statement? separator)* Statement? }
+separator { semicolon | statementEnd | heredoc }
+Statement { part (!nest (part | heredoc))* }
+part {
+  IfStatement | LoopStatement | GivenStatement | WhenStatement | UseStatement | clausePart
+}
+heredoc { heredocNewline HeredocBody }
+
+clausePart {
+  PackageDeclaration | RoutineDeclaration | RegexDeclaration | PointyBlock | Block | headerPart
+}
+headerPart { Label | keyword | variable | name | literal | operator | bracketed }
+
+PackageDeclaration { packageKeyword header (!nest Block)? }
+RoutineDeclaration { routineKeyword header (!nest Block)? }
+RegexDeclaration { regexKeyword header (!nest RegexBlock)? }
+PointyBlock { Arrow header (!nest Block)? }
+UseStatement { useKeyword clause }
+IfStatement { ifKeyword clause }
+LoopStatement { loopKeyword clause }
+GivenStatement { givenKeyword clause }
+WhenStatement { whenKeyword clause }
+header { (!nest (headerPart | heredoc))* }
+clause { (!nest (clausePart | heredoc))* }
+
+keyword {
+  Keyword | declareKeyword | typeKeyword | blockKeyword | traitKeyword | whereKeyword |
+  ControlKeyword | elseKeyword | callKeyword | OperatorKeyword
+}
+variable { VariableName | InstanceVariable | SpecialVariable }
+name {
+  Identifier | termName | FunctionName | callName | MethodName | PropertyName | PairName |
+  TypeName | moduleName | traitName | traitType | TypeSmiley | RoutineName | RegexName | TypeDefinition | VariableDefinition
+}
+literal {
+  Number | Version | Boolean | Null | Self | Constant | Whatever |
+  String | WordList | Regex | RawRegex | Substitution | Transliteration | HeredocStart
+}
+operator { Operator | postfixOperator | dot | assignDot | bang | colon | pairColon | signatureColon | comma }
+bracketed {
+  ParenthesizedExpression | ArgList | Signature | ArrayExpression | Subscript | HashExpression | WhereBlock
+}
+
+Block { blockOpen body braceClose }
+WhereBlock[@name=Block] { whereOpen body braceClose }
+HashExpression { hashOpen body braceClose }
+ParenthesizedExpression { parenOpen body parenClose }
+ArgList { argsOpen body parenClose }
+Signature { signatureOpen body parenClose | signatureBracket body bracketClose }
+ArrayExpression { bracketOpen body bracketClose }
+Subscript { subscriptOpen body bracketClose | subscriptBrace body braceClose }
+Interpolation { interpolationOpen body braceClose }
+
+@skip {} {
+  String { stringStart stringPart* stringEnd }
+  WordList { wordsStart stringPart* stringEnd }
+  HeredocBody { heredocBodyStart stringPart* HeredocEnd }
+  RawRegex[@name=Regex] { rawRegexStart stringPart* stringEnd }
+  Transliteration { transliterationStart stringPart* (stringMiddle stringPart*)? stringEnd }
+  replacement { regexMiddle stringPart* stringEnd }
+  stringPart {
+    StringContent | Escape | nestOpen stringPart* nestClose |
+    Interpolation | variable | dot | postfixOperator | MethodName | ArgList | Subscript | WordList |
+    ParenthesizedExpression
+  }
+}
+
+Regex { regexStart regexPart* regexEnd }
+Substitution { substitutionStart regexPart* (replacement | regexEnd) }
+RegexBlock { regexOpen regexPart* braceClose }
+RegexGroup { groupOpen regexPart* bracketClose | captureOpen regexPart* parenClose }
+RegexAssertion { assertionOpen regexPart* (argumentColon body)? assertionClose }
+RegexStatement { statementColon (part | heredoc)* (semicolon | statementEnd) }
+CharacterClass { classOpen (ClassContent | Escape)* bracketClose }
+regexPart {
+  RegexText | Escape | RegexOperator | RegexModifier | AssertionName | CharacterProperty | Number |
+  variable | String | WordList | RegexGroup | RegexAssertion | RegexStatement | CharacterClass |
+  Block | ParenthesizedExpression | ArgList
+}
+
+@external tokens tokens from "./tokens.ts" {
+  space, Unspace, Comment, DocComment, Pod, statementEnd, heredocNewline, heredocBodyStart,
+
+  semicolon[@name=";"], comma[@name=","], dot[@name="."], assignDot[@name=Operator], bang[@name="!"],
+  colon[@name=":"], pairColon[@name=":"], signatureColon[@name=":"], Arrow,
+  blockOpen[@name="{"], whereOpen[@name="{"], hashOpen[@name="{"], subscriptBrace[@name="{"],
+  interpolationOpen[@name="{"], regexOpen[@name="{"], braceClose[@name="}"],
+  parenOpen[@name="("], argsOpen[@name="("], signatureOpen[@name="("], captureOpen[@name="("], parenClose[@name=")"],
+  bracketOpen[@name="["], subscriptOpen[@name="["], signatureBracket[@name="["], groupOpen[@name="["],
+  classOpen[@name="["], bracketClose[@name="]"],
+
+  Keyword, declareKeyword[@name=Keyword], typeKeyword[@name=Keyword], packageKeyword[@name=Keyword],
+  routineKeyword[@name=Keyword], regexKeyword[@name=Keyword], useKeyword[@name=Keyword],
+  blockKeyword[@name=Keyword], traitKeyword[@name=Keyword], whereKeyword[@name=Keyword],
+  ControlKeyword, ifKeyword[@name=ControlKeyword], elseKeyword[@name=ControlKeyword],
+  loopKeyword[@name=ControlKeyword], givenKeyword[@name=ControlKeyword], whenKeyword[@name=ControlKeyword],
+  callKeyword[@name=ControlKeyword],
+
+  Label, VariableName, InstanceVariable, SpecialVariable,
+  Identifier, termName[@name=Identifier], FunctionName, callName[@name=FunctionName], MethodName,
+  PropertyName, PairName, TypeName, moduleName[@name=TypeName], traitName[@name=Identifier], traitType[@name=TypeName], TypeSmiley,
+  RoutineName, RegexName, TypeDefinition, VariableDefinition,
+  Number, Version, Boolean, Null, Self, Constant, Whatever,
+  Operator, postfixOperator[@name=Operator], OperatorKeyword,
+
+  stringStart[@name=StringStart], wordsStart[@name=StringStart], stringMiddle[@name=StringMiddle],
+  stringEnd[@name=StringEnd], StringContent, nestOpen[@name=StringContent], nestClose[@name=StringContent],
+  Escape, HeredocStart, HeredocEnd,
+
+  regexStart[@name=RegexStart], rawRegexStart[@name=RegexStart], substitutionStart[@name=RegexStart],
+  transliterationStart[@name=StringStart], regexMiddle[@name=RegexMiddle], regexEnd[@name=RegexEnd],
+  RegexText, RegexOperator, RegexModifier, AssertionName, CharacterProperty, ClassContent,
+  assertionOpen[@name="<"], assertionClose[@name=">"], argumentColon[@name=":"], statementColon[@name=":"]
+}
+
+@external propSource rakuHighlighting from "./highlight.ts"

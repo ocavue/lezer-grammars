@@ -1,0 +1,108 @@
+ 1 │ # A line comment
+   │ └──────────────┴─ Comment · comment
+   │                   in Program
+ 2 │ say 1; # after code
+   │ └─┤ ││ └──────────┴─ Comment · comment             in Program
+   │   │ │└────────────── ";" · punctuation             in Program
+   │   │ └─────────────── Number · number               in Program › Statement
+   │   └───────────────── FunctionName · variableName   in Program › Statement
+ 3 │ say #`(embedded (nested) comment) 2;
+   │ └─┤ └───────────────────────────┤ │└─ ";" · punctuation             in Program
+   │   │                             │ └── Number · number               in Program › Statement
+   │   │                             └──── Comment · comment             in Program › Statement
+   │   └────────────────────────────────── FunctionName · variableName   in Program › Statement
+ 4 │ say #`[[
+   │ └─┤ └──┴─ Comment · comment
+   │   └────── FunctionName · variableName
+   │           in Program › Statement
+ 5 │   many lines ]
+   │ └────────────┴─ Comment · comment
+   │                 in Program › Statement
+ 6 │ ]] 3;
+   │ └┤ │└─ ";" · punctuation   in Program
+   │  │ └── Number · number     in Program › Statement
+   │  └──── Comment · comment   in Program › Statement
+ 7 │ #| Documents the next routine
+   │ └───────────────────────────┴─ DocComment · comment
+   │                                in Program
+ 8 │ sub documented { } #= Documents the previous routine
+   │ └─┤ └────────┤ │ │ └───────────────────────────────┴─ DocComment · comment                    in Program
+   │   │          │ │ └─────────────────────────────────── "}" · punctuation                       in Program › Statement › RoutineDeclaration › Block
+   │   │          │ └───────────────────────────────────── "{" · punctuation                       in Program › Statement › RoutineDeclaration › Block
+   │   │          └─────────────────────────────────────── RoutineName · variableName.definition   in Program › Statement › RoutineDeclaration
+   │   └────────────────────────────────────────────────── Keyword · keyword                       in Program › Statement › RoutineDeclaration
+ 9 │ #|{ A block
+   │ └─────────┴─ DocComment · comment
+   │              in Program
+10 │     of documentation }
+   │ └────────────────────┴─ DocComment · comment
+   │                         in Program
+11 │ class Documented { }
+   │ └───┤ └────────┤ │ └─ "}" · punctuation           in Program › Statement › PackageDeclaration › Block
+   │     │          │ └─── "{" · punctuation           in Program › Statement › PackageDeclaration › Block
+   │     │          └───── TypeDefinition · typeName   in Program › Statement › PackageDeclaration
+   │     └──────────────── Keyword · keyword           in Program › Statement › PackageDeclaration
+12 │
+13 │ =begin pod
+   │ └────────┴─ Pod · comment
+   │             in Program
+14 │ =head1 Title
+   │ └──────────┴─ Pod · comment
+   │               in Program
+15 │
+16 │     =begin code
+   │ └─────────────┴─ Pod · comment
+   │                  in Program
+17 │     say 'not code';
+   │ └─────────────────┴─ Pod · comment
+   │                      in Program
+18 │     =end code
+   │ └───────────┴─ Pod · comment
+   │                in Program
+19 │ =end pod
+   │ └──────┴─ Pod · comment
+   │           in Program
+20 │
+21 │ say 'code';
+   │ └─┤ │└──┤│└─ ";" · punctuation             in Program
+   │   │ │   │└── StringEnd · string            in Program › Statement › String
+   │   │ │   └─── StringContent · string        in Program › Statement › String
+   │   │ └─────── StringStart · string          in Program › Statement › String
+   │   └───────── FunctionName · variableName   in Program › Statement
+22 │
+23 │ =for comment
+   │ └──────────┴─ Pod · comment
+   │               in Program
+24 │ One paragraph
+   │ └───────────┴─ Pod · comment
+   │                in Program
+25 │ of Pod.
+   │ └─────┴─ Pod · comment
+   │          in Program
+26 │
+27 │ =head2 Short form
+   │ └───────────────┴─ Pod · comment
+   │                    in Program
+28 │ say 'still Pod';
+   │ └──────────────┴─ Pod · comment
+   │                   in Program
+29 │
+30 │ say [1, 2]\
+   │ └─┤ │││ ││└─ Unspace                       in Program › Statement
+   │   │ │││ │└── "]" · punctuation             in Program › Statement › ArrayExpression
+   │   │ │││ └─── Number · number               in Program › Statement › ArrayExpression › Statement
+   │   │ ││└───── "," · punctuation             in Program › Statement › ArrayExpression › Statement
+   │   │ │└────── Number · number               in Program › Statement › ArrayExpression › Statement
+   │   │ └─────── "[" · punctuation             in Program › Statement › ArrayExpression
+   │   └───────── FunctionName · variableName   in Program › Statement
+31 │     .elems;
+   │ └──┤│└───┤└─ ";" · punctuation           in Program
+   │    ││    └── MethodName · propertyName   in Program › Statement
+   │    │└─────── "." · operator              in Program › Statement
+   │    └──────── Unspace                     in Program › Statement
+32 │ =finish
+   │ └─────┴─ Pod · comment
+   │          in Program
+33 │ Everything after this is data: " ' {
+   │ └──────────────────────────────────┴─ Pod · comment
+   │                                       in Program
