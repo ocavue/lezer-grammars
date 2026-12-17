@@ -49,10 +49,15 @@ ConversionKeyword { conversion }
 pathName[@name=VariableName] { identifier }
 TypeName { upper | splice }
 header { pathName | TypeName | ConversionKeyword | Property | ParenthesizedExpression | Keyword | TypeParameters | Directive | "," | Operator }
-TypeTest { (name | Property | ParenthesizedExpression | CallExpression) !attach isKeyword name }
-atom { TypeTest | CallExpression | name | Property | ParenthesizedExpression | ArrayExpression |
-  Number | String | RegExp | Metadata | Directive | Operator | "," | ":" |
-  newKeyword | macroKeyword | inKeyword | externKeyword | Keyword | Boolean | Null | thisKeyword | Super | "?" | "<" | ">" | "*" | "=" }
+operand {
+  CallExpression | name | Property | ParenthesizedExpression | ArrayExpression |
+  Number | String | RegExp | Boolean | Null | thisKeyword | Super
+}
+TypeTest { operand !attach isKeyword name }
+atom {
+  TypeTest | operand | Metadata | Directive | Operator | "," | ":" |
+  newKeyword | macroKeyword | inKeyword | externKeyword | Keyword | "?" | "<" | ">" | "*" | "="
+}
 
 abstractKeyword[@name=abstract] { @specialize<identifier, "abstract"> }
 asKeyword[@name=as] { @specialize<identifier, "as"> }
