@@ -1,0 +1,17 @@
+export const SPACE = 32
+export const TAB = 9
+export const LF = 10
+export const CR = 13
+export const DASH = 45
+export const OPEN = 123
+export const CLOSE = 125
+export const BRACKET = 91
+export const END_BRACKET = 93
+export const PIPE = 124
+export const PAREN = 41
+export const COMMA = 44
+export const I = 105
+export const T = 116
+export const E = 101
+export const O = 111
+export const DOT = 46

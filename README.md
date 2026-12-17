@@ -107,6 +107,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/dream-maker`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/dream-maker)
 - [`@lezer-grammars/edge`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/edge)
 - [`@lezer-grammars/elixir`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/elixir)
+- [`@lezer-grammars/elm`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/elm)
 - [`@lezer-grammars/emacs-lisp`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/emacs-lisp)
 - [`@lezer-grammars/erb`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/erb)
 - [`@lezer-grammars/erlang`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/erlang)
