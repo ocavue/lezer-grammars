@@ -155,6 +155,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/nushell`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nushell)
 - [`@lezer-grammars/objective-c`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/objective-c)
 - [`@lezer-grammars/ocaml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ocaml)
+- [`@lezer-grammars/openscad`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/openscad)
 - [`@lezer-grammars/perl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/perl)
 - [`@lezer-grammars/php`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/php)
 - [`@lezer-grammars/pkl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/pkl)
