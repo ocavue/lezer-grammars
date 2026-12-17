@@ -19,6 +19,18 @@ function matches(input: InputStream, value: string, offset = 0) {
   return true
 }
 
+function atEnd(input: InputStream, end: string) {
+  return matches(input, end) && (end !== '@endphp' || !word.test(char(input, end.length)))
+}
+
+function templateBoundary(input: InputStream) {
+  if (input.next === BRACE) return matches(input, '{{') || matches(input, '{!!')
+  if (input.next !== AT) return false
+  if (input.peek(1) === AT || input.peek(1) === BRACE) return true
+  const name = directive(input)
+  return name === 'php' || name === 'verbatim'
+}
+
 function scan(input: InputStream, end: string, mode: 'php' | 'literal' | 'probe' = 'php') {
   const echo = end === '}}' || end === '!!}'
   let recovery = -1
@@ -63,8 +75,8 @@ function scan(input: InputStream, end: string, mode: 'php' | 'literal' | 'probe'
         continue
       }
       if (c === quote) quote = 0
-    } else if (!depth && matches(input, end)) return 0
-    else if (mode === 'probe' && matches(input, '@php') && !word.test(char(input, 4))) break
+    } else if (!depth && atEnd(input, end)) return 0
+    else if (mode === 'probe' && templateBoundary(input)) break
     else if (c === QUOTE || c === DOUBLE_QUOTE || c === BACKTICK) quote = c
     else if (matches(input, '/*')) {
       comment = '*/'
@@ -92,7 +104,7 @@ export const content: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     for (const [body, close, end] of bodies) {
       const start = input.pos
-      if (stack.canShift(close) && matches(input, end)) {
+      if (stack.canShift(close) && atEnd(input, end)) {
         input.acceptToken(close, end.length)
         return
       }
@@ -167,15 +179,9 @@ function special(input: InputStream) {
 function startsPhpBlock(input: InputStream, size: number) {
   const open = horizontalSpace(input, size)
   if (input.peek(open) !== OPEN) return true
-  input.advance(open + 1)
-  scan(input, ')')
-  if (input.next !== CLOSE) return false
-  const next = spaces(input, 1)
-  if (input.peek(next) !== OPEN && !matches(input, ';', next) && !matches(input, '/*', next))
-    return false
-  input.advance(next)
+  input.advance(open)
   scan(input, '@endphp', 'probe')
-  return matches(input, '@endphp')
+  return atEnd(input, '@endphp')
 }
 
 export const markup: ExternalTokenizer = new ExternalTokenizer(
