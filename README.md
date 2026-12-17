@@ -177,6 +177,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/mojo`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/mojo)
 - [`@lezer-grammars/narrat`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/narrat)
 - [`@lezer-grammars/nginx`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nginx)
+- [`@lezer-grammars/nim`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nim)
 - [`@lezer-grammars/nix`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nix)
 - [`@lezer-grammars/nsis`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nsis)
 - [`@lezer-grammars/nushell`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nushell)

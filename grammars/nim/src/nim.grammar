@@ -1,0 +1,73 @@
+@top Module { newline* (statement newline+)* statement? }
+
+@context indentation from "./tokens.ts"
+@external tokens layout from "./tokens.ts" { indent, dedent, newline }
+@external tokens literals from "./tokens.ts" { Comment, DocComment, String, Character, QuotedIdentifier }
+
+@skip { space }
+
+statement {
+  RoutineDeclaration | VariableDeclaration | TypeDeclaration |
+  ImportStatement | ControlStatement | ExpressionStatement
+}
+
+RoutineDeclaration { RoutineKeyword ((Definition | other) item*)? Block* }
+VariableDeclaration { BindingKeyword ((Definition | other) item*)? Block* }
+TypeDeclaration { TypeKeyword ((TypeDefinition | other) item*)? Block* }
+ImportStatement { ImportKeyword item* Block* }
+ControlStatement { ControlKeyword item* Block* }
+ExpressionStatement { atom item* Block* }
+
+Definition { identifier | QuotedIdentifier }
+TypeDefinition { identifier | QuotedIdentifier }
+Block { indent (statement newline+)* statement? dedent }
+
+item { reference | other }
+other { value | RoutineKeyword | BindingKeyword | TypeKeyword | ImportKeyword | ControlKeyword }
+atom { reference | value }
+
+@precedence { member, call }
+reference { callee | CallExpression }
+callee { VariableName | QuotedIdentifier | MemberExpression }
+MemberExpression { Dot !member Property }
+Property { identifier | QuotedIdentifier }
+CallExpression { callee !call ArgumentList }
+ArgumentList { "(" contents ")" }
+Dot { @specialize<Operator, "."> }
+
+value {
+  Number | String | Character | Boolean | Nil |
+  Keyword | WordOperator | Operator | Dot | Comment | DocComment |
+  Parenthesized | BracketList | SetOrTable | Pragma | "," | ";"
+}
+
+VariableName { identifier }
+Parenthesized { "(" contents ")" }
+BracketList { "[" contents "]" }
+SetOrTable { "{" contents "}" }
+Pragma { "{." contents ".}" }
+contents { (item | lineBreak)* }
+
+@external specialize {identifier} specialize from "./tokens.ts" {
+  RoutineKeyword, BindingKeyword, TypeKeyword, ImportKeyword, ControlKeyword,
+  Keyword, WordOperator, Boolean, Nil
+}
+
+@tokens {
+  "(" ")" "[" "]" "{" "}" "{." ".}" "," ";"
+  space { $[ \t\u{c}\u{b}\u{feff}]+ }
+  lineBreak { $[\r\n]+ }
+  identifier { $[a-zA-Z_\u{80}-\u{fefe}\u{ff00}-\u{10ffff}] $[a-zA-Z_0-9\u{80}-\u{fefe}\u{ff00}-\u{10ffff}]* }
+  digits { @digit $[0-9_]* }
+  Number {
+    ("0" ($[xX] $[0-9a-fA-F_]+ | $[bB] $[01_]+ | $[oO] $[0-7_]+) |
+     digits ("." digits)? ($[eE] $[+\-]? digits)?)
+    ("'" $[a-zA-Z0-9_]+ | $[uUiIfFdD] @digit*)?
+  }
+  Operator { $[+\-*/\\<>!?^.|=%&$@~:]+ }
+  @precedence { ".}", Operator }
+  @precedence { "{.", "{" }
+}
+
+@detectDelim
+@external propSource nimHighlighting from "./highlight.ts"
