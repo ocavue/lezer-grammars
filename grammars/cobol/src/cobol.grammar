@@ -1,19 +1,21 @@
-@top Program { (ProgramId | Division | Section | Paragraph | DataDescription | Sentence | Entry | Period)* }
+@top Program { (CommentEntry | ProgramId | Division | Section | Paragraph | DataDescription | Sentence | Entry | Period)* }
 
-@skip { space | Comment | SequenceNumber | IdentificationArea | Continuation | Directive }
+@skip { space | Comment | SequenceNumber | IdentificationArea | Continuation | DebugIndicator | Directive }
 
+CommentEntry { commentHeading Period commentText* }
 ProgramId { programId Period? (Identifier | String) atom* (Period | eof) }
 Division { divisionName divisionKeyword atom* Period }
 Section { Identifier sectionKeyword Number? Period }
-Paragraph { Identifier Period }
-DataDescription { LevelNumber (atom | PictureClause | verb)* Period }
+Paragraph { (Identifier | NumericLabel) Period }
+NumericLabel { number }
+DataDescription { LevelNumber (atom | PictureClause | verb)+ Period }
 LevelNumber { number }
 PictureClause { pic isKeyword? Picture }
 Entry { (Identifier (atom | PictureClause | verb)+ | Keyword atom* | isKeyword atom*) Period }
 Sentence { statement+ Period }
 statement { !inner (Statement | ReadStatement | IfStatement | PerformStatement | EvaluateStatement) }
 ReadStatement { readStart atom+ (!inner atEnd endWord statement+)? (!inner notEnd atEnd endWord statement+)? (!inner readEnd)? }
-Statement { verb atom* }
+Statement { verb atom* | nextKeyword sentenceKeyword }
 IfStatement { ifStart Condition statement+ (!inner elseStart statement+)? (!inner ifEnd)? }
 Condition { atom+ }
 PerformStatement { performStart atom* !inner ~loop | performStart atom* body performEnd }
@@ -28,14 +30,16 @@ plain { Identifier | Keyword | isKeyword | Number | String | Operator | Group | 
 Number { number }
 Group { OpenParen atom+ CloseParen }
 
+@context sourceContext from "./tokens.ts"
+
 @external tokens layout from "./tokens.ts" {
-  SequenceNumber, IdentificationArea, Comment, Directive, Continuation, String
+  SequenceNumber, IdentificationArea, Comment, Directive, Continuation, DebugIndicator, String, commentText[@name=Comment], nextKeyword[@name=Keyword]
 }
 
 @external tokens picture from "./tokens.ts" { Picture }
 
 @external specialize {Identifier} specialize from "./tokens.ts" {
-  Keyword, Constant,
+  Keyword, Constant, commentHeading[@name=Keyword], sentenceKeyword[@name=Keyword],
   programId[@name=Keyword], divisionName[@name=Keyword], divisionKeyword[@name=Keyword], sectionKeyword[@name=Keyword],
   endWord[@name=Keyword], readStart[@name=Keyword], readEnd[@name=Keyword], atEnd[@name=Keyword], notEnd[@name=Keyword],
   verb[@name=Keyword], ifStart[@name=Keyword], ifEnd[@name=Keyword], elseStart[@name=Keyword],

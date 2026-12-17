@@ -6,3 +6,7 @@ display function upper-case(customer-name(1:12)) *> Short name
 perform print-line 3 times
     stop run.
 copy names replacing ==old-name== by ==new-name==.
+move
+123456 to invoice-id.
+>>source format fixed
+000100     DISPLAY 123456.

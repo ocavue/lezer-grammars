@@ -7,3 +7,5 @@ export const DASH = 45
 export const DOT = 46
 export const SLASH = 47
 export const GREATER = 62
+export const COMMA = 44
+export const SPACE = 32

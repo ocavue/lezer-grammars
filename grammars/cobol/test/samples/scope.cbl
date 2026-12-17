@@ -12,3 +12,6 @@ Rate-Order.
     end-evaluate.
     if cost > 0 display 'Customer''s cost: ' cost.
     goback.
+100.
+    if qty = 0 next sentence.
+    if cost > 0 next sentence else display "Check" end-if.

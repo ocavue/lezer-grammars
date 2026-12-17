@@ -4,7 +4,7 @@ export const cobolHighlighting: NodePropSource = styleTags({
   Keyword: tags.keyword,
   Constant: tags.constant(tags.variableName),
   Identifier: tags.variableName,
-  'Paragraph/Identifier Section/Identifier': tags.labelName,
+  'Paragraph/Identifier NumericLabel Section/Identifier': tags.labelName,
   'Number LevelNumber': tags.number,
   String: tags.string,
   Picture: tags.typeName,
@@ -12,6 +12,6 @@ export const cobolHighlighting: NodePropSource = styleTags({
   Period: tags.separator,
   'OpenParen CloseParen': tags.paren,
   Comment: tags.lineComment,
-  'SequenceNumber IdentificationArea Directive': tags.meta,
+  'SequenceNumber IdentificationArea DebugIndicator Directive': tags.meta,
   Continuation: tags.escape,
 })
