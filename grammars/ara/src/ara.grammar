@@ -26,14 +26,14 @@ Modifier {
   kw<"final"> | kw<"readonly"> | kw<"abstract"> | kw<"Abstract"> | kw<"async"> | kw<"public"> | kw<"private">
   | kw<"protected"> | kw<"static">
 }
-TypeAlias { kw<"type"> TypeName TypeParameters? "=" (type ";" | incompleteAlias) }
+TypeAlias { kw<"type"> TypeName TypeParameters? "=" (type ";" | incompleteDeclaration) }
 TypeName { name | kw<"class"> }
 TypeParameters { "<" list<TypeParameter> typeEnd }
 TypeParameter { ("+" | "-")? TypeName (kw<"as"> type)? }
 TypeArguments { "<" list<type> typeEnd }
 type { intersection (!or "|" intersection)* }
 intersection { atom (!and "&" atom)* }
-atom { "?"? (TypeName (!call TypeArguments)? | TupleType | Number | String) }
+atom { "?"? (primitive | TypeName (!call TypeArguments)? | TupleType | number | String) }
 TupleType { "(" list<type>? ")" }
 ClassDeclaration { kw<"class"> TypeName TypeParameters? inheritance ClassBody }
 inheritance { (kw<"extends"> type)? implementsClause? }
@@ -45,7 +45,7 @@ ClassBody {
 }
 EnumCase { kw<"case"> ConstantName ("=" expr)? ";" }
 PropertyDeclaration { type VariableName ("=" expr)? ";" }
-ConstantDeclaration { kw<"const"> type ConstantName "=" (expr ";" | BrokenString) }
+ConstantDeclaration { kw<"const"> type ConstantName "=" (expr ";" | BrokenString | incompleteDeclaration) }
 FunctionDeclaration {
   kw<"function"> FunctionName TypeParameters? ParameterList ReturnType? WhereClause? (Block | ";")
 }
@@ -78,7 +78,7 @@ TryStatement { kw<"try"> Block (kw<"catch"> "(" type VariableName? ")" Block)* (
 UsingStatement { kw<"using"> ~using list<expr>? (kw<"if"> expr)? Block }
 
 expr {
-  Identifier | VariableName | Number | String | Boolean | Null | TupleExpression | Collection | CallExpression
+  Identifier | VariableName | number | String | Boolean | Null | TupleExpression | Collection | CallExpression
   | MemberExpression | IndexExpression | NewExpression | UnaryExpression | BinaryExpression | ConditionalExpression
   | AssignmentExpression | TypeExpression | ArrowFunction | Closure | RangeExpression | MatchExpression
   | ConcurrentExpression | bareYield
@@ -138,9 +138,13 @@ MatchExpression { kw<"match"> expr? "{" list<MatchArm> "}" }
 MatchArm { expr "=>" expr }
 ConcurrentExpression { kw<"concurrently"> !call "{" list<expr> "}" }
 
-@external tokens operators from "./tokens.ts" { RightShift, missingType, bindingAs[@name=as], typeEnd[@name=">"] }
+number { numeric | rangeStart }
+@external tokens rangeNumber from "./tokens.ts" { rangeStart[@name=Number] }
+@external tokens contextualTokens from "./tokens.ts" {
+  RightShift, missingValue, bindingAs[@name=as], typeEnd[@name=">"], primitive[@name=TypeName]
+}
 @skip {} {
-  incompleteAlias { missingType ";" }
+  incompleteDeclaration { missingValue ";" }
   BrokenString { UnclosedString closing }
 }
 @skip { space | Comment | BlockComment }
@@ -155,11 +159,11 @@ ConcurrentExpression { kw<"concurrently"> !call "{" list<expr> "}" }
   id { "\\"? word ("\\" word)* }
   VariableName { "$" word? }
   digits { @digit ("_"? @digit)* }
-  Number {
+  numeric[@name=Number] {
     "0" $[xX] hex ("_"? hex)* |
     "0" $[bB] $[01] ("_"? $[01])* |
     "0" $[oO] $[0-7] ("_"? $[0-7])* |
-    (digits ("." digits)? | "." digits) ($[eE] $[+\-]? digits)?
+    (digits ("." digits?)? | "." digits) ($[eE] $[+\-]? digits)?
   }
   hex { $[a-fA-F0-9] }
   double { '"' (!["\\\n\r] | "\\" ![\n\r])* }
@@ -167,7 +171,7 @@ ConcurrentExpression { kw<"concurrently"> !call "{" list<expr> "}" }
   String { double '"' | single "'" }
   UnclosedString { (double | single) "\\"? }
   closing { $[\u{22}\u{27}] }
-  @precedence { Number, "." }
+  @precedence { numeric, "." }
   @precedence { String, UnclosedString }
   @precedence { Comment, BlockComment, "/" }
 }

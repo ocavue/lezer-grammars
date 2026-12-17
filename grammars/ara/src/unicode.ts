@@ -1,5 +1,12 @@
 export const GREATER = 62
 export const EQUAL = 61
 export const DOLLAR = 36
-export const TYPE = 'type'
 export const AS = 'as'
+export const DOT = 46
+export const ZERO = 48
+export const NINE = 57
+export const UNDERSCORE = 95
+export const SLASH = 47
+export const STAR = 42
+export const LF = 10
+export const CR = 13
