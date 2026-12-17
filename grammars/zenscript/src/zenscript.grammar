@@ -1,0 +1,107 @@
+@top Script { (ImportDeclaration | FunctionDeclaration | ClassDeclaration | statement)* }
+
+@skip { space | Comment | BlockComment | Preprocessor }
+
+kw<name> { @specialize[@name={name}]<identifier, name> }
+list<item> { item ("," item)* ","? }
+
+ImportDeclaration { kw<"import"> Namespace ("." Namespace)* (kw<"as"> VariableDefinition)? ";" }
+Namespace { identifier }
+modifier { kw<"public"> | kw<"private"> | kw<"protected"> | kw<"static"> | kw<"internal"> | kw<"override"> }
+ClassDeclaration { modifier* kw<"class"> TypeDefinition "{" (MethodDeclaration | VariableDeclaration)* "}" }
+MethodDeclaration { modifier* (VariableDefinition | kw<"this">) ParameterList TypeAnnotation? Block }
+FunctionDeclaration { modifier* kw<"function"> VariableDefinition ParameterList TypeAnnotation? Block }
+ParameterList { "(" list<Parameter>? ")" }
+Parameter { VariableDefinition TypeAnnotation? ("=" expression)? }
+VariableDefinition { identifier ~param }
+VariableDeclaration { modifier* (kw<"val"> | kw<"var">) VariableDefinition TypeAnnotation? Accessors? ("=" expression)? ";" }
+Accessors { ":" identifier ("," identifier)* }
+TypeAnnotation { kw<"as"> Type }
+Type { TypeName | Type !type "." TypeName | Type !branch ~cast TypeArguments | Type !type "[" Type? "]" }
+TypeName { identifier ~generic }
+TypeDefinition { identifier }
+TypeArguments { "<" list<Type> ">" }
+
+statement {
+  VariableDeclaration | ExpressionStatement | IfStatement | ForStatement | WhileStatement |
+  ReturnStatement | BreakStatement | ContinueStatement | ThrowStatement
+}
+Block { "{" statement* "}" ~brace }
+body { Block | IfStatement | ReturnStatement | BreakStatement | ContinueStatement | ThrowStatement }
+IfStatement { kw<"if"> conditionBody (!otherwise kw<"else"> (body | ExpressionStatement))? }
+ForStatement { kw<"for"> VariableDefinition ("," VariableDefinition)* kw<"in"> expression body }
+WhileStatement { kw<"while"> conditionBody }
+conditionBody { expression body | ParenthesizedExpression ~single ExpressionStatement }
+ReturnStatement { kw<"return"> expression? ";" }
+BreakStatement { kw<"break"> ";" }
+ContinueStatement { kw<"continue"> ";" }
+ThrowStatement { kw<"throw"> expression ";" }
+ExpressionStatement { expression ";" }
+
+@precedence {
+  type, branch, member @left, unary @right, times @left, plus @left, range @left, compare @left,
+  equal @left, bitAnd @left, xor @left, bitOr @left, and @left, or @left,
+  coalesce @right, condition @right, assign @right, arrow @right, otherwise
+}
+
+expression {
+  VariableName ~angle | Number | String | Boolean | Null | kw<"this"> | BracketExpression |
+  ParenthesizedExpression ~single | ArrayExpression | MapExpression | NewExpression |
+  MemberExpression ~angle | IndexExpression | CallExpression | CastExpression |
+  UnaryExpression | UpdateExpression | BinaryExpression | ConditionalExpression |
+  AssignmentExpression | LambdaExpression
+}
+VariableName { identifier ~param ~generic }
+PropertyName { identifier }
+ParenthesizedExpression { "(" expression ")" }
+ArrayExpression { "[" list<expression>? "]" }
+MapExpression { "{" list<Property>? "}" ~brace }
+Property { expression ":" expression }
+NewExpression { kw<"new"> Type ArgumentList }
+MemberExpression { expression !member "." PropertyName }
+IndexExpression { expression !member "[" expression "]" }
+CallExpression { expression !member ArgumentList | genericCall }
+genericCall[@dynamicPrecedence=1] { (VariableName | MemberExpression) ~angle TypeArguments ArgumentList }
+ArgumentList { "(" list<expression>? ")" }
+CastExpression { expression !member kw<"as"> Type !branch ~cast }
+UnaryExpression { !unary ("!" | "-" | "+" | "~" | "++" | "--") expression }
+UpdateExpression { expression !member ("++" | "--") }
+BinaryExpression {
+  expression !times ("*" | "/" | "%") expression |
+  expression !plus ("+" | "-" | "~") expression |
+  expression !range ".." expression |
+  expression !compare ~angle ("<" | ">" | "<=" | ">=" | kw<"in"> | kw<"is">) expression |
+  expression !equal ("==" | "!=" | "===" | "!==") expression |
+  expression !bitAnd "&" expression |
+  expression !xor "^" expression |
+  expression !bitOr "|" expression |
+  expression !and "&&" expression |
+  expression !or "||" expression |
+  expression !coalesce "??" expression
+}
+ConditionalExpression { expression !condition "?" expression ":" expression }
+AssignmentExpression { expression !assign ("=" | "+=" | "-=" | "*=" | "/=" | "%=" | "~=") expression }
+LambdaExpression { (VariableDefinition | ParameterList) !arrow "=>" (Block | expression) }
+BracketExpression { "<" (BracketText | Interpolation)+ ">" }
+Interpolation { "${" expression "}" }
+
+@tokens {
+  "+" "-" "*" "/" "%" "~" "++" "--" "=" "+=" "-=" "*=" "/=" "%=" "~=" "=>"
+  "<" ">" "<=" ">=" "==" "!=" "===" "!==" "!" "&&" "||" "??" "?" "|" "&" "^"
+  ".." "." "," ";" ":" "(" ")" "[" "]" "{" "}" "${"
+
+  space { $[ \t\n\r\u{feff}]+ }
+  Comment { "//" ![\n\r]* }
+  Preprocessor { "#" ![\n\r]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  @precedence { Comment, BlockComment, "/" }
+  identifier { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  BracketText { $[a-zA-Z0-9_.:/*=,\[\]\-]+ }
+  @precedence { Comment, BlockComment, BracketText }
+  Number { ("0" $[xX] $[a-fA-F0-9]+ | @digit+ ("." @digit+)? ($[eE] $[+\-]? @digit+)?) $[fFdDlL]? }
+  String { '"' (!["\\\n\r] | "\\" ![\n\r])* '"' | "'" (!['\\\n\r] | "\\" ![\n\r])* "'" }
+}
+Boolean { kw<"true"> | kw<"false"> }
+Null { kw<"null"> }
+
+@external propSource zenscriptHighlighting from "./highlight.ts"
