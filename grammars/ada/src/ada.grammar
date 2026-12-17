@@ -1,4 +1,4 @@
-@precedence { membership, branch }
+@precedence { membership, branch, message }
 
 @top Compilation { item* }
 
@@ -86,14 +86,18 @@ Handler { Kwhen (Definition ":")? choices Arrow statement* }
 statement { executable | Pragma | Label }
 executable {
   SimpleStatement | IfStatement | LoopStatement | CaseStatement | BlockStatement |
-  AcceptStatement | SelectStatement
+  AcceptStatement | SelectStatement | ExtendedReturnStatement
 }
 Label { "<<" Definition ">>" | Definition ":" }
 SimpleStatement {
   (Name Assignment? | Knull | Kreturn expression? |
    Kexit VariableName? (Kwhen expression)? | Kgoto VariableName |
-   Kraise (path (Kwith expression)?)? | Kdelay Kuntil? expression |
+   Kraise (path (Kwith expression)?)? | delay |
    Kabort paths | Krequeue Name (Kwith Kabort)? | Kterminate) ";"
+}
+ExtendedReturnStatement {
+  Kreturn Definition ":" Kaliased? Kconstant? subtype Initializer?
+  (Kdo handled Kend Kreturn)? ";"
 }
 conditionalStatement { statement }
 IfStatement {
@@ -103,15 +107,26 @@ IfStatement {
 LoopStatement { Kparallel? (Kwhile expression | Iterator)? Kloop statement* Kend Kloop VariableName? ";" }
 Iterator { Kfor Definition (Kin | Kof) Kreverse? range (Kwhen expression)? }
 CaseStatement { Kcase expression Kis CaseAlternative+ Kend Kcase ";" }
-CaseAlternative { Kwhen choices Arrow statement* }
+CaseAlternative { CaseChoices caseItem+ }
+CaseChoices { Kwhen choices Arrow }
+caseItem { statement }
 BlockStatement { (Kdeclare declaration*)? Kbegin handled finish ";" }
 AcceptStatement { Kaccept Definition Parameters? (Kdo handled finish)? ";" }
-SelectStatement { Kselect alternative (Kor alternative)* ((Kelse | Kthen Kabort) statement*)? Kend Kselect ";" }
-alternative { (Kwhen expression Arrow)? statement+ }
+delay { Kdelay Kuntil? expression }
+SelectStatement {
+  Kselect alternative (Kor alternative)* ((Kelse | Kthen Kabort) statement*)? Kend Kselect ";"
+}
+alternative {
+  (Kwhen expression Arrow)? (AcceptStatement statement* | Kterminate ";" | delay ";" statement*) |
+  Name ";" statement*
+}
 
 choices { range ("|" range)* }
 range { expression (RangeOp expression | Krange (Box | expression RangeOp expression))? }
-expression { relation ((Kand Kthen? | Kor Kelse? | Kxor) relation)* }
+RaiseExpression { Kraise path (!message Kwith sum)? }
+expression {
+  RaiseExpression | relation ((Kand Kthen? | Kor Kelse? | Kxor) (relation | RaiseExpression))*
+}
 relation { sum (CompareOp sum | Knot? Kin member (!membership "|" member)*)? }
 member { sum (!membership RangeOp sum)? }
 sum { AddOp? product ((AddOp | "&") product)* }

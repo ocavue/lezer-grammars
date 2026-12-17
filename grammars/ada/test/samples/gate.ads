@@ -5,5 +5,7 @@ package Gate is
    private
       Free : Boolean := True;
    end Lock;
-   task Worker;
+   task Worker is
+      entry Stop;
+   end Worker;
 end Gate;

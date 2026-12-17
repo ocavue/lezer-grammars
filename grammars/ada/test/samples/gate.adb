@@ -12,6 +12,10 @@ package body Gate is
 
    task body Worker is
    begin
-      delay 0.01;
+      select
+         when True => accept Stop;
+      or
+         delay 0.01;
+      end select;
    end Worker;
 end Gate;
