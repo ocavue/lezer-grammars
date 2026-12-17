@@ -1,5 +1,6 @@
+import { trackNestingWith, type Nested } from '@lezer-grammars/nesting'
 import type { InputStream, Stack } from '@lezer/lr'
-import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
+import { type ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
@@ -130,7 +131,7 @@ interface Context {
 const initialContext: Context = { heredocs: [], inBody: false }
 
 function getContext(stack: Stack): Context {
-  return stack.context as Context
+  return (stack.context as Nested<Context>).value
 }
 
 function peek(input: InputStream, offset: number): number {
@@ -324,44 +325,52 @@ function markerFromText(text: string): { name: string; quoted: boolean } {
   return { name, quoted }
 }
 
-export const trackContext: ContextTracker<Context> = new ContextTracker<Context>({
-  start: initialContext,
-  shift: (context, term, _stack, input) => {
-    switch (term) {
-      case terms.HeredocMarker: {
-        const { name, quoted } = readHeredocMarker(input)
-        return pushHeredoc(context, { name, quoted, stripTabs: hasStripTabs(input, 0) })
-      }
-      case terms.heredocStart:
-        return { ...context, inBody: true }
-      case terms.HeredocEnd:
-        return { heredocs: context.heredocs.slice(1), inBody: false }
-      default:
-        return context
-    }
+export const trackContext: ContextTracker<Nested<Context>> = trackNestingWith<Context>(
+  {
+    openers: ['(', '[', '{', '[[', '((', '$((', '${', '$(', '<(', '>(', '`'],
+    closers: [')', ']', '}', terms.backtickEnd, ']]', '))'],
+    recovery: true,
+    emptyTokens: [terms.concat, terms.heredocStart],
   },
-  reuse: (context, node, _stack, input) => {
-    node.iterate({
-      enter: ({ type, from, to }) => {
-        if (type.id === terms.HeredocMarker) {
-          const { name, quoted } = markerFromText(readText(input, from, to))
-          context = pushHeredoc(context, { name, quoted, stripTabs: hasStripTabs(input, from) })
-        } else if (type.id === terms.HeredocEnd) {
-          context = { heredocs: context.heredocs.slice(1), inBody: false }
+  {
+    start: initialContext,
+    shift: (context, term, _stack, input) => {
+      switch (term) {
+        case terms.HeredocMarker: {
+          const { name, quoted } = readHeredocMarker(input)
+          return pushHeredoc(context, { name, quoted, stripTabs: hasStripTabs(input, 0) })
         }
-      },
-    })
-    return context
+        case terms.heredocStart:
+          return { ...context, inBody: true }
+        case terms.HeredocEnd:
+          return { heredocs: context.heredocs.slice(1), inBody: false }
+        default:
+          return context
+      }
+    },
+    reuse: (context, node, _stack, input) => {
+      node.iterate({
+        enter: ({ type, from, to }) => {
+          if (type.id === terms.HeredocMarker) {
+            const { name, quoted } = markerFromText(readText(input, from, to))
+            context = pushHeredoc(context, { name, quoted, stripTabs: hasStripTabs(input, from) })
+          } else if (type.id === terms.HeredocEnd) {
+            context = { heredocs: context.heredocs.slice(1), inBody: false }
+          }
+        },
+      })
+      return context
+    },
+    hash: ({ heredocs, inBody }) => {
+      let hash = inBody ? 1 : 0
+      for (const { name, stripTabs, quoted } of heredocs) {
+        for (const char of `${stripTabs ? '-' : ''}${quoted ? '"' : ''}${name}\n`)
+          hash = (hash * 31 + char.codePointAt(0)!) % 0x7fffffff
+      }
+      return hash
+    },
   },
-  hash: ({ heredocs, inBody }) => {
-    let hash = inBody ? 1 : 0
-    for (const { name, stripTabs, quoted } of heredocs) {
-      for (const char of `${stripTabs ? '-' : ''}${quoted ? '"' : ''}${name}\n`)
-        hash = (hash * 31 + char.codePointAt(0)!) % 0x7fffffff
-    }
-    return hash
-  },
-})
+)
 
 const contextual = { contextual: true }
 
