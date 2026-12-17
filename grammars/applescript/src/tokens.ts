@@ -1,7 +1,7 @@
 import { ContextTracker, ExternalTokenizer, type Stack } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { OPEN, CLOSE, STAR } from './unicode.ts'
+import { OPEN, CLOSE, STAR, NBSP } from './unicode.ts'
 
 const keywords = new Map<string, number>([
   ['on', terms.On],
@@ -54,24 +54,41 @@ export function specialize(value: unknown, stack: unknown): number {
 }
 
 const phrases = new Map<string, number>([['missing value', terms.MissingValue]])
-const relations = ['greater than', 'greater than or equal to', 'less than', 'less than or equal to']
+const relations = ['greater than', 'less than'].flatMap((base) => [
+  base,
+  `${base} or equal`,
+  `${base} or equal to`,
+])
 for (const relation of relations) phrases.set(relation, terms.WordOperator)
-const comparisons = [...relations, 'equal to', 'contained in', 'in']
+const comparisons = [...relations, 'equal', 'equal to', 'contained by', 'contained in', 'in']
 for (const prefix of ['is', "isn't", 'is not']) {
   phrases.set(prefix, terms.WordOperator)
   for (const comparison of comparisons) phrases.set(`${prefix} ${comparison}`, terms.WordOperator)
 }
 for (const prefix of ["doesn't", 'does not']) {
-  for (const verb of ['equal', 'contain', 'start with', 'begin with', 'end with'])
+  for (const verb of [
+    'equal',
+    'come before',
+    'come after',
+    'contain',
+    'start with',
+    'begin with',
+    'end with',
+  ])
     phrases.set(`${prefix} ${verb}`, terms.WordOperator)
 }
 for (const word of [
+  'contain',
   'contains',
+  'equal to',
   'equals',
   'comes before',
   'comes after',
+  'start with',
   'starts with',
+  'begin with',
   'begins with',
+  'end with',
   'ends with',
   'and',
   'or',
@@ -110,8 +127,8 @@ export const special: ExternalTokenizer = new ExternalTokenizer(
     let length = 0
     for (let i = 0; ; i++) {
       const char = String.fromCharCode(input.peek(i)).toLowerCase()
-      const space = char === ' ' || char === '\t'
-      if (!/[\w\u{C0}-\u{1FFF}]/u.test(char)) {
+      const space = char === ' ' || char === '\t' || input.peek(i) === NBSP
+      if (!/[\w\u{C0}-\u{D6}\u{D8}-\u{F6}\u{F8}-\u{1FFF}]/u.test(char)) {
         const term = phrases.get(phrase)
         if (term !== undefined && stack.canShift(term)) {
           best = term
