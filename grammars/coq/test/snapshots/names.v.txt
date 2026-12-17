@@ -1,0 +1,132 @@
+ 1 │ Definition lazy (x : nat) := x.
+   │ └────────┤ └──┤ ││ │ └─┤│ └┤ │└─ "." · punctuation                          in Document › Statement › Declaration
+   │          │    │ ││ │   ││  │ └── VariableName · variableName                in Document › Statement › Declaration
+   │          │    │ ││ │   ││  └──── Operator · operator                        in Document › Statement › Declaration
+   │          │    │ ││ │   │└─────── ")" · punctuation                          in Document › Statement › Declaration › Parens
+   │          │    │ ││ │   └──────── VariableName · variableName                in Document › Statement › Declaration › Parens
+   │          │    │ ││ └──────────── ":" · punctuation                          in Document › Statement › Declaration › Parens
+   │          │    │ │└────────────── VariableName · variableName                in Document › Statement › Declaration › Parens
+   │          │    │ └─────────────── "(" · punctuation                          in Document › Statement › Declaration › Parens
+   │          │    └───────────────── DefinitionName · variableName.definition   in Document › Statement › Declaration
+   │          └────────────────────── DeclarationKeyword · keyword               in Document › Statement › Declaration
+ 2 │ Check lazy 1.
+   │ └───┤ └──┤ │└─ "." · punctuation
+   │     │    │ └── Number · number
+   │     │    └──── VariableName · variableName
+   │     └───────── Keyword · keyword
+   │                in Document › Statement › Command
+ 3 │ Check lazy match true with true => 0 | false => 1 end.
+   │ └───┤ └──┤ └───┤ └──┤ └──┤ └──┤ └┤ │ │ └───┤ └┤ │ └─┤└─ "." · punctuation             in Document › Statement › Command
+   │     │    │     │    │    │    │  │ │ │     │  │ │   └── EndMatch · keyword            in Document › Statement › Command › MatchExpression
+   │     │    │     │    │    │    │  │ │ │     │  │ └────── Number · number               in Document › Statement › Command › MatchExpression
+   │     │    │     │    │    │    │  │ │ │     │  └──────── Operator · operator           in Document › Statement › Command › MatchExpression
+   │     │    │     │    │    │    │  │ │ │     └─────────── VariableName · variableName   in Document › Statement › Command › MatchExpression
+   │     │    │     │    │    │    │  │ │ └───────────────── Operator · operator           in Document › Statement › Command › MatchExpression
+   │     │    │     │    │    │    │  │ └─────────────────── Number · number               in Document › Statement › Command › MatchExpression
+   │     │    │     │    │    │    │  └───────────────────── Operator · operator           in Document › Statement › Command › MatchExpression
+   │     │    │     │    │    │    └──────────────────────── VariableName · variableName   in Document › Statement › Command › MatchExpression
+   │     │    │     │    │    └───────────────────────────── Keyword · keyword             in Document › Statement › Command › MatchExpression
+   │     │    │     │    └────────────────────────────────── VariableName · variableName   in Document › Statement › Command › MatchExpression
+   │     │    │     └─────────────────────────────────────── Match · keyword               in Document › Statement › Command › MatchExpression
+   │     │    └───────────────────────────────────────────── VariableName · variableName   in Document › Statement › Command
+   │     └────────────────────────────────────────────────── Keyword · keyword             in Document › Statement › Command
+ 4 │
+ 5 │ Definition cbv := lazy.
+   │ └────────┤ └─┤ └┤ └──┤└─ "." · punctuation
+   │          │   │  │    └── VariableName · variableName
+   │          │   │  └─────── Operator · operator
+   │          │   └────────── DefinitionName · variableName.definition
+   │          └────────────── DeclarationKeyword · keyword
+   │                          in Document › Statement › Declaration
+ 6 │ Definition cbn := cbv.
+   │ └────────┤ └─┤ └┤ └─┤└─ "." · punctuation
+   │          │   │  │   └── VariableName · variableName
+   │          │   │  └────── Operator · operator
+   │          │   └───────── DefinitionName · variableName.definition
+   │          └───────────── DeclarationKeyword · keyword
+   │                         in Document › Statement › Declaration
+ 7 │ Check cbn (cbv 2).
+   │ └───┤ └─┤ │└─┤ ││└─ "." · punctuation             in Document › Statement › Command
+   │     │   │ │  │ │└── ")" · punctuation             in Document › Statement › Command › Parens
+   │     │   │ │  │ └─── Number · number               in Document › Statement › Command › Parens
+   │     │   │ │  └───── VariableName · variableName   in Document › Statement › Command › Parens
+   │     │   │ └──────── "(" · punctuation             in Document › Statement › Command › Parens
+   │     │   └────────── VariableName · variableName   in Document › Statement › Command
+   │     └────────────── Keyword · keyword             in Document › Statement › Command
+ 8 │ Definition beta := 3.
+   │ └────────┤ └──┤ └┤ │└─ "." · punctuation
+   │          │    │  │ └── Number · number
+   │          │    │  └──── Operator · operator
+   │          │    └─────── DefinitionName · variableName.definition
+   │          └──────────── DeclarationKeyword · keyword
+   │                        in Document › Statement › Declaration
+ 9 │ Check lazy beta.
+   │ └───┤ └──┤ └──┤└─ "." · punctuation
+   │     │    │    └── VariableName · variableName
+   │     │    └─────── VariableName · variableName
+   │     └──────────── Keyword · keyword
+   │                   in Document › Statement › Command
+10 │ Definition result := lazy match false with true => 0 | false => 1 end.
+   │ └────────┤ └────┤ └┤ └──┤ └───┤ └───┤ └──┤ └──┤ └┤ │ │ └───┤ └┤ │ └─┤└─ "." · punctuation                          in Document › Statement › Declaration
+   │          │      │  │    │     │     │    │    │  │ │ │     │  │ │   └── EndMatch · keyword                         in Document › Statement › Declaration › MatchExpression
+   │          │      │  │    │     │     │    │    │  │ │ │     │  │ └────── Number · number                            in Document › Statement › Declaration › MatchExpression
+   │          │      │  │    │     │     │    │    │  │ │ │     │  └──────── Operator · operator                        in Document › Statement › Declaration › MatchExpression
+   │          │      │  │    │     │     │    │    │  │ │ │     └─────────── VariableName · variableName                in Document › Statement › Declaration › MatchExpression
+   │          │      │  │    │     │     │    │    │  │ │ └───────────────── Operator · operator                        in Document › Statement › Declaration › MatchExpression
+   │          │      │  │    │     │     │    │    │  │ └─────────────────── Number · number                            in Document › Statement › Declaration › MatchExpression
+   │          │      │  │    │     │     │    │    │  └───────────────────── Operator · operator                        in Document › Statement › Declaration › MatchExpression
+   │          │      │  │    │     │     │    │    └──────────────────────── VariableName · variableName                in Document › Statement › Declaration › MatchExpression
+   │          │      │  │    │     │     │    └───────────────────────────── Keyword · keyword                          in Document › Statement › Declaration › MatchExpression
+   │          │      │  │    │     │     └────────────────────────────────── VariableName · variableName                in Document › Statement › Declaration › MatchExpression
+   │          │      │  │    │     └──────────────────────────────────────── Match · keyword                            in Document › Statement › Declaration › MatchExpression
+   │          │      │  │    └────────────────────────────────────────────── VariableName · variableName                in Document › Statement › Declaration
+   │          │      │  └─────────────────────────────────────────────────── Operator · operator                        in Document › Statement › Declaration
+   │          │      └────────────────────────────────────────────────────── DefinitionName · variableName.definition   in Document › Statement › Declaration
+   │          └───────────────────────────────────────────────────────────── DeclarationKeyword · keyword               in Document › Statement › Declaration
+11 │ Eval lazy match in result.
+   │ └──┤ └──┤ └───┤ └┤ └────┤└─ "." · punctuation             in Document › Statement › Command
+   │    │    │     │  │      └── VariableName · variableName   in Document › Statement › Command
+   │    │    │     │  └───────── In · keyword                  in Document › Statement › Command
+   │    │    │     └──────────── ReductionFlag · keyword       in Document › Statement › Command › ReductionExpression
+   │    │    └────────────────── Reduction · keyword           in Document › Statement › Command › ReductionExpression
+   │    └─────────────────────── Keyword · keyword             in Document › Statement › Command
+12 │
+13 │ Goal result = 1.
+   │ └──┤ └────┤ │ │└─ "." · punctuation
+   │    │      │ │ └── Number · number
+   │    │      │ └──── Operator · operator
+   │    │      └────── VariableName · variableName
+   │    └───────────── Keyword · keyword
+   │                   in Document › Statement › Command
+14 │ Proof.
+   │ └───┤└─ "." · punctuation
+   │     └── Keyword · keyword
+   │         in Document › Statement › Command
+15 │   try cbv beta match zeta.
+   │   └─┤ └─┤ └──┤ └───┤ └──┤└─ "." · punctuation         in Document › Statement › Command
+   │     │   │    │     │    └── ReductionFlag · keyword   in Document › Statement › Command › ReductionExpression
+   │     │   │    │     └─────── ReductionFlag · keyword   in Document › Statement › Command › ReductionExpression
+   │     │   │    └───────────── ReductionFlag · keyword   in Document › Statement › Command › ReductionExpression
+   │     │   └────────────────── Reduction · keyword       in Document › Statement › Command › ReductionExpression
+   │     └────────────────────── Tactic · keyword          in Document › Statement › Command
+16 │   cbv fix cofix iota.
+   │   └─┤ └─┤ └───┤ └──┤└─ "." · punctuation         in Document › Statement › Command
+   │     │   │     │    └── ReductionFlag · keyword   in Document › Statement › Command › ReductionExpression
+   │     │   │     └─────── ReductionFlag · keyword   in Document › Statement › Command › ReductionExpression
+   │     │   └───────────── ReductionFlag · keyword   in Document › Statement › Command › ReductionExpression
+   │     └───────────────── Reduction · keyword       in Document › Statement › Command › ReductionExpression
+17 │   unfold result; cbv match.
+   │   └────┤ └────┤│ └─┤ └───┤└─ "." · punctuation             in Document › Statement › Command
+   │        │      ││   │     └── ReductionFlag · keyword       in Document › Statement › Command › ReductionExpression
+   │        │      ││   └──────── Reduction · keyword           in Document › Statement › Command › ReductionExpression
+   │        │      │└──────────── ";" · punctuation             in Document › Statement › Command
+   │        │      └───────────── VariableName · variableName   in Document › Statement › Command
+   │        └──────────────────── Tactic · keyword              in Document › Statement › Command
+18 │   reflexivity.
+   │   └─────────┤└─ "." · punctuation
+   │             └── Tactic · keyword
+   │                 in Document › Statement › Command
+19 │ Qed.
+   │ └─┤└─ "." · punctuation
+   │   └── Keyword · keyword
+   │       in Document › Statement › Command
