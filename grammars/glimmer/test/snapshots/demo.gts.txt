@@ -1,0 +1,113 @@
+ 1 │ import Component from '@glimmer/component';
+   │ └─────────────────────────────────────────┴─ Script · keyword
+   │                                              in Glimmer
+ 2 │ import { tracked } from '@glimmer/tracking';
+   │ └──────────────────────────────────────────┴─ Script · keyword
+   │                                               in Glimmer
+ 3 │ import { on } from '@ember/modifier';
+   │ └───────────────────────────────────┴─ Script · keyword
+   │                                        in Glimmer
+ 4 │
+ 5 │ interface CartSignature {
+   │ └───────────────────────┴─ Script · keyword
+   │                            in Glimmer
+ 6 │   Args: { product: string; price: number };
+   │ └─────────────────────────────────────────┴─ Script · keyword
+   │                                              in Glimmer
+ 7 │ }
+   │ └─ Script · keyword
+   │    in Glimmer
+ 8 │
+ 9 │ export default class Cart extends Component<CartSignature> {
+   │ └──────────────────────────────────────────────────────────┴─ Script · keyword
+   │                                                               in Glimmer
+10 │   @tracked count = 0;
+   │ └───────────────────┴─ Script · keyword
+   │                        in Glimmer
+11 │
+12 │   get total(): number {
+   │ └─────────────────────┴─ Script · keyword
+   │                          in Glimmer
+13 │     return this.count * this.args.price;
+   │ └──────────────────────────────────────┴─ Script · keyword
+   │                                           in Glimmer
+14 │   }
+   │ └─┴─ Script · keyword
+   │      in Glimmer
+15 │
+16 │   add = () => this.count++;
+   │ └─────────────────────────┴─ Script · keyword
+   │                              in Glimmer
+17 │
+18 │   <template>
+   │ └┤│└──────┤└─ EndTag · punctuation                in Glimmer › TemplateTag › OpenTag
+   │  ││       └── TagName · propertyName.definition   in Glimmer › TemplateTag › OpenTag
+   │  │└────────── StartTag · punctuation              in Glimmer › TemplateTag › OpenTag
+   │  └─────────── Script · keyword                    in Glimmer
+19 │     <section ...attributes>
+   │ └─────────────────────────┴─ Text
+   │                              in Glimmer › TemplateTag › Template
+20 │       <h2>{{@product}}</h2>
+   │ └────────┤└┤└──────┤└┤└───┴─ Text · punctuation         in Glimmer › TemplateTag › Template
+   │          │ │       │ └────── "}}" · punctuation         in Glimmer › TemplateTag › Template › Mustache
+   │          │ │       └──────── DataName · variableName2   in Glimmer › TemplateTag › Template › Mustache › PathExpression
+   │          │ └──────────────── "{{" · punctuation         in Glimmer › TemplateTag › Template › Mustache
+   │          └────────────────── Text                       in Glimmer › TemplateTag › Template
+21 │       <button type="button" {{on "click" this.add}}>Add</button>
+   │ └──────────────────────────┤└┤└┤ └─────┤ └──┤│└─┤└┤└───────────┴─ Text · punctuation            in Glimmer › TemplateTag › Template
+   │                            │ │ │       │    ││  │ └────────────── "}}" · punctuation            in Glimmer › TemplateTag › Template › Mustache
+   │                            │ │ │       │    ││  └──────────────── PropertyName · propertyName   in Glimmer › TemplateTag › Template › Mustache › PathExpression
+   │                            │ │ │       │    │└─────────────────── PathSeparator                 in Glimmer › TemplateTag › Template › Mustache › PathExpression
+   │                            │ │ │       │    └──────────────────── this · keyword                in Glimmer › TemplateTag › Template › Mustache › PathExpression
+   │                            │ │ │       └───────────────────────── String · string               in Glimmer › TemplateTag › Template › Mustache
+   │                            │ │ └───────────────────────────────── VariableName · variableName   in Glimmer › TemplateTag › Template › Mustache › PathExpression
+   │                            │ └─────────────────────────────────── "{{" · punctuation            in Glimmer › TemplateTag › Template › Mustache
+   │                            └───────────────────────────────────── Text · punctuation            in Glimmer › TemplateTag › Template
+22 │       {{#if this.count}}
+   │ └────┤└┤│└┤ └──┤│└───┤└┴─ "}}" · punctuation            in Glimmer › TemplateTag › Template › Block › BlockOpen
+   │      │ ││ │    ││    └─── PropertyName · propertyName   in Glimmer › TemplateTag › Template › Block › BlockOpen › PathExpression
+   │      │ ││ │    │└──────── PathSeparator                 in Glimmer › TemplateTag › Template › Block › BlockOpen › PathExpression
+   │      │ ││ │    └───────── this · keyword                in Glimmer › TemplateTag › Template › Block › BlockOpen › PathExpression
+   │      │ ││ └────────────── VariableName · keyword        in Glimmer › TemplateTag › Template › Block › BlockOpen › BlockName
+   │      │ │└──────────────── "#" · keyword                 in Glimmer › TemplateTag › Template › Block › BlockOpen
+   │      │ └───────────────── "{{" · punctuation            in Glimmer › TemplateTag › Template › Block › BlockOpen
+   │      └─────────────────── Text · punctuation            in Glimmer › TemplateTag › Template
+23 │         <output>{{this.count}} items for {{this.total}}</output>
+   │ └──────────────┤└┤└──┤│└───┤└┤└─────────┤└┤└──┤│└───┤└┤└───────┴─ Text · punctuation            in Glimmer › TemplateTag › Template › Block
+   │                │ │   ││    │ │          │ │   ││    │ └────────── "}}" · punctuation            in Glimmer › TemplateTag › Template › Block › Mustache
+   │                │ │   ││    │ │          │ │   ││    └──────────── PropertyName · propertyName   in Glimmer › TemplateTag › Template › Block › Mustache › PathExpression
+   │                │ │   ││    │ │          │ │   │└───────────────── PathSeparator                 in Glimmer › TemplateTag › Template › Block › Mustache › PathExpression
+   │                │ │   ││    │ │          │ │   └────────────────── this · keyword                in Glimmer › TemplateTag › Template › Block › Mustache › PathExpression
+   │                │ │   ││    │ │          │ └────────────────────── "{{" · punctuation            in Glimmer › TemplateTag › Template › Block › Mustache
+   │                │ │   ││    │ │          └──────────────────────── Text                          in Glimmer › TemplateTag › Template › Block
+   │                │ │   ││    │ └─────────────────────────────────── "}}" · punctuation            in Glimmer › TemplateTag › Template › Block › Mustache
+   │                │ │   ││    └───────────────────────────────────── PropertyName · propertyName   in Glimmer › TemplateTag › Template › Block › Mustache › PathExpression
+   │                │ │   │└────────────────────────────────────────── PathSeparator                 in Glimmer › TemplateTag › Template › Block › Mustache › PathExpression
+   │                │ │   └─────────────────────────────────────────── this · keyword                in Glimmer › TemplateTag › Template › Block › Mustache › PathExpression
+   │                │ └─────────────────────────────────────────────── "{{" · punctuation            in Glimmer › TemplateTag › Template › Block › Mustache
+   │                └───────────────────────────────────────────────── Text                          in Glimmer › TemplateTag › Template › Block
+24 │       {{else}}
+   │ └────┤└┤└──┤└┴─ "}}" · punctuation   in Glimmer › TemplateTag › Template › Block › Else
+   │      │ │   └─── else · keyword       in Glimmer › TemplateTag › Template › Block › Else
+   │      │ └─────── "{{" · punctuation   in Glimmer › TemplateTag › Template › Block › Else
+   │      └───────── Text · punctuation   in Glimmer › TemplateTag › Template › Block
+25 │         <p>Empty cart</p>
+   │ └───────────────────────┴─ Text
+   │                            in Glimmer › TemplateTag › Template › Block
+26 │       {{/if}}
+   │ └────┤└┤│└┤└┴─ "}}" · punctuation       in Glimmer › TemplateTag › Template › Block › BlockClose
+   │      │ ││ └─── VariableName · keyword   in Glimmer › TemplateTag › Template › Block › BlockClose › BlockName
+   │      │ │└───── "/" · keyword            in Glimmer › TemplateTag › Template › Block › BlockClose
+   │      │ └────── "{{" · punctuation       in Glimmer › TemplateTag › Template › Block › BlockClose
+   │      └──────── Text                     in Glimmer › TemplateTag › Template › Block
+27 │     </section>
+   │ └────────────┴─ Text
+   │                 in Glimmer › TemplateTag › Template
+28 │   </template>
+   │ └┤└┤└──────┤└─ EndTag · punctuation          in Glimmer › TemplateTag › CloseTag
+   │  │ │       └── TagName · typeName            in Glimmer › TemplateTag › CloseTag
+   │  │ └────────── StartCloseTag · punctuation   in Glimmer › TemplateTag › CloseTag
+   │  └──────────── Text                          in Glimmer › TemplateTag › Template
+29 │ }
+   │ └─ Script
+   │    in Glimmer
