@@ -61,11 +61,12 @@ export function trackNesting(options: NestingOptions): ContextTracker<Nesting> {
     input: InputStream,
   ): Nesting {
     if (info.opener) {
+      const parent = context.hash === 0 ? { ...context, hash: 1 } : context
       return {
-        hash: (context.hash * 31 + term) % 0x3fffffff,
+        hash: (parent.hash * 31 + term) % 0x3fffffff,
         from: input.pos,
         to: stack.pos,
-        parent: context,
+        parent,
         recovered: context.recovered,
       }
     }
