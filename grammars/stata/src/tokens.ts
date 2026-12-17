@@ -15,8 +15,10 @@ export const special: ExternalTokenizer = new ExternalTokenizer(
       if (previous !== SPACE && previous !== TAB) input.acceptToken(terms.beforeParen)
       return
     }
-    if (first === DOT && /[a-z_]/iu.test(String.fromCharCode(input.peek(-1)))) {
-      input.acceptToken(terms.Dot, 1)
+    if (first === DOT && /[\w)]/iu.test(String.fromCharCode(input.peek(-1)))) {
+      const trailing =
+        stack.canShift(terms.decimalEnd) && !/[a-z_]/iu.test(String.fromCharCode(input.peek(1)))
+      input.acceptToken(trailing ? terms.decimalEnd : terms.Dot, 1)
       return
     }
     if (first === STAR) {

@@ -6,7 +6,7 @@ export const stataHighlighting: NodePropSource = styleTags({
   'Delimit Reset': tags.meta,
   'CommandName Keyword Prefix': tags.keyword,
   VariableName: tags.variableName,
-  'Quote StringContent Dollar': tags.string,
+  'Quote StringContent Dollar EscapedMacro': tags.string,
   Escape: tags.escape,
   'LocalMacro GlobalMacro MacroContent': tags.special(tags.variableName),
   'Number Missing': tags.number,

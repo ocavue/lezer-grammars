@@ -1,28 +1,50 @@
 @top Document { (line | SemiSection Reset)* (Command | Reset | StarComment | SemiSection)? }
 line { (Command | Reset | StarComment)? newline }
 SemiSection { Delimit (newline | semiCommand ";" | semiStar ";")* }
-Command { head (argument | ";")* }
-semiCommand[@name=Command] { head (argument | newline)* }
-head { Prefix* start }
-start { CommandName | LocalMacro | GlobalMacro | Number | String | CompoundString | "{" | "}" | "(" | ")" | Operator | Other }
+Command { head<CompoundContent> (argument<CompoundContent> | ";")* }
+semiCommand[@name=Command] { head<multiContent> (argument<multiContent> | newline)* }
+head<content> { (Prefix ":"?)* start<content> }
+start<content> { CommandName | value<content> }
+value<content> {
+  EscapedMacro | Escape | LocalMacro<content> | GlobalMacro<content> |
+  String<content> | CompoundString<content> | Number | Operator | Other | "{" | "}" | "(" | ")"
+}
 CommandName { word | qualifier }
 Prefix { prefixWord }
-prefixWord { @specialize<word, "quietly" | "qui" | "noisily" | "noi" | "capture" | "cap"> }
+prefixWord {
+  @specialize<word,
+    "qui" | "quie" | "quiet" | "quietl" | "quietly" |
+    "noi" | "nois" | "noisi" | "noisil" | "noisily" |
+    "cap" | "capt" | "captu" | "captur" | "capture"
+  >
+}
 qualifier { @specialize<word, "if" | "in" | "using" | "of" | "with"> }
 Keyword { qualifier }
+Number { integer decimalEnd? | decimal }
 FunctionName { word beforeParen }
-argument { Keyword | FunctionName | VariableName | LocalMacro | GlobalMacro | String | CompoundString | Number | Dollar | Dot | Missing | Operator | Other | "," | ":" | "(" | ")" | "[" | "]" | "{" | "}" }
+argument<content> {
+  value<content> | Keyword | FunctionName | VariableName | Dollar | Dot | Missing | "," | ":" | "[" | "]"
+}
 VariableName { word | prefixWord }
 @skip { space | Comment | Continuation | BlockComment }
 @skip {} {
-  String { quote (StringContent | LocalMacro | GlobalMacro | Escape | Dollar | Backslash)* (quote | implicitEnd) }
-  CompoundString { compoundOpen (CompoundContent | LocalMacro | GlobalMacro | CompoundString | Escape | Dollar | Backslash | quote)* compoundClose }
-  LocalMacro { tick (MacroContent | LocalMacro | GlobalMacro | String | CompoundString | Dollar)* apostrophe }
-  GlobalMacro { globalName | globalOpen (GlobalContent | LocalMacro | GlobalMacro | Dollar)* globalClose }
+  multiContent { CompoundContent | newline }
+  String<content> {
+    quote (StringContent | LocalMacro<content> | GlobalMacro<content> | Escape | Dollar | Backslash)* (quote | implicitEnd)
+  }
+  CompoundString<content> {
+    compoundOpen (content | LocalMacro<content> | GlobalMacro<content> | CompoundString<content> | Escape | Dollar | Backslash | quote)* compoundClose
+  }
+  LocalMacro<content> {
+    tick (MacroContent | LocalMacro<content> | GlobalMacro<content> | String<content> | CompoundString<content> | Dollar)* apostrophe
+  }
+  GlobalMacro<content> {
+    globalName | globalOpen (GlobalContent | LocalMacro<content> | GlobalMacro<content> | Dollar)* globalClose
+  }
 }
 @external tokens ends from "./tokens.ts" { implicitEnd }
 @external tokens special from "./tokens.ts" {
-  beforeParen, Dot, Comment, BlockComment, Continuation, StarComment, semiStar[@name=StarComment]
+  decimalEnd, beforeParen, Dot, Comment, BlockComment, Continuation, StarComment, semiStar[@name=StarComment]
 }
 @tokens {
   "(" ")" "[" "]" "{" "}" "," ":" ";"
@@ -33,7 +55,9 @@ VariableName { word | prefixWord }
   Reset { directive "cr" ";"? }
   letter { @asciiLetter | "_" | $[\u{80}-\u{fefe}\u{ff00}-\u{ffff}] }
   word { letter (letter | @digit)* }
-  Number { (@digit+ ("." @digit*)? | "." @digit+) ($[Ee] $[+\-]? @digit+)? }
+  integer { @digit+ }
+  decimal { @digit* "." @digit+ exponent? | @digit+ "."? exponent }
+  exponent { $[Ee] $[+\-]? @digit+ }
   Missing { "." $[a-z]? }
   Operator { $[+\-*/^=<>!~&|#%] | "==" | "!=" | "~=" | ">=" | "<=" | "##" | "++" | "--" }
   Other { ![ \t\r\n;"`$,():{}\[\]] }
@@ -42,6 +66,7 @@ VariableName { word | prefixWord }
   apostrophe { "'" }
   compoundOpen[@name=Quote] { "`" '"' }
   compoundClose[@name=Quote] { '"' "'" }
+  EscapedMacro { "\\" (globalName | "${" word "}" | "`" (letter | @digit)+ "'") }
   Escape { "\\" $[\\`$] }
   Backslash[@name=StringContent] { "\\" }
   Dollar { "$" }
@@ -52,7 +77,7 @@ VariableName { word | prefixWord }
   CompoundContent[@name=StringContent] { !["`$\\\r\n]+ }
   MacroContent { ![`'$"\r\n]+ }
   GlobalContent[@name=MacroContent] { ![`$}\r\n]+ }
-  @precedence { Delimit, Reset, Operator, word, Number, Missing, space, Other }
+  @precedence { Delimit, Reset, EscapedMacro, Escape, Operator, word, decimal, integer, Missing, space, Other }
   @precedence { compoundOpen, tick }
   @precedence { compoundClose, quote }
   @precedence { Escape, Backslash }
