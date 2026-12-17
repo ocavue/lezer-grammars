@@ -1,0 +1,150 @@
+ 1 │ version 18
+   │ └─────┤ └┴─ Number · number
+   │       └──── CommandName · keyword
+   │             in Document › Command
+ 2 │ clear all
+   │ └───┤ └─┴─ VariableName · variableName
+   │     └───── CommandName · keyword
+   │            in Document › Command
+ 3 │ sysuse auto, clear
+   │ └────┤ └──┤│ └───┴─ VariableName · variableName
+   │      │    │└─────── "," · punctuation
+   │      │    └──────── VariableName · variableName
+   │      └───────────── CommandName · keyword
+   │                     in Document › Command
+ 4 │
+ 5 │ * Compare mileage by origin
+   │ └─────────────────────────┴─ StarComment · comment
+   │                              in Document
+ 6 │ drop if missing(mpg, weight)
+   │ └──┤ └┤ └─────┤│└─┤│ └────┤└─ ")" · punctuation
+   │    │  │       ││  ││      └── VariableName · variableName
+   │    │  │       ││  │└───────── "," · punctuation
+   │    │  │       ││  └────────── VariableName · variableName
+   │    │  │       │└───────────── "(" · punctuation
+   │    │  │       └────────────── FunctionName · variableName
+   │    │  └────────────────────── Keyword · keyword
+   │    └───────────────────────── CommandName · keyword
+   │                               in Document › Command
+ 7 │ generate double tons = weight / 2000
+   │ └──────┤ └────┤ └──┤ │ └────┤ │ └──┴─ Number · number
+   │        │      │    │ │      │ └────── Operator · operator
+   │        │      │    │ │      └──────── VariableName · variableName
+   │        │      │    │ └─────────────── Operator · operator
+   │        │      │    └───────────────── VariableName · variableName
+   │        │      └────────────────────── VariableName · variableName
+   │        └───────────────────────────── CommandName · keyword
+   │                                       in Document › Command
+ 8 │ label variable tons "Weight in tons"
+   │ └───┤ └──────┤ └──┤ │└────────────┤└─ Quote · string                in Document › Command › String
+   │     │        │    │ │             └── StringContent · string        in Document › Command › String
+   │     │        │    │ └──────────────── Quote · string                in Document › Command › String
+   │     │        │    └────────────────── VariableName · variableName   in Document › Command
+   │     │        └─────────────────────── VariableName · variableName   in Document › Command
+   │     └──────────────────────────────── CommandName · keyword         in Document › Command
+ 9 │
+10 │ foreach group in 0 1 {
+   │ └─────┤ └───┤ └┤ │ │ └─ "{" · punctuation
+   │       │     │  │ │ └─── Number · number
+   │       │     │  │ └───── Number · number
+   │       │     │  └─────── Keyword · keyword
+   │       │     └────────── VariableName · variableName
+   │       └──────────────── CommandName · keyword
+   │                         in Document › Command
+11 │     quietly summarize mpg if foreign == `group'
+   │     └─────┤ └───────┤ └─┤ └┤ └─────┤ └┤ └└───┴─ MacroContent · variableName2   in Document › Command › LocalMacro
+   │           │         │   │  │       │  │       └ LocalMacro · variableName2     in Document › Command
+   │           │         │   │  │       │  └──────── Operator · operator            in Document › Command
+   │           │         │   │  │       └─────────── VariableName · variableName    in Document › Command
+   │           │         │   │  └─────────────────── Keyword · keyword              in Document › Command
+   │           │         │   └────────────────────── VariableName · variableName    in Document › Command
+   │           │         └────────────────────────── CommandName · keyword          in Document › Command
+   │           └──────────────────────────────────── Prefix · keyword               in Document › Command
+12 │     local avg = r(mean)
+   │     └───┤ └─┤ │ ││└──┤└─ ")" · punctuation
+   │         │   │ │ ││   └── VariableName · variableName
+   │         │   │ │ │└────── "(" · punctuation
+   │         │   │ │ └─────── FunctionName · variableName
+   │         │   │ └───────── Operator · operator
+   │         │   └─────────── VariableName · variableName
+   │         └─────────────── CommandName · keyword
+   │                          in Document › Command
+13 │     display "Group `group': " %6.2f `avg'
+   │     └─────┤ │└────┤└└───┤┤└┤│ │└─┤│ └└─┴─ MacroContent · variableName2   in Document › Command › LocalMacro
+   │           │ │     │     ││ ││ │  ││     └ LocalMacro · variableName2     in Document › Command
+   │           │ │     │     ││ ││ │  │└────── VariableName · variableName    in Document › Command
+   │           │ │     │     ││ ││ │  └─────── Number · number                in Document › Command
+   │           │ │     │     ││ ││ └────────── Operator · operator            in Document › Command
+   │           │ │     │     ││ │└──────────── Quote · string                 in Document › Command › String
+   │           │ │     │     ││ └───────────── StringContent · string         in Document › Command › String
+   │           │ │     │     └──────────────── MacroContent · variableName2   in Document › Command › String › LocalMacro
+   │           │ │     │      └─────────────── LocalMacro · variableName2     in Document › Command › String
+   │           │ │     └────────────────────── StringContent · string         in Document › Command › String
+   │           │ └──────────────────────────── Quote · string                 in Document › Command › String
+   │           └────────────────────────────── CommandName · keyword          in Document › Command
+14 │ }
+   │ └─ "}" · punctuation
+   │    in Document › Command
+15 │
+16 │ regress mpg c.tons##i.foreign, ///
+   │ └─────┤ └─┤ ││└──┤└┤││└─────┤│ └─┴─ Continuation · comment
+   │       │   │ ││   │ │││      │└───── "," · punctuation
+   │       │   │ ││   │ │││      └────── VariableName · variableName
+   │       │   │ ││   │ ││└───────────── Dot · punctuation
+   │       │   │ ││   │ │└────────────── VariableName · variableName
+   │       │   │ ││   │ └─────────────── Operator · operator
+   │       │   │ ││   └───────────────── VariableName · variableName
+   │       │   │ │└───────────────────── Dot · punctuation
+   │       │   │ └────────────────────── VariableName · variableName
+   │       │   └──────────────────────── VariableName · variableName
+   │       └──────────────────────────── CommandName · keyword
+   │                                     in Document › Command
+17 │     vce(robust)
+   │     └─┤│└────┤└─ ")" · punctuation
+   │       ││     └── VariableName · variableName
+   │       │└──────── "(" · punctuation
+   │       └───────── FunctionName · variableName
+   │                  in Document › Command
+18 │ predict fitted, xb
+   │ └─────┤ └────┤│ └┴─ VariableName · variableName
+   │       │      │└──── "," · punctuation
+   │       │      └───── VariableName · variableName
+   │       └──────────── CommandName · keyword
+   │                     in Document › Command
+19 │ generate gap = mpg - fitted
+   │ └──────┤ └─┤ │ └─┤ │ └────┴─ VariableName · variableName
+   │        │   │ │   │ └──────── Operator · operator
+   │        │   │ │   └────────── VariableName · variableName
+   │        │   │ └────────────── Operator · operator
+   │        │   └──────────────── VariableName · variableName
+   │        └──────────────────── CommandName · keyword
+   │                              in Document › Command
+20 │
+21 │ preserve
+   │ └──────┴─ CommandName · keyword
+   │           in Document › Command
+22 │ collapse (mean) mpg fitted (sd) gap, by(foreign)
+   │ └──────┤ │└──┤│ └─┤ └────┤ │└┤│ └─┤│ └┤│└─────┤└─ ")" · punctuation
+   │        │ │   ││   │      │ │ ││   ││  ││      └── VariableName · variableName
+   │        │ │   ││   │      │ │ ││   ││  │└───────── "(" · punctuation
+   │        │ │   ││   │      │ │ ││   ││  └────────── FunctionName · variableName
+   │        │ │   ││   │      │ │ ││   │└───────────── "," · punctuation
+   │        │ │   ││   │      │ │ ││   └────────────── VariableName · variableName
+   │        │ │   ││   │      │ │ │└────────────────── ")" · punctuation
+   │        │ │   ││   │      │ │ └─────────────────── VariableName · variableName
+   │        │ │   ││   │      │ └───────────────────── "(" · punctuation
+   │        │ │   ││   │      └─────────────────────── VariableName · variableName
+   │        │ │   ││   └────────────────────────────── VariableName · variableName
+   │        │ │   │└────────────────────────────────── ")" · punctuation
+   │        │ │   └─────────────────────────────────── VariableName · variableName
+   │        │ └─────────────────────────────────────── "(" · punctuation
+   │        └───────────────────────────────────────── CommandName · keyword
+   │                                                   in Document › Command
+23 │ list, noobs
+   │ └──┤│ └───┴─ VariableName · variableName
+   │    │└─────── "," · punctuation
+   │    └──────── CommandName · keyword
+   │              in Document › Command
+24 │ restore
+   │ └─────┴─ CommandName · keyword
+   │          in Document › Command
