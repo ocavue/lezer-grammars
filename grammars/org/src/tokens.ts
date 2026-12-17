@@ -70,10 +70,7 @@ const prefixes: [RegExp, number][] = [
 
 const objects: [RegExp, number][] = [
   [/\[\[(?:[^[\]\\]|\\.)+\](?:\[[^[\]]*\])?\]/g, terms.Link],
-  [
-    /<(?:https?|ftp|mailto|file):[^<>]+>|\b(?:https?|ftp|mailto|file):[^\s<>]*[^\s<>.,;!?]/gi,
-    terms.Link,
-  ],
+  [/<(?:https?|ftp|mailto|file):[^<>]+>|\b(?:https?|ftp|mailto|file):[^\s<>]+/gi, terms.Link],
   [/<%%\([^<>]*\)>/g, terms.Timestamp],
   [/<\d{4}-\d\d-\d\d[^<>]*>|\[\d{4}-\d\d-\d\d[^[\]]*\]/g, terms.Timestamp],
   [/<<<[^<>]+>>>|<<[^<>]+>>/g, terms.Target],
@@ -117,17 +114,20 @@ function inlineSources(line: string, matches: Match[]) {
 
 function linkLength(text: string) {
   let depth = 0
-  for (let i = 0; i < text.length; i++) {
-    if (text[i] === '(') depth++
-    if (text[i] === ')') {
-      if (!depth) return i
+  let end = 0
+  for (let i = text.indexOf(':') + 1; i < text.length; i++) {
+    const char = text[i]
+    if (char === '(') depth++
+    if (char === ')') {
+      if (!depth) break
       depth--
     }
+    if (!depth && /[\p{L}\p{N}/)-]/u.test(char)) end = i + 1
   }
-  return text.length
+  return end
 }
 
-function emphasis(line: string, matches: Match[], base = 0) {
+function emphasis(line: string, matches: Match[]) {
   for (const [marker, term] of markup) {
     let open = -1
     for (let at = line.indexOf(marker); at >= 0; at = line.indexOf(marker, at + 1)) {
@@ -140,7 +140,7 @@ function emphasis(line: string, matches: Match[], base = 0) {
         /\S/.test(before) &&
         (!after || /[\s.,:!?;)'"}\]-]/.test(after))
       ) {
-        matches.push([base + open, at - open + 1, term])
+        matches.push([open, at - open + 1, term])
         open = -1
       }
     }
@@ -187,35 +187,38 @@ function tokenize(line: string): Map<number, Token> {
       emit(offset + counter[0].length - counter[1].length, counter[1].length, terms.Counter)
     const checkbox = /^\s+\[[ X-]\](?=\s|$)/.exec(line.slice(offset))
     if (checkbox) emit(offset + checkbox[0].length - 3, 3, terms.Checkbox)
-  } else if (prefix === terms.Pipe) {
-    rules.unshift([/\|/g, terms.Pipe])
   } else if (prefix === terms.PlanningKey) {
     rules.unshift([/(?:SCHEDULED|DEADLINE|CLOSED):/gi, terms.PlanningLabel])
   }
-  const matches: Match[] = []
-  for (const [pattern, term] of rules) {
-    for (const match of line.matchAll(pattern)) {
-      const text = match[0]
-      const length =
-        term === terms.Link && !text.startsWith('[') && !text.startsWith('<')
-          ? linkLength(text)
-          : text.length
-      matches.push([match.index, length, term])
+  function scanObjects(text: string, base: number) {
+    const matches: Match[] = []
+    for (const [pattern, term] of rules) {
+      for (const match of text.matchAll(pattern)) {
+        const value = match[0]
+        const length =
+          term === terms.Link && !value.startsWith('[') && !value.startsWith('<')
+            ? linkLength(value)
+            : value.length
+        if (length) matches.push([match.index, length, term])
+      }
+    }
+    inlineSources(text, matches)
+    emphasis(text, matches)
+    matches.sort((a, b) => a[0] - b[0])
+    for (const [at, length, term] of matches) {
+      if (base + at >= offset) emit(base + at, length, term)
     }
   }
-  inlineSources(line, matches)
   if (prefix === terms.Pipe) {
-    let base = 0
-    for (const cell of line.split('|')) {
-      if (cell) emphasis(cell, matches, base)
-      base += cell.length + 1
+    while (offset < line.length) {
+      const pipe = line.indexOf('|', offset)
+      const end = pipe < 0 ? line.length : pipe
+      if (end > offset) scanObjects(line.slice(offset, end), offset)
+      if (pipe < 0) break
+      emit(pipe, 1, terms.Pipe)
     }
   } else {
-    emphasis(line, matches)
-  }
-  matches.sort((a, b) => a[0] - b[0])
-  for (const [at, length, term] of matches) {
-    if (at >= offset) emit(at, length, term)
+    scanObjects(line, 0)
   }
   if (offset < line.length) emit(offset, line.length - offset, terms.Text)
   return found
