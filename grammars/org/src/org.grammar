@@ -1,0 +1,47 @@
+@top Document { (line? newline)* line? }
+
+line {
+  Headline | Keyword | Planning | Clock | NodeProperty | DrawerMarker |
+  Item | TableRow | TableRule | Comment | FixedWidth | HorizontalRule |
+  SrcBlock | ExampleBlock | CommentBlock | ExportBlock | BlockMarker |
+  FootnoteDefinition | Paragraph
+}
+
+Headline { Stars object* }
+Keyword { Key object* }
+Planning { PlanningKey object* }
+Clock { ClockKey object* }
+NodeProperty { PropertyName object* }
+Item { Bullet object* }
+TableRow { Pipe (Pipe | object)* }
+FootnoteDefinition { FootnoteLabel object* }
+Paragraph { object+ }
+
+SrcBlock { SrcBegin (SrcBody BlockEnd?)? }
+ExampleBlock { ExampleBegin (ExampleBody BlockEnd?)? }
+CommentBlock { CommentBegin (CommentBody BlockEnd?)? }
+ExportBlock { ExportBegin (ExportBody BlockEnd?)? }
+
+object {
+  Text | TodoKeyword | Priority | Tags | Checkbox | Counter | StatisticsCookie |
+  Timestamp | Link | Target | Macro | FootnoteReference | Citation |
+  Bold | Italic | Underline | StrikeThrough | Code | Verbatim | Entity |
+  InlineSrcBlock | ExportSnippet | LineBreak | PlanningLabel
+}
+
+@external tokens body from "./tokens.ts" {
+  SrcBody, ExampleBody, CommentBody, ExportBody
+}
+
+@external tokens tokens from "./tokens.ts" {
+  Stars, Key, PlanningKey, ClockKey, PropertyName, DrawerMarker,
+  Bullet, Pipe, TableRule, Comment, FixedWidth, HorizontalRule,
+  SrcBegin, ExampleBegin, CommentBegin, ExportBegin, BlockMarker, BlockEnd,
+  FootnoteLabel, Text, TodoKeyword, Priority, Tags, Checkbox, Counter,
+  StatisticsCookie, Timestamp, Link, Target, Macro, FootnoteReference,
+  Citation, Bold, Italic, Underline, StrikeThrough, Code, Verbatim, Entity,
+  InlineSrcBlock, ExportSnippet, LineBreak, PlanningLabel
+}
+
+@tokens { newline { "\r"? "\n" | "\r" } }
+@external propSource orgHighlighting from "./highlight.ts"
