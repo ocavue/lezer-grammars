@@ -1,55 +1,123 @@
-1 │ public namespace audit = "urn:audit";
-  │ └────┤ └───────┤ └───┤ │ └─────────┤└─ ";" · punctuation                              in Script › NamespaceDeclaration
-  │      │         │     │ │           └── String · string                                in Script › NamespaceDeclaration
-  │      │         │     │ └────────────── "=" · operator                                 in Script › NamespaceDeclaration
-  │      │         │     └──────────────── VariableDefinition · variableName.definition   in Script › NamespaceDeclaration
-  │      │         └────────────────────── namespace · keyword                            in Script › NamespaceDeclaration
-  │      └──────────────────────────────── public · keyword                               in Script › Modifier
-2 │ use namespace audit;
-  │ └─┤ └───────┤ └───┤└─ ";" · punctuation             in Script › UseNamespace
-  │   │         │     └── VariableName · variableName   in Script › UseNamespace › Path
-  │   │         └──────── namespace · keyword           in Script › UseNamespace
-  │   └────────────────── use · keyword                 in Script › UseNamespace
-3 │ audit function record(value:*):void { trace(value); }
-  │ └───┤ └──────┤ └────┤│└───┤││││└──┤ │ └───┤│└───┤││ └─ "}" · punctuation                              in Script › FunctionDeclaration › Block
-  │     │        │      ││    │││││   │ │     ││    ││└─── ";" · punctuation                              in Script › FunctionDeclaration › Block › ExpressionStatement
-  │     │        │      ││    │││││   │ │     ││    │└──── ")" · punctuation                              in Script › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList
-  │     │        │      ││    │││││   │ │     ││    └───── VariableName · variableName                    in Script › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList
-  │     │        │      ││    │││││   │ │     │└────────── "(" · punctuation                              in Script › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList
-  │     │        │      ││    │││││   │ │     └─────────── VariableName · variableName                    in Script › FunctionDeclaration › Block › ExpressionStatement › CallExpression
-  │     │        │      ││    │││││   │ └───────────────── "{" · punctuation                              in Script › FunctionDeclaration › Block
-  │     │        │      ││    │││││   └─────────────────── void · keyword                                 in Script › FunctionDeclaration › TypeAnnotation › Type
-  │     │        │      ││    ││││└─────────────────────── ":" · punctuation                              in Script › FunctionDeclaration › TypeAnnotation
-  │     │        │      ││    │││└──────────────────────── ")" · punctuation                              in Script › FunctionDeclaration › ParamList
-  │     │        │      ││    ││└───────────────────────── "*" · operator                                 in Script › FunctionDeclaration › ParamList › Parameter › TypeAnnotation › Type
-  │     │        │      ││    │└────────────────────────── ":" · punctuation                              in Script › FunctionDeclaration › ParamList › Parameter › TypeAnnotation
-  │     │        │      ││    └─────────────────────────── VariableDefinition · variableName.definition   in Script › FunctionDeclaration › ParamList › Parameter
-  │     │        │      │└──────────────────────────────── "(" · punctuation                              in Script › FunctionDeclaration › ParamList
-  │     │        │      └───────────────────────────────── VariableDefinition · variableName.definition   in Script › FunctionDeclaration
-  │     │        └──────────────────────────────────────── function · keyword                             in Script › FunctionDeclaration
-  │     └───────────────────────────────────────────────── Modifier · keyword                             in Script
-4 │ audit::record(this.audit::count);
-  │ └───┤└┤└────┤│└──┤│└───┤└┤└───┤│└─ ";" · punctuation             in Script › ExpressionStatement
-  │     │ │     ││   ││    │ │    │└── ")" · punctuation             in Script › ExpressionStatement › CallExpression › ArgList
-  │     │ │     ││   ││    │ │    └─── PropertyName · propertyName   in Script › ExpressionStatement › CallExpression › ArgList › MemberExpression
-  │     │ │     ││   ││    │ └──────── "::" · punctuation            in Script › ExpressionStatement › CallExpression › ArgList › MemberExpression
-  │     │ │     ││   ││    └────────── PropertyName · propertyName   in Script › ExpressionStatement › CallExpression › ArgList › MemberExpression › MemberExpression
-  │     │ │     ││   │└─────────────── "." · punctuation             in Script › ExpressionStatement › CallExpression › ArgList › MemberExpression › MemberExpression
-  │     │ │     ││   └──────────────── this · keyword                in Script › ExpressionStatement › CallExpression › ArgList › MemberExpression › MemberExpression
-  │     │ │     │└──────────────────── "(" · punctuation             in Script › ExpressionStatement › CallExpression › ArgList
-  │     │ │     └───────────────────── PropertyName · propertyName   in Script › ExpressionStatement › CallExpression › MemberExpression
-  │     │ └─────────────────────────── "::" · punctuation            in Script › ExpressionStatement › CallExpression › MemberExpression
-  │     └───────────────────────────── VariableName · variableName   in Script › ExpressionStatement › CallExpression › MemberExpression
-5 │ CONFIG::debug { audit::record("ready"); }
-  │ └────┤└┤└───┤ │ └───┤└┤└────┤│└─────┤││ └─ "}" · punctuation             in Script › ConfigBlock › Block
-  │      │ │    │ │     │ │     ││      ││└─── ";" · punctuation             in Script › ConfigBlock › Block › ExpressionStatement
-  │      │ │    │ │     │ │     ││      │└──── ")" · punctuation             in Script › ConfigBlock › Block › ExpressionStatement › CallExpression › ArgList
-  │      │ │    │ │     │ │     ││      └───── String · string               in Script › ConfigBlock › Block › ExpressionStatement › CallExpression › ArgList
-  │      │ │    │ │     │ │     │└──────────── "(" · punctuation             in Script › ConfigBlock › Block › ExpressionStatement › CallExpression › ArgList
-  │      │ │    │ │     │ │     └───────────── PropertyName · propertyName   in Script › ConfigBlock › Block › ExpressionStatement › CallExpression › MemberExpression
-  │      │ │    │ │     │ └─────────────────── "::" · punctuation            in Script › ConfigBlock › Block › ExpressionStatement › CallExpression › MemberExpression
-  │      │ │    │ │     └───────────────────── VariableName · variableName   in Script › ConfigBlock › Block › ExpressionStatement › CallExpression › MemberExpression
-  │      │ │    │ └─────────────────────────── "{" · punctuation             in Script › ConfigBlock › Block
-  │      │ │    └───────────────────────────── PropertyName · propertyName   in Script › ConfigBlock
-  │      │ └────────────────────────────────── "::" · punctuation            in Script › ConfigBlock
-  │      └──────────────────────────────────── VariableName · variableName   in Script › ConfigBlock
+ 1 │ public namespace audit = "urn:audit";
+   │ └────┤ └───────┤ └───┤ │ └─────────┤└─ ";" · punctuation                              in Script › NamespaceDeclaration
+   │      │         │     │ │           └── String · string                                in Script › NamespaceDeclaration
+   │      │         │     │ └────────────── "=" · operator                                 in Script › NamespaceDeclaration
+   │      │         │     └──────────────── VariableDefinition · variableName.definition   in Script › NamespaceDeclaration
+   │      │         └────────────────────── namespace · keyword                            in Script › NamespaceDeclaration
+   │      └──────────────────────────────── public · keyword                               in Script › Modifier
+ 2 │ use namespace audit;
+   │ └─┤ └───────┤ └───┤└─ ";" · punctuation             in Script › UseNamespace
+   │   │         │     └── VariableName · variableName   in Script › UseNamespace › Path
+   │   │         └──────── namespace · keyword           in Script › UseNamespace
+   │   └────────────────── use · keyword                 in Script › UseNamespace
+ 3 │ audit function record(value:*):void { trace(value); }
+   │ └───┤ └──────┤ └────┤│└───┤││││└──┤ │ └───┤│└───┤││ └─ "}" · punctuation                              in Script › FunctionDeclaration › Block
+   │     │        │      ││    │││││   │ │     ││    ││└─── ";" · punctuation                              in Script › FunctionDeclaration › Block › ExpressionStatement
+   │     │        │      ││    │││││   │ │     ││    │└──── ")" · punctuation                              in Script › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList
+   │     │        │      ││    │││││   │ │     ││    └───── VariableName · variableName                    in Script › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList
+   │     │        │      ││    │││││   │ │     │└────────── "(" · punctuation                              in Script › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList
+   │     │        │      ││    │││││   │ │     └─────────── VariableName · variableName                    in Script › FunctionDeclaration › Block › ExpressionStatement › CallExpression
+   │     │        │      ││    │││││   │ └───────────────── "{" · punctuation                              in Script › FunctionDeclaration › Block
+   │     │        │      ││    │││││   └─────────────────── void · keyword                                 in Script › FunctionDeclaration › TypeAnnotation › Type
+   │     │        │      ││    ││││└─────────────────────── ":" · punctuation                              in Script › FunctionDeclaration › TypeAnnotation
+   │     │        │      ││    │││└──────────────────────── ")" · punctuation                              in Script › FunctionDeclaration › ParamList
+   │     │        │      ││    ││└───────────────────────── "*" · operator                                 in Script › FunctionDeclaration › ParamList › Parameter › TypeAnnotation › Type
+   │     │        │      ││    │└────────────────────────── ":" · punctuation                              in Script › FunctionDeclaration › ParamList › Parameter › TypeAnnotation
+   │     │        │      ││    └─────────────────────────── VariableDefinition · variableName.definition   in Script › FunctionDeclaration › ParamList › Parameter
+   │     │        │      │└──────────────────────────────── "(" · punctuation                              in Script › FunctionDeclaration › ParamList
+   │     │        │      └───────────────────────────────── VariableDefinition · variableName.definition   in Script › FunctionDeclaration
+   │     │        └──────────────────────────────────────── function · keyword                             in Script › FunctionDeclaration
+   │     └───────────────────────────────────────────────── Modifier · keyword                             in Script
+ 4 │ audit::record(this.audit::count);
+   │ └───┤└┤└────┤│└──┤│└───┤└┤└───┤│└─ ";" · punctuation             in Script › ExpressionStatement
+   │     │ │     ││   ││    │ │    │└── ")" · punctuation             in Script › ExpressionStatement › CallExpression › ArgList
+   │     │ │     ││   ││    │ │    └─── PropertyName · propertyName   in Script › ExpressionStatement › CallExpression › ArgList › MemberExpression
+   │     │ │     ││   ││    │ └──────── "::" · punctuation            in Script › ExpressionStatement › CallExpression › ArgList › MemberExpression
+   │     │ │     ││   ││    └────────── PropertyName · propertyName   in Script › ExpressionStatement › CallExpression › ArgList › MemberExpression › MemberExpression
+   │     │ │     ││   │└─────────────── "." · punctuation             in Script › ExpressionStatement › CallExpression › ArgList › MemberExpression › MemberExpression
+   │     │ │     ││   └──────────────── this · keyword                in Script › ExpressionStatement › CallExpression › ArgList › MemberExpression › MemberExpression
+   │     │ │     │└──────────────────── "(" · punctuation             in Script › ExpressionStatement › CallExpression › ArgList
+   │     │ │     └───────────────────── PropertyName · propertyName   in Script › ExpressionStatement › CallExpression › MemberExpression
+   │     │ └─────────────────────────── "::" · punctuation            in Script › ExpressionStatement › CallExpression › MemberExpression
+   │     └───────────────────────────── VariableName · variableName   in Script › ExpressionStatement › CallExpression › MemberExpression
+ 5 │ CONFIG::debug { audit::record("ready"); }
+   │ └────┤└┤└───┤ │ └───┤└┤└────┤│└─────┤││ └─ "}" · punctuation             in Script › ConfigBlock › Block
+   │      │ │    │ │     │ │     ││      ││└─── ";" · punctuation             in Script › ConfigBlock › Block › ExpressionStatement
+   │      │ │    │ │     │ │     ││      │└──── ")" · punctuation             in Script › ConfigBlock › Block › ExpressionStatement › CallExpression › ArgList
+   │      │ │    │ │     │ │     ││      └───── String · string               in Script › ConfigBlock › Block › ExpressionStatement › CallExpression › ArgList
+   │      │ │    │ │     │ │     │└──────────── "(" · punctuation             in Script › ConfigBlock › Block › ExpressionStatement › CallExpression › ArgList
+   │      │ │    │ │     │ │     └───────────── PropertyName · propertyName   in Script › ConfigBlock › Block › ExpressionStatement › CallExpression › MemberExpression
+   │      │ │    │ │     │ └─────────────────── "::" · punctuation            in Script › ConfigBlock › Block › ExpressionStatement › CallExpression › MemberExpression
+   │      │ │    │ │     └───────────────────── VariableName · variableName   in Script › ConfigBlock › Block › ExpressionStatement › CallExpression › MemberExpression
+   │      │ │    │ └─────────────────────────── "{" · punctuation             in Script › ConfigBlock › Block
+   │      │ │    └───────────────────────────── PropertyName · propertyName   in Script › ConfigBlock
+   │      │ └────────────────────────────────── "::" · punctuation            in Script › ConfigBlock
+   │      └──────────────────────────────────── VariableName · variableName   in Script › ConfigBlock
+ 6 │ var a = x.ns::[key];
+   │ └─┤ │ │ ││└┤└┤│└─┤│└─ ";" · punctuation                              in Script › VariableDeclaration
+   │   │ │ │ ││ │ ││  │└── "]" · punctuation                              in Script › VariableDeclaration › MemberExpression
+   │   │ │ │ ││ │ ││  └─── VariableName · variableName                    in Script › VariableDeclaration › MemberExpression
+   │   │ │ │ ││ │ │└────── "[" · punctuation                              in Script › VariableDeclaration › MemberExpression
+   │   │ │ │ ││ │ └─────── "::" · punctuation                             in Script › VariableDeclaration › MemberExpression
+   │   │ │ │ ││ └───────── PropertyName · propertyName                    in Script › VariableDeclaration › MemberExpression › MemberExpression
+   │   │ │ │ │└─────────── "." · punctuation                              in Script › VariableDeclaration › MemberExpression › MemberExpression
+   │   │ │ │ └──────────── VariableName · variableName                    in Script › VariableDeclaration › MemberExpression › MemberExpression
+   │   │ │ └────────────── "=" · operator                                 in Script › VariableDeclaration
+   │   │ └──────────────── VariableDefinition · variableName.definition   in Script › VariableDeclaration
+   │   └────────────────── var · keyword                                  in Script › VariableDeclaration
+ 7 │ var b = x.@ns::[key];
+   │ └─┤ │ │ │││└┤└┤│└─┤│└─ ";" · punctuation                              in Script › VariableDeclaration
+   │   │ │ │ │││ │ ││  │└── "]" · punctuation                              in Script › VariableDeclaration › MemberExpression › Attribute
+   │   │ │ │ │││ │ ││  └─── VariableName · variableName                    in Script › VariableDeclaration › MemberExpression › Attribute
+   │   │ │ │ │││ │ │└────── "[" · punctuation                              in Script › VariableDeclaration › MemberExpression › Attribute
+   │   │ │ │ │││ │ └─────── "::" · punctuation                             in Script › VariableDeclaration › MemberExpression › Attribute
+   │   │ │ │ │││ └───────── PropertyName · propertyName                    in Script › VariableDeclaration › MemberExpression › Attribute
+   │   │ │ │ ││└─────────── "@" · punctuation                              in Script › VariableDeclaration › MemberExpression › Attribute
+   │   │ │ │ │└──────────── "." · punctuation                              in Script › VariableDeclaration › MemberExpression
+   │   │ │ │ └───────────── VariableName · variableName                    in Script › VariableDeclaration › MemberExpression
+   │   │ │ └─────────────── "=" · operator                                 in Script › VariableDeclaration
+   │   │ └───────────────── VariableDefinition · variableName.definition   in Script › VariableDeclaration
+   │   └─────────────────── var · keyword                                  in Script › VariableDeclaration
+ 8 │ trace(a);
+   │ └───┤│││└─ ";" · punctuation             in Script › ExpressionStatement
+   │     │││└── ")" · punctuation             in Script › ExpressionStatement › CallExpression › ArgList
+   │     ││└─── VariableName · variableName   in Script › ExpressionStatement › CallExpression › ArgList
+   │     │└──── "(" · punctuation             in Script › ExpressionStatement › CallExpression › ArgList
+   │     └───── VariableName · variableName   in Script › ExpressionStatement › CallExpression
+ 9 │ var child = x..*::[keys[i]].name;
+   │ └─┤ └───┤ │ │└┤│└┤│└──┤│││││└──┤└─ ";" · punctuation                              in Script › VariableDeclaration
+   │   │     │ │ │ ││ ││   ││││││   └── PropertyName · propertyName                    in Script › VariableDeclaration › MemberExpression
+   │   │     │ │ │ ││ ││   │││││└────── "." · punctuation                              in Script › VariableDeclaration › MemberExpression
+   │   │     │ │ │ ││ ││   ││││└─────── "]" · punctuation                              in Script › VariableDeclaration › MemberExpression › MemberExpression
+   │   │     │ │ │ ││ ││   │││└──────── "]" · punctuation                              in Script › VariableDeclaration › MemberExpression › MemberExpression › MemberExpression
+   │   │     │ │ │ ││ ││   ││└───────── VariableName · variableName                    in Script › VariableDeclaration › MemberExpression › MemberExpression › MemberExpression
+   │   │     │ │ │ ││ ││   │└────────── "[" · punctuation                              in Script › VariableDeclaration › MemberExpression › MemberExpression › MemberExpression
+   │   │     │ │ │ ││ ││   └─────────── VariableName · variableName                    in Script › VariableDeclaration › MemberExpression › MemberExpression › MemberExpression
+   │   │     │ │ │ ││ │└─────────────── "[" · punctuation                              in Script › VariableDeclaration › MemberExpression › MemberExpression
+   │   │     │ │ │ ││ └──────────────── "::" · punctuation                             in Script › VariableDeclaration › MemberExpression › MemberExpression
+   │   │     │ │ │ │└────────────────── "*" · operator                                 in Script › VariableDeclaration › MemberExpression › MemberExpression › MemberExpression
+   │   │     │ │ │ └─────────────────── ".." · punctuation                             in Script › VariableDeclaration › MemberExpression › MemberExpression › MemberExpression
+   │   │     │ │ └───────────────────── VariableName · variableName                    in Script › VariableDeclaration › MemberExpression › MemberExpression › MemberExpression
+   │   │     │ └─────────────────────── "=" · operator                                 in Script › VariableDeclaration
+   │   │     └───────────────────────── VariableDefinition · variableName.definition   in Script › VariableDeclaration
+   │   └─────────────────────────────── var · keyword                                  in Script › VariableDeclaration
+10 │ var id = x.(@ns::[key] == 1).@id;
+   │ └─┤ └┤ │ ││││└┤└┤│└─┤│ └┤ ││││└┤└─ ";" · punctuation                              in Script › VariableDeclaration
+   │   │  │ │ ││││ │ ││  ││  │ ││││ └── PropertyName · propertyName                    in Script › VariableDeclaration › MemberExpression › Attribute
+   │   │  │ │ ││││ │ ││  ││  │ │││└──── "@" · punctuation                              in Script › VariableDeclaration › MemberExpression › Attribute
+   │   │  │ │ ││││ │ ││  ││  │ ││└───── "." · punctuation                              in Script › VariableDeclaration › MemberExpression
+   │   │  │ │ ││││ │ ││  ││  │ │└────── ")" · punctuation                              in Script › VariableDeclaration › MemberExpression › MemberExpression › ParenthesizedExpression
+   │   │  │ │ ││││ │ ││  ││  │ └─────── Number · number                                in Script › VariableDeclaration › MemberExpression › MemberExpression › ParenthesizedExpression › BinaryExpression
+   │   │  │ │ ││││ │ ││  ││  └───────── "==" · operator                                in Script › VariableDeclaration › MemberExpression › MemberExpression › ParenthesizedExpression › BinaryExpression
+   │   │  │ │ ││││ │ ││  │└──────────── "]" · punctuation                              in Script › VariableDeclaration › MemberExpression › MemberExpression › ParenthesizedExpression › BinaryExpression › Attribute
+   │   │  │ │ ││││ │ ││  └───────────── VariableName · variableName                    in Script › VariableDeclaration › MemberExpression › MemberExpression › ParenthesizedExpression › BinaryExpression › Attribute
+   │   │  │ │ ││││ │ │└──────────────── "[" · punctuation                              in Script › VariableDeclaration › MemberExpression › MemberExpression › ParenthesizedExpression › BinaryExpression › Attribute
+   │   │  │ │ ││││ │ └───────────────── "::" · punctuation                             in Script › VariableDeclaration › MemberExpression › MemberExpression › ParenthesizedExpression › BinaryExpression › Attribute
+   │   │  │ │ ││││ └─────────────────── PropertyName · propertyName                    in Script › VariableDeclaration › MemberExpression › MemberExpression › ParenthesizedExpression › BinaryExpression › Attribute
+   │   │  │ │ │││└───────────────────── "@" · punctuation                              in Script › VariableDeclaration › MemberExpression › MemberExpression › ParenthesizedExpression › BinaryExpression › Attribute
+   │   │  │ │ ││└────────────────────── "(" · punctuation                              in Script › VariableDeclaration › MemberExpression › MemberExpression › ParenthesizedExpression
+   │   │  │ │ │└─────────────────────── "." · punctuation                              in Script › VariableDeclaration › MemberExpression › MemberExpression
+   │   │  │ │ └──────────────────────── VariableName · variableName                    in Script › VariableDeclaration › MemberExpression › MemberExpression
+   │   │  │ └────────────────────────── "=" · operator                                 in Script › VariableDeclaration
+   │   │  └──────────────────────────── VariableDefinition · variableName.definition   in Script › VariableDeclaration
+   │   └─────────────────────────────── var · keyword                                  in Script › VariableDeclaration

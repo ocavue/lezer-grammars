@@ -101,17 +101,20 @@ NewExpression {
   Knew (
     "<" Type typeClose ArrayExpression |
     (VariableName | Kthis | ParenthesizedExpression)
-    (!construct ("." PropertyName | "::" PropertyName | "[" expression "]" | TypeArguments))*
+    (!construct ("." PropertyName | qualifiedSelector | computedProperty | TypeArguments))*
     (!construct ArgList)?
   ) !post
 }
 CallExpression { expression !post ArgList }
 ArgList { "(" list<expression>? ")" }
 MemberExpression {
-  expression !post ("[" expression "]" | TypeArguments |
-    ("." | ".." | "::") (PropertyName | "*" | Attribute | ParenthesizedExpression))
+  expression !post (computedProperty | TypeArguments | qualifiedSelector |
+    ("." | "..") (PropertyName | "*" | Attribute | ParenthesizedExpression)) |
+  "*" qualifiedSelector
 }
-Attribute { "@" (PropertyName | "*" | "[" expression "]") }
+qualifiedSelector { "::" (PropertyName | "*" | computedProperty) }
+computedProperty { "[" list<expression> "]" }
+Attribute { "@" ((PropertyName | "*") (!construct qualifiedSelector)? | computedProperty) }
 UnaryExpression { ("!" | "~" | "+" | "-" | "++" | "--" | Kdelete | Ktypeof | Kvoid) !prefix expression }
 PostfixExpression { expression !post ("++" | "--") }
 BinaryExpression {
