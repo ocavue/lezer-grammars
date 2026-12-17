@@ -18,7 +18,7 @@ messages {
   BinaryMessage+ KeywordMessage? |
   KeywordMessage
 }
-UnaryMessage { identifier }
+UnaryMessage { identifier | booleanWord | nilWord | selfWord | superWord | thisContextWord }
 BinaryMessage { Operator primary UnaryMessage* }
 KeywordMessage { (Keyword primary UnaryMessage* BinaryMessage*)+ }
 
@@ -27,11 +27,16 @@ primary {
   literal | Block | DynamicArray | ParenthesizedExpression
 }
 VariableName { identifier }
-Boolean { @specialize<identifier, "true" | "false"> }
-Nil { @specialize<identifier, "nil"> }
-Self { @specialize<identifier, "self"> }
-Super { @specialize<identifier, "super"> }
-ThisContext { @specialize<identifier, "thisContext"> }
+Boolean { booleanWord }
+booleanWord { @specialize<identifier, "true" | "false"> }
+Nil { nilWord }
+nilWord { @specialize<identifier, "nil"> }
+Self { selfWord }
+selfWord { @specialize<identifier, "self"> }
+Super { superWord }
+superWord { @specialize<identifier, "super"> }
+ThisContext { thisContextWord }
+thisContextWord { @specialize<identifier, "thisContext"> }
 Block { "[" BlockParameters? body "]" }
 BlockParameters { (":" VariableDefinition)+ "|" }
 ParenthesizedExpression { "(" expression ")" }
