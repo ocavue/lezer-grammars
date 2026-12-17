@@ -1,0 +1,61 @@
+@top Document { item* }
+
+@skip { space | Comment }
+
+item { GoalSelector | Statement | ProofBlock | Bullet }
+
+Statement { Modifier* (Declaration | Command) }
+Declaration { DeclarationKeyword (DefinitionName | Parens | Braces) part* "." }
+DefinitionName { identifier }
+Command { head part* "." }
+ProofBlock { openBrace item* "}" }
+
+head { MatchExpression | atom | Parens | Brackets }
+part { In | Match In | term }
+term { head | Braces | Modifier | DeclarationKeyword }
+MatchExpression { Match term matchPart* EndMatch }
+Parens { openParen parensPart* ")" }
+Brackets { openBracket bracketsPart* "]" }
+Braces { openBrace bracesPart* "}" }
+
+matchPart { part }
+parensPart { part }
+bracketsPart { part }
+bracesPart { part }
+projectionPart { part }
+atom {
+  VariableName | Keyword | Tactic | Sort | Number | String |
+  Field | Projection | Operator | "," | ";" | ":"
+}
+VariableName { identifier }
+Projection { openProjection projectionPart* ")" | openIndex projectionPart* "]" }
+
+@context nesting from "./tokens.ts"
+@external tokens comments from "./tokens.ts" { Comment }
+@external tokens markers from "./tokens.ts" { Bullet, GoalSelector }
+@external specialize { identifier } specialize from "./tokens.ts" {
+  Match, In, EndMatch, Modifier, DeclarationKeyword, Keyword, Tactic, Sort
+}
+
+@tokens {
+  openIndex[@name=".["] { ".[" }
+  openProjection[@name=".("] { ".(" }
+  openBrace[@name="{"] { "{" }
+  openBracket[@name="["] { "[" }
+  openParen[@name="("] { "(" }
+  ")" "]" "}" "." "," ";" ":"
+  space { $[ \t\r\n\u{c}\u{feff}]+ }
+  letter { @asciiLetter | "_" | $[\u{c0}-\u{1fff}\u{2c00}-\u{d7ff}\u{f900}-\u{fefe}] }
+  identifier { letter (letter | @digit | "'" | $[\u{2080}-\u{2089}])* }
+  Field { "." (identifier | @digit+) }
+  Number { @digit+ ("." @digit+)? ($[eE] $[+\-]? @digit+)? | "0" $[xX] (@digit | $[a-fA-F])+ }
+  String { '"' (!["] | '""')* '"' }
+  Operator {
+    "." $[|&^~] | ":=" | "::" | ":>" | "<:" | "..." | ".." |
+    $[\u{a1}-\u{bf}!#$%&'*+\-/<=>?@\\^\u{60}|~\u{2000}-\u{2bff}\u{d800}-\u{f8ff}\u{ff00}-\u{ffff}]+
+  }
+  @precedence { Field, openProjection, openIndex, Operator, ".", ":" }
+}
+
+@external propSource coqHighlighting from "./highlight.ts"
+@detectDelim

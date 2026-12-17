@@ -1,0 +1,11 @@
+export const OPEN = 40
+export const CLOSE = 41
+export const STAR = 42
+export const QUOTE = 34
+export const PLUS = 43
+export const MINUS = 45
+export const ZERO = 48
+export const NINE = 57
+export const COMMA = 44
+export const COLON = 58
+export const SPACE = 32
