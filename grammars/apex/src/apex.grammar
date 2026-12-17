@@ -64,11 +64,15 @@ expression { operand (~merge continuation)* ("?" expression ":" expression)? ~me
 continuation { binary operand | InstanceOf Type }
 binary { Operator | "=" | "<" | ">" | ">" ">" ">"? | "<" "<" | "+" | "-" }
 operand { (Unary | "+" | "-" | UpdateOp | Cast)* value (~merge postfix)* ~merge }
-postfix { Member | ArgumentList | Index | UpdateOp }
-Cast { "(" Type ")" }
+postfix { Member | call | Index | UpdateOp }
+call { separatedCall | attachedCall }
+separatedCall[@dynamicPrecedence=-1] { ArgumentList }
+attachedCall[@dynamicPrecedence=2,@name=ArgumentList] { attachedOpen list<expression>? ")" }
+groupOpen { "(" | attachedOpen }
+Cast { groupOpen Type ")" }
 value { ClassLiteral | VariableName | String | Number | Boolean | Null | ParenthesizedExpression | NewExpression | query }
 ClassLiteral { Type "." Class }
-ParenthesizedExpression { "(" expression ")" }
+ParenthesizedExpression { groupOpen expression ")" }
 Member { ("." | "?.") Property }
 ArgumentList { "(" list<expression>? ")" }
 Index { "[" expression "]" }
@@ -87,6 +91,7 @@ Bind { ":" (VariableName | Number | ParenthesizedExpression | NewExpression) (!b
 
 @external specialize { queryWord } queryKeyword from "./tokens.ts" { QueryKeyword, From, RelativeDate }
 QueryName { queryWord }
+@external tokens parentheses from "./tokens.ts" { attachedOpen[@name="("] }
 @external propSource apexHighlighting from "./highlight.ts"
 @skip {} { String { stringStart "'" } }
 @context depth from "./tokens.ts"

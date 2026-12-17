@@ -1,6 +1,7 @@
-import { ContextTracker } from '@lezer/lr'
+import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
+import { OPEN_PAREN } from './unicode.ts'
 
 const keywords = new Map<string, number>([
   ['runas', terms.RunAs],
@@ -85,3 +86,14 @@ export const depth: ContextTracker<number> = new ContextTracker<number>({
   reduce: (level, term) => (term === terms.Block ? level - 1 : level),
   hash: (level) => level,
 })
+
+export const parentheses: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
+    if (input.next !== OPEN_PAREN || !stack.canShift(terms.attachedOpen)) return
+    if (/[\w$]/.test(String.fromCharCode(input.peek(-1)))) {
+      input.advance()
+      input.acceptToken(terms.attachedOpen)
+    }
+  },
+  { contextual: true },
+)
