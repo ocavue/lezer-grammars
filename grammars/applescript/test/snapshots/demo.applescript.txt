@@ -1,0 +1,122 @@
+ 1 │ -- Summarize the readings above a threshold.
+   │ └──────────────────────────────────────────┴─ Comment · comment
+   │                                               in Script
+ 2 │ property threshold : 12
+   │ └──────┤ └───────┤   └┴─ Number · number             in Script › PropertyDeclaration › Expression
+   │        │         └────── Property · propertyName     in Script › PropertyDeclaration
+   │        └──────────────── PropertyKeyword · keyword   in Script › PropertyDeclaration
+ 3 │
+ 4 │ on selectReadings(readings, cutoff)
+   │ └┤ └────────────┤ └──────┤  └────┴─ VariableName · variableName             in Script › Handler › ParameterList › Expression › Group › Expression
+   │  │              │        └───────── VariableName · variableName             in Script › Handler › ParameterList › Expression › Group › Expression
+   │  │              └────────────────── HandlerName · variableName.definition   in Script › Handler
+   │  └───────────────────────────────── On · keyword                            in Script › Handler
+ 5 │     set accepted to {}
+   │     └─┤ └──────┤ └┤ └┴─ List                          in Script › Handler › SetStatement › Expression
+   │       │        │  └──── To · keyword                  in Script › Handler › SetStatement
+   │       │        └─────── VariableName · variableName   in Script › Handler › SetStatement › Expression
+   │       └──────────────── Set · keyword                 in Script › Handler › SetStatement
+ 6 │     repeat with reading in readings
+   │     └────┤ └──┤ └─────┤ └┤ └──────┴─ VariableName · variableName   in Script › Handler › RepeatStatement › Expression
+   │          │    │       │  └────────── Keyword · keyword             in Script › Handler › RepeatStatement › Expression
+   │          │    │       └───────────── VariableName · variableName   in Script › Handler › RepeatStatement › Expression
+   │          │    └───────────────────── Keyword · keyword             in Script › Handler › RepeatStatement › Expression
+   │          └────────────────────────── Repeat · keyword              in Script › Handler › RepeatStatement
+ 7 │         if reading is greater than or equal to cutoff then
+   │         └┤ └─────┤ └─────────────────────────┤ └────┤ └──┴─ Then · keyword                in Script › Handler › RepeatStatement › IfStatement
+   │          │       │                           │      └────── VariableName · variableName   in Script › Handler › RepeatStatement › IfStatement › Expression
+   │          │       │                           └───────────── WordOperator · keyword        in Script › Handler › RepeatStatement › IfStatement › Expression
+   │          │       └───────────────────────────────────────── VariableName · variableName   in Script › Handler › RepeatStatement › IfStatement › Expression
+   │          └───────────────────────────────────────────────── If · keyword                  in Script › Handler › RepeatStatement › IfStatement
+ 8 │             set end of accepted to contents of reading
+   │             └─┤ └─┤ └┤ └──────┤ └┤ └──────┤ └┤ └─────┴─ VariableName · variableName   in Script › Handler › RepeatStatement › IfStatement › SetStatement › Expression
+   │               │   │  │        │  │        │  └───────── Keyword · keyword             in Script › Handler › RepeatStatement › IfStatement › SetStatement › Expression
+   │               │   │  │        │  │        └──────────── Builtin · variableName        in Script › Handler › RepeatStatement › IfStatement › SetStatement › Expression
+   │               │   │  │        │  └───────────────────── To · keyword                  in Script › Handler › RepeatStatement › IfStatement › SetStatement
+   │               │   │  │        └──────────────────────── VariableName · variableName   in Script › Handler › RepeatStatement › IfStatement › SetStatement › Expression
+   │               │   │  └───────────────────────────────── Keyword · keyword             in Script › Handler › RepeatStatement › IfStatement › SetStatement › Expression
+   │               │   └──────────────────────────────────── Keyword · keyword             in Script › Handler › RepeatStatement › IfStatement › SetStatement › Expression
+   │               └──────────────────────────────────────── Set · keyword                 in Script › Handler › RepeatStatement › IfStatement › SetStatement
+ 9 │         end if
+   │         └─┤ └┴─ If · keyword
+   │           └──── End · keyword
+   │                 in Script › Handler › RepeatStatement › IfStatement
+10 │     end repeat
+   │     └─┤ └────┴─ Repeat · keyword
+   │       └──────── End · keyword
+   │                 in Script › Handler › RepeatStatement
+11 │     return accepted
+   │     └────┤ └──────┴─ VariableName · variableName   in Script › Handler › ReturnStatement › Expression
+   │          └────────── Return · keyword              in Script › Handler › ReturnStatement
+12 │ end selectReadings
+   │ └─┤ └────────────┴─ HandlerName · variableName.definition
+   │   └──────────────── End · keyword
+   │                     in Script › Handler
+13 │
+14 │ on run
+   │ └┤ └─┴─ HandlerName · variableName.definition
+   │  └───── On · keyword
+   │         in Script › Handler
+15 │     set readings to {9, 14, 11, 16, 20}
+   │     └─┤ └──────┤ └┤  │  └┤  └┤  └┤  └┴─ Number · number               in Script › Handler › SetStatement › Expression › List
+   │       │        │  │  │   │   │   └───── Number · number               in Script › Handler › SetStatement › Expression › List
+   │       │        │  │  │   │   └───────── Number · number               in Script › Handler › SetStatement › Expression › List
+   │       │        │  │  │   └───────────── Number · number               in Script › Handler › SetStatement › Expression › List
+   │       │        │  │  └───────────────── Number · number               in Script › Handler › SetStatement › Expression › List
+   │       │        │  └──────────────────── To · keyword                  in Script › Handler › SetStatement
+   │       │        └─────────────────────── VariableName · variableName   in Script › Handler › SetStatement › Expression
+   │       └──────────────────────────────── Set · keyword                 in Script › Handler › SetStatement
+16 │     set matches to selectReadings(readings, threshold)
+   │     └─┤ └─────┤ └┤ └────────────┤ └──────┤  └───────┴─ VariableName · variableName   in Script › Handler › SetStatement › Expression › CallExpression › Group › Expression
+   │       │       │  │              │        └──────────── VariableName · variableName   in Script › Handler › SetStatement › Expression › CallExpression › Group › Expression
+   │       │       │  │              └───────────────────── VariableName · variableName   in Script › Handler › SetStatement › Expression › CallExpression
+   │       │       │  └──────────────────────────────────── To · keyword                  in Script › Handler › SetStatement
+   │       │       └─────────────────────────────────────── VariableName · variableName   in Script › Handler › SetStatement › Expression
+   │       └─────────────────────────────────────────────── Set · keyword                 in Script › Handler › SetStatement
+17 │     if matches is {} then return "No matches"
+   │     └┤ └─────┤ └┤ └┤ └──┤ └────┤ └──────────┴─ String · string               in Script › Handler › IfStatement › ReturnStatement › Expression
+   │      │       │  │  │    │      └────────────── Return · keyword              in Script › Handler › IfStatement › ReturnStatement
+   │      │       │  │  │    └───────────────────── Then · keyword                in Script › Handler › IfStatement
+   │      │       │  │  └────────────────────────── List                          in Script › Handler › IfStatement › Expression
+   │      │       │  └───────────────────────────── WordOperator · keyword        in Script › Handler › IfStatement › Expression
+   │      │       └──────────────────────────────── VariableName · variableName   in Script › Handler › IfStatement › Expression
+   │      └──────────────────────────────────────── If · keyword                  in Script › Handler › IfStatement
+18 │
+19 │     set total to 0
+   │     └─┤ └───┤ └┤ └─ Number · number               in Script › Handler › SetStatement › Expression
+   │       │     │  └─── To · keyword                  in Script › Handler › SetStatement
+   │       │     └────── VariableName · variableName   in Script › Handler › SetStatement › Expression
+   │       └──────────── Set · keyword                 in Script › Handler › SetStatement
+20 │     repeat with reading in matches
+   │     └────┤ └──┤ └─────┤ └┤ └─────┴─ VariableName · variableName   in Script › Handler › RepeatStatement › Expression
+   │          │    │       │  └───────── Keyword · keyword             in Script › Handler › RepeatStatement › Expression
+   │          │    │       └──────────── VariableName · variableName   in Script › Handler › RepeatStatement › Expression
+   │          │    └──────────────────── Keyword · keyword             in Script › Handler › RepeatStatement › Expression
+   │          └───────────────────────── Repeat · keyword              in Script › Handler › RepeatStatement
+21 │         set total to total + reading
+   │         └─┤ └───┤ └┤ └───┤ │ └─────┴─ VariableName · variableName   in Script › Handler › RepeatStatement › SetStatement › Expression
+   │           │     │  │     │ └───────── Operator · operator           in Script › Handler › RepeatStatement › SetStatement › Expression
+   │           │     │  │     └─────────── VariableName · variableName   in Script › Handler › RepeatStatement › SetStatement › Expression
+   │           │     │  └───────────────── To · keyword                  in Script › Handler › RepeatStatement › SetStatement
+   │           │     └──────────────────── VariableName · variableName   in Script › Handler › RepeatStatement › SetStatement › Expression
+   │           └────────────────────────── Set · keyword                 in Script › Handler › RepeatStatement › SetStatement
+22 │     end repeat
+   │     └─┤ └────┴─ Repeat · keyword
+   │       └──────── End · keyword
+   │                 in Script › Handler › RepeatStatement
+23 │     return {sampleCount:count matches, ¬
+   │     └────┤  └─────────┤ └───┤ └─────┤  └─ LineContinuation · string2    in Script › Handler › ReturnStatement › Expression › Record
+   │          │            │     │       └──── VariableName · variableName   in Script › Handler › ReturnStatement › Expression › Record › Field
+   │          │            │     └──────────── Builtin · variableName        in Script › Handler › ReturnStatement › Expression › Record › Field
+   │          │            └────────────────── VariableName · propertyName   in Script › Handler › ReturnStatement › Expression › Record › Field › FieldName
+   │          └─────────────────────────────── Return · keyword              in Script › Handler › ReturnStatement
+24 │         average:total / (count matches)}
+   │         └─────┤ └───┤ │  └───┤ └─────┴─ VariableName · variableName   in Script › Handler › ReturnStatement › Expression › Record › Field › Group › Expression
+   │               │     │ │      └───────── Builtin · variableName        in Script › Handler › ReturnStatement › Expression › Record › Field › Group › Expression
+   │               │     │ └──────────────── Operator · operator           in Script › Handler › ReturnStatement › Expression › Record › Field
+   │               │     └────────────────── VariableName · variableName   in Script › Handler › ReturnStatement › Expression › Record › Field
+   │               └──────────────────────── VariableName · propertyName   in Script › Handler › ReturnStatement › Expression › Record › Field › FieldName
+25 │ end run
+   │ └─┤ └─┴─ HandlerName · variableName.definition
+   │   └───── End · keyword
+   │          in Script › Handler
