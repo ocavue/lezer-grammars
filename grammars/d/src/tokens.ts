@@ -69,12 +69,16 @@ function lineBreak(c: number) {
 }
 
 function identifierStart(input: InputStream, offset = 0) {
-  return /^[\p{L}_]/u.test(char(input, offset) + char(input, offset + 1))
+  return /^[\p{ID_Start}_]/u.test(char(input, offset) + char(input, offset + 1))
+}
+
+function identifierContinue(input: InputStream, offset = 0) {
+  return /^\p{ID_Continue}/u.test(char(input, offset) + char(input, offset + 1))
 }
 
 function identifier(input: InputStream) {
   let word = ''
-  while (identifierStart(input) || /\d/u.test(char(input))) {
+  while (identifierContinue(input)) {
     const c = char(input)
     word += c
     input.advance()
@@ -208,7 +212,7 @@ export const literals: ExternalTokenizer = new ExternalTokenizer((input) => {
     c === Exclamation &&
     char(input, 1) === 'i' &&
     /[ns]/u.test(char(input, 2)) &&
-    !/[\w\p{L}]/u.test(char(input, 3))
+    !identifierContinue(input, 3)
   ) {
     input.advance(3)
     input.acceptToken(terms.NegatedOperator)

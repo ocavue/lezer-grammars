@@ -19,3 +19,11 @@ enum fraction = 0x1.fp+2;
 void load() {
     auto text = import("x");
 }
+
+enum accentedLabel = q"á
+text
+á";
+int afterAccentedLabel;
+
+enum accentedName = q{ foóq"hi" };
+int afterAccentedName;
