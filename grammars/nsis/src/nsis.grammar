@@ -31,10 +31,15 @@ argument { Word | VariableName | Define | LangString | Number | Operator | Optio
   newline { "\r" "\n"? | "\n" }
   LineContinuation { "\\" newline }
   BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
-  VariableName { "$" ($[Rr]? @digit | $[a-zA-Z_] $[a-zA-Z0-9_.]*) }
-  Define { "${" ![}\r\n]+ "}" }
-  LangString { "$(" ![)\r\n]+ ")" }
-  Escape { "$$" | "$\\" $["'`rnt] }
+  VariableName {
+    "$" LineContinuation* (
+      ($[Rr] LineContinuation*)? @digit |
+      $[a-zA-Z_] (LineContinuation* $[a-zA-Z0-9_.])*
+    )
+  }
+  Define { "$" LineContinuation* "{" (LineContinuation | ![}\r\n])+ "}" }
+  LangString { "$" LineContinuation* "(" (LineContinuation | ![)\r\n])+ ")" }
+  Escape { "$" LineContinuation* ("$" | "\\" LineContinuation* $["'`rnt]) }
   dollar { "$" }
   slash { "\\" }
   doubleText { !["$\\\r\n]+ }
