@@ -5,7 +5,7 @@ block {
   Paragraph | ListItem | Directive | Target | Field | Line | Footnote | Citation | IndentedBlock
 }
 
-Paragraph { start content }
+Paragraph { start (parts continuation)* content }
 IndentedBlock { indent content }
 ListItem { (Bullet | Enumerator) content }
 Directive { DirectiveName content }
@@ -15,16 +15,19 @@ Line { LineMark content }
 Footnote { FootnoteLabel content }
 Citation { CitationLabel content }
 
-content {
+parts {
   (text | Emphasis | Strong | Literal | Reference | InterpretedText |
     SubstitutionReference | Escape | URL | FootnoteReference | CitationReference)*
-  (end | LiteralBlock)
 }
+
+content { parts (end | LiteralBlock) }
 
 @external tokens blocks from "./tokens.ts" {
   blank, start, indent, Title, Transition, Comment, CodeBlock, TableBorder,
   Bullet, Enumerator, DirectiveName, TargetName, FieldName, LineMark, FootnoteLabel, CitationLabel
 }
+
+@external tokens paragraphContinuation from "./tokens.ts" { continuation }
 
 @external tokens inline from "./tokens.ts" {
   text, end, Emphasis, Strong, Literal, Reference, InterpretedText,

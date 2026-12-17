@@ -26,13 +26,14 @@ function width(s: string) {
 }
 
 function body(input: InputStream, offset: number, base: number, literal = false) {
-  let end = offset
+  const start = offset
+  let end = start
   let quote = ''
   while (input.peek(offset) >= 0) {
     const row = line(input, offset)
     const s = row.value
     if (s.trim()) {
-      if (literal && end === offset && width(s) === base && /^[\p{P}\p{S}]/u.test(s.trimStart()))
+      if (literal && end === start && width(s) === base && /^[\p{P}\p{S}]/u.test(s.trimStart()))
         quote = s.trimStart().charAt(0)
       if (quote ? !s.trimStart().startsWith(quote) || width(s) !== base : width(s) <= base) break
       end = offset + s.length
@@ -45,8 +46,56 @@ function body(input: InputStream, offset: number, base: number, literal = false)
 const bullet = /^[-+*•‣⁃](?=\s|$)/u
 const enumerator = /^(?:\((?:\d+|[#a-z]|[ivxlcdm]+)\)|(?:\d+|[#a-z]|[ivxlcdm]+)[.)])(?=\s|$)/iu
 
-function contentIndent(prefix: string) {
+const field = /^:.+?:(?=\s|$)/u
+
+function romanValue(label: string) {
+  const digits = 'IVXLCDM'
+  const values = [1, 5, 10, 50, 100, 500, 1000]
+  let total = 0
+  let previous = 0
+  for (const char of label.toUpperCase()) {
+    const value = values[digits.indexOf(char)]
+    if (!value) return 0
+    total += value > previous ? value - 2 * previous : value
+    previous = value
+  }
+  return total
+}
+
+function continuesList(marker: string, below: string, base: number) {
+  if (!below.trim() || width(below) !== base) return true
+  const next = enumerator.exec(below.trimStart())?.[0]
+  if (!next || marker.at(-1) !== next.at(-1) || marker.startsWith('(') !== next.startsWith('('))
+    return false
+  const start = marker.startsWith('(') ? 1 : 0
+  const a = marker.slice(start, -1)
+  const b = next.slice(start, -1)
+  if (b === '#') return true
+  if (/^\d+$/u.test(a)) return Number(b) === Number(a) + 1
+  if (a.length === 1 && b.length === 1 && b.charCodeAt(0) === a.charCodeAt(0) + 1) return true
+  const value = romanValue(a)
+  return (
+    value > 0 && romanValue(b) === value + 1 && (a === a.toUpperCase()) === (b === b.toUpperCase())
+  )
+}
+
+function contentIndent(prefix: string, input: InputStream, offset: number) {
   const s = prefix.trimStart()
+  if (field.test(s)) {
+    const base = width(prefix)
+    let min = Infinity
+    while (input.peek(offset) >= 0) {
+      const row = line(input, offset)
+      if (row.value.trim()) {
+        const indent = width(row.value)
+        if (indent <= base) break
+        min = Math.min(min, indent)
+        if (min === base + 1) break
+      }
+      offset = row.next
+    }
+    return min
+  }
   const marker = bullet.exec(s) ?? enumerator.exec(s)
   return marker
     ? width(' '.repeat(width(prefix) + marker[0].length) + s.slice(marker[0].length))
@@ -60,7 +109,7 @@ const prefixes: [RegExp, number][] = [
   [/^(?:\.\.\s+_.+?:|__)(?=\s|$)/u, terms.TargetName],
   [/^\.\.\s+\[(?:\d+|#[\w.-]*|\*)\]/u, terms.FootnoteLabel],
   [/^\.\.\s+\[[\w.-]+\]/u, terms.CitationLabel],
-  [/^:.+?:(?=\s|$)/u, terms.FieldName],
+  [field, terms.FieldName],
   [/^\|(?=\s|$)/u, terms.LineMark],
 ]
 const adornment = /^([\p{P}\p{S}])\1+$/u
@@ -79,7 +128,10 @@ export const blocks: ExternalTokenizer = new ExternalTokenizer(
     }
     for (const [pattern, term] of prefixes) {
       const match = pattern.exec(s)
-      if (match) return accept(term, pad + match[0].length)
+      if (!match) continue
+      if (term === terms.Enumerator && !continuesList(match[0], line(input, next).value, base))
+        break
+      return accept(term, pad + match[0].length)
     }
     if (/^\.\.(?:\s|$)/u.test(s))
       return accept(terms.Comment, Math.max(value.length, body(input, next, base)))
@@ -98,14 +150,17 @@ export const blocks: ExternalTokenizer = new ExternalTokenizer(
   { contextual: true },
 )
 
+const paired: [RegExp, RegExp, number][] = [
+  [/\*\*(?!\s)/uy, /(?<!\s)\*\*(?![\p{L}\d_])/gu, terms.Strong],
+  [/\*(?![\s*])/uy, /(?<!\s)\*(?![\p{L}\d_])/gu, terms.Emphasis],
+  [/``(?!\s)/uy, /(?<!\s)``(?![\p{L}\d_])/gu, terms.Literal],
+  [/\|(?!\s)/uy, /(?<!\s)\|_{0,2}(?![\p{L}\d_])/gu, terms.SubstitutionReference],
+]
+
 const patterns: [RegExp, number][] = [
   [/\\./uy, terms.Escape],
-  [/\*\*(?!\s).+?(?<!\s)\*\*/uy, terms.Strong],
-  [/\*(?![\s*]).+?(?<!\s)\*/uy, terms.Emphasis],
-  [/``(?!\s).+?(?<!\s)``/uy, terms.Literal],
   [/`[^`]+`__?/uy, terms.Reference],
   [/(?::[\w.-]+:)?`[^`]+`(?::[\w.-]+:)?/uy, terms.InterpretedText],
-  [/\|[^|]+\|_{0,2}/uy, terms.SubstitutionReference],
   [/\[(?:\d+|#[\w.-]*|\*)\]_/uy, terms.FootnoteReference],
   [/\[[\w.-]+\]_/uy, terms.CitationReference],
   [/(?:https?|ftp):\/\/[^\s<>]*[\w/#]/iuy, terms.URL],
@@ -116,6 +171,15 @@ const rows = new WeakMap<
   InputStream,
   { from: number; value: string; literal: number; exhausted: Set<number> }
 >()
+
+export const paragraphContinuation: ExternalTokenizer = new ExternalTokenizer((input) => {
+  if (input.next !== LF && input.next !== CR) return
+  const offset = input.next === CR && input.peek(1) === LF ? 2 : 1
+  const below = line(input, offset).value
+  if (/^[\p{L}\d]/u.test(below) && !enumerator.test(below)) {
+    input.acceptTokenTo(terms.continuation, input.pos + offset)
+  }
+})
 
 export const inline: ExternalTokenizer = new ExternalTokenizer(
   (input) => {
@@ -147,25 +211,29 @@ export const inline: ExternalTokenizer = new ExternalTokenizer(
         const prefix = line(input, back + 1).value
         const blank = line(input, line(input, 0).next)
         if (!blank.value.trim()) {
-          const base = contentIndent(prefix)
+          const base = contentIndent(prefix, input, blank.next)
           const stop = body(input, blank.next, base, true)
           if (stop > blank.next) return input.acceptTokenTo(terms.LiteralBlock, input.pos + stop)
         }
       }
       if (i && s[i] !== '\\' && /[\p{L}\d_\\]/u.test(s.charAt(i - 1))) continue
+      for (const [open, close, term] of paired) {
+        if (row.exhausted.has(term)) continue
+        open.lastIndex = i
+        if (!open.test(s)) continue
+        close.lastIndex = open.lastIndex + 1
+        if (!close.test(s)) {
+          row.exhausted.add(term)
+          continue
+        }
+        if (i > start) return input.acceptTokenTo(terms.text, row.from + i)
+        return input.acceptTokenTo(term, row.from + close.lastIndex)
+      }
       for (const [pattern, term] of patterns) {
         if (term === terms.Reference && i && /[.-]/u.test(s.charAt(i - 1)) && s.charAt(i) !== '`')
           continue
-        if (row.exhausted.has(term)) continue
         pattern.lastIndex = i
         const m = pattern.exec(s)
-        if (
-          !m &&
-          ((term === terms.Emphasis && /^\*(?![\s*])/u.test(s.slice(i))) ||
-            (term === terms.Strong && /^\*\*(?!\s)/u.test(s.slice(i))) ||
-            (term === terms.Literal && /^``(?!\s)/u.test(s.slice(i))))
-        )
-          row.exhausted.add(term)
         if (
           !m ||
           m.index !== i ||
