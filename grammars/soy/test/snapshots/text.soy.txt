@@ -1,0 +1,36 @@
+1 │ {namespace docs}
+  │ └────────┤ └──┤└─ "}" · punctuation
+  │          │    └── Identifier · variableName
+  │          └─────── Command · keyword
+  │                   in Document › Namespace
+2 │ {template syntax kind="text"}
+  │ └───────┤ └────┤ └──┤│└────┤└─ "}" · punctuation           in Document › Template
+  │         │      │    ││     └── String · string             in Document › Template › Attribute
+  │         │      │    │└──────── "=" · operator              in Document › Template › Attribute
+  │         │      │    └───────── Identifier · propertyName   in Document › Template › Attribute
+  │         │      └────────────── Identifier · variableName   in Document › Template
+  │         └───────────────────── Command · keyword           in Document › Template
+3 │   https://example.org/ // {ignored}
+  │ └─────────────────────┤└──────────┴─ LineComment · comment
+  │                       └───────────── Text
+  │                                      in Document › Template
+4 │   /* {ignored} */{lb}{sp}{rb}{\n}
+  │ └┤└─────────────┤└──┤└──┤└──┤└──┴─ Command · keyword        in Document › Template › SpecialCharacter
+  │  │              │   │   │   └───── Command · keyword        in Document › Template › SpecialCharacter
+  │  │              │   │   └───────── Command · keyword        in Document › Template › SpecialCharacter
+  │  │              │   └───────────── Command · keyword        in Document › Template › SpecialCharacter
+  │  │              └───────────────── BlockComment · comment   in Document › Template
+  │  └──────────────────────────────── Text                     in Document › Template
+5 │   {literal}a {if $x}
+  │ └┤└───────┤└───────┴─ LiteralText · string   in Document › Template › Literal
+  │  │        └────────── Command · keyword      in Document › Template › Literal
+  │  └─────────────────── Text                   in Document › Template
+6 │   /* raw */ {$x} {/if}{/literal}{$after}
+  │ └────────────────────┤└────────┤│└────┤└─ "}" · punctuation             in Document › Template › Print
+  │                      │         ││     └── VariableName · variableName   in Document › Template › Print
+  │                      │         │└──────── "{" · punctuation             in Document › Template › Print
+  │                      │         └───────── Command · keyword             in Document › Template › Literal
+  │                      └─────────────────── LiteralText · string          in Document › Template › Literal
+7 │ {/template}
+  │ └─────────┴─ Command · keyword
+  │              in Document › Template
