@@ -1,0 +1,4 @@
+SELECT DISTINCT P.Ref, P.Lines.(Item, Quantity AS Units)
+FROM Document.Purchase P
+WHERE P.Supplier IN (SELECT Ref FROM Catalog.Suppliers WHERE Active = TRUE)
+    AND P.Code NOT LIKE "X!_%" ESCAPE "!"
