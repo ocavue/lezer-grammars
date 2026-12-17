@@ -1,0 +1,234 @@
+@top Program { (DocComment | Annotation | declaration | ";")* }
+
+@skip { space | Comment }
+
+declaration {
+  Visibility? (declareKeyword? Extern? asyncKeyword? (FunctionDeclaration | TestDeclaration) |
+    TypeDeclaration | TraitDeclaration | ImplDeclaration | ExtendDeclaration |
+    UsingDeclaration | VariableDeclaration | ConstantDeclaration)
+}
+
+Annotation { Attribute Parens? }
+Visibility { pubKeyword ("(" VariableName ")")? | privKeyword | readonlyKeyword }
+Extern { externKeyword String? }
+FunctionDeclaration { fnKeyword TypeParameters? FunctionName (Block | ParamList signature (Block | "=" foreign)?) }
+FunctionName { "&"? (PackageName ".")? (TypeName "::")? (VariableDefinition | TypeName) }
+TypeParameters { openSquare typeParametersItem* "]" }
+typeParametersItem { item }
+ParamList { "(" (Parameter ("," Parameter)* ","?)? ")" }
+Parameter { (VariableDefinition | "_") ("~" | "?")? (":" asyncKeyword? type signature)? ("=" expr)? }
+signature { ("->" type)* (raiseKeyword (type | "?")? | noraiseKeyword)? ("+"? nocancelKeyword)? }
+type { "&"? (PackageName ".")? (TypeName | Parens | "_") TypeArguments? "?"* }
+TypeArguments { openSquare typeArgumentsItem* "]" }
+typeArgumentsItem { item }
+foreign { String+ | MultilineString }
+TestDeclaration { testKeyword String? ParamList? Block }
+TypeDeclaration {
+  (structKeyword | enumKeyword | suberrorKeyword | typeKeyword | extenumKeyword | enumviewKeyword)
+  TypeDefinition TypeParameters? typeBody? (deriveKeyword Parens)?
+}
+typeBody { Block | Parens | "=" (FunctionType | type) }
+FunctionType { asyncKeyword? Parens "->" type signature }
+TraitDeclaration { traitKeyword TypeDefinition (":" type ("+" type)*)? Block }
+ImplDeclaration { implKeyword TypeParameters? type (forKeyword type)? (withKeyword asyncKeyword? FunctionDeclaration)? }
+ExtendDeclaration { extendKeyword type withKeyword type "::" Block }
+UsingDeclaration { usingKeyword PackageName Block }
+ConstantDeclaration { constKeyword TypeDefinition (":" type)? "=" expr }
+VariableDeclaration { letKeyword mutKeyword? pattern (":" type signature)? "=" expr }
+pattern { VariableDefinition | "_" | Parens | Brackets | Block | TypeName Parens? }
+
+MultilineString { line (!access line)* }
+line { RawLine | InterpolatedLine }
+Block { openBrace blockItem* "}" }
+blockItem { item }
+Parens { "(" parensItem* ")" }
+parensItem { item }
+Brackets { openSquare bracketsItem* "]" | openIterator bracketsItem* "|]" }
+bracketsItem { item }
+ArgList { "(" argListItem* ")" }
+argListItem { item }
+Index { openSquare indexItem* "]" }
+indexItem { item }
+
+item {
+  DocComment | expr | VariableDeclaration | ConstantDeclaration | Attribute |
+  "," | ":" | ";" | "->" | "=" | "~" | "?" | "..." | ".." |
+  control | declarationWord
+}
+control {
+  inKeyword | loopKeyword | guardKeyword |
+  catchKeyword | deferKeyword | nobreakKeyword | elseKeyword | whereKeyword
+}
+declarationWord {
+  mutKeyword | pubKeyword | privKeyword | readonlyKeyword |
+  traitKeyword | structKeyword | enumKeyword | typeKeyword | deriveKeyword | andKeyword | letrecKeyword |
+  proofLetKeyword | proofAssertKeyword | noraiseKeyword | withKeyword |
+  (asyncKeyword !body)? fnKeyword | declareKeyword | importKeyword
+}
+
+@precedence {
+  body @right, access @left, unary, mul @left, add @left, shift @left, range @left,
+  compare @left, bit @left, conjunction @left, disjunction @left, pipe @left, assign @right, arrow @right
+}
+
+expr {
+  raiseKeyword | throwKeyword | returnKeyword | breakKeyword | continueKeyword |
+  nocancelKeyword | lexmatchKeyword | lexscanKeyword | asyncKeyword | FunctionExpression |
+  ForExpression | TryExpression | WhileExpression |
+  VariableName | TypeName | PackageName | "_" | Number | Boolean | Char | String |
+  MultilineString | Parens | Brackets | Block | CallExpression | MemberExpression |
+  IndexExpression | UnaryExpression | ArrowExpression | BinaryExpression | MatchExpression | IfExpression
+}
+FunctionExpression { (asyncKeyword !body)? fnKeyword !body ParamList signature Block }
+CallExpression { expr !access ArgList }
+IndexExpression { expr !access Index }
+MemberExpression { expr !access ("." | "::") (Block | Property | TypeName | Number | "_" | "..") }
+UnaryExpression { !unary ("-" | "+" | "!" | "&") expr }
+ArrowExpression { expr !arrow "=>" expr }
+BinaryExpression {
+  expr !mul ("*" | "/" | "%") expr |
+  expr !add ("+" | "-") expr |
+  expr !shift ("<<" | ">>") expr |
+  expr !range (".." | "..=" | "..<" | "..<=" | ">.." | ">=..") expr |
+  expr !compare ("==" | "!=" | "<" | ">" | "<=" | ">=" | isKeyword | asKeyword | "=~") expr |
+  expr !bit ("&" | "|" | "^") expr |
+  expr !conjunction "&&" expr |
+  expr !disjunction "||" expr |
+  expr !pipe ("|>" | "<|") expr |
+  expr !assign ("+=" | "-=" | "*=" | "/=" | "%=") expr
+}
+ForExpression {
+  forKeyword (pattern ("," pattern)* inKeyword expr | bindings | loopClauses) (!access Block)?
+}
+bindings { binding (!access "," binding)* (!access loopClauses)? }
+loopClauses { ";" expr? ";" (!body Update (!body "," Update)*)? }
+Update { VariableName "=" expr }
+binding { pattern "=" expr }
+WhileExpression { whileKeyword expr Block }
+TryExpression { tryKeyword ("!" | "?")? expr (!access catchKeyword Block (!access noraiseKeyword Block)?)? }
+MatchExpression { matchKeyword expr Block }
+IfExpression { ifKeyword expr (!access Block (!access elseKeyword (IfExpression | Block))?)? }
+VariableDefinition { identifier }
+VariableName { identifier }
+
+TypeDefinition { upper }
+TypeName { upper }
+Boolean { @specialize<identifier, "true" | "false"> }
+
+@context recovery from "./tokens.ts"
+@external tokens lineEnd from "./tokens.ts" { endOfLine }
+
+@skip {} {
+  InterpolatedLine { lineStart (lineText | Interpolation)* endOfLine }
+  String { stringStart (stringText | Escape | Interpolation)* stringEnd }
+}
+Interpolation { interpolationStart interpolationItem+ interpolationEnd }
+interpolationItem { item }
+
+@tokens {
+  stringEnd[@name=Quote] { '"' }
+  interpolationStart[@name=InterpolationStart] { "\\{" }
+  hexDigit { @digit | $[a-fA-F] }
+  Escape { "\\" ("x" hexDigit hexDigit | "o" $[0-3] $[0-7] $[0-7] | "u" ("{" hexDigit+ "}" | hexDigit hexDigit hexDigit hexDigit)) | "\\" ![{\r\n\u{2028}\u{2029}] }
+  stringText { !["\\\r\n\u{2028}\u{2029}]+ }
+  "("
+  openSquare[@name="["] { "[" }
+  openIterator[@name="[|"] { "[|" }
+  openBrace[@name="{"] { "{" }
+  "!" "!=" "%" "%=" "&" "&&" ")" "*" "*=" "+" "+=" "," "-" "-=" "->"
+  "." ".." "..." "..<" "..<=" "..=" "/" "/=" ":" "::" ";" "<" "<<" "<=" "<|"
+  "=" "==" "=>" "=~" ">" ">.." ">=" ">=.." ">>" "?"
+  "]" "^" "_" "|]" "|" "|>" "||" "}" "~"
+  space { (@whitespace | $[\u{b}\u{c}\u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}] | "\u{feff}")+ }
+  DocComment[@name=Comment] { "///" ![\r\n\u{2028}\u{2029}]* }
+  Comment { "//" ![\r\n\u{2028}\u{2029}]* }
+  Attribute { "#" @asciiLetter (@asciiLetter | @digit | "_" | ".")* }
+  nonAscii {
+    $[\u{a1}-\u{ac}\u{ae}-\u{2af}\u{1100}-\u{11ff}\u{1e00}-\u{1eff}\u{2070}-\u{209f}] |
+    $[\u{2150}-\u{218f}\u{2e80}-\u{2eff}\u{2ff0}-\u{2fff}\u{3001}-\u{30ff}\u{31c0}-\u{9fff}] |
+    $[\u{ac00}-\u{d7ff}\u{f900}-\u{faff}\u{fe00}-\u{fe0f}\u{fe30}-\u{fe4f}] |
+    $[\u{1f000}-\u{1fbff}\u{20000}-\u{2a6df}\u{2a700}-\u{2ebef}\u{2f800}-\u{2fa1f}] |
+    $[\u{30000}-\u{323af}\u{e0100}-\u{e01ef}]
+  }
+  tail { (@asciiLetter | @digit | "_" | nonAscii)* }
+  identifier { (@asciiLowercase | nonAscii) tail | "_" (@asciiLetter | @digit | "_" | nonAscii) tail }
+  Property { (@asciiLowercase | nonAscii | "_") tail }
+  upper { @asciiUppercase tail }
+  part { (@asciiLetter | "_") (@asciiLetter | @digit | "_" | "-")* }
+  PackageName { "@" part ("/" part)* }
+  digits { @digit (@digit | "_")* }
+  hex { (@digit | $[a-fA-F_])+ }
+  exponent { $[+\-]? digits }
+  Number {
+    (digits | "0" ($[xX] hex | $[bB] $[01_]+ | $[oO] $[0-7_]+)) ("UL" | $[ULN])? |
+    digits "." digits ($[eE] exponent)? "F"? |
+    "0" $[xX] hex "." hex ($[pP] exponent "F"?)?
+  }
+  Char { "b"? "'" (!['\\\r\n] | "\\" ![\r\n] !['\r\n]*) "'" }
+  stringStart[@name=Quote] { ("b" | "re")? '"' }
+  interpolationEnd[@name=InterpolationEnd] { "}" }
+  lineStart { "$|" }
+  lineText { ![\\\r\n\u{2028}\u{2029}]+ | "\\" }
+  @precedence { interpolationStart, lineText }
+  RawLine { "#|" ![\r\n\u{2028}\u{2029}]* }
+  @precedence { "..<=", "..<", "..=", "...", "..", "." }
+  @precedence { openIterator, openSquare, "|]", "|" }
+  @precedence { Property, identifier, "_" }
+  @precedence { DocComment, Comment, "/" }
+  @precedence { Char, stringStart, identifier }
+}
+
+@detectDelim
+@external propSource moonbitHighlighting from "./highlight.ts"
+andKeyword[@name=and] { @specialize<identifier, "and"> }
+asKeyword[@name=as] { @specialize<identifier, "as"> }
+asyncKeyword[@name=async] { @specialize<identifier, "async"> }
+breakKeyword[@name=break] { @specialize<identifier, "break"> }
+catchKeyword[@name=catch] { @specialize<identifier, "catch"> }
+constKeyword[@name=const] { @specialize<identifier, "const"> }
+continueKeyword[@name=continue] { @specialize<identifier, "continue"> }
+declareKeyword[@name=declare] { @specialize<identifier, "declare"> }
+deferKeyword[@name=defer] { @specialize<identifier, "defer"> }
+deriveKeyword[@name=derive] { @specialize<identifier, "derive"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+enumKeyword[@name=enum] { @specialize<identifier, "enum"> }
+enumviewKeyword[@name=enumview] { @specialize<identifier, "enumview"> }
+extendKeyword[@name=extend] { @specialize<identifier, "extend"> }
+extenumKeyword[@name=extenum] { @specialize<identifier, "extenum"> }
+externKeyword[@name=extern] { @specialize<identifier, "extern"> }
+fnKeyword[@name=fn] { @specialize<identifier, "fn"> }
+forKeyword[@name=for] { @specialize<identifier, "for"> }
+guardKeyword[@name=guard] { @specialize<identifier, "guard"> }
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+implKeyword[@name=impl] { @specialize<identifier, "impl"> }
+importKeyword[@name=import] { @specialize<identifier, "import"> }
+inKeyword[@name=in] { @specialize<identifier, "in"> }
+isKeyword[@name=is] { @specialize<identifier, "is"> }
+letKeyword[@name=let] { @specialize<identifier, "let"> }
+letrecKeyword[@name=letrec] { @specialize<identifier, "letrec"> }
+lexmatchKeyword[@name=lexmatch] { @specialize<identifier, "lexmatch"> }
+lexscanKeyword[@name=lexscan] { @specialize<identifier, "lexscan"> }
+loopKeyword[@name=loop] { @specialize<identifier, "loop"> }
+matchKeyword[@name=match] { @specialize<identifier, "match"> }
+mutKeyword[@name=mut] { @specialize<identifier, "mut"> }
+nobreakKeyword[@name=nobreak] { @specialize<identifier, "nobreak"> }
+nocancelKeyword[@name=nocancel] { @specialize<identifier, "nocancel"> }
+noraiseKeyword[@name=noraise] { @specialize<identifier, "noraise"> }
+privKeyword[@name=priv] { @specialize<identifier, "priv"> }
+proofAssertKeyword[@name=proof_assert] { @specialize<identifier, "proof_assert"> }
+proofLetKeyword[@name=proof_let] { @specialize<identifier, "proof_let"> }
+pubKeyword[@name=pub] { @specialize<identifier, "pub"> }
+raiseKeyword[@name=raise] { @specialize<identifier, "raise"> }
+readonlyKeyword[@name=readonly] { @specialize<identifier, "readonly"> }
+returnKeyword[@name=return] { @specialize<identifier, "return"> }
+structKeyword[@name=struct] { @specialize<identifier, "struct"> }
+suberrorKeyword[@name=suberror] { @specialize<identifier, "suberror"> }
+testKeyword[@name=test] { @specialize<identifier, "test"> }
+throwKeyword[@name=throw] { @specialize<identifier, "throw"> }
+traitKeyword[@name=trait] { @specialize<identifier, "trait"> }
+tryKeyword[@name=try] { @specialize<identifier, "try"> }
+typeKeyword[@name=type] { @specialize<identifier, "type"> }
+usingKeyword[@name=using] { @specialize<identifier, "using"> }
+whereKeyword[@name=where] { @specialize<identifier, "where"> }
+whileKeyword[@name=while] { @specialize<identifier, "while"> }
+withKeyword[@name=with] { @specialize<identifier, "with"> }
