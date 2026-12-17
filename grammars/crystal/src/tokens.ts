@@ -77,6 +77,7 @@ interface Context {
   pending: readonly Heredoc[]
   continued: boolean
   depth: number
+  literalEnd: number
 }
 
 const contextual = { contextual: true }
@@ -176,18 +177,28 @@ const blockTerms = new Set([
   terms.End,
 ])
 
+function endsToken(input: InputStream, i: number, term: number, frame: Frame | null): boolean {
+  if (term === terms.nestOpen) return input.peek(i) === frame?.open
+  if (term === terms.nestClose) return input.peek(i) === frame?.close
+  return /\w/.test(char(input, i))
+}
+
+const literalEndTerms = new Set([terms.Quote, terms.Symbol, terms.GlobalVariable])
+
 function depthChange(term: number): number {
-  if (term === terms.End) return -1
-  return blockTerms.has(term) ? 1 : 0
+  if (term === terms.End || term === terms.nestClose) return -1
+  return term === terms.nestOpen || blockTerms.has(term) ? 1 : 0
 }
 
 export const trackContext: ContextTracker<Context> = new ContextTracker<Context>({
-  start: { frame: null, pending: [], continued: false, depth: 0 },
-  shift: (context, term, _stack, input) => {
+  start: { frame: null, pending: [], continued: false, depth: 0, literalEnd: -1 },
+  shift: (context, term, stack, input) => {
+    if (literalEndTerms.has(term)) context = { ...context, literalEnd: stack.pos }
     if (term === terms.lineContinuation) return { ...context, continued: true }
     if (context.continued) context = { ...context, continued: false }
     const { frame, pending } = context
     const change = depthChange(term)
+    if (change !== 0 && !endsToken(input, stack.pos - input.pos - 1, term, frame)) return context
     if (change !== 0) return { ...context, depth: context.depth + change }
     if (startTerms.has(term) && /[%:/"`]/.test(char(input, 0))) return pushDelimiter(context, input)
     if (term === terms.InterpolationStart && input.next === HASH)
@@ -215,10 +226,11 @@ export const trackContext: ContextTracker<Context> = new ContextTracker<Context>
     return { ...context, frame: parent, pending, depth }
   },
   reuse: (context, node, stack, input) => {
-    let { pending, depth } = context
+    let { pending, depth, literalEnd } = context
     const start = stack.pos - node.length - input.pos
     node.iterate({
-      enter: ({ type, from }) => {
+      enter: ({ type, from, to }) => {
+        if (to === node.length && literalEndTerms.has(type.id)) literalEnd = stack.pos
         if (type.id === terms.Interpolation) return false
         if (type.id === terms.HeredocBody) {
           pending = pending.slice(1)
@@ -231,7 +243,7 @@ export const trackContext: ContextTracker<Context> = new ContextTracker<Context>
         depth += depthChange(type.id)
       },
     })
-    return { ...context, pending, depth, continued: false }
+    return { ...context, pending, depth, literalEnd, continued: false }
   },
   hash: ({ frame, pending, continued, depth }) => {
     return hashHeredocs((frame?.hash ?? 1) * 62 + depth * 2 + (continued ? 1 : 0), pending)
@@ -332,7 +344,8 @@ function wordBefore(input: InputStream, i: number): string {
   return /[.@$:%]/.test(char(input, i)) && input.peek(i - 1) !== DOT ? `.${word}` : word
 }
 
-function startsExpression(input: InputStream, i: number): boolean {
+function startsExpression(input: InputStream, stack: Stack, i: number): boolean {
+  if (input.pos + i + 1 === getContext(stack).literalEnd) return false
   if (input.peek(i) === EOF || /[\n;({[=,:|&+\-*><%~^]/.test(char(input, i))) return true
   return /[?!]/.test(char(input, i)) && !/[\w)\]}"'?]/.test(char(input, i - 1))
 }
@@ -344,8 +357,8 @@ const regexPrefixes = new Set(
   ),
 )
 
-function startsRegex(input: InputStream, i: number): boolean {
-  if (startsExpression(input, i)) return true
+function startsRegex(input: InputStream, stack: Stack, i: number): boolean {
+  if (startsExpression(input, stack, i)) return true
   const word = wordBefore(input, i)
   if (regexPrefixes.has(word)) return true
   if (i === -1 || !/^\.?[a-z_]\w*[?!]?$/.test(word) || keywords.has(word)) return false
@@ -369,6 +382,18 @@ function isExternalName(input: InputStream, i: number, length: number, token: nu
   if (/[,)]/.test(char(input, j))) return true
   if (input.peek(j) === COLON) return input.peek(j + 1) === SPACE
   return char(input, j) === '=' && !conditionTerms.has(token)
+}
+
+function isAnnotated(input: InputStream, i: number, length: number, token: number): boolean {
+  if (token === terms.Bool || token === terms.Nil) return false
+  if (char(input, i) === '?' && char(input, i - 1) === ' ') return false
+  if (![SPACE, COLON, SPACE].every((item, j) => input.peek(length + j) === item)) return false
+  if (token !== terms.End) return true
+  while (/\s/.test(char(input, i))) i--
+  return (
+    /[(,]/.test(char(input, i)) ||
+    /^(?:class_)?(?:getter|property|setter)[?!]?$/.test(wordBefore(input, i))
+  )
 }
 
 function nameTerm(input: InputStream, i: number): number {
@@ -406,12 +431,7 @@ export const names: ExternalTokenizer = new ExternalTokenizer((input, stack) => 
       before(input, i, 'property') ||
       before(input, i, 'setter') ||
       (blockTerms.has(token) && isExternalName(input, i, word.length, token)) ||
-      (token !== terms.Bool &&
-        token !== terms.Nil &&
-        !(char(input, i) === '?' && char(input, i - 1) === ' ') &&
-        input.peek(word.length) === SPACE &&
-        input.peek(word.length + 1) === COLON &&
-        input.peek(word.length + 2) === SPACE))
+      isAnnotated(input, i, word.length, token))
   )
     token = terms.VariableName
   else if (word === 'union' && !/[A-Z{]/.test(char(input, word.length + 1)))
@@ -419,7 +439,7 @@ export const names: ExternalTokenizer = new ExternalTokenizer((input, stack) => 
   else if (token === terms.defKeyword && before(input, i, 'abstract')) token = terms.Keyword
   else if (
     token === terms.ifKeyword &&
-    !startsExpression(input, i) &&
+    !startsExpression(input, stack, i) &&
     !conditionPrefixes.has(wordBefore(input, i))
   )
     token = terms.Keyword
@@ -481,7 +501,7 @@ export const literals: ExternalTokenizer = new ExternalTokenizer((input, stack) 
       input.acceptToken(terms.commandStart, 1)
       break
     case SLASH:
-      if (startsRegex(input, i)) input.acceptToken(terms.regexStart, 1)
+      if (startsRegex(input, stack, i)) input.acceptToken(terms.regexStart, 1)
       break
     case COLON: {
       if (/[\w:"'?!)\]}]/.test(char(input, -1))) return

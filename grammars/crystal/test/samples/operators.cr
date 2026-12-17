@@ -22,3 +22,6 @@ end
 
 folds = [:+, :[], :==, :"a b"]
 half = total / 2 / scale
+sign = :- if half < 0
+label = %<half> if half
+width = half ? if sign; 1; end : 2
