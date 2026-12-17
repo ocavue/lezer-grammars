@@ -1,0 +1,206 @@
+@top Document { (BaseDecl | PrefixDecl | Query | Update ";"?)* }
+
+BaseDecl { Base IRI }
+PrefixDecl { Prefix PrefixedName IRI }
+Query { (SelectQuery | ConstructQuery | DescribeQuery | AskQuery) ValuesClause? }
+SelectQuery { Select (Distinct | Reduced)? ("*" | (VariableName | Projection)+) DatasetClause* WhereClause modifiers }
+Projection { "(" Expression As VariableName ")" }
+DatasetClause { From Named? iri }
+WhereClause { Where? GroupGraphPattern }
+ConstructQuery { Construct (GroupGraphPattern DatasetClause* WhereClause | DatasetClause* Where GroupGraphPattern) modifiers }
+DescribeQuery { Describe ("*" | resource+) DatasetClause* WhereClause? modifiers }
+AskQuery { Ask DatasetClause* WhereClause modifiers }
+
+modifiers { GroupClause? HavingClause? OrderClause? (LimitClause OffsetClause? | OffsetClause LimitClause?)? }
+GroupClause { Group By (VariableName | Call | ExistsExpression | "(" Expression (As VariableName)? ")")+ }
+HavingClause { Having constraint+ }
+OrderClause { Order By (VariableName | constraint | (Asc | Desc) ParenthesizedExpression)+ }
+LimitClause { Limit Integer }
+OffsetClause { Offset Integer }
+
+Update { Load Silent? iri (Into Graph iri)? |
+  (Clear | Drop) Silent? (Graph iri | Default | Named | All) |
+  Create Silent? Graph iri |
+  (Copy | Move | Add) Silent? graphRef To graphRef |
+  (Insert | Delete) Data GroupGraphPattern |
+  Delete Where GroupGraphPattern |
+  (With iri)? (Delete GroupGraphPattern (Insert GroupGraphPattern)? | Insert GroupGraphPattern)
+    (Using Named? iri)* Where GroupGraphPattern }
+graphRef { Default | Graph? iri }
+
+GroupGraphPattern { "{" (SelectQuery ValuesClause? | TriplesBlock? (pattern "."? TriplesBlock?)*) "}" }
+pattern { OptionalPattern | GraphPattern | ServicePattern | MinusPattern | BindClause | FilterClause |
+  ValuesClause | GroupGraphPattern (Union GroupGraphPattern)* }
+OptionalPattern { Optional GroupGraphPattern }
+GraphPattern { Graph resource GroupGraphPattern }
+ServicePattern { Service Silent? resource GroupGraphPattern }
+MinusPattern { Minus GroupGraphPattern }
+BindClause { Bind Projection }
+FilterClause { Filter constraint }
+ValuesClause { Values (VariableName "{" value* "}" | "(" VariableName* ")" "{" Row* "}") }
+Row { "(" value* ")" }
+value { iri | literal | Undef }
+
+TriplesBlock { Triple ("." Triple)* "."? }
+Triple { (resource | BlankNode | literal) PropertyList | (Collection | BlankNodePropertyList) PropertyList? }
+PropertyList { Property (";" Property?)* }
+Property { (VariableName | Path) ObjectList }
+ObjectList { object ("," object)* }
+object { resource | BlankNode | literal | Collection | BlankNodePropertyList }
+Collection { "(" object* ")" }
+BlankNodePropertyList { "[" PropertyList? "]" }
+Path { PathSequence ("|" PathSequence)* }
+PathSequence { PathElement ("/" PathElement)* }
+PathElement { "^"? (predicate | "(" Path ")" | NegatedPropertySet) ("+" | "*" | "?")? }
+NegatedPropertySet { "!" (member | "(" (member ("|" member)*)? ")") }
+member { "^"? predicate }
+predicate { iri | Type }
+resource { VariableName | iri }
+iri { IRI | PrefixedName }
+number { Integer | Decimal }
+literal { RDFLiteral | SignedNumber | number | Boolean }
+RDFLiteral { String (LanguageTag | "^^" iri)? }
+
+constraint { ParenthesizedExpression | Call | ExistsExpression }
+ParenthesizedExpression { "(" Expression ")" }
+ExistsExpression { Not? Exists GroupGraphPattern }
+Call { (FunctionName | iri) Arguments }
+Arguments { "(" (Distinct? ("*" | Expression ("," Expression)* ( ";" Separator "=" String )?))? ")" }
+Expression { Disjunction }
+Disjunction { Conjunction ("||" Conjunction)* }
+Conjunction { Comparison ("&&" Comparison)* }
+Comparison { Sum (CompareOp Sum | Not? In "(" (Expression ("," Expression)*)? ")")? }
+Sum { Product (("+" | "-") Product | SignedProduct)* }
+SignedProduct[@name=Product] { SignedNumber (("*" | "/") Unary)* }
+Product { Unary (("*" | "/") Unary)* }
+Unary { ("!" | "+" | "-")? (VariableName | literal | iri | constraint) }
+
+@skip { space | Comment }
+@external propSource sparqlHighlighting from "./highlight.ts"
+
+CompareOp { "=" | "!=" | "<" | "<=" | ">" | ">=" }
+
+@skip {} {
+  IRI { ("<" | "<=") iriContent* iriEnd }
+
+  String {
+    singleStart singleContent* singleEnd |
+    doubleStart doubleContent* doubleEnd |
+    longSingleStart longSingleContent* longSingleEnd |
+    longDoubleStart longDoubleContent* longDoubleEnd
+  }
+}
+
+@local tokens {
+  iriEnd { ">" }
+  iriContent { ![\u{0}-\u{20}<>"{}|^\u{60}\\]+ }
+}
+
+@local tokens {
+  singleEnd { "'" }
+  singleContent { (!['\\\r\n] | escape)+ }
+}
+
+@local tokens {
+  doubleEnd { '"' }
+  doubleContent { (!["\\\r\n] | escape)+ }
+}
+
+@local tokens {
+  longSingleEnd { "'''" }
+  longSingleContent { (!['\\] | escape)+ | "'" }
+  @precedence { longSingleEnd, longSingleContent }
+}
+
+@local tokens {
+  longDoubleEnd { '"""' }
+  longDoubleContent { (!["\\] | escape)+ | '"' }
+  @precedence { longDoubleEnd, longDoubleContent }
+}
+
+@tokens {
+  singleStart { "'" }
+  doubleStart { '"' }
+  longSingleStart { "'''" }
+  longDoubleStart { '"""' }
+  @precedence { longSingleStart, singleStart }
+  @precedence { longDoubleStart, doubleStart }
+  "(" ")" "[" "]" "{" "}" "." "," ";"
+  "+" "-" "*" "/" "^" "|" "?" "!" "&&" "||" "^^" "="
+  space { $[ \t\r\n\u{feff}]+ }
+  Comment { "#" ![\r\n]* }
+  word { $[a-zA-Z_]+ $[a-zA-Z_0-9]* }
+  base { $[a-zA-Z\u{c0}-\u{d6}\u{d8}-\u{f6}\u{f8}-\u{2ff}\u{370}-\u{37d}\u{37f}-\u{1fff}\u{200c}-\u{200d}\u{2070}-\u{218f}\u{2c00}-\u{2fef}\u{3001}-\u{d7ff}\u{f900}-\u{fdcf}\u{fdf0}-\u{fefe}\u{ff00}-\u{fffd}\u{10000}-\u{effff}] }
+  initial { base | $[_0-9] }
+  part { initial | $[\u{b7}\u{300}-\u{36f}\u{203f}-\u{2040}] }
+  nameChar { part | "-" }
+  localEscape { "%" $[0-9a-fA-F] $[0-9a-fA-F] | "\\" $[_~.\-!$&'()*+,;=/?#@%] }
+  localEnd { nameChar | ":" | localEscape }
+  PrefixedName { (base ("."* nameChar)*)? ":" ((initial | ":" | localEscape) ("."* localEnd)*)? }
+  BlankNode { "_:" initial ("."* nameChar)* }
+  VariableName { $[?$] initial part* }
+  LanguageTag { "@" $[a-zA-Z]+ ("-" $[a-zA-Z0-9]+)* }
+  exponent { $[eE] $[+\-]? @digit+ }
+  SignedNumber[@name=Number] { $[+\-] (Integer | Decimal) }
+  Integer[@name=Number] { @digit+ }
+  Decimal[@name=Number] { @digit* "." @digit+ exponent? | @digit+ "."? exponent }
+  escape { "\\" $[tbnrf"'\\] }
+  @precedence { PrefixedName, BlankNode, word }
+  @precedence { VariableName, "?" }
+  @precedence { SignedNumber, "+", "-" }
+  @precedence { Decimal, Integer, "." }
+}
+@detectDelim
+@external specialize {word} keyword from "./tokens.ts" {
+  Base[@name=Keyword],
+  Prefix[@name=Keyword],
+  Select[@name=Keyword],
+  Distinct[@name=Keyword],
+  Reduced[@name=Keyword],
+  As[@name=Keyword],
+  From[@name=Keyword],
+  Named[@name=Keyword],
+  Where[@name=Keyword],
+  Construct[@name=Keyword],
+  Describe[@name=Keyword],
+  Ask[@name=Keyword],
+  Group[@name=Keyword],
+  By[@name=Keyword],
+  Having[@name=Keyword],
+  Order[@name=Keyword],
+  Asc[@name=Keyword],
+  Desc[@name=Keyword],
+  Limit[@name=Keyword],
+  Offset[@name=Keyword],
+  Load[@name=Keyword],
+  Silent[@name=Keyword],
+  Into[@name=Keyword],
+  Graph[@name=Keyword],
+  Clear[@name=Keyword],
+  Drop[@name=Keyword],
+  Default[@name=Keyword],
+  All[@name=Keyword],
+  Create[@name=Keyword],
+  Copy[@name=Keyword],
+  Move[@name=Keyword],
+  Add[@name=Keyword],
+  To[@name=Keyword],
+  Insert[@name=Keyword],
+  Delete[@name=Keyword],
+  Data[@name=Keyword],
+  With[@name=Keyword],
+  Using[@name=Keyword],
+  Optional[@name=Keyword],
+  Service[@name=Keyword],
+  Minus[@name=Keyword],
+  Bind[@name=Keyword],
+  Filter[@name=Keyword],
+  Values[@name=Keyword],
+  Union[@name=Keyword],
+  Undef[@name=Keyword],
+  Not[@name=Keyword],
+  Exists[@name=Keyword],
+  Separator[@name=Keyword],
+  In[@name=Keyword],
+  Type[@name=Keyword], Boolean, FunctionName
+}

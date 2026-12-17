@@ -192,6 +192,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/smithy`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/smithy)
 - [`@lezer-grammars/solidity`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/solidity)
 - [`@lezer-grammars/soy`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/soy)
+- [`@lezer-grammars/sparql`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/sparql)
 - [`@lezer-grammars/sql`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/sql)
 - [`@lezer-grammars/ssh-config`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ssh-config)
 - [`@lezer-grammars/svelte`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/svelte)

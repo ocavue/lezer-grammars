@@ -1,0 +1,24 @@
+PREFIX lib: <https://example.org/library/>
+PREFIX dc: <http://purl.org/dc/terms/>
+
+# Rank authors by the number of recent books in circulation.
+SELECT ?author ?name (COUNT(DISTINCT ?book) AS ?titles)
+FROM <https://example.org/catalog>
+WHERE {
+  ?book a lib:Book ;
+        dc:creator ?author ;
+        lib:year ?year .
+  ?author lib:name ?name .
+  FILTER (?year >= 2020)
+  FILTER NOT EXISTS {
+    ?book lib:withdrawn true
+  }
+  OPTIONAL {
+    ?book lib:edition/lib:language ?lang
+  }
+  FILTER (!BOUND(?lang) || ?lang IN ("en", "fr"))
+}
+GROUP BY ?author ?name
+HAVING (COUNT(?book) > 1)
+ORDER BY DESC(?titles) ?name
+LIMIT 20 OFFSET 0
