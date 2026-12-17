@@ -1,0 +1,194 @@
+@top Document { (Namespace | Import | Template | Constant | TypeAlias | Alias)* }
+
+@skip { space | LineComment | BlockComment }
+
+Namespace { (startNamespace | startModname | startDelpackage) path Attribute* "}" }
+Import { kw<"import"> ("*" kw<"as"> Identifier | "{" binding ("," binding)* ","? "}") kw<"from"> String ";" }
+binding { Identifier (kw<"as"> Identifier)? }
+Alias { startAlias path (kw<"as"> Identifier)? "}" }
+TypeAlias { (startType | startExport @extend[@name=Keyword]<word, "type">) TypeName "=" type "/}" }
+Constant { (startConst | startExport @extend[@name=Keyword]<word, "const">) Identifier (":" type)? "=" expr "/}" }
+Template {
+  startTemplate path Attribute* "}" item* endTemplate |
+  startDeltemplate path Attribute* "}" item* endDeltemplate |
+  startElement path Attribute* "}" item* endElement
+}
+path { "."? Identifier ("." Property)* }
+Attribute { Identifier "=" String }
+item {
+  Text | Literal | SpecialCharacter | Parameter | Print | If | Switch | For |
+  Let | Call | Param | Message | Plural | Select | Log | Debugger
+}
+Literal { startLiteral LiteralText? endLiteral }
+SpecialCharacter { startSp | startNil | startLb | startRb | startNbsp | startEscape_n | startEscape_r | startEscape_t }
+Parameter { (startDecl_param | startDecl_inject | startDecl_state | startDecl_attribute) "?"? Identifier (":" type)? ("=" expr)? "}" }
+type { atomType (unionPipe atomType)* }
+atomType { "?" | Null | dottedType ("<" type ("," type)* ">")? | RecordType }
+RecordType { "[" field ("," field)* ","? "]" }
+field { Property "?"? ":" type }
+dottedType { TypeName ("." TypeName)* }
+TypeName { word }
+Print { ("{" | startPrint) expression<printBase> Directive* Attribute* "}" }
+Directive { directivePipe Identifier (":" expression<printBase> ("," expression<printBase>)*)? }
+If { startIf expr "}" item* ElseIf* Else? endIf }
+ElseIf { startElseif expr "}" item* }
+Else { startElse item* }
+Switch { startSwitch expr "}" cases endSwitch }
+cases { Text* Case* Default? }
+Case { startCase expr ("," expr)* "}" item* }
+Default { startDefault item* }
+For {
+  startFor iteration item* IfEmpty? endFor |
+  startForeach iteration item* IfEmpty? endForeach
+}
+iteration { VariableName ("," VariableName)? kw<"in"> expr "}" }
+IfEmpty { startIfempty item* }
+Let { startLet VariableName (":" expr "/}" | Attribute* "}" item* endLet) }
+Call {
+  startCall target ("/}" | "}" item* endCall) |
+  startDelcall target ("/}" | "}" item* endDelcall)
+}
+target { (expr | "." Identifier ("." Property)*) Attribute* }
+Param { startParam Identifier (":" expr "/}" | Attribute* "}" item* endParam) }
+Message { startMsg Attribute* "}" item* Fallback? endMsg }
+Fallback { startFallbackmsg Attribute* "}" item* }
+Plural { startPlural expr Attribute* "}" cases endPlural }
+Select { startSelect expr "}" cases endSelect }
+Log { startLog item* endLog | startVelog expr Attribute* "}" item* endVelog }
+Debugger { startDebugger }
+
+expr { expression<valueBase> }
+expression<base> { logicalOr<base> | ConditionalExpression<base> }
+ConditionalExpression<base> { logicalOr<base> "?" expression<base> ":" expression<base> }
+
+BinaryExpression<left, op, right> { left op right }
+logicalOr<base> {
+  logicalAnd<base> |
+  BinaryExpression<logicalOr<base>, "||" | "??" | kw<"or">, logicalAnd<base>> |
+  BinaryExpression<logicalOr<base>, kw<"as">, type>
+}
+logicalAnd<base> { base | BinaryExpression<logicalAnd<base>, "&&" | kw<"and">, base> }
+printBase { bitXor<printBase> }
+valueBase { bitXor<valueBase> | BinaryExpression<valueBase, "|", bitXor<valueBase>> }
+bitXor<base> { bitAnd<base> | BinaryExpression<bitXor<base>, "^", bitAnd<base>> }
+bitAnd<base> { equality<base> | BinaryExpression<bitAnd<base>, "&", equality<base>> }
+equality<base> { comparison<base> | BinaryExpression<equality<base>, "==" | "!=" | "===" | "!==", comparison<base>> }
+comparison<base> {
+  shift<base> |
+  BinaryExpression<comparison<base>, "<" | "<=" | ">" | ">=", shift<base>> |
+  BinaryExpression<comparison<base>, kw<"instanceof">, dottedType>
+}
+shift<base> { sum<base> | BinaryExpression<shift<base>, "<<" | rightShift, sum<base>> }
+sum<base> { product<base> | BinaryExpression<sum<base>, "+" | "-", product<base>> }
+product<base> { unary<base> | BinaryExpression<product<base>, "*" | "/" | "%", unary<base>> }
+unary<base> { postfix<base> | UnaryExpression<base> }
+UnaryExpression<base> { ("!" | "-" | "+" | kw<"not">) unary<base> }
+postfix<base> {
+  VariableName | Identifier | String | Number | Boolean | Null | List<base> |
+  ParenthesizedExpression | MemberExpression<base> | CallExpression<base>
+}
+ParenthesizedExpression { "(" expr ")" }
+List<base> {
+  "[" (listItem<base> (comprehension<base> | ("," listItem<base>)* ","?))? "]"
+}
+listItem<base> { expression<base> | SpreadExpression<base> }
+SpreadExpression<base> { "..." postfix<base> }
+comprehension<base> {
+  kw<"for"> VariableName ("," VariableName)? kw<"in"> expression<base> (kw<"if"> expression<base>)?
+}
+MemberExpression<base> {
+  postfix<base> ("." | "?.") Property |
+  postfix<base> ("[" | "?[") expression<base> "]" |
+  postfix<base> "!"
+}
+CallExpression<base> { postfix<base> "(" (argument<base> ("," argument<base>)* ","?)? ")" }
+argument<base> { expression<base> (":" expression<base>)? | SpreadExpression<base> }
+Identifier { word }
+Property { word }
+Boolean { @specialize<word, "true" | "false"> }
+Null { @specialize<word, "null" | "undefined"> }
+kw<name> { @specialize[@name=Keyword]<word, name> }
+
+@external tokens rightShiftToken from "./tokens.ts" { rightShift[@name=">>"] }
+@external tokens pipe from "./tokens.ts" { unionPipe[@name="|"], directivePipe[@name="|"] }
+@external tokens content from "./tokens.ts" { Text, LiteralText }
+@external tokens command from "./tokens.ts" {
+  startNamespace[@name=Command],
+  startModname[@name=Command],
+  startDelpackage[@name=Command],
+  startAlias[@name=Command],
+  startType[@name=Command],
+  startConst[@name=Command],
+  startExport[@name=Command],
+  startTemplate[@name=Command],
+  endTemplate[@name=Command],
+  startDeltemplate[@name=Command],
+  endDeltemplate[@name=Command],
+  startElement[@name=Command],
+  endElement[@name=Command],
+  startLiteral[@name=Command],
+  endLiteral[@name=Command],
+  startSp[@name=Command],
+  startNil[@name=Command],
+  startLb[@name=Command],
+  startRb[@name=Command],
+  startNbsp[@name=Command],
+  startEscape_n[@name=Command],
+  startEscape_r[@name=Command],
+  startEscape_t[@name=Command],
+  startDecl_param[@name=Command],
+  startDecl_inject[@name=Command],
+  startDecl_state[@name=Command],
+  startDecl_attribute[@name=Command],
+  startPrint[@name=Command],
+  startIf[@name=Command],
+  endIf[@name=Command],
+  startElseif[@name=Command],
+  startElse[@name=Command],
+  startSwitch[@name=Command],
+  endSwitch[@name=Command],
+  startCase[@name=Command],
+  startDefault[@name=Command],
+  startFor[@name=Command],
+  endFor[@name=Command],
+  startForeach[@name=Command],
+  endForeach[@name=Command],
+  startIfempty[@name=Command],
+  startLet[@name=Command],
+  endLet[@name=Command],
+  startCall[@name=Command],
+  endCall[@name=Command],
+  startDelcall[@name=Command],
+  endDelcall[@name=Command],
+  startParam[@name=Command],
+  endParam[@name=Command],
+  startMsg[@name=Command],
+  endMsg[@name=Command],
+  startFallbackmsg[@name=Command],
+  startPlural[@name=Command],
+  endPlural[@name=Command],
+  startSelect[@name=Command],
+  endSelect[@name=Command],
+  startLog[@name=Command],
+  endLog[@name=Command],
+  startVelog[@name=Command],
+  endVelog[@name=Command],
+  startDebugger[@name=Command]
+}
+
+
+@tokens {
+  space { @whitespace+ }
+  LineComment { "//" ![\n\r]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  word { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  VariableName { "$" word }
+  String { "'" (!['\\\n\r] | "\\" ![\n\r])* "'" | '"' (!["\\\n\r] | "\\" ![\n\r])* '"' }
+  Number { "0" $[xX] $[0-9a-fA-F]+ | @digit+ ("." @digit+)? ($[eE] $[+\-]? @digit+)? }
+  "{" "}" "/}" "(" ")" "[" "]" "?[" "." "?." "," ";" ":" "|" "="
+  "..." "<<" "&" "^"
+  "!" "-" "+" "*" "/" "%" "<" "<=" ">" ">=" "==" "!=" "===" "!==" "&&" "||" "??" "?"
+  @precedence { LineComment, BlockComment, "/" }
+}
+
+@external propSource soyHighlighting from "./highlight.ts"
