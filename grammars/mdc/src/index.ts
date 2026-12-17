@@ -14,12 +14,13 @@ const expression = js.configure({ top: 'SingleExpression' })
 function props(cx: Context, text: string, offset: number, start: number): Element | null {
   if (text[start] !== '{' || text[start + 1] === '{') return null
   const children = [cx.elt('PropMark', offset + start, offset + start + 1)]
-  const token =
-    /[ \t]+|[.#][\w-]+|:?[a-z_][\w:.-]*|=|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[^\s{}"']+/iy
+  const attribute = /[ \t]+|[.#][\w-]+|:?[a-z_][\w:.-]*|=|[^\s{}"'=]+/iy
+  const attributeValue = /[ \t]+|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[^\s{}"']+/y
   let pos = start + 1
   let value = false
   let bound = false
   while (pos < text.length && text[pos] !== '}') {
+    const token = value ? attributeValue : attribute
     token.lastIndex = pos
     const word = token.exec(text)?.[0]
     if (!word) return null
@@ -112,6 +113,7 @@ function inline(cx: InlineContext, next: number, pos: number): number {
   return -1
 }
 
+const codeIndent = 4
 const closing = new WeakMap<BlockContext, number>()
 const header = /^(:{2,}|#)([a-z][\w-]*)(?:\[(.*?)\])?(?=\{|\s*$)/i
 const close = /^:{2,}\s*$/
@@ -178,7 +180,10 @@ function block(cx: BlockContext, line: Line): boolean {
   }
   const attrs = props(cx, text, from, match[0].length)
   if (attrs) children.push(attrs)
-  if (!slot) cx.startComposite('BlockComponent', line.pos, cx.depth + 1)
+  if (!slot) {
+    const indent = line.indent - line.baseIndent
+    cx.startComposite('BlockComponent', line.pos, (cx.depth + 1) * codeIndent + indent)
+  }
   cx.addElement(
     cx.elt(slot ? 'Slot' : 'ComponentHeader', from, from + text.trimEnd().length, children),
   )
@@ -191,7 +196,12 @@ const config: MarkdownConfig = {
     {
       name: 'BlockComponent',
       block: true,
-      composite: (cx, _line, depth) => closing.get(cx) !== depth,
+      composite(cx, line, context) {
+        if (closing.get(cx) === Math.floor(context / codeIndent)) return false
+        const indent = context % codeIndent
+        if (indent) line.moveBaseColumn(Math.min(line.indent, line.baseIndent + indent))
+        return true
+      },
     },
     { name: 'Slot', block: true },
     { name: 'ComponentHeader', block: true },
@@ -219,10 +229,12 @@ const config: MarkdownConfig = {
       parse: block,
       endLeaf(cx, line) {
         const text = line.text.slice(line.pos)
-        return (
-          (text.startsWith('::') && header.test(text)) ||
-          (cx.parentType().name === 'BlockComponent' && (close.test(text) || header.test(text)))
-        )
+        if (text.startsWith('::') && header.test(text)) return true
+        if (!close.test(text) && !(text.startsWith('#') && header.test(text))) return false
+        for (let depth = cx.depth - 1; depth > 0; depth--) {
+          if (cx.parentType(depth).name === 'BlockComponent') return true
+        }
+        return false
       },
     },
   ],
