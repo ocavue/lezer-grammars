@@ -1,44 +1,59 @@
 @precedence { annotation @right }
 @top Module { topItem* }
-topItem { item }
+
+topItem {
+  Misplaced<ReturnStatement> | Misplaced<WorkerDeclaration> |
+  ImportDeclaration | ServiceDeclaration ";"? | ClassDefinition | EnumDeclaration |
+  TypeDefinition | FunctionDefinition | declaration | ModuleDeclaration
+}
+
+declaration { Annotation | Modifier | VariableDeclaration }
+
+ModuleDeclaration {
+  part+ ~binding (VariableName (assignment | ";") | Brackets assignment |
+    MappingConstructor assignment | kw<"on"> kw<"type"> ";")
+}
 
 @skip { space | Comment | DocComment }
 
 item {
-  QueryAction | MatchStatement |
-  ImportDeclaration | Annotation | Modifier | RemoteMethod | FunctionDefinition | ResourceFunction |
-  ServiceDeclaration | TypeDefinition | ClassDefinition | EnumDeclaration |
-  WorkerDeclaration | ControlStatement | ReturnStatement | Statement
+  Misplaced<ImportDeclaration> | Misplaced<ServiceDeclaration> |
+  QueryAction | MatchStatement | WorkerDeclaration | ControlStatement | ReturnStatement |
+  declaration | Statement
 }
+
+ObjectBody { "{" (RemoteMethod | FunctionDefinition | ResourceFunction | declaration | Statement)* "}" }
 
 QueryAction { part* FromClause+ kw<"do"> Block ";"? }
 FromClause { kw<"from"> (kw<"on"> | kw<"let"> | part | MappingConstructor | "=")+ }
-QueryExpression { FromClause+ (kw<"do"> Block | (kw<"select"> | kw<"collect">) operand+) }
+QueryExpression { FromClause+ (kw<"do"> Block | (kw<"select"> | kw<"collect">) Expression) }
 MatchStatement { kw<"match"> part+ "{" MatchClause+ "}" }
 MatchClause { (part | MappingConstructor | kw<"if">)+ Arrow Block }
 
 ImportDeclaration { kw<"import"> part+ ";" }
 Annotation { "@" name (!annotation ":" name)? (!annotation "{" nested* "}")? }
-FunctionDefinition { kw<"function"> name? Parentheses signature }
+VariableDeclaration { FunctionType VariableName (assignment | ";") }
+FunctionDefinition { kw<"function"> name Parentheses signature }
 ResourceFunction { kw<"resource"> kw<"function"> name ResourcePath Parentheses signature }
 ResourcePath { (name | "." | Slash | Brackets)+ }
 signature { ReturnType? (Block | "=" Expression ";" | Arrow Expression ";" | ";") }
-ReturnType { kw<"returns"> Annotation* part+ }
-ServiceDeclaration { kw<"service"> part* kw<"on"> part+ Block ";"? }
+ReturnType { kw<"returns"> Annotation* part+ ~binding }
+ServiceDeclaration { kw<"service"> part* kw<"on"> part+ ObjectBody }
 RemoteMethod { kw<"remote"> Modifier* kw<"function"> name Parentheses ReturnType? (Block ";"? |
   Arrow Expression ";" | ";") }
-ClassDefinition { part* kw<"service">? kw<"class"> name Block ";"? }
+ClassDefinition { part* kw<"service">? kw<"class"> name ObjectBody ";"? }
 EnumDeclaration { kw<"enum"> name MappingConstructor }
 TypeDefinition { kw<"type"> TypeName TypeDescriptor ";" }
 TypeDescriptor { TypeMember (UnionOp TypeMember)* }
-TypeMember { (atom | kw<"service"> | kw<"function"> | kw<"returns">)+ Block? }
+TypeMember { (atom | kw<"service"> | kw<"function"> | kw<"returns">)+ ObjectBody? }
 WorkerDeclaration { kw<"worker"> name ReturnType? Block }
 ControlStatement { (ControlKeyword+ | kw<"on">) (part | Modifier)* Block }
 ReturnStatement { kw<"return"> Expression? ";" }
 Statement {
-  (part+ (MappingConstructor? "=" Expression | kw<"function"> | kw<"on"> kw<"type">)? |
-   MappingConstructor "=" Expression | ControlKeyword !annotation ":" part+) ";"
+  part+ (MappingConstructor? assignment | kw<"function"> ";" | kw<"on"> kw<"type"> ";" | ";") |
+  MappingConstructor assignment | ControlKeyword !annotation ":" part+ ";"
 }
+assignment { "=" (Expression ";" | unfinishedAssignment | missingValue) }
 Block { "{" item* "}" }
 
 Expression { operand* FunctionType | operand* QueryExpression | operand+ | LetExpression }
@@ -63,7 +78,7 @@ nested { kw<"function"> | kw<"remote"> | kw<"let"> | part | MappingConstructor |
   kw<"type"> | kw<"from"> | kw<"select"> | kw<"collect"> | kw<"resource"> | kw<"return"> }
 name { kw<"select"> | kw<"collect"> | VariableName | Keyword | BuiltinType | QueryKeyword |
   ActionKeyword }
-VariableName { identifier }
+VariableName { ~binding identifier }
 TypeName { identifier }
 
 Boolean { kw<"true"> | kw<"false"> }
@@ -106,12 +121,21 @@ QueryKeyword {
 NaturalExpression { kw<"natural"> Parentheses? prompt }
 
 @local tokens {
+  trailingBackslash { "\\" }
+  @precedence { Escape, trailingBackslash }
+  stringBreak { "\r\n" | $[\r\n] }
   stringEnd { '"' }
   Escape { "\\" ![\r\n] }
   stringText { !["\\\r\n]+ }
 }
 
+recovery { @specialize<identifier, ""> }
+
 @skip {} {
+  Misplaced<construct> { construct recovery }
+  missingValue { ";" recovery }
+  unfinishedAssignment { unfinishedString stringBreak recovery }
+  unfinishedString[@name=String] { quote (stringText | Escape)* trailingBackslash? }
   String { quote (stringText | Escape)* stringEnd }
   prompt { "{" (PromptText | PromptDollar | insertion)* promptEnd }
   insertion[@name=Interpolation] { promptStart space? substitution }

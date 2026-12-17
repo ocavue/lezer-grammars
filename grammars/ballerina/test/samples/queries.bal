@@ -7,3 +7,8 @@ function printScores(int[] scores) {
             io:println(score);
         };
 }
+
+function adjusted(int[] xs) returns int[] {
+    int[] ys = from int a in xs select let int b = a + 1 in b;
+    return ys;
+}

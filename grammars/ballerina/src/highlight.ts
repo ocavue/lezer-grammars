@@ -5,6 +5,7 @@ export const ballerinaHighlighting: NodePropSource = styleTags({
   Comment: tags.lineComment,
   DocComment: tags.docComment,
   VariableName: tags.variableName,
+  'VariableDeclaration/VariableName': tags.definition(tags.variableName),
   'RemoteMethod/VariableName FunctionDefinition/VariableName ResourceFunction/VariableName':
     tags.function(tags.definition(tags.variableName)),
   'TypeName BuiltinType/...': tags.typeName,
