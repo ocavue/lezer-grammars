@@ -130,9 +130,31 @@ function readString(input: InputStream, start: number, free: boolean, fixed: boo
   }
 }
 
-function columnSix(input: InputStream) {
-  for (let i = 1; i <= 5; i++) if (input.peek(-i) !== SPACE) return false
-  return input.peek(-6) < 0 || newline(input.peek(-6))
+function fixedLabel(input: InputStream, fixed: boolean) {
+  let offset = 5
+  while (offset >= 0) {
+    const previous = input.peek(offset - 6)
+    if (previous < 0 || newline(previous)) break
+    if (previous !== SPACE && !digit(previous)) return false
+    offset--
+  }
+  if (offset < 0) return false
+  const marker = input.peek(offset)
+  if (marker !== ZERO && !(fixed && marker === SPACE)) return false
+  let end = 0
+  for (let i = 0; i < offset; i++) {
+    const c = input.peek(i)
+    if (digit(c)) end = i + 1
+    else if (c !== SPACE) return false
+  }
+  if (offset === 0) {
+    input.advance()
+    input.acceptToken(terms.padding)
+  } else {
+    input.advance(end)
+    input.acceptToken(terms.Label)
+  }
+  return true
 }
 
 export const layout: ExternalTokenizer = new ExternalTokenizer(
@@ -153,11 +175,7 @@ export const layout: ExternalTokenizer = new ExternalTokenizer(
       return
     }
     if (digit(c)) {
-      if (!free && c === ZERO && columnSix(input) && stack.canShift(terms.Label)) {
-        input.advance()
-        input.acceptToken(terms.padding)
-        return
-      }
+      if (!free && fixedLabel(input, fixed)) return
       let end = 1
       while (digit(input.peek(end))) end++
       if (
