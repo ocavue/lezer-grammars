@@ -1,0 +1,123 @@
+@top Program { item* }
+
+@skip { space | LineComment | BlockComment }
+
+item { declaration | statement }
+declaration {
+  (Annotation | Modifier)* (ClassDeclaration | InterfaceDeclaration | EnumDeclaration |
+    MethodDeclaration | VariableDeclaration ";" | PropertyDeclaration | TriggerDeclaration | Block)
+}
+Annotation { "@" Property ("(" (String | (Property "=" value)*) ")")? }
+ClassDeclaration { Class TypeName (Extends Type)? (Implements list<Type>)? ClassBody }
+InterfaceDeclaration { Interface TypeName (Extends list<Type>)? ClassBody }
+ClassBody { "{" (declaration | (Annotation | Modifier)* ConstructorDeclaration)* "}" }
+ConstructorDeclaration { Definition ParameterList Block }
+EnumDeclaration { Enum TypeName "{" list<Definition>? "}" }
+TriggerDeclaration { Trigger Definition On Type "(" list<TriggerEvent> ")" TriggerBody }
+TriggerBody { "{" item* "}" }
+TriggerEvent { Timing Dml }
+MethodDeclaration { Type Definition ParameterList (Block | ";") }
+ParameterList { "(" list<Parameter>? ")" }
+Parameter { (Annotation | Modifier)* Type Definition }
+PropertyDeclaration { Type Definition "{" Accessor+ "}" }
+Accessor { Modifier* Property (";" | Block) }
+VariableDeclaration[@dynamicPrecedence=3] { Type list<VariableDeclarator> }
+VariableDeclarator { Definition ("=" expression)? }
+Type { TypeName (~type "." TypeName)* (~type TypeArguments)? (~type "[" "]")* ~type }
+TypeArguments { "<" list<Type> ">" }
+TypeName { name ~ref }
+Definition { name }
+VariableName { Trigger | name ~ref }
+Property { Access | name | New | Merge | Upsert | Dml | Control | Modifier | Return | Switch | When | Else | If | For | While | Try | Catch | Throw | Do | Finally | InstanceOf }
+name { word | On | Timing | Select | Find }
+list<t> { t ("," t)* }
+
+Block { blockStart localItem* "}" }
+localItem { statement | Modifier* VariableDeclaration ";" | Block }
+statement {
+  IfStatement | ForStatement | WhileStatement | DoStatement | TryStatement |
+  SwitchStatement | ReturnStatement | ThrowStatement | DmlStatement |
+  ControlStatement | RunAsStatement | ExpressionStatement
+}
+@precedence { bind, otherwise }
+IfStatement { If condition localItem (!otherwise Else localItem)? }
+condition { "(" expression ")" }
+ForStatement { For "(" (Modifier* Type Definition ":" expression |
+  (Modifier* VariableDeclaration | list<expression>)? ";" expression? ";" list<expression>?) ")" localItem }
+WhileStatement { While condition localItem }
+DoStatement { Do localItem While condition ";" }
+TryStatement { Try Block CatchClause* (Finally Block)? }
+CatchClause { Catch "(" Parameter ")" Block }
+SwitchStatement { Switch On expression "{" WhenClause* "}" }
+WhenClause { When (Else | Type Definition | list<expression>) Block }
+ReturnStatement { Return expression? ";" }
+ThrowStatement { Throw expression ";" }
+ControlStatement { Control ";" }
+DmlStatement { (Dml access? expression | Upsert access? expression Field? | Merge access? MergeOperand MergeOperand) ";" }
+MergeOperand { expression }
+access { Access VariableName }
+Field { VariableName ("." Property)? }
+ExpressionStatement { expression ";" }
+RunAsStatement { value "." RunAs ArgumentList Block }
+
+expression { operand (~merge continuation)* ("?" expression ":" expression)? ~merge }
+continuation { binary operand | InstanceOf Type }
+binary { Operator | "=" | "<" | ">" | ">" ">" ">"? | "<" "<" | "+" | "-" }
+operand { (Unary | "+" | "-" | UpdateOp | Cast)* value (~merge postfix)* ~merge }
+postfix { Member | call | Index | UpdateOp }
+call { separatedCall | attachedCall }
+separatedCall[@dynamicPrecedence=-1] { ArgumentList }
+attachedCall[@dynamicPrecedence=2,@name=ArgumentList] { attachedOpen list<expression>? ")" }
+groupOpen { "(" | attachedOpen }
+Cast { groupOpen Type ")" }
+value { ClassLiteral | VariableName | String | Number | Boolean | Null | ParenthesizedExpression | NewExpression | query }
+ClassLiteral { Type "." Class }
+ParenthesizedExpression { groupOpen expression ")" }
+Member { ("." | "?.") Property }
+ArgumentList { "(" list<expression>? ")" }
+Index { "[" expression "]" }
+NewExpression { New Type (ArgumentList | ArrayInitializer | Index) }
+ArrayInitializer { "{" (entry ("," entry)* ","?)? "}" }
+entry { expression ("=>" expression)? }
+
+query { SOQL | SOSL }
+SOQL { "[" Select queryPart+ From queryPart+ "]" }
+SOSL { "[" Find queryPart+ "]" }
+queryPart { DateRange | DateLiteral | DateTimeLiteral | QueryName | QueryKeyword | Number | String | Operator | "=" | "<" | ">" | "+" | "-" |
+  "." | "," | Bind | QueryGroup | Index }
+DateRange { RelativeDate ":" Number }
+QueryGroup { "(" (queryPart | From)* ")" }
+Bind { ":" (VariableName | Number | ParenthesizedExpression | NewExpression) (!bind postfix)* }
+
+@external specialize { queryWord } queryKeyword from "./tokens.ts" { QueryKeyword, From, RelativeDate }
+QueryName { queryWord }
+@external tokens parentheses from "./tokens.ts" { attachedOpen[@name="("] }
+@external propSource apexHighlighting from "./highlight.ts"
+@skip {} { String { stringStart "'" } }
+@context depth from "./tokens.ts"
+@tokens {
+  blockStart[@name="{"] { "{" }
+  "(" ")" "{" "}" "[" "]" "." "?." "," ";" "=" "<" ">" "+" "-" "?" ":" "=>" "@"
+  space { $[ \t\r\n\u{c}\u{feff}]+ }
+  LineComment { "//" ![\n\r]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  stringStart { "'" (!['\\\r\n] | "\\" ![\r\n])* }
+  letter { $[a-zA-Z_$] }
+  word { letter (letter | @digit)* }
+  queryWord { letter (letter | @digit)* }
+  pair { @digit @digit }
+  DateLiteral { pair pair "-" pair "-" pair }
+  DateTimeLiteral { DateLiteral $[tT] pair ":" pair ":" pair ("." @digit+)? ($[zZ] | $[+\-] pair (":"? pair)?) }
+  @precedence { DateTimeLiteral, DateLiteral, Number }
+  Number { (@digit+ ("." @digit+)? | "." @digit+) ($[eE] $[+\-]? @digit+)? $[lLdD]? }
+  Operator { $[*/&|^] | $[=!<>+\-*/&|^] "=" | "===" | "!==" | "&&" | "||" | "??" | "<<" "=" | ">>" "=" | ">>>" "=" | "<>" }
+  Unary { "!" | "~" }
+  UpdateOp { "++" | "--" }
+  @precedence { LineComment, BlockComment, "=>", Operator, UpdateOp, Unary, "=", "<", ">", "+", "-", "?" }
+  @precedence { Number, "." }
+  @precedence { "?.", "?" }
+}
+@detectDelim
+@external specialize { word } keyword from "./tokens.ts" {
+  Merge, Upsert, RunAs, Class, Interface, Extends, Implements, Enum, Trigger, On, If, Else, For, While, Do, Try, Catch, Finally, Throw, Switch, When, Return, InstanceOf, New, Null, Select, Find, Modifier, Dml, Access, Timing, Control, Boolean
+}
