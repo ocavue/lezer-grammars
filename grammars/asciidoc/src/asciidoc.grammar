@@ -1,0 +1,44 @@
+@top Document { (line? newline)* line? }
+
+line {
+  Heading | BlockTitle | ListItem | DescriptionItem | AttributeEntry |
+  Admonition | TableRow | Paragraph | BlockAttributes | Anchor | BlockMacro |
+  Comment | BlockComment | LiteralBlock | ListingBlock | PassthroughBlock |
+  BlockDelimiter | pipeTable | TableDelimiter | ThematicBreak | PageBreak | ListContinuation
+}
+
+Heading { HeadingMark inline* }
+BlockTitle { TitleMark inline* }
+ListItem { (ListMark | taskMark gap Checkbox) inline* }
+DescriptionItem { DescriptionTerm inline* }
+AttributeEntry { AttributeName inline* }
+Admonition { AdmonitionMark inline* }
+TableRow { FirstCell TableCell* }
+FirstCell[@name=TableCell] { (CellMark | CellSpecifier Pipe) span* }
+TableCell { CellSpecifier? Pipe span* }
+Paragraph { inline+ }
+
+inline { span | Pipe }
+span {
+  Text | Strong | Emphasis | Monospace | Highlight | Superscript | Subscript |
+  AttributeReference | CrossReference | Link | Macro | Escape | LineBreak | Passthrough
+}
+
+@external tokens tokens from "./tokens.ts" {
+  newline
+  HeadingMark TitleMark ListMark DescriptionTerm AttributeName AdmonitionMark
+  taskMark[@name=ListMark] CellSpecifier pipeTable[@name=TableDelimiter]
+  CellMark Pipe BlockAttributes Anchor BlockMacro Comment BlockComment LiteralBlock
+  ListingBlock PassthroughBlock BlockDelimiter TableDelimiter ThematicBreak
+  PageBreak ListContinuation Text Strong Emphasis Monospace Highlight Superscript
+  Subscript AttributeReference CrossReference Link Macro Escape LineBreak Passthrough
+}
+
+@tokens {
+  gap { $[ \t]+ }
+  Checkbox { "[" $[ x*] "]" }
+}
+
+@context tableContext from "./tokens.ts"
+
+@external propSource asciidocHighlighting from "./highlight.ts"
