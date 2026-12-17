@@ -19,7 +19,9 @@ TellStatement { Tell Expression (To inline | body End Tell?) }
 IfStatement { If Expression Then (inline | body (Else If Expression Then body)* (Else body)? End If?) }
 inline { simple | IfStatement | TellStatement }
 RepeatStatement { Repeat Expression? body End Repeat? }
-TryStatement { Try body (ErrorClause body)? End Try? }
+TryStatement { Try tryBody End Try? }
+tryBody[@export] { bodyStart (statement? newline)* (ErrorClause newline (statement? newline)*)? }
+OnError { On ErrorKeyword }
 ErrorClause { OnError Expression? }
 ScriptDeclaration { ScriptKeyword Expression? body End ScriptKeyword? }
 AttributeBlock { Attribute Expression body End Attribute? }
@@ -46,7 +48,7 @@ part {
   Keyword | WordOperator | Operator | Builtin | Group | List | Record | Possessive | RawCode
 }
 @precedence { call }
-CallExpression { VariableName !call Group }
+CallExpression { (VariableName | QuotedIdentifier) !call Group }
 VariableName { identifier }
 Group { "(" Expression? ")" }
 List { "{" (part+ ("," part+)*)? "}" }
@@ -54,10 +56,10 @@ Record { "{" Field ("," Field)* "}" }
 Field { FieldName ":" part+ }
 FieldName { part+ }
 
-@external tokens special from "./tokens.ts" { BlockComment, OnError, WordOperator, MissingValue }
+@external tokens special from "./tokens.ts" { BlockComment, WordOperator, MissingValue }
 
 @external specialize {identifier} specialize from "./tokens.ts" {
-  On, To, Tell, If, Then, Else, Repeat, Try, ScriptKeyword, Attribute, With, Using, End,
+  On, ErrorKeyword, To, Tell, If, Then, Else, Repeat, Try, ScriptKeyword, Attribute, With, Using, End,
   Set, Copy, Return, PropertyKeyword, Scope, Exit, Boolean, Constant, Keyword, Builtin
 }
 

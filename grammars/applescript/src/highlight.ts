@@ -2,10 +2,10 @@ import type { NodePropSource } from '@lezer/common'
 import { styleTags, tags } from '@lezer/highlight'
 
 export const applescriptHighlighting: NodePropSource = styleTags({
-  'On To Tell If Then Else Repeat Try OnError End Return Exit': tags.controlKeyword,
+  'On To Tell If Then Else Repeat Try ErrorKeyword End Return Exit': tags.controlKeyword,
   'ScriptKeyword Attribute With Using Set Copy PropertyKeyword Scope Keyword': tags.keyword,
-  HandlerName: tags.function(tags.definition(tags.variableName)),
-  'CallExpression/VariableName': tags.function(tags.variableName),
+  'HandlerName!': tags.function(tags.definition(tags.variableName)),
+  'CallExpression/VariableName CallExpression/QuotedIdentifier': tags.function(tags.variableName),
   VariableName: tags.variableName,
   'Property FieldName!': tags.propertyName,
   Builtin: tags.standard(tags.variableName),

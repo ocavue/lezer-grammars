@@ -11,3 +11,10 @@ try
 on error msg number code
     return {msg, code}
 end try
+
+try
+    return 1
+on ¬
+    error e
+    return e
+end try

@@ -47,30 +47,22 @@ export function specialize(value: unknown, stack: unknown): number {
   const term = keywords.get(word)
   if (term === undefined) return -1
   const state = stack as Stack
+  if (word === 'error' && state.canShift(terms.ErrorKeyword)) return terms.ErrorKeyword
   if (state.canShift(term)) return term
   if (word === 'return') return terms.Constant
   return state.canShift(terms.Keyword) ? terms.Keyword : -1
 }
 
-const phrases = new Map<string, number>([
-  ['on error', terms.OnError],
-  ['missing value', terms.MissingValue],
-])
-const comparisons = [
-  'greater than',
-  'greater than or equal to',
-  'less than',
-  'less than or equal to',
-  'equal to',
-  'contained in',
-  'in',
-]
+const phrases = new Map<string, number>([['missing value', terms.MissingValue]])
+const relations = ['greater than', 'greater than or equal to', 'less than', 'less than or equal to']
+for (const relation of relations) phrases.set(relation, terms.WordOperator)
+const comparisons = [...relations, 'equal to', 'contained in', 'in']
 for (const prefix of ['is', "isn't", 'is not']) {
   phrases.set(prefix, terms.WordOperator)
   for (const comparison of comparisons) phrases.set(`${prefix} ${comparison}`, terms.WordOperator)
 }
 for (const prefix of ["doesn't", 'does not']) {
-  for (const verb of ['contain', 'start with', 'end with'])
+  for (const verb of ['equal', 'contain', 'start with', 'begin with', 'end with'])
     phrases.set(`${prefix} ${verb}`, terms.WordOperator)
 }
 for (const word of [
@@ -139,7 +131,7 @@ export const nesting: ContextTracker<number> = new ContextTracker<number>({
   start: 0,
   reduce(depth, term) {
     if (term === terms.bodyStart) return depth + 1
-    return term === terms.body ? depth - 1 : depth
+    return term === terms.body || term === terms.tryBody ? depth - 1 : depth
   },
   reuse(depth, node) {
     return node.type.id === terms.bodyStart ? depth + 1 : depth
