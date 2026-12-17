@@ -1,0 +1,70 @@
+@top Program { statement* }
+
+@skip { space | Punctuation }
+
+kw[@name={word}]<word> { word }
+end { kw<"云云"> | kw<"也"> }
+statement {
+  Declaration | NamingStatement | Assignment | FunctionDefinition | ObjectDefinition |
+  IfStatement | LoopStatement | TryStatement | ThrowStatement | ReturnStatement |
+  CallExpression | ArithmeticExpression | ReferenceExpression | ListExpression |
+  ImportStatement | MacroDefinition | Comment | PrintStatement | ControlStatement
+}
+
+Declaration { (kw<"吾有"> | kw<"今有">) Number Type (kw<"曰"> value)* | kw<"有"> Type value }
+NamingStatement { (kw<"以名之曰"> | kw<"名之曰">) VariableName (kw<"曰"> VariableName)* }
+Assignment { kw<"昔之"> access kw<"者"> kw<"今"> (kw<"不復存矣"> | access (EndAssignment | kw<"也">)) }
+FunctionDefinition {
+  (kw<"欲行是術"> (kw<"必先得"> ParameterGroup+)?)? (kw<"是術曰"> | kw<"乃行是術曰">)
+  statement* kw<"是謂"> VariableName kw<"之術也">
+}
+ParameterGroup { Number Type (kw<"曰"> VariableName)+ }
+ObjectDefinition { kw<"其物如是"> (Property | Comment)* kw<"是謂"> VariableName kw<"之物也"> }
+Property { kw<"物之"> String kw<"者"> Type kw<"曰"> value }
+IfStatement {
+  (kw<"若"> condition kw<"者"> | kw<"若其然者"> | kw<"若其不然者">)
+  statement* ElseIfClause* (kw<"若非"> statement*)? end
+}
+ElseIfClause { kw<"或若"> condition kw<"者"> statement* }
+condition { access ((CompareOp | LogicOp) access)* }
+LoopStatement {
+  (kw<"凡"> value kw<"中之"> VariableName | kw<"為是"> value kw<"遍"> | kw<"恆為是">) statement* end
+}
+TryStatement { kw<"姑妄行此"> statement* kw<"如事不諧"> statement* CatchClause* kw<"乃作罷"> }
+CatchClause { (kw<"豈"> value kw<"之禍歟"> | kw<"不知何禍歟">) statement* }
+ThrowStatement { kw<"嗚呼"> value kw<"之禍"> (kw<"曰"> value)? }
+ReturnStatement { kw<"乃得"> value EndAssignment? | kw<"乃得矣"> | kw<"乃歸空無"> }
+CallExpression { kw<"施"> value (Order value)* | kw<"取"> Number | kw<"以施"> value }
+ArithmeticExpression { ArithOp value Order value kw<"所餘幾何">? | kw<"變"> value }
+ReferenceExpression { kw<"夫"> access (value LogicOp)? kw<"者">? }
+ListExpression { (kw<"充"> | kw<"銜">) value (Order value)+ }
+ImportStatement { kw<"吾嘗觀"> String (kw<"中"> String)* kw<"之書"> (kw<"方悟"> VariableName+ kw<"之義">)? }
+MacroDefinition { kw<"或云"> String kw<"蓋謂"> String }
+Comment { (kw<"批曰"> | kw<"疏曰"> | kw<"注曰">) (String | rawComment) }
+PrintStatement { kw<"書之"> }
+ControlStatement { kw<"乃止"> | kw<"乃止是遍"> | kw<"噫"> }
+
+access { value (kw<"之長"> | kw<"之"> (value | kw<"其餘">))* }
+value { Number | Boolean | VariableName | String | Answer | HostName }
+
+@external tokens quotes from "./tokens.ts" { String }
+
+@tokens {
+  space { $[ \n\r\t　]+ }
+  Punctuation { $[。、，] }
+  digits { $[零〇一二三四五六七八九十百千萬億兆京垓秭穰溝澗正載極分釐毫絲忽微纖沙塵埃渺漠]+ }
+  numeral { $[·又]? digits ($[·又] digits)* "·"? }
+  Number { "負"? numeral ($[。、 \r\n\t]+ numeral)* }
+  VariableName { "「" ![「」\n\r]+ "」" }
+  HostName { $[a-zA-Z_$] $[a-zA-Z0-9_$.]* }
+  rawComment { @asciiLetter ![\r\n]* }
+  Boolean { $[陰陽] }
+  Answer { "其" }
+  Type { $[數列言術爻物元] }
+  EndAssignment { "是矣" | "是" | "矣" }
+  Order { $[以於] }
+  CompareOp { "不"? $[等大小] "於" }
+  LogicOp { "中有陽乎" | "中無陰乎" }
+  ArithOp { $[加減乘除] }
+}
+@external propSource wenyanHighlighting from "./highlight.ts"
