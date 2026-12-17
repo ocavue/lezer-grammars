@@ -12,3 +12,12 @@ tail items =
     case items of
         [] -> Nothing
         _ :: (rest as xs) -> Just xs
+
+unwrap (Just a) = a
+
+ignore a = let _ = a in 1
+
+bit flag =
+    case flag of
+        Basics.True -> 1
+        Basics.False -> 0

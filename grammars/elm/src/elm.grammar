@@ -1,6 +1,7 @@
 @top Module { (declaration separator)* declaration? }
 
 @context indentation from "./tokens.ts"
+@external tokens negatives from "./tokens.ts" { negative[@name="-"] }
 @external tokens opening from "./tokens.ts" { startBlock }
 @external tokens layout from "./tokens.ts" { endBlock, separator }
 @external tokens comments from "./tokens.ts" { BlockComment, Shader }
@@ -30,25 +31,28 @@ QualifiedType { TypeName ("." TypeName)* }
 
 TopBinding[@name=Declaration] { binding }
 binding { TypeAnnotation | ValueDeclaration }
-ValueDeclaration { (Definition patternAtom* | TuplePattern | RecordPattern) "=" Expression }
+ValueDeclaration { (Definition patternAtom* | ParenthesizedPattern | TuplePattern | RecordPattern) "=" Expression }
 Definition { lower }
 Pattern { patternAtom+ ("::" patternAtom+)* (asKeyword Definition)? }
 patternAtom {
-  Definition | Boolean | QualifiedType | "_" | TuplePattern | RecordPattern |
+  Definition | Boolean | ConstructorPattern | "_" | ParenthesizedPattern | TuplePattern | RecordPattern |
   ListPattern | "-"? Number | String | Character
 }
-TuplePattern { openParen (Pattern ("," Pattern)*)? closeParen }
+ConstructorPattern { TypeName ("." TypeName)* ("." Boolean)? }
+ParenthesizedPattern { openParen Pattern closeParen }
+TuplePattern { openParen (Pattern ("," Pattern)+)? closeParen }
 RecordPattern { openBrace PropertyName ("," PropertyName)* closeBrace }
 ListPattern { openBracket (Pattern ("," Pattern)*)? closeBracket }
 
 Expression { (Application operator)* (Application | IfExpression | LetExpression | CaseExpression | Lambda) }
-Application { "-"? atom+ }
+Application { "-"? atom (atom | Negation)* }
+Negation { negative atom }
 atom {
   VariableName | QualifiedName | FieldAccessor | Number | Character | String | Boolean |
   ParenthesizedExpression | Tuple | List | Record | OperatorFunction | Shader
 }
 @precedence { qualify }
-QualifiedName { TypeName (!qualify "." TypeName)* (!qualify "." VariableName)? }
+QualifiedName { TypeName (!qualify "." TypeName)* (!qualify "." (VariableName | Boolean))? }
 FieldAccessor { "." PropertyName }
 OperatorFunction { openParen operator closeParen }
 operator { Operator | "-" | "::" }
@@ -59,7 +63,9 @@ Record { openBrace (VariableName "|")? (Field ("," Field)*)? closeBrace }
 Field { PropertyName "=" Expression }
 IfExpression { ifKeyword Expression thenKeyword Expression elseKeyword Expression }
 Lambda { "\\" patternAtom+ "->" Expression }
-LetExpression { letKeyword startBlock binding (separator binding)* endBlock inKeyword Expression }
+localBinding { binding | WildcardBinding }
+WildcardBinding { "_" "=" Expression }
+LetExpression { letKeyword startBlock localBinding (separator localBinding)* endBlock inKeyword Expression }
 CaseExpression { caseKeyword Expression ofKeyword startBlock Branch (separator Branch)* endBlock }
 Branch { Pattern "->" Expression }
 
@@ -90,15 +96,15 @@ Boolean { @specialize<upper, "True" | "False"> }
 }
 @external propSource elmHighlighting from "./highlight.ts"
 portKeyword[@name=port] { @specialize<lower, "port"> }
-effectKeyword[@name=effect] { @specialize<lower, "effect"> }
+effectKeyword[@name=effect] { @extend<lower, "effect"> }
 moduleKeyword[@name=module] { @specialize<lower, "module"> }
 whereKeyword[@name=where] { @specialize<lower, "where"> }
 importKeyword[@name=import] { @specialize<lower, "import"> }
 asKeyword[@name=as] { @specialize<lower, "as"> }
 exposingKeyword[@name=exposing] { @specialize<lower, "exposing"> }
-infixKeyword[@name=infix] { @specialize<lower, "infix"> }
+infixKeyword[@name=infix] { @extend<lower, "infix"> }
 typeKeyword[@name=type] { @specialize<lower, "type"> }
-aliasKeyword[@name=alias] { @specialize<lower, "alias"> }
+aliasKeyword[@name=alias] { @extend<lower, "alias"> }
 ifKeyword[@name=if] { @specialize<lower, "if"> }
 thenKeyword[@name=then] { @specialize<lower, "then"> }
 elseKeyword[@name=else] { @specialize<lower, "else"> }

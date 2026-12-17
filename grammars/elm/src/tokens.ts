@@ -135,3 +135,11 @@ export const comments: ExternalTokenizer = new ExternalTokenizer((input) => {
     input.acceptToken(terms.Shader)
   }
 })
+
+export const negatives: ExternalTokenizer = new ExternalTokenizer((input) => {
+  if (input.next !== DASH) return
+  const before = input.peek(-1)
+  if (before !== SPACE && before !== LF && before !== TAB && before !== CR) return
+  const after = input.peek(1)
+  if (after > SPACE && after !== DASH && after !== PAREN) input.acceptToken(terms.negative, 1)
+})

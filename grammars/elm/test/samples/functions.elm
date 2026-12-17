@@ -8,3 +8,9 @@ compose = String.trim >> String.toUpper
 
 select flag value =
     if flag then case value of ( n, _ ) -> n else 0
+
+bounded = clamp -1 1 0
+
+difference x = x - 1
+
+enabled = Basics.True
