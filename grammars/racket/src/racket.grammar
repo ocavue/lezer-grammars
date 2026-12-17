@@ -1,0 +1,71 @@
+@top Program { topDatum* }
+@skip { space | Comment | BlockComment | DatumComment }
+
+topDatum { datum }
+datum {
+  List | Symbol | Keyword | Boolean | Number | prefixed | Character | String | ByteString |
+  RegExp | HereString | Quote | SyntaxQuote | Vector | Hash | Prefab | Box |
+  Graph | Reference | CaseSensitive | Language | Reader | malformed
+}
+
+List { "(" body ")" | "[" body "]" | "{" body "}" }
+body { ((SpecialForm | Operator | datum) datum* (Dot datum (Dot datum+)?)?)? }
+DatumComment { "#;" datum }
+Quote { ("'" | "`" | "," | ",@") datum }
+SyntaxQuote { ("#'" | "#`" | "#," | "#,@") datum }
+Box { "#&" datum }
+Graph { Label datum }
+CaseSensitive { CasePrefix datum }
+Reader { "#reader" datum }
+Vector { (VectorPrefix | specialized) List }
+Hash { HashPrefix List }
+Prefab { PrefabPrefix List }
+
+@skip {} {
+  malformed { (UnclosedComment | UnclosedHereString) missingEnd }
+  String { start content }
+  ByteString { bytes content }
+  RegExp { pattern content }
+  content { (text | Escape)* end }
+}
+@local tokens {
+  end[@name='"'] { '"' }
+  text { !["\\\n]+ | "\n" }
+  hex { $[a-fA-F0-9] }
+  pair { hex hex? }
+  quad { pair pair? }
+  Escape { "\\" (_ | "u" quad | "U" quad quad? | "x" pair | $[0-7] $[0-7] $[0-7]? | "\r\n") }
+}
+@external tokens multiline from "./tokens.ts" {
+  BlockComment, HereString, UnclosedComment, UnclosedHereString, missingEnd
+}
+@external specialize { Symbol } classify from "./tokens.ts" { Number, SpecialForm, Operator, Dot }
+@tokens {
+  space { (@whitespace | "\u{FEFF}" | "\u{85}")+ }
+  lineText { ![\r\n\u{85}\u{2028}\u{2029}]* }
+  continued { "\\" ("\r\n" | $[\r\n\u{85}\u{2028}\u{2029}]) }
+  Comment { ";" lineText | "#!" $[ /] lineText (continued lineText)* }
+  Language { ("#lang " | "#!") $[a-zA-Z0-9+_/-]+ }
+  start[@name='"'] { '"' }
+  bytes[@name='bytes'] { '#"' }
+  pattern[@name='pattern'] { ("#rx" | "#px") "#"? '"' }
+  plain { ![ \t\r\n\u{B}\u{C}\u{85}\u{A0}\u{1680}\u{2000}-\u{200A}\u{2028}\u{2029}\u{202F}\u{205F}\u{3000}\u{FEFF}()\[\]{}";'`,\\|#] }
+  part { plain | "\\" _ | "|" ![|]* "|" }
+  rest { part | "#" }
+  Symbol { (part | "#%") rest* }
+  Keyword { "#:" rest* }
+  Boolean { "#" ($[tTfF] | "true" | "false") }
+  Character { "#\\" ($[a-zA-Z]+ | $[uU] $[a-fA-F0-9]+ | $[0-7] $[0-7] $[0-7] | _) }
+  Label { "#" @digit+ "=" }
+  Reference { "#" @digit+ "#" }
+  CasePrefix { "#" $[cC] $[iIsS] }
+  HashPrefix { "#hash" ("eq" | "eqv" | "alw")? }
+  PrefabPrefix { "#" $[sS] }
+  VectorPrefix { "#" @digit* }
+  specialized[@name=VectorPrefix] { "#" $[fF] $[lx] @digit* }
+  prefix { "#" $[bBoOdDxXeEiI] }
+  prefixed[@name=Number] { prefix prefix? (plain | "#")+ }
+  @precedence { Comment, Language, Symbol, Keyword, specialized, Boolean, prefixed, Character, bytes, pattern, "#'", "#`", "#,@", "#,", "#&", Reference, Label, "#;", CasePrefix, PrefabPrefix, HashPrefix, "#reader", VectorPrefix }
+  "(" ")" "[" "]" "{" "}" "#;" "'" "`" "," ",@" "#'" "#`" "#," "#,@" "#&" "#reader"
+}
+@external propSource racketHighlighting from "./highlight.ts"
