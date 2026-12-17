@@ -1,0 +1,157 @@
+@top Program { (NamespaceDeclaration | ImportDeclaration | declaration)* }
+
+@precedence {
+  call, unary, power @right, product @left, sum @left, shift @left,
+  range @left, compare @left, bit @left, and @left, or @left, coalesce @right,
+  pipe @left, conditional @right, assign @right, arrow @right
+}
+
+kw<word> { @specialize[@name={word}]<id, word> }
+list<x> { x ("," x)* ","? }
+soft { kw<"enum"> | kw<"type"> | kw<"where"> | kw<"in"> | kw<"using"> ~using }
+name {
+  id | collection | soft | kw<"true"> | kw<"false"> | kw<"null"> | kw<"readonly"> | kw<"async">
+  | kw<"await"> | kw<"concurrently"> | kw<"static">
+}
+NamespaceDeclaration { kw<"namespace"> NamespaceName ";" }
+NamespaceName { name }
+ImportDeclaration { kw<"use"> (kw<"function"> | kw<"const">)? NamespaceName (kw<"as"> NamespaceName)? ";" }
+declaration {
+  Attribute* Modifier* (TypeAlias | ClassDeclaration | InterfaceDeclaration | EnumDeclaration | FunctionDeclaration
+  | ConstantDeclaration)
+}
+Attribute { "#[" list<Annotation> "]" }
+Annotation { name ArgumentList? }
+Modifier {
+  kw<"final"> | kw<"readonly"> | kw<"abstract"> | kw<"Abstract"> | kw<"async"> | kw<"public"> | kw<"private">
+  | kw<"protected"> | kw<"static">
+}
+TypeAlias { kw<"type"> TypeName TypeParameters? "=" type ";" }
+TypeName { name | kw<"class"> }
+TypeParameters { "<" list<TypeParameter> ">" }
+TypeParameter { ("+" | "-")? TypeName (kw<"as"> type)? }
+TypeArguments { "<" list<type> ">" }
+type { intersection (!or "|" intersection)* }
+intersection { atom (!and "&" atom)* }
+atom { "?"? (TypeName (!call TypeArguments)? | TupleType | Number | String) }
+TupleType { "(" list<type>? ")" }
+ClassDeclaration { kw<"class"> TypeName TypeParameters? inheritance ClassBody }
+inheritance { (kw<"extends"> type)? implementsClause? }
+implementsClause { kw<"implements"> list<type> }
+InterfaceDeclaration { kw<"interface"> TypeName TypeParameters? (kw<"extends"> list<type>)? ClassBody }
+EnumDeclaration { kw<"enum"> TypeName (":" type)? implementsClause? ClassBody }
+ClassBody {
+  "{" (Attribute* Modifier* (FunctionDeclaration | PropertyDeclaration | ConstantDeclaration | EnumCase))* "}"
+}
+EnumCase { kw<"case"> ConstantName ("=" expr)? ";" }
+PropertyDeclaration { type VariableName ("=" expr)? ";" }
+ConstantDeclaration { kw<"const"> type ConstantName "=" expr ";" }
+FunctionDeclaration {
+  kw<"function"> FunctionName TypeParameters? ParameterList ReturnType? WhereClause? (Block | ";")
+}
+ConstantName { name | kw<"return"> }
+FunctionName { name | kw<"catch"> }
+WhereClause { kw<"where"> list<Constraint> }
+Constraint { TypeName kw<"is"> type }
+ParameterList { "(" list<Parameter>? ")" }
+Parameter { Attribute* Modifier* type "..."? VariableName ("=" expr)? }
+ReturnType { ":" type }
+
+Block { "{" statement* expr? "}" }
+statement {
+  Block | YieldStatement | ReturnStatement | JumpStatement | IfStatement | WhileStatement | ForStatement | ForEachStatement
+  | TryStatement | UsingStatement | ExpressionStatement
+}
+YieldStatement { kw<"yield"> ~yieldValue element ";" }
+ReturnStatement { kw<"return"> expr? ";" }
+JumpStatement { (kw<"break"> | kw<"continue"> | kw<"unset">) expr? ";" }
+ExpressionStatement { expr? ";" | expr !assign "=" UnclosedString ";" }
+IfStatement {
+  kw<"if"> list<expr>? Block (kw<"elseif"> list<expr> Block)* (kw<"else"> (Block | IfStatement))?
+}
+WhileStatement { kw<"while"> list<expr>? Block | kw<"do"> Block kw<"while"> list<expr>? ";" }
+ForStatement { kw<"for"> ("(" ForHeader ")" | ForHeader) Block }
+ForHeader { list<expr>? ";" list<expr>? ";" list<expr>? }
+ForEachStatement { kw<"foreach"> ("(" Binding ")" | Binding) Block (kw<"else"> Block)? }
+Binding { expr kw<"as"> VariableName ("=>" VariableName)? }
+TryStatement { kw<"try"> Block (kw<"catch"> "(" type VariableName? ")" Block)* (kw<"finally"> Block)? }
+UsingStatement { kw<"using"> ~using list<expr>? (kw<"if"> expr)? Block }
+
+expr {
+  Identifier | VariableName | Number | String | Boolean | Null | TupleExpression | Collection | CallExpression
+  | MemberExpression | IndexExpression | NewExpression | UnaryExpression | BinaryExpression | ConditionalExpression
+  | AssignmentExpression | TypeExpression | ArrowFunction | Closure | RangeExpression | MatchExpression
+  | ConcurrentExpression | bareYield
+}
+bareYield { kw<"yield"> ~yieldValue }
+Identifier {
+  id | kw<"readonly"> | kw<"concurrently"> | kw<"async"> ~prefix | kw<"await"> ~prefix | soft | kw<"static">
+}
+Boolean { kw<"true"> | kw<"false"> }
+Null { kw<"null"> }
+TupleExpression { "(" list<expr> ")" }
+Collection { collection "[" list<element>? "]" }
+collection { @specialize[@name=CollectionName]<id, "vec" | "dict"> }
+element { expr ("=>" expr)? }
+CallExpression { expr !call genericCall? ArgumentList }
+genericCall { "::<" list<type> ">" }
+ArgumentList { "(" list<Argument>? ")" }
+ArgumentName { id }
+Argument { "..." expr? | (ArgumentName ":")? expr "..."? }
+MemberExpression { expr !call ("::" | "->" | "?->") Property }
+Property { VariableName | name | kw<"class"> | kw<"throw"> | kw<"catch"> }
+IndexExpression { expr !call "[" expr? "]" }
+NewExpression {
+  kw<"new"> ((Identifier | VariableName) genericCall? ArgumentList | kw<"class"> ArgumentList inheritance ClassBody)
+}
+UnaryExpression {
+  (kw<"isset"> | kw<"async"> ~prefix | kw<"await"> ~prefix | kw<"throw"> | "+" | "-" | "!" | "~"
+  | "++" | "--") !unary expr | expr !call ("++" | "--")
+}
+BinaryExpression {
+  expr !power "**" expr |
+  expr !product ("*" | "/" | "%") expr |
+  expr !sum ("+" | "-" | ".") expr |
+  expr !shift "<<" expr | expr !compare ">" ">" expr |
+  expr !compare ("<" | ">" | "<=" | ">=" | "==" | "!=" | "===" | "!==" | "<=>" | kw<"in">) expr |
+  expr !bit ("&" | "|" | "^") expr |
+  expr !and "&&" expr | expr !or "||" expr |
+  expr !coalesce "??" expr | expr !pipe "|>" expr
+}
+RangeExpression { expr? !range (".." | "..=") expr? }
+ConditionalExpression { expr !conditional "?" expr? ":" expr }
+AssignmentExpression {
+  expr !assign ("=" | "+=" | "-=" | "*=" | "/=" | ".=" | "??=" | "%=" | "&=" | "|=" | "^=" | "<<="
+  | ">>=" | "**=") expr
+}
+TypeExpression { expr !compare (kw<"as"> | kw<"into"> | kw<"is">) type }
+ArrowFunction { kw<"static">? kw<"fn"> ParameterList ReturnType "=>" !arrow expr }
+Closure {
+  kw<"static">? kw<"function"> ParameterList (kw<"use"> "(" list<VariableName> ")")? ReturnType
+  Block
+}
+MatchExpression { kw<"match"> expr? "{" list<MatchArm> "}" }
+MatchArm { expr "=>" expr }
+ConcurrentExpression { kw<"concurrently"> !call "{" list<expr> "}" }
+
+@skip { space | Comment | BlockComment }
+@tokens {
+  "(" ")" "[" "]" "{" "}" "#[" "," ";" ":"
+  "." "+" "-" "*" "/" "%" "**" "!" "~" "++" "--" "<<" "%=" "&=" "|=" "^=" "<<=" ">>=" "**=" "<" ">" "<=" ">=" "==" "!=" "===" "!==" "<=>" "&" "|" "^" "&&" "||" "??" "|>" ".." "..=" "?" "=" "+=" "-=" "*=" "/=" ".=" "??=" "=>" "::" "::<" "->" "?->" "..."
+  space { @whitespace+ }
+  Comment { "//" ![\r\n]* }
+  BlockComment { "/*" blockEnd }
+  blockEnd { ![*]* "*"+ ("/" | ![*/] blockEnd) }
+  word { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  id { "\\"? word ("\\" word)* }
+  VariableName { "$" word? }
+  digits { @digit (@digit | "_")* }
+  Number { ("0x" $[a-fA-F0-9_]+ | "0b" $[01_]+ | digits ("." digits)? ($[eE] $[+\-]? digits)?) }
+  double { '"' (!["\\\n\r] | "\\" ![\n\r])* }
+  single { "'" (!['\\\n\r] | "\\" ![\n\r])* }
+  String { double '"' | single "'" }
+  UnclosedString { double | single }
+  @precedence { String, UnclosedString }
+  @precedence { Comment, BlockComment, "/" }
+}
+@external propSource araHighlighting from "./highlight.ts"
