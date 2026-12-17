@@ -68,7 +68,7 @@ block {
 }
 LetStatement { kw<"let"> Pattern (":" Type)? ("=" expression)? ";" }
 Pattern { Path TypeArguments? (braces<Binding> | tuple<Pattern>)? | tuple<Pattern> | literal }
-Binding { PropertyName (":" Pattern)? }
+Binding { PropertyName (":" Pattern)? | ".." }
 
 expression {
   Path ~generic | CallExpression | StructExpression | VectorExpression | literal |
@@ -86,16 +86,17 @@ Property { PropertyName (":" expression)? }
 VectorExpression[@dynamicPrecedence=3] { soft<"vector"> TypeArguments? "[" list<expression>? "]" }
 TupleExpression { "(" list<expression> ")" | "(" ")" | "(" expression ":" Type ")" }
 IfExpression { kw<"if"> "(" expression ")" expression (!otherwise kw<"else"> expression)? !control }
-WhileExpression { kw<"while"> "(" expression ")" expression !control }
-LoopExpression { kw<"loop"> expression !control }
-ForExpression { soft<"for"> "(" VariableName soft<"in"> expression ")" expression !control }
+WhileExpression { (Label ":")? kw<"while"> "(" expression ")" expression !control }
+LoopExpression { (Label ":")? kw<"loop"> expression !control }
+ForExpression { (Label ":")? soft<"for"> "(" VariableName soft<"in"> expression ")" expression !control }
 MatchExpression { kw<"match"> "(" expression ")" braces<MatchArm> }
 MatchArm { Pattern (kw<"if"> expression)? "=>" expression }
 ControlExpression {
-  (kw<"return"> (!postfix expression)? | kw<"abort"> expression | kw<"break"> | kw<"continue">)
+  (kw<"return"> (!postfix expression)? | kw<"abort"> expression | (kw<"break"> | kw<"continue">) Label?)
   !control
 }
-LambdaExpression { "|" list<VariableName>? "|" expression !control }
+LambdaParameter { VariableName (":" Type)? }
+LambdaExpression { "|" list<LambdaParameter>? "|" expression !control }
 FieldExpression { expression !postfix "." field }
 field { (PropertyName | Number) ~generic (TypeArguments? ArgumentList)? }
 IndexExpression { expression !postfix "[" expression "]" }
@@ -140,6 +141,7 @@ specItem {
 @tokens {
   space { $[ \t\r\n\u{feff}]+ }
   Comment { "//" ![\n\r]* }
+  Label { "'" identifier }
   identifier { $[a-zA-Z_] $[a-zA-Z_0-9]* }
   Number { ("0x" $[a-fA-F0-9_]+ | @digit $[0-9_]*) ($[ui] ("8" | "16" | "32" | "64" | "128" | "256"))? }
   String { $[bx]? '"' (!["\\\n\r] | "\\" ![\r\n])* '"' }

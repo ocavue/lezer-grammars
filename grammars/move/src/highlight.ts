@@ -3,6 +3,7 @@ import { styleTags, tags } from '@lezer/highlight'
 
 export const moveHighlighting: NodePropSource = styleTags({
   Keyword: tags.keyword,
+  Label: tags.labelName,
   Comment: tags.lineComment,
   BlockComment: tags.blockComment,
   'Name VariableName': tags.variableName,
