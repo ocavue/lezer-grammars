@@ -20,6 +20,8 @@ function matches(input: InputStream, value: string, offset = 0) {
 }
 
 function scan(input: InputStream, end: string, literal = false) {
+  const echo = end === '}}' || end === '!!}'
+  let recovery = -1
   let depth = 0
   let quote = 0
   let comment = ''
@@ -35,8 +37,7 @@ function scan(input: InputStream, end: string, literal = false) {
       }
     } else if (quote) {
       if (end !== '@endphp' && matches(input, '\n')) {
-        let next = 1
-        while (char(input, next) === ' ' || char(input, next) === '\t') next++
+        const next = horizontalSpace(input, 1)
         if (matches(input, '{{', next) || matches(input, '{!!', next)) break
       }
       if (c === BACKSLASH && input.peek(1) >= 0) {
@@ -44,8 +45,19 @@ function scan(input: InputStream, end: string, literal = false) {
         continue
       }
       if (c === quote) quote = 0
-    } else if (!depth && matches(input, end)) break
-    else if (c === QUOTE || c === DOUBLE_QUOTE || c === BACKTICK) quote = c
+    } else if (!depth && matches(input, end)) return 0
+    else if (
+      echo &&
+      !depth &&
+      recovery < 0 &&
+      c === AT &&
+      lineStart(input) &&
+      letter.test(char(input, 1))
+    ) {
+      const after = horizontalSpace(input, directive(input).length + 1)
+      if (input.peek(after) < 0 || matches(input, '\n', after) || matches(input, '\r', after))
+        recovery = input.pos
+    } else if (c === QUOTE || c === DOUBLE_QUOTE || c === BACKTICK) quote = c
     else if (matches(input, '/*')) {
       comment = '*/'
       input.advance(2)
@@ -58,6 +70,7 @@ function scan(input: InputStream, end: string, literal = false) {
     } else if (depth && (c === CLOSE || c === END_BRACE)) depth--
     input.advance()
   }
+  return recovery < 0 ? 0 : recovery - input.pos
 }
 
 const bodies = [
@@ -76,8 +89,8 @@ export const content: ExternalTokenizer = new ExternalTokenizer(
         return
       }
       if (!stack.canShift(body)) continue
-      scan(input, end, body === terms.Literal)
-      if (input.pos > start) input.acceptToken(body)
+      const offset = scan(input, end, body === terms.Literal)
+      if (input.pos + offset > start) input.acceptToken(body, offset)
       return
     }
   },
@@ -89,12 +102,25 @@ const blocks = new Set(
     ' ',
   ),
 )
-const ends = new Set(Array.from(blocks, (name) => 'end' + name))
+const ends = new Set([
+  ...Array.from(blocks, (name) => 'end' + name),
+  'endPushOnce',
+  'endPrependOnce',
+])
 const word = /\w/
 const letter = /[a-z_]/i
 const whitespace = /\s/
 function char(input: InputStream, offset: number) {
   return String.fromCharCode(input.peek(offset))
+}
+function horizontalSpace(input: InputStream, offset: number) {
+  while (char(input, offset) === ' ' || char(input, offset) === '\t') offset++
+  return offset
+}
+function lineStart(input: InputStream) {
+  let offset = -1
+  while (char(input, offset) === ' ' || char(input, offset) === '\t') offset--
+  return matches(input, '\n', offset) || matches(input, '\r', offset)
 }
 function spaces(input: InputStream, offset: number) {
   while (whitespace.test(char(input, offset))) offset++
@@ -159,7 +185,8 @@ export const markup: ExternalTokenizer = new ExternalTokenizer(
     } else {
       const name = directive(input)
       const size = name.length + 1
-      const args = input.peek(spaces(input, size)) === OPEN
+      const args =
+        input.peek(name === 'php' ? horizontalSpace(input, size) : spaces(input, size)) === OPEN
       let term = terms.DirectiveName
       if (name === 'verbatim') term = terms.VerbatimStart
       else if (name === 'php' && !args) term = terms.PhpStart

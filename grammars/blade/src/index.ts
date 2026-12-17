@@ -35,6 +35,25 @@ const program = php.configure({
     }),
   ],
 })
+
+function parsePhp(source: string) {
+  const parsed = program.parse(source)
+  if (!/\bfrom\b/i.test(source)) return parsed
+  let result = ''
+  let pos = 0
+  parsed.iterate({
+    enter(node) {
+      if (node.name !== 'from') return
+      const parent = node.node.parent
+      if (parent?.type.isError && parent.parent?.name === 'ScopedExpression') {
+        result += source.slice(pos, node.from) + 'call'
+        pos = node.to
+      }
+    },
+  })
+  return pos ? program.parse(result + source.slice(pos)) : parsed
+}
+
 class PhpFragment extends Parser {
   private readonly prefix: string
   constructor(prefix: string) {
@@ -48,8 +67,13 @@ class PhpFragment extends Parser {
   ): PartialParse {
     const { from, to } = ranges[0]
     const prefix = this.prefix
-    const source = input.read(from, to).replaceAll(/::from\b/gi, '::call')
-    const parsed = program.parse(prefix + source + (prefix === 'f(' ? ');' : '){}'))
+    const source = input.read(from, to)
+    const tree = prefix ? this.fragment(source, prefix) : parsePhp(source)
+    return { advance: () => tree, parsedPos: to, stoppedAt: null, stopAt: () => {} }
+  }
+
+  private fragment(source: string, prefix: string) {
+    const parsed = parsePhp(prefix + source + (prefix === 'f(' ? ');' : '){}'))
     const children: Tree[] = []
     const positions: number[] = []
     parsed.iterate({
@@ -62,10 +86,10 @@ class PhpFragment extends Parser {
         return undefined
       },
     })
-    const tree = new Tree(parsed.type, children, positions, source.length)
-    return { advance: () => tree, parsedPos: to, stoppedAt: null, stopAt: () => {} }
+    return new Tree(parsed.type, children, positions, source.length)
   }
 }
+const block = new PhpFragment('')
 const expression = new PhpFragment('f(')
 const each = new PhpFragment('foreach(')
 const loop = new PhpFragment('for(')
@@ -78,7 +102,7 @@ export const parser: LRParser = template.configure({
           overlay: (child) => child.type.id === terms.Text || child.type.id === terms.Literal,
         }
       case terms.Code:
-        return { parser: program }
+        return { parser: block }
       case terms.Expression:
       case terms.RawExpression:
         return { parser: expression }
