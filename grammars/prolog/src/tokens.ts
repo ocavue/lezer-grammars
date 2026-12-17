@@ -1,13 +1,31 @@
 import { ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { OPEN, PERCENT, SLASH, STAR } from './unicode.ts'
+import {
+  ASCII_LIMIT,
+  EXTRA_DIGITS,
+  HIGH_SURROGATE_START,
+  LOW_SURROGATE_START,
+  SURROGATE_END,
+  OPEN,
+  PERCENT,
+  SLASH,
+  STAR,
+} from './unicode.ts'
 
-const graphic = /[#$&*\-./:?@\\^\p{Sm}]/u
+const graphic = /[#$&*\-./:?@\\^+<=>~]/u
 const words = new Set(['is', 'mod', 'rem', 'div', 'rdiv', 'xor', 'as'])
 
 export const scan: ExternalTokenizer = new ExternalTokenizer((input) => {
-  const char = () => String.fromCharCode(input.next)
+  const char = () => {
+    const first = input.next
+    if (first >= HIGH_SURROGATE_START && first < LOW_SURROGATE_START) {
+      const second = input.peek(1)
+      if (second >= LOW_SURROGATE_START && second <= SURROGATE_END)
+        return String.fromCharCode(first, second)
+    }
+    return String.fromCharCode(first)
+  }
   const comment = () => input.next === SLASH && input.peek(1) === STAR
   if (comment()) {
     let depth = 0
@@ -24,12 +42,13 @@ export const scan: ExternalTokenizer = new ExternalTokenizer((input) => {
     return
   }
   let text = ''
-  if (/[\p{ID_Start}_]/u.test(char())) {
+  if (/[\p{XID_Start}_]/u.test(char())) {
     const variable = /[\p{Lu}_]/u.test(char())
     do {
-      text += char()
-      input.advance()
-    } while (/\p{ID_Continue}/u.test(char()))
+      const current = char()
+      text += current
+      input.advance(current.length)
+    } while (/\p{XID_Continue}/u.test(char()) || EXTRA_DIGITS.includes(char()))
     input.acceptToken(
       variable
         ? terms.Variable
@@ -41,16 +60,21 @@ export const scan: ExternalTokenizer = new ExternalTokenizer((input) => {
     )
     return
   }
+  if (input.next >= ASCII_LIMIT && /[\p{S}\p{Pc}\p{Pd}\p{Po}]/u.test(char())) {
+    input.advance(char().length)
+    input.acceptToken(input.next === OPEN ? terms.Functor : terms.Atom)
+    return
+  }
   if (char() === ';') {
     input.advance()
     input.acceptToken(terms.Operator)
     return
   }
-  if (char() === '|' || !graphic.test(char())) return
+  if (!graphic.test(char())) return
   do {
     text += char()
     input.advance()
-  } while (char() !== '|' && graphic.test(char()) && !comment())
+  } while (graphic.test(char()) && !comment())
   if (text === '.' && (input.next < 0 || input.next === PERCENT || comment() || /\s/u.test(char())))
     input.acceptToken(terms.End)
   else if (text === ':-') input.acceptToken(terms.ruleOp)

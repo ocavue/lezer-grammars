@@ -1,7 +1,8 @@
 @top Program { Clause* }
 @skip { space | Comment | BlockComment }
 
-Clause { (Directive | Query | sequence (Rule | DCG)?) End }
+Clause { term End }
+term { Directive | Query | sequence (Rule | DCG)? }
 Directive { ruleOp sequence }
 Query { queryOp sequence }
 Rule { ruleOp sequence }
@@ -11,7 +12,7 @@ Expression { (Compound | Atom | QuotedAtom | Variable | Number | String | List |
 @precedence { call }
 Compound { (Functor | QuotedAtom) !call "(" sequence? ")" }
 List { "[" (sequence ("|" Expression)?)? "]" }
-Group { "(" sequence ")" }
+Group { "(" term ")" }
 Braces { "{" sequence? "}" }
 
 @external tokens scan from "./tokens.ts" {
@@ -23,10 +24,14 @@ Braces { "{" sequence? "}" }
   space { @whitespace+ }
   Comment { "%" ![\n\r]* }
   Cut { "!" }
-  digits { @digit ("_"? @digit)* }
+  separator { "_" @whitespace* }
+  grouped<digit> { digit ((" " | separator)? digit)* }
+  digits { grouped<@digit> }
+  hex { $[0-9a-fA-F] }
+  quad { hex hex hex hex }
   Number {
-    "0'" ("\\" _ | _) |
-    "0x" $[0-9a-fA-F]+ | "0o" $[0-7]+ | "0b" $[01]+ |
+    "0'" ("\\u" quad | "\\U" quad quad | "\\" _ | _) |
+    "0x" hex (separator? hex)* | "0o" grouped<$[0-7]> | "0b" grouped<$[01]> |
     digits ("'" $[a-zA-Z0-9]+ | "r" digits | ("." digits)? ($[eE] $[+\-]? digits)?)
   }
   QuotedAtom { "'" (!['\\\r\n] | "''" | "\\" _)* "'" }
