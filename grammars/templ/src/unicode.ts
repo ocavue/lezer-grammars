@@ -1,0 +1,14 @@
+export const TAB = 9
+export const LF = 10
+export const CR = 13
+export const SPACE = 32
+export const OPEN = 123
+export const CLOSE = 125
+export const LT = 60
+export const SLASH = 47
+export const AT = 64
+export const STAR = 42
+export const DOT = 46
+export const PAREN = 40
+export const BRACKET = 91
+export const BANG = 33

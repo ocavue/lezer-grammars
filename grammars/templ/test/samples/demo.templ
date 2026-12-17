@@ -1,0 +1,27 @@
+package library
+
+import "strings"
+
+type Book struct {
+	Title string
+	URL string
+}
+
+templ Shelf(books []Book) {
+	<section class="shelf">
+		<h2>Reading list</h2>
+		if len(books) == 0 {
+			<p>No books yet.</p>
+		} else {
+			<ul>
+				for _, book := range books {
+					<li>@Link(book)</li>
+				}
+			</ul>
+		}
+	</section>
+}
+
+templ Link(book Book) {
+	<a href={ book.URL }>{ strings.TrimSpace(book.Title) }</a>
+}
