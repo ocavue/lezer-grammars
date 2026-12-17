@@ -14,3 +14,5 @@ export const COLON = 58
 export const DOT = 46
 export const PAREN = 40
 export const BRACKET = 91
+export const HASH = 35
+export const QUOTE = 34

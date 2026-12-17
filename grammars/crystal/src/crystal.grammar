@@ -1,6 +1,8 @@
 @top Program { body }
 
-@skip { space | Comment }
+@context trackContext from "./tokens.ts"
+
+@skip { space | lineContinuation | Comment | HeredocBody }
 body { separator* (Statement separator+)* Statement? }
 separator { newline | ";" }
 Statement { part+ }
@@ -25,8 +27,8 @@ Block { doKeyword body End }
 
 atom {
   MacroVariable | VariableName | TypeName | InstanceVariable | ClassVariable | GlobalVariable |
-  MethodName | PropertyName | Keyword | Self | Bool | Nil | Number | Char | Symbol |
-  String | Regex | PercentString | Command | Heredoc |
+  MethodName | PropertyName | Keyword | Self | Bool | Nil | Number | Char | Symbol | wordSymbol | SymbolString |
+  String | Regex | PercentString | Command | HeredocStart |
   ParenthesizedExpression | ArrayLiteral | IndexExpression | BraceExpression | Annotation | MacroExpression |
   Operator | "." | "," | ":" | "::" | "=>" | "->"
 }
@@ -42,11 +44,24 @@ MacroStatement { MacroStart (atom | separator | funKeyword | defKeyword | classK
 
 Interpolation { InterpolationStart body "}" }
 @skip {} {
-  String { StringStart (StringContent | Escape | Interpolation)* Quote }
+  String { StringStart stringPart* Quote }
+  SymbolString[@name=Symbol] { symbolStart stringPart* Quote }
+  Regex { regexStart stringPart* Quote }
+  PercentString { percentStart stringPart* Quote }
+  Command { commandStart stringPart* Quote }
+  HeredocBody { heredocBodyStart (StringContent | Escape | Interpolation)* HeredocEnd }
+  stringPart { StringContent | Escape | Interpolation | nestOpen stringPart* nestClose }
 }
 
+@external tokens heredocs from "./tokens.ts" { heredocBodyStart, lineContinuation }
+@external tokens content from "./tokens.ts" {
+  StringContent, Escape, InterpolationStart, Quote, HeredocEnd,
+  nestOpen[@name=StringContent], nestClose[@name=StringContent]
+}
 @external tokens literals from "./tokens.ts" {
-  IndexStart, Regex, PercentString, Command, Heredoc, MacroOpen, MacroStart, MacroEnd
+  IndexStart, MacroOpen, MacroStart, MacroEnd, HeredocStart, Symbol, StringStart,
+  symbolStart[@name=StringStart], regexStart[@name=StringStart],
+  percentStart[@name=StringStart], commandStart[@name=StringStart]
 }
 @external tokens names from "./tokens.ts" {
   VariableName, TypeName, MethodName, PropertyName, Keyword, Self, Bool, Nil, End,
@@ -56,18 +71,11 @@ Interpolation { InterpolationStart body "}" }
   caseKeyword[@name=Keyword], selectKeyword[@name=Keyword], beginKeyword[@name=Keyword],
   doKeyword[@name=Keyword]
 }
-@local tokens {
-  InterpolationStart { "#{" }
-  Escape { "\\" _ }
-  Quote { '"' }
-  @else StringContent
-}
 @tokens {
   "(" ")" "{" "}" "[" "]" "@[" "." "," ":" "::" "=>" "->" ";"
   MacroVariable { "@@" | "@" | "$" }
   @precedence { "@[", InstanceVariable, ClassVariable, GlobalVariable, MacroVariable }
-  StringStart { '"' }
-  space { $[ \t\r\u{B}\u{C}\u{FEFF}]+ | "\\" "\r"? "\n" }
+  space { $[ \t\r\u{B}\u{C}\u{FEFF}]+ }
   newline { "\n" }
   Comment { "#" ![\n\r]* }
   word { $[a-zA-Z_\u{80}-\u{FEFE}] $[a-zA-Z_0-9\u{80}-\u{FEFE}]* }
@@ -75,14 +83,14 @@ Interpolation { InterpolationStart body "}" }
   ClassVariable { "@@" word }
   GlobalVariable { "$" (word | @digit+ "?"? | $[~?]) }
   Char { "'" (!['\\\n] | "\\" ![\n])* "'" }
-  Symbol { ":" (word $[?!]? | '"' (!["\\] | "\\" _)* '"') }
+  wordSymbol[@name=Symbol] { ":" word $[?!]? }
   digits { @digit $[0-9_]* }
   Number {
     ("0x" $[0-9a-fA-F_]+ | "0o" $[0-7_]+ | "0b" $[01_]+ |
       digits ("." digits)? ($[eE] $[+\-]? digits)?) ("_"? $[iuf] @digit+)?
   }
   Operator { "..." | ".." | $[+\-*/%<>=!~^&|?\\]+ }
-  @precedence { Symbol, ":" }
+  @precedence { wordSymbol, ":" }
   @precedence { "=>", "->", space, Operator, "." }
 }
 @external propSource crystalHighlighting from "./highlight.ts"

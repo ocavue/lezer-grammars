@@ -1,0 +1,95 @@
+ 1 │ def usage(name : String)
+   │ └─┤ └───┤│└──┤ │ └────┤└─ ")" · punctuation             in Program › Statement › Def › Statement › ParenthesizedExpression
+   │   │     ││   │ │      └── TypeName · typeName           in Program › Statement › Def › Statement › ParenthesizedExpression › Statement
+   │   │     ││   │ └───────── ":" · punctuation             in Program › Statement › Def › Statement › ParenthesizedExpression › Statement
+   │   │     ││   └─────────── VariableName · variableName   in Program › Statement › Def › Statement › ParenthesizedExpression › Statement
+   │   │     │└─────────────── "(" · punctuation             in Program › Statement › Def › Statement › ParenthesizedExpression
+   │   │     └──────────────── MethodName · variableName     in Program › Statement › Def › Statement
+   │   └────────────────────── Keyword · keyword             in Program › Statement › Def
+ 2 │   puts(<<-HELP)
+   │   └──┤│└─────┤└─ ")" · punctuation           in Program › Statement › Def › Statement › ParenthesizedExpression
+   │      ││      └── HeredocStart · string       in Program › Statement › Def › Statement › ParenthesizedExpression › Statement
+   │      │└───────── "(" · punctuation           in Program › Statement › Def › Statement › ParenthesizedExpression
+   │      └────────── MethodName · variableName   in Program › Statement › Def › Statement
+ 3 │     Usage: #{name} [options]\tfiles
+   │ └─────────┤└┤└──┤│└────────┤└┤└───┴─ StringContent · string             in Program › Statement › Def › HeredocBody
+   │           │ │   ││         │ └────── Escape · string2                   in Program › Statement › Def › HeredocBody
+   │           │ │   ││         └──────── StringContent · string             in Program › Statement › Def › HeredocBody
+   │           │ │   │└────────────────── "}" · punctuation                  in Program › Statement › Def › HeredocBody › Interpolation
+   │           │ │   └─────────────────── VariableName · variableName        in Program › Statement › Def › HeredocBody › Interpolation › Statement
+   │           │ └─────────────────────── InterpolationStart · punctuation   in Program › Statement › Def › HeredocBody › Interpolation
+   │           └───────────────────────── StringContent · string             in Program › Statement › Def › HeredocBody
+ 4 │     It's "quoted" here
+   │ └────────────────────┴─ StringContent · string
+   │                         in Program › Statement › Def › HeredocBody
+ 5 │     HELP
+   │ └──────┴─ HeredocEnd · string
+   │           in Program › Statement › Def › HeredocBody
+ 6 │   banner = <<-TEXT.strip
+   │   └────┤ │ └─────┤│└───┴─ PropertyName · propertyName
+   │        │ │       │└────── "." · punctuation
+   │        │ │       └─────── HeredocStart · string
+   │        │ └─────────────── Operator · operator
+   │        └───────────────── VariableName · variableName
+   │                           in Program › Statement › Def › Statement
+ 7 │       padded
+   │ └──────────┴─ StringContent · string
+   │               in Program › Statement › Def › HeredocBody
+ 8 │     TEXT
+   │ └──────┴─ HeredocEnd · string
+   │           in Program › Statement › Def › HeredocBody
+ 9 │   banner
+   │   └────┴─ VariableName · variableName
+   │           in Program › Statement › Def › Statement
+10 │ end
+   │ └─┴─ End · keyword
+   │      in Program › Statement › Def
+11 │
+12 │ assert_same(<<-LEFT, <<-RIGHT)
+   │ └─────────┤│└─────┤│ └──────┤└─ ")" · punctuation           in Program › Statement › ParenthesizedExpression
+   │           ││      ││        └── HeredocStart · string       in Program › Statement › ParenthesizedExpression › Statement
+   │           ││      │└─────────── "," · punctuation           in Program › Statement › ParenthesizedExpression › Statement
+   │           ││      └──────────── HeredocStart · string       in Program › Statement › ParenthesizedExpression › Statement
+   │           │└─────────────────── "(" · punctuation           in Program › Statement › ParenthesizedExpression
+   │           └──────────────────── MethodName · variableName   in Program › Statement
+13 │   left's #{[1, 2].join(", ")}
+   │ └───────┤└┤│││ │││└──┤││└┤││└─ "}" · punctuation                  in Program › HeredocBody › Interpolation
+   │         │ ││││ │││   │││ ││└── ")" · punctuation                  in Program › HeredocBody › Interpolation › Statement › ParenthesizedExpression
+   │         │ ││││ │││   │││ │└─── Quote · string                     in Program › HeredocBody › Interpolation › Statement › ParenthesizedExpression › Statement › String
+   │         │ ││││ │││   │││ └──── StringContent · string             in Program › HeredocBody › Interpolation › Statement › ParenthesizedExpression › Statement › String
+   │         │ ││││ │││   ││└────── StringStart · string               in Program › HeredocBody › Interpolation › Statement › ParenthesizedExpression › Statement › String
+   │         │ ││││ │││   │└─────── "(" · punctuation                  in Program › HeredocBody › Interpolation › Statement › ParenthesizedExpression
+   │         │ ││││ │││   └──────── PropertyName · propertyName        in Program › HeredocBody › Interpolation › Statement
+   │         │ ││││ ││└──────────── "." · punctuation                  in Program › HeredocBody › Interpolation › Statement
+   │         │ ││││ │└───────────── "]" · punctuation                  in Program › HeredocBody › Interpolation › Statement › ArrayLiteral
+   │         │ ││││ └────────────── Number · number                    in Program › HeredocBody › Interpolation › Statement › ArrayLiteral › Statement
+   │         │ │││└──────────────── "," · punctuation                  in Program › HeredocBody › Interpolation › Statement › ArrayLiteral › Statement
+   │         │ ││└───────────────── Number · number                    in Program › HeredocBody › Interpolation › Statement › ArrayLiteral › Statement
+   │         │ │└────────────────── "[" · punctuation                  in Program › HeredocBody › Interpolation › Statement › ArrayLiteral
+   │         │ └─────────────────── InterpolationStart · punctuation   in Program › HeredocBody › Interpolation
+   │         └───────────────────── StringContent · string             in Program › HeredocBody
+14 │   LEFT
+   │ └────┴─ HeredocEnd · string
+   │         in Program › HeredocBody
+15 │   right's LEFT
+   │ └────────────┴─ StringContent · string
+   │                 in Program › HeredocBody
+16 │   RIGHT
+   │ └─────┴─ HeredocEnd · string
+   │          in Program › HeredocBody
+17 │
+18 │ raw = <<-'RAW TEXT'
+   │ └─┤ │ └───────────┴─ HeredocStart · string
+   │   │ └─────────────── Operator · operator
+   │   └───────────────── VariableName · variableName
+   │                      in Program › Statement
+19 │   #{kept} \n
+   │ └──────────┴─ StringContent · string
+   │               in Program › HeredocBody
+20 │   RAW TEXT
+   │ └────────┴─ HeredocEnd · string
+   │             in Program › HeredocBody
+21 │ puts raw
+   │ └──┤ └─┴─ VariableName · variableName
+   │    └───── VariableName · variableName
+   │           in Program › Statement
