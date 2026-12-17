@@ -15,6 +15,9 @@ export const SPACE_TEXT = ' '
 export const BRACKET = 91
 export const BRACKET_CLOSE = 93
 export const COMPONENT_PREFIX = '$1X'
-export const REGEX_PREFIX = '([{:;,=!?&|^~%*<>'
+export const REGEX_PREFIX = '([{:;,=?&|^~%*<>+-/'
 export const LINE_BREAK = '\n'
 export const DOT = 46
+export const BANG = 33
+export const PLUS = 43
+export const MINUS = 45

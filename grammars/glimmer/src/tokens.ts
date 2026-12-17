@@ -17,6 +17,9 @@ import {
   TAB,
   REGEX_PREFIX,
   DOT,
+  BANG,
+  PLUS,
+  MINUS,
   BRACKET,
   BRACKET_CLOSE,
 } from './unicode.ts'
@@ -99,6 +102,10 @@ export const script: ExternalTokenizer = new ExternalTokenizer((input) => {
         input.advance()
       }
       canStartRegex = !afterDot && expressionKeywords.has(name)
+    } else if (c === BANG) {
+      input.advance()
+    } else if ((c === PLUS || c === MINUS) && input.peek(1) === c) {
+      input.advance(2)
     } else {
       input.advance()
       canStartRegex = REGEX_PREFIX.includes(String.fromCharCode(c))
