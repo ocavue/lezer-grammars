@@ -1,0 +1,16 @@
+default xml namespace = "urn:books";
+var book:XML = <book id={id}><title>{name}</title><!--end--></book>;
+var list:XMLList = <><a/><b/></>;
+var found:XMLList = book..ns::item.(@id == id);
+if (a < b && b > c) show(found.@*);
+var note:XML = <note><![CDATA[a < b]]>Hello {user}</note>;
+var a:XML = <节点/>;
+trace(a);
+var ok:int = 1;
+var item:XML = <図:本 属性="値" {key}={value}><?pi ok?></図:本>;
+var z:XML = <a {key}="v"/>;
+var dynamicTag:XML = <{tag} {key}="v"><?empty?></{tag}>;
+trace(z);
+var pi:XML = <?pi ok?>;
+var view:XML = <a {attrs} path="x\"/>;
+var glyph:XML = <𐀀 名="x"/>;
