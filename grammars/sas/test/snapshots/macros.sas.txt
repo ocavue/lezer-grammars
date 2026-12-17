@@ -1,0 +1,71 @@
+ 1 │ %macro report(ds,limit=5);
+   │ └────┤ └────┤│└┤│└───┤│││└─ ";" · punctuation           in Program › MacroDefinition
+   │      │      ││ ││    │││└── ")" · punctuation           in Program › MacroDefinition › Parenthesized
+   │      │      ││ ││    ││└─── Number · number             in Program › MacroDefinition › Parenthesized
+   │      │      ││ ││    │└──── Operator · operator         in Program › MacroDefinition › Parenthesized
+   │      │      ││ ││    └───── Identifier · variableName   in Program › MacroDefinition › Parenthesized
+   │      │      ││ │└────────── "," · punctuation           in Program › MacroDefinition › Parenthesized
+   │      │      ││ └─────────── Identifier · variableName   in Program › MacroDefinition › Parenthesized
+   │      │      │└───────────── "(" · punctuation           in Program › MacroDefinition › Parenthesized
+   │      │      └────────────── Identifier · variableName   in Program › MacroDefinition › MacroName
+   │      └───────────────────── MacroKeyword · keyword      in Program › MacroDefinition
+ 2 │   %local label;
+   │   └────┤ └───┤└─ ";" · punctuation
+   │        │     └── Keyword · keyword
+   │        └──────── MacroDirective · keyword
+   │                  in Program › MacroDefinition › Statement
+ 3 │   %let label=%upcase(&ds.);
+   │   └──┤ └───┤│└─────┤│└──┤│└─ ";" · punctuation               in Program › MacroDefinition › Statement
+   │      │     ││      ││   │└── ")" · punctuation               in Program › MacroDefinition › Statement › MacroCall › Arguments
+   │      │     ││      ││   └─── MacroVariable · variableName2   in Program › MacroDefinition › Statement › MacroCall › Arguments
+   │      │     ││      │└─────── "(" · punctuation               in Program › MacroDefinition › Statement › MacroCall › Arguments
+   │      │     ││      └──────── MacroNameRef · variableName     in Program › MacroDefinition › Statement › MacroCall
+   │      │     │└─────────────── Operator · operator             in Program › MacroDefinition › Statement
+   │      │     └──────────────── Keyword · keyword               in Program › MacroDefinition › Statement
+   │      └────────────────────── MacroDirective · keyword        in Program › MacroDefinition › Statement
+ 4 │   %if &limit gt 0 %then %do;
+   │   └─┤ └────┤ └┤ │ └───┤ └─┤└─ ";" · punctuation
+   │     │      │  │ │     │   └── MacroDirective · keyword
+   │     │      │  │ │     └────── MacroDirective · keyword
+   │     │      │  │ └──────────── Number · number
+   │     │      │  └────────────── Keyword · keyword
+   │     │      └───────────────── MacroVariable · variableName2
+   │     └──────────────────────── MacroDirective · keyword
+   │                               in Program › MacroDefinition › Statement
+ 5 │     proc print data=&ds(obs=&limit);
+   │     └──┤ └───┤ └──┤│└─┤│└─┤│└────┤│└─ ";" · punctuation               in Program › MacroDefinition › ProcStep › ProcStatement
+   │        │     │    ││  ││  ││     │└── ")" · punctuation               in Program › MacroDefinition › ProcStep › ProcStatement › Parenthesized
+   │        │     │    ││  ││  ││     └─── MacroVariable · variableName2   in Program › MacroDefinition › ProcStep › ProcStatement › Parenthesized
+   │        │     │    ││  ││  │└───────── Operator · operator             in Program › MacroDefinition › ProcStep › ProcStatement › Parenthesized
+   │        │     │    ││  ││  └────────── Identifier · variableName       in Program › MacroDefinition › ProcStep › ProcStatement › Parenthesized
+   │        │     │    ││  │└───────────── "(" · punctuation               in Program › MacroDefinition › ProcStep › ProcStatement › Parenthesized
+   │        │     │    ││  └────────────── MacroVariable · variableName2   in Program › MacroDefinition › ProcStep › ProcStatement
+   │        │     │    │└───────────────── Operator · operator             in Program › MacroDefinition › ProcStep › ProcStatement
+   │        │     │    └────────────────── Identifier · variableName       in Program › MacroDefinition › ProcStep › ProcStatement
+   │        │     └─────────────────────── Identifier · variableName       in Program › MacroDefinition › ProcStep › ProcStatement › ProcedureName
+   │        └───────────────────────────── ProcKeyword · keyword           in Program › MacroDefinition › ProcStep › ProcStatement
+ 6 │       title "Top &limit in &label.";
+   │       └───┤ └─────────────────────┤└─ ";" · punctuation
+   │           │                       └── String · string
+   │           └────────────────────────── Keyword · keyword
+   │                                       in Program › MacroDefinition › ProcStep › Statement
+ 7 │     run;
+   │     └─┤└─ ";" · punctuation
+   │       └── RunKeyword · keyword
+   │           in Program › MacroDefinition › ProcStep › RunStatement
+ 8 │   %end;
+   │   └──┤└─ ";" · punctuation
+   │      └── MacroDirective · keyword
+   │          in Program › MacroDefinition › Statement
+ 9 │ %mend report;
+   │ └───┤ └────┤└─ ";" · punctuation
+   │     │      └── Identifier · variableName
+   │     └───────── MendKeyword · keyword
+   │                in Program › MacroDefinition
+10 │ %report(sashelp.class)
+   │ └─────┤│└─────┤│└───┤└─ ")" · punctuation             in Program › MacroCall › Arguments
+   │       ││      ││    └── Keyword · keyword             in Program › MacroCall › Arguments
+   │       ││      │└─────── "." · punctuation             in Program › MacroCall › Arguments
+   │       ││      └──────── Identifier · variableName     in Program › MacroCall › Arguments
+   │       │└─────────────── "(" · punctuation             in Program › MacroCall › Arguments
+   │       └──────────────── MacroNameRef · variableName   in Program › MacroCall

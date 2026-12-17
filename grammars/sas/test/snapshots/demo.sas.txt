@@ -1,0 +1,139 @@
+ 1 │ %let target=120;
+   │ └──┤ └────┤│└─┤└─ ";" · punctuation
+   │    │      ││  └── Number · number
+   │    │      │└───── Operator · operator
+   │    │      └────── Identifier · variableName
+   │    └───────────── MacroDirective · keyword
+   │                   in Program › Statement
+ 2 │
+ 3 │ data work.orders;
+   │ └──┤ └──┤│└────┤└─ ";" · punctuation
+   │    │    ││     └── Identifier · variableName
+   │    │    │└──────── "." · punctuation
+   │    │    └───────── Identifier · variableName
+   │    └────────────── DataKeyword · keyword
+   │                    in Program › DataStep › DataStatement
+ 4 │   length store $12;
+   │   └────┤ └───┤ │└┤└─ ";" · punctuation
+   │        │     │ │ └── Number · number
+   │        │     │ └──── "$" · punctuation
+   │        │     └────── Identifier · variableName
+   │        └──────────── Keyword · keyword
+   │                      in Program › DataStep › Statement
+ 5 │   input store $ units price;
+   │   └───┤ └───┤ │ └───┤ └───┤└─ ";" · punctuation
+   │       │     │ │     │     └── Identifier · variableName
+   │       │     │ │     └──────── Identifier · variableName
+   │       │     │ └────────────── "$" · punctuation
+   │       │     └──────────────── Identifier · variableName
+   │       └────────────────────── Keyword · keyword
+   │                               in Program › DataStep › Statement
+ 6 │   revenue = units * price;
+   │   └─────┤ │ └───┤ │ └───┤└─ ";" · punctuation
+   │         │ │     │ │     └── Identifier · variableName
+   │         │ │     │ └──────── Star · operator
+   │         │ │     └────────── Identifier · variableName
+   │         │ └──────────────── Operator · operator
+   │         └────────────────── Identifier · variableName
+   │                             in Program › DataStep › Statement
+ 7 │   format revenue dollar8.2;
+   │   └────┤ └─────┤ └─────┤└┤└─ ";" · punctuation
+   │        │       │       │ └── Number · number
+   │        │       │       └──── Identifier · variableName
+   │        │       └──────────── Identifier · variableName
+   │        └──────────────────── Keyword · keyword
+   │                              in Program › DataStep › Statement
+ 8 │   datalines;
+   │   └───────┤└─ ";" · punctuation
+   │           └── LinesKeyword · keyword
+   │               in Program › DataStep › InlineData
+ 9 │ West 7 14.50
+   │ └──────────┴─ DataText · string
+   │               in Program › DataStep › InlineData
+10 │ North 5 28.00
+   │ └───────────┴─ DataText · string
+   │                in Program › DataStep › InlineData
+11 │ West 9 12.00
+   │ └──────────┴─ DataText · string
+   │               in Program › DataStep › InlineData
+12 │ North 6 22.50
+   │ └───────────┴─ DataText · string
+   │                in Program › DataStep › InlineData
+13 │ ;
+   │ └─ ";" · punctuation
+   │    in Program › DataStep › InlineData
+14 │ run;
+   │ └─┤└─ ";" · punctuation
+   │   └── RunKeyword · keyword
+   │       in Program › DataStep › RunStatement
+15 │
+16 │ proc means data=work.orders nway noprint;
+   │ └──┤ └───┤ └──┤│└──┤│└────┤ └──┤ └─────┤└─ ";" · punctuation           in Program › ProcStep › ProcStatement
+   │    │     │    ││   ││     │    │       └── Keyword · keyword           in Program › ProcStep › ProcStatement
+   │    │     │    ││   ││     │    └────────── Identifier · variableName   in Program › ProcStep › ProcStatement
+   │    │     │    ││   ││     └─────────────── Identifier · variableName   in Program › ProcStep › ProcStatement
+   │    │     │    ││   │└───────────────────── "." · punctuation           in Program › ProcStep › ProcStatement
+   │    │     │    ││   └────────────────────── Identifier · variableName   in Program › ProcStep › ProcStatement
+   │    │     │    │└────────────────────────── Operator · operator         in Program › ProcStep › ProcStatement
+   │    │     │    └─────────────────────────── Identifier · variableName   in Program › ProcStep › ProcStatement
+   │    │     └──────────────────────────────── Identifier · variableName   in Program › ProcStep › ProcStatement › ProcedureName
+   │    └────────────────────────────────────── ProcKeyword · keyword       in Program › ProcStep › ProcStatement
+17 │   class store;
+   │   └───┤ └───┤└─ ";" · punctuation
+   │       │     └── Identifier · variableName
+   │       └──────── Keyword · keyword
+   │                 in Program › ProcStep › Statement
+18 │   var revenue;
+   │   └─┤ └─────┤└─ ";" · punctuation
+   │     │       └── Identifier · variableName
+   │     └────────── Keyword · keyword
+   │                 in Program › ProcStep › Statement
+19 │   output out=work.totals sum=total;
+   │   └────┤ └─┤│└──┤│└────┤ └─┤│└───┤└─ ";" · punctuation
+   │        │   ││   ││     │   ││    └── Identifier · variableName
+   │        │   ││   ││     │   │└─────── Operator · operator
+   │        │   ││   ││     │   └──────── Identifier · variableName
+   │        │   ││   ││     └──────────── Identifier · variableName
+   │        │   ││   │└────────────────── "." · punctuation
+   │        │   ││   └─────────────────── Identifier · variableName
+   │        │   │└─────────────────────── Operator · operator
+   │        │   └──────────────────────── Keyword · keyword
+   │        └──────────────────────────── Keyword · keyword
+   │                                      in Program › ProcStep › Statement
+20 │ run;
+   │ └─┤└─ ";" · punctuation
+   │   └── RunKeyword · keyword
+   │       in Program › ProcStep › RunStatement
+21 │
+22 │ proc print data=work.totals noobs;
+   │ └──┤ └───┤ └──┤│└──┤│└────┤ └───┤└─ ";" · punctuation           in Program › ProcStep › ProcStatement
+   │    │     │    ││   ││     │     └── Identifier · variableName   in Program › ProcStep › ProcStatement
+   │    │     │    ││   ││     └──────── Identifier · variableName   in Program › ProcStep › ProcStatement
+   │    │     │    ││   │└────────────── "." · punctuation           in Program › ProcStep › ProcStatement
+   │    │     │    ││   └─────────────── Identifier · variableName   in Program › ProcStep › ProcStatement
+   │    │     │    │└─────────────────── Operator · operator         in Program › ProcStep › ProcStatement
+   │    │     │    └──────────────────── Identifier · variableName   in Program › ProcStep › ProcStatement
+   │    │     └───────────────────────── Identifier · variableName   in Program › ProcStep › ProcStatement › ProcedureName
+   │    └─────────────────────────────── ProcKeyword · keyword       in Program › ProcStep › ProcStatement
+23 │   where total >= &target;
+   │   └───┤ └───┤ └┤ └─────┤└─ ";" · punctuation
+   │       │     │  │       └── MacroVariable · variableName2
+   │       │     │  └────────── Operator · operator
+   │       │     └───────────── Identifier · variableName
+   │       └─────────────────── Keyword · keyword
+   │                            in Program › ProcStep › Statement
+24 │   var store total;
+   │   └─┤ └───┤ └───┤└─ ";" · punctuation
+   │     │     │     └── Identifier · variableName
+   │     │     └──────── Identifier · variableName
+   │     └────────────── Keyword · keyword
+   │                     in Program › ProcStep › Statement
+25 │   title "Stores reaching &target";
+   │   └───┤ └───────────────────────┤└─ ";" · punctuation
+   │       │                         └── String · string
+   │       └──────────────────────────── Keyword · keyword
+   │                                     in Program › ProcStep › Statement
+26 │ run;
+   │ └─┤└─ ";" · punctuation
+   │   └── RunKeyword · keyword
+   │       in Program › ProcStep › RunStatement
