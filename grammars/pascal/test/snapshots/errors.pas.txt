@@ -1,0 +1,40 @@
+1 │ program Broken;
+  │ └─────┤ └────┤└─ ";" · punctuation
+  │       │      └── Namespace · namespace
+  │       └───────── ProgramKw · keyword
+  │                  in Document › Program
+2 │ var X: Integer;
+  │ └─┤ ││ └─────┤└─ ";" · punctuation                      in Document › Program › VarSection › VariableDeclaration
+  │   │ ││       └── TypeName · typeName                    in Document › Program › VarSection › VariableDeclaration
+  │   │ │└────────── ":" · punctuation                      in Document › Program › VarSection › VariableDeclaration
+  │   │ └─────────── Definition · variableName.definition   in Document › Program › VarSection › VariableDeclaration
+  │   └───────────── VarKw · keyword                        in Document › Program › VarSection
+3 │ begin
+  │ └───┴─ BeginKw · keyword
+  │        in Document › Program › Block
+4 │   X := ;
+  │   │ └┤ └─ ";" · punctuation             in Document › Program › Block
+  │   │  │ └─ ⚠                             in Document › Program › Block › Assignment
+  │   │  └─── AssignOp · operator           in Document › Program › Block › Assignment
+  │   └────── VariableName · variableName   in Document › Program › Block › Assignment
+5 │   X := 3;
+  │   │ └┤ │└─ ";" · punctuation             in Document › Program › Block
+  │   │  │ └── Number · number               in Document › Program › Block › Assignment
+  │   │  └──── AssignOp · operator           in Document › Program › Block › Assignment
+  │   └─────── VariableName · variableName   in Document › Program › Block › Assignment
+6 │   WriteLn(1 + );
+  │   └─────┤││ │ │└─ ";" · punctuation             in Document › Program › Block
+  │         │││ │ └── ")" · punctuation             in Document › Program › Block › CallStatement › ArgumentList
+  │         │││ │ └── ⚠                             in Document › Program › Block › CallStatement › ArgumentList › Argument › SumExpression
+  │         │││ └──── AddOp · operator              in Document › Program › Block › CallStatement › ArgumentList › Argument › SumExpression
+  │         ││└────── Number · number               in Document › Program › Block › CallStatement › ArgumentList › Argument › SumExpression
+  │         │└─────── "(" · punctuation             in Document › Program › Block › CallStatement › ArgumentList
+  │         └──────── VariableName · variableName   in Document › Program › Block › CallStatement
+7 │   WriteLn(X)
+  │   └─────┤││└─ ")" · punctuation             in Document › Program › Block › CallStatement › ArgumentList
+  │         ││└── VariableName · variableName   in Document › Program › Block › CallStatement › ArgumentList › Argument
+  │         │└─── "(" · punctuation             in Document › Program › Block › CallStatement › ArgumentList
+  │         └──── VariableName · variableName   in Document › Program › Block › CallStatement
+8 │ end.
+  │ └─┤└─ "." · punctuation   in Document › Program
+  │   └── EndKw · keyword     in Document › Program › Block

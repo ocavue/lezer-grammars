@@ -1,0 +1,66 @@
+ 1 │ package storage
+   │ └─────┤ └─────┴─ VariableName · variableName
+   │       └───────── PackageKeyword · keyword
+   │                  in SourceFile › Statement › PackageDeclaration
+ 2 │
+ 3 │ Id :: distinct u64
+   │ └┤ └┤ └──────┤ └─┴─ TypeName · typeName                            in SourceFile › Statement › Declaration
+   │  │  │        └───── Keyword · keyword                              in SourceFile › Statement › Declaration
+   │  │  └────────────── Define · operator                              in SourceFile › Statement › Declaration › Binding
+   │  └───────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+ 4 │ State :: enum { Open, Closed }
+   │ └───┤ └┤ └──┤ │ └──┤│ └────┤ └─ "}" · punctuation                              in SourceFile › Statement › Declaration › Block
+   │     │  │    │ │    ││      └─── VariableName · variableName                    in SourceFile › Statement › Declaration › Block › Statement
+   │     │  │    │ │    │└────────── "," · punctuation                              in SourceFile › Statement › Declaration › Block › Statement
+   │     │  │    │ │    └─────────── VariableName · variableName                    in SourceFile › Statement › Declaration › Block › Statement
+   │     │  │    │ └──────────────── "{" · punctuation                              in SourceFile › Statement › Declaration › Block
+   │     │  │    └────────────────── AggregateKeyword · keyword                     in SourceFile › Statement › Declaration › Aggregate
+   │     │  └─────────────────────── Define · operator                              in SourceFile › Statement › Declaration › Binding
+   │     └────────────────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+ 5 │ Flags :: bit_set[State]
+   │ └───┤ └┤ └─────┤│└───┤└─ "]" · punctuation                              in SourceFile › Statement › Declaration › Brackets
+   │     │  │       ││    └── VariableName · variableName                    in SourceFile › Statement › Declaration › Brackets
+   │     │  │       │└─────── "[" · punctuation                              in SourceFile › Statement › Declaration › Brackets
+   │     │  │       └──────── Keyword · keyword                              in SourceFile › Statement › Declaration
+   │     │  └──────────────── Define · operator                              in SourceFile › Statement › Declaration › Binding
+   │     └─────────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+ 6 │ Value :: union { int, string }
+   │ └───┤ └┤ └───┤ │ └─┤│ └────┤ └─ "}" · punctuation                              in SourceFile › Statement › Declaration › Block
+   │     │  │     │ │   ││      └─── TypeName · typeName                            in SourceFile › Statement › Declaration › Block › Statement
+   │     │  │     │ │   │└────────── "," · punctuation                              in SourceFile › Statement › Declaration › Block › Statement
+   │     │  │     │ │   └─────────── TypeName · typeName                            in SourceFile › Statement › Declaration › Block › Statement
+   │     │  │     │ └─────────────── "{" · punctuation                              in SourceFile › Statement › Declaration › Block
+   │     │  │     └───────────────── AggregateKeyword · keyword                     in SourceFile › Statement › Declaration › Aggregate
+   │     │  └─────────────────────── Define · operator                              in SourceFile › Statement › Declaration › Binding
+   │     └────────────────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+ 7 │ Table :: struct {
+   │ └───┤ └┤ └────┤ └─ "{" · punctuation                              in SourceFile › Statement › Declaration › Block
+   │     │  │      └─── AggregateKeyword · keyword                     in SourceFile › Statement › Declaration › Aggregate
+   │     │  └────────── Define · operator                              in SourceFile › Statement › Declaration › Binding
+   │     └───────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+ 8 │     entries: map[Id]Value,
+   │     └─────┤│ └─┤│└┤│└───┤└─ "," · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │           ││   ││ ││    └── VariableName · variableName                    in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │           ││   ││ │└─────── "]" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › Brackets
+   │           ││   ││ └──────── VariableName · variableName                    in SourceFile › Statement › Declaration › Block › Statement › Declaration › Brackets
+   │           ││   │└────────── "[" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › Brackets
+   │           ││   └─────────── Keyword · keyword                              in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │           │└─────────────── ":" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+   │           └──────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+ 9 │     history: [dynamic]State,
+   │     └─────┤│ │└─────┤│└───┤└─ "," · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │           ││ │      ││    └── VariableName · variableName                    in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │           ││ │      │└─────── "]" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › Brackets
+   │           ││ │      └──────── Keyword · keyword                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › Brackets
+   │           ││ └─────────────── "[" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › Brackets
+   │           │└───────────────── ":" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+   │           └────────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+10 │     next: ^Table,
+   │     └──┤│ │└───┤└─ "," · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │        ││ │    └── VariableName · variableName                    in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │        ││ └─────── Operator · operator                            in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │        │└───────── ":" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+   │        └────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+11 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › Statement › Declaration › Block
