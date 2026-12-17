@@ -17,3 +17,4 @@ export const HASH = 35
 export const DOT = 46
 export const AMP = 38
 export const RIGHT = 41
+export const COMMA = 44

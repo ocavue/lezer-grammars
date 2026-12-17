@@ -9,15 +9,19 @@ statement {
 }
 
 Group { selectorStart Selector body }
-Selector { (ClassSelector | IdSelector | PseudoSelector | ParentSelector | atom)+ }
+Selector { selectorAtom+ }
+selectorAtom { ClassSelector | IdSelector | PseudoSelector | ParentSelector | SelectorParens | value }
+SelectorParens[@name=Parens] { "(" (selectorAtom | newline | ";")* ")" }
 Function { functionStart FunctionName Params body }
 Params { "(" contents ")" }
 Each { eachStart Keyword Expression body }
 If { ifStart Keyword Expression? body }
 AtRule { AtKeyword Expression? body }
 Assignment { VariableName AssignOp Expression? }
-Property { propertyStart PropertyName (propertyColon newline?)? Expression }
-PropertyName { PropertyPart (join Interpolation)* }
+Property { propertyStart PropertyName (propertyColon newline?)? propertyExpression }
+propertyExpression[@name=Expression] { atom (atom | continuedComma newline atom)* }
+PropertyName { part (join part)* }
+part { PropertyPart | Interpolation }
 Return { returnStart Keyword Expression? }
 
 body { Block | newline IndentedBlock? | ";" | implicitEnd }
@@ -25,9 +29,10 @@ Block { OpenBrace item* CloseBrace }
 IndentedBlock[@name=Block] { indent item* dedent }
 
 Expression { atom+ }
-atom {
+atom { value | Parens }
+value {
   Url | Ident | Unit | Color | String | Boolean | Null | Operator | AssignOp |
-  PropertyLookup | Keyword | Escape | Call | Parens | Index | Interpolation |
+  PropertyLookup | Keyword | Escape | Call | Index | Interpolation |
   ":" | "," | "." | Symbol
 }
 Call { FunctionName Parens }
@@ -41,6 +46,7 @@ contents { (atom | newline | ";")* }
 @external tokens heads from "./tokens.ts" {
   selectorStart, functionStart, propertyStart, eachStart, ifStart, returnStart, VariableName, AtKeyword, expressionStart
 }
+@external tokens continuation from "./tokens.ts" { continuedComma[@name=","] }
 @external tokens propertyParts from "./tokens.ts" { join, propertyColon[@name=":"] }
 @external tokens urls from "./tokens.ts" { Url }
 @external tokens braces from "./tokens.ts" { interpolationStart[@name="{"], OpenBrace[@name="{"] }
