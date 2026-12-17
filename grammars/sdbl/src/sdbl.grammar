@@ -8,9 +8,9 @@ SelectStatement {
   WhereClause? GroupBy? HavingClause? ForUpdate?
 }
 
-projection { fields IntoClause? }
-fields { Field ("," Field)* }
-Field { "*" | expression Alias? }
+projection { fields<projectionStar> IntoClause? }
+fields<star> { Field<star> ("," Field<star>)* }
+Field<star> { star | expression Alias? }
 Alias { As? Name }
 IntoClause { (Into | Append To?) Name }
 fromKeyword[@dynamicPrecedence=10] { From }
@@ -29,7 +29,7 @@ OrderBy { Order By SortKey ("," SortKey)* }
 SortKey { expression Hierarchy? (Asc | Desc)? }
 IndexBy { Index By (expressions Unique? | Sets "(" IndexSet ("," IndexSet)* ")") }
 IndexSet { Tuple Unique? }
-Totals { TotalsKeyword (Overall | fields? By TotalKey ("," TotalKey)*) }
+Totals { TotalsKeyword (Overall | fields<"*">? By TotalKey ("," TotalKey)*) }
 TotalKey { Overall | expression (Only? Hierarchy | Periods Arguments)? Alias? }
 
 expressions { expression ("," expression)* }
@@ -56,7 +56,7 @@ value {
     ("." Property Arguments?)* ("." ("*" | NestedFields))?
 }
 Tuple { "(" expressions ")" }
-NestedFields { "(" fields ")" }
+NestedFields { "(" fields<"*"> ")" }
 CallExpression { FunctionName Arguments }
 FunctionName { identifier }
 Arguments { "(" (Distinct expression | "*" | expression? ("," expression?)*) ")" }
@@ -73,6 +73,7 @@ Name { identifier }
   Comment { "//" ![\n\r]* }
   @precedence { Comment, "/" }
   letter { $[a-zA-Z_\u{400}-\u{4ff}] }
+  projectionStar[@name="*"] { "*" }
   identifier[@export] { letter (letter | @digit)* }
   Parameter { "&" identifier }
   Number { @digit+ ("." @digit+)? }
