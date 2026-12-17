@@ -5,3 +5,6 @@
 %let text=%nrstr(a(b;c)%"d);
 proc print data=a; run;
 %let note=%nrstr(a /* ) */ b);
+%let p=%str('100%'); proc print; run;
+%let q=%str("100%"); data rates; x=1; run;
+%let s=%nrstr('50%'); %let d=%nrstr("50%");

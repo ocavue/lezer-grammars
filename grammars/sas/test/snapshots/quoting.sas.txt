@@ -1,83 +1,132 @@
-1 │ %let p=%str(%(); proc print; run;
-  │ └──┤ ││└──┤│└┤││ └──┤ └───┤│ └─┤└─ ";" · punctuation              in Program › ProcStep › RunStatement
-  │    │ ││   ││ │││    │     ││   └── RunKeyword · keyword           in Program › ProcStep › RunStatement
-  │    │ ││   ││ │││    │     │└────── ";" · punctuation              in Program › ProcStep › ProcStatement
-  │    │ ││   ││ │││    │     └─────── Identifier · variableName      in Program › ProcStep › ProcStatement › ProcedureName
-  │    │ ││   ││ │││    └───────────── ProcKeyword · keyword          in Program › ProcStep › ProcStatement
-  │    │ ││   ││ ││└────────────────── ";" · punctuation              in Program › Statement
-  │    │ ││   ││ │└─────────────────── ")" · punctuation              in Program › Statement › MacroCall › Arguments
-  │    │ ││   ││ └──────────────────── QuotedText · string            in Program › Statement › MacroCall › Arguments
-  │    │ ││   │└────────────────────── "(" · punctuation              in Program › Statement › MacroCall › Arguments
-  │    │ ││   └─────────────────────── QuoteFunction · variableName   in Program › Statement › MacroCall
-  │    │ │└─────────────────────────── Operator · operator            in Program › Statement
-  │    │ └──────────────────────────── Identifier · variableName      in Program › Statement
-  │    └────────────────────────────── MacroDirective · keyword       in Program › Statement
-2 │ %let q=%str(%'); data a; x='ok'; run;
-  │ └──┤ ││└──┤│└┤││ └──┤ ││ ││└──┤│ └─┤└─ ";" · punctuation              in Program › DataStep › RunStatement
-  │    │ ││   ││ │││    │ ││ ││   ││   └── RunKeyword · keyword           in Program › DataStep › RunStatement
-  │    │ ││   ││ │││    │ ││ ││   │└────── ";" · punctuation              in Program › DataStep › Statement
-  │    │ ││   ││ │││    │ ││ ││   └─────── String · string                in Program › DataStep › Statement
-  │    │ ││   ││ │││    │ ││ │└─────────── Operator · operator            in Program › DataStep › Statement
-  │    │ ││   ││ │││    │ ││ └──────────── Identifier · variableName      in Program › DataStep › Statement
-  │    │ ││   ││ │││    │ │└────────────── ";" · punctuation              in Program › DataStep › DataStatement
-  │    │ ││   ││ │││    │ └─────────────── Identifier · variableName      in Program › DataStep › DataStatement
-  │    │ ││   ││ │││    └───────────────── DataKeyword · keyword          in Program › DataStep › DataStatement
-  │    │ ││   ││ ││└────────────────────── ";" · punctuation              in Program › Statement
-  │    │ ││   ││ │└─────────────────────── ")" · punctuation              in Program › Statement › MacroCall › Arguments
-  │    │ ││   ││ └──────────────────────── QuotedText · string            in Program › Statement › MacroCall › Arguments
-  │    │ ││   │└────────────────────────── "(" · punctuation              in Program › Statement › MacroCall › Arguments
-  │    │ ││   └─────────────────────────── QuoteFunction · variableName   in Program › Statement › MacroCall
-  │    │ │└─────────────────────────────── Operator · operator            in Program › Statement
-  │    │ └──────────────────────────────── Identifier · variableName      in Program › Statement
-  │    └────────────────────────────────── MacroDirective · keyword       in Program › Statement
-3 │ %let hidden=%nrstr(%mend);
-  │ └──┤ └────┤│└────┤│└───┤│└─ ";" · punctuation              in Program › Statement
-  │    │      ││     ││    │└── ")" · punctuation              in Program › Statement › MacroCall › Arguments
-  │    │      ││     ││    └─── QuotedText · string            in Program › Statement › MacroCall › Arguments
-  │    │      ││     │└──────── "(" · punctuation              in Program › Statement › MacroCall › Arguments
-  │    │      ││     └───────── QuoteFunction · variableName   in Program › Statement › MacroCall
-  │    │      │└─────────────── Operator · operator            in Program › Statement
-  │    │      └──────────────── Identifier · variableName      in Program › Statement
-  │    └─────────────────────── MacroDirective · keyword       in Program › Statement
-4 │ %let close=%str(%));
-  │ └──┤ └───┤│└──┤│└┤│└─ ";" · punctuation              in Program › Statement
-  │    │     ││   ││ │└── ")" · punctuation              in Program › Statement › MacroCall › Arguments
-  │    │     ││   ││ └─── QuotedText · string            in Program › Statement › MacroCall › Arguments
-  │    │     ││   │└───── "(" · punctuation              in Program › Statement › MacroCall › Arguments
-  │    │     ││   └────── QuoteFunction · variableName   in Program › Statement › MacroCall
-  │    │     │└────────── Operator · operator            in Program › Statement
-  │    │     └─────────── Identifier · variableName      in Program › Statement
-  │    └───────────────── MacroDirective · keyword       in Program › Statement
-5 │ %let text=%nrstr(a(b;c)%"d);
-  │ └──┤ └──┤│└────┤│││└─┤│└─┤│└─ ";" · punctuation              in Program › Statement
-  │    │    ││     ││││  ││  │└── ")" · punctuation              in Program › Statement › MacroCall › Arguments
-  │    │    ││     ││││  ││  └─── QuotedText · string            in Program › Statement › MacroCall › Arguments
-  │    │    ││     ││││  │└────── ")" · punctuation              in Program › Statement › MacroCall › Arguments › Arguments
-  │    │    ││     ││││  └─────── QuotedText · string            in Program › Statement › MacroCall › Arguments › Arguments
-  │    │    ││     │││└────────── "(" · punctuation              in Program › Statement › MacroCall › Arguments › Arguments
-  │    │    ││     ││└─────────── QuotedText · string            in Program › Statement › MacroCall › Arguments
-  │    │    ││     │└──────────── "(" · punctuation              in Program › Statement › MacroCall › Arguments
-  │    │    ││     └───────────── QuoteFunction · variableName   in Program › Statement › MacroCall
-  │    │    │└─────────────────── Operator · operator            in Program › Statement
-  │    │    └──────────────────── Identifier · variableName      in Program › Statement
-  │    └───────────────────────── MacroDirective · keyword       in Program › Statement
-6 │ proc print data=a; run;
-  │ └──┤ └───┤ └──┤│││ └─┤└─ ";" · punctuation           in Program › ProcStep › RunStatement
-  │    │     │    ││││   └── RunKeyword · keyword        in Program › ProcStep › RunStatement
-  │    │     │    │││└────── ";" · punctuation           in Program › ProcStep › ProcStatement
-  │    │     │    ││└─────── Identifier · variableName   in Program › ProcStep › ProcStatement
-  │    │     │    │└──────── Operator · operator         in Program › ProcStep › ProcStatement
-  │    │     │    └───────── Identifier · variableName   in Program › ProcStep › ProcStatement
-  │    │     └────────────── Identifier · variableName   in Program › ProcStep › ProcStatement › ProcedureName
-  │    └──────────────────── ProcKeyword · keyword       in Program › ProcStep › ProcStatement
-7 │ %let note=%nrstr(a /* ) */ b);
-  │ └──┤ └──┤│└────┤│└┤└─────┤└┤│└─ ";" · punctuation              in Program › Statement
-  │    │    ││     ││ │      │ │└── ")" · punctuation              in Program › Statement › MacroCall › Arguments
-  │    │    ││     ││ │      │ └─── QuotedText · string            in Program › Statement › MacroCall › Arguments
-  │    │    ││     ││ │      └───── BlockComment · comment         in Program › Statement › MacroCall › Arguments
-  │    │    ││     ││ └──────────── QuotedText · string            in Program › Statement › MacroCall › Arguments
-  │    │    ││     │└────────────── "(" · punctuation              in Program › Statement › MacroCall › Arguments
-  │    │    ││     └─────────────── QuoteFunction · variableName   in Program › Statement › MacroCall
-  │    │    │└───────────────────── Operator · operator            in Program › Statement
-  │    │    └────────────────────── Identifier · variableName      in Program › Statement
-  │    └─────────────────────────── MacroDirective · keyword       in Program › Statement
+ 1 │ %let p=%str(%(); proc print; run;
+   │ └──┤ ││└──┤│└┤││ └──┤ └───┤│ └─┤└─ ";" · punctuation              in Program › ProcStep › RunStatement
+   │    │ ││   ││ │││    │     ││   └── RunKeyword · keyword           in Program › ProcStep › RunStatement
+   │    │ ││   ││ │││    │     │└────── ";" · punctuation              in Program › ProcStep › ProcStatement
+   │    │ ││   ││ │││    │     └─────── Identifier · variableName      in Program › ProcStep › ProcStatement › ProcedureName
+   │    │ ││   ││ │││    └───────────── ProcKeyword · keyword          in Program › ProcStep › ProcStatement
+   │    │ ││   ││ ││└────────────────── ";" · punctuation              in Program › Statement
+   │    │ ││   ││ │└─────────────────── ")" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │ ││   ││ └──────────────────── QuotedText · string            in Program › Statement › MacroCall › Arguments
+   │    │ ││   │└────────────────────── "(" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │ ││   └─────────────────────── QuoteFunction · variableName   in Program › Statement › MacroCall
+   │    │ │└─────────────────────────── Operator · operator            in Program › Statement
+   │    │ └──────────────────────────── Identifier · variableName      in Program › Statement
+   │    └────────────────────────────── MacroDirective · keyword       in Program › Statement
+ 2 │ %let q=%str(%'); data a; x='ok'; run;
+   │ └──┤ ││└──┤│└┤││ └──┤ ││ ││└──┤│ └─┤└─ ";" · punctuation              in Program › DataStep › RunStatement
+   │    │ ││   ││ │││    │ ││ ││   ││   └── RunKeyword · keyword           in Program › DataStep › RunStatement
+   │    │ ││   ││ │││    │ ││ ││   │└────── ";" · punctuation              in Program › DataStep › Statement
+   │    │ ││   ││ │││    │ ││ ││   └─────── String · string                in Program › DataStep › Statement
+   │    │ ││   ││ │││    │ ││ │└─────────── Operator · operator            in Program › DataStep › Statement
+   │    │ ││   ││ │││    │ ││ └──────────── Identifier · variableName      in Program › DataStep › Statement
+   │    │ ││   ││ │││    │ │└────────────── ";" · punctuation              in Program › DataStep › DataStatement
+   │    │ ││   ││ │││    │ └─────────────── Identifier · variableName      in Program › DataStep › DataStatement
+   │    │ ││   ││ │││    └───────────────── DataKeyword · keyword          in Program › DataStep › DataStatement
+   │    │ ││   ││ ││└────────────────────── ";" · punctuation              in Program › Statement
+   │    │ ││   ││ │└─────────────────────── ")" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │ ││   ││ └──────────────────────── QuotedText · string            in Program › Statement › MacroCall › Arguments
+   │    │ ││   │└────────────────────────── "(" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │ ││   └─────────────────────────── QuoteFunction · variableName   in Program › Statement › MacroCall
+   │    │ │└─────────────────────────────── Operator · operator            in Program › Statement
+   │    │ └──────────────────────────────── Identifier · variableName      in Program › Statement
+   │    └────────────────────────────────── MacroDirective · keyword       in Program › Statement
+ 3 │ %let hidden=%nrstr(%mend);
+   │ └──┤ └────┤│└────┤│└───┤│└─ ";" · punctuation              in Program › Statement
+   │    │      ││     ││    │└── ")" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │      ││     ││    └─── QuotedText · string            in Program › Statement › MacroCall › Arguments
+   │    │      ││     │└──────── "(" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │      ││     └───────── QuoteFunction · variableName   in Program › Statement › MacroCall
+   │    │      │└─────────────── Operator · operator            in Program › Statement
+   │    │      └──────────────── Identifier · variableName      in Program › Statement
+   │    └─────────────────────── MacroDirective · keyword       in Program › Statement
+ 4 │ %let close=%str(%));
+   │ └──┤ └───┤│└──┤│└┤│└─ ";" · punctuation              in Program › Statement
+   │    │     ││   ││ │└── ")" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │     ││   ││ └─── QuotedText · string            in Program › Statement › MacroCall › Arguments
+   │    │     ││   │└───── "(" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │     ││   └────── QuoteFunction · variableName   in Program › Statement › MacroCall
+   │    │     │└────────── Operator · operator            in Program › Statement
+   │    │     └─────────── Identifier · variableName      in Program › Statement
+   │    └───────────────── MacroDirective · keyword       in Program › Statement
+ 5 │ %let text=%nrstr(a(b;c)%"d);
+   │ └──┤ └──┤│└────┤│││└─┤│└─┤│└─ ";" · punctuation              in Program › Statement
+   │    │    ││     ││││  ││  │└── ")" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │    ││     ││││  ││  └─── QuotedText · string            in Program › Statement › MacroCall › Arguments
+   │    │    ││     ││││  │└────── ")" · punctuation              in Program › Statement › MacroCall › Arguments › Arguments
+   │    │    ││     ││││  └─────── QuotedText · string            in Program › Statement › MacroCall › Arguments › Arguments
+   │    │    ││     │││└────────── "(" · punctuation              in Program › Statement › MacroCall › Arguments › Arguments
+   │    │    ││     ││└─────────── QuotedText · string            in Program › Statement › MacroCall › Arguments
+   │    │    ││     │└──────────── "(" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │    ││     └───────────── QuoteFunction · variableName   in Program › Statement › MacroCall
+   │    │    │└─────────────────── Operator · operator            in Program › Statement
+   │    │    └──────────────────── Identifier · variableName      in Program › Statement
+   │    └───────────────────────── MacroDirective · keyword       in Program › Statement
+ 6 │ proc print data=a; run;
+   │ └──┤ └───┤ └──┤│││ └─┤└─ ";" · punctuation           in Program › ProcStep › RunStatement
+   │    │     │    ││││   └── RunKeyword · keyword        in Program › ProcStep › RunStatement
+   │    │     │    │││└────── ";" · punctuation           in Program › ProcStep › ProcStatement
+   │    │     │    ││└─────── Identifier · variableName   in Program › ProcStep › ProcStatement
+   │    │     │    │└──────── Operator · operator         in Program › ProcStep › ProcStatement
+   │    │     │    └───────── Identifier · variableName   in Program › ProcStep › ProcStatement
+   │    │     └────────────── Identifier · variableName   in Program › ProcStep › ProcStatement › ProcedureName
+   │    └──────────────────── ProcKeyword · keyword       in Program › ProcStep › ProcStatement
+ 7 │ %let note=%nrstr(a /* ) */ b);
+   │ └──┤ └──┤│└────┤│└┤└─────┤└┤│└─ ";" · punctuation              in Program › Statement
+   │    │    ││     ││ │      │ │└── ")" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │    ││     ││ │      │ └─── QuotedText · string            in Program › Statement › MacroCall › Arguments
+   │    │    ││     ││ │      └───── BlockComment · comment         in Program › Statement › MacroCall › Arguments
+   │    │    ││     ││ └──────────── QuotedText · string            in Program › Statement › MacroCall › Arguments
+   │    │    ││     │└────────────── "(" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │    ││     └─────────────── QuoteFunction · variableName   in Program › Statement › MacroCall
+   │    │    │└───────────────────── Operator · operator            in Program › Statement
+   │    │    └────────────────────── Identifier · variableName      in Program › Statement
+   │    └─────────────────────────── MacroDirective · keyword       in Program › Statement
+ 8 │ %let p=%str('100%'); proc print; run;
+   │ └──┤ ││└──┤│└────┤││ └──┤ └───┤│ └─┤└─ ";" · punctuation              in Program › ProcStep › RunStatement
+   │    │ ││   ││     │││    │     ││   └── RunKeyword · keyword           in Program › ProcStep › RunStatement
+   │    │ ││   ││     │││    │     │└────── ";" · punctuation              in Program › ProcStep › ProcStatement
+   │    │ ││   ││     │││    │     └─────── Identifier · variableName      in Program › ProcStep › ProcStatement › ProcedureName
+   │    │ ││   ││     │││    └───────────── ProcKeyword · keyword          in Program › ProcStep › ProcStatement
+   │    │ ││   ││     ││└────────────────── ";" · punctuation              in Program › Statement
+   │    │ ││   ││     │└─────────────────── ")" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │ ││   ││     └──────────────────── String · string                in Program › Statement › MacroCall › Arguments
+   │    │ ││   │└────────────────────────── "(" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │ ││   └─────────────────────────── QuoteFunction · variableName   in Program › Statement › MacroCall
+   │    │ │└─────────────────────────────── Operator · operator            in Program › Statement
+   │    │ └──────────────────────────────── Identifier · variableName      in Program › Statement
+   │    └────────────────────────────────── MacroDirective · keyword       in Program › Statement
+ 9 │ %let q=%str("100%"); data rates; x=1; run;
+   │ └──┤ ││└──┤│└────┤││ └──┤ └───┤│ ││││ └─┤└─ ";" · punctuation              in Program › DataStep › RunStatement
+   │    │ ││   ││     │││    │     ││ ││││   └── RunKeyword · keyword           in Program › DataStep › RunStatement
+   │    │ ││   ││     │││    │     ││ │││└────── ";" · punctuation              in Program › DataStep › Statement
+   │    │ ││   ││     │││    │     ││ ││└─────── Number · number                in Program › DataStep › Statement
+   │    │ ││   ││     │││    │     ││ │└──────── Operator · operator            in Program › DataStep › Statement
+   │    │ ││   ││     │││    │     ││ └───────── Identifier · variableName      in Program › DataStep › Statement
+   │    │ ││   ││     │││    │     │└─────────── ";" · punctuation              in Program › DataStep › DataStatement
+   │    │ ││   ││     │││    │     └──────────── Identifier · variableName      in Program › DataStep › DataStatement
+   │    │ ││   ││     │││    └────────────────── DataKeyword · keyword          in Program › DataStep › DataStatement
+   │    │ ││   ││     ││└─────────────────────── ";" · punctuation              in Program › Statement
+   │    │ ││   ││     │└──────────────────────── ")" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │ ││   ││     └───────────────────────── String · string                in Program › Statement › MacroCall › Arguments
+   │    │ ││   │└─────────────────────────────── "(" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │ ││   └──────────────────────────────── QuoteFunction · variableName   in Program › Statement › MacroCall
+   │    │ │└──────────────────────────────────── Operator · operator            in Program › Statement
+   │    │ └───────────────────────────────────── Identifier · variableName      in Program › Statement
+   │    └─────────────────────────────────────── MacroDirective · keyword       in Program › Statement
+10 │ %let s=%nrstr('50%'); %let d=%nrstr("50%");
+   │ └──┤ ││└────┤│└───┤││ └──┤ ││└────┤│└───┤│└─ ";" · punctuation              in Program › Statement
+   │    │ ││     ││    │││    │ ││     ││    │└── ")" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │ ││     ││    │││    │ ││     ││    └─── String · string                in Program › Statement › MacroCall › Arguments
+   │    │ ││     ││    │││    │ ││     │└──────── "(" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │ ││     ││    │││    │ ││     └───────── QuoteFunction · variableName   in Program › Statement › MacroCall
+   │    │ ││     ││    │││    │ │└─────────────── Operator · operator            in Program › Statement
+   │    │ ││     ││    │││    │ └──────────────── Identifier · variableName      in Program › Statement
+   │    │ ││     ││    │││    └────────────────── MacroDirective · keyword       in Program › Statement
+   │    │ ││     ││    ││└─────────────────────── ";" · punctuation              in Program › Statement
+   │    │ ││     ││    │└──────────────────────── ")" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │ ││     ││    └───────────────────────── String · string                in Program › Statement › MacroCall › Arguments
+   │    │ ││     │└────────────────────────────── "(" · punctuation              in Program › Statement › MacroCall › Arguments
+   │    │ ││     └─────────────────────────────── QuoteFunction · variableName   in Program › Statement › MacroCall
+   │    │ │└───────────────────────────────────── Operator · operator            in Program › Statement
+   │    │ └────────────────────────────────────── Identifier · variableName      in Program › Statement
+   │    └──────────────────────────────────────── MacroDirective · keyword       in Program › Statement

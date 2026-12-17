@@ -54,6 +54,21 @@ export const missing: ExternalTokenizer = new ExternalTokenizer((input) => {
     input.acceptToken(terms.Missing, 2)
 })
 
+function nextCode(input: InputStream): number {
+  let offset = 0
+  while (true) {
+    while (/\s/.test(char(input, offset))) offset++
+    const c = input.peek(offset)
+    if (c !== SLASH || input.peek(offset + 1) !== STAR) return c
+    offset += 2
+    while (input.peek(offset) !== STAR || input.peek(offset + 1) !== SLASH) {
+      if (input.peek(offset) < 0) return -1
+      offset++
+    }
+    offset += 2
+  }
+}
+
 const starts = new Map([
   ['data', terms.DataKeyword],
   ['proc', terms.ProcKeyword],
@@ -91,14 +106,9 @@ export const heads: ExternalTokenizer = new ExternalTokenizer(
     }
     const term = starts.get(name.toLowerCase())
     if (term === undefined || !stack.canShift(term)) return
-    let offset = 0
-    while (/\s/.test(char(input, offset))) offset++
-    if (input.peek(offset) === EQUAL || input.peek(offset) === PLUS) return
-    if (
-      (term === terms.LinesKeyword || term === terms.Lines4Keyword) &&
-      input.peek(offset) !== SEMICOLON
-    )
-      return
+    const next = nextCode(input)
+    if (next === EQUAL || next === PLUS) return
+    if ((term === terms.LinesKeyword || term === terms.Lines4Keyword) && next !== SEMICOLON) return
     input.acceptToken(term)
   },
   { contextual: true },
@@ -134,17 +144,20 @@ export const dataText4: ExternalTokenizer = new ExternalTokenizer(
 
 export const quotedText: ExternalTokenizer = new ExternalTokenizer((input) => {
   const start = input.pos
-  let quote = 0
   while (input.next >= 0) {
     const c = input.next
     if (c === PERCENT && [PERCENT, SINGLE, DOUBLE, OPEN, CLOSE].includes(input.peek(1))) {
       input.advance(2)
       continue
     }
-    if (quote) {
-      if (quote === c) quote = 0
-    } else if (c === SINGLE || c === DOUBLE) quote = c
-    else if (c === OPEN || c === CLOSE || (c === SLASH && input.peek(1) === STAR)) break
+    if (
+      c === SINGLE ||
+      c === DOUBLE ||
+      c === OPEN ||
+      c === CLOSE ||
+      (c === SLASH && input.peek(1) === STAR)
+    )
+      break
     input.advance()
   }
   if (input.pos > start) input.acceptToken(terms.QuotedText)
