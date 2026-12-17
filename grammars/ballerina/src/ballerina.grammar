@@ -1,0 +1,162 @@
+@precedence { annotation @right }
+@top Module { topItem* }
+topItem { item }
+
+@skip { space | Comment | DocComment }
+
+item {
+  QueryAction | MatchStatement |
+  ImportDeclaration | Annotation | Modifier | RemoteMethod | FunctionDefinition | ResourceFunction |
+  ServiceDeclaration | TypeDefinition | ClassDefinition | EnumDeclaration |
+  WorkerDeclaration | ControlStatement | ReturnStatement | Statement
+}
+
+QueryAction { part* FromClause+ kw<"do"> Block ";"? }
+FromClause { kw<"from"> (kw<"on"> | kw<"let"> | part | MappingConstructor | "=")+ }
+QueryExpression { FromClause+ (kw<"do"> Block | (kw<"select"> | kw<"collect">) operand+) }
+MatchStatement { kw<"match"> part+ "{" MatchClause+ "}" }
+MatchClause { (part | MappingConstructor | kw<"if">)+ Arrow Block }
+
+ImportDeclaration { kw<"import"> part+ ";" }
+Annotation { "@" name (!annotation ":" name)? (!annotation "{" nested* "}")? }
+FunctionDefinition { kw<"function"> name? Parentheses signature }
+ResourceFunction { kw<"resource"> kw<"function"> name ResourcePath Parentheses signature }
+ResourcePath { (name | "." | Slash | Brackets)+ }
+signature { ReturnType? (Block | "=" Expression ";" | Arrow Expression ";" | ";") }
+ReturnType { kw<"returns"> Annotation* part+ }
+ServiceDeclaration { kw<"service"> part* kw<"on"> part+ Block ";"? }
+RemoteMethod { kw<"remote"> Modifier* kw<"function"> name Parentheses ReturnType? (Block ";"? |
+  Arrow Expression ";" | ";") }
+ClassDefinition { part* kw<"service">? kw<"class"> name Block ";"? }
+EnumDeclaration { kw<"enum"> name MappingConstructor }
+TypeDefinition { kw<"type"> TypeName TypeDescriptor ";" }
+TypeDescriptor { TypeMember (UnionOp TypeMember)* }
+TypeMember { (atom | kw<"service"> | kw<"function"> | kw<"returns">)+ Block? }
+WorkerDeclaration { kw<"worker"> name ReturnType? Block }
+ControlStatement { (ControlKeyword+ | kw<"on">) (part | Modifier)* Block }
+ReturnStatement { kw<"return"> Expression? ";" }
+Statement {
+  (part+ (MappingConstructor? "=" Expression | kw<"function"> | kw<"on"> kw<"type">)? |
+   MappingConstructor "=" Expression | ControlKeyword !annotation ":" part+) ";"
+}
+Block { "{" item* "}" }
+
+Expression { operand* FunctionType | operand* QueryExpression | operand+ | LetExpression }
+LetExpression { kw<"let"> operand+ ("=" operand+)+ }
+operand { FunctionExpression | part | MappingConstructor | special }
+special { kw<"service"> | Arrow | Modifier | ControlKeyword | kw<"on"> | kw<"returns"> |
+  Annotation }
+FunctionType { kw<"function"> Parentheses ReturnType? }
+FunctionExpression { FunctionType (Block | Arrow) }
+part { atom | UnionOp }
+atom {
+  VariableName | BuiltinType | Keyword | Boolean | Number | String | Template | NaturalExpression |
+  Parentheses | Brackets | RecordType | QueryKeyword | ActionKeyword |
+  Operator | Slash | "." | "," | ":"
+}
+RecordType { kw<"record"> ("{|" Field* "|}" | "{" Field* "}") }
+Field { (part | Modifier | Annotation)+ ("=" Expression)? ";" }
+Parentheses { "(" nested* ")" }
+Brackets { "[" nested* "]" }
+MappingConstructor { "{" (nested+ ";")* nested* "}" }
+nested { kw<"function"> | kw<"remote"> | kw<"let"> | part | MappingConstructor | special | "=" |
+  kw<"type"> | kw<"from"> | kw<"select"> | kw<"collect"> | kw<"resource"> | kw<"return"> }
+name { kw<"select"> | kw<"collect"> | VariableName | Keyword | BuiltinType | QueryKeyword |
+  ActionKeyword }
+VariableName { identifier }
+TypeName { identifier }
+
+Boolean { kw<"true"> | kw<"false"> }
+kw<word> { @specialize[@name={word}]<identifier, word> }
+
+BuiltinType {
+  kw<"int"> | kw<"byte"> | kw<"float"> | kw<"decimal"> | kw<"boolean"> | kw<"string"> | kw<"xml"> |
+  kw<"json"> | kw<"any"> | kw<"anydata"> | kw<"never"> | kw<"readonly"> | kw<"handle"> |
+  kw<"error"> | kw<"map"> | kw<"table"> | kw<"stream"> | kw<"future"> | kw<"typedesc"> |
+  kw<"object"> | kw<"distinct">
+}
+
+Modifier {
+  kw<"public"> | kw<"private"> | kw<"isolated"> | kw<"final"> | kw<"configurable"> | kw<"client"> |
+  kw<"transactional">
+}
+
+ControlKeyword {
+  kw<"if"> | kw<"else"> | kw<"foreach"> | kw<"while"> | kw<"do"> | kw<"lock"> | kw<"transaction"> |
+  kw<"retry"> | kw<"fork">
+}
+
+Keyword {
+  kw<"const"> | kw<"var"> | kw<"new"> | kw<"in"> | kw<"is"> | kw<"as"> | kw<"check"> |
+  kw<"checkpanic"> | kw<"trap"> | kw<"panic"> | kw<"fail"> | kw<"continue"> | kw<"break"> |
+  kw<"rollback"> | kw<"commit"> | kw<"typeof"> | kw<"key"> | kw<"xmlns"> | kw<"annotation"> |
+  kw<"external"> | kw<"listener"> | kw<"source"> | kw<"parameter"> | kw<"field"> | kw<"abstract"> |
+  kw<"re"> | kw<"base16"> | kw<"base64">
+}
+
+ActionKeyword {
+  kw<"start"> | kw<"wait"> | kw<"flush"> | kw<"default">
+}
+
+QueryKeyword {
+  kw<"where"> | kw<"order"> | kw<"by"> | kw<"limit"> | kw<"join"> | kw<"equals"> | kw<"outer"> |
+  kw<"group"> | kw<"ascending"> | kw<"descending"> | kw<"conflict">
+}
+
+NaturalExpression { kw<"natural"> Parentheses? prompt }
+
+@local tokens {
+  stringEnd { '"' }
+  Escape { "\\" ![\r\n] }
+  stringText { !["\\\r\n]+ }
+}
+
+@skip {} {
+  String { quote (stringText | Escape)* stringEnd }
+  prompt { "{" (PromptText | PromptDollar | insertion)* promptEnd }
+  insertion[@name=Interpolation] { promptStart space? substitution }
+  Template { Backtick (TemplateText | EscapeTick | Dollar | Interpolation)* TemplateEnd }
+  Interpolation { InterpolationStart space? substitution }
+}
+
+substitution { Expression "}" }
+@local tokens {
+  TemplateEnd[@name=Backtick] { "`" }
+  TemplateText { ![`$\\]+ }
+  EscapeTick[@name=Escape] { "\\" _ }
+  Dollar[@name=TemplateText] { "$" }
+  InterpolationStart { "${" }
+  @precedence { InterpolationStart, Dollar }
+}
+
+@local tokens {
+  promptEnd[@name="}"] { "}" }
+  PromptText { ![$}]+ }
+  PromptDollar[@name=PromptText] { "$" }
+  promptStart[@name=InterpolationStart] { "${" }
+  @precedence { promptStart, PromptDollar }
+}
+
+@tokens {
+  space { $[ \t\r\n\u{feff}]+ }
+  Comment { "//" ![\r\n]* }
+  DocComment { "#" ![\r\n]* }
+  letter { @asciiLetter | "_" | $[\u{80}-\u{fefe}] }
+  escape { "\\" ![\r\n] }
+  identifier { (letter | "'" | escape) (letter | @digit | escape)* }
+  Number { ("0" $[xX] $[0-9a-fA-F]+ ("." $[0-9a-fA-F]+)? ($[pP] $[+\-]? @digit+)? |
+  @digit+ ("." @digit+)? ($[eE] $[+\-]? @digit+)?) $[dDfF]? }
+  quote { '"' }
+  Backtick { "`" }
+  Arrow { "=>" }
+  Slash { "/" }
+  UnionOp { "|" }
+  Operator { "..." | "..<" | ".." | "->>" | "->" | "<-" | "?." | "?:" | "==" | "===" | "!=" |
+  "!==" | "||" | "&&" | "<=" | ">=" | $[+\-*%!<>&^?~] }
+  "(" ")" "{" "}" "[" "]" "{|" "|}" ";" "," "." ":" "@" "="
+  @precedence { Comment, Slash }
+  @precedence { "|}", Operator, UnionOp }
+  @precedence { Arrow, "=" }
+}
+
+@external propSource ballerinaHighlighting from "./highlight.ts"
