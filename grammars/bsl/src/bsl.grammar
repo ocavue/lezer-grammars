@@ -1,0 +1,129 @@
+@top Module { (ProcedureDeclaration | FunctionDeclaration | bodyItem)* statement? }
+
+@skip { space | Comment | Directive }
+
+ProcedureDeclaration { Annotation* Async? Procedure Definition ParameterList Export? body EndProcedure }
+FunctionDeclaration { Annotation* Async? Function Definition ParameterList Export? body EndFunction }
+Annotation { "&" AnnotationName ArgumentList? }
+AnnotationName { identifier }
+ParameterList { "(" (Parameter ("," Parameter)*)? ")" }
+Parameter { Annotation* Val? Definition ("=" expression)? }
+Definition { identifier }
+
+body { bodyItem* statement? }
+bodyItem { statement ";" | ";" | Label }
+Label { "~" LabelName ":" }
+LabelName { identifier }
+statement {
+  VariableDeclaration | IfStatement | ForStatement | WhileStatement | TryStatement |
+  ReturnStatement | RaiseStatement | GotoStatement | HandlerStatement |
+  Break | Continue | Assignment | CallStatement
+}
+VariableDeclaration { Annotation* Var Definition Export? ("," Definition Export?)* }
+IfStatement { If expression Then body ElseIfClause* ElseClause? EndIf }
+ElseIfClause { ElsIf expression Then body }
+ElseClause { Else body }
+ForStatement { For (Each Definition In expression | Definition "=" expression To expression) Do body EndDo }
+WhileStatement { While expression Do body EndDo }
+TryStatement { Try body Except body EndTry }
+ReturnStatement { Return expression? }
+RaiseStatement { Raise (expression | raiseArguments)? }
+raiseArguments[@name=ArgumentList] { "(" expression ("," expression?)+ ")" }
+GotoStatement { Goto "~" LabelName }
+HandlerStatement { (AddHandler | RemoveHandler) expression "," expression }
+Assignment { reference "=" expression }
+CallStatement { Await? VariableName suffix* ArgumentList }
+reference { VariableName suffix* }
+suffix { ArgumentList | Member | Index }
+Member { "." Property }
+Property { identifier }
+Index { "[" expression "]" }
+VariableName { identifier }
+ArgumentList { "(" expression? ("," expression?)* ")" }
+
+@precedence { prefix, product @left, sum @left, compare @left, negation, and @left, or @left }
+
+expression {
+  reference | Number | String+ | Date | Boolean | Undefined | Null |
+  NewExpression | ConditionalExpression | ParenthesizedExpression |
+  UnaryExpression | BinaryExpression
+}
+NewExpression { New (TypeName | ArgumentList) suffix* }
+TypeName { identifier }
+ConditionalExpression { "?" "(" expression "," expression "," expression ")" suffix* }
+ParenthesizedExpression { "(" expression ")" suffix* }
+UnaryExpression { (AddOp | Await) !prefix expression | Not !negation expression }
+BinaryExpression {
+  expression !product MulOp expression |
+  expression !sum AddOp expression |
+  expression !compare ("=" | CompareOp) expression |
+  expression !and And expression |
+  expression !or Or expression
+}
+
+@skip {} {
+  String { stringStart (lineBreak (Comment lineBreak)* continuation)* stringEnd }
+}
+
+@external tokens stringBreak from "./tokens.ts" { lineBreak }
+
+@tokens {
+  "=" ";" "," "?" "~" ":" "." "&" "(" ")" "[" "]"
+  stringEnd { '"' }
+  space { $[ \t\r\n\u{feff}\u{a0}]+ }
+  Comment { "//" ![\r\n]* }
+  Directive { "#" ![\r\n]* }
+  identifier { (@asciiLetter | $[_А-Яа-яЁё]) (@asciiLetter | $[_А-Яа-яЁё] | @digit)* }
+  Number { @digit+ ("." @digit+)? }
+  Date { "'" $[0-9 .:/\-]* "'" }
+  stringStart { '"' stringContent }
+  stringContent { (!["\r\n] | '""')* }
+  continuation { "|" stringContent }
+  AddOp { "+" | "-" }
+  MulOp { "*" | "/" | "%" }
+  CompareOp { "<>" | "<=" | ">=" | "<" | ">" }
+  @precedence { Comment, MulOp }
+}
+
+@detectDelim
+@external propSource bslHighlighting from "./highlight.ts"
+@external specialize { identifier } specialize from "./tokens.ts" {
+  Procedure,
+  EndProcedure,
+  Function,
+  EndFunction,
+  Async,
+  Await,
+  Export,
+  Val,
+  Var,
+  If,
+  Then,
+  ElsIf,
+  Else,
+  EndIf,
+  For,
+  Each,
+  In,
+  To,
+  Do,
+  EndDo,
+  While,
+  Try,
+  Except,
+  EndTry,
+  Return,
+  Raise,
+  Goto,
+  Break,
+  Continue,
+  AddHandler,
+  RemoveHandler,
+  New,
+  Not,
+  And,
+  Or,
+  Undefined,
+  Null,
+  Boolean
+}
