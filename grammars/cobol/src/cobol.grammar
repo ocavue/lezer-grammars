@@ -14,32 +14,35 @@ PictureClause { pic isKeyword? Picture }
 Entry { (Identifier (atom | PictureClause | verb)+ | Keyword atom* | isKeyword atom*) Period }
 Sentence { statement+ Period }
 statement { !inner (Statement | ReadStatement | IfStatement | PerformStatement | EvaluateStatement) }
-ReadStatement { readStart atom+ (!inner atEnd endWord statement+)? (!inner notEnd atEnd endWord statement+)? (!inner readEnd)? }
-Statement { verb atom* | nextKeyword sentenceKeyword }
+ReadStatement { readStart atom+ (!inner atEnd endWord statement+)? (!inner notEnd atEnd endWord statement+)? (!inner readEnd)? ~next }
+Statement { verb atom* ~next | nextSentence }
+nextSentence[@dynamicPrecedence=1] { nextKeyword sentenceKeyword }
 IfStatement { ifStart Condition statement+ (!inner elseStart statement+)? (!inner ifEnd)? }
-Condition { atom+ }
+Condition { atom+ ~next }
 PerformStatement { performStart atom* !inner ~loop | performStart atom* body performEnd }
 EvaluateStatement { evaluateStart atom+ WhenClause+ (!inner evaluateEnd)? }
-WhenClause { !inner whenStart atom+ statement* }
+WhenClause { !inner whenStart atom+ statement* ~next }
 body { !inner ~loop statement+ }
 @precedence { inner @right }
 
 atom { PseudoText | plain }
 PseudoText { Delimiter (plain | Period | verb)* Delimiter }
-plain { Identifier | Keyword | isKeyword | Number | String | Operator | Group | Constant }
+plain { ~next nextKeyword | Identifier | Keyword | isKeyword | Number | String | Operator | Group | Constant }
 Number { number }
 Group { OpenParen atom+ CloseParen }
 
 @context sourceContext from "./tokens.ts"
 
 @external tokens layout from "./tokens.ts" {
-  SequenceNumber, IdentificationArea, Comment, Directive, Continuation, DebugIndicator, String, commentText[@name=Comment], nextKeyword[@name=Keyword]
+  SequenceNumber, IdentificationArea, Comment, Directive, Continuation, DebugIndicator, String, commentText[@name=Comment]
 }
 
 @external tokens picture from "./tokens.ts" { Picture }
 
+@external tokens words from "./tokens.ts" { Identifier, number, Operator, Delimiter }
+
 @external specialize {Identifier} specialize from "./tokens.ts" {
-  Keyword, Constant, commentHeading[@name=Keyword], sentenceKeyword[@name=Keyword],
+  Keyword, Constant, nextKeyword[@name=Keyword], commentHeading[@name=Keyword], sentenceKeyword[@name=Keyword],
   programId[@name=Keyword], divisionName[@name=Keyword], divisionKeyword[@name=Keyword], sectionKeyword[@name=Keyword],
   endWord[@name=Keyword], readStart[@name=Keyword], readEnd[@name=Keyword], atEnd[@name=Keyword], notEnd[@name=Keyword],
   verb[@name=Keyword], ifStart[@name=Keyword], ifEnd[@name=Keyword], elseStart[@name=Keyword],
@@ -52,13 +55,7 @@ Group { OpenParen atom+ CloseParen }
   space { $[ \t,;] | $[\n\r] }
   OpenParen { "(" }
   CloseParen { ")" }
-  Identifier { ( @digit+ "-"? )? $[a-zA-Z_] $[a-zA-Z0-9_]* ("-" $[a-zA-Z0-9_]+)* }
-  number { @digit+ ("." @digit+)? }
-  @precedence { Identifier, number }
   Period { "." }
-  Delimiter { "==" }
-  @precedence { Delimiter, Operator }
-  Operator { $[+*/=:<>$&-] | "<=" | ">=" | "<>" | "**" }
 }
 
 @external propSource cobolHighlighting from "./highlight.ts"

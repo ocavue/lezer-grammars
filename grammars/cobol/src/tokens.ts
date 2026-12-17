@@ -29,7 +29,7 @@ END END-ADD END-CALL END-COMPUTE END-DELETE END-DIVIDE END-MULTIPLY END-RETURN
 END-REWRITE END-SEARCH END-START END-STRING END-SUBTRACT END-UNSTRING END-WRITE
 EQUAL ERROR EXCEPTION EXTEND EXTERNAL FD FILE-CONTROL FILLER FOR FROM FUNCTION
 GIVING GLOBAL GREATER IN INDEX INDEXED INPUT INTO INVALID KEY LEADING LENGTH LESS
-LINE NEXT NO NOT OCCURS OF OFF ON OR ORGANIZATION OTHER OUTPUT OVERFLOW PACKED-DECIMAL
+LINE NO NOT OCCURS OF OFF ON OR ORGANIZATION OTHER OUTPUT OVERFLOW PACKED-DECIMAL
 POINTER PROGRAM RECORD RECORDS REDEFINES REFERENCE RELATIVE REMAINDER
 RENAMES REPLACING RETURNING ROUNDED RUN SD SELECT SENTENCE SEQUENTIAL SIGN SIZE STATUS
 THAN THEN THROUGH THRU TIMES TO TRAILING UNTIL UP UPON USAGE USING VALUE VALUES VARYING
@@ -52,6 +52,7 @@ register(terms.divisionKeyword, 'DIVISION')
 register(terms.sectionKeyword, 'SECTION')
 register(terms.pic, 'PIC PICTURE')
 register(terms.isKeyword, 'IS')
+register(terms.nextKeyword, 'NEXT')
 register(terms.readStart, 'READ')
 register(terms.readEnd, 'END-READ')
 register(terms.ifStart, 'IF')
@@ -86,54 +87,64 @@ function chars(input: InputStream, start: number, length: number) {
 }
 
 interface Source {
-  free: boolean
+  mode: 'auto' | 'free' | 'fixed'
+  quote: number
   column: number
   fixed: boolean
 }
 
-function format(input: InputStream, offset: number, free: boolean) {
+function format(input: InputStream, offset: number, length: number, current: Source['mode']) {
   const mode = /^>>\s*source\s+(?:format\s+)?(?:is\s+)?(free|fixed)\b/i.exec(
-    chars(input, offset, 64),
+    chars(input, offset, Math.min(length, 64)),
   )
-  return mode ? mode[1]?.toUpperCase() === 'FREE' : free
+  if (!mode) return current
+  return mode[1]?.toUpperCase() === 'FREE' ? 'free' : 'fixed'
 }
 
-function advance(source: Source, input: InputStream, length: number, free: boolean): Source {
-  let { column, fixed } = source
+function advance(source: Source, input: InputStream, length: number, mode: Source['mode']): Source {
+  let { column, fixed, quote } = source
   for (let i = 0; i < length; i++) {
     const c = input.peek(i)
     if (eol(c)) {
+      if (column > 0 && column < 72) quote = 0
       column = 0
       fixed = true
     } else {
       if (column < 6 && c !== SPACE && !/\d/.test(String.fromCharCode(c))) fixed = false
       if (column === 6 && !/[ */D-]/i.test(String.fromCharCode(c))) fixed = false
+      if (column === 6 && c !== DASH) quote = 0
+      if (column >= 7 && column < 72 && c !== SPACE) quote = 0
+      if (column === 71 && fixed && (c === SINGLE_QUOTE || c === DOUBLE_QUOTE)) quote = c
       column = Math.min(81, column + 1)
     }
   }
-  return { column, fixed, free }
+  return { column, fixed, mode, quote }
 }
 
+const formatId = { auto: 0, fixed: 1, free: 2 }
+
 export const sourceContext: ContextTracker<Source> = new ContextTracker<Source>({
-  start: { free: false, column: 0, fixed: true },
-  hash: ({ column, fixed, free }) => column * 4 + Number(fixed) * 2 + Number(free),
+  start: { mode: 'auto', quote: 0, column: 0, fixed: true },
+  hash({ column, fixed, mode, quote }) {
+    return ((column * 2 + Number(fixed)) * 3 + formatId[mode]) * 64 + quote
+  },
   shift(source, term, stack, input) {
     const length = stack.pos - input.pos
     return advance(
       source,
       input,
       length,
-      term === terms.Directive && length > 0 ? format(input, 0, source.free) : source.free,
+      term === terms.Directive && length > 0 ? format(input, 0, length, source.mode) : source.mode,
     )
   },
   reuse(source, node, _stack, input) {
-    let free = source.free
+    let mode = source.mode
     node.iterate({
-      enter({ type, from }) {
-        if (type.id === terms.Directive) free = format(input, from, free)
+      enter({ type, from, to }) {
+        if (type.id === terms.Directive) mode = format(input, from, to - from, mode)
       },
     })
-    return advance(source, input, node.length, free)
+    return advance(source, input, node.length, mode)
   },
 })
 
@@ -145,9 +156,15 @@ function rest(input: InputStream, term: number, limit = Infinity) {
 
 function recordEnd(input: InputStream, source: Source) {
   const remaining = 72 - source.column
-  if (source.free || !source.fixed || remaining < 0 || !eol(input.peek(remaining + 8)))
+  if (source.mode === 'free' || !source.fixed || remaining < 0) return Infinity
+  if (source.mode === 'fixed') return remaining
+  if (!eol(input.peek(remaining + 8))) return Infinity
+  if (source.column < 7 && !/^[ 0-9]{6}[ */D-]/i.test(chars(input, -source.column, 7)))
     return Infinity
-  return chars(input, 0, remaining + 8).length === remaining + 8 ? remaining : Infinity
+  for (let i = 0; i < remaining + 8; i++) {
+    if (eol(input.peek(i))) return Infinity
+  }
+  return remaining
 }
 
 export const layout: ExternalTokenizer = new ExternalTokenizer(
@@ -155,7 +172,8 @@ export const layout: ExternalTokenizer = new ExternalTokenizer(
     const c = input.next
     if (eol(c)) return
     const source = stack.context as Source
-    const { free, column, fixed } = source
+    const { column, fixed } = source
+    const free = source.mode === 'free'
     if (
       !free &&
       column === 0 &&
@@ -165,22 +183,22 @@ export const layout: ExternalTokenizer = new ExternalTokenizer(
       input.acceptToken(terms.SequenceNumber, 6)
       return
     }
-    if (!free && fixed && column === 72 && recordEnd(input, source) === 0)
-      return rest(input, terms.IdentificationArea)
+    const limit = recordEnd(input, source)
+    if (limit === 0) return rest(input, terms.IdentificationArea)
     if (!free && fixed && column === 6) {
       if (c === DASH) return input.acceptToken(terms.Continuation, 1)
-      if (c === STAR || c === SLASH) return rest(input, terms.Comment, recordEnd(input, source))
-      if (/d/i.test(chars(input, 0, 1)) && input.peek(1) === SPACE)
-        return input.acceptToken(terms.DebugIndicator, 1)
+      if (c === STAR || c === SLASH) return rest(input, terms.Comment, limit)
+      if (/d/i.test(chars(input, 0, 1))) return input.acceptToken(terms.DebugIndicator, 1)
     }
-    if (c === STAR && (input.peek(1) === GREATER || (!free && column === 0)))
-      return rest(input, terms.Comment, recordEnd(input, source))
+    if (c === STAR && ((limit > 1 && input.peek(1) === GREATER) || (!free && column === 0)))
+      return rest(input, terms.Comment, limit)
     if (
       (column === 0 || (!free && column === 7 && fixed)) &&
       /^(?:process|cbl)\s/i.test(chars(input, 0, 8))
     )
-      return rest(input, terms.Directive, recordEnd(input, source))
-    if (c === GREATER && input.peek(1) === GREATER) return rest(input, terms.Directive)
+      return rest(input, terms.Directive, limit)
+    if (c === GREATER && limit > 1 && input.peek(1) === GREATER)
+      return rest(input, terms.Directive, limit)
     if (
       !free &&
       fixed &&
@@ -189,18 +207,21 @@ export const layout: ExternalTokenizer = new ExternalTokenizer(
       c !== SPACE &&
       stack.canShift(terms.commentText)
     )
-      return rest(input, terms.commentText, recordEnd(input, source))
-    if (
-      /n/i.test(chars(input, 0, 1)) &&
-      /^next\s+sentence\b/i.test(chars(input, 0, 32)) &&
-      stack.canShift(terms.nextKeyword)
-    )
-      return input.acceptToken(terms.nextKeyword, 4)
-    const start = /^[xnz]['"]/i.test(chars(input, 0, 2)) ? 1 : 0
+      return rest(input, terms.commentText, limit)
+    const start = limit > 1 && /^[xnz]['"]/i.test(chars(input, 0, 2)) ? 1 : 0
     const quote = input.peek(start)
     if (quote !== SINGLE_QUOTE && quote !== DOUBLE_QUOTE) return
-    const limit = recordEnd(input, source)
     let end = start + 1
+    if (
+      !free &&
+      fixed &&
+      column >= 7 &&
+      start === 0 &&
+      source.quote === quote &&
+      end < limit &&
+      input.peek(end) === quote
+    )
+      end++
     while (end < limit && !eol(input.peek(end))) {
       if (input.peek(end++) === quote) {
         if (end === limit || input.peek(end) !== quote) {
@@ -210,7 +231,8 @@ export const layout: ExternalTokenizer = new ExternalTokenizer(
         end++
       }
     }
-    const lineEnd = end === limit ? end + 8 : end
+    let lineEnd = end
+    while (!eol(input.peek(lineEnd))) lineEnd++
     const newline = input.peek(lineEnd) === CR && input.peek(lineEnd + 1) === LF ? 2 : 1
     if (!free && /^[ 0-9]{6}-/.test(chars(input, lineEnd + newline, 7)))
       input.acceptToken(terms.String, end)
@@ -220,11 +242,43 @@ export const layout: ExternalTokenizer = new ExternalTokenizer(
 
 export const picture: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
-    if (!stack.canShift(terms.Picture) || /^is\s/i.test(chars(input, 0, 3))) return
+    if (!stack.canShift(terms.Picture)) return
+    const limit = recordEnd(input, stack.context as Source)
+    if (/^is(?:\s|$)/i.test(chars(input, 0, Math.min(limit, 3)))) return
     let end = 0
-    while (/[a-z0-9$+,*/().-]/i.test(chars(input, end, 1))) end++
-    if (input.peek(end - 1) === DOT || input.peek(end - 1) === COMMA) end--
+    while (end < limit && /[a-z0-9$+,*/().-]/i.test(chars(input, end, 1))) end++
+    if (end && (input.peek(end - 1) === DOT || input.peek(end - 1) === COMMA)) end--
     if (end > 0) input.acceptToken(terms.Picture, end)
+  },
+  { contextual: true },
+)
+
+export const words: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
+    const limit = recordEnd(input, stack.context as Source)
+    const char = (at: number) => (at < limit ? String.fromCharCode(input.peek(at)) : '')
+    const first = char(0)
+    if (/[+*/=:<>$&-]/.test(first)) {
+      const pair = first + char(1)
+      if (pair === '==') input.acceptToken(terms.Delimiter, 2)
+      else input.acceptToken(terms.Operator, ['<=', '>=', '<>', '**'].includes(pair) ? 2 : 1)
+      return
+    }
+    if (!/\w/.test(first)) return
+    let end = 0
+    while (/\d/.test(char(end))) end++
+    if (end > 0) {
+      const next = char(end)
+      if (next === '.' && /\d/.test(char(end + 1))) {
+        end += 2
+        while (/\d/.test(char(end))) end++
+        return input.acceptToken(terms.number, end)
+      }
+      if (next === '-' && /[a-z_]/i.test(char(end + 1))) end++
+      else if (!/[a-z_]/i.test(next)) return input.acceptToken(terms.number, end)
+    }
+    while (/\w/.test(char(end)) || (char(end) === '-' && /\w/.test(char(end + 1)))) end++
+    input.acceptToken(terms.Identifier, end)
   },
   { contextual: true },
 )
