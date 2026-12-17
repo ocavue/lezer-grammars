@@ -1,0 +1,84 @@
+@top SourceFile { body }
+
+@precedence { attach @right }
+
+@skip { space | Comment | BlockComment }
+
+body { separator* (Statement separator+)* Statement? }
+separator { newline | ";" }
+
+Statement {
+  PackageDeclaration | ImportDeclaration |
+  ReturnStatement | ControlStatement | Declaration | expression
+}
+
+PackageDeclaration { PackageKeyword VariableName }
+ImportDeclaration { ImportKeyword VariableName? (String | RawString | multiline | Block) }
+ReturnStatement { ReturnKeyword part* }
+ControlStatement { ControlKeyword part* }
+expression { atom part* }
+
+part { Binding | ImportDeclaration | atom | ControlKeyword | ReturnKeyword }
+atom { operand | Operator | ConditionalBranch | ":" }
+ConditionalBranch {
+  "?" newline* (operand | (Operator | ControlKeyword | ConditionalBranch) newline*)+ ":"
+}
+operand {
+  CallExpression | VariableName | Selector | Procedure | Aggregate |
+  Block | ParenthesizedExpression | Brackets | Attribute | Directive |
+  Number | rangeStart | multiline | String | Rune | RawString | Boolean | Nil | TypeName | Keyword |
+  "," | "." | "@" | "$"
+}
+
+Declaration { Binding newline* (atom | ControlKeyword | ReturnKeyword) part* }
+Binding { VariableDefinition (Define | AssignDefine | ":") }
+VariableDefinition { (identifier | TypeName) !attach }
+VariableName { identifier }
+Selector { "." !attach PropertyName (!attach ArgumentList)? }
+PropertyName { identifier | TypeName | Keyword }
+CallExpression { VariableName !attach ArgumentList }
+Procedure { ProcKeyword String? ParameterList | ProcKeyword Block }
+Aggregate { AggregateKeyword (!attach ParameterList)? }
+Attribute { "@" !attach (VariableName | ArgumentList) }
+Block { "{" body "}" }
+ParameterList { "(" elements ")" }
+ArgumentList { "(" elements ")" }
+ParenthesizedExpression { "(" elements ")" }
+Brackets { "[" (operand | Operator | ":" | "?" | ControlKeyword | separator)* "]" }
+elements { (part | separator)* }
+
+@external tokens literals from "./tokens.ts" { rangeStart[@name=Number], BlockComment, RawString, multiline[@name=String] }
+@external specialize { identifier } specialize from "./tokens.ts" {
+  PackageKeyword, ImportKeyword, ProcKeyword, AggregateKeyword, ControlKeyword,
+  ReturnKeyword, Keyword, TypeName, Boolean, Nil
+}
+
+@tokens {
+  space { $[ \t\r\u{B}\u{C}\u{FEFF}]+ }
+  newline { "\n" }
+  Comment { "//" ![\n]* }
+  letter { $[a-zA-Z_\u{80}-\u{FEFE}\u{FF00}-\u{10FFFF}] }
+  identifier { letter (letter | @digit)* }
+  Directive { "#" (identifier | "+" ![\n]*) }
+  digits { @digit $[0-9_]* }
+  exponent { $[eE] $[+\-]? digits }
+  Number {
+    ("0" $[xhz] $[0-9a-fA-F_]+ | "0b" $[01_]+ | "0o" $[0-7_]+ |
+     "0d" $[0-9_]+ | (digits ("." digits?)? | "." digits) exponent?) $[ijk]?
+  }
+  escape { "\\" ![\r\n] }
+  String { '"' (!["\\\n\r] | escape)* '"' }
+  Rune { "'" (![\u{27}\\\n\r] | escape)+ "'" }
+  Define { "::" }
+  AssignDefine { ":=" }
+  Operator {
+    ($[+\-*/%&|~!=<>] | "%%" | "&~" | "<<" | ">>" | "&&" | "||") "="? |
+    ".?" | "->" | "---" | "^" | ".." $[=<]? | "\\"
+  }
+  @precedence { Comment, Operator, Number, "." }
+  @precedence { Define, AssignDefine, ":" }
+  "?" ":" "." "(" ")" "[" "]" "{" "}" "," ";" "@" "$"
+}
+
+@external propSource odinHighlighting from "./highlight.ts"
+@detectDelim

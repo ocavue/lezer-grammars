@@ -1,0 +1,34 @@
+1 │ package recovery
+  │ └─────┤ └──────┴─ VariableName · variableName
+  │       └────────── PackageKeyword · keyword
+  │                   in SourceFile › Statement › PackageDeclaration
+2 │
+3 │ Bad :: "unfinished
+  │ └─┤ └┤ │└────────┴─ VariableName · variableName                    in SourceFile › Statement › Declaration
+  │   │  │ └─────────── ⚠                                              in SourceFile › Statement › Declaration
+  │   │  └───────────── Define · operator                              in SourceFile › Statement › Declaration › Binding
+  │   └──────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+4 │ Good :: "complete"
+  │ └──┤ └┤ └────────┴─ String · string                                in SourceFile › Statement › Declaration
+  │    │  └──────────── Define · operator                              in SourceFile › Statement › Declaration › Binding
+  │    └─────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+5 │ Other :: )
+  │ └───┤ └┤ └─ ")" · punctuation                              in SourceFile › Statement › Declaration › ParenthesizedExpression
+  │     │  │ └─ ⚠                                              in SourceFile › Statement › Declaration › ParenthesizedExpression
+  │     │  └─── Define · operator                              in SourceFile › Statement › Declaration › Binding
+  │     └────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+6 │ Count :: 42
+  │ └───┤ └┤ └┴─ Number · number                                in SourceFile › Statement › Declaration
+  │     │  └──── Define · operator                              in SourceFile › Statement › Declaration › Binding
+  │     └─────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+7 │ Missing :: true ? 1
+  │ └─────┤ └┤ └──┤ │ │└─ ⚠                                              in SourceFile › Statement › Declaration › ConditionalBranch
+  │       │  │    │ │ └── Number · number                                in SourceFile › Statement › Declaration › ConditionalBranch
+  │       │  │    │ └──── "?" · operator                                 in SourceFile › Statement › Declaration › ConditionalBranch
+  │       │  │    └────── Boolean · bool                                 in SourceFile › Statement › Declaration
+  │       │  └─────────── Define · operator                              in SourceFile › Statement › Declaration › Binding
+  │       └────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+8 │ After :: 1.e3
+  │ └───┤ └┤ └──┴─ Number · number                                in SourceFile › Statement › Declaration
+  │     │  └────── Define · operator                              in SourceFile › Statement › Declaration › Binding
+  │     └───────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
