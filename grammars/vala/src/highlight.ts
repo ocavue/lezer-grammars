@@ -1,0 +1,37 @@
+import type { NodePropSource } from '@lezer/common'
+import { styleTags, tags } from '@lezer/highlight'
+
+export const valaHighlighting: NodePropSource = styleTags({
+  Comment: tags.lineComment,
+  BlockComment: tags.blockComment,
+  Directive: tags.meta,
+  'Keyword JumpKeyword Contract': tags.keyword,
+  'Ownership Modifier ParameterModifier': tags.modifier,
+  Self: tags.self,
+  Boolean: tags.bool,
+  Null: tags.null,
+  Number: tags.number,
+  'String Character TemplateString/...': tags.string,
+  Escape: tags.escape,
+  RegExp: tags.regexp,
+  'TypeName PrimitiveType': tags.typeName,
+  'Attribute/TypeName': tags.attributeName,
+  VariableName: tags.variableName,
+  Definition: tags.definition(tags.variableName),
+  PropertyName: tags.propertyName,
+  'CallExpression/VariableName': tags.function(tags.variableName),
+  'MethodDeclaration/Definition SignalDeclaration/Definition DelegateDeclaration/Definition':
+    tags.function(tags.definition(tags.variableName)),
+  'PropertyDeclaration/Definition': tags.definition(tags.propertyName),
+  'AssignOp "="': tags.definitionOperator,
+  '"+" "-" "*" "/" "%" "++" "--"': tags.arithmeticOperator,
+  '"==" "!=" "<" ">" "<=" ">="': tags.compareOperator,
+  '"!" "&&" "||" "??"': tags.logicOperator,
+  '"~" "^" "&" "|"': tags.bitwiseOperator,
+  '"=>" "?" "->" "?."': tags.operator,
+  '"."': tags.derefOperator,
+  '"," ";" ":"': tags.separator,
+  '"(" ")"': tags.paren,
+  '"[" "]"': tags.squareBracket,
+  '"{" "}"': tags.brace,
+})
