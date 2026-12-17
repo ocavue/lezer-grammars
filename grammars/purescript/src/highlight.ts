@@ -8,7 +8,7 @@ export const purescriptHighlighting: NodePropSource = styleTags({
   BlockComment: tags.blockComment,
   Definition: tags.definition(tags.variableName),
   VariableName: tags.variableName,
-  Property: tags.propertyName,
+  'Property!': tags.propertyName,
   Constructor: tags.typeName,
   'ModuleName/Constructor': tags.namespace,
   'Wildcard Hole': tags.special(tags.variableName),

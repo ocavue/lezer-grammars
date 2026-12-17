@@ -1,3 +1,4 @@
+@precedence { access }
 @top Module { separator* (ModuleHeader (headerBreak separator* body)? | body) }
 body { (declaration separator+)* declaration? }
 @skip { space | continued | Comment | BlockComment }
@@ -63,8 +64,10 @@ part { typePart | keyword | Equals | Bar | Backtick }
 atom {
   VariableName | Constructor | Boolean | Wildcard | Hole |
   Number | String | RawString | Character | Operator | Arrow | BindArrow |
-  Constraint | Dot | Parenthesized | Array | Record
+  Constraint | Dot | FieldAccess | Parenthesized | Array | Record
 }
+FieldAccess { Dot !access KeywordProperty }
+KeywordProperty[@name=Property] { otherKeyword }
 Parenthesized { openParen (part+ ("," part+)*)? closeParen }
 Array { openBracket (part+ ("," part+)*)? closeBracket }
 Record { openBrace (Bar Type | Field ("," Field)*)? closeBrace }

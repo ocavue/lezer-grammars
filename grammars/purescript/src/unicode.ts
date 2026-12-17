@@ -6,3 +6,6 @@ export const DASH = 45
 export const OPEN_PAREN = 40
 export const OPEN_BRACE = 123
 export const ELSE = 'else'
+export const COMMA = 44
+export const EQUALS = 61
+export const CLOSE_BRACE = 125

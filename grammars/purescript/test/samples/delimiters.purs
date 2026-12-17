@@ -13,3 +13,18 @@ point.x
 )
 
 last = 3
+
+nested = [
+{ n: (
+1
+)
+}
+]
+
+change r = r {
+n = 1
+}
+
+typed = (
+last :: Int
+)
