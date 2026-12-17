@@ -1,0 +1,37 @@
+1 │ index=accounts [ search index=changes action=reset | dedup user | fields user ]
+  │ └───┤│└──────┤ │ └────┤ └───┤│└─────┤ └────┤│└───┤ │ └───┤ └──┤ │ └────┤ └──┤ └─ "]" · punctuation         in Query › Pipeline › Search › Subsearch
+  │     ││       │ │      │     ││      │      ││    │ │     │    │ │      │    └─── Field · propertyName      in Query › Pipeline › Search › Subsearch › Pipeline › Command
+  │     ││       │ │      │     ││      │      ││    │ │     │    │ │      └──────── CommandName · keyword     in Query › Pipeline › Search › Subsearch › Pipeline › Command
+  │     ││       │ │      │     ││      │      ││    │ │     │    │ └─────────────── "|" · operator            in Query › Pipeline › Search › Subsearch › Pipeline
+  │     ││       │ │      │     ││      │      ││    │ │     │    └───────────────── Field · propertyName      in Query › Pipeline › Search › Subsearch › Pipeline › Command
+  │     ││       │ │      │     ││      │      ││    │ │     └────────────────────── CommandName · keyword     in Query › Pipeline › Search › Subsearch › Pipeline › Command
+  │     ││       │ │      │     ││      │      ││    │ └──────────────────────────── "|" · operator            in Query › Pipeline › Search › Subsearch › Pipeline
+  │     ││       │ │      │     ││      │      ││    └────────────────────────────── Field · propertyName      in Query › Pipeline › Search › Subsearch › Pipeline › Search › BinaryExpression
+  │     ││       │ │      │     ││      │      │└─────────────────────────────────── CompareOp · operator      in Query › Pipeline › Search › Subsearch › Pipeline › Search › BinaryExpression
+  │     ││       │ │      │     ││      │      └──────────────────────────────────── Field · propertyName      in Query › Pipeline › Search › Subsearch › Pipeline › Search › BinaryExpression
+  │     ││       │ │      │     ││      └─────────────────────────────────────────── Field · propertyName      in Query › Pipeline › Search › Subsearch › Pipeline › Search › BinaryExpression
+  │     ││       │ │      │     │└────────────────────────────────────────────────── CompareOp · operator      in Query › Pipeline › Search › Subsearch › Pipeline › Search › BinaryExpression
+  │     ││       │ │      │     └─────────────────────────────────────────────────── Field · propertyName      in Query › Pipeline › Search › Subsearch › Pipeline › Search › BinaryExpression
+  │     ││       │ │      └───────────────────────────────────────────────────────── SearchKeyword · keyword   in Query › Pipeline › Search › Subsearch › Pipeline › Search › Field
+  │     ││       │ └──────────────────────────────────────────────────────────────── "[" · punctuation         in Query › Pipeline › Search › Subsearch
+  │     ││       └────────────────────────────────────────────────────────────────── Field · propertyName      in Query › Pipeline › Search › BinaryExpression
+  │     │└────────────────────────────────────────────────────────────────────────── CompareOp · operator      in Query › Pipeline › Search › BinaryExpression
+  │     └─────────────────────────────────────────────────────────────────────────── Field · propertyName      in Query › Pipeline › Search › BinaryExpression
+2 │ | append [ | makeresults | eval user="unknown" ]
+  │ │ └────┤ │ │ └─────────┤ │ └──┤ └──┤│└───────┤ └─ "]" · punctuation       in Query › Pipeline › Command › Subsearch
+  │ │      │ │ │           │ │    │    ││        └─── String · string         in Query › Pipeline › Command › Subsearch › Pipeline › Command › BinaryExpression
+  │ │      │ │ │           │ │    │    │└──────────── CompareOp · operator    in Query › Pipeline › Command › Subsearch › Pipeline › Command › BinaryExpression
+  │ │      │ │ │           │ │    │    └───────────── Field · propertyName    in Query › Pipeline › Command › Subsearch › Pipeline › Command › BinaryExpression
+  │ │      │ │ │           │ │    └────────────────── CommandName · keyword   in Query › Pipeline › Command › Subsearch › Pipeline › Command
+  │ │      │ │ │           │ └─────────────────────── "|" · operator          in Query › Pipeline › Command › Subsearch › Pipeline
+  │ │      │ │ │           └───────────────────────── CommandName · keyword   in Query › Pipeline › Command › Subsearch › Pipeline › Command
+  │ │      │ │ └───────────────────────────────────── "|" · operator          in Query › Pipeline › Command › Subsearch › Pipeline
+  │ │      │ └─────────────────────────────────────── "[" · punctuation       in Query › Pipeline › Command › Subsearch
+  │ │      └───────────────────────────────────────── CommandName · keyword   in Query › Pipeline › Command
+  │ └──────────────────────────────────────────────── "|" · operator          in Query › Pipeline
+3 │ | stats count by user
+  │ │ └───┤ └───┤ └┤ └──┴─ Field · propertyName    in Query › Pipeline › Command
+  │ │     │     │  └────── Keyword · keyword       in Query › Pipeline › Command
+  │ │     │     └───────── Field · propertyName    in Query › Pipeline › Command
+  │ │     └─────────────── CommandName · keyword   in Query › Pipeline › Command
+  │ └───────────────────── "|" · operator          in Query › Pipeline

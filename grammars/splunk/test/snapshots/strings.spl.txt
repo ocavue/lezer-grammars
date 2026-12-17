@@ -1,0 +1,26 @@
+1 │ index=checkout
+  │ └───┤│└──────┴─ Field · propertyName
+  │     │└───────── CompareOp · operator
+  │     └────────── Field · propertyName
+  │                 in Query › Pipeline › Search › BinaryExpression
+2 │ | rex field=_raw "cart=(?<cart>\\d+)"
+  │ │ └─┤ └───┤│└──┤ └──────────────────┴─ String · string         in Query › Pipeline › Command
+  │ │   │     ││   └────────────────────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
+  │ │   │     │└────────────────────────── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
+  │ │   │     └─────────────────────────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
+  │ │   └───────────────────────────────── CommandName · keyword   in Query › Pipeline › Command
+  │ └───────────────────────────────────── "|" · operator          in Query › Pipeline
+3 │ | eval label='order.total' . " \"USD\""
+  │ │ └──┤ └───┤│└───────────┤ │ └────────┴─ String · string         in Query › Pipeline › Command › BinaryExpression › BinaryExpression
+  │ │    │     ││            │ └──────────── "." · operator          in Query › Pipeline › Command › BinaryExpression › BinaryExpression
+  │ │    │     ││            └────────────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression › BinaryExpression
+  │ │    │     │└─────────────────────────── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
+  │ │    │     └──────────────────────────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
+  │ │    └────────────────────────────────── CommandName · keyword   in Query › Pipeline › Command
+  │ └─────────────────────────────────────── "|" · operator          in Query › Pipeline
+4 │ | rename cart AS "Cart ID"
+  │ │ └────┤ └──┤ └┤ └───────┴─ String · string         in Query › Pipeline › Command
+  │ │      │    │  └─────────── Keyword · keyword       in Query › Pipeline › Command
+  │ │      │    └────────────── Field · propertyName    in Query › Pipeline › Command
+  │ │      └─────────────────── CommandName · keyword   in Query › Pipeline › Command
+  │ └────────────────────────── "|" · operator          in Query › Pipeline

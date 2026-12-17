@@ -1,0 +1,29 @@
+1 │ index=metrics source=/var/log/metrics
+  │ └───┤│└─────┤ └────┤│└──────────────┴─ Path · string2         in Query › Pipeline › Search › BinaryExpression › Pattern
+  │     ││      │      │└───────────────── CompareOp · operator   in Query › Pipeline › Search › BinaryExpression
+  │     ││      │      └────────────────── Field · propertyName   in Query › Pipeline › Search › BinaryExpression
+  │     ││      └───────────────────────── Field · propertyName   in Query › Pipeline › Search › BinaryExpression
+  │     │└──────────────────────────────── CompareOp · operator   in Query › Pipeline › Search › BinaryExpression
+  │     └───────────────────────────────── Field · propertyName   in Query › Pipeline › Search › BinaryExpression
+2 │ | foreach x*_* [eval <<FIELD>> = 1]
+  │ │ └─────┤ └──┤ │└──┤ └───────┤ │ │└─ "]" · punctuation            in Query › Pipeline › Command › ForeachBody
+  │ │       │    │ │   │         │ │ └── Number · number              in Query › Pipeline › Command › ForeachBody › Command › BinaryExpression
+  │ │       │    │ │   │         │ └──── CompareOp · operator         in Query › Pipeline › Command › ForeachBody › Command › BinaryExpression
+  │ │       │    │ │   │         └────── Placeholder · variableName   in Query › Pipeline › Command › ForeachBody › Command › BinaryExpression
+  │ │       │    │ │   └──────────────── CommandName · keyword        in Query › Pipeline › Command › ForeachBody › Command
+  │ │       │    │ └──────────────────── "[" · punctuation            in Query › Pipeline › Command › ForeachBody
+  │ │       │    └────────────────────── Pattern · string2            in Query › Pipeline › Command
+  │ │       └─────────────────────────── CommandName · keyword        in Query › Pipeline › Command
+  │ └─────────────────────────────────── "|" · operator               in Query › Pipeline
+3 │ | foreach * [eval total=total + '<<FIELD>>']
+  │ │ └─────┤ │ │└──┤ └───┤│└───┤ │ └─────────┤└─ "]" · punctuation       in Query › Pipeline › Command › ForeachBody
+  │ │       │ │ │   │     ││    │ │           └── Field · propertyName    in Query › Pipeline › Command › ForeachBody › Command › BinaryExpression › BinaryExpression
+  │ │       │ │ │   │     ││    │ └────────────── Sign · operator         in Query › Pipeline › Command › ForeachBody › Command › BinaryExpression › BinaryExpression
+  │ │       │ │ │   │     ││    └──────────────── Field · propertyName    in Query › Pipeline › Command › ForeachBody › Command › BinaryExpression › BinaryExpression
+  │ │       │ │ │   │     │└───────────────────── CompareOp · operator    in Query › Pipeline › Command › ForeachBody › Command › BinaryExpression
+  │ │       │ │ │   │     └────────────────────── Field · propertyName    in Query › Pipeline › Command › ForeachBody › Command › BinaryExpression
+  │ │       │ │ │   └──────────────────────────── CommandName · keyword   in Query › Pipeline › Command › ForeachBody › Command
+  │ │       │ │ └──────────────────────────────── "[" · punctuation       in Query › Pipeline › Command › ForeachBody
+  │ │       │ └────────────────────────────────── Pattern · string2       in Query › Pipeline › Command
+  │ │       └──────────────────────────────────── CommandName · keyword   in Query › Pipeline › Command
+  │ └──────────────────────────────────────────── "|" · operator          in Query › Pipeline

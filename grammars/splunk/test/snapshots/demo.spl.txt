@@ -1,0 +1,187 @@
+ 1 │ index=web sourcetype=access earliest=-24h@h latest=@h
+   │ └───┤│└─┤ └────────┤│└────┤ └──────┤││└───┤ └────┤│└┴─ Time · literal         in Query › Pipeline › Search › BinaryExpression
+   │     ││  │          ││     │        │││    │      │└─── CompareOp · operator   in Query › Pipeline › Search › BinaryExpression
+   │     ││  │          ││     │        │││    │      └──── Field · propertyName   in Query › Pipeline › Search › BinaryExpression
+   │     ││  │          ││     │        │││    └─────────── Time · literal         in Query › Pipeline › Search › BinaryExpression › UnaryExpression
+   │     ││  │          ││     │        ││└──────────────── Sign · operator        in Query › Pipeline › Search › BinaryExpression › UnaryExpression
+   │     ││  │          ││     │        │└───────────────── CompareOp · operator   in Query › Pipeline › Search › BinaryExpression
+   │     ││  │          ││     │        └────────────────── Field · propertyName   in Query › Pipeline › Search › BinaryExpression
+   │     ││  │          ││     └─────────────────────────── Field · propertyName   in Query › Pipeline › Search › BinaryExpression
+   │     ││  │          │└───────────────────────────────── CompareOp · operator   in Query › Pipeline › Search › BinaryExpression
+   │     ││  │          └────────────────────────────────── Field · propertyName   in Query › Pipeline › Search › BinaryExpression
+   │     ││  └───────────────────────────────────────────── Field · propertyName   in Query › Pipeline › Search › BinaryExpression
+   │     │└──────────────────────────────────────────────── CompareOp · operator   in Query › Pipeline › Search › BinaryExpression
+   │     └───────────────────────────────────────────────── Field · propertyName   in Query › Pipeline › Search › BinaryExpression
+ 2 │     (method=GET OR method=POST)
+   │     │└────┤│└─┤ └┤ └────┤│└──┤└─ ")" · punctuation      in Query › Pipeline › Search › Group
+   │     │     ││  │  │      ││   └── Field · propertyName   in Query › Pipeline › Search › Group › BinaryExpression
+   │     │     ││  │  │      │└────── CompareOp · operator   in Query › Pipeline › Search › Group › BinaryExpression
+   │     │     ││  │  │      └─────── Field · propertyName   in Query › Pipeline › Search › Group › BinaryExpression
+   │     │     ││  │  └────────────── LogicOp · operator     in Query › Pipeline › Search › Group
+   │     │     ││  └───────────────── Field · propertyName   in Query › Pipeline › Search › Group › BinaryExpression
+   │     │     │└──────────────────── CompareOp · operator   in Query › Pipeline › Search › Group › BinaryExpression
+   │     │     └───────────────────── Field · propertyName   in Query › Pipeline › Search › Group › BinaryExpression
+   │     └─────────────────────────── "(" · punctuation      in Query › Pipeline › Search › Group
+ 3 │     NOT path="/health"
+   │     └─┤ └──┤│└───────┴─ String · string        in Query › Pipeline › Search › BinaryExpression
+   │       │    │└────────── CompareOp · operator   in Query › Pipeline › Search › BinaryExpression
+   │       │    └─────────── Field · propertyName   in Query › Pipeline › Search › BinaryExpression
+   │       └──────────────── LogicOp · operator     in Query › Pipeline › Search
+ 4 │ | eval failed=if(status>=500, 1, 0)
+   │ │ └──┤ └────┤│└┤│└────┤└┤└─┤│ ││ │└─ ")" · punctuation       in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │ │    │      ││ ││     │ │  ││ ││ └── Number · number         in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │ │    │      ││ ││     │ │  ││ │└──── "," · punctuation       in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │ │    │      ││ ││     │ │  ││ └───── Number · number         in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │ │    │      ││ ││     │ │  │└─────── "," · punctuation       in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │ │    │      ││ ││     │ │  └──────── Number · number         in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression
+   │ │    │      ││ ││     │ └─────────── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression
+   │ │    │      ││ ││     └───────────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression
+   │ │    │      ││ │└─────────────────── "(" · punctuation       in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │ │    │      ││ └──────────────────── Field · variableName    in Query › Pipeline › Command › BinaryExpression › CallExpression
+   │ │    │      │└────────────────────── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
+   │ │    │      └─────────────────────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
+   │ │    └────────────────────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └─────────────────────────────────── "|" · operator          in Query › Pipeline
+ 5 │ | eval duration_ms=round(duration*1000, 2)
+   │ │ └──┤ └─────────┤│└───┤│└──────┤│└──┤│ │└─ ")" · punctuation       in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │ │    │           ││    ││       ││   ││ └── Number · number         in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │ │    │           ││    ││       ││   │└──── "," · punctuation       in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │ │    │           ││    ││       ││   └───── Number · number         in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression
+   │ │    │           ││    ││       │└───────── Multiply · operator     in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression
+   │ │    │           ││    ││       └────────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression
+   │ │    │           ││    │└────────────────── "(" · punctuation       in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │ │    │           ││    └─────────────────── Field · variableName    in Query › Pipeline › Command › BinaryExpression › CallExpression
+   │ │    │           │└──────────────────────── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
+   │ │    │           └───────────────────────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
+   │ │    └───────────────────────────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └────────────────────────────────────────── "|" · operator          in Query › Pipeline
+ 6 │ | bin _time span=1h
+   │ │ └─┤ └───┤ └──┤│└┴─ Time · literal          in Query › Pipeline › Command › BinaryExpression
+   │ │   │     │    │└─── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
+   │ │   │     │    └──── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
+   │ │   │     └───────── Field · propertyName    in Query › Pipeline › Command
+   │ │   └─────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └─────────────────── "|" · operator          in Query › Pipeline
+ 7 │ | stats count AS requests
+   │ │ └───┤ └───┤ └┤ └──────┴─ Field · propertyName    in Query › Pipeline › Command
+   │ │     │     │  └────────── Keyword · keyword       in Query › Pipeline › Command
+   │ │     │     └───────────── Field · propertyName    in Query › Pipeline › Command
+   │ │     └─────────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └───────────────────────── "|" · operator          in Query › Pipeline
+ 8 │         sum(failed) AS failures
+   │         └─┤│└────┤│ └┤ └──────┴─ Field · propertyName   in Query › Pipeline › Command
+   │           ││     ││  └────────── Keyword · keyword      in Query › Pipeline › Command
+   │           ││     │└───────────── ")" · punctuation      in Query › Pipeline › Command › CallExpression › ArgList
+   │           ││     └────────────── Field · propertyName   in Query › Pipeline › Command › CallExpression › ArgList
+   │           │└──────────────────── "(" · punctuation      in Query › Pipeline › Command › CallExpression › ArgList
+   │           └───────────────────── Field · variableName   in Query › Pipeline › Command › CallExpression
+ 9 │         perc95(duration_ms) AS latency
+   │         └────┤│└─────────┤│ └┤ └─────┴─ Field · propertyName   in Query › Pipeline › Command
+   │              ││          ││  └───────── Keyword · keyword      in Query › Pipeline › Command
+   │              ││          │└──────────── ")" · punctuation      in Query › Pipeline › Command › CallExpression › ArgList
+   │              ││          └───────────── Field · propertyName   in Query › Pipeline › Command › CallExpression › ArgList
+   │              │└──────────────────────── "(" · punctuation      in Query › Pipeline › Command › CallExpression › ArgList
+   │              └───────────────────────── Field · variableName   in Query › Pipeline › Command › CallExpression
+10 │         dc(clientip) AS visitors
+   │         └┤│└──────┤│ └┤ └──────┴─ Field · propertyName   in Query › Pipeline › Command
+   │          ││       ││  └────────── Keyword · keyword      in Query › Pipeline › Command
+   │          ││       │└───────────── ")" · punctuation      in Query › Pipeline › Command › CallExpression › ArgList
+   │          ││       └────────────── Field · propertyName   in Query › Pipeline › Command › CallExpression › ArgList
+   │          │└────────────────────── "(" · punctuation      in Query › Pipeline › Command › CallExpression › ArgList
+   │          └─────────────────────── Field · variableName   in Query › Pipeline › Command › CallExpression
+11 │         BY _time host
+   │         └┤ └───┤ └──┴─ Field · propertyName
+   │          │     └────── Field · propertyName
+   │          └──────────── Keyword · keyword
+   │                        in Query › Pipeline › Command
+12 │ | where requests >= 100
+   │ │ └───┤ └──────┤ └┤ └─┴─ Number · number         in Query › Pipeline › Command › BinaryExpression
+   │ │     │        │  └───── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
+   │ │     │        └──────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
+   │ │     └───────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └─────────────────────── "|" · operator          in Query › Pipeline
+13 │ | eval error_pct=round(100*failures/requests, 2)
+   │ │ └──┤ └───────┤│└───┤│└─┤│└──────┤│└──────┤│ │└─ ")" · punctuation       in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │ │    │         ││    ││  ││       ││       ││ └── Number · number         in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │ │    │         ││    ││  ││       ││       │└──── "," · punctuation       in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │ │    │         ││    ││  ││       ││       └───── Field · propertyName    in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression
+   │ │    │         ││    ││  ││       │└───────────── "/" · operator          in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression
+   │ │    │         ││    ││  ││       └────────────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression › BinaryExpression
+   │ │    │         ││    ││  │└────────────────────── Multiply · operator     in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression › BinaryExpression
+   │ │    │         ││    ││  └─────────────────────── Number · number         in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression › BinaryExpression
+   │ │    │         ││    │└────────────────────────── "(" · punctuation       in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │ │    │         ││    └─────────────────────────── Field · variableName    in Query › Pipeline › Command › BinaryExpression › CallExpression
+   │ │    │         │└──────────────────────────────── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
+   │ │    │         └───────────────────────────────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
+   │ │    └─────────────────────────────────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └──────────────────────────────────────────────── "|" · operator          in Query › Pipeline
+14 │ | eventstats avg(error_pct) AS baseline BY host
+   │ │ └────────┤ └─┤│└───────┤│ └┤ └──────┤ └┤ └──┴─ Field · propertyName    in Query › Pipeline › Command
+   │ │          │   ││        ││  │        │  └────── Keyword · keyword       in Query › Pipeline › Command
+   │ │          │   ││        ││  │        └───────── Field · propertyName    in Query › Pipeline › Command
+   │ │          │   ││        ││  └────────────────── Keyword · keyword       in Query › Pipeline › Command
+   │ │          │   ││        │└───────────────────── ")" · punctuation       in Query › Pipeline › Command › CallExpression › ArgList
+   │ │          │   ││        └────────────────────── Field · propertyName    in Query › Pipeline › Command › CallExpression › ArgList
+   │ │          │   │└─────────────────────────────── "(" · punctuation       in Query › Pipeline › Command › CallExpression › ArgList
+   │ │          │   └──────────────────────────────── Field · variableName    in Query › Pipeline › Command › CallExpression
+   │ │          └──────────────────────────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └─────────────────────────────────────────────── "|" · operator          in Query › Pipeline
+15 │ | eval severity=case(
+   │ │ └──┤ └──────┤│└──┤└─ "(" · punctuation       in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │ │    │        ││   └── Field · variableName    in Query › Pipeline › Command › BinaryExpression › CallExpression
+   │ │    │        │└────── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
+   │ │    │        └─────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
+   │ │    └──────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └───────────────────── "|" · operator          in Query › Pipeline
+16 │     error_pct>10, "critical",
+   │     └───────┤│└┤│ └────────┤└─ "," · punctuation      in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │             ││ ││          └── String · string        in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │             ││ │└───────────── "," · punctuation      in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │             ││ └────────────── Number · number        in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression
+   │             │└──────────────── CompareOp · operator   in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression
+   │             └───────────────── Field · propertyName   in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression
+17 │     error_pct>baseline*2, "warning",
+   │     └───────┤│└──────┤│││ └───────┤└─ "," · punctuation      in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │             ││       ││││         └── String · string        in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │             ││       │││└──────────── "," · punctuation      in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │             ││       ││└───────────── Number · number        in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression › BinaryExpression
+   │             ││       │└────────────── Multiply · operator    in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression › BinaryExpression
+   │             ││       └─────────────── Field · propertyName   in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression › BinaryExpression
+   │             │└─────────────────────── CompareOp · operator   in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression
+   │             └──────────────────────── Field · propertyName   in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › BinaryExpression
+18 │     true(), "normal")
+   │     └──┤│││ └──────┤└─ ")" · punctuation      in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │        ││││        └── String · string        in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │        │││└─────────── "," · punctuation      in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList
+   │        ││└──────────── ")" · punctuation      in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › CallExpression › ArgList
+   │        │└───────────── "(" · punctuation      in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › CallExpression › ArgList
+   │        └────────────── Field · variableName   in Query › Pipeline › Command › BinaryExpression › CallExpression › ArgList › CallExpression
+19 │ | where severity!="normal"
+   │ │ └───┤ └──────┤└┤└──────┴─ String · string         in Query › Pipeline › Command › BinaryExpression
+   │ │     │        │ └───────── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
+   │ │     │        └─────────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
+   │ │     └──────────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └────────────────────────── "|" · operator          in Query › Pipeline
+20 │ | sort 0 - error_pct
+   │ │ └──┤ │ │ └───────┴─ Field · propertyName    in Query › Pipeline › Command › SortField
+   │ │    │ │ └─────────── Sign · operator         in Query › Pipeline › Command › SortField
+   │ │    │ └───────────── Number · number         in Query › Pipeline › Command › SortLimit
+   │ │    └─────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └──────────────────── "|" · operator          in Query › Pipeline
+21 │ | table _time host requests failures error_pct latency visitors severity
+   │ │ └───┤ └───┤ └──┤ └──────┤ └──────┤ └───────┤ └─────┤ └──────┤ └──────┴─ Field · propertyName    in Query › Pipeline › Command
+   │ │     │     │    │        │        │         │       │        └────────── Field · propertyName    in Query › Pipeline › Command
+   │ │     │     │    │        │        │         │       └─────────────────── Field · propertyName    in Query › Pipeline › Command
+   │ │     │     │    │        │        │         └─────────────────────────── Field · propertyName    in Query › Pipeline › Command
+   │ │     │     │    │        │        └───────────────────────────────────── Field · propertyName    in Query › Pipeline › Command
+   │ │     │     │    │        └────────────────────────────────────────────── Field · propertyName    in Query › Pipeline › Command
+   │ │     │     │    └─────────────────────────────────────────────────────── Field · propertyName    in Query › Pipeline › Command
+   │ │     │     └──────────────────────────────────────────────────────────── Field · propertyName    in Query › Pipeline › Command
+   │ │     └────────────────────────────────────────────────────────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └──────────────────────────────────────────────────────────────────────── "|" · operator          in Query › Pipeline
+22 │ | rename error_pct AS "Errors (%)"
+   │ │ └────┤ └───────┤ └┤ └──────────┴─ String · string         in Query › Pipeline › Command
+   │ │      │         │  └────────────── Keyword · keyword       in Query › Pipeline › Command
+   │ │      │         └───────────────── Field · propertyName    in Query › Pipeline › Command
+   │ │      └─────────────────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └────────────────────────────────── "|" · operator          in Query › Pipeline

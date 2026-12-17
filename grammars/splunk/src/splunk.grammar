@@ -1,0 +1,99 @@
+@top Query { Pipeline? }
+
+@precedence { call, unary, power @right, product @left, sum @left, compare @left }
+
+Pipeline { Search stage* | stage+ }
+stage { "|" Command }
+Search { arguments }
+Command {
+  (CommandName | Macro) arguments? |
+  evalCommand evalArguments |
+  sortCommand SortLimit? SortField (","? SortField)* descending? |
+  foreachCommand (foreachItem ","?)+ ForeachBody
+}
+evalCommand[@name=CommandName] { evalWord | whereWord }
+whereWord { @specialize<word, "WHERE"> }
+evalWord { @specialize<word, "eval" | "EVAL" | "where"> }
+evalArguments { evalArgument (","? evalArgument)* ","? }
+evalArgument { expression<evalArguments, arithmetic> | Keyword | LogicOp }
+sortCommand[@name=CommandName] { sortWord }
+sortWord { @specialize<word, "sort" | "SORT"> }
+foreachCommand[@name=CommandName] { foreachWord }
+foreachWord { @specialize<word, "foreach" | "FOREACH"> }
+ForeachBody { "[" "|"? Command stage* "]" }
+descending[@name=Keyword, @dynamicPrecedence=1] { @extend<word, "desc" | "DESC"> }
+SortLimit { (LimitLabel equals)? Number }
+LimitLabel { limitWord }
+limitWord { @specialize<word, "limit" | "LIMIT"> }
+SortField { Sign? (field | CallExpression<arguments> | String) }
+foreachItem { (fieldPattern | quotedField | String) ((CompareOp | equals) (fieldPattern | String))? }
+quotedField[@name=Field] { quoted }
+CommandName { word | searchKeyword | otherKeyword }
+argument { expression<arguments, searchProduct> | pathPattern | Keyword | LogicOp }
+arguments { argument (","? argument)* ","? }
+
+expression<args, op> {
+  Placeholder | Pattern | field | String | Number | Address | Time | Macro | Variable | Wildcard |
+  CallExpression<args> | Group<args> | Subsearch |
+  UnaryExpression<args, op> | BinaryExpression<args, op>
+}
+
+evalField[@name=Field] { evalWord }
+field { Field | evalField }
+Field { limitWord | word | searchKeyword | sortWord | foreachWord | quoted }
+Pattern { field !call Suffix | Glob }
+pathPattern[@name=Pattern] { Path }
+CallExpression<args> { Field !call ArgList<args> | evalField !call ArgList<evalArguments> }
+ArgList<args> { "(" args? ")" }
+Group<args> { "(" args ")" }
+Subsearch { "[" Pipeline "]" }
+UnaryExpression<args, op> { (Sign | "!") !unary expression<args, op> }
+BinaryExpression<args, op> {
+  expression<args, op> !power "^" expression<args, op> |
+  expression<args, op> !product op expression<args, op> |
+  expression<args, op> !sum (Sign | ".") expression<args, op> |
+  expression<args, op> !compare (CompareOp | equals) (expression<args, op> | pathPattern)
+}
+arithmetic { Multiply | Divide | "%" }
+searchProduct { Divide | "/" | "%" }
+Wildcard { Star | "?" }
+Keyword { whereWord | otherKeyword }
+otherKeyword { @specialize<word, "as" | "AS" | "by" | "BY" | "OUTPUT" | "OUTPUTNEW" | "FROM" | "OVER"> }
+LogicOp { @specialize<word, "AND" | "OR" | "NOT" | "XOR" | "IN" | "LIKE"> }
+searchKeyword[@name=SearchKeyword] { @specialize<word, "search" | "SEARCH"> }
+
+@external tokens operators from "./tokens.ts" { Suffix, Star, Multiply, Divide[@name="/"] }
+
+@skip { space | Comment }
+
+@tokens {
+  space { $[ \n\r\t\u{FEFF}]+ }
+  Comment { "```" (![`] | "`" ![`] | "``" ![`])* "```" }
+  Macro { "`" ![`\n\r]+ "`" }
+  fieldPattern[@name=Pattern] { (name | @digit | $[.*?\-{}])+ }
+  Path { "/" $[a-zA-Z0-9_./*\-]+ }
+  Glob { word ".*" }
+  Placeholder { "<<" $[a-zA-Z0-9_]+ ">>" }
+  Variable { "$" $[a-zA-Z0-9_.:]+ "$" }
+  escape { "\\" ![\n\r] }
+  String { '"' (!["\\\n\r] | escape)* (("\r\n" | "\n" | "\r") (![|"\\\n\r] | escape) (!["\\] | escape)*)? '"' }
+  quoted { "'" (!['\\\n\r] | "\\" ![\n\r])* "'" }
+  name { $[a-zA-Z_:\u{80}-\u{FEFE}] }
+  part { (name | @digit)+ "{}"? }
+  word { name (name | @digit)* "{}"? ("." part)* }
+  Number { @digit+ ("." @digit+)? ($[Ee] $[+\-]? @digit+)? }
+  Address { @digit+ "." @digit+ "." @digit+ "." @digit+ ("/" @digit+)? }
+  Time { (@digit+ $[a-zA-Z]+ ("@" $[a-zA-Z0-9]+)? | "@" $[a-zA-Z0-9]+) }
+  Sign { "+" | "-" }
+  equals[@name=CompareOp] { "=" }
+  CompareOp { "==" | "!=" | "<" | ">" | "<=" | ">=" }
+  @precedence { Comment, Macro }
+  @precedence { Address, Time, Number }
+  @precedence { Placeholder, CompareOp, equals, "!" }
+  @precedence { Glob, word }
+  @precedence { Path, "/" }
+  "|" "(" ")" "[" "]" "," "/" "%" "." "^" "!" "?"
+}
+
+@detectDelim
+@external propSource splunkHighlighting from "./highlight.ts"
