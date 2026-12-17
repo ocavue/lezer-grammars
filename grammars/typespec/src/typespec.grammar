@@ -34,9 +34,9 @@ Arguments { "(" list<expression> ")" }
 
 ModelStatement {
   modifier* kw<"model"> TypeName TemplateParameters?
-  (kw<"is"> expression (ModelExpression | ";") |
-   kw<"extends"> expression ModelExpression | ModelExpression)
+  (kw<"is"> expression (ModelExpression | ";") | modelBody)
 }
+modelBody { (kw<"extends"> expression)? ModelExpression }
 ModelExpression { "{" members<field> "}" }
 fieldAnnotation { annotation }
 field { fieldAnnotation* (Property | Spread) }
@@ -48,15 +48,16 @@ AliasStatement { modifier* kw<"alias"> TypeName TemplateParameters? "=" expressi
 ConstStatement { modifier* kw<"const"> VariableName (":" expression)? "=" expression ";" }
 ScalarStatement {
   modifier* kw<"scalar"> TypeName TemplateParameters? (kw<"extends"> expression)?
-  (";" | "{" members<ScalarConstructor> "}")
+  (";" | scalarBody)
 }
+scalarBody { "{" members<ScalarConstructor> "}" }
 ScalarConstructor { annotation* kw<"init"> FunctionName Parameters }
 
 InterfaceStatement {
   modifier* kw<"interface"> TypeName TemplateParameters? (kw<"extends"> expression ("," expression)*)?
   "{" members<InterfaceOperation> "}"
 }
-InterfaceOperation { annotation* kw<"op">? signature }
+InterfaceOperation { annotation* modifier* kw<"op">? signature }
 OperationStatement { modifier* kw<"op"> signature ";" }
 signature {
   FunctionName TemplateParameters?
@@ -69,9 +70,11 @@ FunctionDeclaration { modifier* kw<"fn"> FunctionName Parameters (":" expression
 Parameters { "(" list<Parameter> ")" }
 Parameter { "..."? VariableName "?"? (":" expression)? }
 
-EnumStatement { modifier* kw<"enum"> TypeName "{" members<EnumMember> "}" }
+EnumStatement { modifier* kw<"enum"> TypeName enumBody }
+enumBody { "{" members<EnumMember> "}" }
 EnumMember { annotation* (Spread | key (":" (String | Number))?) }
-UnionStatement { modifier* kw<"union"> TypeName TemplateParameters? (kw<"extends"> expression)? "{" members<UnionVariant> "}" }
+UnionStatement { modifier* kw<"union"> TypeName unionBody }
+unionBody { TemplateParameters? (kw<"extends"> expression)? "{" members<UnionVariant> "}" }
 UnionVariant { annotation* (key ":")? expression }
 
 TemplateParameters { "<" nonempty<TemplateParameter> ">" }
@@ -89,11 +92,19 @@ primary {
   TypeReference | ModelExpression | TupleExpression | String | Boolean | Number |
   ObjectLiteral | ArrayLiteral | ParenthesizedExpression |
   kw<"void"> | kw<"never"> | kw<"unknown"> |
-  ValueOfExpression | TypeOfExpression | FunctionTypeExpression | ModelDeclarationExpression
+  ValueOfExpression | TypeOfExpression | FunctionTypeExpression |
+  ModelDeclarationExpression | EnumDeclarationExpression |
+  UnionDeclarationExpression | ScalarDeclarationExpression
 }
 ModelDeclarationExpression {
-  Decorator* kw<"model"> (kw<"is"> TypeReference (!args ModelExpression)? |
-    (kw<"extends"> TypeReference)? ModelExpression)
+  Decorator* kw<"model"> TypeName? TemplateParameters?
+  (kw<"is"> expression (!args ModelExpression)? | modelBody)
+}
+EnumDeclarationExpression { Decorator* kw<"enum"> TypeName? enumBody }
+UnionDeclarationExpression { Decorator* kw<"union"> TypeName? unionBody }
+ScalarDeclarationExpression {
+  Decorator* kw<"scalar"> TypeName? TemplateParameters?
+  (kw<"extends"> TypeReference)? (!args scalarBody)?
 }
 FunctionTypeExpression { kw<"fn"> Parameters ("=>" expression)? }
 ValueOfExpression { kw<"valueof"> expression }
