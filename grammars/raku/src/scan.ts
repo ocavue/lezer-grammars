@@ -24,9 +24,6 @@ const asciiClosers = new Map([
   [HYPER_OPEN, HYPER_CLOSE],
 ])
 
-/**
- * The closing delimiter of an opening bracket or quote, or an empty string.
- */
 export function closerOf(open: string): string {
   if (open < FIRST_NON_ASCII || open === HYPER_OPEN) return asciiClosers.get(open) ?? ''
   if (!/^[\p{Ps}\p{Pi}]$/u.test(open)) return ''
@@ -211,9 +208,6 @@ const radixes = new Map([
   ['d', /\d/],
 ])
 
-/**
- * The end of a number literal, or the start offset.
- */
 const decimal = /\p{Nd}/u
 
 function exponentEnd(input: InputStream, start: number, marker: RegExp): number {

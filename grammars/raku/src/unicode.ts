@@ -22,6 +22,7 @@ export const BRACKET_CLOSE = 93
 export const BACKTICK = 96
 export const BRACE_OPEN = 123
 export const BRACE_CLOSE = 125
+export const TILDE = 126
 
 export const CENT = '\u{A2}'
 export const HYPER_OPEN = '\u{AB}'

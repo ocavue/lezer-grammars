@@ -15,6 +15,7 @@ class Documented { }
 
     =begin code
     say 'not code';
+    =end pod
     =end code
 =end pod
 
@@ -23,6 +24,9 @@ say 'code';
 =for comment
 One paragraph
 of Pod.
+
+=config head2 :numbered
+say 'after config';
 
 =head2 Short form
 say 'still Pod';

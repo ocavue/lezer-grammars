@@ -10,3 +10,5 @@ say qq{$name {1}}, Q"raw $name", Q:s/only $name @list[]/;
 say qw/a b/, qqw{a $name}, qx/ls/, q:w/a b/, qq:!s/$name/;
 say q[[a ] b]], q「corner」, qq⟦$name⟧;
 my %map = q => 1, m => 2, s => 3, y => 4;
+say "$name.chars[0] @list.elems() @list>>.uc() &say.() @(1) %(a => 1) $name.?uc()";
+say q{ outer { inner { deep } } }, <a <b> c>, Q[ [1] [2] ];

@@ -29,9 +29,6 @@ import {
   RIGHT_SINGLE,
 } from './unicode.ts'
 
-/**
- * The features of a quoting construct, as bit flags.
- */
 export const Flag = {
   Quote: 1,
   Backslash: 2,
@@ -166,16 +163,16 @@ function readAdverbs(input: InputStream, start: number, flags: number): Adverbs 
 }
 
 /**
- * Counts commas up to a limit, and stops at a closing parenthesis or a line end.
+ * Tells if a quote that starts at a comma closes before a parenthesis or a line end.
  */
-function countCommas(input: InputStream, start: number, limit: number): number {
+function closesAtComma(input: InputStream, start: number, commas: number): boolean {
   let count = 0
-  for (let i = start; count < limit && !isLineEnd(input, i); i++) {
+  for (let i = start; !isLineEnd(input, i); i++) {
     const next = char(input, i)
-    if (next === ')') break
-    if (next === ',') count++
+    if (next === ')') return false
+    if (next === ',' && ++count === commas) return !isWord(input, i + 1)
   }
-  return count
+  return false
 }
 
 function canDelimit(
@@ -191,7 +188,7 @@ function canDelimit(
   if (hasAdverbs) return true
   if (!isSpaced) {
     if (open === ',') {
-      return !isSpace(input, i + 1) && countCommas(input, i + 1, commas) === commas
+      return !isSpace(input, i + 1) && closesAtComma(input, i + 1, commas)
     }
     return open !== '.' && open !== '-'
   }

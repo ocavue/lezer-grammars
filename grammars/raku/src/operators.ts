@@ -79,9 +79,6 @@ function bracketEnd(input: InputStream, start: number, depth: number): number {
   return end > i && char(input, end) === ']' ? end + 1 : start
 }
 
-/**
- * The end of a hyper operator after its first marker, or 0.
- */
 function hyperEnd(input: InputStream, start: number, depth: number): number {
   const word = identifierEnd(input, start)
   const ends = [word > start ? word : operatorEnd(input, start, depth + 1)]
@@ -135,9 +132,6 @@ function operatorEnd(input: InputStream, start: number, depth: number): number {
     : symbolEnd(input, start, depth, false)
 }
 
-/**
- * The end of an infix operator, or the start offset.
- */
 export function infixEnd(input: InputStream, start: number): number {
   return operatorEnd(input, start, 0)
 }

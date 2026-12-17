@@ -384,12 +384,15 @@ function dropFrames(context: Context, from: number): Context {
   return context
 }
 
+const named = new Set<number>(Object.values(terms))
+
 export const context: ContextTracker<Context> = new ContextTracker<Context>({
   start: create(null, Expect.Start, Header.None, []),
   shift(current, term, stack, input) {
     return advance(current, term, input, 0, stack.pos - input.pos)
   },
   reduce(current, term, _stack, input) {
+    if (!named.has(term)) return current
     return dropFrames(current, term === terms.HeredocBody ? input.pos - 1 : input.pos)
   },
   reuse(current, node, _stack, input) {
@@ -401,6 +404,7 @@ export const context: ContextTracker<Context> = new ContextTracker<Context>({
         return true
       },
       leave({ type, from }) {
+        if (type.isAnonymous) return
         if (openings.has(type.id) || quoteStarts.has(type.id) || markers.has(type.id)) return
         const start = input.pos + from
         current = dropFrames(current, type.id === terms.HeredocBody ? start - 1 : start)

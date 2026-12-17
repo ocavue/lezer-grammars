@@ -56,6 +56,7 @@ import {
   PERCENT,
   SEMICOLON,
   SLASH,
+  TILDE,
 } from './unicode.ts'
 import { constants, functions, keywords, modifiers, traits } from './words.ts'
 
@@ -88,6 +89,8 @@ function isLineStart(input: InputStream): boolean {
   return isLineEnd(input, i)
 }
 
+const verbatimBlocks = /^(?:comment|code|input|output|data)$/
+
 function podEnd(input: InputStream): number {
   const directive = text(input, 1, identifierEnd(input, 1))
   if (directive === 'finish') {
@@ -97,15 +100,25 @@ function podEnd(input: InputStream): number {
   }
   let end = lineEnd(input, 0)
   if (directive === 'begin') {
-    const start = skipBlanks(input, 6)
-    const name = text(input, start, identifierEnd(input, start))
-    while (input.peek(end) !== EOF) {
-      const line = skipBlanks(input, end + 1)
+    const names: string[] = []
+    let line = 0
+    while (input.peek(line) !== EOF) {
+      const word = text(input, line + 1, identifierEnd(input, line + 1))
+      if (input.peek(line) === EQUALS && (word === 'begin' || word === 'end')) {
+        const start = skipBlanks(input, line + 1 + word.length)
+        const name = text(input, start, identifierEnd(input, start))
+        if (word === 'begin' && !verbatimBlocks.test(names.at(-1) ?? '')) names.push(name)
+        else if (names.at(-1) === name) names.pop()
+        if (names.length === 0) break
+      }
       end = lineEnd(input, line)
-      if (input.peek(line) !== EQUALS || text(input, line, line + 4) !== '=end') continue
-      const nameStart = skipBlanks(input, line + 4)
-      if (text(input, nameStart, identifierEnd(input, nameStart)) === name) break
+      if (input.peek(end) === EOF) break
+      line = skipBlanks(input, end + 1)
     }
+    return lineEnd(input, line)
+  }
+  if (directive === 'config' || directive === 'alias') {
+    while (input.peek(end + 1) === EQUALS && isBlank(input, end + 2)) end = lineEnd(input, end + 1)
     return end
   }
   while (input.peek(end) !== EOF) {
@@ -151,9 +164,6 @@ function readComment(input: InputStream): void {
   input.acceptToken(isDoc ? terms.DocComment : terms.Comment, lineEnd(input, 1))
 }
 
-/**
- * Reads spaces, comments, Pod blocks, and the start of a heredoc body.
- */
 function readSkipped(input: InputStream, stack: Stack): boolean {
   const { next } = input
   const context = stack.context as Context
@@ -251,14 +261,18 @@ function startsChain(input: InputStream, start: number): boolean {
   let i = start
   while (char(input, i) === '.') {
     i++
-    if (char(input, i) === '^') i++
+    if (/[?^+*]/.test(char(input, i)) && startsWord(input, i + 1)) i++
     const end = extendedEnd(input, i, false)
     if (end === i) break
     i = end
-    if (/[([{]/.test(char(input, i))) return true
-    if (char(input, i) === '<') return closesOnLine(input, i, '>')
+    if (char(input, i) === '(') return true
   }
-  return i === start + 1 && /[([{<]/.test(char(input, i))
+  return char(input, i - 1) === '.' && /[([{<]/.test(char(input, i))
+}
+
+function hyperLength(input: InputStream, i: number): number {
+  if (char(input, i) === HYPER_CLOSE) return 1
+  return text(input, i, i + 2) === '>>' ? 2 : 0
 }
 
 function startsPostfix(input: InputStream, i: number, stop: string): boolean {
@@ -270,7 +284,8 @@ function startsPostfix(input: InputStream, i: number, stop: string): boolean {
       /[^\s=]/.test(first) && first !== stop && closesOnLine(input, i + 1, closerOf(next), stop)
     )
   }
-  return next === '.' && startsChain(input, i)
+  const hyper = hyperLength(input, i)
+  return char(input, i + hyper) === '.' && startsChain(input, i + hyper)
 }
 
 function interpolatedEnd(input: InputStream, i: number, stop: string): number {
@@ -282,7 +297,7 @@ function interpolatedEnd(input: InputStream, i: number, stop: string): number {
   if (!isNamed && !isTwigil && !(sigil === '$' && /[/!<:]/.test(next)) && next !== CENT) return 0
   const end = variableEnd(input, i)
   if (sigil === '$') return end > i + 1 ? end : 0
-  if (sigil === '&') return char(input, end) === '(' ? end : 0
+  if (sigil === '&') return /^\.?\(/.test(text(input, end, end + 2)) ? end : 0
   return startsPostfix(input, end, stop) ? end : 0
 }
 
@@ -328,8 +343,11 @@ function readPostfix(input: InputStream, expect: number, stop: string): boolean 
   else if (next === '(') input.acceptToken(terms.argsOpen, 1)
   else if (next === '<' || next === HYPER_OPEN) {
     input.acceptToken(terms.wordsStart, next === '<' && char(input, 1) === '<' ? 2 : 1)
-  } else if (next === '.') input.acceptToken(terms.dot, 1)
-  else return false
+  } else if (next === '.') {
+    input.acceptToken(terms.dot, /[?+*]/.test(char(input, 1)) && startsWord(input, 2) ? 2 : 1)
+  } else if (hyperLength(input, 0) > 0) {
+    input.acceptToken(terms.postfixOperator, hyperLength(input, 0))
+  } else return false
   return true
 }
 
@@ -375,7 +393,7 @@ function readContent(input: InputStream, { expect }: Context, frame: Frame): voi
       if (flags & Flag.Backslash) length = escapeLength(input, i)
       else length = after === '\\' || (after && (after === open || close.includes(after))) ? 2 : 0
       if (length > 0) term = terms.Escape
-    } else if (flags & (sigils.get(next) ?? 0) && char(input, i + 1) === '(' && stop !== '(') {
+    } else if (next === '$' && flags & Flag.Scalar && char(input, i + 1) === '(' && stop !== '(') {
       term = terms.parenOpen
       length = 2
     } else if (next === '{' && flags & Flag.Closure) term = terms.interpolationOpen
@@ -423,9 +441,6 @@ function readRegexColon(input: InputStream): void {
   } else input.acceptToken(terms.RegexModifier, i + name.length)
 }
 
-/**
- * Reads the parts that exist only inside `<...>`.
- */
 function readAssertion(input: InputStream, expect: number): boolean {
   const { next } = input
   if (next === GREATER) {
@@ -794,9 +809,6 @@ function isTypeName(name: string): boolean {
   return /^(?:\p{Lu}|::)/u.test(last)
 }
 
-/**
- * Reads a word that can follow a complete operand.
- */
 function readInfixWord(input: InputStream, { expect }: Context, word: string): boolean {
   const end = word.length
   const isLoose = expect === Expect.Call
@@ -823,6 +835,12 @@ function readInfixWord(input: InputStream, { expect }: Context, word: string): b
   return true
 }
 
+function followsSmartMatch(input: InputStream): boolean {
+  let i = -1
+  while (isBlank(input, i)) i--
+  return input.peek(i) === TILDE && input.peek(i - 1) === TILDE
+}
+
 function readWord(input: InputStream, context: Context): void {
   const { expect } = context
   const end = identifierEnd(input, 0)
@@ -835,7 +853,8 @@ function readWord(input: InputStream, context: Context): void {
     input.acceptToken(terms.PropertyName, end)
     return
   }
-  if (isQuoteWord(word) && input.peek(-1) !== BACKSLASH) {
+  const isTypeQ = word === 'Q' && isSpace(input, end) && followsSmartMatch(input)
+  if (isQuoteWord(word) && input.peek(-1) !== BACKSLASH && !isTypeQ) {
     const quote = readWordQuote(input, 0, end)
     if (quote) {
       input.acceptToken(quote.term, quote.end)
