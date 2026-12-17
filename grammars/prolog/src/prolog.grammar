@@ -1,0 +1,46 @@
+@top Program { Clause* }
+@skip { space | Comment | BlockComment }
+
+Clause { term End }
+term { Directive | Query | sequence (Rule | DCG)? }
+Directive { ruleOp sequence }
+Query { queryOp sequence }
+Rule { ruleOp sequence }
+DCG { dcgOp sequence }
+sequence { Expression ("," Expression)* }
+Expression { (Compound | Atom | QuotedAtom | Variable | Number | String | List | Group | Braces | Operator | Cut)+ }
+@precedence { call }
+Compound { (Functor | QuotedAtom) !call "(" sequence? ")" }
+List { "[" (sequence ("|" Expression)?)? "]" }
+Group { "(" term ")" }
+Braces { "{" sequence? "}" }
+
+@external tokens scan from "./tokens.ts" {
+  Atom, Variable, Functor, Operator, End, BlockComment,
+  ruleOp[@name=":-"], queryOp[@name="?-"], dcgOp[@name="-->"]
+}
+
+@tokens {
+  layout { $[\u{9}-\u{D} \u{85}\u{200E}\u{200F}\u{2028}\u{2029}] }
+  space { layout+ }
+  Comment { "%" ![\u{A}-\u{D}\u{85}\u{2028}\u{2029}]* }
+  Cut { "!" }
+  separator { "_" layout* }
+  grouped<digit> { digit ((" " | separator)? digit)* }
+  digits { grouped<@digit> }
+  hex { $[0-9a-fA-F] }
+  quad { hex hex hex hex }
+  radixDigit { $[a-zA-Z0-9] }
+  escape { "\\" ("u" quad | "U" quad quad | "x" hex+ "\\"? | $[0-7]+ "\\"? | _) }
+  Number {
+    "0'" (escape | _) |
+    "0x" hex (separator? hex)* | "0o" grouped<$[0-7]> | "0b" grouped<$[01]> |
+    ($[2-9] | "10") "'" digits |
+    ("1" $[1-9] | "2" @digit | "3" $[0-6]) "'" radixDigit (separator? radixDigit)* |
+    digits ("r" digits | ("." digits)? ($[eE] $[+\-]? digits)?)
+  }
+  QuotedAtom { "'" (!['\\\r\n] | "''" | "\\" _)* "'" }
+  String { '"' (!["\\\r\n] | '""' | "\\" _)* '"' | "\u{60}" (![\u{60}\\\r\n] | "\u{60}\u{60}" | "\\" _)* "\u{60}" }
+  "(" ")" "[" "]" "{" "}" "|" ","
+}
+@external propSource prologHighlighting from "./highlight.ts"
