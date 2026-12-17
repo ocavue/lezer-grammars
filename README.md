@@ -234,6 +234,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/splunk`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/splunk)
 - [`@lezer-grammars/sql`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/sql)
 - [`@lezer-grammars/ssh-config`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ssh-config)
+- [`@lezer-grammars/stata`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/stata)
 - [`@lezer-grammars/stylus`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/stylus)
 - [`@lezer-grammars/svelte`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/svelte)
 - [`@lezer-grammars/swift`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/swift)
