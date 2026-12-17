@@ -25,9 +25,9 @@ value {
   Operator | comparison | AssignOp | CompareOp | LogicOp | DefinedOp | "," | ":"
 }
 
-@skip { space | fixedComment | Comment | Directive | LineContinuation }
+@skip { padding | space | fixedComment | Comment | Directive | LineContinuation }
 @external tokens layout from "./tokens.ts" {
-  fixedComment[@name=Comment], LineContinuation, Label, integerLiteral[@name=Number]
+  padding, String, fixedComment[@name=Comment], LineContinuation, Label, integerLiteral[@name=Number]
 }
 @external tokens words from "./tokens.ts" {
   UnitKeyword, TypeName, ControlKeyword, IOKeyword, CallKeyword, Keyword, Modifier, identifier, Boolean, DefinedOp, LogicOp, CompareOp
@@ -43,11 +43,6 @@ value {
   Number {
     (digits ("." @digit*)? | "." digits) exponent? kind? |
     $[bBoOzZ] ("'" $[a-fA-F0-9 ]+ "'" | '"' $[a-fA-F0-9 ]+ '"')
-  }
-  join { "&" $[ \t]* "\r"? "\n" $[ \t]* "&" }
-  String {
-    "'" (!['\r\n] | "''" | join)* "'" |
-    '"' (!["\r\n] | '""' | join)* '"'
   }
   DoubleColon { "::" }
   Selector { "%" }

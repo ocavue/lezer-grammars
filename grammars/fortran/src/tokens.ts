@@ -51,27 +51,121 @@ function afterBreak(input: InputStream, pos: number) {
   return pos + (input.peek(pos) === CR && input.peek(pos + 1) === LF ? 2 : 1)
 }
 
+function fixedComment(input: InputStream, start: number, fixed: boolean) {
+  const c = input.peek(start)
+  if (c === STAR) return true
+  if (c !== UPPER_C && c !== LOWER_C) return false
+  if (fixed) return true
+  const second = input.peek(start + 1)
+  if (letter(second) || digit(second) || second === UNDERSCORE) return false
+  const next = input.peek(skipBlanks(input, start + 1))
+  return next !== EQUAL && next !== PERCENT && next !== OPEN && next !== COLON
+}
+
+function fixedMarker(input: InputStream, start: number, fixed: boolean) {
+  for (let i = start; i < start + 5; i++) if (input.peek(i) !== SPACE) return false
+  const marker = input.peek(start + 5)
+  return (
+    marker > SPACE &&
+    marker !== ZERO &&
+    (fixed ||
+      (!letter(marker) &&
+        marker !== BANG &&
+        marker !== QUOTE &&
+        marker !== DOUBLE_QUOTE &&
+        marker !== OPEN))
+  )
+}
+
+function freeContinuation(input: InputStream, pos: number, quoted: boolean) {
+  let end = skipBlanks(input, pos + 1)
+  if (!quoted && input.peek(end) === BANG) end = lineEnd(input, end)
+  if (!newline(input.peek(end))) return -1
+  do {
+    end = skipBlanks(input, afterBreak(input, end))
+    if (input.peek(end) === BANG) end = lineEnd(input, end)
+  } while (newline(input.peek(end)))
+  if (input.peek(end) === AMP) return end + 1
+  return quoted ? -1 : end
+}
+
+function readString(input: InputStream, start: number, free: boolean, fixed: boolean) {
+  const quote = input.peek(start)
+  let pos = start + 1
+  while (true) {
+    const c = input.peek(pos)
+    if (c < 0) return
+    if (c === quote) {
+      pos++
+      if (input.peek(pos) !== quote) {
+        input.advance(pos)
+        input.acceptToken(terms.String)
+        return
+      }
+    } else if (c === AMP && !fixed) {
+      const end = freeContinuation(input, pos, true)
+      if (end >= 0) {
+        pos = end
+        continue
+      }
+    } else if (newline(c)) {
+      if (free) return
+      do {
+        pos = afterBreak(input, pos)
+        if (fixedMarker(input, pos, fixed)) break
+        const next = skipBlanks(input, pos)
+        if (
+          !newline(input.peek(next)) &&
+          input.peek(next) !== BANG &&
+          !fixedComment(input, pos, fixed)
+        )
+          return
+        pos = lineEnd(input, next)
+        if (!newline(input.peek(pos))) return
+      } while (true)
+      pos += 6
+      continue
+    }
+    pos++
+  }
+}
+
+function columnSix(input: InputStream) {
+  for (let i = 1; i <= 5; i++) if (input.peek(-i) !== SPACE) return false
+  return input.peek(-6) < 0 || newline(input.peek(-6))
+}
+
 export const layout: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     const c = input.next
-    if (c === AMP) {
-      let end = skipBlanks(input, 1)
-      if (input.peek(end) === BANG) end = lineEnd(input, end)
-      if (newline(input.peek(end))) {
-        do {
-          end = skipBlanks(input, afterBreak(input, end))
-          if (input.peek(end) === BANG) end = lineEnd(input, end)
-        } while (newline(input.peek(end)))
-        if (input.peek(end) === AMP) end++
+    const free = stack.dialectEnabled(terms.Dialect_free)
+    const fixed = stack.dialectEnabled(terms.Dialect_fixed)
+    if (c === QUOTE || c === DOUBLE_QUOTE) {
+      readString(input, 0, free, fixed)
+      return
+    }
+    if (c === AMP && !fixed) {
+      const end = freeContinuation(input, 0, false)
+      if (end >= 0) {
         input.advance(end)
         input.acceptToken(terms.LineContinuation)
       }
       return
     }
     if (digit(c)) {
+      if (!free && c === ZERO && columnSix(input) && stack.canShift(terms.Label)) {
+        input.advance()
+        input.acceptToken(terms.padding)
+        return
+      }
       let end = 1
       while (digit(input.peek(end))) end++
-      if (end <= 5 && stack.canShift(terms.Label)) {
+      if (
+        input.peek(end) === UNDERSCORE &&
+        (input.peek(end + 1) === QUOTE || input.peek(end + 1) === DOUBLE_QUOTE)
+      ) {
+        readString(input, end + 1, free, fixed)
+      } else if (end <= 5 && stack.canShift(terms.Label)) {
         input.advance(end)
         input.acceptToken(terms.Label)
       } else if (input.peek(end) === DOT && letter(input.peek(end + 1))) {
@@ -84,44 +178,22 @@ export const layout: ExternalTokenizer = new ExternalTokenizer(
       }
       return
     }
-    if (stack.dialectEnabled(terms.Dialect_free)) return
-    const fixed = stack.dialectEnabled(terms.Dialect_fixed)
+    if (free) return
     if (newline(c)) {
       const start = afterBreak(input, 0)
-      for (let i = start; i < start + 5; i++) if (input.peek(i) !== SPACE) return
-      const marker = input.peek(start + 5)
-      if (
-        marker > SPACE &&
-        marker !== ZERO &&
-        (fixed ||
-          digit(marker) ||
-          (!letter(marker) &&
-            marker !== BANG &&
-            marker !== QUOTE &&
-            marker !== DOUBLE_QUOTE &&
-            marker !== OPEN))
-      ) {
+      if (fixedMarker(input, start, fixed)) {
         input.advance(start + 6)
         input.acceptToken(terms.LineContinuation)
+      } else {
+        const next = input.peek(skipBlanks(input, start))
+        if (newline(next) || next === BANG || fixedComment(input, start, fixed)) {
+          input.advance(start)
+          input.acceptToken(terms.padding)
+        }
       }
-    } else if (
-      (c === STAR || c === UPPER_C || c === LOWER_C) &&
-      (input.peek(-1) < 0 || newline(input.peek(-1)))
-    ) {
-      const next = input.peek(skipBlanks(input, 1))
-      if (
-        fixed ||
-        c === STAR ||
-        ((blank(input.peek(1)) ||
-          (!letter(input.peek(1)) && !digit(input.peek(1)) && input.peek(1) !== UNDERSCORE)) &&
-          next !== EQUAL &&
-          next !== PERCENT &&
-          next !== OPEN &&
-          next !== COLON)
-      ) {
-        input.advance(lineEnd(input, 1))
-        input.acceptToken(terms.fixedComment)
-      }
+    } else if (fixedComment(input, 0, fixed) && (input.peek(-1) < 0 || newline(input.peek(-1)))) {
+      input.advance(lineEnd(input, 1))
+      input.acceptToken(terms.fixedComment)
     }
   },
   { contextual: true },
