@@ -14,3 +14,4 @@ export const I = 105
 export const T = 116
 export const E = 101
 export const O = 111
+export const DOT = 46

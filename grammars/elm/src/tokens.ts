@@ -7,6 +7,7 @@ import {
   LF,
   CR,
   DASH,
+  DOT,
   OPEN,
   CLOSE,
   BRACKET,
@@ -136,10 +137,28 @@ export const comments: ExternalTokenizer = new ExternalTokenizer((input) => {
   }
 })
 
-export const negatives: ExternalTokenizer = new ExternalTokenizer((input) => {
-  if (input.next !== DASH) return
+export const adjacency: ExternalTokenizer = new ExternalTokenizer((input) => {
+  const c = input.next
+  if (c !== DASH && c !== DOT) return
   const before = input.peek(-1)
-  if (before !== SPACE && before !== LF && before !== TAB && before !== CR) return
+  const separated =
+    before === SPACE ||
+    before === LF ||
+    before === TAB ||
+    before === CR ||
+    (before === CLOSE && input.peek(-2) === DASH)
+  if (c === DOT) {
+    if (!separated) input.acceptToken(terms.attachedDot, 1)
+    return
+  }
+  if (!separated) return
   const after = input.peek(1)
-  if (after > SPACE && after !== DASH && after !== PAREN) input.acceptToken(terms.negative, 1)
+  if (
+    after > SPACE &&
+    after !== DASH &&
+    after !== PAREN &&
+    !(after === OPEN && input.peek(2) === DASH)
+  ) {
+    input.acceptToken(terms.negative, 1)
+  }
 })

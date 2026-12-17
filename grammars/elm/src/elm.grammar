@@ -1,7 +1,7 @@
 @top Module { (declaration separator)* declaration? }
 
 @context indentation from "./tokens.ts"
-@external tokens negatives from "./tokens.ts" { negative[@name="-"] }
+@external tokens adjacency from "./tokens.ts" { negative[@name="-"], attachedDot[@name="."] }
 @external tokens opening from "./tokens.ts" { startBlock }
 @external tokens layout from "./tokens.ts" { endBlock, separator }
 @external tokens comments from "./tokens.ts" { BlockComment, Shader }
@@ -45,14 +45,17 @@ RecordPattern { openBrace PropertyName ("," PropertyName)* closeBrace }
 ListPattern { openBracket (Pattern ("," Pattern)*)? closeBracket }
 
 Expression { (Application operator)* (Application | IfExpression | LetExpression | CaseExpression | Lambda) }
-Application { "-"? atom (atom | Negation)* }
+Application { (atom | initialNegation) (atom | Negation)* }
+initialNegation[@name=Negation] { "-" atom }
 Negation { negative atom }
-atom {
+atom { primary field* }
+field[@name=FieldAccessor] { attachedDot PropertyName }
+primary {
   VariableName | QualifiedName | FieldAccessor | Number | Character | String | Boolean |
   ParenthesizedExpression | Tuple | List | Record | OperatorFunction | Shader
 }
 @precedence { qualify }
-QualifiedName { TypeName (!qualify "." TypeName)* (!qualify "." (VariableName | Boolean))? }
+QualifiedName { TypeName (!qualify attachedDot TypeName)* (!qualify attachedDot (VariableName | Boolean))? }
 FieldAccessor { "." PropertyName }
 OperatorFunction { openParen operator closeParen }
 operator { Operator | "-" | "::" }
@@ -62,7 +65,8 @@ List { openBracket (Expression ("," Expression)*)? closeBracket }
 Record { openBrace (VariableName "|")? (Field ("," Field)*)? closeBrace }
 Field { PropertyName "=" Expression }
 IfExpression { ifKeyword Expression thenKeyword Expression elseKeyword Expression }
-Lambda { "\\" patternAtom+ "->" Expression }
+lambdaParameter { patternAtom }
+Lambda { "\\" lambdaParameter+ "->" Expression }
 localBinding { binding | WildcardBinding }
 WildcardBinding { "_" "=" Expression }
 LetExpression { letKeyword startBlock localBinding (separator localBinding)* endBlock inKeyword Expression }
