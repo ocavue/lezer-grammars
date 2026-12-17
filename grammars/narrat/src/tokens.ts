@@ -39,7 +39,7 @@ export const indentation: ContextTracker<Indentation> = new ContextTracker<Inden
   },
   hash({ unit, depth, continued }) {
     const hash = Math.imul(unit, 65537) + depth
-    return continued ? ~hash : hash
+    return (continued ? ~hash : hash) * 0x10000
   },
   reuse(context, node, _stack, input) {
     if (context.unit)

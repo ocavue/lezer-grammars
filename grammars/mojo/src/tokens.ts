@@ -18,7 +18,7 @@ function spaces(input: InputStream) {
 
 export const layout: ContextTracker<Level> = new ContextTracker<Level>({
   start: { parent: null, width: 0, hash: 1, nested: false },
-  hash: (level) => level.hash,
+  hash: (level) => level.hash * 0x10000,
   reduce(level, term) {
     return term === terms.Block ? (level.parent ?? level) : level
   },

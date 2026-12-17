@@ -78,7 +78,7 @@ export const layout: ContextTracker<Level> = new ContextTracker<Level>({
     return level
   },
   hash(level) {
-    return level.hash
+    return level.hash * 0x10000
   },
 })
 

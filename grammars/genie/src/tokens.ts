@@ -61,7 +61,7 @@ export const indentation: ContextTracker<Level> = new ContextTracker<Level>({
     return term === terms.dedent && level.parent ? level.parent : level
   },
   hash(level) {
-    return level.hash
+    return level.hash * 0x10000
   },
 })
 

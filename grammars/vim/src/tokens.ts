@@ -1414,5 +1414,5 @@ export const trackDepth: ContextTracker<Depth> = new ContextTracker<Depth>({
     if (term === terms.newline && context.depth > 0) return new Depth(0, context.parent)
     return context
   },
-  hash: (context) => context.hash,
+  hash: (context) => context.hash * 0x10000,
 })

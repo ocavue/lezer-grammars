@@ -83,7 +83,7 @@ export const layout: ContextTracker<Layout> = new ContextTracker<Layout>({
   start: { frame: null, lineStart: false },
   shift,
   hash({ frame, lineStart, needsValue }) {
-    return (frame?.hash ?? 0) * 4 + Number(lineStart) * 2 + (needsValue ? 1 : 0)
+    return ((frame?.hash ?? 0) * 4 + Number(lineStart) * 2 + (needsValue ? 1 : 0)) * 0x10000
   },
   reuse(state, node, stack, input) {
     const cursor = node.cursor()

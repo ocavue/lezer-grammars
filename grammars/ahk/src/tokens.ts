@@ -24,7 +24,7 @@ export const blockDepth: ContextTracker<number> = new ContextTracker<number>({
   reduce(depth, term) {
     return term === terms.Block ? depth - 1 : depth
   },
-  hash: (depth) => depth,
+  hash: (depth) => depth * 0x10000,
 })
 
 export const syntax: ExternalTokenizer = new ExternalTokenizer(

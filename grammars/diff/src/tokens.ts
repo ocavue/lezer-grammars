@@ -222,5 +222,5 @@ export const trackHunk: ContextTracker<HunkContext> = new ContextTracker<HunkCon
     })
     return result
   },
-  hash: (context) => context.hash,
+  hash: (context) => context.hash * 0x10000,
 })

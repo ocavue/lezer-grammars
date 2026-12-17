@@ -54,7 +54,7 @@ export const indentation: ContextTracker<Level> = new ContextTracker<Level>({
       ? { width: size, parent: level, hash: (level.hash * 31 + size) % 2147483647 }
       : level
   },
-  hash: (level) => level.hash,
+  hash: (level) => level.hash * 0x10000,
 })
 
 export const layout: ExternalTokenizer = new ExternalTokenizer(

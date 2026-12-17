@@ -10,5 +10,5 @@ export const depth: ContextTracker<number> = new ContextTracker<number>({
   reduce(level, term) {
     return term === terms.Block ? level - 1 : level
   },
-  hash: (level) => level,
+  hash: (level) => level * 0x10000,
 })

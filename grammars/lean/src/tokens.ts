@@ -119,5 +119,5 @@ export const nesting: ContextTracker<Context> = new ContextTracker<Context>({
   reduce(context, term) {
     return groups.has(term) ? (context.parent ?? context) : context
   },
-  hash: (context) => context.hash,
+  hash: (context) => context.hash * 0x10000,
 })

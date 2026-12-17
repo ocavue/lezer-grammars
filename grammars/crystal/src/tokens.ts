@@ -246,7 +246,9 @@ export const trackContext: ContextTracker<Context> = new ContextTracker<Context>
     return { ...context, pending, depth, literalEnd, continued: false }
   },
   hash: ({ frame, pending, continued, depth }) => {
-    return hashHeredocs((frame?.hash ?? 1) * 62 + depth * 2 + (continued ? 1 : 0), pending)
+    return (
+      hashHeredocs((frame?.hash ?? 1) * 62 + depth * 2 + (continued ? 1 : 0), pending) * 0x10000
+    )
   },
 })
 

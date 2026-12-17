@@ -75,7 +75,7 @@ export const trackDepth: ContextTracker<number> = new ContextTracker<number>({
     if (closers.has(term)) return Math.max(0, depth - 1)
     return depth
   },
-  hash: (depth) => depth,
+  hash: (depth) => depth * 0x10000,
 })
 
 function lineBreakLength(input: InputStream, offset: number): number {

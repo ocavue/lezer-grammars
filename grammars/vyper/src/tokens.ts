@@ -28,7 +28,7 @@ function indentation(input: InputStream) {
 
 export const context: ContextTracker<Layout> = new ContextTracker<Layout>({
   start: { level: { parent: null, column: 0, hash: 0 }, nesting: 0 },
-  hash: ({ level, nesting }) => Math.imul(level.hash, 31) + nesting,
+  hash: ({ level, nesting }) => (Math.imul(level.hash, 31) + nesting) * 0x10000,
   shift(state, term, _stack, input) {
     const { level, nesting } = state
     if (term === terms.newline && nesting) return { level, nesting: 0 }

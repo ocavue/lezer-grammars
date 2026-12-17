@@ -113,5 +113,5 @@ export const recovery: ContextTracker<number> = new ContextTracker<number>({
   reuse(end, _node, stack, input) {
     return end === input.pos ? stack.pos : -1
   },
-  hash: (end) => Number(end < 0),
+  hash: (end) => Number(end < 0) * 0x10000,
 })

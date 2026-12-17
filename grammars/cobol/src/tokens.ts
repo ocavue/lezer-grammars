@@ -140,7 +140,7 @@ export const sourceContext: ContextTracker<Source> = new ContextTracker<Source>(
   start: { mode: 'auto', nextMode: 'auto', quote: 0, column: 0, fixed: true },
   hash({ column, fixed, mode, nextMode, quote }) {
     const formats = formatId[mode] * 3 + formatId[nextMode]
-    return ((column * 2 + Number(fixed)) * 9 + formats) * 64 + quote
+    return (((column * 2 + Number(fixed)) * 9 + formats) * 64 + quote) * 0x10000
   },
   shift(source, term, stack, input) {
     return advance(

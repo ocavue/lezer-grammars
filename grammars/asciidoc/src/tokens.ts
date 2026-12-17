@@ -46,7 +46,7 @@ export const tableContext: ContextTracker<number> = new ContextTracker<number>({
     })
     return length
   },
-  hash: Number,
+  hash: (value) => value * 0x10000,
 })
 
 const cellSpec =

@@ -632,7 +632,7 @@ export const delimiters: ContextTracker<Frame | null> = new ContextTracker<Frame
     return context
   },
   reduce: (context, term) => (statements.has(term) ? endStatement(context) : context),
-  hash: (context) => (context ? context.hash : 0),
+  hash: (context) => (context ? context.hash : 0) * 0x10000,
 })
 
 function escapeLength(input: InputStream, offset: number): number {

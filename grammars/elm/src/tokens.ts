@@ -57,7 +57,7 @@ export const indentation: ContextTracker<Block> = new ContextTracker<Block>({
       hash: (block.hash * 31 + column + 1) % 2147483647,
     }
   },
-  hash: (block) => block.hash * 127 + block.depth,
+  hash: (block) => (block.hash * 127 + block.depth) * 0x10000,
 })
 
 export const opening: ExternalTokenizer = new ExternalTokenizer(
