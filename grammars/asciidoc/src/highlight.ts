@@ -13,6 +13,7 @@ export const asciidocHighlighting: NodePropSource = styleTags({
   AttributeName: tags.attributeName,
   AttributeReference: tags.variableName,
   AdmonitionMark: tags.keyword,
+  CellSpecifier: tags.attributeName,
   Checkbox: tags.atom,
   Strong: tags.strong,
   'Emphasis Highlight Superscript Subscript': tags.emphasis,
