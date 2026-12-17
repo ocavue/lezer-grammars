@@ -1,0 +1,161 @@
+@top Program { topItem* }
+topItem { item }
+
+@precedence {
+  postfix @left, unary, product @left, sum @left, bitAnd @left, bitXor @left,
+  bitOr @left, compare @left, binding, and @left, or @left, range @left, assign @right,
+  closure, end
+}
+
+@skip { space | Comment }
+
+kw[@name={word}]<word> { @specialize<identifier, word> }
+list<x> { (x ("," x)* ","?)? }
+VariableName { identifier | MacroVariable }
+Definition { identifier }
+Property { identifier }
+TypeName { identifier }
+Path { VariableName ("::" (VariableName | TypeArguments))* }
+Attribute { "#" "[" Path TokenTree? "]" }
+Visibility { kw<"pub"> ("(" Path ")")? }
+item { Attribute* Visibility? declaration }
+declaration {
+  FunctionDeclaration | StructDeclaration | EnumDeclaration | TraitDeclaration |
+  ImplDeclaration | ModuleDeclaration | UseDeclaration | TypeDeclaration |
+  ConstDeclaration | MacroDeclaration | MacroInvocation ";"?
+}
+ModuleDeclaration { kw<"mod"> Definition body }
+body { ";" | DeclarationList }
+DeclarationList { "{" member* "}" }
+member { item }
+UseDeclaration { kw<"use"> UsePath ";" }
+UsePath { "*" | "{" list<UsePath> "}" | VariableName ("::" UsePath | kw<"as"> Definition)? }
+StructDeclaration { kw<"struct"> TypeName TypeParameters? "{" list<Field> "}" }
+Field { Attribute* Visibility? Property annotation }
+EnumDeclaration { kw<"enum"> TypeName TypeParameters? "{" list<Variant> "}" }
+Variant { Attribute* Definition annotation? }
+TraitDeclaration { kw<"trait"> TypeName TypeParameters? body }
+ImplDeclaration { kw<"impl"> Definition TypeParameters? (kw<"of"> type body | ("=" | ":") type ";") }
+TypeDeclaration { kw<"extern">? kw<"type"> TypeName TypeParameters? ("=" type)? ";" }
+ConstDeclaration { kw<"const"> Definition annotation? ("=" expression)? ";" }
+FunctionDeclaration {
+  kw<"extern">? kw<"const">? kw<"fn"> Definition TypeParameters? ParameterList
+  signatureEnd (Block | ";")
+}
+signatureEnd {
+  ("->" type)? (kw<"implicits"> "(" list<type> ")")? kw<"nopanic">?
+}
+ParameterList { "(" list<Parameter> ")" }
+modifier { kw<"ref"> | kw<"mut"> }
+Parameter { modifier* Definition annotation }
+annotation { ":" type }
+TypeParameters { "<" list<TypeParameter> ">" }
+TypeParameter {
+  Definition | (kw<"const"> | kw<"impl">) Definition annotation Constraints? |
+  ("+" | "-") type Constraints?
+}
+Constraints { "[" list<Constraint> "]" }
+Constraint { TypeName annotation }
+TypeArguments { "<" list<TypeArgument> ">" }
+TypeArgument { (VariableName ":")? (type | "-"? literal | Block) }
+type { TypePath | TupleType | ArrayType | ReferenceType }
+TypePath { TypeName TypeArguments? ("::" (TypeName TypeArguments? | TypeArguments))* }
+ReferenceType { ("@" | "&" | "&&") type }
+TupleType { "(" list<type> ")" }
+ArrayType { "[" type ";" expression "]" }
+
+MacroDeclaration { kw<"macro"> Definition "{" MacroRule* "}" }
+MacroRule { TokenTree "=>" TokenTree ";"? }
+MacroInvocation { Path "!" TokenTree }
+TokenTree { "(" token* ")" | "[" token* "]" | "{" token* "}" }
+token {
+  TokenTree | VariableName | literal |
+  "::" | "==" | "!=" | "<=" | ">=" | "&&" | "||" | ".." | "..=" |
+  "+=" | "-=" | "*=" | "/=" | "%=" | "->" | "=>" |
+  "+" | "-" | "*" | "/" | "%" | "!" | "~" | "@" | "&" | "|" | "^" | "?" |
+  "=" | "<" | ">" | ":" | ";" | "," | "." | "#" | "$" |
+  kw<"fn"> | kw<"pub"> | kw<"struct"> | kw<"enum"> | kw<"trait"> | kw<"impl"> |
+  kw<"type"> | kw<"of"> | kw<"extern"> | kw<"const"> | kw<"use"> | kw<"as"> |
+  kw<"mod"> | kw<"macro"> | kw<"mut"> | kw<"ref"> | kw<"let"> | kw<"if"> |
+  kw<"else"> | kw<"while"> | kw<"for"> | kw<"in"> | kw<"loop"> | kw<"match"> |
+  kw<"return"> | kw<"break"> | kw<"continue"> | kw<"implicits"> | kw<"nopanic">
+}
+
+Block { "{" statement* expression? "}" }
+statement {
+  Attribute* (LetStatement | ReturnStatement | BreakStatement | ContinueStatement |
+  UseDeclaration | TypeDeclaration | ConstDeclaration | expression ";" | control !end)
+}
+LetStatement { kw<"let"> Pattern annotation? "=" expression (kw<"else"> Block)? ";" }
+ReturnStatement { kw<"return"> expression? ";" }
+BreakStatement { kw<"break"> expression? ";" }
+ContinueStatement { kw<"continue"> ";" }
+Pattern {
+  modifier* Path ("(" list<Pattern> ")" | "{" list<FieldPattern> "}")? |
+  "(" list<Pattern> ")" | "[" list<Pattern> "]" | "-"? literal | "@" Pattern
+}
+FieldPattern { ".." | modifier* Property (":" Pattern)? }
+control { IfExpression | MatchExpression | LoopExpression | ForExpression | WhileExpression | Block }
+condition { expr<conditionValue> }
+conditionValue { Path | LetCondition }
+LetCondition { kw<"let"> alternatives "=" expr<Path> !binding }
+IfExpression { kw<"if"> condition Block (!postfix kw<"else"> (Block | IfExpression))? }
+LoopExpression { kw<"loop"> Block }
+WhileExpression { kw<"while"> condition Block }
+ForExpression { kw<"for"> Pattern kw<"in"> expr<Path> Block }
+MatchExpression { kw<"match"> expr<Path> "{" list<MatchArm> "}" }
+alternatives { Pattern ("|" Pattern)* }
+MatchArm { alternatives "=>" expression }
+
+expression { expr<value> }
+value { Path | StructExpression }
+StructExpression { Path "{" list<FieldValue> "}" }
+FieldValue { Property (":" expression)? | ".." expression }
+expr<base> {
+  base | literal | MacroInvocation | control | ParenthesizedExpression | TupleExpression | ArrayExpression |
+  ClosureExpression<base> | UnaryExpression<base> | BinaryExpression<base> |
+  CallExpression<base> | MemberExpression<base> | IndexExpression<base> | TryExpression<base>
+}
+ParenthesizedExpression { "(" expression ")" }
+TupleExpression { "(" (expression "," list<expression>)? ")" }
+ArrayExpression { "[" list<expression> (";" expression)? "]" }
+ClosureExpression<base> { ("||" | "|" list<ClosureParameter> "|") ("->" type)? expr<base> !closure }
+ClosureParameter { modifier* Definition annotation? }
+CallExpression<base> { expr<base> !postfix "(" list<Argument> ")" }
+Argument { modifier* (VariableName ":")? expression | ":" VariableName }
+MemberExpression<base> { expr<base> !postfix "." (Property ("::" TypeArguments)? | Number) }
+IndexExpression<base> { expr<base> !postfix "[" expression "]" }
+TryExpression<base> { expr<base> !postfix "?" }
+UnaryExpression<base> { !unary ("-" | "!" | "~" | "@" | "*" | "&" | "&&") expr<base> }
+BinaryExpression<base> {
+  expr<base> !product ("*" | "/" | "%") expr<base> |
+  expr<base> !sum ("+" | "-") expr<base> |
+  expr<base> !bitAnd "&" expr<base> |
+  expr<base> !bitXor "^" expr<base> |
+  expr<base> !bitOr "|" expr<base> |
+  expr<base> !compare ("==" | "!=" | "<" | ">" | "<=" | ">=") expr<base> |
+  expr<base> !and "&&" expr<base> |
+  expr<base> !or "||" expr<base> |
+  expr<base> !range (".." | "..=") expr<base> |
+  expr<base> !assign ("=" | "+=" | "-=" | "*=" | "/=" | "%=") expr<base>
+}
+literal { Number | String | ShortString | Boolean }
+Boolean { @specialize<identifier, "true" | "false"> }
+
+@tokens {
+  space { $[ \t\r\n\u{feff}]+ }
+  Comment { "//" ![\r\n]* }
+  identifier { $[a-zA-Z_] $[a-zA-Z0-9_]* }
+  MacroVariable { "$" identifier }
+  suffix { "_" $[a-zA-Z0-9_]+ }
+  Number { ("0x" $[a-fA-F0-9]+ | "0o" $[0-7]+ | "0b" $[01]+ | @digit+) suffix? }
+  String { '"' (!["\\] | "\\" _)* '"' }
+  ShortString { "'" (!['\\\r\n] | "\\" _)* "'" suffix? }
+  @precedence { Comment, "/" }
+  @precedence { MacroVariable, "$" }
+  "(" ")" "[" "]" "{" "}" "." "::" ":" "," ";" "#" "$" "@" "!" "?" "~"
+  "+" "-" "*" "/" "%" "&" "^" "|" "&&" "||" "==" "!=" "<" ">" "<=" ">="
+  ".." "..=" "=" "+=" "-=" "*=" "/=" "%=" "->" "=>"
+}
+@detectDelim
+@external propSource cairoHighlighting from "./highlight.ts"
