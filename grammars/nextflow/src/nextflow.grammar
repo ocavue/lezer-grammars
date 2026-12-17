@@ -1,0 +1,161 @@
+@top Script { (sep | item sep)* item? }
+
+@precedence {
+  postfix, not, power @left, prefix,
+  times @left, plus @left, range @left, compare @left,
+  and @left, or @left, pipe @left, ternary @right, assign @right, command
+}
+
+item {
+  ProcessDef { process !postfix Definition Block } |
+  WorkflowDef { workflow !postfix Definition !postfix Block | workflow !postfix Block } |
+  IncludeDeclaration { include Open sep* IncludeName (sep+ IncludeName)* sep* Close from String } |
+  ParamsDef { params !postfix Block } |
+  OutputDef { output !postfix Block } |
+  EnumDef { enumKey Definition Open newline* Definition ("," newline* Definition)* ","? newline* Close } |
+  RecordDef { record !postfix Definition RecordBody } |
+  AgentDef { agent !postfix Definition Block } |
+  FunctionDef { def Definition FormalParameters ("->" TypeName)? Block } |
+  statement
+}
+
+RecordBody { Open (sep | Field sep)* Field? Close }
+Field { Definition ":" TypeName }
+
+FormalParameters { "(" newline* (Parameters newline*)? ")" }
+Parameters { Parameter ("," newline* Parameter)* }
+Bindings { "(" newline* Binding ("," newline* Binding)+ newline* ")" }
+Binding { Definition (":" TypeName)? }
+Parameter { Binding ("=" expression)? }
+
+IncludeName { VariableName (as Definition)? }
+Definition { name ~param | SectionName ~param }
+Block { Open body Close }
+body { (sep | statement sep)* statement? }
+sep { newline | ";" }
+
+statement {
+  Label { VariableName ":" ~typed } (!command statement)? |
+  Section { SectionName ~param ":" ~typed } (!command statement)? |
+  TypedDeclaration[@dynamicPrecedence=2] { (VariableName ":" ~typed | SectionName ~param ":" ~typed) TypeName ("=" newline* expression | Block)? } |
+  VariableDeclaration { def (Binding ("=" newline* expression)? | Bindings newline* "=" newline* expression) } |
+  TryStatement { tryKey Block (catchKey Arguments Block)* } |
+  CatchClause { catchKey Arguments Block } |
+  AssertStatement { assertKey expression (":" expression)? } |
+  IfStatement |
+  ElseClause |
+  ReturnStatement { returnKey expression? } |
+  ThrowStatement { throwKey expression } |
+  CommandExpression { VariableName !command argument ("," newline* argument)* } |
+  expression ("," newline* argument)*
+}
+
+IfStatement { ifKey Arguments newline* branch (!postfix ElseClause)? }
+ElseClause { elseKey newline* branch }
+branch { statement }
+argument { expression (":" newline* (expression | argumentType))? }
+argumentType[@dynamicPrecedence=-1] { TypeName }
+Arguments { "(" sequence ")" }
+List { "[" (":" | sequence) "]" }
+sequence { newline* (argument newline* ("," newline* argument newline*)* ("," newline*)?)? }
+Closure { Open sep* ((Parameters newline*)? "->" body | statement (sep body)?)? Close }
+
+expression[@isGroup=Expression] {
+  VariableName !postfix | Number | Boolean | Null | String | RegExp | List | Arguments | Closure |
+  CallExpression { expression !postfix (Arguments | Closure) } |
+  IndexExpression { expression !postfix List } |
+  PropertyExpression { expression !postfix (Dot "&"? | "?." | "*.") newline* (PropertyName | String) } |
+  UnaryExpression { ("!" | "~") !not expression | ("-" | "+") !prefix expression } |
+  BinaryExpression {
+    expression !power "**" newline* expression |
+    expression !times ("*" | divide | "%") newline* expression |
+    expression !plus ("+" | "-") newline* expression |
+    expression !range (".." | "..<" | "<<" | ">>") newline* expression |
+    expression !compare ("<=>" | "==" | "!=" | "<" | ">" | "<=" | ">=" | "=~" | "==~" | inKey | notIn | as) newline* expression |
+    expression !compare (instanceofKey | notInstanceof) newline* TypeName |
+    expression !and ("&&" | "&") newline* expression |
+    expression !or "||" newline* expression |
+    expression !pipe "|" newline* expression
+  } |
+  ConditionalExpression { expression !ternary ("?" newline* expression ":" | "?:") newline* expression } |
+  Assignment { expression !assign ("=" | "+=" | "-=" | "*=" | "/=") newline* expression }
+}
+
+name { process | record | identifier ~qualified | params | workflow | output }
+VariableName { name ~param }
+PropertyName { identifier | params | workflow | output | process | from | include | as | inKey }
+TypeName { (identifier ~qualified Dot)* typeIdentifier (~generic "<" TypeName ("," TypeName)* ">")? (~generic "?")? ~generic }
+@external extend { identifier } specializeType from "./tokens.ts" { typeIdentifier }
+
+@skip {} {
+  String {
+    "'" (singleText | Escape)* "'" |
+    "'''" (singleText | "'" | line | Escape)* "'''" |
+    '"' (doubleText | Escape | Interpolation | PathInterpolation)* '"' |
+    '"""' (doubleText | '"' | line | Escape | Interpolation | PathInterpolation)* '"""'
+  }
+}
+Interpolation { InterpolationStart expression Close }
+
+@skip { continuation | space | LineComment | BlockComment | Shebang }
+@external propSource nextflowHighlighting from "./highlight.ts"
+
+@external tokens syntax from "./tokens.ts" { SectionName, continuation, divide[@name="/"], notIn[@name="!in"], notInstanceof[@name="!instanceof"] }
+@context nesting from "./tokens.ts"
+
+@tokens {
+  Close[@name="}"] { "}" }
+  InterpolationStart { "${" }
+  Open[@name="{"] { "{" }
+  space { "\\" $[\r\n]+ | $[ \t\u{c}\u{feff}]+ }
+  newline { $[\n\r] $[ \t\r\n]* }
+  line { $[\n\r]+ }
+  Dot { "." }
+  Shebang { "#!" ![\n\r]* }
+  LineComment { "//" ![\n\r]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  start { $[a-zA-Z_] | $[\u{80}-\u{fefe}] }
+  word { start (start | @digit)* }
+  identifier { word }
+  digits { @digit ($[0-9_])* }
+  Number {
+    ("0" $[xX] $[a-fA-F0-9_]+ | "0" $[bB] $[01_]+ |
+    digits ("." digits)? ($[eE] $[+\-]? digits)?) $[lLfFdDgGiI]?
+  }
+  RegExp { "/" (![/\\\r\n] | "\\" ![\r\n])+ "/" }
+  Escape { "\\" _ }
+  singleText { !['\\\r\n]+ }
+  doubleText { !["\\$\r\n]+ }
+  "(" ")" "[" "]" "," ":" ";" "->" "!" "~" "+" "-" "*" "%" "**"
+  "==" "!=" "<" ">" "<=" ">=" "<=>" "=~" "==~" "&&" "&" "||" "|" "?" "?:" "?." "*."
+  ".." "..<" "<<" ">>" "=" "+=" "-=" "*=" "/="
+  PathInterpolation[@name=Interpolation] { "$" word ("." word)* }
+  @precedence { "'''", "'" }
+  @precedence { '"""', '"' }
+  @precedence { LineComment, BlockComment, RegExp, "/=" }
+  @precedence { "..<", "..", Dot }
+}
+@detectDelim
+
+tryKey[@name=try] { @specialize<identifier, "try"> }
+catchKey[@name=catch] { @specialize<identifier, "catch"> }
+assertKey[@name=assert] { @specialize<identifier, "assert"> }
+agent[@name=agent] { @specialize<identifier, "agent"> }
+process[@name=process] { @specialize<identifier, "process"> }
+workflow[@name=workflow] { @specialize<identifier, "workflow"> }
+params[@name=params] { @specialize<identifier, "params"> }
+output[@name=output] { @specialize<identifier, "output"> }
+include[@name=include] { @specialize<identifier, "include"> }
+from[@name=from] { @specialize<identifier, "from"> }
+enumKey[@name=enum] { @specialize<identifier, "enum"> }
+record[@name=record] { @specialize<identifier, "record"> }
+def[@name=def] { @specialize<identifier, "def"> }
+ifKey[@name=if] { @specialize<identifier, "if"> }
+elseKey[@name=else] { @specialize<identifier, "else"> }
+returnKey[@name=return] { @specialize<identifier, "return"> }
+throwKey[@name=throw] { @specialize<identifier, "throw"> }
+as[@name=as] { @specialize<identifier, "as"> }
+inKey[@name=in] { @specialize<identifier, "in"> }
+instanceofKey[@name=instanceof] { @specialize<identifier, "instanceof"> }
+Boolean { @specialize<identifier, "true" | "false"> }
+Null { @specialize<identifier, "null"> }
