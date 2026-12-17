@@ -1,0 +1,79 @@
+@top Root { item* }
+
+@skip { space | Comment | BlockComment }
+
+item { newline | ";" | statement }
+statement {
+  Group | Function | Each | If | AtRule |
+  (Assignment | Property | Return | expressionStart Expression) body
+}
+
+Group { selectorStart Selector body }
+Selector { (ClassSelector | IdSelector | PseudoSelector | ParentSelector | atom)+ }
+Function { functionStart FunctionName Params body }
+Params { "(" contents ")" }
+Each { eachStart Keyword Expression body }
+If { ifStart Keyword Expression? body }
+AtRule { AtKeyword Expression? body }
+Assignment { VariableName AssignOp Expression? }
+Property { propertyStart PropertyName (propertyColon newline?)? Expression }
+PropertyName { PropertyPart (join Interpolation)* }
+Return { returnStart Keyword Expression? }
+
+body { Block | newline IndentedBlock? | ";" | implicitEnd }
+Block { OpenBrace item* CloseBrace }
+IndentedBlock[@name=Block] { indent item* dedent }
+
+Expression { atom+ }
+atom {
+  Url | Ident | Unit | Color | String | Boolean | Null | Operator | AssignOp |
+  PropertyLookup | Keyword | Escape | Call | Parens | Index | Interpolation |
+  ":" | "," | "." | Symbol
+}
+Call { FunctionName Parens }
+Parens { "(" contents ")" }
+Index { "[" contents "]" }
+Interpolation { interpolationStart contents "}" }
+contents { (atom | newline | ";")* }
+
+@context layout from "./tokens.ts"
+@external tokens breaks from "./tokens.ts" { indent, dedent, implicitEnd }
+@external tokens heads from "./tokens.ts" {
+  selectorStart, functionStart, propertyStart, eachStart, ifStart, returnStart, VariableName, AtKeyword, expressionStart
+}
+@external tokens propertyParts from "./tokens.ts" { join, propertyColon[@name=":"] }
+@external tokens urls from "./tokens.ts" { Url }
+@external tokens braces from "./tokens.ts" { interpolationStart[@name="{"], OpenBrace[@name="{"] }
+Ident { identifier }
+Boolean { @specialize<identifier, "true" | "false"> }
+Null { @specialize<identifier, "null"> }
+Keyword { @specialize<identifier, "if" | "else" | "unless" | "for" | "in" | "return" | "is" | "isnt" | "and" | "or" | "not" | "defined"> }
+@external tokens selectors from "./tokens.ts" { ClassSelector, IdSelector, PseudoSelector, ParentSelector }
+@external tokens names from "./tokens.ts" { FunctionName }
+@tokens {
+  space { $[ \t\u{feff}\u{c}]+ }
+  newline { ($[\r\n] | "\r\n")+ }
+  Comment { "//" ![\r\n]* }
+  BlockComment[@name=Comment] { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  Escape { "\\" _ }
+  String { '"' (!["\\\n\r] | Escape)* '"' | "'" (![\\'\n\r] | Escape)* "'" }
+  letter { @asciiLetter | $[_$\u{80}-\u{fefe}\u{ff00}-\u{ffff}] }
+  word { ("-" (letter | "-") | letter) (letter | @digit | "-")* }
+  identifier { word }
+  PropertyPart { word | "-" }
+
+  Unit { (@digit+ ("." @digit+)? | "." @digit+) (@asciiLetter+ | "%")? }
+  Color { "#" $[a-fA-F0-9]+ }
+  PropertyLookup { "@" word }
+  AssignOp { $[?+\-*/%]? "=" }
+  Operator { "..." | ".." | "==" | "!=" | ">=" | "<=" | "&&" | "||" | "**" | $[+*/%!?<>~&|\-] }
+  Symbol { $[#@^$] }
+  "(" ")" "[" "]" "}" ":" ";" "," "."
+  CloseBrace[@name="}"] { "}" }
+  @precedence { Comment, BlockComment, AssignOp, identifier, Operator, Symbol }
+  @precedence { Color, Symbol }
+  @precedence { Unit, Operator, "." }
+
+  @precedence { PropertyLookup, Symbol }
+}
+@external propSource stylusHighlighting from "./highlight.ts"

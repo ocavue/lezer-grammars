@@ -1,0 +1,198 @@
+import { ContextTracker, ExternalTokenizer, type InputStream } from '@lezer/lr'
+
+import * as terms from './parser.gen.terms.ts'
+import {
+  RIGHT,
+  HASH,
+  DOT,
+  AMP,
+  LF,
+  CR,
+  SPACE,
+  TAB,
+  OPEN,
+  CLOSE,
+  PAREN,
+  SLASH,
+  STAR,
+  SEMI,
+  AT,
+  COLON,
+  SINGLE,
+  DOUBLE,
+  ESCAPE,
+} from './unicode.ts'
+
+type Level = { width: number; parent?: Level; hash: number }
+
+function spaces(input: InputStream, i: number): number {
+  while (input.peek(i) === SPACE || input.peek(i) === TAB) i++
+  return i
+}
+
+function boundary(c: number): boolean {
+  return c < 0 || c === LF || c === CR
+}
+
+function word(c: number): boolean {
+  return c >= 0 && /[\w$\u{80}-\u{FEFE}-]/u.test(String.fromCharCode(c))
+}
+
+export const layout: ContextTracker<Level> = new ContextTracker<Level>({
+  start: { width: 0, hash: 0 },
+  shift(level, term, _stack, input) {
+    if (term === terms.indent || term === terms.OpenBrace) {
+      const width = term === terms.indent ? spaces(input, 0) : -1
+      if (width === -1 ? input.next === OPEN : width > level.width)
+        return { width, parent: level, hash: Math.imul(level.hash, 31) + width }
+    }
+    if (term === terms.dedent || term === terms.CloseBrace) return level.parent ?? level
+    return level
+  },
+  hash: (level) => level.hash,
+})
+
+export const breaks: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
+    const level = stack.context as Level
+    if ((input.next < 0 || input.next === CLOSE) && stack.canShift(terms.implicitEnd))
+      return input.acceptToken(terms.implicitEnd)
+    if (level.width < 0 || (input.next >= 0 && !boundary(input.peek(-1)))) return
+    const width = spaces(input, 0)
+    const c = input.peek(width)
+    if (c === LF || c === CR) return
+    if ((width < level.width || c < 0) && level.parent && stack.canShift(terms.dedent))
+      return input.acceptToken(terms.dedent)
+    if (c >= 0 && width > level.width && stack.canShift(terms.indent))
+      input.acceptToken(terms.indent, width)
+  },
+  { contextual: true },
+)
+
+function interpolation(input: InputStream, i: number): boolean {
+  if (input.peek(i - 1) === SPACE && input.peek(i + 1) === SPACE) return false
+  for (let j = i + 1; !boundary(input.peek(j)); j++) {
+    const c = input.peek(j)
+    if (c === CLOSE) return j > i + 1
+    if (c === OPEN || c === COLON || c === SEMI) return false
+  }
+  return false
+}
+
+export const braces: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
+    if (input.next === OPEN)
+      input.acceptToken(
+        stack.canShift(terms.OpenBrace) && !interpolation(input, 0)
+          ? terms.OpenBrace
+          : terms.interpolationStart,
+        1,
+      )
+  },
+  { contextual: true },
+)
+
+function hasBlock(input: InputStream, width: number): boolean {
+  let quote = 0
+  let inside = false
+  for (let i = 0; ; i++) {
+    const c = input.peek(i)
+    if (boundary(c) || (!quote && c === SLASH && input.peek(i + 1) === SLASH)) {
+      while (!boundary(input.peek(i))) i++
+      while (input.peek(i) === LF || input.peek(i) === CR) i++
+      return input.peek(i) >= 0 && spaces(input, i) - i > width
+    }
+    if (c === ESCAPE && input.peek(i + 1) >= 0) i++
+    else if (quote) {
+      if (c === quote) quote = 0
+    } else if (c === SINGLE || c === DOUBLE) quote = c
+    else if (c === OPEN) {
+      if (!interpolation(input, i)) return true
+      inside = true
+    } else if (c === CLOSE && inside) inside = false
+    else if (c === SEMI || c === CLOSE) return false
+  }
+}
+
+export const heads: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
+    const c = input.next
+    if (
+      boundary(c) ||
+      c === SPACE ||
+      c === TAB ||
+      c === SEMI ||
+      c === CLOSE ||
+      (c === SLASH && (input.peek(1) === SLASH || input.peek(1) === STAR))
+    )
+      return
+    let i = c === AT ? 1 : 0
+    let name = ''
+    while (word(input.peek(i))) name += String.fromCharCode(input.peek(i++))
+    if (c === AT && i > 1) return input.acceptToken(terms.AtKeyword, i)
+    if (name === 'for') return input.acceptToken(terms.eachStart)
+    if (name === 'if' || name === 'else' || name === 'unless')
+      return input.acceptToken(terms.ifStart)
+    if (name === 'return') return input.acceptToken(terms.returnStart)
+    const j = spaces(input, i)
+    const next = input.peek(j)
+    const pair = String.fromCharCode(next, input.peek(j + 1))
+    if (i && /^(?:=(?!=)|[?+*/%-]=)/.test(pair)) return input.acceptToken(terms.VariableName, i)
+    const level = stack.context as Level
+    const call = i && input.peek(i) === PAREN
+    if (hasBlock(input, level.width < 0 ? Infinity : level.width))
+      return input.acceptToken(call ? terms.functionStart : terms.selectorStart)
+    if (
+      i &&
+      !call &&
+      !boundary(next) &&
+      next !== SEMI &&
+      next !== CLOSE &&
+      /^[a-z_$-]/i.test(name) &&
+      (j > i || next === COLON || next === OPEN)
+    )
+      return input.acceptToken(terms.propertyStart)
+    input.acceptToken(terms.expressionStart)
+  },
+  { contextual: true },
+)
+
+export const names: ExternalTokenizer = new ExternalTokenizer((input) => {
+  if (word(input.peek(-1)) || !word(input.next)) return
+  let i = 1
+  while (word(input.peek(i))) i++
+  if (input.peek(i) === PAREN) input.acceptToken(terms.FunctionName, i)
+})
+
+export const selectors: ExternalTokenizer = new ExternalTokenizer((input) => {
+  const c = input.next
+  if (c === AMP) return input.acceptToken(terms.ParentSelector, 1)
+  if (c !== DOT && c !== HASH && c !== COLON) return
+  const start = c === COLON && input.peek(1) === COLON ? 2 : 1
+  let i = start
+  while (word(input.peek(i))) i++
+  if (i > start)
+    input.acceptToken(
+      c === DOT ? terms.ClassSelector : c === HASH ? terms.IdSelector : terms.PseudoSelector,
+      i,
+    )
+})
+
+export const propertyParts: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
+    if (input.next === OPEN && word(input.peek(-1)) && stack.canShift(terms.join))
+      input.acceptToken(terms.join)
+    if (input.next === COLON) input.acceptToken(terms.propertyColon, 1)
+  },
+  { contextual: true },
+)
+
+export const urls: ExternalTokenizer = new ExternalTokenizer((input) => {
+  if (input.peek(-1) !== PAREN) return
+  let i = 0
+  while (word(input.peek(i))) i++
+  if (input.peek(i) === COLON) i++
+  if (input.peek(i) !== SLASH || input.peek(i + 1) !== SLASH) return
+  while (!boundary(input.peek(i)) && input.peek(i) !== RIGHT) i++
+  input.acceptToken(terms.Url, i)
+})
