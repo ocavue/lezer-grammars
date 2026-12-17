@@ -22,10 +22,11 @@ TemplateDeclaration { templateKeyword part* end }
 AliasDeclaration { aliasKeyword part+ end }
 ControlStatement { ControlKeyword part* end }
 end { semicolon | Block }
-Block { openBrace item* Tail? closeBrace }
-Tail {
-  atom part* | ControlKeyword part* | AggregateKeyword part* |
-  enumKeyword part* | templateKeyword part* | aliasKeyword part*
+Block {
+  openBrace item* (
+    atom part* | ControlKeyword part* | AggregateKeyword part* |
+    enumKeyword part* | templateKeyword part* | aliasKeyword part*
+  )? closeBrace
 }
 
 special { ControlKeyword | AggregateKeyword | enumKeyword | templateKeyword | aliasKeyword }
