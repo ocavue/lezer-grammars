@@ -26,31 +26,33 @@ AbstractDeclaration { abstractKeyword (!attach TypeName header* Block)? }
 TypeDefinition { typedefKeyword TypeName TypeParameters? "=" }
 PackageDeclaration { packageKeyword (VariableName Property*)? ";" }
 UsingDeclaration { usingKeyword name Property* ";" }
-ImportDeclaration { importKeyword name Property* (asKeyword name)? ";" }
+ImportDeclaration { importKeyword name Property* ((asKeyword | inKeyword) name)? ";" }
 FunctionDeclaration { functionKeyword (Definition | newKeyword)? TypeParameters? ParamList (!attach Block)? }
 VariableDeclaration { varKeyword "?"? Definition (!attach Accessors)? | finalKeyword (!attach Definition)? }
 Accessors { "(" item* ")" }
-Definition { isKeyword | localName | upper | splice }
-TypeParameters { "<" (Operator | name | "," | ":" | Property | ParenthesizedExpression | Block | TypeParameters)+ ">" }
+Definition { localName | upper | splice }
+TypeParameters { "<" ("=" | Operator | name | "," | ":" | Property | ParenthesizedExpression | Block | TypeParameters)+ ">" }
 CallExpression { (name | Property) !attach ArgList }
 ArgList { "(" item* ")" }
 ParamList { "(" item* ")" }
 Block { blockStart blockItem* "}" }
 ParenthesizedExpression { "(" item* ")" }
 ArrayExpression { "[" item* "]" }
-Property { ("." | "?.") (PropertyName | "*") }
-PropertyName { isKeyword | externKeyword | splice | localName | upper | newKeyword | macroKeyword }
+dot[@name="."] { "." }
+Property { (dot | "?.") (PropertyName | "*") }
+PropertyName { externKeyword | splice | localName | upper | newKeyword | macroKeyword }
 name { VariableName | TypeName }
 VariableName { localName }
-localName { identifier | conversion }
+localName { identifier | conversion | isWord }
 conversion { @specialize<identifier, "from" | "to"> }
 ConversionKeyword { conversion }
 pathName[@name=VariableName] { identifier }
 TypeName { upper | splice }
 header { pathName | TypeName | ConversionKeyword | Property | ParenthesizedExpression | Keyword | TypeParameters | Directive | "," | Operator }
-atom { CallExpression | name | Property | ParenthesizedExpression | ArrayExpression |
+TypeTest { (name | Property | ParenthesizedExpression | CallExpression) !attach isKeyword name }
+atom { TypeTest | CallExpression | name | Property | ParenthesizedExpression | ArrayExpression |
   Number | String | RegExp | Metadata | Directive | Operator | "," | ":" |
-  newKeyword | macroKeyword | isKeyword | externKeyword | Keyword | Boolean | Null | thisKeyword | Super | "?" | "<" | ">" | "*" | "=" }
+  newKeyword | macroKeyword | inKeyword | externKeyword | Keyword | Boolean | Null | thisKeyword | Super | "?" | "<" | ">" | "*" | "=" }
 
 abstractKeyword[@name=abstract] { @specialize<identifier, "abstract"> }
 asKeyword[@name=as] { @specialize<identifier, "as"> }
@@ -67,7 +69,9 @@ typedefKeyword[@name=typedef] { @specialize<identifier, "typedef"> }
 usingKeyword[@name=using] { @specialize<identifier, "using"> }
 varKeyword[@name=var] { @specialize<identifier, "var"> }
 externKeyword[@name=extern] { @specialize<identifier, "extern"> }
-isKeyword[@name=is] { @specialize<identifier, "is"> }
+inKeyword[@name=in] { @specialize<identifier, "in"> }
+isWord { @specialize<identifier, "is"> }
+isKeyword[@name=is] { isWord }
 Number { numeric (!attach ".")? }
 Boolean { @specialize<identifier, "true" | "false"> }
 Null { @specialize<identifier, "null"> }
@@ -76,7 +80,7 @@ Super { @specialize<identifier, "super"> }
 Keyword { @specialize<identifier,
   "break" | "case" | "cast" | "continue" | "default" | "do" | "dynamic" |
   "else" | "extends" | "implements" |
-  "in" | "inline" | "operator" | "overload" | "override" |
+  "inline" | "operator" | "overload" | "override" |
   "private" | "public" | "return" | "static" | "switch" | "throw" |
   "try" | "untyped"> }
 
@@ -87,7 +91,7 @@ Keyword { @specialize<identifier,
 body { item* "}" }
 
 @tokens {
-  "?" "=" "<" ">" "*" ":" "." "?." "," ";" "(" ")" "[" "]" "}"
+  "?" "=" "<" ">" "*" ":" "?." "," ";" "(" ")" "[" "]" "}"
   blockStart[@name="{"] { "{" }
   space { $[ \t\n\r\u{c}\u{feff}]+ }
   LineComment { "//" ![\n\r]* }
@@ -99,8 +103,12 @@ body { item* "}" }
   @precedence { upper, identifier }
   Metadata { "@" ":"? word+ }
   Directive { "#" word+ }
-  numeric { "0" $[xX] $[0-9a-fA-F_]+ | "0" $[bB] $[01_]+ |
-    (@digit $[0-9_]* ("." @digit $[0-9_]*)? | "." @digit+) ($[eE] $[+\-]? @digit+)? }
+  digits { @digit $[0-9_]* }
+  exponent { $[eE] $[+\-]? digits }
+  numeric {
+    ("0" $[xX] $[0-9a-fA-F_]+ | "0" $[bB] $[01_]+ | digits) ($[iu] @digit+)? |
+    (digits? "." digits) exponent? | digits "."? exponent
+  }
   doubleString { '"' (!["\\] | "\\" _)* '"' }
   RegExp { "~/" (![/\\\n\r] | "\\" _)* "/" $[gimsu]* }
   Operator { "..." | "->" | "=>" | "??" "="? | "++" | "--" | "&&" | "||" |

@@ -3,7 +3,7 @@ import { styleTags, tags } from '@lezer/highlight'
 
 export const haxeHighlighting: NodePropSource = styleTags({
   'LineComment BlockComment': tags.comment,
-  'package using import as class abstract interface typedef enum function var final macro new Keyword if for while catch is extern ConversionKeyword':
+  'package using import as class abstract interface typedef enum function var final macro new Keyword if for while catch in is extern ConversionKeyword':
     tags.keyword,
   'this Super': tags.self,
   TypeName: tags.typeName,
