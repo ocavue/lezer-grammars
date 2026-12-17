@@ -8,7 +8,10 @@ statement {
   (Assignment | Property | Return | expressionStart Expression) body
 }
 
-Group { selectorStart Selector (continuedComma newline Selector)* body }
+Group {
+  selectorStart Selector (continuedComma newline Selector)*
+  (continuedComma newline Block | body)
+}
 Selector { selectorAtom+ }
 selectorAtom { ClassSelector | IdSelector | PseudoSelector | ParentSelector | SelectorParens | value }
 SelectorParens { "(" (selectorAtom | newline | ";")* ")" }

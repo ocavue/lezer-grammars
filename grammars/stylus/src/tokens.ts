@@ -88,11 +88,11 @@ function commentEnd(input: InputStream, i: number): number {
   return i
 }
 
-function interpolationEnd(input: InputStream, i: number, atHead = false): number {
-  if (!atHead && input.peek(i - 1) === SPACE && input.peek(i + 1) === SPACE) return 0
-  for (let j = i + 1; !boundary(input.peek(j)); j++) {
+function interpolationEnd(input: InputStream, i: number): number {
+  const start = spaces(input, i + 1)
+  for (let j = start; !boundary(input.peek(j)); j++) {
     const c = input.peek(j)
-    if (c === CLOSE) return j > i + 1 ? j + 1 : 0
+    if (c === CLOSE) return j > start ? j + 1 : 0
     if (c === OPEN || c === COLON || c === SEMI) return 0
   }
   return 0
@@ -163,7 +163,7 @@ function hasBlock(input: InputStream, width: number): boolean {
       const next = continuationStart(input, i)
       if (next) i = next - 1
     } else if (c === OPEN) {
-      const end = interpolationEnd(input, i, i === 0)
+      const end = interpolationEnd(input, i)
       if (!end) return true
       i = end - 1
     } else if (c === SEMI || c === CLOSE) return false
@@ -171,7 +171,7 @@ function hasBlock(input: InputStream, width: number): boolean {
 }
 
 function startsProperty(input: InputStream): boolean {
-  const end = interpolationEnd(input, 0, true)
+  const end = interpolationEnd(input, 0)
   if (!end) return false
   const c = input.peek(spaces(input, end))
   return !statementEnd(c)
