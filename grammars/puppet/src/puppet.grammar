@@ -19,10 +19,11 @@ Command { CommandName expr ("," expr)* }
 
 chain { subject | Relationship }
 Relationship { subject (("->" | "~>" | "<-" | "<~") subject)+ }
-subject { ResourceDeclaration | ResourceOverride | Collector | expr }
+subject { ResourceDeclaration | ResourceDefault | ResourceOverride | Collector | expr }
 ResourceDeclaration { ("@" | "@@")? (Name | Class) !postfix "{" ResourceBody (";" ResourceBody)* ";"? "}" }
 ResourceBody { expr ":" list<Attribute>? }
-ResourceOverride { (TypeName | IndexExpression) !postfix Attributes }
+ResourceDefault { TypeName !postfix Attributes }
+ResourceOverride { IndexExpression !postfix Attributes }
 Attributes { "{" list<Attribute>? "}" }
 Attribute { (PropertyName | "*") ("=>" | "+>") expr }
 PropertyName { identifier | Type | Class | Node | Unless | If | Default }
@@ -38,7 +39,7 @@ expr {
 Array { "[" list<expr>? "]" }
 Hash { "{" list<Pair>? "}" }
 Pair { expr "=>" expr }
-ParenthesizedExpression { "(" expr ")" }
+ParenthesizedExpression { "(" chain ")" }
 IfExpression { (If | Unless) expr Block (Elsif expr Block)* (Else Block)? }
 CaseExpression { Case expr "{" CaseArm+ "}" }
 CaseArm { list<expr> ":" Block }

@@ -5,6 +5,7 @@ import {
   AT,
   OPEN_PAREN,
   CLOSE_PAREN,
+  CR,
   LF,
   SLASH,
   STAR,
@@ -31,15 +32,19 @@ export const heredoc: ExternalTokenizer = new ExternalTokenizer((input) => {
     if (ch < 0 || ch === LF) return
     header += String.fromCharCode(ch)
   }
-  const label = /^\s*(?:"([^"]+)"|([^:/\s]+))/.exec(header)
+  const label = header
+    .split(/[:/]/, 1)[0]
+    ?.trim()
+    .replace(/^"(.+)"$/, '$1')
   if (!label) return
   input.advance()
   const suffix = line(input)
   if (suffix && suffix !== ',') return
   while (input.peek(0) === LF) {
     input.advance()
-    if (line(input).replace(/^\|-?\s*/, '') === (label[1] ?? label[2])) {
-      input.acceptToken(terms.Heredoc)
+    const marker = line(input)
+    if (marker.endsWith(label) && /^(?:\|\s*)?(?:-\s*)?$/.test(marker.slice(0, -label.length))) {
+      input.acceptToken(terms.Heredoc, input.peek(-1) === CR ? -1 : 0)
       return
     }
   }

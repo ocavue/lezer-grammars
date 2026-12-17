@@ -8,3 +8,4 @@ export const LOWER_A = 97
 export const LOWER_Z = 122
 export const SPACE = 32
 export const TAB = 9
+export const CR = 13
