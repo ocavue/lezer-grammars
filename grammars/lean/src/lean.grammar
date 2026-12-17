@@ -49,7 +49,7 @@ VariableName { identifier }
 
 @skip {} {
   InterpolatedString { StringStart (StringContent | Escape | Interpolation)* StringEnd }
-  Interpolation { InterpolationStart expression }
+  Interpolation { InterpolationStart space? expression }
 }
 
 expression { item* "}" }
@@ -81,11 +81,11 @@ expression { item* "}" }
   hex { @digit | $[a-fA-F] }
   digits { @digit ($[0-9_])* }
   Number {
-    "0x" hex (hex | "_")* | "0b" $[01_]+ | "0o" $[0-7_]+ |
-    digits ("." digits)? ($[eE] $[+\-]? digits)?
+    "0" $[xX] hex (hex | "_")* | "0" $[bB] $[01_]+ | "0" $[oO] $[0-7_]+ |
+    digits ("." digits?)? ($[eE] $[+\-]? digits)?
   }
-  letter { @asciiLetter | "_" | $[À-ÖØ-öø-ɏα-κμ-ωΑ-Ωἀ-῾℀-⅏一-鿿] | $[\u{10000}-\u{10ffff}] }
-  part { letter (letter | @digit | $['!?₀-₟ᵢ-ᵪ])* | "«" ![»]* "»" }
+  letter { @asciiLetter | "_" | $[À-ÖØ-öø-ɏα-κμ-ϻΑ-ΟΡΤ-Ωἀ-῾℀-⅏一-鿿] | $[\u{10000}-\u{10ffff}] }
+  part { letter (letter | @digit | $['!?₀-₉ₐ-ₜᵢ-ᵪⱼ])* | "«" ![»]* "»" }
   identifier { part ("." part)* }
   Quantifier { "∀" | "∃" | "λ" }
   DirectiveName {
