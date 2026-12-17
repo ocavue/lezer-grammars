@@ -2,6 +2,7 @@ import { parser as css } from '@lezer-grammars/css'
 import { parser as less } from '@lezer-grammars/less'
 import { parser as postcss } from '@lezer-grammars/postcss'
 import { parser as scss } from '@lezer-grammars/sass'
+import { parser as stylus } from '@lezer-grammars/stylus'
 import { parser as vue } from '@lezer-grammars/vue'
 import { parseMixed, type Input, type SyntaxNode } from '@lezer/common'
 import { parser as javascript } from '@lezer/javascript'
@@ -11,7 +12,9 @@ const styles = new Map([
   ['css', css],
   ['less', less],
   ['postcss', postcss],
+  ['sass', scss.configure({ dialect: 'indented' })],
   ['scss', scss],
+  ['stylus', stylus],
 ])
 
 function language(template: SyntaxNode, input: Input) {
