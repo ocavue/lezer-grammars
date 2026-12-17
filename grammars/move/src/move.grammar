@@ -1,0 +1,156 @@
+@top Program { (Attribute* (Module | Script | AddressBlock | specDeclaration))* }
+@skip { space | Comment | BlockComment }
+
+@precedence {
+  postfix @left, unary, product @left, sum @left, shift @left,
+  bitAnd @left, xor @left, bitOr @left, compare @left, and @left,
+  or @left, range @left, assign @right, otherwise, control @right
+}
+
+kw[@name=Keyword]<word> { @specialize<identifier, word> }
+soft[@name=Keyword]<word> { @extend<identifier, word> }
+list<item> { item ("," item)* ","? }
+tuple<item> { "(" list<item>? ")" }
+braces<item> { "{" list<item>? "}" }
+
+Module { kw<"module"> Path "{" member* "}" }
+Script { kw<"script"> "{" member* "}" }
+AddressBlock { soft<"address"> (Name | Number) "{" (Attribute* Module)* "}" }
+member {
+  Attribute* (UseDeclaration | FriendDeclaration | ConstantDeclaration | modifier*
+  (FunctionDeclaration | StructDeclaration | EnumDeclaration) | specDeclaration | Proof)
+}
+modifier {
+  kw<"public"> ("(" (kw<"friend"> | soft<"package">) ")")? | kw<"native"> | soft<"entry"> |
+  soft<"inline">
+}
+Attribute { "#" "[" list<AttributeItem> "]" }
+AttributeItem { Path (tuple<AttributeItem> | "=" (literal | Path))? }
+UseDeclaration { kw<"use"> importPath ";" }
+importPath { (Name | Number) ("::" (importPath | braces<importPath>) | kw<"as"> Name)? }
+FriendDeclaration { kw<"friend"> Path ";" }
+ConstantDeclaration { kw<"const"> Name ":" Type "=" expression ";" }
+FunctionDeclaration {
+  kw<"fun"> FunctionName TypeParameters? tuple<Parameter> (":" Type)? (kw<"acquires"> list<Type>)?
+  (functionBody | ";")
+}
+FunctionName { identifier }
+Parameter { VariableName ":" Type }
+StructDeclaration {
+  kw<"struct"> TypeName TypeParameters? Abilities? (Fields | tuple<Type> Abilities? ";" | ";")
+}
+EnumDeclaration { kw<"enum"> TypeName TypeParameters? Abilities? braces<Variant> }
+Variant { TypeName (Fields | tuple<Type>)? }
+Fields { braces<Field> }
+Field { PropertyName ":" Type }
+Abilities { soft<"has"> list<Ability> }
+Ability { Name | kw<"copy"> }
+TypeParameters { "<" list<TypeParameter> ">" }
+TypeParameter { soft<"phantom">? TypeName (":" Ability ("+" Ability)*)? }
+TypeArguments[@dynamicPrecedence=2] { "<" list<Type> ">" }
+Type {
+  "&" kw<"mut">? Type | tuple<Type> | TypePath (!postfix TypeArguments)? | "|" (simpleType (","
+  simpleType)*)? "|" (!postfix simpleType)? (soft<"has"> Ability (!postfix "+" Ability)*)?
+}
+simpleType { ("&" kw<"mut">?)? TypePath (!postfix TypeArguments)? | tuple<Type> }
+TypePath { (Number "::")? TypeName ("::" TypeName)* }
+TypeName { identifier }
+Path { (Number "::")? Name ("::" Name)* }
+Name { identifier }
+VariableName { identifier }
+PropertyName { identifier }
+
+functionBody[@name=Block] { block }
+Block { block }
+block {
+  "{" (specDeclaration ";"? | UseDeclaration | LetStatement | expression specDeclaration? ";")*
+  expression? "}"
+}
+LetStatement { kw<"let"> Pattern (":" Type)? ("=" expression)? ";" }
+Pattern { Path TypeArguments? (braces<Binding> | tuple<positionalBinding>)? | tuple<Pattern> | literal }
+positionalBinding { Pattern | ".." }
+Binding { PropertyName (":" Pattern)? | ".." }
+
+expression {
+  Path ~generic | CallExpression | StructExpression | VectorExpression | literal |
+  Block | TupleExpression | IfExpression | WhileExpression | LoopExpression | ForExpression |
+  MatchExpression | ControlExpression | UnaryExpression | IsExpression | BinaryExpression | AssignmentExpression |
+  FieldExpression | IndexExpression | CastExpression | LambdaExpression
+}
+literal { Number | String | Boolean | Address }
+Address { "@" (Name | Number) }
+Boolean { @specialize<identifier, "true" | "false"> }
+CallExpression { Path ~generic TypeArguments? "!"? ArgumentList }
+ArgumentList { tuple<expression> }
+StructExpression { Path ~generic TypeArguments? braces<Property> }
+Property { PropertyName (":" expression)? }
+VectorExpression[@dynamicPrecedence=3] { soft<"vector"> TypeArguments? "[" list<expression>? "]" }
+TupleExpression { "(" list<expression> ")" | "(" ")" | "(" expression ":" Type ")" }
+IfExpression { kw<"if"> "(" expression ")" expression (!otherwise kw<"else"> expression)? !control }
+WhileExpression { (Label ":")? kw<"while"> "(" expression ")" expression !control }
+LoopExpression { (Label ":")? kw<"loop"> expression !control }
+ForExpression { (Label ":")? soft<"for"> "(" VariableName soft<"in"> expression ")" expression !control }
+MatchExpression { kw<"match"> "(" expression ")" braces<MatchArm> }
+MatchArm { Pattern (kw<"if"> expression)? "=>" expression }
+ControlExpression {
+  (kw<"return"> (!postfix expression)? | kw<"abort"> expression | (kw<"break"> | kw<"continue">) Label?)
+  !control
+}
+LambdaParameter { Pattern (":" Type)? }
+LambdaExpression { "|" list<LambdaParameter>? "|" expression !control }
+FieldExpression { expression !postfix "." field }
+field { (PropertyName | Number) ~generic (TypeArguments? ArgumentList)? }
+IndexExpression { expression !postfix "[" expression "]" }
+CastExpression { expression !postfix kw<"as"> Type }
+UnaryExpression { ("!" | "*" | "-" | "&" kw<"mut">? | kw<"move"> | kw<"copy">) !unary expression }
+AssignmentExpression {
+  expression !assign ("=" | "+=" | "-=" | "*=" | "/=" | "%=" | "|=" | "&=" | "^=" | "<<=" |
+  ShiftAssign) expression
+}
+IsExpression { expression !compare soft<"is"> TypePath (!postfix TypeArguments)? }
+BinaryExpression {
+  expression !product ("*" | "/" | "%") expression |
+  expression !sum ("+" | "-") expression |
+  expression !shift ("<<" | ShiftRight) expression |
+  expression !bitAnd "&" expression |
+  expression !xor "^" expression |
+  expression !bitOr "|" expression |
+  expression !compare ("==" | "!=" | "<" | ">" | "<=" | ">=") expression |
+  expression !and "&&" expression |
+  expression !or "||" expression |
+  expression !range ".." expression
+}
+specDeclaration { kw<"spec"> SpecBlock }
+SpecBlock {
+  (kw<"module"> | ((kw<"native">? kw<"fun"> | soft<"schema">)? Path TypeParameters?
+  (tuple<Parameter> (":" Type)?)?))? (SpecBody | ";")
+}
+Proof { soft<"proof"> SpecBody }
+SpecBody { "{" (specItem | SpecBody | ";")* "}" }
+specItem {
+  Name | Number | String | Boolean | "(" | ")" | "[" | "]" | ":" | "::" | "," | "." | ".." |
+  "@" | "#" | "!" | "=" | "=>" | "+" | "-" | "*" | "/" | "%" | "<<" | "&" | "^" | "|" |
+  "==" | "!=" | "<" | ">" | "<=" | ">=" | "&&" | "||" |
+  kw<"module"> | kw<"script"> | kw<"public"> | kw<"friend"> | kw<"native"> | kw<"use"> | kw<"as">
+  | kw<"const"> | kw<"fun"> | kw<"acquires"> | kw<"struct"> | kw<"enum"> | kw<"copy"> | kw<"mut">
+  | kw<"let"> | kw<"if"> | kw<"else"> | kw<"while"> | kw<"loop"> | kw<"match"> | kw<"return"> |
+  kw<"abort"> | kw<"break"> | kw<"continue"> | kw<"move"> | kw<"spec">
+}
+
+@external tokens shifts from "./tokens.ts" { ShiftRight, ShiftAssign }
+@external tokens comments from "./tokens.ts" { BlockComment }
+@tokens {
+  space { $[ \t\r\n\u{feff}]+ }
+  Comment { "//" ![\n\r]* }
+  Label { "'" identifier }
+  identifier { $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  Number { ("0x" $[a-fA-F0-9_]+ | @digit $[0-9_]*) ($[ui] ("8" | "16" | "32" | "64" | "128" | "256"))? }
+  String { $[bx]? '"' (!["\\\n\r] | "\\" ![\r\n])* '"' }
+  @precedence { Comment, "/" }
+  @precedence { String, identifier }
+  "(" ")" "{" "}" "[" "]" "," ";" ":" "::" "#" "@" "." "!" "=" "=>"
+  "+=" "-=" "*=" "/=" "%=" "|=" "&=" "^=" "<<="
+  "+" "-" "*" "/" "%" "<<" "&" "^" "|" "==" "!=" "<" ">" "<=" ">=" "&&" "||" ".."
+}
+@detectDelim
+@external propSource moveHighlighting from "./highlight.ts"
