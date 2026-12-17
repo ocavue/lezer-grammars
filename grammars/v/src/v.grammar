@@ -1,0 +1,150 @@
+@top Program { topItem* }
+topItem { item }
+
+@skip { space | LineComment | BlockComment | Directive }
+
+@precedence { call, attach, finish }
+
+item {
+  atom | Block | MapLiteral | MapType !finish | ArrayLiteral | ArrayType !finish | StructLiteral | MatchExpression | FunctionDeclaration |
+  StructDeclaration | EnumDeclaration | InterfaceDeclaration | ModuleDeclaration |
+  ImportDeclaration | VariableBinding | PropertyName |
+  IndexExpression | GenericType !finish | CallExpression | OptionalType | FunctionExpression | ForeignFunction
+}
+
+ModuleDeclaration { @specialize[@name=Keyword]<word, "module"> VariableName }
+ImportDeclaration { @specialize[@name=Keyword]<word, "import"> (VariableName | Parenthesized) }
+StructDeclaration {
+  @specialize[@name=Keyword]<word, "struct" | "union">
+  (TypeName ("." (word | upper))? TypeParameters?)?
+  (implementsKeyword VariableName "." TypeName)? Block
+}
+implementsKeyword[@name=Keyword] { @specialize<word, "implements"> }
+EnumDeclaration { @specialize[@name=Keyword]<word, "enum"> TypeName Block }
+InterfaceDeclaration { @specialize[@name=Keyword]<word, "interface"> TypeName TypeParameters? Block }
+fnKeyword[@name=Keyword] { @specialize<word, "fn"> }
+FunctionDeclaration {
+  fnKeyword (ParameterList !attach FunctionName | FunctionName)
+  TypeParameters? ParameterList ReturnType? Block
+}
+ForeignFunction { fnKeyword TypeName ("." (word | upper))+ ParameterList }
+FunctionExpression { fnKeyword ArrayExpression? ParameterList !finish }
+FunctionName { !attach word | !attach Operator }
+TypeParameters { openBracket item* closeBracket }
+ParameterList { openParen (atom | fnKeyword)* closeParen }
+GenericType { TypeName !attach TypeArguments }
+TypeArguments { openBracket item* closeBracket }
+ReturnType { OptionReturn | type | Parenthesized | ResultType | fnKeyword ParameterList ReturnType? }
+type {
+  (ArrayExpression | Operator)* ((VariableName | TypeName) ".")? TypeName TypeArguments? |
+  mapKeyword TypeArguments type
+}
+mapKeyword[@name=Keyword] { @specialize<word, "map"> }
+OptionReturn[@name=OptionalType] { Question (type | Parenthesized)? }
+ResultType { Bang (type | Parenthesized)? }
+OptionalType { Question !attach TypeName }
+VariableBinding { VariableName !attach Define }
+PropertyName { VariableName !attach colon }
+CallExpression { VariableName (!attach Subscript)? !call ArgumentList }
+IndexExpression { VariableName !attach Subscript }
+Subscript { openBracket item* closeBracket }
+ArgumentList { !call openParen item* closeParen }
+MapType { mapKeyword !attach ArrayExpression (MapType | (ArrayExpression | Operator)* (VariableName dot)? TypeName) }
+MapLiteral { MapType !attach Block }
+ArrayType { ArrayExpression !attach TypeName }
+ArrayLiteral { ArrayType !attach Block }
+StructLiteral { TypeName !attach Block | GenericType !attach Block }
+MatchExpression { @specialize[@name=Keyword]<word, "match"> atom+ "{" MatchArm* "}" }
+MatchArm { atom+ Block }
+statement { item }
+Block { blockStart statement* blockEnd }
+Parenthesized { openParen item* closeParen }
+ArrayExpression { openBracket item* closeBracket }
+
+atom {
+  VariableName !finish | TypeName !finish | mapKeyword !finish | Keyword | Boolean | None | Number | String | RawString |
+  Rune | Operator | Bang | Question !finish | Parenthesized | ArrayExpression !finish |
+  dot !attach mapKeyword | dot !finish | comma | semicolon | colon | Attribute | CompileTime
+}
+
+VariableName { word }
+TypeName { !attach upper | !attach @specialize<word,
+    "int" | "string" | "bool" | "rune" | "i8" | "i16" | "i32" |
+    "i64" | "u8" | "u16" | "u32" | "u64" | "f32" | "f64" |
+    "usize" | "isize" | "voidptr" | "charptr" | "byteptr"
+  >
+}
+Keyword { @specialize<word,
+    "pub" | "mut" | "const" | "type" | "as" | "is" | "in" |
+    "if" | "else" | "for" | "return" | "or" | "assert" | "break" |
+    "continue" | "defer" | "unsafe" | "go" | "spawn" | "select" | "chan" |
+    "shared" | "lock" | "rlock" | "atomic" | "static" | "goto" | "asm" |
+    "sizeof" | "typeof" | "likely" | "unlikely" | "offsetof" | "isreftype" | "thread" |
+    "volatile"
+  >
+}
+Boolean { @specialize<word, "true" | "false"> }
+None { @specialize<word, "none" | "nil"> }
+
+@skip {} {
+  String {
+    single (singleText | Escape | Interpolation)* single |
+    double (doubleText | Escape | Interpolation)* double
+  }
+}
+Interpolation { interpolationStart item+ FormatSpec? interpolationEnd | SimpleInterpolation }
+
+@context nesting from "./tokens.ts"
+@external tokens comments from "./tokens.ts" { BlockComment }
+
+@tokens {
+  semicolon[@name=";"] { ";" }
+  comma[@name=","] { "," }
+  closeBracket[@name="]"] { "]" }
+  openBracket[@name="["] { "[" }
+  space { $[ \r\n\t]+ }
+  LineComment { "//" ![\n\r]* }
+  Directive { "#" ![\[\n\r] ![\n\r]* }
+  letter { @asciiLetter | "_" | $[\u{80}-\u{ffff}] }
+  word { ($[a-z_] | $[\u{80}-\u{ffff}]) (letter | @digit)* }
+  upper { $[A-Z] (letter | @digit)* }
+  blockEnd[@name="}"] { "}" }
+  blockStart[@name="{"] { "{" }
+  openParen[@name="("] { "(" }
+  closeParen[@name=")"] { ")" }
+  Attribute { "@" (letter | @digit)* }
+  CompileTime { "$" (letter | @digit)* }
+  digits { @digit (@digit | "_")* }
+  Number {
+    "0" $[xX] ($[0-9a-fA-F] | "_")+ | "0" $[bB] $[01_]+ | "0" $[oO] $[0-7_]+ |
+    digits ("." digits)? ($[eE] $[+\-]? digits)?
+  }
+  single[@name=Quote] { "'" }
+  double[@name=Quote] { '"' }
+  singleText[@name=StringContent] { !['\\$]+ | "$" }
+  doubleText[@name=StringContent] { !["\\$]+ | "$" }
+  FormatSpec { ":" $[+0\- ]? @digit* ("." @digit+)? $[a-zA-Z]? }
+  Escape { "\\" _ }
+  interpolationStart[@name=InterpolationStart] { "${" }
+  interpolationEnd[@name=InterpolationEnd] { "}" }
+  SimpleInterpolation { "$" letter (letter | @digit)* }
+  RawString { "r" ("'" ![']* "'" | '"' !["]* '"') }
+  Rune { "`" (![`\\] | "\\" _)+ "`" }
+  dot[@name="."] { "." }
+  Bang { "!" }
+  Question { "?" }
+  colon[@name=":"] { ":" }
+  Define { ":=" }
+  Operator {
+    "#" | $[+\-*/%&|^<>=~] "="? | "!=" | "++" | "--" | "&&" | "||" |
+    "<<" "="? | ">>" ">"? "="? | "<-" | ".." "."? | "=>"
+  }
+  @precedence { Directive, LineComment, Operator, Bang, dot }
+  @precedence { Define, FormatSpec, colon }
+  @precedence { RawString, single, double, word }
+  @precedence { interpolationStart, SimpleInterpolation, singleText }
+  @precedence { interpolationStart, SimpleInterpolation, doubleText }
+}
+
+@external propSource vHighlighting from "./highlight.ts"
+@detectDelim
