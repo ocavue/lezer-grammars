@@ -43,12 +43,12 @@ Initializer { "=" value }
 ProcedureDeclaration { kw<"proc"> intent? name "="? signature }
 IteratorDeclaration { kw<"iter"> intent? name "="? signature }
 OperatorDeclaration { kw<"operator"> (Identifier ".")? Operator signature }
-Operator { "^" | "&" | "|" | "<<" | ">>" | "!" | "~" | kw<"by"> | AssignOp | "+" | "-" | "*" | "/" | "%" | "**" | "==" | "!=" | "<" | ">" | "<=" | ">=" | ":" }
+Operator { "^" | "&" | "|" | "<<" | ">>" | "!" | "~" | kw<"by"> | kw<"align"> | "#" | AssignOp | "+" | "-" | "*" | "/" | "%" | "**" | "==" | "!=" | "<" | ">" | "<=" | ">=" | ":" }
 name { (Identifier ".")* Definition }
 signature { ParamList? intent? TypeAnnotation? kw<"throws">? WhereClause? (body | ";") }
 WhereClause { kw<"where"> expr }
 ParamList { "(" list<Parameter>? ")" }
-Parameter { intent? pattern TypeAnnotation? ("..." Query?)? Initializer? }
+Parameter { intent? pattern TypeAnnotation? ("..." value?)? Initializer? }
 intent { kw<"const"> (kw<"in"> | kw<"ref">)? | kw<"in"> | kw<"inout"> | kw<"out"> | kw<"ref"> | kw<"param"> | kw<"type"> }
 
 body { Block | kw<"do"> statement }
@@ -85,16 +85,23 @@ BracketLoop { "[" InExpression WithClause? "]" }
 expr {
   Identifier | Number | String | Boolean | Nil | TypeName | Query |
   TupleExpression | ArrayExpression ~index | DomainExpression | ArrayType |
-  CallExpression | IndexExpression | MemberExpression | NewExpression |
+  CallExpression<expr> | IndexExpression | MemberExpression<expr> | NewExpression |
   UnaryExpression | BinaryExpression | RangeExpression | ReductionExpression |
   CastExpression | ManagedType | ForallExpression | TryExpression
 }
-TupleExpression { "(" list<value>? ")" }
+TupleExpression { "(" list<tupleElement>? ")" }
+tupleElement { kw<"sync">? value }
 ArrayExpression { "[" (list<element> (";"+ list<element>)* ";"*)? "]" }
 element { value ("=>" value)? }
 ForallExpression { BracketLoop !array (expr | IfExpression) }
 TryExpression { kw<"try"> "!"? !array expr }
-ArrayType { ArrayExpression ~index ArrayType | ArrayExpression !array (Identifier | TypeName | Query | ManagedType) }
+ArrayType { ArrayExpression ~index ArrayType | ArrayExpression !array elementType }
+elementType {
+  kw<"sync"> !array expr | ManagedType | Query | TypeName | Identifier | TupleExpression |
+  StarTupleType | CallExpression<elementType> | MemberExpression<elementType> | nilableType
+}
+StarTupleType { (Number | elementType) !product "*" (elementType | ArrayType) }
+nilableType[@name=UnaryExpression] { elementType !access "?" }
 DomainExpression { "{" list<expr>? "}" ~brace }
 Query { "?" Identifier? }
 NewExpression { kw<"new"> !prefix expr }
@@ -102,11 +109,11 @@ ManagedType { (kw<"owned"> | kw<"borrowed"> | kw<"shared"> | kw<"unmanaged"> | k
 TypeName { @specialize<identifier, "int" | "uint" | "real" | "imag" | "complex" | "bool" | "string" | "bytes" | "void"> }
 Boolean { @specialize<identifier, "true" | "false"> }
 Nil { @specialize<identifier, "nil"> }
-CallExpression { expr !access ArgList }
+CallExpression<base> { base !access ArgList }
 ArgList { "(" list<argument>? ")" }
 argument { (Identifier "=")? value }
 IndexExpression { expr !access "[" list<value>? "]" }
-MemberExpression { expr !access "." Property }
+MemberExpression<base> { base !access "." Property }
 CastExpression { expr !cast ":" expr }
 UnaryExpression { !upper ("+" | "-") !sign expr | !upper ("!" | "~" | "...") !unary expr | expr !access ("!" | "?") }
 RangeExpression { expr !range RangeOp (!range expr | !array ()) | RangeOp (!range expr | !array ()) }
@@ -181,7 +188,7 @@ TypeDefinition { identifier }
   @precedence { LineComment, commentOpen, "/" }
   @precedence { "...", "..<", "..", Number, "." }
   "(" ")" "[" "]" "{" "}" "," ";" ":" "@" "?" "!" "~" "#"
-  "..." "=>" "+" "-" "*" "/" "%" "**" "<<" ">>" "&" "|" "^" "<" ">" "<=" ">=" "==" "!=" "&&" "||" "="
+  "." "..." "=>" "+" "-" "*" "/" "%" "**" "<<" ">>" "&" "|" "^" "<" ">" "<=" ">=" "==" "!=" "&&" "||" "="
 }
 @external propSource chapelHighlighting from "./highlight.ts"
 @detectDelim

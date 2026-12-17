@@ -24,3 +24,50 @@
   │       ││        └─── Identifier · variableName   in Program › ExpressionStatement › CallExpression › ArgList
   │       │└──────────── "(" · punctuation           in Program › ExpressionStatement › CallExpression › ArgList
   │       └───────────── Identifier · variableName   in Program › ExpressionStatement › CallExpression
+5 │ var missing: [D] 2*;
+  │ └─┤ └─────┤│ │││ ││└─ ";" · punctuation                      in Program › VariableDeclaration
+  │   │       ││ │││ ││└─ ⚠                                      in Program › VariableDeclaration › Variable › TypeAnnotation › ArrayType › StarTupleType
+  │   │       ││ │││ │└── "*" · operator                         in Program › VariableDeclaration › Variable › TypeAnnotation › ArrayType › StarTupleType
+  │   │       ││ │││ └─── Number · number                        in Program › VariableDeclaration › Variable › TypeAnnotation › ArrayType › StarTupleType
+  │   │       ││ ││└───── "]" · punctuation                      in Program › VariableDeclaration › Variable › TypeAnnotation › ArrayType › ArrayExpression
+  │   │       ││ │└────── Identifier · variableName              in Program › VariableDeclaration › Variable › TypeAnnotation › ArrayType › ArrayExpression
+  │   │       ││ └─────── "[" · punctuation                      in Program › VariableDeclaration › Variable › TypeAnnotation › ArrayType › ArrayExpression
+  │   │       │└───────── ":" · punctuation                      in Program › VariableDeclaration › Variable › TypeAnnotation
+  │   │       └────────── Definition · variableName.definition   in Program › VariableDeclaration › Variable
+  │   └────────────────── var · keyword                          in Program › VariableDeclaration
+6 │ var recoveredArray: [D] sync int;
+  │ └─┤ └────────────┤│ │││ └──┤ └─┤└─ ";" · punctuation                      in Program › VariableDeclaration
+  │   │              ││ │││    │   └── TypeName · typeName                    in Program › VariableDeclaration › Variable › TypeAnnotation › ArrayType
+  │   │              ││ │││    └────── sync · keyword                         in Program › VariableDeclaration › Variable › TypeAnnotation › ArrayType
+  │   │              ││ ││└─────────── "]" · punctuation                      in Program › VariableDeclaration › Variable › TypeAnnotation › ArrayType › ArrayExpression
+  │   │              ││ │└──────────── Identifier · variableName              in Program › VariableDeclaration › Variable › TypeAnnotation › ArrayType › ArrayExpression
+  │   │              ││ └───────────── "[" · punctuation                      in Program › VariableDeclaration › Variable › TypeAnnotation › ArrayType › ArrayExpression
+  │   │              │└─────────────── ":" · punctuation                      in Program › VariableDeclaration › Variable › TypeAnnotation
+  │   │              └──────────────── Definition · variableName.definition   in Program › VariableDeclaration › Variable
+  │   └─────────────────────────────── var · keyword                          in Program › VariableDeclaration
+7 │ proc invalid(args: int ...2+) {}
+  │ └──┤ └─────┤│└──┤│ └─┤ └─┤│││ │└─ "}" · punctuation                      in Program › ProcedureDeclaration › Block
+  │    │       ││   ││   │   ││││ └── "{" · punctuation                      in Program › ProcedureDeclaration › Block
+  │    │       ││   ││   │   │││└──── ")" · punctuation                      in Program › ProcedureDeclaration › ParamList
+  │    │       ││   ││   │   │││└──── ⚠                                      in Program › ProcedureDeclaration › ParamList › Parameter › BinaryExpression
+  │    │       ││   ││   │   ││└───── "+" · operator                         in Program › ProcedureDeclaration › ParamList › Parameter › BinaryExpression
+  │    │       ││   ││   │   │└────── Number · number                        in Program › ProcedureDeclaration › ParamList › Parameter › BinaryExpression
+  │    │       ││   ││   │   └─────── "..." · operator                       in Program › ProcedureDeclaration › ParamList › Parameter
+  │    │       ││   ││   └─────────── TypeName · typeName                    in Program › ProcedureDeclaration › ParamList › Parameter › TypeAnnotation
+  │    │       ││   │└─────────────── ":" · punctuation                      in Program › ProcedureDeclaration › ParamList › Parameter › TypeAnnotation
+  │    │       ││   └──────────────── Definition · variableName.definition   in Program › ProcedureDeclaration › ParamList › Parameter
+  │    │       │└──────────────────── "(" · punctuation                      in Program › ProcedureDeclaration › ParamList
+  │    │       └───────────────────── Definition · variableName.definition   in Program › ProcedureDeclaration
+  │    └───────────────────────────── proc · keyword                         in Program › ProcedureDeclaration
+8 │ proc valid(args: int ...2) {}
+  │ └──┤ └───┤│└──┤│ └─┤ └─┤││ │└─ "}" · punctuation                      in Program › ProcedureDeclaration › Block
+  │    │     ││   ││   │   │││ └── "{" · punctuation                      in Program › ProcedureDeclaration › Block
+  │    │     ││   ││   │   ││└──── ")" · punctuation                      in Program › ProcedureDeclaration › ParamList
+  │    │     ││   ││   │   │└───── Number · number                        in Program › ProcedureDeclaration › ParamList › Parameter
+  │    │     ││   ││   │   └────── "..." · operator                       in Program › ProcedureDeclaration › ParamList › Parameter
+  │    │     ││   ││   └────────── TypeName · typeName                    in Program › ProcedureDeclaration › ParamList › Parameter › TypeAnnotation
+  │    │     ││   │└────────────── ":" · punctuation                      in Program › ProcedureDeclaration › ParamList › Parameter › TypeAnnotation
+  │    │     ││   └─────────────── Definition · variableName.definition   in Program › ProcedureDeclaration › ParamList › Parameter
+  │    │     │└─────────────────── "(" · punctuation                      in Program › ProcedureDeclaration › ParamList
+  │    │     └──────────────────── Definition · variableName.definition   in Program › ProcedureDeclaration
+  │    └────────────────────────── proc · keyword                         in Program › ProcedureDeclaration
