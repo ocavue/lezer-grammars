@@ -1,0 +1,119 @@
+@context depth from "./tokens.ts"
+@precedence { attach }
+@top Module { topItem* }
+@skip { space | LineComment | BlockComment }
+
+topItem { item }
+blockItem { item }
+item { IfStatement | ForStatement | WhileStatement | CatchClause |
+  ClassDeclaration | InterfaceDeclaration | EnumDeclaration | AbstractDeclaration |
+  TypeDefinition | FunctionDeclaration | VariableDeclaration | PackageDeclaration |
+  ImportDeclaration | UsingDeclaration | atom | Block | ";" }
+
+IfStatement { ifKeyword ParenthesizedExpression (!attach Block)? }
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+ForStatement { forKeyword ParenthesizedExpression (!attach Block)? }
+forKeyword[@name=for] { @specialize<identifier, "for"> }
+WhileStatement { whileKeyword ParenthesizedExpression (!attach Block)? }
+whileKeyword[@name=while] { @specialize<identifier, "while"> }
+CatchClause { catchKeyword ParenthesizedExpression (!attach Block)? }
+catchKeyword[@name=catch] { @specialize<identifier, "catch"> }
+
+ClassDeclaration { (abstractKeyword !attach)? classKeyword TypeName header* Block }
+InterfaceDeclaration { interfaceKeyword TypeName header* Block }
+EnumDeclaration { enumKeyword abstractKeyword? TypeName header* Block }
+AbstractDeclaration { abstractKeyword (!attach TypeName header* Block)? }
+TypeDefinition { typedefKeyword TypeName TypeParameters? "=" }
+PackageDeclaration { packageKeyword (VariableName Property*)? ";" }
+UsingDeclaration { usingKeyword name Property* ";" }
+ImportDeclaration { importKeyword name Property* (asKeyword name)? ";" }
+FunctionDeclaration { functionKeyword (Definition | newKeyword)? TypeParameters? ParamList (!attach Block)? }
+VariableDeclaration { varKeyword "?"? Definition (!attach Accessors)? | finalKeyword (!attach Definition)? }
+Accessors { "(" item* ")" }
+Definition { isKeyword | localName | upper | splice }
+TypeParameters { "<" (Operator | name | "," | ":" | Property | ParenthesizedExpression | Block | TypeParameters)+ ">" }
+CallExpression { (name | Property) !attach ArgList }
+ArgList { "(" item* ")" }
+ParamList { "(" item* ")" }
+Block { blockStart blockItem* "}" }
+ParenthesizedExpression { "(" item* ")" }
+ArrayExpression { "[" item* "]" }
+Property { ("." | "?.") (PropertyName | "*") }
+PropertyName { isKeyword | externKeyword | splice | localName | upper | newKeyword | macroKeyword }
+name { VariableName | TypeName }
+VariableName { localName }
+localName { identifier | conversion }
+conversion { @specialize<identifier, "from" | "to"> }
+ConversionKeyword { conversion }
+pathName[@name=VariableName] { identifier }
+TypeName { upper | splice }
+header { pathName | TypeName | ConversionKeyword | Property | ParenthesizedExpression | Keyword | TypeParameters | Directive | "," | Operator }
+atom { CallExpression | name | Property | ParenthesizedExpression | ArrayExpression |
+  Number | String | RegExp | Metadata | Directive | Operator | "," | ":" |
+  newKeyword | macroKeyword | isKeyword | externKeyword | Keyword | Boolean | Null | thisKeyword | Super | "?" | "<" | ">" | "*" | "=" }
+
+abstractKeyword[@name=abstract] { @specialize<identifier, "abstract"> }
+asKeyword[@name=as] { @specialize<identifier, "as"> }
+classKeyword[@name=class] { @specialize<identifier, "class"> }
+enumKeyword[@name=enum] { @specialize<identifier, "enum"> }
+finalKeyword[@name=final] { @specialize<identifier, "final"> }
+functionKeyword[@name=function] { @specialize<identifier, "function"> }
+importKeyword[@name=import] { @specialize<identifier, "import"> }
+interfaceKeyword[@name=interface] { @specialize<identifier, "interface"> }
+macroKeyword[@name=macro] { @specialize<identifier, "macro"> }
+newKeyword[@name=new] { @specialize<identifier, "new"> }
+packageKeyword[@name=package] { @specialize<identifier, "package"> }
+typedefKeyword[@name=typedef] { @specialize<identifier, "typedef"> }
+usingKeyword[@name=using] { @specialize<identifier, "using"> }
+varKeyword[@name=var] { @specialize<identifier, "var"> }
+externKeyword[@name=extern] { @specialize<identifier, "extern"> }
+isKeyword[@name=is] { @specialize<identifier, "is"> }
+Number { numeric (!attach ".")? }
+Boolean { @specialize<identifier, "true" | "false"> }
+Null { @specialize<identifier, "null"> }
+thisKeyword[@name=this] { @specialize<identifier, "this"> }
+Super { @specialize<identifier, "super"> }
+Keyword { @specialize<identifier,
+  "break" | "case" | "cast" | "continue" | "default" | "do" | "dynamic" |
+  "else" | "extends" | "implements" |
+  "in" | "inline" | "operator" | "overload" | "override" |
+  "private" | "public" | "return" | "static" | "switch" | "throw" |
+  "try" | "untyped"> }
+
+@skip {} {
+  String { doubleString | "'" (StringContent | Escape | Interpolation)* EndQuote }
+  Interpolation { ShortInterpolation | InterpolationStart body }
+}
+body { item* "}" }
+
+@tokens {
+  "?" "=" "<" ">" "*" ":" "." "?." "," ";" "(" ")" "[" "]" "}"
+  blockStart[@name="{"] { "{" }
+  space { $[ \t\n\r\u{c}\u{feff}]+ }
+  LineComment { "//" ![\n\r]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  word { $[a-zA-Z_0-9] }
+  identifier { $[a-z_] word* }
+  splice { "$" word* }
+  upper { "_"* $[A-Z] word* }
+  @precedence { upper, identifier }
+  Metadata { "@" ":"? word+ }
+  Directive { "#" word+ }
+  numeric { "0" $[xX] $[0-9a-fA-F_]+ | "0" $[bB] $[01_]+ |
+    (@digit $[0-9_]* ("." @digit $[0-9_]*)? | "." @digit+) ($[eE] $[+\-]? @digit+)? }
+  doubleString { '"' (!["\\] | "\\" _)* '"' }
+  RegExp { "~/" (![/\\\n\r] | "\\" _)* "/" $[gimsu]* }
+  Operator { "..." | "->" | "=>" | "??" "="? | "++" | "--" | "&&" | "||" |
+    "<<" "="? | $[<>*] "=" | "==" | $[+\-/%!&|^~] "="? }
+  @precedence { LineComment, BlockComment, RegExp, "?.", Operator, ".", "<", ">", "*" }
+  @precedence { numeric, "." }
+}
+
+@local tokens {
+  Escape { "\\" _ | "$$" }
+  ShortInterpolation { "$" $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  InterpolationStart { "${" }
+  EndQuote { "'" }
+  @else StringContent
+}
+@external propSource haxeHighlighting from "./highlight.ts"
