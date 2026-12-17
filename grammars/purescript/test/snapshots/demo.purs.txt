@@ -1,0 +1,124 @@
+ 1 │ module Library (Book, Status(..), borrow, label) where
+   │ └────┤ └─────┤ │└──┤│ └────┤│└┤││ └────┤│ └───┤│ └───┴─ where · keyword               in Module › ModuleHeader
+   │      │       │ │   ││      ││ │││      ││     │└─────── ")" · punctuation             in Module › ModuleHeader › Exports
+   │      │       │ │   ││      ││ │││      ││     └──────── VariableName · variableName   in Module › ModuleHeader › Exports › Export
+   │      │       │ │   ││      ││ │││      │└────────────── "," · punctuation             in Module › ModuleHeader › Exports
+   │      │       │ │   ││      ││ │││      └─────────────── VariableName · variableName   in Module › ModuleHeader › Exports › Export
+   │      │       │ │   ││      ││ ││└────────────────────── "," · punctuation             in Module › ModuleHeader › Exports
+   │      │       │ │   ││      ││ │└─────────────────────── ")" · punctuation             in Module › ModuleHeader › Exports › Export › Parenthesized
+   │      │       │ │   ││      ││ └──────────────────────── Operator · operator           in Module › ModuleHeader › Exports › Export › Parenthesized
+   │      │       │ │   ││      │└────────────────────────── "(" · punctuation             in Module › ModuleHeader › Exports › Export › Parenthesized
+   │      │       │ │   ││      └─────────────────────────── Constructor · typeName        in Module › ModuleHeader › Exports › Export
+   │      │       │ │   │└────────────────────────────────── "," · punctuation             in Module › ModuleHeader › Exports
+   │      │       │ │   └─────────────────────────────────── Constructor · typeName        in Module › ModuleHeader › Exports › Export
+   │      │       │ └─────────────────────────────────────── "(" · punctuation             in Module › ModuleHeader › Exports
+   │      │       └───────────────────────────────────────── Constructor · namespace       in Module › ModuleHeader › ModuleName
+   │      └───────────────────────────────────────────────── module · keyword              in Module › ModuleHeader
+ 2 │
+ 3 │ import Prelude
+   │ └────┤ └─────┴─ Constructor · namespace   in Module › ImportDeclaration › ModuleName
+   │      └───────── import · keyword          in Module › ImportDeclaration
+ 4 │
+ 5 │ data Status = Available | OnLoan String
+   │ └──┤ └────┤ │ └───────┤ │ └────┤ └────┴─ Constructor · typeName   in Module › DataDeclaration › DataConstructor
+   │    │      │ │         │ │      └──────── Constructor · typeName   in Module › DataDeclaration › DataConstructor
+   │    │      │ │         │ └─────────────── Bar · operator           in Module › DataDeclaration
+   │    │      │ │         └───────────────── Constructor · typeName   in Module › DataDeclaration › DataConstructor
+   │    │      │ └─────────────────────────── Equals · operator        in Module › DataDeclaration
+   │    │      └───────────────────────────── Constructor · typeName   in Module › DataDeclaration
+   │    └──────────────────────────────────── data · keyword           in Module › DataDeclaration
+ 6 │
+ 7 │ type Book =
+   │ └──┤ └──┤ └─ Equals · operator
+   │    │    └─── Constructor · typeName
+   │    └──────── type · keyword
+   │              in Module › TypeDeclaration
+ 8 │   { title :: String
+   │   │ └───┤ └┤ └────┴─ Constructor · typeName    in Module › TypeDeclaration › Type › Record › Field
+   │   │     │  └──────── Annotation · operator     in Module › TypeDeclaration › Type › Record › Field
+   │   │     └─────────── Property · propertyName   in Module › TypeDeclaration › Type › Record › Field
+   │   └───────────────── "{" · punctuation         in Module › TypeDeclaration › Type › Record
+ 9 │   , status :: Status
+   │   │ └────┤ └┤ └────┴─ Constructor · typeName    in Module › TypeDeclaration › Type › Record › Field
+   │   │      │  └──────── Annotation · operator     in Module › TypeDeclaration › Type › Record › Field
+   │   │      └─────────── Property · propertyName   in Module › TypeDeclaration › Type › Record › Field
+   │   └────────────────── "," · punctuation         in Module › TypeDeclaration › Type › Record
+10 │   }
+   │   └─ "}" · punctuation
+   │      in Module › TypeDeclaration › Type › Record
+11 │
+12 │ borrow :: String -> Book -> Book
+   │ └────┤ └┤ └────┤ └┤ └──┤ └┤ └──┴─ Constructor · typeName                 in Module › TypeSignature › Type
+   │      │  │      │  │    │  └────── Arrow · operator                       in Module › TypeSignature › Type
+   │      │  │      │  │    └───────── Constructor · typeName                 in Module › TypeSignature › Type
+   │      │  │      │  └────────────── Arrow · operator                       in Module › TypeSignature › Type
+   │      │  │      └───────────────── Constructor · typeName                 in Module › TypeSignature › Type
+   │      │  └──────────────────────── Annotation · operator                  in Module › TypeSignature
+   │      └─────────────────────────── Definition · variableName.definition   in Module › TypeSignature
+13 │ borrow reader book = case book.status of
+   │ └────┤ └────┤ └──┤ │ └──┤ └──┤│└────┤ └┴─ of · keyword                           in Module › ValueDeclaration › Expression › CaseExpression
+   │      │      │    │ │    │    ││     └──── VariableName · variableName            in Module › ValueDeclaration › Expression › CaseExpression
+   │      │      │    │ │    │    │└────────── Dot · operator                         in Module › ValueDeclaration › Expression › CaseExpression
+   │      │      │    │ │    │    └─────────── VariableName · variableName            in Module › ValueDeclaration › Expression › CaseExpression
+   │      │      │    │ │    └──────────────── case · keyword                         in Module › ValueDeclaration › Expression › CaseExpression
+   │      │      │    │ └───────────────────── Equals · operator                      in Module › ValueDeclaration
+   │      │      │    └─────────────────────── VariableName · variableName            in Module › ValueDeclaration › Pattern
+   │      │      └──────────────────────────── VariableName · variableName            in Module › ValueDeclaration › Pattern
+   │      └─────────────────────────────────── Definition · variableName.definition   in Module › ValueDeclaration
+14 │   Available -> book { status = OnLoan reader }
+   │   └───────┤ └┤ └──┤ │ └────┤ │ └────┤ └────┤ └─ "}" · punctuation             in Module › ValueDeclaration › Expression › CaseExpression › Record
+   │           │  │    │ │      │ │      │      └─── VariableName · variableName   in Module › ValueDeclaration › Expression › CaseExpression › Record › Field
+   │           │  │    │ │      │ │      └────────── Constructor · typeName        in Module › ValueDeclaration › Expression › CaseExpression › Record › Field
+   │           │  │    │ │      │ └───────────────── Equals · operator             in Module › ValueDeclaration › Expression › CaseExpression › Record › Field
+   │           │  │    │ │      └─────────────────── Property · propertyName       in Module › ValueDeclaration › Expression › CaseExpression › Record › Field
+   │           │  │    │ └────────────────────────── "{" · punctuation             in Module › ValueDeclaration › Expression › CaseExpression › Record
+   │           │  │    └──────────────────────────── VariableName · variableName   in Module › ValueDeclaration › Expression › CaseExpression
+   │           │  └───────────────────────────────── Arrow · operator              in Module › ValueDeclaration › Expression › CaseExpression
+   │           └──────────────────────────────────── Constructor · typeName        in Module › ValueDeclaration › Expression › CaseExpression
+15 │   OnLoan _ -> book
+   │   └────┤ │ └┤ └──┴─ VariableName · variableName
+   │        │ │  └────── Arrow · operator
+   │        │ └───────── Wildcard · variableName2
+   │        └─────────── Constructor · typeName
+   │                     in Module › ValueDeclaration › Expression › CaseExpression
+16 │
+17 │ label :: Book -> String
+   │ └───┤ └┤ └──┤ └┤ └────┴─ Constructor · typeName                 in Module › TypeSignature › Type
+   │     │  │    │  └──────── Arrow · operator                       in Module › TypeSignature › Type
+   │     │  │    └─────────── Constructor · typeName                 in Module › TypeSignature › Type
+   │     │  └──────────────── Annotation · operator                  in Module › TypeSignature
+   │     └─────────────────── Definition · variableName.definition   in Module › TypeSignature
+18 │ label book = book.title <> suffix
+   │ └───┤ └──┤ │ └──┤│└───┤ └┤ └────┴─ VariableName · variableName            in Module › ValueDeclaration › Expression
+   │     │    │ │    ││    │  └──────── Operator · operator                    in Module › ValueDeclaration › Expression
+   │     │    │ │    ││    └─────────── VariableName · variableName            in Module › ValueDeclaration › Expression
+   │     │    │ │    │└──────────────── Dot · operator                         in Module › ValueDeclaration › Expression
+   │     │    │ │    └───────────────── VariableName · variableName            in Module › ValueDeclaration › Expression
+   │     │    │ └────────────────────── Equals · operator                      in Module › ValueDeclaration
+   │     │    └──────────────────────── VariableName · variableName            in Module › ValueDeclaration › Pattern
+   │     └───────────────────────────── Definition · variableName.definition   in Module › ValueDeclaration
+19 │   where
+   │   └───┴─ where · keyword
+   │          in Module › ValueDeclaration › Expression
+20 │   suffix = case book.status of
+   │   └────┤ │ └──┤ └──┤│└────┤ └┴─ of · keyword
+   │        │ │    │    ││     └──── VariableName · variableName
+   │        │ │    │    │└────────── Dot · operator
+   │        │ │    │    └─────────── VariableName · variableName
+   │        │ │    └──────────────── case · keyword
+   │        │ └───────────────────── Equals · operator
+   │        └─────────────────────── VariableName · variableName
+   │                                 in Module › ValueDeclaration › Expression
+21 │     Available -> " (available)"
+   │     └───────┤ └┤ └────────────┴─ String · string
+   │             │  └──────────────── Arrow · operator
+   │             └─────────────────── Constructor · typeName
+   │                                  in Module › ValueDeclaration › Expression
+22 │     OnLoan reader -> " on loan to " <> reader
+   │     └────┤ └────┤ └┤ └────────────┤ └┤ └────┴─ VariableName · variableName
+   │          │      │  │              │  └──────── Operator · operator
+   │          │      │  │              └─────────── String · string
+   │          │      │  └────────────────────────── Arrow · operator
+   │          │      └───────────────────────────── VariableName · variableName
+   │          └──────────────────────────────────── Constructor · typeName
+   │                                                in Module › ValueDeclaration › Expression

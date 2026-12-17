@@ -1,0 +1,157 @@
+ 1 │ module Chains where
+   │ └────┤ └────┤ └───┴─ where · keyword           in Module › ModuleHeader
+   │      │      └─────── Constructor · namespace   in Module › ModuleHeader › ModuleName
+   │      └────────────── module · keyword          in Module › ModuleHeader
+ 2 │
+ 3 │ class C a
+   │ └───┤ │ └─ VariableName · variableName
+   │     │ └─── Constructor · typeName
+   │     └───── class · keyword
+   │            in Module › ClassDeclaration
+ 4 │ instance C Int
+   │ └──────┤ │ └─┴─ Constructor · typeName
+   │        │ └───── Constructor · typeName
+   │        └─────── instance · keyword
+   │                 in Module › InstanceDeclaration › Instance
+ 5 │ -- fallback
+   │ └─────────┴─ Comment · comment
+   │              in Module › InstanceDeclaration
+ 6 │ else instance C a
+   │ └──┤ └──────┤ │ └─ VariableName · variableName   in Module › InstanceDeclaration › Instance
+   │    │        │ └─── Constructor · typeName        in Module › InstanceDeclaration › Instance
+   │    │        └───── instance · keyword            in Module › InstanceDeclaration › Instance
+   │    └────────────── else · keyword                in Module › InstanceDeclaration
+ 7 │
+ 8 │ class D a
+   │ └───┤ │ └─ VariableName · variableName
+   │     │ └─── Constructor · typeName
+   │     └───── class · keyword
+   │            in Module › ClassDeclaration
+ 9 │ instance D Int
+   │ └──────┤ │ └─┴─ Constructor · typeName
+   │        │ └───── Constructor · typeName
+   │        └─────── instance · keyword
+   │                 in Module › InstanceDeclaration › Instance
+10 │ {- fallback -}
+   │ └────────────┴─ BlockComment · comment
+   │                 in Module › InstanceDeclaration
+11 │ else instance D a
+   │ └──┤ └──────┤ │ └─ VariableName · variableName   in Module › InstanceDeclaration › Instance
+   │    │        │ └─── Constructor · typeName        in Module › InstanceDeclaration › Instance
+   │    │        └───── instance · keyword            in Module › InstanceDeclaration › Instance
+   │    └────────────── else · keyword                in Module › InstanceDeclaration
+12 │
+13 │ class E a
+   │ └───┤ │ └─ VariableName · variableName
+   │     │ └─── Constructor · typeName
+   │     └───── class · keyword
+   │            in Module › ClassDeclaration
+14 │ instance E Int else instance E a
+   │ └──────┤ │ └─┤ └──┤ └──────┤ │ └─ VariableName · variableName   in Module › InstanceDeclaration › Instance
+   │        │ │   │    │        │ └─── Constructor · typeName        in Module › InstanceDeclaration › Instance
+   │        │ │   │    │        └───── instance · keyword            in Module › InstanceDeclaration › Instance
+   │        │ │   │    └────────────── else · keyword                in Module › InstanceDeclaration
+   │        │ │   └─────────────────── Constructor · typeName        in Module › InstanceDeclaration › Instance
+   │        │ └─────────────────────── Constructor · typeName        in Module › InstanceDeclaration › Instance
+   │        └───────────────────────── instance · keyword            in Module › InstanceDeclaration › Instance
+15 │
+16 │ class F a where
+   │ └───┤ │ │ └───┴─ where · keyword
+   │     │ │ └─────── VariableName · variableName
+   │     │ └───────── Constructor · typeName
+   │     └─────────── class · keyword
+   │                  in Module › ClassDeclaration
+17 │   test :: a -> Boolean
+   │   └──┤ └┤ │ └┤ └─────┴─ Constructor · typeName
+   │      │  │ │  └───────── Arrow · operator
+   │      │  │ └──────────── VariableName · variableName
+   │      │  └────────────── Annotation · operator
+   │      └───────────────── VariableName · variableName
+   │                         in Module › ClassDeclaration
+18 │
+19 │ instance F Boolean where
+   │ └──────┤ │ └─────┤ └───┴─ where · keyword
+   │        │ │       └─────── Constructor · typeName
+   │        │ └─────────────── Constructor · typeName
+   │        └───────────────── instance · keyword
+   │                           in Module › InstanceDeclaration › Instance
+20 │   test b = if b then false else true
+   │   └──┤ │ │ └┤ │ └──┤ └───┤ └──┤ └──┴─ Boolean · bool
+   │      │ │ │  │ │    │     │    └────── else · keyword
+   │      │ │ │  │ │    │     └─────────── Boolean · bool
+   │      │ │ │  │ │    └───────────────── then · keyword
+   │      │ │ │  │ └────────────────────── VariableName · variableName
+   │      │ │ │  └──────────────────────── if · keyword
+   │      │ │ └─────────────────────────── Equals · operator
+   │      │ └───────────────────────────── VariableName · variableName
+   │      └─────────────────────────────── VariableName · variableName
+   │                                       in Module › InstanceDeclaration › Instance
+21 │
+22 │ class G a
+   │ └───┤ │ └─ VariableName · variableName
+   │     │ └─── Constructor · typeName
+   │     └───── class · keyword
+   │            in Module › ClassDeclaration
+23 │ instance G Int
+   │ └──────┤ │ └─┴─ Constructor · typeName
+   │        │ └───── Constructor · typeName
+   │        └─────── instance · keyword
+   │                 in Module › InstanceDeclaration › Instance
+24 │ else{- fallback -} instance G a
+   │ └──┤└────────────┤ └──────┤ │ └─ VariableName · variableName   in Module › InstanceDeclaration › Instance
+   │    │             │        │ └─── Constructor · typeName        in Module › InstanceDeclaration › Instance
+   │    │             │        └───── instance · keyword            in Module › InstanceDeclaration › Instance
+   │    │             └────────────── BlockComment · comment        in Module › InstanceDeclaration
+   │    └──────────────────────────── else · keyword                in Module › InstanceDeclaration
+25 │
+26 │ class H a
+   │ └───┤ │ └─ VariableName · variableName
+   │     │ └─── Constructor · typeName
+   │     └───── class · keyword
+   │            in Module › ClassDeclaration
+27 │ instance H Int
+   │ └──────┤ │ └─┴─ Constructor · typeName
+   │        │ └───── Constructor · typeName
+   │        └─────── instance · keyword
+   │                 in Module › InstanceDeclaration › Instance
+28 │ else-- fallback
+   │ └──┤└─────────┴─ Comment · comment
+   │    └──────────── else · keyword
+   │                  in Module › InstanceDeclaration
+29 │ instance H a
+   │ └──────┤ │ └─ VariableName · variableName
+   │        │ └─── Constructor · typeName
+   │        └───── instance · keyword
+   │               in Module › InstanceDeclaration › Instance
+30 │
+31 │ class ReadField a where
+   │ └───┤ └───────┤ │ └───┴─ where · keyword
+   │     │         │ └─────── VariableName · variableName
+   │     │         └───────── Constructor · typeName
+   │     └─────────────────── class · keyword
+   │                          in Module › ClassDeclaration
+32 │   readField :: a -> Int
+   │   └───────┤ └┤ │ └┤ └─┴─ Constructor · typeName
+   │           │  │ │  └───── Arrow · operator
+   │           │  │ └──────── VariableName · variableName
+   │           │  └────────── Annotation · operator
+   │           └───────────── VariableName · variableName
+   │                          in Module › ClassDeclaration
+33 │
+34 │ instance ReadField Boolean where
+   │ └──────┤ └───────┤ └─────┤ └───┴─ where · keyword
+   │        │         │       └─────── Constructor · typeName
+   │        │         └─────────────── Constructor · typeName
+   │        └───────────────────────── instance · keyword
+   │                                   in Module › InstanceDeclaration › Instance
+35 │   readField _ = { instance: 1 }.instance
+   │   └───────┤ │ │ │ └──────┤│ │ ││└──────┴─ instance · propertyName       in Module › InstanceDeclaration › Instance › FieldAccess › Property
+   │           │ │ │ │        ││ │ │└───────── Dot · operator                in Module › InstanceDeclaration › Instance › FieldAccess
+   │           │ │ │ │        ││ │ └────────── "}" · punctuation             in Module › InstanceDeclaration › Instance › Record
+   │           │ │ │ │        ││ └──────────── Number · number               in Module › InstanceDeclaration › Instance › Record › Field
+   │           │ │ │ │        │└────────────── Operator · operator           in Module › InstanceDeclaration › Instance › Record › Field
+   │           │ │ │ │        └─────────────── instance · propertyName       in Module › InstanceDeclaration › Instance › Record › Field › Property
+   │           │ │ │ └──────────────────────── "{" · punctuation             in Module › InstanceDeclaration › Instance › Record
+   │           │ │ └────────────────────────── Equals · operator             in Module › InstanceDeclaration › Instance
+   │           │ └──────────────────────────── Wildcard · variableName2      in Module › InstanceDeclaration › Instance
+   │           └────────────────────────────── VariableName · variableName   in Module › InstanceDeclaration › Instance
