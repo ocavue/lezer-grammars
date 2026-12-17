@@ -38,9 +38,8 @@ Variable<rhs> { pattern TypeAnnotation? Initializer<rhs>? }
 pattern { Definition | TuplePattern }
 TuplePattern { "(" list<pattern> ")" }
 TypeAnnotation { ":" kw<"sync">? typeExpr }
-typeExpr { expr | preferredArrayType }
-typeValue { value | preferredArrayType }
-preferredArrayType[@dynamicPrecedence=1] { ArrayType ~typed }
+typeExpr { expr ~tuple | ArrayType | tupleType | StarTupleType<Number> | StarTupleType<Identifier> | StarTupleType<tupleType> }
+typeValue { typeExpr | IfExpression | LoopExpression }
 Initializer<rhs> { "=" rhs }
 
 ProcedureDeclaration { kw<"proc"> intent? name "="? signature }
@@ -89,27 +88,29 @@ BracketLoop { "[" InExpression WithClause? "]" }
 
 expr {
   Identifier | Number | String | Boolean | Nil | TypeName | Query |
-  TupleExpression | ArrayExpression ~index ~call | DomainExpression | arrayTypeValue |
+  TupleExpression | ArrayExpression ~index | DomainExpression | unambiguousArrayType |
   CallExpression<expr> | IndexExpression | MemberExpression<expr> | NewExpression |
   UnaryExpression | BinaryExpression | RangeExpression | ReductionExpression |
   CastExpression | ManagedType | ForallExpression | TryExpression
 }
 TupleExpression { "(" list<tupleElement>? ")" }
-tupleElement { kw<"sync">? value }
+tupleElement { kw<"sync">? value ~tuple }
 ArrayExpression { "[" (list<element> (";"+ list<element>)* ";"*)? "]" }
 element { value ("=>" value)? }
 ForallExpression { BracketLoop !array (expr | IfExpression) }
 TryExpression { kw<"try"> "!"? !array expr }
-arrayTypeValue[@dynamicPrecedence=-1] { ArrayType ~typed }
-ArrayType { ArrayExpression ~index ArrayType | ArrayExpression ~call elementType }
-elementType {
-  kw<"sync"> !array typeExpr | ManagedType | Query | TypeName | Identifier | tupleType |
-  StarTupleType | CallExpression<elementType> | MemberExpression<elementType> | nilableType
+unambiguousArrayType[@name=ArrayType] { ArrayExpression !array elementType<nonTupleStart> }
+ArrayType[@dynamicPrecedence=1] { ArrayExpression ~index (ArrayType | unambiguousArrayType) | ArrayExpression !array elementType<tupleType> }
+nonTupleStart { StarTupleType<Number> | kw<"sync"> !array typeExpr | ManagedType | Query | TypeName | Identifier }
+typeAtom { nonTupleStart | tupleType }
+elementType<base> {
+  base | StarTupleType<elementType<base>> |
+  CallExpression<elementType<base>> | MemberExpression<elementType<base>> | nilableType<base>
 }
-tupleType[@name=TupleExpression] { "(" tupleElement "," list<tupleElement>? ")" }
-tupleCount[@name=TupleExpression] { "(" expr ")" }
-StarTupleType { (Number | tupleCount | elementType) !product "*" (elementType | ArrayType) }
-nilableType[@name=UnaryExpression] { elementType !access "?" }
+tupleType[@name=TupleExpression] { "(" list<typeElement> ")" }
+typeElement { kw<"sync">? typeValue ~tuple }
+StarTupleType<count> { count !product "*" (elementType<typeAtom> | ArrayType | unambiguousArrayType) }
+nilableType[@name=UnaryExpression]<base> { elementType<base> !access "?" }
 DomainExpression { "{" list<expr>? "}" ~brace }
 Query { "?" Identifier? }
 NewExpression { kw<"new"> !prefix expr }
