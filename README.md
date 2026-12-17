@@ -201,6 +201,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/properties`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/properties)
 - [`@lezer-grammars/protobuf`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/protobuf)
 - [`@lezer-grammars/puppet`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/puppet)
+- [`@lezer-grammars/purescript`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/purescript)
 - [`@lezer-grammars/python`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/python)
 - [`@lezer-grammars/qmldir`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/qmldir)
 - [`@lezer-grammars/qss`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/qss)

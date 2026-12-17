@@ -1,0 +1,63 @@
+ 1 │ module Effects where
+   │ └────┤ └─────┤ └───┴─ where · keyword           in Module › ModuleHeader
+   │      │       └─────── Constructor · namespace   in Module › ModuleHeader › ModuleName
+   │      └─────────────── module · keyword          in Module › ModuleHeader
+ 2 │
+ 3 │ import Prelude
+   │ └────┤ └─────┴─ Constructor · namespace   in Module › ImportDeclaration › ModuleName
+   │      └───────── import · keyword          in Module › ImportDeclaration
+ 4 │
+ 5 │ run action = do
+   │ └─┤ └────┤ │ └┴─ do · keyword                           in Module › ValueDeclaration › Expression › DoExpression
+   │   │      │ └──── Equals · operator                      in Module › ValueDeclaration
+   │   │      └────── VariableName · variableName            in Module › ValueDeclaration › Pattern
+   │   └───────────── Definition · variableName.definition   in Module › ValueDeclaration
+ 6 │   n <- action
+   │   │ └┤ └────┴─ VariableName · variableName
+   │   │  └──────── BindArrow · operator
+   │   └─────────── VariableName · variableName
+   │                in Module › ValueDeclaration › Expression › DoExpression
+ 7 │   let next = n + 1
+   │   └─┤ └──┤ │ │ │ └─ Number · number
+   │     │    │ │ │ └─── Operator · operator
+   │     │    │ │ └───── VariableName · variableName
+   │     │    │ └─────── Equals · operator
+   │     │    └───────── VariableName · variableName
+   │     └────────────── let · keyword
+   │                     in Module › ValueDeclaration › Expression › DoExpression
+ 8 │   pure (if next > 0 then next else 0)
+   │   └──┤ │└┤ └──┤ │ │ └──┤ └──┤ └──┤ │└─ ")" · punctuation             in Module › ValueDeclaration › Expression › DoExpression › Parenthesized
+   │      │ │ │    │ │ │    │    │    │ └── Number · number               in Module › ValueDeclaration › Expression › DoExpression › Parenthesized
+   │      │ │ │    │ │ │    │    │    └──── else · keyword                in Module › ValueDeclaration › Expression › DoExpression › Parenthesized
+   │      │ │ │    │ │ │    │    └───────── VariableName · variableName   in Module › ValueDeclaration › Expression › DoExpression › Parenthesized
+   │      │ │ │    │ │ │    └────────────── then · keyword                in Module › ValueDeclaration › Expression › DoExpression › Parenthesized
+   │      │ │ │    │ │ └─────────────────── Number · number               in Module › ValueDeclaration › Expression › DoExpression › Parenthesized
+   │      │ │ │    │ └───────────────────── Operator · operator           in Module › ValueDeclaration › Expression › DoExpression › Parenthesized
+   │      │ │ │    └─────────────────────── VariableName · variableName   in Module › ValueDeclaration › Expression › DoExpression › Parenthesized
+   │      │ │ └──────────────────────────── if · keyword                  in Module › ValueDeclaration › Expression › DoExpression › Parenthesized
+   │      │ └────────────────────────────── "(" · punctuation             in Module › ValueDeclaration › Expression › DoExpression › Parenthesized
+   │      └──────────────────────────────── VariableName · variableName   in Module › ValueDeclaration › Expression › DoExpression
+ 9 │
+10 │ pair a b = ado
+   │ └──┤ │ │ │ └─┴─ ado · keyword                          in Module › ValueDeclaration › Expression › AdoExpression
+   │    │ │ │ └───── Equals · operator                      in Module › ValueDeclaration
+   │    │ │ └─────── VariableName · variableName            in Module › ValueDeclaration › Pattern
+   │    │ └───────── VariableName · variableName            in Module › ValueDeclaration › Pattern
+   │    └─────────── Definition · variableName.definition   in Module › ValueDeclaration
+11 │   x <- a
+   │   │ └┤ └─ VariableName · variableName
+   │   │  └─── BindArrow · operator
+   │   └────── VariableName · variableName
+   │           in Module › ValueDeclaration › Expression › AdoExpression
+12 │   y <- b
+   │   │ └┤ └─ VariableName · variableName
+   │   │  └─── BindArrow · operator
+   │   └────── VariableName · variableName
+   │           in Module › ValueDeclaration › Expression › AdoExpression
+13 │   in { x, y }
+   │   └┤ │ ││ │ └─ "}" · punctuation         in Module › ValueDeclaration › Expression › AdoExpression › Record
+   │    │ │ ││ └─── Property · propertyName   in Module › ValueDeclaration › Expression › AdoExpression › Record › Field
+   │    │ │ │└───── "," · punctuation         in Module › ValueDeclaration › Expression › AdoExpression › Record
+   │    │ │ └────── Property · propertyName   in Module › ValueDeclaration › Expression › AdoExpression › Record › Field
+   │    │ └──────── "{" · punctuation         in Module › ValueDeclaration › Expression › AdoExpression › Record
+   │    └────────── in · keyword              in Module › ValueDeclaration › Expression › AdoExpression

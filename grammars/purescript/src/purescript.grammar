@@ -1,0 +1,149 @@
+@top Module { separator* (ModuleHeader (headerBreak separator* body)? | body) }
+body { (declaration separator+)* declaration? }
+@skip { space | continued | Comment | BlockComment }
+@external tokens layout from "./tokens.ts" { separator, continued, headerBreak, chainBreak, bodyComment[@name=Comment] }
+@context indentation from "./tokens.ts"
+@external propSource purescriptHighlighting from "./highlight.ts"
+
+declaration {
+  ImportDeclaration | DataDeclaration | NewtypeDeclaration |
+  TypeDeclaration | ClassDeclaration | InstanceDeclaration | ForeignDeclaration |
+  FixityDeclaration | DeriveDeclaration | TypeSignature | ValueDeclaration
+}
+ModuleHeader { moduleKeyword ModuleName Exports? whereKeyword }
+ModuleName { Constructor (Dot Constructor)* }
+Exports { openParen (Export ("," Export)*)? closeParen }
+Export { part+ }
+ImportDeclaration { importKeyword ModuleName (hidingKeyword? Exports)? (asKeyword ModuleName)? }
+TypeParameters { (VariableName | Parenthesized)+ }
+DataDeclaration {
+  dataKeyword Constructor (Annotation Type | TypeParameters? (Equals DataConstructor (Bar DataConstructor)* DerivingClause?)?)
+}
+DerivingClause { deriveKeyword Parenthesized }
+DataConstructor { Constructor typePart* }
+NewtypeDeclaration {
+  newtypeKeyword Constructor (Annotation Type | TypeParameters? (Equals DataConstructor DerivingClause?)?)
+}
+TypeDeclaration {
+  typeKeyword Constructor (Annotation Type | TypeParameters? Equals Type) |
+  typeKeyword roleKeyword Constructor role+
+}
+role { nominalKeyword | representationalKeyword | phantomKeyword }
+ClassDeclaration { classKeyword sequence }
+InstanceDeclaration { Instance (chainBreak elseKeyword separator* Instance)* }
+Instance { instanceKeyword sequence }
+DeriveDeclaration { deriveKeyword newtypeKeyword? instanceKeyword Type }
+ForeignDeclaration { foreignKeyword importKeyword (dataKeyword Constructor | Definition) Annotation Type }
+FixityDeclaration {
+  (infixKeyword | infixlKeyword | infixrKeyword) Number typeKeyword?
+  (Constructor Dot)* (VariableName | Constructor) asKeyword Operator
+}
+
+TypeSignature { Definition Annotation Type }
+Type { typePart+ }
+typePart { atom | Annotation | forallKeyword }
+Definition { identifier }
+ValueDeclaration { Definition Pattern? (Equals Expression | GuardedBody) }
+GuardedBody { Bar guardPart+ Equals expressionPart+ }
+guardPart { typePart | keyword | Backtick | "," }
+Pattern { atom+ }
+Expression {
+  CaseExpression | DoExpression | AdoExpression | LetExpression | IfExpression |
+  (typePart | otherKeyword | Backtick) expressionPart*
+}
+CaseExpression { caseKeyword expressionPart+ }
+DoExpression { doKeyword expressionPart+ }
+AdoExpression { adoKeyword expressionPart+ }
+LetExpression { letKeyword expressionPart+ }
+IfExpression { ifKeyword expressionPart+ }
+expressionPart { part | "," | bodyComment }
+sequence { memberPart+ ("," memberPart+)* }
+memberPart { part }
+part { typePart | keyword | Equals | Bar | Backtick }
+atom {
+  VariableName | Constructor | Boolean | Wildcard | Hole |
+  Number | String | RawString | Character | Operator | Arrow | BindArrow |
+  Constraint | Dot | Parenthesized | Array | Record
+}
+Parenthesized { openParen (part+ ("," part+)*)? closeParen }
+Array { openBracket (part+ ("," part+)*)? closeBracket }
+Record { openBrace (Bar Type | Field ("," Field)*)? closeBrace }
+Field { Property part* }
+Property { identifier | String | keyword | Boolean | Wildcard }
+
+@tokens {
+  space { $[ \t\uFEFF]+ }
+  Comment { "--" ![\n\r]* }
+  BlockComment { "{-" (![-] | "-"+ ![\-}])* "-"+ "}" }
+  @precedence { BlockComment, openBrace }
+  digit { $[0-9] }
+  digits { digit (digit | "_")* }
+  Number { "0" $[xX] $[a-fA-F0-9_]+ | digits ("." digits)? ($[eE] $[+\-]? digits)? }
+  String { '"' (!["\\\r\n] | "\\" (![\r\n \t] | $[ \t\r\n]+ "\\"))* '"' }
+  RawString[@name=String] { '"""' (!["] | '"' !["] | '""' !["])* '"""' '"'* }
+  @precedence { RawString, String }
+  Character { "'" (!['\\\r\n] | "\\" ("x" $[a-fA-F0-9]+ | ![\r\n])) "'" }
+  lower { $[a-z_\u00C0-\u1FFF\u3040-\uD7FF] }
+  rest { lower | $[A-Z0-9'] }
+  identifier { lower rest* }
+  Constructor { $[A-Z] rest* }
+  Hole { "?" lower rest* }
+  op { $[!#%&*+./<=>?@\\^|~:$\-\u2000-\u2BFF]+ }
+  @precedence { Comment, Hole, op }
+  Backtick { "`" }
+  openParen[@name="(",@export] { "(" }
+  closeParen[@name=")",@export] { ")" }
+  openBrace[@name="{",@export] { "{" }
+  closeBrace[@name="}",@export] { "}" }
+  openBracket[@name="[",@export] { "[" }
+  closeBracket[@name="]",@export] { "]" }
+  ","
+}
+
+VariableName { identifier }
+Operator { op }
+keyword { otherKeyword | doKeyword | adoKeyword | letKeyword | caseKeyword | ifKeyword }
+otherKeyword {
+  moduleKeyword | importKeyword | whereKeyword | dataKeyword | typeKeyword |
+  newtypeKeyword | classKeyword | instanceKeyword | elseKeyword |
+  foreignKeyword | inKeyword | ofKeyword | thenKeyword
+}
+
+moduleKeyword[@name=module] { @specialize<identifier, "module"> }
+importKeyword[@name=import] { @specialize<identifier, "import"> }
+whereKeyword[@name=where] { @specialize<identifier, "where"> }
+hidingKeyword[@name=hiding] { @extend<identifier, "hiding"> }
+asKeyword[@name=as] { @extend<identifier, "as"> }
+dataKeyword[@name=data] { @specialize<identifier, "data"> }
+typeKeyword[@name=type] { @specialize<identifier, "type"> }
+newtypeKeyword[@name=newtype] { @specialize<identifier, "newtype"> }
+classKeyword[@name=class] { @specialize<identifier, "class"> }
+instanceKeyword[@name=instance] { @specialize<identifier, "instance"> }
+elseKeyword[@name=else] { @specialize<identifier, "else"> }
+deriveKeyword[@name=derive] { @extend<identifier, "derive"> }
+foreignKeyword[@name=foreign] { @specialize<identifier, "foreign"> }
+infixKeyword[@name=infix] { @extend<identifier, "infix"> }
+infixlKeyword[@name=infixl] { @extend<identifier, "infixl"> }
+infixrKeyword[@name=infixr] { @extend<identifier, "infixr"> }
+doKeyword[@name=do] { @specialize<identifier, "do"> }
+adoKeyword[@name=ado] { @specialize<identifier, "ado"> }
+letKeyword[@name=let] { @specialize<identifier, "let"> }
+inKeyword[@name=in] { @specialize<identifier, "in"> }
+caseKeyword[@name=case] { @specialize<identifier, "case"> }
+ofKeyword[@name=of] { @specialize<identifier, "of"> }
+ifKeyword[@name=if] { @specialize<identifier, "if"> }
+thenKeyword[@name=then] { @specialize<identifier, "then"> }
+roleKeyword[@name=role] { @extend<identifier, "role"> }
+nominalKeyword[@name=nominal] { @extend<identifier, "nominal"> }
+representationalKeyword[@name=representational] { @extend<identifier, "representational"> }
+phantomKeyword[@name=phantom] { @extend<identifier, "phantom"> }
+Boolean { @specialize<identifier, "true"> | @specialize<identifier, "false"> }
+Wildcard { @specialize<identifier, "_"> }
+forallKeyword[@name=forall] { @specialize<op, "∀"> | @specialize<identifier, "forall"> }
+Annotation { @specialize<op, "::"> | @specialize<op, "∷"> }
+Equals { @specialize<op, "="> }
+Bar { @specialize<op, "|"> }
+Arrow { @specialize<op, "->"> | @specialize<op, "→"> }
+BindArrow { @specialize<op, "<-"> | @specialize<op, "←"> }
+Constraint { @specialize<op, "=>"> | @specialize<op, "⇒"> }
+Dot { @specialize<op, "."> }
