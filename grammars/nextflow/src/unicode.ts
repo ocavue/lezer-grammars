@@ -10,3 +10,7 @@ export const PIPE = 124
 export const SLASH = 47
 export const STAR = 42
 export const EQUAL = 61
+export const BANG = 33
+export const OPEN_PAREN = 40
+export const OPEN_BRACKET = 91
+export const OPEN_BRACE = 123

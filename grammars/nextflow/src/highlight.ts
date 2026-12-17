@@ -4,11 +4,10 @@ import { styleTags, tags as t } from '@lezer/highlight'
 export const nextflowHighlighting: NodePropSource = styleTags({
   'agent process workflow params output include from enum record def SectionName':
     t.definitionKeyword,
-  'as in instanceof': t.operatorKeyword,
+  'as in instanceof "!in" "!instanceof"': t.operatorKeyword,
   'try catch assert if else return throw': t.controlKeyword,
-  'Parameters/VariableName!': t.definition(t.variableName),
   'VariableName!': t.variableName,
-  Definition: t.definition(t.variableName),
+  'Definition!': t.definition(t.variableName),
   'CallExpression/VariableName! CommandExpression/VariableName!': t.function(t.variableName),
   'PropertyName!': t.propertyName,
   TypeName: t.typeName,

@@ -4,7 +4,7 @@
  2 │ def normalize(name) {
    │ └─┤ └───────┤│└──┤│ └─ "{" · punctuation                      in Script › FunctionDef › Block
    │   │         ││   │└─── ")" · punctuation                      in Script › FunctionDef › FormalParameters
-   │   │         ││   └──── Definition · variableName.definition   in Script › FunctionDef › FormalParameters › Parameter
+   │   │         ││   └──── Definition · variableName.definition   in Script › FunctionDef › FormalParameters › Parameters › Parameter › Binding
    │   │         │└──────── "(" · punctuation                      in Script › FunctionDef › FormalParameters
    │   │         └───────── Definition · variableName.definition   in Script › FunctionDef
    │   └─────────────────── def · keyword                          in Script › FunctionDef
@@ -36,10 +36,84 @@
    │ └─ "}" · punctuation
    │    in Script › FunctionDef › Block
  8 │
- 9 │ workflow {
+ 9 │ def twice(
+   │ └─┤ └───┤└─ "(" · punctuation                      in Script › FunctionDef › FormalParameters
+   │   │     └── Definition · variableName.definition   in Script › FunctionDef
+   │   └──────── def · keyword                          in Script › FunctionDef
+10 │     n: Integer
+   │     ││ └─────┴─ TypeName · typeName
+   │     │└───────── ":" · punctuation
+   │     └────────── Definition · variableName.definition
+   │                 in Script › FunctionDef › FormalParameters › Parameters › Parameter › Binding
+11 │ ) { n * 2 }
+   │ │ │ │ │ │ └─ "}" · punctuation             in Script › FunctionDef › Block
+   │ │ │ │ │ └─── Number · number               in Script › FunctionDef › Block › BinaryExpression
+   │ │ │ │ └───── "*" · operator                in Script › FunctionDef › Block › BinaryExpression
+   │ │ │ └─────── VariableName · variableName   in Script › FunctionDef › Block › BinaryExpression
+   │ │ └───────── "{" · punctuation             in Script › FunctionDef › Block
+   │ └─────────── ")" · punctuation             in Script › FunctionDef › FormalParameters
+12 │
+13 │ workflow {
    │ └──────┤ └─ "{" · punctuation    in Script › WorkflowDef › Block
    │        └─── workflow · keyword   in Script › WorkflowDef
-10 │     def options = [limit: 1_000, ratio: 2.5e-3]
+14 │     def answer = { -> 42 }
+   │     └─┤ └────┤ │ │ └┤ └┤ └─ "}" · punctuation                      in Script › WorkflowDef › Block › VariableDeclaration › Closure
+   │       │      │ │ │  │  └─── Number · number                        in Script › WorkflowDef › Block › VariableDeclaration › Closure
+   │       │      │ │ │  └────── "->" · operator                        in Script › WorkflowDef › Block › VariableDeclaration › Closure
+   │       │      │ │ └───────── "{" · punctuation                      in Script › WorkflowDef › Block › VariableDeclaration › Closure
+   │       │      │ └─────────── "=" · operator                         in Script › WorkflowDef › Block › VariableDeclaration
+   │       │      └───────────── Definition · variableName.definition   in Script › WorkflowDef › Block › VariableDeclaration › Binding
+   │       └──────────────────── def · keyword                          in Script › WorkflowDef › Block › VariableDeclaration
+15 │     def identity = { input: Integer -> input }
+   │     └─┤ └──────┤ │ │ └───┤│ └─────┤ └┤ └───┤ └─ "}" · punctuation                       in Script › WorkflowDef › Block › VariableDeclaration › Closure
+   │       │        │ │ │     ││       │  │     └─── VariableName · variableName             in Script › WorkflowDef › Block › VariableDeclaration › Closure
+   │       │        │ │ │     ││       │  └───────── "->" · operator                         in Script › WorkflowDef › Block › VariableDeclaration › Closure
+   │       │        │ │ │     ││       └──────────── TypeName · typeName                     in Script › WorkflowDef › Block › VariableDeclaration › Closure › Parameters › Parameter › Binding
+   │       │        │ │ │     │└──────────────────── ":" · punctuation                       in Script › WorkflowDef › Block › VariableDeclaration › Closure › Parameters › Parameter › Binding
+   │       │        │ │ │     └───────────────────── SectionName · variableName.definition   in Script › WorkflowDef › Block › VariableDeclaration › Closure › Parameters › Parameter › Binding › Definition
+   │       │        │ │ └─────────────────────────── "{" · punctuation                       in Script › WorkflowDef › Block › VariableDeclaration › Closure
+   │       │        │ └───────────────────────────── "=" · operator                          in Script › WorkflowDef › Block › VariableDeclaration
+   │       │        └─────────────────────────────── Definition · variableName.definition    in Script › WorkflowDef › Block › VariableDeclaration › Binding
+   │       └──────────────────────────────────────── def · keyword                           in Script › WorkflowDef › Block › VariableDeclaration
+16 │     channel.of(1).map { n: Integer -> n + 1 }
+   │     └─────┤│└┤││││└─┤ │ ││ └─────┤ └┤ │ │ │ └─ "}" · punctuation                      in Script › WorkflowDef › Block › CallExpression › Closure
+   │           ││ │││││  │ │ ││       │  │ │ │ └─── Number · number                        in Script › WorkflowDef › Block › CallExpression › Closure › BinaryExpression
+   │           ││ │││││  │ │ ││       │  │ │ └───── "+" · operator                         in Script › WorkflowDef › Block › CallExpression › Closure › BinaryExpression
+   │           ││ │││││  │ │ ││       │  │ └─────── VariableName · variableName            in Script › WorkflowDef › Block › CallExpression › Closure › BinaryExpression
+   │           ││ │││││  │ │ ││       │  └───────── "->" · operator                        in Script › WorkflowDef › Block › CallExpression › Closure
+   │           ││ │││││  │ │ ││       └──────────── TypeName · typeName                    in Script › WorkflowDef › Block › CallExpression › Closure › Parameters › Parameter › Binding
+   │           ││ │││││  │ │ │└──────────────────── ":" · punctuation                      in Script › WorkflowDef › Block › CallExpression › Closure › Parameters › Parameter › Binding
+   │           ││ │││││  │ │ └───────────────────── Definition · variableName.definition   in Script › WorkflowDef › Block › CallExpression › Closure › Parameters › Parameter › Binding
+   │           ││ │││││  │ └─────────────────────── "{" · punctuation                      in Script › WorkflowDef › Block › CallExpression › Closure
+   │           ││ │││││  └───────────────────────── PropertyName · propertyName            in Script › WorkflowDef › Block › CallExpression › PropertyExpression
+   │           ││ ││││└──────────────────────────── Dot · operator                         in Script › WorkflowDef › Block › CallExpression › PropertyExpression
+   │           ││ │││└───────────────────────────── ")" · punctuation                      in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Arguments
+   │           ││ ││└────────────────────────────── Number · number                        in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Arguments
+   │           ││ │└─────────────────────────────── "(" · punctuation                      in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Arguments
+   │           ││ └──────────────────────────────── PropertyName · propertyName            in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › PropertyExpression
+   │           │└────────────────────────────────── Dot · operator                         in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › PropertyExpression
+   │           └─────────────────────────────────── VariableName · variableName            in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › PropertyExpression
+17 │     channel.of(2).map {
+   │     └─────┤│└┤││││└─┤ └─ "{" · punctuation             in Script › WorkflowDef › Block › CallExpression › Closure
+   │           ││ │││││  └─── PropertyName · propertyName   in Script › WorkflowDef › Block › CallExpression › PropertyExpression
+   │           ││ ││││└────── Dot · operator                in Script › WorkflowDef › Block › CallExpression › PropertyExpression
+   │           ││ │││└─────── ")" · punctuation             in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Arguments
+   │           ││ ││└──────── Number · number               in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Arguments
+   │           ││ │└───────── "(" · punctuation             in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Arguments
+   │           ││ └────────── PropertyName · propertyName   in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › PropertyExpression
+   │           │└──────────── Dot · operator                in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › PropertyExpression
+   │           └───────────── VariableName · variableName   in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › PropertyExpression
+18 │         n -> twice(n)
+   │         │ └┤ └───┤││└─ ")" · punctuation                      in Script › WorkflowDef › Block › CallExpression › Closure › CallExpression › Arguments
+   │         │  │     ││└── VariableName · variableName            in Script › WorkflowDef › Block › CallExpression › Closure › CallExpression › Arguments
+   │         │  │     │└─── "(" · punctuation                      in Script › WorkflowDef › Block › CallExpression › Closure › CallExpression › Arguments
+   │         │  │     └──── VariableName · variableName            in Script › WorkflowDef › Block › CallExpression › Closure › CallExpression
+   │         │  └────────── "->" · operator                        in Script › WorkflowDef › Block › CallExpression › Closure
+   │         └───────────── Definition · variableName.definition   in Script › WorkflowDef › Block › CallExpression › Closure › Parameters › Parameter › Binding
+19 │     }
+   │     └─ "}" · punctuation
+   │        in Script › WorkflowDef › Block › CallExpression › Closure
+20 │     def options = [limit: 1_000, ratio: 2.5e-3]
    │     └─┤ └─────┤ │ │└───┤│ └───┤│ └───┤│ └────┤└─ "]" · punctuation                      in Script › WorkflowDef › Block › VariableDeclaration › List
    │       │       │ │ │    ││     ││     ││      └── Number · number                        in Script › WorkflowDef › Block › VariableDeclaration › List
    │       │       │ │ │    ││     ││     │└───────── ":" · punctuation                      in Script › WorkflowDef › Block › VariableDeclaration › List
@@ -50,9 +124,9 @@
    │       │       │ │ │    └──────────────────────── VariableName · variableName            in Script › WorkflowDef › Block › VariableDeclaration › List
    │       │       │ │ └───────────────────────────── "[" · punctuation                      in Script › WorkflowDef › Block › VariableDeclaration › List
    │       │       │ └─────────────────────────────── "=" · operator                         in Script › WorkflowDef › Block › VariableDeclaration
-   │       │       └───────────────────────────────── Definition · variableName.definition   in Script › WorkflowDef › Block › VariableDeclaration
+   │       │       └───────────────────────────────── Definition · variableName.definition   in Script › WorkflowDef › Block › VariableDeclaration › Binding
    │       └───────────────────────────────────────── def · keyword                          in Script › WorkflowDef › Block › VariableDeclaration
-11 │     channel.of(1..5).filter { it < options.limit } | view
+21 │     channel.of(1..5).filter { it < options.limit } | view
    │     └─────┤│└┤││└┤│││└────┤ │ └┤ │ └─────┤│└───┤ │ │ └──┴─ VariableName · variableName   in Script › WorkflowDef › Block › BinaryExpression
    │           ││ │││ ││││     │ │  │ │       ││    │ │ └────── "|" · operator                in Script › WorkflowDef › Block › BinaryExpression
    │           ││ │││ ││││     │ │  │ │       ││    │ └──────── "}" · punctuation             in Script › WorkflowDef › Block › BinaryExpression › CallExpression › Closure
@@ -72,6 +146,6 @@
    │           ││ └──────────────────────────────────────────── PropertyName · propertyName   in Script › WorkflowDef › Block › BinaryExpression › CallExpression › PropertyExpression › CallExpression › PropertyExpression
    │           │└────────────────────────────────────────────── Dot · operator                in Script › WorkflowDef › Block › BinaryExpression › CallExpression › PropertyExpression › CallExpression › PropertyExpression
    │           └─────────────────────────────────────────────── VariableName · variableName   in Script › WorkflowDef › Block › BinaryExpression › CallExpression › PropertyExpression › CallExpression › PropertyExpression
-12 │ }
+22 │ }
    │ └─ "}" · punctuation
    │    in Script › WorkflowDef › Block

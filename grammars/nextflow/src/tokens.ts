@@ -2,6 +2,10 @@ import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
+  BANG,
+  OPEN_PAREN,
+  OPEN_BRACKET,
+  OPEN_BRACE,
   STAR,
   EQUAL,
   SLASH,
@@ -36,6 +40,25 @@ const sections = new Set([
 export const syntax: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     const first = input.next
+    if (first === BANG) {
+      let end = 1
+      let word = ''
+      while (end <= 10 && input.peek(end) >= LOWER_A && input.peek(end) <= LOWER_Z) {
+        word += String.fromCharCode(input.peek(end))
+        end++
+      }
+      const next = input.peek(end)
+      const space = next === SPACE || next === TAB || next === CR || next === LF
+      if (
+        word === 'in' &&
+        (space || next === OPEN_PAREN || next === OPEN_BRACKET || next === OPEN_BRACE)
+      ) {
+        input.acceptToken(terms.notIn, end)
+      } else if (word === 'instanceof' && space) {
+        input.acceptToken(terms.notInstanceof, end)
+      }
+      return
+    }
     if (first === SLASH) {
       const second = input.peek(1)
       if (second !== STAR && second !== SLASH && second !== EQUAL && stack.canShift(terms.divide)) {
