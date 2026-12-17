@@ -27,7 +27,8 @@ ForStatement { For (Each Definition In expression | Definition "=" expression To
 WhileStatement { While expression Do body EndDo }
 TryStatement { Try body Except body EndTry }
 ReturnStatement { Return expression? }
-RaiseStatement { Raise expression? }
+RaiseStatement { Raise (expression | raiseArguments)? }
+raiseArguments[@name=ArgumentList] { "(" expression ("," expression?)+ ")" }
 GotoStatement { Goto "~" LabelName }
 HandlerStatement { (AddHandler | RemoveHandler) expression "," expression }
 Assignment { reference "=" expression }
@@ -61,8 +62,10 @@ BinaryExpression {
 }
 
 @skip {} {
-  String { stringStart stringEnd }
+  String { stringStart (lineBreak (Comment lineBreak)* continuation)* stringEnd }
 }
+
+@external tokens stringBreak from "./tokens.ts" { lineBreak }
 
 @tokens {
   "=" ";" "," "?" "~" ":" "." "&" "(" ")" "[" "]"
@@ -73,7 +76,9 @@ BinaryExpression {
   identifier { (@asciiLetter | $[_А-Яа-яЁё]) (@asciiLetter | $[_А-Яа-яЁё] | @digit)* }
   Number { @digit+ ("." @digit+)? }
   Date { "'" $[0-9 .:/\-]* "'" }
-  stringStart { '"' (!["\r\n] | '""' | "\r"? "\n" $[ \t]* "|")* }
+  stringStart { '"' stringContent }
+  stringContent { (!["\r\n] | '""')* }
+  continuation { "|" stringContent }
   AddOp { "+" | "-" }
   MulOp { "*" | "/" | "%" }
   CompareOp { "<>" | "<=" | ">=" | "<" | ">" }

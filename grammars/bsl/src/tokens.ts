@@ -1,4 +1,7 @@
+import { ExternalTokenizer } from '@lezer/lr'
+
 import * as terms from './parser.gen.terms.ts'
+import { TAB, LF, CR, SPACE, SLASH, PIPE } from './unicode.ts'
 
 const keywords = new Map<string, number>([
   ['procedure', terms.Procedure],
@@ -83,3 +86,13 @@ const keywords = new Map<string, number>([
 export function specialize(value: unknown, _stack: unknown): number {
   return keywords.get(String(value).toLowerCase()) ?? -1
 }
+
+export const stringBreak: ExternalTokenizer = new ExternalTokenizer((input) => {
+  if (input.next === CR) input.advance()
+  if (input.next !== LF) return
+  let next = input.advance()
+  while (next === SPACE || next === TAB) next = input.advance()
+  if (next === PIPE || (next === SLASH && input.peek(1) === SLASH)) {
+    input.acceptToken(terms.lineBreak)
+  }
+})
