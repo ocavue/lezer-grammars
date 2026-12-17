@@ -1,0 +1,84 @@
+@precedence { call @right }
+@top Script { body }
+
+@skip { space | Comment | LineContinuation }
+
+body { newline* (item newline+)* item? }
+item { Statement | LineComment }
+Statement { expression Block? }
+Block { indent newline body dedent }
+
+expression { AssignmentExpression | FunctionExpression | ForExpression | PropertyValue | sequence }
+AssignmentExpression { sequence (AssignOp | compound) expression? }
+FunctionExpression { sequence? Arrow expression? }
+ForExpression { sequence? For expression? }
+PropertyValue { sequence colon expression? }
+sequence { part+ }
+part { argument | Keyword | ControlKeyword | WordOp | Operator | semicolon }
+argument { value | Property | comma }
+value {
+  VariableName | PropertyName | Number | Boolean | Null | This | RegExp | Heregex |
+  String | JavaScript | dot | CallExpression | ParenthesizedExpression | Index | ArrayExpression | ObjectExpression
+}
+Property { key colon (!call propertyPart)* }
+propertyPart { value | Keyword | Operator | WordOp }
+CallExpression { Callee (Existential? ArgList | implicit (!call argument)+) }
+
+group { continuation* (expression continuation+)* expression? }
+ArgList { openParen group closeParen }
+ParenthesizedExpression { openParen group closeParen }
+Index { indexOpen group closeBracket }
+ArrayExpression { openBracket group closeBracket }
+ObjectExpression { openBrace group closeBrace }
+
+@skip {} {
+  String {
+    single literal* endSingle |
+    tripleSingle blockLiteral* endBlock |
+    quote (text | Interpolation)* endQuote |
+    triple (multiline | Interpolation)* endTriple
+  }
+  Heregex { here (pattern | patternComment | Interpolation)* endHere }
+}
+
+Interpolation { interpolationStart group closeBrace }
+
+@context layout from "./tokens.ts"
+
+@external tokens content from "./tokens.ts" {
+  literal[@name=StringContent], blockLiteral[@name=StringContent], endSingle[@name=Quote], endBlock[@name=Quote],
+  text[@name=StringContent], multiline[@name=StringContent], pattern[@name=Pattern], patternComment[@name=Comment],
+  endQuote[@name=Quote], endTriple[@name=Quote], endHere[@name=RegexMark], interpolationStart[@name="#{"]
+}
+
+@external tokens scan from "./tokens.ts" {
+  indent, dedent, continuation, indexOpen[@name="["], LineContinuation, LineComment[@name=Comment], key[@name=PropertyName], implicit,
+  Comment, RegExp, single[@name=Quote], tripleSingle[@name=Quote], triple[@name=Quote], here[@name=RegexMark], JavaScript,
+  VariableName, PropertyName, Callee, Boolean, Null, This, Keyword, ControlKeyword, WordOp, For
+}
+
+@tokens {
+  space { $[ \t\u{feff}]+ }
+  newline { "\r" "\n"? | "\n" }
+  openParen[@name="("] { "(" }
+  closeParen[@name=")"] { ")" }
+  openBrace[@name="{"] { "{" }
+  closeBrace[@name="}"] { "}" }
+  openBracket[@name="["] { "[" }
+  closeBracket[@name="]"] { "]" }
+  comma[@name=","] { "," }
+  colon[@name=":"] { ":" }
+  dot[@name="."] { "." }
+  semicolon[@name=";"] { ";" }
+  Existential { "?" }
+  quote[@name=Quote] { '"' }
+  Number { ("0" $[xX] $[0-9a-fA-F_]+ | "0" $[boBO] $[0-9_]+ | (digits ("." digits)? | "." digits) ($[eE] $[+\-]? digits)?) "n"? }
+  digits { @digit $[0-9_]* }
+  Arrow { "->" | "=>" }
+  AssignOp { "=" }
+  compound[@name=AssignOp] { ("**" | "??" | "||" | "&&" | "//" | "%%" | ">>" | "<<" | ">>>" | $[+\-*/%&|^?]) "=" }
+  Operator { $[+\-*/%&|^?!<>~\\] | "==" | "!=" | ">=" | "<=" | "++" | "--" | "&&" | "||" | "<<" | ">>" | ">>>" | "?." | "::" | "..." | ".." | "**" | "//" | "%%" }
+  @precedence { Arrow, Number, compound, Operator, AssignOp, dot, colon }
+}
+
+@external propSource highlighting from "./highlight.ts"
