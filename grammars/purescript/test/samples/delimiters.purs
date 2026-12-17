@@ -59,3 +59,13 @@ child = child {
 value = 1
 }
 }
+
+local = (
+let a = 1
+in a :: Int
+)
+
+localFn = (
+let first x _ = x
+in first 1 2 :: Int
+)

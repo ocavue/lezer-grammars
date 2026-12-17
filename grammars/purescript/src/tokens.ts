@@ -58,22 +58,70 @@ function startsWithElse(input: InputStream, offset: number): boolean {
   )
 }
 
+function opensGroup(code: number): boolean {
+  return code === OPEN_PAREN || code === OPEN_BRACE || code === OPEN_BRACKET
+}
+
+function closesGroup(code: number): boolean {
+  return code === CLOSE_PAREN || code === CLOSE_BRACE || code === CLOSE_BRACKET
+}
+
+const controlWords = new Set([
+  'let',
+  'in',
+  'where',
+  'do',
+  'ado',
+  'case',
+  'of',
+  'if',
+  'then',
+  'else',
+])
+
+function skipLiteralOrComment(input: InputStream, cursor: number): number {
+  if (startsComment(input, cursor)) return skipComment(input, cursor)
+  const next = input.peek(cursor)
+  if (next === QUOTE) return skipString(input, cursor)
+  if (next === APOSTROPHE && input.peek(cursor + 2) === APOSTROPHE) return cursor + 2
+  return cursor
+}
+
 function bindingOperator(input: InputStream, offset: number): number {
   if (!/[\p{Ll}_]/u.test(String.fromCharCode(input.peek(offset)))) return -1
-  do {
-    while (/[\p{L}\p{N}_']/u.test(String.fromCharCode(input.peek(offset)))) offset++
-    offset = skipSpaces(input, offset)
-  } while (/[\p{L}_]/u.test(String.fromCharCode(input.peek(offset))))
-
-  const next = input.peek(offset)
-  if (next === ANNOTATION || (next === COLON && input.peek(offset + 1) === COLON)) return offset
-  if (
-    next !== EQUALS ||
-    /[!#$%&*+./:<=>?@\\^|~-]/u.test(String.fromCharCode(input.peek(offset + 1)))
-  ) {
-    return -1
+  let name = ''
+  while (/[\p{L}\p{N}_']/u.test(String.fromCharCode(input.peek(offset)))) {
+    name += String.fromCharCode(input.peek(offset++))
   }
-  return offset
+  if (controlWords.has(name)) return -1
+
+  offset = skipSpaces(input, offset)
+  const first = input.peek(offset)
+  if (first === ANNOTATION || (first === COLON && input.peek(offset + 1) === COLON)) return offset
+
+  let depth = 0
+  for (let cursor = offset; ; cursor++) {
+    const end = skipLiteralOrComment(input, cursor)
+    if (end !== cursor) {
+      cursor = end
+      continue
+    }
+    const next = input.peek(cursor)
+    if (next < 0 || next === LF || next === CR) return -1
+    if (opensGroup(next)) {
+      depth++
+    } else if (closesGroup(next)) {
+      if (depth === 0) return -1
+      depth--
+    } else if (depth === 0) {
+      if (next === EQUALS) {
+        return /[!#$%&*+./:<=>?@\\^|~-]/u.test(String.fromCharCode(input.peek(cursor + 1)))
+          ? -1
+          : cursor
+      }
+      if (next === COMMA || /[!#$%&*+/:<>?\\^|~]/u.test(String.fromCharCode(next))) return -1
+    }
+  }
 }
 
 function skipString(input: InputStream, start: number): number {
@@ -108,21 +156,21 @@ function startsDeclaration(input: InputStream, offset: number, column: number): 
   if (cursor < 0) return false
   let depth = 0
   while (true) {
-    const next = input.peek(++cursor)
+    cursor++
+    const end = skipLiteralOrComment(input, cursor)
+    if (end !== cursor) {
+      cursor = end
+      continue
+    }
+    const next = input.peek(cursor)
     if (next < 0) return true
     if (next === LF || next === CR) {
       const start = skipSpaces(input, cursor + 1)
       if (start - cursor - 1 <= column && bindingOperator(input, start) >= 0) return depth === 0
       cursor = start - 1
-    } else if (startsComment(input, cursor)) {
-      cursor = skipComment(input, cursor)
-    } else if (next === QUOTE) {
-      cursor = skipString(input, cursor)
-    } else if (next === APOSTROPHE && input.peek(cursor + 2) === APOSTROPHE) {
-      cursor += 2
-    } else if (next === OPEN_PAREN || next === OPEN_BRACE || next === OPEN_BRACKET) {
+    } else if (opensGroup(next)) {
       depth++
-    } else if (next === CLOSE_PAREN || next === CLOSE_BRACE || next === CLOSE_BRACKET) {
+    } else if (closesGroup(next)) {
       if (depth === 0) return false
       depth--
     } else if (next === COMMA && depth === 0) {

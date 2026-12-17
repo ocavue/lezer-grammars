@@ -26,3 +26,15 @@ brokenRecord = { n: 1
 choose x y = x
 result :: Int
 result = 42
+numberPattern = [1
+isZero 0 = true
+isZero _ = false
+constructorPattern = (1
+unwrap (Just x) = x
+unwrap Nothing = 0
+recordPattern = { n: 1
+getX { x } = x
+getX _ = 0
+arrayPattern = [1
+single [x] = x
+single _ = 0
