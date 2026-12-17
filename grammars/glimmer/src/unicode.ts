@@ -1,0 +1,23 @@
+export const OPEN = '<template>'
+export const CLOSE = '</template>'
+export const LESS = 60
+export const SLASH = 47
+export const STAR = 42
+export const BACKSLASH = 92
+export const SINGLE = 39
+export const DOUBLE = 34
+export const BACKTICK = 96
+export const LF = 10
+export const CR = 13
+export const SPACE = 32
+export const TAB = 9
+export const SPACE_TEXT = ' '
+export const BRACKET = 91
+export const BRACKET_CLOSE = 93
+export const COMPONENT_PREFIX = '$1X'
+export const REGEX_PREFIX = '([{:;,=?&|^~%*<>+-/'
+export const LINE_BREAK = '\n'
+export const DOT = 46
+export const BANG = 33
+export const PLUS = 43
+export const MINUS = 45

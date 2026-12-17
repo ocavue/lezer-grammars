@@ -125,6 +125,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/git-rebase`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/git-rebase)
 - [`@lezer-grammars/gitignore`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/gitignore)
 - [`@lezer-grammars/gleam`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/gleam)
+- [`@lezer-grammars/glimmer`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/glimmer)
 - [`@lezer-grammars/glsl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/glsl)
 - [`@lezer-grammars/gn`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/gn)
 - [`@lezer-grammars/gnuplot`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/gnuplot)
