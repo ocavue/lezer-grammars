@@ -1,0 +1,101 @@
+ 1 │ nextflow.enable.types = true
+   │ └──────┤│└────┤│└───┤ │ └──┴─ Boolean · bool                in Script › Assignment
+   │        ││     ││    │ └────── "=" · operator                in Script › Assignment
+   │        ││     ││    └──────── PropertyName · propertyName   in Script › Assignment › PropertyExpression
+   │        ││     │└───────────── Dot · operator                in Script › Assignment › PropertyExpression
+   │        ││     └────────────── PropertyName · propertyName   in Script › Assignment › PropertyExpression › PropertyExpression
+   │        │└──────────────────── Dot · operator                in Script › Assignment › PropertyExpression › PropertyExpression
+   │        └───────────────────── VariableName · variableName   in Script › Assignment › PropertyExpression › PropertyExpression
+ 2 │
+ 3 │ record Batch {
+   │ └────┤ └───┤ └─ "{" · punctuation                      in Script › RecordDef › RecordBody
+   │      │     └─── Definition · variableName.definition   in Script › RecordDef
+   │      └───────── record · keyword                       in Script › RecordDef
+ 4 │     id: String
+   │     └┤│ └────┴─ TypeName · typeName
+   │      │└──────── ":" · punctuation
+   │      └───────── Definition · variableName.definition
+   │                 in Script › RecordDef › RecordBody › Field
+ 5 │     lanes: List<Integer>
+   │     └───┤│ └──┤│└─────┤└─ ">" · operator                         in Script › RecordDef › RecordBody › Field › TypeName
+   │         ││    ││      └── TypeName · typeName                    in Script › RecordDef › RecordBody › Field › TypeName
+   │         ││    │└───────── "<" · operator                         in Script › RecordDef › RecordBody › Field › TypeName
+   │         ││    └────────── TypeName · typeName                    in Script › RecordDef › RecordBody › Field
+   │         │└─────────────── ":" · punctuation                      in Script › RecordDef › RecordBody › Field
+   │         └──────────────── Definition · variableName.definition   in Script › RecordDef › RecordBody › Field
+ 6 │ }
+   │ └─ "}" · punctuation
+   │    in Script › RecordDef › RecordBody
+ 7 │
+ 8 │ def size(batch: Batch) -> Integer {
+   │ └─┤ └──┤│└───┤│ └───┤│ └┤ └─────┤ └─ "{" · punctuation                      in Script › FunctionDef › Block
+   │   │    ││    ││     ││  │       └─── TypeName · typeName                    in Script › FunctionDef
+   │   │    ││    ││     ││  └─────────── "->" · operator                        in Script › FunctionDef
+   │   │    ││    ││     │└────────────── ")" · punctuation                      in Script › FunctionDef › FormalParameters
+   │   │    ││    ││     └─────────────── TypeName · typeName                    in Script › FunctionDef › FormalParameters › Parameters › Parameter › Binding
+   │   │    ││    │└───────────────────── ":" · punctuation                      in Script › FunctionDef › FormalParameters › Parameters › Parameter › Binding
+   │   │    ││    └────────────────────── Definition · variableName.definition   in Script › FunctionDef › FormalParameters › Parameters › Parameter › Binding
+   │   │    │└─────────────────────────── "(" · punctuation                      in Script › FunctionDef › FormalParameters
+   │   │    └──────────────────────────── Definition · variableName.definition   in Script › FunctionDef
+   │   └───────────────────────────────── def · keyword                          in Script › FunctionDef
+ 9 │     return batch.lanes.size()
+   │     └────┤ └───┤│└───┤│└──┤│└─ ")" · punctuation             in Script › FunctionDef › Block › ReturnStatement › CallExpression › Arguments
+   │          │     ││    ││   │└── "(" · punctuation             in Script › FunctionDef › Block › ReturnStatement › CallExpression › Arguments
+   │          │     ││    ││   └─── PropertyName · propertyName   in Script › FunctionDef › Block › ReturnStatement › CallExpression › PropertyExpression
+   │          │     ││    │└─────── Dot · operator                in Script › FunctionDef › Block › ReturnStatement › CallExpression › PropertyExpression
+   │          │     ││    └──────── PropertyName · propertyName   in Script › FunctionDef › Block › ReturnStatement › CallExpression › PropertyExpression › PropertyExpression
+   │          │     │└───────────── Dot · operator                in Script › FunctionDef › Block › ReturnStatement › CallExpression › PropertyExpression › PropertyExpression
+   │          │     └────────────── VariableName · variableName   in Script › FunctionDef › Block › ReturnStatement › CallExpression › PropertyExpression › PropertyExpression
+   │          └──────────────────── return · keyword              in Script › FunctionDef › Block › ReturnStatement
+10 │ }
+   │ └─ "}" · punctuation
+   │    in Script › FunctionDef › Block
+11 │
+12 │ workflow {
+   │ └──────┤ └─ "{" · punctuation    in Script › WorkflowDef › Block
+   │        └─── workflow · keyword   in Script › WorkflowDef
+13 │     batches = channel.of(record(id: 'r1', lanes: [1, 2]))
+   │     └─────┤ │ └─────┤│└┤│└────┤│└┤│ └──┤│ └───┤│ │││ │││└─ ")" · punctuation             in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › Arguments
+   │           │ │       ││ ││     ││ ││    ││     ││ │││ ││└── ")" · punctuation             in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › Arguments › CallExpression › Arguments
+   │           │ │       ││ ││     ││ ││    ││     ││ │││ │└─── "]" · punctuation             in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › Arguments › CallExpression › Arguments › List
+   │           │ │       ││ ││     ││ ││    ││     ││ │││ └──── Number · number               in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › Arguments › CallExpression › Arguments › List
+   │           │ │       ││ ││     ││ ││    ││     ││ ││└────── "," · punctuation             in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › Arguments › CallExpression › Arguments › List
+   │           │ │       ││ ││     ││ ││    ││     ││ │└─────── Number · number               in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › Arguments › CallExpression › Arguments › List
+   │           │ │       ││ ││     ││ ││    ││     ││ └──────── "[" · punctuation             in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › Arguments › CallExpression › Arguments › List
+   │           │ │       ││ ││     ││ ││    ││     │└────────── ":" · punctuation             in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › Arguments › CallExpression › Arguments
+   │           │ │       ││ ││     ││ ││    ││     └─────────── VariableName · variableName   in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › Arguments › CallExpression › Arguments
+   │           │ │       ││ ││     ││ ││    │└───────────────── "," · punctuation             in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › Arguments › CallExpression › Arguments
+   │           │ │       ││ ││     ││ ││    └────────────────── String · string               in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › Arguments › CallExpression › Arguments
+   │           │ │       ││ ││     ││ │└─────────────────────── ":" · punctuation             in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › Arguments › CallExpression › Arguments
+   │           │ │       ││ ││     ││ └──────────────────────── VariableName · variableName   in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › Arguments › CallExpression › Arguments
+   │           │ │       ││ ││     │└────────────────────────── "(" · punctuation             in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › Arguments › CallExpression › Arguments
+   │           │ │       ││ ││     └─────────────────────────── record · variableName         in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › Arguments › CallExpression › VariableName
+   │           │ │       ││ │└───────────────────────────────── "(" · punctuation             in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › Arguments
+   │           │ │       ││ └────────────────────────────────── PropertyName · propertyName   in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › PropertyExpression
+   │           │ │       │└──────────────────────────────────── Dot · operator                in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › PropertyExpression
+   │           │ │       └───────────────────────────────────── VariableName · variableName   in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression › CallExpression › PropertyExpression
+   │           │ └───────────────────────────────────────────── "=" · operator                in Script › WorkflowDef › Block › Assignment
+   │           └─────────────────────────────────────────────── VariableName · variableName   in Script › WorkflowDef › Block › Assignment
+14 │     // Report one size per batch.
+   │     └───────────────────────────┴─ LineComment · comment
+   │                                    in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression
+15 │         .map { batch -> size(batch) }
+   │         │└─┤ │ └───┤ └┤ └──┤│└───┤│ └─ "}" · punctuation                      in Script › WorkflowDef › Block › Assignment › CallExpression › Closure
+   │         │  │ │     │  │    ││    │└─── ")" · punctuation                      in Script › WorkflowDef › Block › Assignment › CallExpression › Closure › CallExpression › Arguments
+   │         │  │ │     │  │    ││    └──── VariableName · variableName            in Script › WorkflowDef › Block › Assignment › CallExpression › Closure › CallExpression › Arguments
+   │         │  │ │     │  │    │└───────── "(" · punctuation                      in Script › WorkflowDef › Block › Assignment › CallExpression › Closure › CallExpression › Arguments
+   │         │  │ │     │  │    └────────── VariableName · variableName            in Script › WorkflowDef › Block › Assignment › CallExpression › Closure › CallExpression
+   │         │  │ │     │  └─────────────── "->" · operator                        in Script › WorkflowDef › Block › Assignment › CallExpression › Closure
+   │         │  │ │     └────────────────── Definition · variableName.definition   in Script › WorkflowDef › Block › Assignment › CallExpression › Closure › Parameters › Parameter › Binding
+   │         │  │ └──────────────────────── "{" · punctuation                      in Script › WorkflowDef › Block › Assignment › CallExpression › Closure
+   │         │  └────────────────────────── PropertyName · propertyName            in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression
+   │         └───────────────────────────── Dot · operator                         in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression
+16 │     batches.view()
+   │     └─────┤│└──┤│└─ ")" · punctuation             in Script › WorkflowDef › Block › CallExpression › Arguments
+   │           ││   │└── "(" · punctuation             in Script › WorkflowDef › Block › CallExpression › Arguments
+   │           ││   └─── PropertyName · propertyName   in Script › WorkflowDef › Block › CallExpression › PropertyExpression
+   │           │└─────── Dot · operator                in Script › WorkflowDef › Block › CallExpression › PropertyExpression
+   │           └──────── VariableName · variableName   in Script › WorkflowDef › Block › CallExpression › PropertyExpression
+17 │ }
+   │ └─ "}" · punctuation
+   │    in Script › WorkflowDef › Block

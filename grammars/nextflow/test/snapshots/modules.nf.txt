@@ -1,0 +1,61 @@
+ 1 │ include { ALIGN as RUN_ALIGN; INDEX } from './tools'
+   │ └─────┤ │ └───┤ └┤ └───────┤│ └───┤ │ └──┤ └───────┴─ String · string                        in Script › IncludeDeclaration
+   │       │ │     │  │         ││     │ │    └─────────── from · keyword                         in Script › IncludeDeclaration
+   │       │ │     │  │         ││     │ └──────────────── "}" · punctuation                      in Script › IncludeDeclaration
+   │       │ │     │  │         ││     └────────────────── VariableName · variableName            in Script › IncludeDeclaration › IncludeName
+   │       │ │     │  │         │└──────────────────────── ";" · punctuation                      in Script › IncludeDeclaration
+   │       │ │     │  │         └───────────────────────── Definition · variableName.definition   in Script › IncludeDeclaration › IncludeName
+   │       │ │     │  └─────────────────────────────────── as · keyword                           in Script › IncludeDeclaration › IncludeName
+   │       │ │     └────────────────────────────────────── VariableName · variableName            in Script › IncludeDeclaration › IncludeName
+   │       │ └──────────────────────────────────────────── "{" · punctuation                      in Script › IncludeDeclaration
+   │       └────────────────────────────────────────────── include · keyword                      in Script › IncludeDeclaration
+ 2 │
+ 3 │ workflow MAP {
+   │ └──────┤ └─┤ └─ "{" · punctuation                      in Script › WorkflowDef › Block
+   │        │   └─── Definition · variableName.definition   in Script › WorkflowDef
+   │        └─────── workflow · keyword                     in Script › WorkflowDef
+ 4 │     take:
+   │     └──┤└─ ":" · punctuation
+   │        └── SectionName · keyword
+   │            in Script › WorkflowDef › Block › Section
+ 5 │     genome
+   │     └────┴─ VariableName · variableName
+   │             in Script › WorkflowDef › Block
+ 6 │     samples
+   │     └─────┴─ VariableName · variableName
+   │              in Script › WorkflowDef › Block
+ 7 │
+ 8 │     main:
+   │     └──┤└─ ":" · punctuation
+   │        └── SectionName · keyword
+   │            in Script › WorkflowDef › Block › Section
+ 9 │     INDEX(genome)
+   │     └───┤│└────┤└─ ")" · punctuation             in Script › WorkflowDef › Block › CallExpression › Arguments
+   │         ││     └── VariableName · variableName   in Script › WorkflowDef › Block › CallExpression › Arguments
+   │         │└──────── "(" · punctuation             in Script › WorkflowDef › Block › CallExpression › Arguments
+   │         └───────── VariableName · variableName   in Script › WorkflowDef › Block › CallExpression
+10 │     RUN_ALIGN(samples, INDEX.out)
+   │     └───────┤│└─────┤│ └───┤│└─┤└─ ")" · punctuation             in Script › WorkflowDef › Block › CallExpression › Arguments
+   │             ││      ││     ││  └── PropertyName · propertyName   in Script › WorkflowDef › Block › CallExpression › Arguments › PropertyExpression
+   │             ││      ││     │└───── Dot · operator                in Script › WorkflowDef › Block › CallExpression › Arguments › PropertyExpression
+   │             ││      ││     └────── VariableName · variableName   in Script › WorkflowDef › Block › CallExpression › Arguments › PropertyExpression
+   │             ││      │└──────────── "," · punctuation             in Script › WorkflowDef › Block › CallExpression › Arguments
+   │             ││      └───────────── VariableName · variableName   in Script › WorkflowDef › Block › CallExpression › Arguments
+   │             │└──────────────────── "(" · punctuation             in Script › WorkflowDef › Block › CallExpression › Arguments
+   │             └───────────────────── VariableName · variableName   in Script › WorkflowDef › Block › CallExpression
+11 │
+12 │     emit:
+   │     └──┤└─ ":" · punctuation
+   │        └── SectionName · keyword
+   │            in Script › WorkflowDef › Block › Section
+13 │     results = RUN_ALIGN.out.bam
+   │     └─────┤ │ └───────┤│└─┤│└─┴─ PropertyName · propertyName   in Script › WorkflowDef › Block › Assignment › PropertyExpression
+   │           │ │         ││  │└──── Dot · operator                in Script › WorkflowDef › Block › Assignment › PropertyExpression
+   │           │ │         ││  └───── PropertyName · propertyName   in Script › WorkflowDef › Block › Assignment › PropertyExpression › PropertyExpression
+   │           │ │         │└──────── Dot · operator                in Script › WorkflowDef › Block › Assignment › PropertyExpression › PropertyExpression
+   │           │ │         └───────── VariableName · variableName   in Script › WorkflowDef › Block › Assignment › PropertyExpression › PropertyExpression
+   │           │ └─────────────────── "=" · operator                in Script › WorkflowDef › Block › Assignment
+   │           └───────────────────── VariableName · variableName   in Script › WorkflowDef › Block › Assignment
+14 │ }
+   │ └─ "}" · punctuation
+   │    in Script › WorkflowDef › Block

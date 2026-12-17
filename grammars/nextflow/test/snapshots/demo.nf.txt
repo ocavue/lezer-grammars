@@ -1,0 +1,137 @@
+ 1 │ #!/usr/bin/env nextflow
+   │ └─────────────────────┴─ Shebang · meta
+   │                          in Script
+ 2 │
+ 3 │ params.reads = 'reads/*.fastq'
+   │ └────┤│└───┤ │ └─────────────┴─ String · string               in Script › Assignment
+   │      ││    │ └───────────────── "=" · operator                in Script › Assignment
+   │      ││    └─────────────────── PropertyName · propertyName   in Script › Assignment › PropertyExpression
+   │      │└──────────────────────── Dot · operator                in Script › Assignment › PropertyExpression
+   │      └───────────────────────── params · variableName         in Script › Assignment › PropertyExpression › VariableName
+ 4 │
+ 5 │ process COUNT_READS {
+   │ └─────┤ └─────────┤ └─ "{" · punctuation                      in Script › ProcessDef › Block
+   │       │           └─── Definition · variableName.definition   in Script › ProcessDef
+   │       └─────────────── process · keyword                      in Script › ProcessDef
+ 6 │     tag "$reads.simpleName"
+   │     └─┤ │└───────────────┤└─ String · string                 in Script › ProcessDef › Block › CommandExpression
+   │       │ │                └── Interpolation · variableName2   in Script › ProcessDef › Block › CommandExpression › String
+   │       │ └─────────────────── String · string                 in Script › ProcessDef › Block › CommandExpression
+   │       └───────────────────── VariableName · variableName     in Script › ProcessDef › Block › CommandExpression
+ 7 │     cpus 1
+   │     └──┤ └─ Number · number
+   │        └─── VariableName · variableName
+   │             in Script › ProcessDef › Block › CommandExpression
+ 8 │
+ 9 │     input:
+   │     └───┤└─ ":" · punctuation
+   │         └── SectionName · keyword
+   │             in Script › ProcessDef › Block › Section
+10 │     path reads
+   │     └──┤ └───┴─ VariableName · variableName
+   │        └─────── VariableName · variableName
+   │                 in Script › ProcessDef › Block › CommandExpression
+11 │
+12 │     output:
+   │     └────┤└─ ":" · punctuation
+   │          └── SectionName · keyword
+   │              in Script › ProcessDef › Block › Section
+13 │     path "*.count", emit: counts
+   │     └──┤ └───────┤│ └──┤│ └────┴─ VariableName · variableName
+   │        │         ││    │└──────── ":" · punctuation
+   │        │         ││    └───────── VariableName · variableName
+   │        │         │└────────────── "," · punctuation
+   │        │         └─────────────── String · string
+   │        └───────────────────────── VariableName · variableName
+   │                                   in Script › ProcessDef › Block › CommandExpression
+14 │
+15 │     script:
+   │     └────┤└─ ":" · punctuation
+   │          └── SectionName · keyword
+   │              in Script › ProcessDef › Block › Section
+16 │     """
+   │     └─┴─ String · string
+   │          in Script › ProcessDef › Block
+17 │     awk 'END {print NR / 4}' "$reads" > "${reads.simpleName}.count"
+   │ └────────────────────────────┤└────┤└───┤└┤└───┤│└────────┤│└─────┴─ String · string                    in Script › ProcessDef › Block
+   │                              │     │    │ │    ││         │└──────── "}" · punctuation                  in Script › ProcessDef › Block › String › Interpolation
+   │                              │     │    │ │    ││         └───────── PropertyName · propertyName        in Script › ProcessDef › Block › String › Interpolation › PropertyExpression
+   │                              │     │    │ │    │└─────────────────── Dot · operator                     in Script › ProcessDef › Block › String › Interpolation › PropertyExpression
+   │                              │     │    │ │    └──────────────────── VariableName · variableName        in Script › ProcessDef › Block › String › Interpolation › PropertyExpression
+   │                              │     │    │ └───────────────────────── InterpolationStart · punctuation   in Script › ProcessDef › Block › String › Interpolation
+   │                              │     │    └─────────────────────────── String · string                    in Script › ProcessDef › Block
+   │                              │     └──────────────────────────────── Interpolation · variableName2      in Script › ProcessDef › Block › String
+   │                              └────────────────────────────────────── String · string                    in Script › ProcessDef › Block
+18 │     """
+   │ └─────┴─ String · string
+   │          in Script › ProcessDef › Block
+19 │ }
+   │ └─ "}" · punctuation
+   │    in Script › ProcessDef › Block
+20 │
+21 │ workflow {
+   │ └──────┤ └─ "{" · punctuation    in Script › WorkflowDef › Block
+   │        └─── workflow · keyword   in Script › WorkflowDef
+22 │     files = channel.fromPath(params.reads, checkIfExists: true)
+   │     └───┤ │ └─────┤│└──────┤│└────┤│└───┤│ └───────────┤│ └──┤└─ ")" · punctuation             in Script › WorkflowDef › Block › Assignment › CallExpression › Arguments
+   │         │ │       ││       ││     ││    ││             ││    └── Boolean · bool                in Script › WorkflowDef › Block › Assignment › CallExpression › Arguments
+   │         │ │       ││       ││     ││    ││             │└─────── ":" · punctuation             in Script › WorkflowDef › Block › Assignment › CallExpression › Arguments
+   │         │ │       ││       ││     ││    ││             └──────── VariableName · variableName   in Script › WorkflowDef › Block › Assignment › CallExpression › Arguments
+   │         │ │       ││       ││     ││    │└────────────────────── "," · punctuation             in Script › WorkflowDef › Block › Assignment › CallExpression › Arguments
+   │         │ │       ││       ││     ││    └─────────────────────── PropertyName · propertyName   in Script › WorkflowDef › Block › Assignment › CallExpression › Arguments › PropertyExpression
+   │         │ │       ││       ││     │└──────────────────────────── Dot · operator                in Script › WorkflowDef › Block › Assignment › CallExpression › Arguments › PropertyExpression
+   │         │ │       ││       ││     └───────────────────────────── params · variableName         in Script › WorkflowDef › Block › Assignment › CallExpression › Arguments › PropertyExpression › VariableName
+   │         │ │       ││       │└─────────────────────────────────── "(" · punctuation             in Script › WorkflowDef › Block › Assignment › CallExpression › Arguments
+   │         │ │       ││       └──────────────────────────────────── PropertyName · propertyName   in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression
+   │         │ │       │└──────────────────────────────────────────── Dot · operator                in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression
+   │         │ │       └───────────────────────────────────────────── VariableName · variableName   in Script › WorkflowDef › Block › Assignment › CallExpression › PropertyExpression
+   │         │ └───────────────────────────────────────────────────── "=" · operator                in Script › WorkflowDef › Block › Assignment
+   │         └─────────────────────────────────────────────────────── VariableName · variableName   in Script › WorkflowDef › Block › Assignment
+23 │     COUNT_READS(files)
+   │     └─────────┤│└───┤└─ ")" · punctuation             in Script › WorkflowDef › Block › CallExpression › Arguments
+   │               ││    └── VariableName · variableName   in Script › WorkflowDef › Block › CallExpression › Arguments
+   │               │└─────── "(" · punctuation             in Script › WorkflowDef › Block › CallExpression › Arguments
+   │               └──────── VariableName · variableName   in Script › WorkflowDef › Block › CallExpression
+24 │     COUNT_READS.out.counts
+   │     └─────────┤│└─┤│└────┴─ PropertyName · propertyName   in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › PropertyExpression › PropertyExpression
+   │               ││  │└─────── Dot · operator                in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › PropertyExpression › PropertyExpression
+   │               ││  └──────── PropertyName · propertyName   in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › PropertyExpression › PropertyExpression › PropertyExpression
+   │               │└─────────── Dot · operator                in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › PropertyExpression › PropertyExpression › PropertyExpression
+   │               └──────────── VariableName · variableName   in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › PropertyExpression › PropertyExpression › PropertyExpression
+25 │         .map { report -> [report.simpleName, report.text.trim()] }
+   │         │└─┤ │ └────┤ └┤ │└────┤│└────────┤│ └────┤│└──┤│└──┤│││ └─ "}" · punctuation                      in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Closure
+   │         │  │ │      │  │ │     ││         ││      ││   ││   │││└─── "]" · punctuation                      in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Closure › List
+   │         │  │ │      │  │ │     ││         ││      ││   ││   ││└──── ")" · punctuation                      in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Closure › List › CallExpression › Arguments
+   │         │  │ │      │  │ │     ││         ││      ││   ││   │└───── "(" · punctuation                      in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Closure › List › CallExpression › Arguments
+   │         │  │ │      │  │ │     ││         ││      ││   ││   └────── PropertyName · propertyName            in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Closure › List › CallExpression › PropertyExpression
+   │         │  │ │      │  │ │     ││         ││      ││   │└────────── Dot · operator                         in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Closure › List › CallExpression › PropertyExpression
+   │         │  │ │      │  │ │     ││         ││      ││   └─────────── PropertyName · propertyName            in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Closure › List › CallExpression › PropertyExpression › PropertyExpression
+   │         │  │ │      │  │ │     ││         ││      │└─────────────── Dot · operator                         in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Closure › List › CallExpression › PropertyExpression › PropertyExpression
+   │         │  │ │      │  │ │     ││         ││      └──────────────── VariableName · variableName            in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Closure › List › CallExpression › PropertyExpression › PropertyExpression
+   │         │  │ │      │  │ │     ││         │└─────────────────────── "," · punctuation                      in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Closure › List
+   │         │  │ │      │  │ │     ││         └──────────────────────── PropertyName · propertyName            in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Closure › List › PropertyExpression
+   │         │  │ │      │  │ │     │└────────────────────────────────── Dot · operator                         in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Closure › List › PropertyExpression
+   │         │  │ │      │  │ │     └─────────────────────────────────── VariableName · variableName            in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Closure › List › PropertyExpression
+   │         │  │ │      │  │ └───────────────────────────────────────── "[" · punctuation                      in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Closure › List
+   │         │  │ │      │  └─────────────────────────────────────────── "->" · operator                        in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Closure
+   │         │  │ │      └────────────────────────────────────────────── Definition · variableName.definition   in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Closure › Parameters › Parameter › Binding
+   │         │  │ └───────────────────────────────────────────────────── "{" · punctuation                      in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › Closure
+   │         │  └─────────────────────────────────────────────────────── PropertyName · propertyName            in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › PropertyExpression
+   │         └────────────────────────────────────────────────────────── Dot · operator                         in Script › WorkflowDef › Block › CallExpression › PropertyExpression › CallExpression › PropertyExpression
+26 │         .view { name, count -> "$name: $count reads" }
+   │         │└──┤ │ └──┤│ └───┤ └┤ │└───┤└┤└────┤└─────┤ └─ "}" · punctuation                      in Script › WorkflowDef › Block › CallExpression › Closure
+   │         │   │ │    ││     │  │ │    │ │     │      └─── String · string                        in Script › WorkflowDef › Block › CallExpression › Closure
+   │         │   │ │    ││     │  │ │    │ │     └────────── Interpolation · variableName2          in Script › WorkflowDef › Block › CallExpression › Closure › String
+   │         │   │ │    ││     │  │ │    │ └──────────────── String · string                        in Script › WorkflowDef › Block › CallExpression › Closure
+   │         │   │ │    ││     │  │ │    └────────────────── Interpolation · variableName2          in Script › WorkflowDef › Block › CallExpression › Closure › String
+   │         │   │ │    ││     │  │ └─────────────────────── String · string                        in Script › WorkflowDef › Block › CallExpression › Closure
+   │         │   │ │    ││     │  └───────────────────────── "->" · operator                        in Script › WorkflowDef › Block › CallExpression › Closure
+   │         │   │ │    ││     └──────────────────────────── Definition · variableName.definition   in Script › WorkflowDef › Block › CallExpression › Closure › Parameters › Parameter › Binding
+   │         │   │ │    │└────────────────────────────────── "," · punctuation                      in Script › WorkflowDef › Block › CallExpression › Closure › Parameters
+   │         │   │ │    └─────────────────────────────────── Definition · variableName.definition   in Script › WorkflowDef › Block › CallExpression › Closure › Parameters › Parameter › Binding
+   │         │   │ └──────────────────────────────────────── "{" · punctuation                      in Script › WorkflowDef › Block › CallExpression › Closure
+   │         │   └────────────────────────────────────────── PropertyName · propertyName            in Script › WorkflowDef › Block › CallExpression › PropertyExpression
+   │         └────────────────────────────────────────────── Dot · operator                         in Script › WorkflowDef › Block › CallExpression › PropertyExpression
+27 │ }
+   │ └─ "}" · punctuation
+   │    in Script › WorkflowDef › Block
