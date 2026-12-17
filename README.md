@@ -88,6 +88,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/cobol`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/cobol)
 - [`@lezer-grammars/codeowners`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/codeowners)
 - [`@lezer-grammars/codeql`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/codeql)
+- [`@lezer-grammars/coffee`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/coffee)
 - [`@lezer-grammars/common-lisp`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/common-lisp)
 - [`@lezer-grammars/cpp`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/cpp)
 - [`@lezer-grammars/csharp`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/csharp)
