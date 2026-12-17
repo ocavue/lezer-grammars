@@ -1,0 +1,187 @@
+@precedence { origin }
+@top Script { (statement | newline)* }
+
+@context layout from "./tokens.ts"
+@external tokens xor from "./tokens.ts" { Xor }
+@external tokens lines from "./tokens.ts" { indent, aligned, dedent, endOfFile, softBreak }
+@skip { space | Comment | softBreak | continuation }
+
+statement {
+  FunctionDefinition | StructDefinition | TraitDefinition | EnumDefinition |
+  MatchStatement | CaseClause | GuardStatement | IfStatement | ForStatement | WhileStatement | WithStatement | TryStatement |
+  K__mlir_region Definition ParamList Body | Decorator | simpleLine
+}
+FunctionDefinition {
+  (Kdef | Kfn) Definition ParameterList? ParamList effects CaptureList? (Arrow Type | Kwhere expr)? (K__accesses ArgList)? Body
+}
+effects { (Kabi ArgList | Kthin | Kraises (!origin TupleExpression | VariableName (!origin "." PropertyName)* (!origin ParameterList)?)?)* }
+StructDefinition { (Kstruct | Kunion | K__extension | Kclass) Definition ParameterList? ArgList? (Kwhere expr)? Body }
+TraitDefinition { Ktrait Definition ParameterList? ArgList? (Kwhere expr)? Body }
+EnumDefinition { Kenum Definition ParameterList? ArgList? (Kwhere expr)? Body }
+Decorator { "@" expr end }
+MatchStatement { Kcomptime? Kmatch values Body }
+CaseClause { Kcase comparison? values Body }
+GuardStatement { Kcomptime? Kguard (Kcase expr "=")? operand (guardOp operand)* Kelse Body }
+IfStatement { Kcomptime? Kif condition Body (Kelif condition Body)* (Kelse Body)? }
+ForStatement { Kcomptime? Kfor Kvar? values Body (Kelse Body)? }
+condition { expr | Kcase expr "=" expr }
+WhileStatement { Kwhile condition Body (Kelse Body)? }
+WithStatement { Kwith values Body }
+TryStatement { Ktry Body (Kexcept Kas? values? Body)* (Kelse Body)? (Kfinally Body)? }
+Body { ":" (simpleLine | newline+ Block) }
+Block { indent statement (aligned statement | newline)* dedent }
+simpleLine { simple (";" simple)* ";"? end }
+end { newline | endOfFile }
+simple {
+  VariableDeclaration | AliasDeclaration | ImportStatement | ReturnStatement |
+  RaiseStatement | Kpass | Kbreak | Kcontinue | Kyield values? | Kdel values |
+  Kcase values | Kcomptime? Kassert values | ExpressionStatement
+}
+VariableDeclaration { Kvar bindings (":" Type)? ("=" (values | VariableDeclaration))? }
+bindings { Definition ("," Definition)* | TupleExpression | ArrayExpression }
+AliasDeclaration { (Kalias | Kcomptime) Definition ("," Definition)* ParameterList? (":" Type | Kwhere expr)? ("=" values)? }
+ImportStatement { (Kfrom "."* (VariableName ("." VariableName)*)?)? Kimport (values | "*") }
+ReturnStatement { Kreturn values? }
+RaiseStatement { Kraise expr? }
+ExpressionStatement { values (AssignOp values)* ("=" VariableDeclaration)? }
+AssignOp { "=" | "+=" | "-=" | "*=" | "/=" | "//=" | "%=" | "**=" | "<<=" | ">>=" | "&=" | "|=" | "^=" | "@=" }
+Definition { identifier }
+VariableName { identifier }
+PropertyName { identifier | Kref | Kpass }
+Type { expr }
+values { expr ("," expr)* ","? }
+expr { LambdaExpression | operand | BinaryExpression }
+BinaryExpression { operand (BinaryOp operand)+ }
+LambdaExpression { Klambda ParameterList? (ParamList | Definition ("," Definition)* ","?)? effects CaptureList? (Arrow Type)? ":" expr }
+operand { (UnaryOp | Convention)* primary }
+primary {
+  "." PropertyName | Kcomptime TupleExpression | K__generator_type ParameterList VariableName | FunctionType | VariableName | Number | Boolean | None | String+ | Ellipsis |
+  TupleExpression | ArrayExpression | DictionaryExpression |
+  CallExpression | MemberExpression | IndexExpression | TransferExpression
+}
+FunctionType { Kdef ParameterList? ParamList effects }
+CallExpression { primary ArgList }
+MemberExpression { primary "." PropertyName }
+IndexExpression { primary openSquare (index ("," index)* ","?)? closeSquare }
+index { Slice | ArgumentValue }
+ArgumentValue[@name=Argument] { expr ("=" (expr | Slice))? | Kref | "/" | "//" | "*" }
+Slice { expr? ":" expr? (":" expr?)? }
+TransferExpression { primary "^" }
+TupleExpression { openParen items closeParen }
+ArrayExpression { openSquare items closeSquare }
+DictionaryExpression { openBrace (entry ("," entry)* ","?)? closeBrace }
+entry { Property | expr }
+Property { expr (":" | "=") expr }
+ParamList { openParen items closeParen }
+ParameterList { openSquare items closeSquare }
+ArgList { openParen items closeParen }
+CaptureList { openBrace items closeBrace }
+items { (item ("," item)* ","?)? }
+item { Argument | "/" | "//" | "*" }
+Argument { Kvar "^"? | Kvar expr (":" Type)? ("=" expr)? | Kref | expr (":" Type)? ("=" (expr | Kvar Definition))? }
+Convention { Knone | Kimm | Kdeinit | Kmut | Kout (!origin ParameterList)? | Kread | Kowned | Kinout | Kborrowed | Kref (!origin ParameterList)? }
+UnaryOp { "+" | "-" | "~" | Knot | "*" | "**" }
+BinaryOp { guardOp | Kelse }
+comparison { "==" | "!=" | "<" | "<=" | ">" | ">=" }
+guardOp {
+  "+" | "-" | "*" | "**" | "/" | "//" | "%" | "@" | "<<" | ">>" | Xor | "&" | "|" comparison? |
+  "<" | ">" | "<=" | ">=" | "==" | "!=" | Kand | Kor | Kin | Kis | Knot Kin |
+  Kif | ":=" | Kwhere | Kas | Kfor | Arrow
+}
+Arrow { "->" }
+Boolean { KTrue | KFalse }
+None { KNone }
+
+@tokens {
+  "=" "+" "-" "*" "**" "/" "//" "%" "@" "<<" ">>" "&" "|" "<" ">" "<=" ">=" "==" "!=" "->" "^" "~" ":="
+  ":" ";" "," "."
+  space { $[ \t\r\u{c}\u{feff}]+ }
+  continuation { "\\" "\r"? "\n" $[ \t]* }
+  newline { "\n" }
+  Comment { "#" ![\n\r]* }
+  identifier { ($[a-zA-Z_] | $[\u{80}-\u{fefe}\u{ff00}-\u{ffff}]) ($[a-zA-Z_0-9] | $[\u{80}-\u{fefe}\u{ff00}-\u{ffff}])* | "\u{60}" ![\u{60}\n]+ "\u{60}" }
+  digits { @digit $[0-9_]* }
+  Number {
+    "0" ($[xX] $[a-fA-F0-9_]+ | $[bB] $[01_]+ | $[oO] $[0-7_]+) |
+    (digits ("." digits?)? | "." digits) ($[eE] $[+\-]? digits)?
+  }
+  escape { "\\" _ }
+  String { ($[trbfuRBFU] | "rt" | "tr")? (
+    '"' (![\\\n\r"] | escape)* '"' |
+    "'" (![\\\n\r'] | escape)* "'" |
+    '"""' (!["\\] | escape | '"' (!["\\] | escape) | '""' (!["\\] | escape))* '"""' |
+    "'''" (![\'\\] | escape | "'" ![\'\\] | "''" ![\'\\])* "'''"
+  ) }
+  Ellipsis { "..." }
+  openParen[@name="("] { "(" }
+  closeParen[@name=")"] { ")" }
+  openSquare[@name="["] { "[" }
+  closeSquare[@name="]"] { "]" }
+  openBrace[@name="{"] { "{" }
+  closeBrace[@name="}"] { "}" }
+  @precedence { String, identifier }
+  @precedence { Ellipsis, Number, "." }
+  @precedence { "**=", "**", "*=", "*", "//=", "//", "/=", "/", ">>=", ">>", ">=", ">", "<<=", "<<", "<=", "<", "==", "=", "+=", "+", "-=", "->", "-", "%=", "%", "@=", "@", "&=", "&", "|=", "|", "^=", ":=", ":", "^" }
+}
+@external propSource mojoHighlighting from "./highlight.ts"
+
+K__mlir_region[@name="__mlir_region"] { @specialize<identifier, "__mlir_region"> }
+Kdef[@name="def"] { @specialize<identifier, "def"> }
+Kfn[@name="fn"] { @specialize<identifier, "fn"> }
+Kwhere[@name="where"] { @specialize<identifier, "where"> }
+K__accesses[@name="__accesses"] { @specialize<identifier, "__accesses"> }
+Kabi[@name="abi"] { @specialize<identifier, "abi"> }
+Kthin[@name="thin"] { @specialize<identifier, "thin"> }
+Kraises[@name="raises"] { @specialize<identifier, "raises"> }
+Kstruct[@name="struct"] { @specialize<identifier, "struct"> }
+Kunion[@name="union"] { @extend<identifier, "union"> }
+K__extension[@name="__extension"] { @specialize<identifier, "__extension"> }
+Kclass[@name="class"] { @specialize<identifier, "class"> }
+Ktrait[@name="trait"] { @specialize<identifier, "trait"> }
+Kenum[@name="enum"] { @specialize<identifier, "enum"> }
+Kcomptime[@name="comptime"] { @specialize<identifier, "comptime"> }
+Kmatch[@name="match"] { @specialize<identifier, "match"> }
+Kcase[@name="case"] { @specialize<identifier, "case"> }
+Kguard[@name="guard"] { @specialize<identifier, "guard"> }
+Kelse[@name="else"] { @specialize<identifier, "else"> }
+Kif[@name="if"] { @specialize<identifier, "if"> }
+Kelif[@name="elif"] { @specialize<identifier, "elif"> }
+Kfor[@name="for"] { @specialize<identifier, "for"> }
+Kvar[@name="var"] { @specialize<identifier, "var"> }
+Kwhile[@name="while"] { @specialize<identifier, "while"> }
+Kwith[@name="with"] { @specialize<identifier, "with"> }
+Ktry[@name="try"] { @specialize<identifier, "try"> }
+Kexcept[@name="except"] { @specialize<identifier, "except"> }
+Kas[@name="as"] { @specialize<identifier, "as"> }
+Kfinally[@name="finally"] { @specialize<identifier, "finally"> }
+Kpass[@name="pass"] { @specialize<identifier, "pass"> }
+Kbreak[@name="break"] { @specialize<identifier, "break"> }
+Kcontinue[@name="continue"] { @specialize<identifier, "continue"> }
+Kyield[@name="yield"] { @specialize<identifier, "yield"> }
+Kdel[@name="del"] { @specialize<identifier, "del"> }
+Kassert[@name="assert"] { @specialize<identifier, "assert"> }
+Kalias[@name="alias"] { @specialize<identifier, "alias"> }
+Kfrom[@name="from"] { @specialize<identifier, "from"> }
+Kimport[@name="import"] { @specialize<identifier, "import"> }
+Kreturn[@name="return"] { @specialize<identifier, "return"> }
+Kraise[@name="raise"] { @specialize<identifier, "raise"> }
+Kref[@name="ref"] { @specialize<identifier, "ref"> }
+Klambda[@name="lambda"] { @specialize<identifier, "lambda"> }
+K__generator_type[@name="__generator_type"] { @specialize<identifier, "__generator_type"> }
+Knone[@name="none"] { @extend<identifier, "none"> }
+Kimm[@name="imm"] { @extend<identifier, "imm"> }
+Kdeinit[@name="deinit"] { @extend<identifier, "deinit"> }
+Kmut[@name="mut"] { @extend<identifier, "mut"> }
+Kout[@name="out"] { @extend<identifier, "out"> }
+Kread[@name="read"] { @extend<identifier, "read"> }
+Kowned[@name="owned"] { @extend<identifier, "owned"> }
+Kinout[@name="inout"] { @extend<identifier, "inout"> }
+Kborrowed[@name="borrowed"] { @extend<identifier, "borrowed"> }
+Knot[@name="not"] { @specialize<identifier, "not"> }
+Kand[@name="and"] { @specialize<identifier, "and"> }
+Kor[@name="or"] { @specialize<identifier, "or"> }
+Kin[@name="in"] { @specialize<identifier, "in"> }
+Kis[@name="is"] { @specialize<identifier, "is"> }
+KTrue[@name="True"] { @specialize<identifier, "True"> }
+KFalse[@name="False"] { @specialize<identifier, "False"> }
+KNone[@name="None"] { @specialize<identifier, "None"> }
