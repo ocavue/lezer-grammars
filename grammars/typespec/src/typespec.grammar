@@ -1,0 +1,153 @@
+@precedence { args }
+@top TypeSpecScript { topStatement* }
+
+topStatement { statement }
+
+@skip { space | LineComment | BlockComment }
+
+statement {
+  ";" | ImportStatement | UsingStatement |
+  annotation* (AugmentDecoratorStatement | NamespaceStatement | ModelStatement | ScalarStatement |
+    AliasStatement | ConstStatement | OperationStatement | InterfaceStatement |
+    EnumStatement | UnionStatement | FunctionDeclaration | DecoratorDeclaration)
+}
+
+kw<word> { @specialize[@name={word}]<identifier, word> }
+list<item> { nonempty<item>? }
+nonempty<item> { item ("," item)* ","? }
+members<item> { (item (separator item)* separator?)? }
+separator { "," | ";" }
+
+ImportStatement { kw<"import"> String ";" }
+UsingStatement { kw<"using"> NamespaceName ";" }
+NamespaceStatement { kw<"namespace"> NamespaceName (";" | "{" statement* "}") }
+NamespaceName { identifier ("." identifier)* }
+
+annotation { Decorator | Directive }
+Decorator { "@" DecoratorName (!args Arguments)? }
+DecoratorName { identifier ("." identifier)* }
+AugmentDecoratorStatement { "@@" DecoratorName Arguments ";" }
+Arguments { "(" list<expression> ")" }
+Directive { DirectiveName String (!args String)? }
+
+ModelStatement {
+  kw<"model"> TypeName TemplateParameters?
+  (kw<"is"> expression (ModelExpression | ";") |
+   kw<"extends"> expression ModelExpression | ModelExpression)
+}
+ModelExpression { "{" members<field> "}" }
+fieldAnnotation { annotation }
+field { fieldAnnotation* (Property | Spread) }
+Property { key "?"? ":" expression ("=" expression)? }
+key { PropertyName | String }
+Spread { "..." expression }
+
+AliasStatement { kw<"alias"> TypeName TemplateParameters? "=" expression ";" }
+ConstStatement { kw<"const"> VariableName (":" expression)? "=" expression ";" }
+ScalarStatement {
+  kw<"scalar"> TypeName TemplateParameters? (kw<"extends"> expression)?
+  (";" | "{" members<ScalarConstructor> "}")
+}
+ScalarConstructor { annotation* kw<"init"> FunctionName Parameters }
+
+InterfaceStatement {
+  kw<"interface"> TypeName TemplateParameters? (kw<"extends"> expression ("," expression)*)?
+  "{" members<InterfaceOperation> "}"
+}
+InterfaceOperation { annotation* kw<"op">? signature }
+OperationStatement { kw<"op"> signature ";" }
+signature {
+  FunctionName TemplateParameters?
+  ("(" list<field> ")" ":" expression | kw<"is"> expression)
+}
+
+modifiers { (kw<"internal"> | kw<"extern"> | kw<"auto">)* }
+DecoratorDeclaration { modifiers kw<"dec"> DecoratorName Parameters ";" }
+FunctionDeclaration { modifiers kw<"fn"> FunctionName Parameters (":" expression)? ";" }
+Parameters { "(" list<Parameter> ")" }
+Parameter { "..."? VariableName "?"? (":" expression)? }
+
+EnumStatement { kw<"enum"> TypeName "{" members<EnumMember> "}" }
+EnumMember { annotation* (Spread | key (":" (String | Number))?) }
+UnionStatement { kw<"union"> TypeName TemplateParameters? (kw<"extends"> expression)? "{" members<UnionVariant> "}" }
+UnionVariant { annotation* (key ":")? expression }
+
+TemplateParameters { "<" nonempty<TemplateParameter> ">" }
+TemplateParameter { TypeName (kw<"extends"> expression)? ("=" expression)? }
+TemplateArguments { "<" nonempty<TemplateArgument> ">" }
+TemplateArgument { (PropertyName "=")? expression }
+
+expression { UnionExpression | intersection }
+UnionExpression { "|" intersection ("|" intersection)* | intersection ("|" intersection)+ }
+intersection { IntersectionExpression | operand }
+IntersectionExpression { "&" operand ("&" operand)* | operand ("&" operand)+ }
+operand { ArrayExpression | primary }
+ArrayExpression { primary ("[" "]")+ }
+primary {
+  TypeReference | ModelExpression | TupleExpression | String | Boolean | Number |
+  ObjectLiteral | ArrayLiteral | ParenthesizedExpression |
+  kw<"void"> | kw<"never"> | kw<"unknown"> |
+  ValueOfExpression | TypeOfExpression
+}
+ValueOfExpression { kw<"valueof"> primary }
+TypeOfExpression { kw<"typeof"> primary }
+ParenthesizedExpression { "(" expression ")" }
+TupleExpression { "[" list<expression> "]" }
+ObjectLiteral { "#" "{" members<ObjectMember> "}" }
+ObjectMember { Spread | key ":" expression }
+ArrayLiteral { "#" "[" list<expression> "]" }
+TypeReference { TypeName (("." | "::") MemberName)* (TemplateArguments | Arguments)? }
+Boolean { @specialize<identifier, "true" | "false"> }
+TypeName { identifier }
+VariableName { identifier }
+PropertyName { member }
+MemberName { member }
+member {
+  identifier | kw<"internal"> | kw<"op"> | kw<"model"> | kw<"namespace"> | kw<"alias"> |
+  kw<"enum"> | kw<"scalar"> | kw<"interface"> | kw<"union"> | kw<"is"> |
+  kw<"extends"> | kw<"import"> | kw<"using"> | kw<"const"> |
+  kw<"init"> | kw<"fn"> | kw<"dec"> | kw<"auto"> | kw<"extern">
+}
+FunctionName { identifier }
+
+Interpolation { expression "}" }
+@skip {} {
+  String {
+    quote (text | Escape | Substitution)* quote |
+    triple (multiText | MultiEscape | MultiSubstitution)* endTriple
+  }
+  Substitution { interpolationStart Interpolation }
+  MultiSubstitution[@name=Substitution] { multiStart Interpolation }
+}
+
+@tokens {
+  space { $[ \t\r\n\u{FEFF}]+ }
+  LineComment { "//" ![\r\n]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  letter { @asciiLetter | $[_$] | $[\u{80}-\u{FEFE}\u{FF00}-\u{FFFF}] }
+  identifier { letter (letter | @digit)* | "`" (![`\\\r\n] | "\\" _)* "`" }
+  DirectiveName { "#" @asciiLetter+ }
+  Number {
+    $[+\-]? ("0x" $[a-fA-F0-9]+ | "0b" $[01]+ |
+      @digit+ ("." @digit+)? ($[Ee] $[+\-]? @digit+)?)
+  }
+  quote { '"' }
+  triple { '"""' }
+  @precedence { triple, quote }
+  "@" "@@" "#" "..." "." "::" ":" "?" "=" "|" "&" "," ";" "(" ")" "[" "]" "{" "}" "<" ">"
+
+  Escape { "\\" ![\r\n] }
+  interpolationStart[@name=InterpolationStart] { "${" }
+  text { !["$\\\r\n]+ | "$" }
+  @precedence { interpolationStart, text }
+  @precedence { DirectiveName, "#" }
+}
+
+@local tokens {
+  endTriple { '"""' }
+  MultiEscape[@name=Escape] { "\\" _ }
+  multiStart[@name=InterpolationStart] { "${" }
+  @else multiText
+}
+
+@external propSource typespecHighlighting from "./highlight.ts"
