@@ -95,7 +95,8 @@ function embedded(marker: string, body: number, end: number): ExternalTokenizer 
       const c = input.next
       const next = input.peek(1)
       if (line) {
-        if (c === LF || c === CR) line = false
+        if (c === BACKSLASH && next >= 0) input.advance()
+        else if (c === LF) line = false
       } else if (block) {
         if (c === STAR && next === SLASH) {
           input.advance()
