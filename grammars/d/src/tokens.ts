@@ -15,6 +15,8 @@ import {
   OpenBrace,
   CloseBrace,
   LF,
+  LineSeparator,
+  ParagraphSeparator,
   CR,
   Dot,
   Q,
@@ -62,6 +64,28 @@ function char(input: InputStream, offset = 0): string {
   return String.fromCharCode(input.peek(offset))
 }
 
+function lineBreak(c: number) {
+  return c === LF || c === CR || c === LineSeparator || c === ParagraphSeparator
+}
+
+function identifierStart(input: InputStream, offset = 0) {
+  return /^[\p{L}_]/u.test(char(input, offset) + char(input, offset + 1))
+}
+
+function identifier(input: InputStream) {
+  let word = ''
+  while (identifierStart(input) || /\d/u.test(char(input))) {
+    const c = char(input)
+    word += c
+    input.advance()
+    if (/\p{Cs}/u.test(c)) {
+      word += char(input)
+      input.advance()
+    }
+  }
+  return word
+}
+
 function comment(input: InputStream, mark: number) {
   input.advance(2)
   let level = 1
@@ -87,6 +111,7 @@ function quoted(input: InputStream, quote: number, raw: boolean) {
     if (!raw && c === Escape && next(input) >= 0) input.advance()
   }
 }
+
 const delimiters = new Map([
   ['[', ']'],
   ['(', ')'],
@@ -98,14 +123,10 @@ function delimited(input: InputStream) {
   input.advance(2)
   const start = char(input)
   const close = delimiters.get(start)
-  if (/[a-z_]/iu.test(start)) {
-    let label = ''
-    while (input.next >= 0 && /\w/u.test(char(input))) {
-      label += char(input)
-      input.advance()
-    }
+  if (identifierStart(input)) {
+    const label = identifier(input)
     while (input.next >= 0) {
-      const line = input.next === LF || input.next === CR
+      const line = lineBreak(input.next)
       input.advance()
       if (line) {
         let i = 0
@@ -140,12 +161,13 @@ function tokenString(input: InputStream) {
       second = input.peek(1)
     if (c === Slash && (second === Star || second === Plus)) comment(input, second)
     else if (c === Slash && second === Slash) {
-      while (next(input) >= 0 && next(input) !== LF && next(input) !== CR) input.advance()
+      while (next(input) >= 0 && !lineBreak(input.next)) input.advance()
     } else if (c === Q && second === Quote) delimited(input)
     else if ((c === R || c === X) && second === Quote) {
       input.advance()
       quoted(input, Quote, true)
     } else if (c === Quote || c === Tick || c === Backtick) quoted(input, c, c === Backtick)
+    else if (identifierStart(input)) identifier(input)
     else {
       input.advance()
       if (c === OpenBrace) depth++
@@ -156,13 +178,15 @@ function tokenString(input: InputStream) {
 
 function numberLiteral(input: InputStream) {
   const hex = char(input) === '0' && /x/iu.test(char(input, 1))
+  const binary = char(input) === '0' && /b/iu.test(char(input, 1))
   const digits = hex ? /[\da-f_]/iu : /[\d_]/u
-  if (hex || (char(input) === '0' && /b/iu.test(char(input, 1)))) input.advance(2)
+  if (hex || binary) input.advance(2)
   while (digits.test(char(input))) input.advance()
   if (
     input.next === Dot &&
     input.peek(1) !== Dot &&
-    (hex || !/[a-z_]/iu.test(char(input, 1)) || /e/iu.test(char(input, 1)))
+    !binary &&
+    (hex ? /[\da-f]/iu.test(char(input, 1)) : !identifierStart(input, 1))
   ) {
     input.advance()
     while (digits.test(char(input))) input.advance()

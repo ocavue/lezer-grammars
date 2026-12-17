@@ -33,11 +33,12 @@ part { atom | special | moduleKeyword | importKeyword | assignment }
 assignment { AssignOp (atom | special | Block) }
 
 atom {
-  Reference | TypeName | Keyword | Modifier | Boolean | Null |
+  ImportExpression | Reference | TypeName | Keyword | Modifier | Boolean | Null |
   Number | String | Character | Operator | Attribute | PropertyAccess |
   ParenthesizedExpression | BracketExpression | comma | colon | dot | Dollar | Bang | NegatedOperator
 }
 
+ImportExpression { importKeyword !call ParenthesizedExpression }
 Reference { VariableName suffix? }
 suffix { TemplateArguments (!call ArgList)? | !call ArgList }
 TemplateArguments {
