@@ -28,8 +28,7 @@ ObjectBody {
        Misplaced<ControlStatement> | Misplaced<WorkerDeclaration> | Misplaced<AssignmentStatement>)* "}"
 }
 ObjectField {
-  typePrimary ((UnionOp | IntersectionOp) typePrimary)* (kw<"key"> Parentheses)?
-    VariableName (assignment | ";") |
+  descriptor (kw<"key"> Parentheses)? VariableName (assignment | ";") |
   Star typePrimary ";"
 }
 AssignmentStatement { reference Operator? assignment }
@@ -46,8 +45,8 @@ MatchClause { (part | MappingConstructor | kw<"if">)+ Arrow Block }
 
 ImportDeclaration { kw<"import"> part+ ";" }
 Annotation { "@" name (!annotation ":" name)? (!annotation "{" nested* "}")? }
-VariableDeclaration {
-  FunctionType (OptionalOp | Brackets)* ((UnionOp | IntersectionOp) typePrimary)*
+VariableDeclaration[@dynamicPrecedence=2] {
+  (FunctionType typeSuffix* | typeHead<initialType> (typeSuffix+ | typeJoin)) typeJoin*
   VariableName (assignment | ";")
 }
 FunctionDefinition { kw<"function"> name Parentheses signature }
@@ -86,20 +85,26 @@ special { kw<"service"> | Arrow | Modifier | ControlKeyword | kw<"on"> | kw<"ret
   Annotation }
 FunctionType { kw<"function"> (!suffix Parentheses (!suffix functionReturn)?)? ~binding }
 functionReturn[@name=ReturnType] {
-  kw<"returns"> Annotation* Modifier* typePrimary (!suffix (UnionOp | IntersectionOp) typePrimary)*
+  kw<"returns"> Annotation* Modifier* descriptor
 }
-typePrimary {
-  (String | Number | Boolean | (VariableName | BuiltinType) (!suffix ":" name)? ~reference | Parentheses | Brackets | RecordType |
-   FunctionType) (!suffix Brackets | !suffix OptionalOp | !suffix TypeArguments)*
+descriptor { typePrimary typeJoin* }
+typeJoin { !suffix (UnionOp | IntersectionOp) Modifier* typePrimary }
+typePrimary { (typeHead<TypeName> | FunctionType) typeSuffix* }
+typeHead<ref> {
+  (String | Number | Boolean | (ref | BuiltinType) (~typed ":" (TypeName | BuiltinType))? ~reference |
+   Parentheses | Brackets | RecordType) ~typed
 }
+typeSuffix { !suffix Brackets | !suffix OptionalOp | !suffix TypeArguments }
 FunctionExpression { FunctionType (Block | Arrow) }
-TypeArguments { OpenAngle typePrimary (("," | UnionOp | IntersectionOp) typePrimary)* CloseAngle }
-part { atom | UnionOp }
+TypeArguments[@dynamicPrecedence=1] {
+  ~typed OpenAngle Modifier* descriptor ("," Modifier* descriptor)* CloseAngle
+}
+part { atom ~typed | UnionOp }
 atom {
-  VariableName | BuiltinType | Keyword | Boolean | Number | String | Template | NaturalExpression |
-  Parentheses | Brackets | RecordType | QueryKeyword | ActionKeyword |
+  VariableName | BuiltinType (~typed TypeArguments)? ~typed | Keyword | Boolean | Number |
+  String | Template | NaturalExpression | Parentheses | Brackets | RecordType | QueryKeyword | ActionKeyword |
   Operator | Star | OptionalOp | IntersectionOp | Slash | "." | "," | ":" |
-  OpenAngle (!suffix FunctionType CloseAngle)? | CloseAngle
+  OpenAngle | CloseAngle
 }
 RecordType { kw<"record"> ("{|" Field* "|}" | "{" Field* "}") }
 Field { (part | Modifier | Annotation | FunctionType)+ (assignment | ";") }
@@ -110,8 +115,9 @@ nested { FunctionType | kw<"remote"> | kw<"let"> | part | MappingConstructor | s
   kw<"type"> | kw<"from"> | kw<"select"> | kw<"collect"> | kw<"resource"> | kw<"return"> }
 name { kw<"select"> | kw<"collect"> | VariableName | Keyword | BuiltinType | QueryKeyword |
   ActionKeyword }
-VariableName { ~binding identifier }
+VariableName { ~binding identifier ~typed }
 TypeName { identifier }
+initialType[@name=TypeName, @dynamicPrecedence=-1] { identifier ~typed }
 
 Boolean { kw<"true"> | kw<"false"> }
 kw<word> { @specialize[@name={word}]<identifier, word> }
