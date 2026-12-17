@@ -59,18 +59,18 @@ statement {
   Assignment | CallStatement
 }
 Assignment { designator AssignOp expression }
-CallStatement { designator }
+CallStatement { designator | InheritedKw }
 GotoStatement { GotoKw label }
-LabeledStatement { label ":" statement }
-IfStatement { IfKw expression ThenKw statement (!otherwise ElseKw statement)? }
-ForStatement { ForKw VariableName (AssignOp expression (ToKw | DowntoKw) expression | InKw expression) DoKw statement }
-WhileStatement { WhileKw expression DoKw statement }
+LabeledStatement { label ":" statement? }
+IfStatement { IfKw expression ThenKw statement? (!otherwise ElseKw statement?)? }
+ForStatement { ForKw VariableName (AssignOp expression (ToKw | DowntoKw) expression | InKw expression) DoKw statement? }
+WhileStatement { WhileKw expression DoKw statement? }
 RepeatStatement { RepeatKw statements UntilKw expression }
-WithStatement { WithKw expressions DoKw statement }
+WithStatement { WithKw expressions DoKw statement? }
 CaseStatement { CaseKw expression OfKw CaseArm (";" CaseArm)* ";"? ((ElseKw | OtherwiseKw) statements)? EndKw }
-CaseArm { range ("," range)* ":" statement }
+CaseArm { range ("," range)* ":" statement? }
 TryStatement { TryKw statements (FinallyKw statements | ExceptKw (Handler (";" Handler)* ";"? (ElseKw statements)? | statements)) EndKw }
-Handler { OnKw (Definition ":")? TypeName DoKw statement }
+Handler { OnKw (Definition ":")? TypeName DoKw statement? }
 RaiseStatement { RaiseKw expression? }
 
 expressions { expression ("," expression)* }
@@ -101,7 +101,8 @@ Argument { expression (":" expression (":" expression)?)? }
   LineComment { "//" ![\r\n]* }
   String { "'" (!['\r\n] | "''")* "'" }
   integer { "$" $[0-9a-fA-F]+ | "&" $[0-7]+ | "%" $[01]+ | @digit+ }
-  Number { integer | @digit+ ("." @digit+)? ($[eE] $[+\-]? @digit+)? }
+  exponent { $[eE] $[+\-]? @digit+ }
+  Number { integer | @digit+ ("." @digit+ exponent? | "."? exponent) }
   Character { "#" integer }
   AssignOp { ":=" | "+=" | "-=" | "*=" | "/=" }
   CompareOp { "<" | ">" | "<=" | ">=" | "<>" }

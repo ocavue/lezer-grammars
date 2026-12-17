@@ -91,6 +91,8 @@ export function specialize(value: unknown, stack: unknown): number {
   const term = keywords.get(String(value).toLowerCase())
   if (term === undefined) return -1
   if (
+    term === terms.ForwardKw ||
+    term === terms.ExternalKw ||
     term === terms.Accessor ||
     term === terms.Modifier ||
     term === terms.Visibility ||
