@@ -3,24 +3,38 @@
 @skip { space | Comment | Continuation }
 
 separator { newline | ";" }
-Expression { Assignment | replacements }
-Assignment { replacements (assignOp lineBreak* replacements)+ }
-assignOp {
-  @specialize[@name=AssignOp]<Operator, "=" | ":=" | "^=" | "^:=" | "+=" | "-=" | "*=" | "/=" | "//=">
-}
+Expression { Assignment | postfix }
+Assignment { postfix (assignOp lineBreak* postfix)+ }
+assignOp { @specialize[@name=AssignOp]<Operator, "=" | ":=" | "^=" | "^:="> }
 
-replacements { rules<value> | ReplaceAll }
-ReplaceAll { rules<value> (replaceOp lineBreak* rules<terms>)+ }
+postfix { applyTo | Postfix }
+Postfix { applyTo (postfixOp lineBreak* applyTo)+ }
+postfixOp { @specialize[@name=Operator]<Operator, "//"> }
+
+applyTo { updates | ApplyTo }
+ApplyTo { updates (applyOp lineBreak* updates)+ }
+applyOp { @specialize[@name=AssignOp]<Operator, "//="> }
+
+updates { replacements<value> | update }
+update[@name=Assignment] { replacements<value> (updateOp lineBreak* replacements<terms>)+ }
+updateOp { @specialize[@name=AssignOp]<Operator, "+=" | "-=" | "*=" | "/="> }
+
+replacements<left> { rules<left> | ReplaceAll<left> }
+ReplaceAll<left> { rules<left> (replaceOp lineBreak* rules<terms>)+ }
 replaceOp { @specialize[@name=ReplaceOp]<Operator, "/." | "//."> }
 
 rules<left> { left | Rule<left> }
 Rule<left> { left (ruleOp lineBreak* terms)+ }
 ruleOp { @specialize[@name=RuleOp]<Operator, "->" | ":>" | "→"> }
-terms { term+ }
-value { terms | Function (Arguments | Part)* term* }
-Function { replacements @specialize[@name=FunctionOp]<Operator, "&"> }
+terms { prefix* primary tail* }
+value { terms | Function (Arguments | Part)* tail* }
+Function { updates @specialize[@name=FunctionOp]<Operator, "&"> }
 
-term { Call | atom | Operator | unset | Span }
+primary { Call | atom | Span }
+prefix { (Operator | prefixOrSuffix) lineBreak* }
+tail { primary | prefixOrSuffix | repeated | unset | Operator lineBreak* prefix* primary }
+prefixOrSuffix { @specialize[@name=Operator]<Operator, "!" | "!!" | "++" | "--"> }
+repeated { @specialize[@name=Operator]<Operator, ".." | "..."> }
 Call { atom (Arguments | Part | Derivative)+ }
 Arguments { "[" body "]" }
 Part { "[" "[" body "]" "]" | "〚" body "〛" }
@@ -43,10 +57,9 @@ constant { @specialize[@name=Constant]<Symbol, "Pi" | "Infinity" | "Null" | "E" 
   Number
 }
 
-@external tokens comments from "./tokens.ts" { Comment }
+@external tokens trivia from "./tokens.ts" { space, Comment }
 
 @tokens {
-  space { $[ \t\u{B}\u{C}\u{a0}\u{feff}]+ }
   newline { $[\r\n]+ }
   Continuation { "\\" "\r"? "\n" }
   letter { @asciiLetter | "$" | $[\u{c0}-\u{d6}\u{d8}-\u{f6}\u{f8}-\u{1fff}\u{2100}-\u{218f}\u{3040}-\u{d7ff}\u{e000}-\u{fdff}] |

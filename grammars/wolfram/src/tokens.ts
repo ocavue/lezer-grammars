@@ -14,6 +14,10 @@ import {
   CR,
   TAB,
   SPACE,
+  VT,
+  FF,
+  NBSP,
+  BOM,
   RIGHT_BRACKET,
   RIGHT_BRACE,
   PLUS,
@@ -21,7 +25,18 @@ import {
   BACKTICK,
 } from './unicode.ts'
 
-export const comments: ExternalTokenizer = new ExternalTokenizer((input) => {
+function space(code: number): boolean {
+  return (
+    code === SPACE || code === TAB || code === VT || code === FF || code === NBSP || code === BOM
+  )
+}
+
+export const trivia: ExternalTokenizer = new ExternalTokenizer((input) => {
+  if (space(input.next)) {
+    while (space(input.next)) input.advance()
+    input.acceptToken(terms.space)
+    return
+  }
   if (input.next !== OPEN || input.peek(1) !== STAR) return
   input.advance(2)
   let depth = 1
@@ -110,7 +125,7 @@ export const numbers: ExternalTokenizer = new ExternalTokenizer((input) => {
 function beforeTrivia(input: InputStream): number {
   let offset = -1
   while (true) {
-    while (input.peek(offset) === SPACE || input.peek(offset) === TAB) offset--
+    while (space(input.peek(offset))) offset--
     if (input.peek(offset) !== CLOSE || input.peek(offset - 1) !== STAR) return input.peek(offset)
     offset -= 2
     let depth = 1

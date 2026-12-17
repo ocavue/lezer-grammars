@@ -15,3 +15,7 @@ export const RIGHT_BRACE = 125
 export const PLUS = 43
 export const MINUS = 45
 export const BACKTICK = 96
+export const VT = 11
+export const FF = 12
+export const NBSP = 160
+export const BOM = 65279
