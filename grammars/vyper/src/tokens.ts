@@ -1,7 +1,7 @@
 import { ContextTracker, ExternalTokenizer, type InputStream } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { SPACE, TAB, HASH, LF, CR } from './unicode.ts'
+import { SPACE, TAB, HASH, LF, CR, COLON, EQUAL } from './unicode.ts'
 
 interface Level {
   parent: Level | null
@@ -31,6 +31,7 @@ export const context: ContextTracker<Layout> = new ContextTracker<Layout>({
   hash: ({ level, nesting }) => Math.imul(level.hash, 31) + nesting,
   shift(state, term, _stack, input) {
     const { level, nesting } = state
+    if (term === terms.newline && nesting) return { level, nesting: 0 }
     if (term === terms.indent) {
       const { column } = indentation(input)
       if (column > level.column)
@@ -48,6 +49,16 @@ export const context: ContextTracker<Layout> = new ContextTracker<Layout>({
   },
 })
 
+function startsDeclaration(input: InputStream, offset: number) {
+  while (input.peek(offset) === SPACE || input.peek(offset) === TAB) offset++
+  if (!/[a-z_]/i.test(String.fromCharCode(input.peek(offset)))) return false
+  do {
+    offset++
+  } while (/\w/.test(String.fromCharCode(input.peek(offset))))
+  while (input.peek(offset) === SPACE || input.peek(offset) === TAB) offset++
+  return input.peek(offset) === COLON && input.peek(offset + 1) !== EQUAL
+}
+
 export const layout: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     const { level, nesting } = stack.context as Layout
@@ -56,18 +67,22 @@ export const layout: ExternalTokenizer = new ExternalTokenizer(
       else if (level.parent) input.acceptToken(terms.dedent)
       return
     }
-    if (nesting) {
-      if (input.next === LF || input.next === CR) {
-        input.advance()
-        input.acceptToken(terms.softBreak)
-      }
+    if (input.next === LF || input.next === CR) {
+      const width = input.next === CR && input.peek(1) === LF ? 2 : 1
+      const recover =
+        nesting > 0 &&
+        startsDeclaration(input, width) &&
+        (stack.canShift(terms.rs) || stack.canShift(terms.newline))
+      input.advance(width)
+      input.acceptToken(nesting && !recover ? terms.softBreak : terms.newline)
       return
     }
+    if (nesting) return
     const prev = input.peek(-1)
     if (prev !== LF && prev !== CR) return
     const { column, offset, ch } = indentation(input)
     if (ch === HASH || ch === LF || ch === CR || ch === -1) return
-    if (column < level.column) input.acceptToken(terms.dedent)
+    if (column < level.column && stack.canShift(terms.dedent)) input.acceptToken(terms.dedent)
     else if (column > level.column && stack.canShift(terms.indent)) {
       input.advance(offset)
       input.acceptToken(terms.indent)

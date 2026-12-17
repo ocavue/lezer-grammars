@@ -1,11 +1,11 @@
 @top Module { (declaration | newline)* }
 
 @context context from "./tokens.ts"
-@external tokens layout from "./tokens.ts" { indent, dedent, eof, softBreak }
+@external tokens layout from "./tokens.ts" { indent, dedent, eof, newline, softBreak }
 @skip { space | Comment | softBreak | continuation }
 
 declaration {
-  FunctionDef | EventDef | StructDef | FlagDef | InterfaceDef | simple end
+  FunctionDef | EventDef | StructDef | FlagDef | InterfaceDef | (ModuleDeclaration | simple) end
 }
 statement { If | For | simple end }
 end { newline | eof }
@@ -26,13 +26,13 @@ If { IfKeyword expr Block (ElifKeyword expr Block)* (ElseKeyword Block)? }
 For { ForKeyword Definition (":" Type)? InKeyword expr Block }
 
 simple {
-  Import | ImportFrom | ModuleDeclaration | AnnAssign | Assign | AugAssign |
+  Import | ImportFrom | AnnAssign | Assign | AugAssign |
   Return | Log | Assert | Raise | Break | Continue | Pass | Expr
 }
 Import { ImportKeyword path (AsKeyword Definition)? }
 ImportFrom { FromKeyword ("."+ path? | path) ImportKeyword VariableName (AsKeyword Definition)? }
 path { VariableName ("." Property)* }
-ModuleDeclaration { (UsesKeyword | InitializesKeyword | ImplementsKeyword | ExportsKeyword) ":" expr }
+ModuleDeclaration[@dynamicPrecedence=1] { (UsesKeyword | InitializesKeyword | ImplementsKeyword | ExportsKeyword) ":" expr }
 AnnAssign { VariableName ":" Type (AssignOp expr)? }
 Assign { sequence AssignOp sequence }
 AugAssign { expr UpdateOp expr }
@@ -45,9 +45,10 @@ Continue { ContinueKeyword }
 Pass { PassKeyword }
 Expr { expr }
 
-Type { TypeName ("." TypeName)* (ls list<typeArg> rs | lp list<Type> rp)* | lp list<Type> rp }
-typeArg { Type | Number | typeBinary }
-typeBinary[@name=BinOp] { typeArg !add AddOp typeArg | typeArg !mul MulOp typeArg | typeArg !power PowerOp typeArg }
+Type { TypeName ("." TypeName)* (ls list<typeArg> rs | lp list<Type> rp)* | lp list<typeArg> rp }
+typeArg { Type | Number | typeBinary | typeUnary }
+typeBinary[@name=BinOp] { binary<typeArg> }
+typeUnary[@name=UnaryOp] { (AddOp | BitNot) !unary typeArg }
 TypeName { id }
 Definition { id }
 VariableName { id }
@@ -64,10 +65,11 @@ Tuple { expr "," list<expr> }
 }
 
 expr {
-  VariableName | Number | String | Boolean | Ellipsis | List | Dict |
+  VariableName | Number | Str | Boolean | Ellipsis | List | Dict |
   ParenthesizedExpression | Call | Attribute | Subscript | UnaryOp | BinOp |
   Compare | BoolOp | IfExp | ExtCall | StaticCall
 }
+Str { String+ }
 ParenthesizedExpression { lp sequence? rp }
 List { ls list<expr> rs }
 Dict { lb list<Pair> rb }
@@ -83,14 +85,15 @@ Binding { VariableName BindOp expr }
 ExtCall { ExtcallKeyword !unary expr }
 StaticCall { StaticcallKeyword !unary expr }
 UnaryOp { (AddOp | BitNot) !unary expr | NotKeyword !negation expr }
-BinOp {
-  expr !power PowerOp expr |
-  expr !mul MulOp expr |
-  expr !add AddOp expr |
-  expr !shift ShiftOp expr |
-  expr !bitAnd "&" expr |
-  expr !bitXor "^" expr |
-  expr !bitOr "|" expr
+BinOp { binary<expr> }
+binary<value> {
+  value !power PowerOp value |
+  value !mul MulOp value |
+  value !add AddOp value |
+  value !shift ShiftOp value |
+  value !bitAnd "&" value |
+  value !bitXor "^" value |
+  value !bitOr "|" value
 }
 Compare { expr !compare (CompareOp | NotKeyword? InKeyword) expr }
 BoolOp { expr !and AndKeyword expr | expr !or OrKeyword expr }
@@ -100,8 +103,7 @@ Boolean { @specialize<id,"True"> | @specialize<id,"False"> }
 @tokens {
   "." "," ":" "@" "&" "|" "^"
   space { $[ \t\u{c}]+ }
-  newline { "\r\n" | $[\r\n] }
-  continuation { "\\" newline }
+  continuation { "\\" ("\r\n" | $[\r\n]) }
   Comment { "#" ![\r\n]* }
   id { $[a-zA-Z_] $[a-zA-Z_0-9]* }
   digits { @digit ("_"? @digit)* }
@@ -151,10 +153,10 @@ InKeyword[@name=in] { @specialize<id, "in"> }
 ImportKeyword[@name=import] { @specialize<id, "import"> }
 FromKeyword[@name=from] { @specialize<id, "from"> }
 AsKeyword[@name=as] { @specialize<id, "as"> }
-UsesKeyword[@name=uses] { @specialize<id, "uses"> }
-InitializesKeyword[@name=initializes] { @specialize<id, "initializes"> }
-ImplementsKeyword[@name=implements] { @specialize<id, "implements"> }
-ExportsKeyword[@name=exports] { @specialize<id, "exports"> }
+UsesKeyword[@name=uses] { @extend<id, "uses"> }
+InitializesKeyword[@name=initializes] { @extend<id, "initializes"> }
+ImplementsKeyword[@name=implements] { @extend<id, "implements"> }
+ExportsKeyword[@name=exports] { @extend<id, "exports"> }
 ReturnKeyword[@name=return] { @specialize<id, "return"> }
 LogKeyword[@name=log] { @specialize<id, "log"> }
 AssertKeyword[@name=assert] { @specialize<id, "assert"> }
