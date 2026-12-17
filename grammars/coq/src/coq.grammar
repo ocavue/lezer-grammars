@@ -8,16 +8,25 @@ Statement { (Attribute | Modifier)* (Declaration | Command) }
 Attribute { "#[" bracketsPart* "]" }
 Declaration { DeclarationKeyword (DefinitionName | Parens | Braces) part* "." }
 DefinitionName { identifier }
-Command { (SetCommand | head) part* "." }
+Command { (SetCommand | ReductionExpression | head) part* "." }
 ProofBlock { openBrace item* "}" }
 
-head { ReductionExpression | MatchExpression | atom | Parens | Brackets }
+head { (Eval | ";") (!flags ReductionExpression)? | MatchExpression | atom | Parens | Brackets }
 part { In | term }
-term { head | Attribute | Braces | Modifier | DeclarationKeyword }
+term { head | nestedReduction | Attribute | Braces | Modifier | DeclarationKeyword }
+Match { matchToken }
 MatchExpression { (Match | tacticMatch) term matchPart* EndMatch }
 tacticMatch[@name=Match,@dynamicPrecedence=1] { @extend<identifier, "lazymatch" | "multimatch"> }
-ReductionExpression {
-  Reduction (ReductionFlag | !flags Brackets | @extend[@name=Operator]<Operator, "-"> Brackets)*
+ReductionExpression[@dynamicPrecedence=1] { Reduction flag* }
+Reduction { @extend<identifier, "lazy" | "cbv" | "cbn"> }
+nestedReduction[@name=ReductionExpression,@dynamicPrecedence=-1] {
+  Reduction flag+
+}
+flag {
+  !flags ReductionFlag | !flags Brackets | @extend[@name=Operator]<Operator, "-"> Brackets
+}
+ReductionFlag {
+  matchToken | fixToken | flagName
 }
 @precedence { flags }
 Parens { openParen parensPart* ")" }
@@ -30,17 +39,18 @@ bracketsPart { part }
 bracesPart { part }
 projectionPart { part }
 atom {
-  VariableName | Keyword | Tactic | Sort | Number | String |
-  Field | Projection | Operator | "," | ";" | ":"
+  VariableName | fixKeyword | Keyword | Tactic | Sort | Number | String |
+  Field | Projection | Operator | "," | ":"
 }
-VariableName { identifier }
+VariableName { identifier | flagName }
+fixKeyword[@name=Keyword] { fixToken }
 Projection { openProjection projectionPart* ")" | openIndex projectionPart* "]" }
 
 @context nesting from "./tokens.ts"
 @external tokens comments from "./tokens.ts" { Comment }
 @external tokens markers from "./tokens.ts" { Bullet, GoalSelector }
 @external specialize { identifier } specialize from "./tokens.ts" {
-  SetCommand[@name=Keyword], Reduction, ReductionFlag, Match, In, EndMatch, Modifier, DeclarationKeyword, Keyword, Tactic, Sort
+  SetCommand[@name=Keyword], Eval[@name=Keyword], matchToken, fixToken, flagName, In, EndMatch, Modifier, DeclarationKeyword, Keyword, Tactic, Sort
 }
 
 @tokens {
