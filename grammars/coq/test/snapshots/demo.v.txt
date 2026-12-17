@@ -1,0 +1,167 @@
+ 1 │ Module Counters.
+   │ └────┤ └──────┤└─ "." · punctuation
+   │      │        └── VariableName · variableName
+   │      └─────────── Keyword · keyword
+   │                   in Document › Statement › Command
+ 2 │
+ 3 │ Inductive counter : Type :=
+   │ └───────┤ └─────┤ │ └──┤ └┴─ Operator · operator
+   │         │       │ │    └──── Sort · typeName
+   │         │       │ └───────── ":" · punctuation
+   │         │       └─────────── DefinitionName · variableName.definition
+   │         └─────────────────── DeclarationKeyword · keyword
+   │                              in Document › Statement › Declaration
+ 4 │ | zero
+   │ │ └──┴─ VariableName · variableName
+   │ └────── Operator · operator
+   │         in Document › Statement › Declaration
+ 5 │ | tick (previous : counter).
+   │ │ └──┤ │└──────┤ │ └─────┤│└─ "." · punctuation             in Document › Statement › Declaration
+   │ │    │ │       │ │       │└── ")" · punctuation             in Document › Statement › Declaration › Parens
+   │ │    │ │       │ │       └─── VariableName · variableName   in Document › Statement › Declaration › Parens
+   │ │    │ │       │ └─────────── ":" · punctuation             in Document › Statement › Declaration › Parens
+   │ │    │ │       └───────────── VariableName · variableName   in Document › Statement › Declaration › Parens
+   │ │    │ └───────────────────── "(" · punctuation             in Document › Statement › Declaration › Parens
+   │ │    └─────────────────────── VariableName · variableName   in Document › Statement › Declaration
+   │ └──────────────────────────── Operator · operator           in Document › Statement › Declaration
+ 6 │
+ 7 │ Fixpoint total (c : counter) : nat :=
+   │ └──────┤ └───┤ ││ │ └─────┤│ │ └─┤ └┴─ Operator · operator                        in Document › Statement › Declaration
+   │        │     │ ││ │       ││ │   └──── VariableName · variableName                in Document › Statement › Declaration
+   │        │     │ ││ │       ││ └──────── ":" · punctuation                          in Document › Statement › Declaration
+   │        │     │ ││ │       │└────────── ")" · punctuation                          in Document › Statement › Declaration › Parens
+   │        │     │ ││ │       └─────────── VariableName · variableName                in Document › Statement › Declaration › Parens
+   │        │     │ ││ └─────────────────── ":" · punctuation                          in Document › Statement › Declaration › Parens
+   │        │     │ │└───────────────────── VariableName · variableName                in Document › Statement › Declaration › Parens
+   │        │     │ └────────────────────── "(" · punctuation                          in Document › Statement › Declaration › Parens
+   │        │     └──────────────────────── DefinitionName · variableName.definition   in Document › Statement › Declaration
+   │        └────────────────────────────── DeclarationKeyword · keyword               in Document › Statement › Declaration
+ 8 │   match c with
+   │   └───┤ │ └──┴─ Keyword · keyword
+   │       │ └────── VariableName · variableName
+   │       └──────── Match · keyword
+   │                 in Document › Statement › Declaration › MatchExpression
+ 9 │   | zero => 0
+   │   │ └──┤ └┤ └─ Number · number
+   │   │    │  └─── Operator · operator
+   │   │    └────── VariableName · variableName
+   │   └─────────── Operator · operator
+   │                in Document › Statement › Declaration › MatchExpression
+10 │   | tick rest => S (total rest)
+   │   │ └──┤ └──┤ └┤ │ │└───┤ └──┤└─ ")" · punctuation             in Document › Statement › Declaration › MatchExpression › Parens
+   │   │    │    │  │ │ │    │    └── VariableName · variableName   in Document › Statement › Declaration › MatchExpression › Parens
+   │   │    │    │  │ │ │    └─────── VariableName · variableName   in Document › Statement › Declaration › MatchExpression › Parens
+   │   │    │    │  │ │ └──────────── "(" · punctuation             in Document › Statement › Declaration › MatchExpression › Parens
+   │   │    │    │  │ └────────────── VariableName · variableName   in Document › Statement › Declaration › MatchExpression
+   │   │    │    │  └──────────────── Operator · operator           in Document › Statement › Declaration › MatchExpression
+   │   │    │    └─────────────────── VariableName · variableName   in Document › Statement › Declaration › MatchExpression
+   │   │    └──────────────────────── VariableName · variableName   in Document › Statement › Declaration › MatchExpression
+   │   └───────────────────────────── Operator · operator           in Document › Statement › Declaration › MatchExpression
+11 │   end.
+   │   └─┤└─ "." · punctuation    in Document › Statement › Declaration
+   │     └── EndMatch · keyword   in Document › Statement › Declaration › MatchExpression
+12 │
+13 │ Fixpoint double (c : counter) : counter :=
+   │ └──────┤ └────┤ ││ │ └─────┤│ │ └─────┤ └┴─ Operator · operator                        in Document › Statement › Declaration
+   │        │      │ ││ │       ││ │       └──── VariableName · variableName                in Document › Statement › Declaration
+   │        │      │ ││ │       ││ └──────────── ":" · punctuation                          in Document › Statement › Declaration
+   │        │      │ ││ │       │└────────────── ")" · punctuation                          in Document › Statement › Declaration › Parens
+   │        │      │ ││ │       └─────────────── VariableName · variableName                in Document › Statement › Declaration › Parens
+   │        │      │ ││ └─────────────────────── ":" · punctuation                          in Document › Statement › Declaration › Parens
+   │        │      │ │└───────────────────────── VariableName · variableName                in Document › Statement › Declaration › Parens
+   │        │      │ └────────────────────────── "(" · punctuation                          in Document › Statement › Declaration › Parens
+   │        │      └──────────────────────────── DefinitionName · variableName.definition   in Document › Statement › Declaration
+   │        └─────────────────────────────────── DeclarationKeyword · keyword               in Document › Statement › Declaration
+14 │   match c with
+   │   └───┤ │ └──┴─ Keyword · keyword
+   │       │ └────── VariableName · variableName
+   │       └──────── Match · keyword
+   │                 in Document › Statement › Declaration › MatchExpression
+15 │   | zero => zero
+   │   │ └──┤ └┤ └──┴─ VariableName · variableName
+   │   │    │  └────── Operator · operator
+   │   │    └───────── VariableName · variableName
+   │   └────────────── Operator · operator
+   │                   in Document › Statement › Declaration › MatchExpression
+16 │   | tick rest => tick (tick (double rest))
+   │   │ └──┤ └──┤ └┤ └──┤ │└──┤ │└────┤ └──┤│└─ ")" · punctuation             in Document › Statement › Declaration › MatchExpression › Parens
+   │   │    │    │  │    │ │   │ │     │    │└── ")" · punctuation             in Document › Statement › Declaration › MatchExpression › Parens › Parens
+   │   │    │    │  │    │ │   │ │     │    └─── VariableName · variableName   in Document › Statement › Declaration › MatchExpression › Parens › Parens
+   │   │    │    │  │    │ │   │ │     └──────── VariableName · variableName   in Document › Statement › Declaration › MatchExpression › Parens › Parens
+   │   │    │    │  │    │ │   │ └────────────── "(" · punctuation             in Document › Statement › Declaration › MatchExpression › Parens › Parens
+   │   │    │    │  │    │ │   └──────────────── VariableName · variableName   in Document › Statement › Declaration › MatchExpression › Parens
+   │   │    │    │  │    │ └──────────────────── "(" · punctuation             in Document › Statement › Declaration › MatchExpression › Parens
+   │   │    │    │  │    └────────────────────── VariableName · variableName   in Document › Statement › Declaration › MatchExpression
+   │   │    │    │  └─────────────────────────── Operator · operator           in Document › Statement › Declaration › MatchExpression
+   │   │    │    └────────────────────────────── VariableName · variableName   in Document › Statement › Declaration › MatchExpression
+   │   │    └─────────────────────────────────── VariableName · variableName   in Document › Statement › Declaration › MatchExpression
+   │   └──────────────────────────────────────── Operator · operator           in Document › Statement › Declaration › MatchExpression
+17 │   end.
+   │   └─┤└─ "." · punctuation    in Document › Statement › Declaration
+   │     └── EndMatch · keyword   in Document › Statement › Declaration › MatchExpression
+18 │
+19 │ Lemma total_double : forall c, total (double c) = total c + total c.
+   │ └───┤ └──────────┤ │ └────┤ ││ └───┤ │└────┤ ││ │ └───┤ │ │ └───┤ │└─ "." · punctuation                          in Document › Statement › Declaration
+   │     │            │ │      │ ││     │ │     │ ││ │     │ │ │     │ └── VariableName · variableName                in Document › Statement › Declaration
+   │     │            │ │      │ ││     │ │     │ ││ │     │ │ │     └──── VariableName · variableName                in Document › Statement › Declaration
+   │     │            │ │      │ ││     │ │     │ ││ │     │ │ └────────── Operator · operator                        in Document › Statement › Declaration
+   │     │            │ │      │ ││     │ │     │ ││ │     │ └──────────── VariableName · variableName                in Document › Statement › Declaration
+   │     │            │ │      │ ││     │ │     │ ││ │     └────────────── VariableName · variableName                in Document › Statement › Declaration
+   │     │            │ │      │ ││     │ │     │ ││ └──────────────────── Operator · operator                        in Document › Statement › Declaration
+   │     │            │ │      │ ││     │ │     │ │└────────────────────── ")" · punctuation                          in Document › Statement › Declaration › Parens
+   │     │            │ │      │ ││     │ │     │ └─────────────────────── VariableName · variableName                in Document › Statement › Declaration › Parens
+   │     │            │ │      │ ││     │ │     └───────────────────────── VariableName · variableName                in Document › Statement › Declaration › Parens
+   │     │            │ │      │ ││     │ └─────────────────────────────── "(" · punctuation                          in Document › Statement › Declaration › Parens
+   │     │            │ │      │ ││     └───────────────────────────────── VariableName · variableName                in Document › Statement › Declaration
+   │     │            │ │      │ │└─────────────────────────────────────── "," · punctuation                          in Document › Statement › Declaration
+   │     │            │ │      │ └──────────────────────────────────────── VariableName · variableName                in Document › Statement › Declaration
+   │     │            │ │      └────────────────────────────────────────── Keyword · keyword                          in Document › Statement › Declaration
+   │     │            │ └───────────────────────────────────────────────── ":" · punctuation                          in Document › Statement › Declaration
+   │     │            └─────────────────────────────────────────────────── DefinitionName · variableName.definition   in Document › Statement › Declaration
+   │     └──────────────────────────────────────────────────────────────── DeclarationKeyword · keyword               in Document › Statement › Declaration
+20 │ Proof.
+   │ └───┤└─ "." · punctuation
+   │     └── Keyword · keyword
+   │         in Document › Statement › Command
+21 │   intro c. induction c as [|rest IH].
+   │   └───┤ ││ └───────┤ │ └┤ ││└──┤ └┤│└─ "." · punctuation             in Document › Statement › Command
+   │       │ ││         │ │  │ ││   │  │└── "]" · punctuation             in Document › Statement › Command › Brackets
+   │       │ ││         │ │  │ ││   │  └─── VariableName · variableName   in Document › Statement › Command › Brackets
+   │       │ ││         │ │  │ ││   └────── VariableName · variableName   in Document › Statement › Command › Brackets
+   │       │ ││         │ │  │ │└────────── Operator · operator           in Document › Statement › Command › Brackets
+   │       │ ││         │ │  │ └─────────── "[" · punctuation             in Document › Statement › Command › Brackets
+   │       │ ││         │ │  └───────────── Keyword · keyword             in Document › Statement › Command
+   │       │ ││         │ └──────────────── VariableName · variableName   in Document › Statement › Command
+   │       │ ││         └────────────────── Tactic · keyword              in Document › Statement › Command
+   │       │ │└──────────────────────────── "." · punctuation             in Document › Statement › Command
+   │       │ └───────────────────────────── VariableName · variableName   in Document › Statement › Command
+   │       └─────────────────────────────── Tactic · keyword              in Document › Statement › Command
+22 │   - reflexivity.
+   │   │ └─────────┤└─ "." · punctuation      in Document › Statement › Command
+   │   │           └── Tactic · keyword       in Document › Statement › Command
+   │   └────────────── Bullet · punctuation   in Document
+23 │   - simpl. rewrite IH.
+   │   │ └───┤│ └─────┤ └┤└─ "." · punctuation             in Document › Statement › Command
+   │   │     ││       │  └── VariableName · variableName   in Document › Statement › Command
+   │   │     ││       └───── Tactic · keyword              in Document › Statement › Command
+   │   │     │└───────────── "." · punctuation             in Document › Statement › Command
+   │   │     └────────────── Tactic · keyword              in Document › Statement › Command
+   │   └──────────────────── Bullet · punctuation          in Document
+24 │     rewrite <- plus_n_Sm. reflexivity.
+   │     └─────┤ └┤ └───────┤│ └─────────┤└─ "." · punctuation
+   │           │  │         ││           └── Tactic · keyword
+   │           │  │         │└────────────── "." · punctuation
+   │           │  │         └─────────────── VariableName · variableName
+   │           │  └───────────────────────── Operator · operator
+   │           └──────────────────────────── Tactic · keyword
+   │                                         in Document › Statement › Command
+25 │ Qed.
+   │ └─┤└─ "." · punctuation
+   │   └── Keyword · keyword
+   │       in Document › Statement › Command
+26 │
+27 │ End Counters.
+   │ └─┤ └──────┤└─ "." · punctuation
+   │   │        └── VariableName · variableName
+   │   └─────────── Keyword · keyword
+   │                in Document › Statement › Command
