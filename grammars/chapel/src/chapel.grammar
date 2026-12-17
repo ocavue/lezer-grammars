@@ -31,14 +31,17 @@ path { Identifier ("." (Property | "{" list<path> "}"))* (kw<"as"> Definition)? 
 ClassDeclaration { kw<"class"> TypeDefinition Inheritance? Block }
 RecordDeclaration { kw<"record"> TypeDefinition Inheritance? Block }
 Inheritance { ":" expr ("," expr)* }
-EnumDeclaration { kw<"enum"> TypeDefinition "{" list<Variable> "}" }
-VariableDeclaration { kind list<Variable> ";" }
-kind { kw<"var"> | kw<"const"> kw<"ref">? | kw<"ref"> | kw<"type"> | kw<"param"> }
-Variable { pattern TypeAnnotation? Initializer? }
+EnumDeclaration { kw<"enum"> TypeDefinition "{" list<Variable<value>> "}" }
+VariableDeclaration { (kind list<Variable<value>> | kw<"type"> list<Variable<typeValue>>) ";" }
+kind { kw<"var"> | kw<"const"> kw<"ref">? | kw<"ref"> | kw<"param"> }
+Variable<rhs> { pattern TypeAnnotation? Initializer<rhs>? }
 pattern { Definition | TuplePattern }
 TuplePattern { "(" list<pattern> ")" }
-TypeAnnotation { ":" kw<"sync">? expr }
-Initializer { "=" value }
+TypeAnnotation { ":" kw<"sync">? typeExpr }
+typeExpr { expr | preferredArrayType }
+typeValue { value | preferredArrayType }
+preferredArrayType[@dynamicPrecedence=1] { ArrayType ~typed }
+Initializer<rhs> { "=" rhs }
 
 ProcedureDeclaration { kw<"proc"> intent? name "="? signature }
 IteratorDeclaration { kw<"iter"> intent? name "="? signature }
@@ -48,14 +51,16 @@ name { (Identifier ".")* Definition }
 signature { ParamList? intent? TypeAnnotation? kw<"throws">? WhereClause? (body | ";") }
 WhereClause { kw<"where"> expr }
 ParamList { "(" list<Parameter>? ")" }
-Parameter { intent? pattern TypeAnnotation? ("..." value?)? Initializer? }
-intent { kw<"const"> (kw<"in"> | kw<"ref">)? | kw<"in"> | kw<"inout"> | kw<"out"> | kw<"ref"> | kw<"param"> | kw<"type"> }
+Parameter { valueIntent? formal<value> | kw<"type"> formal<typeValue> }
+formal<rhs> { pattern TypeAnnotation? ("..." value?)? Initializer<rhs>? }
+intent { valueIntent | kw<"type"> }
+valueIntent { kw<"const"> (kw<"in"> | kw<"ref">)? | kw<"in"> | kw<"inout"> | kw<"out"> | kw<"ref"> | kw<"param"> }
 
 body { Block | kw<"do"> statement }
 LoopStatement { loop iterand WithClause? body | BracketLoop Block | kw<"while"> expr body | kw<"do"> Block kw<"while"> expr ";" }
 loop { kw<"for"> kw<"param">? | kw<"forall"> | kw<"coforall"> | kw<"foreach"> }
 WithClause { kw<"with"> "(" list<TaskIntent> ")" }
-TaskIntent { (intent | kw<"var"> | (reduceOp | Identifier) kw<"reduce">) Variable }
+TaskIntent { (intent | kw<"var"> | (reduceOp | Identifier) kw<"reduce">) Variable<value> }
 TaskStatement {
   (kw<"begin"> | kw<"cobegin">) WithClause? statement |
   (kw<"sync"> | kw<"defer">) statement |
@@ -84,7 +89,7 @@ BracketLoop { "[" InExpression WithClause? "]" }
 
 expr {
   Identifier | Number | String | Boolean | Nil | TypeName | Query |
-  TupleExpression | ArrayExpression ~index ~call | DomainExpression | ArrayType |
+  TupleExpression | ArrayExpression ~index ~call | DomainExpression | arrayTypeValue |
   CallExpression<expr> | IndexExpression | MemberExpression<expr> | NewExpression |
   UnaryExpression | BinaryExpression | RangeExpression | ReductionExpression |
   CastExpression | ManagedType | ForallExpression | TryExpression
@@ -95,9 +100,10 @@ ArrayExpression { "[" (list<element> (";"+ list<element>)* ";"*)? "]" }
 element { value ("=>" value)? }
 ForallExpression { BracketLoop !array (expr | IfExpression) }
 TryExpression { kw<"try"> "!"? !array expr }
-ArrayType[@dynamicPrecedence=1] { ArrayExpression ~index ArrayType | ArrayExpression ~call elementType }
+arrayTypeValue[@dynamicPrecedence=-1] { ArrayType ~typed }
+ArrayType { ArrayExpression ~index ArrayType | ArrayExpression ~call elementType }
 elementType {
-  kw<"sync"> !array expr | ManagedType | Query | TypeName | Identifier | tupleType |
+  kw<"sync"> !array typeExpr | ManagedType | Query | TypeName | Identifier | tupleType |
   StarTupleType | CallExpression<elementType> | MemberExpression<elementType> | nilableType
 }
 tupleType[@name=TupleExpression] { "(" tupleElement "," list<tupleElement>? ")" }
