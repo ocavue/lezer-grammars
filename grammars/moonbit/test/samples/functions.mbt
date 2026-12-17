@@ -8,3 +8,10 @@ fn repeat() -> Unit {
     println(i)
   }
 }
+
+let fetch = async fn(a) { a }
+
+fn prepare() -> Unit {
+  let work = async fn(value : Int) -> Int { value + 1 }
+  ignore(work)
+}

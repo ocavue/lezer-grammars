@@ -63,7 +63,7 @@ declarationWord {
   mutKeyword | pubKeyword | privKeyword | readonlyKeyword |
   traitKeyword | structKeyword | enumKeyword | typeKeyword | deriveKeyword | andKeyword | letrecKeyword |
   proofLetKeyword | proofAssertKeyword | noraiseKeyword | withKeyword |
-  fnKeyword | declareKeyword | importKeyword
+  (asyncKeyword !body)? fnKeyword | declareKeyword | importKeyword
 }
 
 @precedence {
@@ -79,7 +79,7 @@ expr {
   MultilineString | Parens | Brackets | Block | CallExpression | MemberExpression |
   IndexExpression | UnaryExpression | ArrowExpression | BinaryExpression | MatchExpression | IfExpression
 }
-FunctionExpression { fnKeyword !body ParamList signature Block }
+FunctionExpression { (asyncKeyword !body)? fnKeyword !body ParamList signature Block }
 CallExpression { expr !access ArgList }
 IndexExpression { expr !access Index }
 MemberExpression { expr !access ("." | "::") (Block | Property | TypeName | Number | "_" | "..") }
