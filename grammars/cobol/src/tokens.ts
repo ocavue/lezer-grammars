@@ -86,14 +86,17 @@ function chars(input: InputStream, start: number, length: number) {
   return result
 }
 
+type Format = 'auto' | 'free' | 'fixed'
+
 interface Source {
-  mode: 'auto' | 'free' | 'fixed'
+  mode: Format
+  nextMode: Format
   quote: number
   column: number
   fixed: boolean
 }
 
-function format(input: InputStream, offset: number, length: number, current: Source['mode']) {
+function format(input: InputStream, offset: number, length: number, current: Format) {
   const mode = /^>>\s*source\s+(?:format\s+)?(?:is\s+)?(free|fixed)\b/i.exec(
     chars(input, offset, Math.min(length, 64)),
   )
@@ -101,12 +104,19 @@ function format(input: InputStream, offset: number, length: number, current: Sou
   return mode[1]?.toUpperCase() === 'FREE' ? 'free' : 'fixed'
 }
 
-function advance(source: Source, input: InputStream, length: number, mode: Source['mode']): Source {
-  let { column, fixed, quote } = source
-  for (let i = 0; i < length; i++) {
+function advance(
+  source: Source,
+  input: InputStream,
+  from: number,
+  to: number,
+  directiveFrom?: number,
+): Source {
+  let { column, fixed, quote, mode, nextMode } = source
+  for (let i = from; i < to; i++) {
     const c = input.peek(i)
     if (eol(c)) {
       if (column > 0 && column < 72) quote = 0
+      mode = nextMode
       column = 0
       fixed = true
     } else {
@@ -118,33 +128,39 @@ function advance(source: Source, input: InputStream, length: number, mode: Sourc
       column = Math.min(81, column + 1)
     }
   }
-  return { column, fixed, mode, quote }
+  if (directiveFrom !== undefined && directiveFrom < to) {
+    nextMode = format(input, directiveFrom, to - directiveFrom, nextMode)
+  }
+  return { column, fixed, mode, nextMode, quote }
 }
 
 const formatId = { auto: 0, fixed: 1, free: 2 }
 
 export const sourceContext: ContextTracker<Source> = new ContextTracker<Source>({
-  start: { mode: 'auto', quote: 0, column: 0, fixed: true },
-  hash({ column, fixed, mode, quote }) {
-    return ((column * 2 + Number(fixed)) * 3 + formatId[mode]) * 64 + quote
+  start: { mode: 'auto', nextMode: 'auto', quote: 0, column: 0, fixed: true },
+  hash({ column, fixed, mode, nextMode, quote }) {
+    const formats = formatId[mode] * 3 + formatId[nextMode]
+    return ((column * 2 + Number(fixed)) * 9 + formats) * 64 + quote
   },
   shift(source, term, stack, input) {
-    const length = stack.pos - input.pos
     return advance(
       source,
       input,
-      length,
-      term === terms.Directive && length > 0 ? format(input, 0, length, source.mode) : source.mode,
+      0,
+      stack.pos - input.pos,
+      term === terms.Directive ? 0 : undefined,
     )
   },
   reuse(source, node, _stack, input) {
-    let mode = source.mode
+    let offset = 0
     node.iterate({
       enter({ type, from, to }) {
-        if (type.id === terms.Directive) mode = format(input, from, to - from, mode)
+        if (type.id !== terms.Directive) return
+        source = advance(source, input, offset, to, from)
+        offset = to
       },
     })
-    return advance(source, input, node.length, mode)
+    return advance(source, input, offset, node.length)
   },
 })
 

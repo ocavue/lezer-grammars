@@ -10,6 +10,8 @@ move
 123456 to invoice-id.
 >>source format fixed
 000100     DISPLAY 123456.
->>source format free
+000200 >>SOURCE FORMAT FREE                                             SC1000.1
+MOVE
+123456 TO A.
 if flag = "Y" next
     sentence else display "No".
