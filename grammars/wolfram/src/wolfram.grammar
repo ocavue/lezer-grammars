@@ -1,0 +1,93 @@
+@top Document { (Expression? separator)* Expression? }
+
+@skip { space | Comment | Continuation }
+
+separator { newline | ";" }
+Expression { Assignment | postfix }
+Assignment { postfix (assignOp lineBreak* postfix)+ }
+assignOp { @specialize[@name=AssignOp]<Operator, "=" | ":=" | "^=" | "^:="> }
+
+postfix { applyTo | Postfix }
+Postfix { applyTo (postfixOp lineBreak* applyTo)+ }
+postfixOp { @specialize[@name=Operator]<Operator, "//"> }
+
+applyTo { updates | ApplyTo }
+ApplyTo { updates (applyOp lineBreak* updates)+ }
+applyOp { @specialize[@name=AssignOp]<Operator, "//="> }
+
+updates { replacements<value> | update }
+update[@name=Assignment] { replacements<value> (updateOp lineBreak* replacements<terms>)+ }
+updateOp { @specialize[@name=AssignOp]<Operator, "+=" | "-=" | "*=" | "/="> }
+
+replacements<left> { rules<left> | ReplaceAll<left> }
+ReplaceAll<left> { rules<left> (replaceOp lineBreak* rules<terms>)+ }
+replaceOp { @specialize[@name=ReplaceOp]<Operator, "/." | "//."> }
+
+rules<left> { left | Rule<left> }
+Rule<left> { left (ruleOp lineBreak* terms)+ }
+ruleOp { @specialize[@name=RuleOp]<Operator, "->" | ":>" | "→"> }
+terms { prefix* primary tail* }
+value { terms | Function (Arguments | Part)* tail* }
+Function { updates @specialize[@name=FunctionOp]<Operator, "&"> }
+
+primary { Call | atom | Span }
+prefix { (Operator | prefixOrSuffix) lineBreak* }
+tail { primary | prefixOrSuffix | repeated | unset | Operator lineBreak* prefix* primary }
+prefixOrSuffix { @specialize[@name=Operator]<Operator, "!" | "!!" | "++" | "--"> }
+repeated { @specialize[@name=Operator]<Operator, ".." | "..."> }
+Call { atom (Arguments | Part | Derivative)+ }
+Arguments { "[" body "]" }
+Part { "[" "[" body "]" "]" | "〚" body "〛" }
+List { "{" body "}" }
+Association { "<|" body "|>" }
+Group { "(" body ")" }
+body { (Expression? ("," | separator))* Expression? }
+
+atom {
+  Symbol | Pattern | Number | String | Slot | SlotSequence | Out |
+  List | Association | Group | bool | constant
+}
+bool { @specialize[@name=Boolean]<Symbol, "True" | "False"> }
+constant { @specialize[@name=Constant]<Symbol, "Pi" | "Infinity" | "Null" | "E" | "I" | "Automatic" | "All" | "None"> }
+
+@external tokens lineBreaks from "./tokens.ts" { lineBreak }
+
+@external tokens numbers from "./tokens.ts" {
+  unset[@name=Operator],
+  Number
+}
+
+@external tokens trivia from "./tokens.ts" { space, Comment }
+
+@tokens {
+  newline { $[\r\n]+ }
+  Continuation { "\\" "\r"? "\n" }
+  letter { @asciiLetter | "$" | $[\u{c0}-\u{d6}\u{d8}-\u{f6}\u{f8}-\u{1fff}\u{2100}-\u{218f}\u{3040}-\u{d7ff}\u{e000}-\u{fdff}] |
+           "\\[" @asciiLetter (@asciiLetter | @digit)* "]" }
+  name { letter (letter | @digit)* }
+  Symbol { "`"? name ("`" name)* }
+  Pattern { Symbol? ("_." | ("_" | "__" | "___") Symbol?) }
+  Slot { "#" (@digit+ | name)? }
+  SlotSequence { "##" @digit* }
+  Out { "%"+ | "%" @digit+ }
+  String { '"' (!["\\] | "\\" _)* '"' }
+  Span { ";;" }
+  Derivative { "'"+ }
+  Operator {
+    "=" | ":=" | "^=" | "^:=" | "+=" | "-=" | "*=" | "/=" | "//=" |
+    "×" | "÷" | "->" | ":>" | $[\u{2190}-\u{22ff}] |
+    $[+\-*/^!:<>?@&|~.\\] |
+    "==" | "===" | "=!=" | "!=" | "<=" | ">=" | "&&" | "||" | "!!" |
+    "++" | "--" | "**" | "<>" | "~~" | ".." | "..." | "::" |
+    "/." | "//." | "/;" | "/:" | "/@" | "//@" | "@@" | "@@@" | "@*" |
+    "//" | "/*" | "<<" | ">>" | ">>>"
+  }
+  "(" ")" "[" "]" "{" "}" "," ";" "<|" "|>" "〚" "〛"
+  @precedence { Pattern, Symbol, Operator }
+  @precedence { "<|", "|>", Operator }
+  @precedence { Span, ";" }
+  @precedence { SlotSequence, Slot }
+  @precedence { Continuation, Operator }
+}
+
+@external propSource wolframHighlighting from "./highlight.ts"

@@ -260,6 +260,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/wenyan`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/wenyan)
 - [`@lezer-grammars/wgsl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/wgsl)
 - [`@lezer-grammars/wit`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/wit)
+- [`@lezer-grammars/wolfram`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/wolfram)
 - [`@lezer-grammars/xml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/xml)
 - [`@lezer-grammars/yaml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/yaml)
 - [`@lezer-grammars/zenscript`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/zenscript)
