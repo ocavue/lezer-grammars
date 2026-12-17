@@ -3,6 +3,14 @@
 @skip { space | Comment }
 
 kw<term> { @specialize[@name={term}]<word, term> }
+classKeyword[@name=class] { @specialize<word, "class"> }
+inKeyword[@name=in] { @specialize<word, "in"> }
+voidKeyword[@name=void] { @specialize<word, "void"> }
+trueKeyword[@name=true] { @specialize<word, "true"> }
+falseKeyword[@name=false] { @specialize<word, "false"> }
+publicKeyword[@name=public] { @specialize<word, "public"> }
+privateKeyword[@name=private] { @specialize<word, "private"> }
+interfaceKeyword[@name=interface] { @specialize<word, "interface"> }
 list<x> { x ("," x)* ","? }
 
 UseDirective { kw<"use"> UseClause ("," UseClause)* }
@@ -14,12 +22,12 @@ declaration {
 }
 
 ClassDeclaration {
-  kw<"class"> TypeName ("=" TypeName | TypeParameters? ("<" NamedType)? member* kw<"end">)
+  classKeyword TypeName ("=" TypeName | TypeParameters? ("<" NamedType)? member* kw<"end">)
 }
 ModuleDeclaration {
   kw<"module"> TypeName ("=" TypeName | TypeParameters? (":" NamedType ("," NamedType)*)? member* kw<"end">)
 }
-InterfaceDeclaration { kw<"interface"> TypeName TypeParameters? member* kw<"end"> }
+InterfaceDeclaration { interfaceKeyword TypeName TypeParameters? member* kw<"end"> }
 TypeAlias { kw<"type"> TypeName TypeParameters? "=" type }
 ConstantDeclaration { Namespace? Constant ":" type }
 GlobalDeclaration { GlobalVariable ":" type }
@@ -28,11 +36,12 @@ member {
   declaration |
   Annotation* (Visibility | MethodDefinition | Overload | Attribute | VariableDefinition | Mixin | Alias)
 }
-Visibility { kw<"public"> | kw<"private"> }
+Visibility { publicKeyword | privateKeyword }
 MethodDefinition { kw<"def"> Receiver? MethodName ":" overload }
 Overload { "|" overload }
 overload { Annotation* (MethodType | "...") }
-MethodType { TypeParameters? Parameters? Block? "->" optional }
+MethodType { TypeParameters? (Parameters? Block? "->" optional | IncompleteParameters) }
+IncompleteParameters[@name=Parameters] { "(" ("?" | list<Parameter>)? missingParametersEnd }
 Attribute {
   (kw<"attr_reader"> | kw<"attr_writer"> | kw<"attr_accessor">)
   Receiver? MethodName ("(" InstanceVariable? ")")? ":" type
@@ -43,7 +52,7 @@ Alias { kw<"alias"> Receiver? MethodName Receiver? MethodName }
 
 TypeParameters { "[" list<TypeParameter> "]" }
 TypeParameter {
-  kw<"unchecked">? (kw<"in"> | kw<"out">)? TypeName
+  kw<"unchecked">? (inKeyword | kw<"out">)? TypeName
   (("<" | ">") type)* ("=" type)?
 }
 
@@ -62,11 +71,13 @@ NamedType { TypeName TypeArguments? }
 TypeArguments { "[" list<type> "]" }
 SingletonType { kw<"singleton"> "(" TypeName ")" TypeArguments? }
 BaseType {
-  kw<"self"> | kw<"instance"> | kw<"class"> | kw<"bool"> | kw<"untyped"> |
-  kw<"nil"> | kw<"top"> | kw<"bot"> | kw<"void">
+  kw<"self"> | kw<"instance"> | classKeyword | kw<"bool"> | kw<"untyped"> |
+  kw<"nil"> | kw<"top"> | kw<"bot"> | voidKeyword
 }
-literal { String | Integer | Symbol | kw<"true"> | kw<"false"> }
-ParenthesizedType { "(" type ")" }
+literal { String | Integer | Symbol | trueKeyword | falseKeyword }
+ParenthesizedType {
+  "(" (type ")" | intersection ("|" intersection)* ("|" "("?)? missingReturnEnd)
+}
 TupleType { "[" list<type>? "]" }
 RecordType { "{" list<Property>? "}" }
 Property { "?"? (Label | literal "=>") type }
@@ -77,6 +88,13 @@ Parameters { "(" ("?" | list<Parameter>)? ")" }
 Parameter { ("?"? Label? | "*" | "**") type VariableName? }
 
 @precedence { suffix, union }
+
+@skip {} {
+  missingParametersEnd { beforeMethod ")" }
+  missingReturnEnd { beforeOverload ")" }
+}
+
+@external tokens boundaries from "./tokens.ts" { beforeMethod, beforeOverload }
 
 @tokens {
   "->"
