@@ -1,5 +1,6 @@
+import { trackNestingWith, type Nested } from '@lezer-grammars/nesting'
 import type { InputStream } from '@lezer/lr'
-import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
+import { type ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
@@ -141,16 +142,24 @@ function readOperator(input: InputStream): number {
   return 0
 }
 
-export const trackOperator: ContextTracker<number> = new ContextTracker<number>({
-  start: 0,
-  shift: (context, term, _stack, input) => {
-    if (term === terms.newline) return 0
-    if (term === terms.Comment || isSpace(input.next)) return context
-    return readOperator(input)
+export const trackOperator: ContextTracker<Nested<number>> = trackNestingWith<number>(
+  {
+    openers: ['(', '[', '{', '[['],
+    closers: [')', ']', '}'],
+    doubleOpeners: ['[['],
+    recovery: true,
   },
-  reuse: () => 0,
-  hash: (context) => context,
-})
+  {
+    start: 0,
+    shift: (context, term, _stack, input) => {
+      if (term === terms.newline) return 0
+      if (term === terms.Comment || isSpace(input.next)) return context
+      return readOperator(input)
+    },
+    reuse: () => 0,
+    hash: (context) => context,
+  },
+)
 
 function matchWord(input: InputStream, offset: number, word: string): boolean {
   for (let index = 0; index < word.length; index++) {

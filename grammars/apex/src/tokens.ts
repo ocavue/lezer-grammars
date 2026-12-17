@@ -84,7 +84,7 @@ export const depth: ContextTracker<number> = new ContextTracker<number>({
   start: 0,
   shift: (level, term) => (term === terms.blockStart ? level + 1 : level),
   reduce: (level, term) => (term === terms.Block ? level - 1 : level),
-  hash: (level) => level,
+  hash: (level) => level * 0x10000,
 })
 
 export const parentheses: ExternalTokenizer = new ExternalTokenizer(

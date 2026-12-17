@@ -74,7 +74,7 @@ export const depth: ContextTracker<number> = new ContextTracker<number>({
   reduce(level, term) {
     return term === terms.List || term === terms.Vector ? level - 1 : level
   },
-  hash: (level) => level,
+  hash: (level) => level * 0x10000,
 })
 
 export const tails: ExternalTokenizer = new ExternalTokenizer(

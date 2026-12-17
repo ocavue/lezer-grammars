@@ -412,7 +412,7 @@ export const trackDepth: ContextTracker<number> = new ContextTracker<number>({
     })
     return depth
   },
-  hash: (depth) => depth,
+  hash: (depth) => depth * 0x10000,
 })
 
 const textTerms = [terms.valueText, terms.conditionText, terms.argumentText, terms.commandText]

@@ -27,5 +27,5 @@ export const nesting: ContextTracker<number> = new ContextTracker<number>({
     if (term === terms.closeBrace) return depth - 1
     return depth
   },
-  hash: (depth) => depth,
+  hash: (depth) => depth * 0x10000,
 })

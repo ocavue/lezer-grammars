@@ -1,4 +1,4 @@
-import { ContextTracker, ExternalTokenizer, type Stack } from '@lezer/lr'
+import { ExternalTokenizer, type Stack } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
@@ -92,30 +92,3 @@ export function specialize(value: unknown, stack: unknown): number {
     return -1
   return term
 }
-
-export const nesting: ContextTracker<number> = new ContextTracker<number>({
-  start: 0,
-  shift(depth, term) {
-    if (
-      term === terms.openParen ||
-      term === terms.openBrace ||
-      term === terms.openBracket ||
-      term === terms.openProjection ||
-      term === terms.openIndex
-    )
-      return depth + 1
-    return depth
-  },
-  reduce(depth, term) {
-    if (
-      term === terms.Parens ||
-      term === terms.Braces ||
-      term === terms.Brackets ||
-      term === terms.Projection ||
-      term === terms.ProofBlock
-    )
-      return depth - 1
-    return depth
-  },
-  hash: (depth) => depth,
-})

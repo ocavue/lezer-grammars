@@ -156,5 +156,5 @@ export const recovery: ContextTracker<number> = new ContextTracker<number>({
   start: 0,
   shift: trackPosition,
   reuse: trackPosition,
-  hash: (position) => (position < 0 ? 1 : 0),
+  hash: (position) => (position < 0 ? 1 : 0) * 0x10000,
 })

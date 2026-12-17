@@ -153,5 +153,5 @@ export const nesting: ContextTracker<number> = new ContextTracker<number>({
   reuse(depth, node) {
     return node.type.id === terms.bodyStart ? depth + 1 : depth
   },
-  hash: (depth) => depth,
+  hash: (depth) => depth * 0x10000,
 })

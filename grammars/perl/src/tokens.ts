@@ -62,7 +62,7 @@ export const context: ContextTracker<State> = new ContextTracker<State>({
     let value = state.brace?.hash ?? 0
     for (const c of state.last + state.pending.join(LF))
       value = Math.imul(value, 31) + c.charCodeAt(0)
-    return value
+    return value * 0x10000
   },
 })
 

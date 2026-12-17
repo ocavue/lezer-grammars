@@ -51,7 +51,7 @@ function directive(input: InputStream) {
 
 export const dialect: ContextTracker<Language> = new ContextTracker<Language>({
   start: english,
-  hash: (context) => context.id,
+  hash: (context) => context.id * 0x10000,
   shift(context, term, _stack, input) {
     return term === terms.Language ? (directive(input) ?? context) : context
   },

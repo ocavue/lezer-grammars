@@ -11,7 +11,7 @@ export const nesting: ContextTracker<number> = new ContextTracker<number>({
       return depth - 1
     return depth
   },
-  hash: (depth) => depth,
+  hash: (depth) => depth * 0x10000,
 })
 
 export const traitBoundaries: ExternalTokenizer = new ExternalTokenizer(
