@@ -1,83 +1,121 @@
-1 │ index=x * | stats count
-  │ └───┤││ │ │ └───┤ └───┴─ Field · propertyName    in Query › Pipeline › Command
-  │     │││ │ │     └─────── CommandName · keyword   in Query › Pipeline › Command
-  │     │││ │ └───────────── "|" · operator          in Query › Pipeline
-  │     │││ └─────────────── Star · string2          in Query › Pipeline › Search › Wildcard
-  │     ││└───────────────── Field · propertyName    in Query › Pipeline › Search › BinaryExpression
-  │     │└────────────────── CompareOp · operator    in Query › Pipeline › Search › BinaryExpression
-  │     └─────────────────── Field · propertyName    in Query › Pipeline › Search › BinaryExpression
-2 │ | eval x=24/3/2, y=x * 5
-  │ │ └──┤ ││└┤│││││ │││ │ └─ Number · number         in Query › Pipeline › Command › BinaryExpression › BinaryExpression
-  │ │    │ ││ ││││││ │││ └─── Multiply · operator     in Query › Pipeline › Command › BinaryExpression › BinaryExpression
-  │ │    │ ││ ││││││ ││└───── Field · propertyName    in Query › Pipeline › Command › BinaryExpression › BinaryExpression
-  │ │    │ ││ ││││││ │└────── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
-  │ │    │ ││ ││││││ └─────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
-  │ │    │ ││ │││││└───────── "," · punctuation       in Query › Pipeline › Command
-  │ │    │ ││ ││││└────────── Number · number         in Query › Pipeline › Command › BinaryExpression › BinaryExpression
-  │ │    │ ││ │││└─────────── "/" · operator          in Query › Pipeline › Command › BinaryExpression › BinaryExpression
-  │ │    │ ││ ││└──────────── Number · number         in Query › Pipeline › Command › BinaryExpression › BinaryExpression › BinaryExpression
-  │ │    │ ││ │└───────────── "/" · operator          in Query › Pipeline › Command › BinaryExpression › BinaryExpression › BinaryExpression
-  │ │    │ ││ └────────────── Number · number         in Query › Pipeline › Command › BinaryExpression › BinaryExpression › BinaryExpression
-  │ │    │ │└──────────────── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
-  │ │    │ └───────────────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
-  │ │    └─────────────────── CommandName · keyword   in Query › Pipeline › Command
-  │ └──────────────────────── "|" · operator          in Query › Pipeline
-3 │ | sort 0 - error_pct, +num(x)
-  │ │ └──┤ │ │ └───────┤│ │└─┤││└─ ")" · punctuation       in Query › Pipeline › Command › SortField › CallExpression › ArgList
-  │ │    │ │ │         ││ │  ││└── Field · propertyName    in Query › Pipeline › Command › SortField › CallExpression › ArgList
-  │ │    │ │ │         ││ │  │└─── "(" · punctuation       in Query › Pipeline › Command › SortField › CallExpression › ArgList
-  │ │    │ │ │         ││ │  └──── Field · variableName    in Query › Pipeline › Command › SortField › CallExpression
-  │ │    │ │ │         ││ └─────── Sign · operator         in Query › Pipeline › Command › SortField
-  │ │    │ │ │         │└───────── "," · punctuation       in Query › Pipeline › Command
-  │ │    │ │ │         └────────── Field · propertyName    in Query › Pipeline › Command › SortField
-  │ │    │ │ └──────────────────── Sign · operator         in Query › Pipeline › Command › SortField
-  │ │    │ └────────────────────── Number · number         in Query › Pipeline › Command › SortLimit
-  │ │    └──────────────────────── CommandName · keyword   in Query › Pipeline › Command
-  │ └───────────────────────────── "|" · operator          in Query › Pipeline
-4 │ | eval ratio=24 /3/2, weight=ratio * ORder
-  │ │ └──┤ └───┤│└┤ │││││ └────┤│└───┤ │ └───┴─ Field · propertyName    in Query › Pipeline › Command › BinaryExpression › BinaryExpression
-  │ │    │     ││ │ │││││      ││    │ └─────── Multiply · operator     in Query › Pipeline › Command › BinaryExpression › BinaryExpression
-  │ │    │     ││ │ │││││      ││    └───────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression › BinaryExpression
-  │ │    │     ││ │ │││││      │└────────────── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
-  │ │    │     ││ │ │││││      └─────────────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
-  │ │    │     ││ │ ││││└────────────────────── "," · punctuation       in Query › Pipeline › Command
-  │ │    │     ││ │ │││└─────────────────────── Number · number         in Query › Pipeline › Command › BinaryExpression › BinaryExpression
-  │ │    │     ││ │ ││└──────────────────────── "/" · operator          in Query › Pipeline › Command › BinaryExpression › BinaryExpression
-  │ │    │     ││ │ │└───────────────────────── Number · number         in Query › Pipeline › Command › BinaryExpression › BinaryExpression › BinaryExpression
-  │ │    │     ││ │ └────────────────────────── "/" · operator          in Query › Pipeline › Command › BinaryExpression › BinaryExpression › BinaryExpression
-  │ │    │     ││ └──────────────────────────── Number · number         in Query › Pipeline › Command › BinaryExpression › BinaryExpression › BinaryExpression
-  │ │    │     │└────────────────────────────── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
-  │ │    │     └─────────────────────────────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
-  │ │    └───────────────────────────────────── CommandName · keyword   in Query › Pipeline › Command
-  │ └────────────────────────────────────────── "|" · operator          in Query › Pipeline
-5 │ | sort limit=10 host
-  │ │ └──┤ └───┤│└┤ └──┴─ Field · propertyName    in Query › Pipeline › Command › SortField
-  │ │    │     ││ └────── Number · number         in Query › Pipeline › Command › SortLimit
-  │ │    │     │└──────── CompareOp · operator    in Query › Pipeline › Command › SortLimit
-  │ │    │     └───────── LimitLabel · keyword    in Query › Pipeline › Command › SortLimit
-  │ │    └─────────────── CommandName · keyword   in Query › Pipeline › Command
-  │ └──────────────────── "|" · operator          in Query › Pipeline
-6 │ | sort limit = 0 -num(ratio), +host
-  │ │ └──┤ └───┤ │ │ │└─┤│└───┤││ │└──┴─ Field · propertyName    in Query › Pipeline › Command › SortField
-  │ │    │     │ │ │ │  ││    │││ └───── Sign · operator         in Query › Pipeline › Command › SortField
-  │ │    │     │ │ │ │  ││    ││└─────── "," · punctuation       in Query › Pipeline › Command
-  │ │    │     │ │ │ │  ││    │└──────── ")" · punctuation       in Query › Pipeline › Command › SortField › CallExpression › ArgList
-  │ │    │     │ │ │ │  ││    └───────── Field · propertyName    in Query › Pipeline › Command › SortField › CallExpression › ArgList
-  │ │    │     │ │ │ │  │└────────────── "(" · punctuation       in Query › Pipeline › Command › SortField › CallExpression › ArgList
-  │ │    │     │ │ │ │  └─────────────── Field · variableName    in Query › Pipeline › Command › SortField › CallExpression
-  │ │    │     │ │ │ └────────────────── Sign · operator         in Query › Pipeline › Command › SortField
-  │ │    │     │ │ └──────────────────── Number · number         in Query › Pipeline › Command › SortLimit
-  │ │    │     │ └────────────────────── CompareOp · operator    in Query › Pipeline › Command › SortLimit
-  │ │    │     └──────────────────────── LimitLabel · keyword    in Query › Pipeline › Command › SortLimit
-  │ │    └────────────────────────────── CommandName · keyword   in Query › Pipeline › Command
-  │ └─────────────────────────────────── "|" · operator          in Query › Pipeline
-7 │ | sort limit
-  │ │ └──┤ └───┴─ Field · propertyName    in Query › Pipeline › Command › SortField
-  │ │    └─────── CommandName · keyword   in Query › Pipeline › Command
-  │ └──────────── "|" · operator          in Query › Pipeline
-8 │ | sort 10 host desc
-  │ │ └──┤ └┤ └──┤ └──┴─ Keyword · keyword       in Query › Pipeline › Command
-  │ │    │  │    └────── Field · propertyName    in Query › Pipeline › Command › SortField
-  │ │    │  └─────────── Number · number         in Query › Pipeline › Command › SortLimit
-  │ │    └────────────── CommandName · keyword   in Query › Pipeline › Command
-  │ └─────────────────── "|" · operator          in Query › Pipeline
+ 1 │ index=x * | stats count
+   │ └───┤││ │ │ └───┤ └───┴─ Field · propertyName    in Query › Pipeline › Command
+   │     │││ │ │     └─────── CommandName · keyword   in Query › Pipeline › Command
+   │     │││ │ └───────────── "|" · operator          in Query › Pipeline
+   │     │││ └─────────────── Star · string2          in Query › Pipeline › Search › Wildcard
+   │     ││└───────────────── Field · propertyName    in Query › Pipeline › Search › BinaryExpression
+   │     │└────────────────── CompareOp · operator    in Query › Pipeline › Search › BinaryExpression
+   │     └─────────────────── Field · propertyName    in Query › Pipeline › Search › BinaryExpression
+ 2 │ | eval x=24/3/2, y=x * 5
+   │ │ └──┤ ││└┤│││││ │││ │ └─ Number · number         in Query › Pipeline › Command › BinaryExpression › BinaryExpression
+   │ │    │ ││ ││││││ │││ └─── Multiply · operator     in Query › Pipeline › Command › BinaryExpression › BinaryExpression
+   │ │    │ ││ ││││││ ││└───── Field · propertyName    in Query › Pipeline › Command › BinaryExpression › BinaryExpression
+   │ │    │ ││ ││││││ │└────── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
+   │ │    │ ││ ││││││ └─────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
+   │ │    │ ││ │││││└───────── "," · punctuation       in Query › Pipeline › Command
+   │ │    │ ││ ││││└────────── Number · number         in Query › Pipeline › Command › BinaryExpression › BinaryExpression
+   │ │    │ ││ │││└─────────── "/" · operator          in Query › Pipeline › Command › BinaryExpression › BinaryExpression
+   │ │    │ ││ ││└──────────── Number · number         in Query › Pipeline › Command › BinaryExpression › BinaryExpression › BinaryExpression
+   │ │    │ ││ │└───────────── "/" · operator          in Query › Pipeline › Command › BinaryExpression › BinaryExpression › BinaryExpression
+   │ │    │ ││ └────────────── Number · number         in Query › Pipeline › Command › BinaryExpression › BinaryExpression › BinaryExpression
+   │ │    │ │└──────────────── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
+   │ │    │ └───────────────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
+   │ │    └─────────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └──────────────────────── "|" · operator          in Query › Pipeline
+ 3 │ | sort 0 - error_pct, +num(x)
+   │ │ └──┤ │ │ └───────┤│ │└─┤││└─ ")" · punctuation       in Query › Pipeline › Command › SortField › CallExpression › ArgList
+   │ │    │ │ │         ││ │  ││└── Field · propertyName    in Query › Pipeline › Command › SortField › CallExpression › ArgList
+   │ │    │ │ │         ││ │  │└─── "(" · punctuation       in Query › Pipeline › Command › SortField › CallExpression › ArgList
+   │ │    │ │ │         ││ │  └──── Field · variableName    in Query › Pipeline › Command › SortField › CallExpression
+   │ │    │ │ │         ││ └─────── Sign · operator         in Query › Pipeline › Command › SortField
+   │ │    │ │ │         │└───────── "," · punctuation       in Query › Pipeline › Command
+   │ │    │ │ │         └────────── Field · propertyName    in Query › Pipeline › Command › SortField
+   │ │    │ │ └──────────────────── Sign · operator         in Query › Pipeline › Command › SortField
+   │ │    │ └────────────────────── Number · number         in Query › Pipeline › Command › SortLimit
+   │ │    └──────────────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └───────────────────────────── "|" · operator          in Query › Pipeline
+ 4 │ | eval ratio=24 /3/2, weight=ratio * ORder
+   │ │ └──┤ └───┤│└┤ │││││ └────┤│└───┤ │ └───┴─ Field · propertyName    in Query › Pipeline › Command › BinaryExpression › BinaryExpression
+   │ │    │     ││ │ │││││      ││    │ └─────── Multiply · operator     in Query › Pipeline › Command › BinaryExpression › BinaryExpression
+   │ │    │     ││ │ │││││      ││    └───────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression › BinaryExpression
+   │ │    │     ││ │ │││││      │└────────────── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
+   │ │    │     ││ │ │││││      └─────────────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
+   │ │    │     ││ │ ││││└────────────────────── "," · punctuation       in Query › Pipeline › Command
+   │ │    │     ││ │ │││└─────────────────────── Number · number         in Query › Pipeline › Command › BinaryExpression › BinaryExpression
+   │ │    │     ││ │ ││└──────────────────────── "/" · operator          in Query › Pipeline › Command › BinaryExpression › BinaryExpression
+   │ │    │     ││ │ │└───────────────────────── Number · number         in Query › Pipeline › Command › BinaryExpression › BinaryExpression › BinaryExpression
+   │ │    │     ││ │ └────────────────────────── "/" · operator          in Query › Pipeline › Command › BinaryExpression › BinaryExpression › BinaryExpression
+   │ │    │     ││ └──────────────────────────── Number · number         in Query › Pipeline › Command › BinaryExpression › BinaryExpression › BinaryExpression
+   │ │    │     │└────────────────────────────── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
+   │ │    │     └─────────────────────────────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
+   │ │    └───────────────────────────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └────────────────────────────────────────── "|" · operator          in Query › Pipeline
+ 5 │ | sort limit=10 host
+   │ │ └──┤ └───┤│└┤ └──┴─ Field · propertyName    in Query › Pipeline › Command › SortField
+   │ │    │     ││ └────── Number · number         in Query › Pipeline › Command › SortLimit
+   │ │    │     │└──────── CompareOp · operator    in Query › Pipeline › Command › SortLimit
+   │ │    │     └───────── LimitLabel · keyword    in Query › Pipeline › Command › SortLimit
+   │ │    └─────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └──────────────────── "|" · operator          in Query › Pipeline
+ 6 │ | sort limit = 0 -num(ratio), +host
+   │ │ └──┤ └───┤ │ │ │└─┤│└───┤││ │└──┴─ Field · propertyName    in Query › Pipeline › Command › SortField
+   │ │    │     │ │ │ │  ││    │││ └───── Sign · operator         in Query › Pipeline › Command › SortField
+   │ │    │     │ │ │ │  ││    ││└─────── "," · punctuation       in Query › Pipeline › Command
+   │ │    │     │ │ │ │  ││    │└──────── ")" · punctuation       in Query › Pipeline › Command › SortField › CallExpression › ArgList
+   │ │    │     │ │ │ │  ││    └───────── Field · propertyName    in Query › Pipeline › Command › SortField › CallExpression › ArgList
+   │ │    │     │ │ │ │  │└────────────── "(" · punctuation       in Query › Pipeline › Command › SortField › CallExpression › ArgList
+   │ │    │     │ │ │ │  └─────────────── Field · variableName    in Query › Pipeline › Command › SortField › CallExpression
+   │ │    │     │ │ │ └────────────────── Sign · operator         in Query › Pipeline › Command › SortField
+   │ │    │     │ │ └──────────────────── Number · number         in Query › Pipeline › Command › SortLimit
+   │ │    │     │ └────────────────────── CompareOp · operator    in Query › Pipeline › Command › SortLimit
+   │ │    │     └──────────────────────── LimitLabel · keyword    in Query › Pipeline › Command › SortLimit
+   │ │    └────────────────────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └─────────────────────────────────── "|" · operator          in Query › Pipeline
+ 7 │ | sort limit
+   │ │ └──┤ └───┴─ Field · propertyName    in Query › Pipeline › Command › SortField
+   │ │    └─────── CommandName · keyword   in Query › Pipeline › Command
+   │ └──────────── "|" · operator          in Query › Pipeline
+ 8 │ | sort 10 host desc
+   │ │ └──┤ └┤ └──┤ └──┴─ Keyword · keyword       in Query › Pipeline › Command
+   │ │    │  │    └────── Field · propertyName    in Query › Pipeline › Command › SortField
+   │ │    │  └─────────── Number · number         in Query › Pipeline › Command › SortLimit
+   │ │    └────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └─────────────────── "|" · operator          in Query › Pipeline
+ 9 │ | eval n=cost* 2
+   │ │ └──┤ ││└──┤│ └─ Number · number         in Query › Pipeline › Command › BinaryExpression › BinaryExpression
+   │ │    │ ││   │└─── Multiply · operator     in Query › Pipeline › Command › BinaryExpression › BinaryExpression
+   │ │    │ ││   └──── Field · propertyName    in Query › Pipeline › Command › BinaryExpression › BinaryExpression
+   │ │    │ │└──────── CompareOp · operator    in Query › Pipeline › Command › BinaryExpression
+   │ │    │ └───────── Field · propertyName    in Query › Pipeline › Command › BinaryExpression
+   │ │    └─────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └──────────────── "|" · operator          in Query › Pipeline
+10 │ | stats count(eval(a /b/c>1)) AS matches, sum(eval(cost* 2)) AS total
+   │ │ └───┤ └───┤│└──┤││ ││││││││ └┤ └─────┤│ └─┤│└──┤│└──┤│ │││ └┤ └───┴─ Field · propertyName    in Query › Pipeline › Command
+   │ │     │     ││   │││ ││││││││  │       ││   ││   ││   ││ │││  └─────── Keyword · keyword       in Query › Pipeline › Command
+   │ │     │     ││   │││ ││││││││  │       ││   ││   ││   ││ ││└────────── ")" · punctuation       in Query › Pipeline › Command › CallExpression › ArgList
+   │ │     │     ││   │││ ││││││││  │       ││   ││   ││   ││ │└─────────── ")" · punctuation       in Query › Pipeline › Command › CallExpression › ArgList › CallExpression › ArgList
+   │ │     │     ││   │││ ││││││││  │       ││   ││   ││   ││ └──────────── Number · number         in Query › Pipeline › Command › CallExpression › ArgList › CallExpression › ArgList › BinaryExpression
+   │ │     │     ││   │││ ││││││││  │       ││   ││   ││   │└────────────── Multiply · operator     in Query › Pipeline › Command › CallExpression › ArgList › CallExpression › ArgList › BinaryExpression
+   │ │     │     ││   │││ ││││││││  │       ││   ││   ││   └─────────────── Field · propertyName    in Query › Pipeline › Command › CallExpression › ArgList › CallExpression › ArgList › BinaryExpression
+   │ │     │     ││   │││ ││││││││  │       ││   ││   │└─────────────────── "(" · punctuation       in Query › Pipeline › Command › CallExpression › ArgList › CallExpression › ArgList
+   │ │     │     ││   │││ ││││││││  │       ││   ││   └──────────────────── Field · variableName    in Query › Pipeline › Command › CallExpression › ArgList › CallExpression
+   │ │     │     ││   │││ ││││││││  │       ││   │└──────────────────────── "(" · punctuation       in Query › Pipeline › Command › CallExpression › ArgList
+   │ │     │     ││   │││ ││││││││  │       ││   └───────────────────────── Field · variableName    in Query › Pipeline › Command › CallExpression
+   │ │     │     ││   │││ ││││││││  │       │└───────────────────────────── "," · punctuation       in Query › Pipeline › Command
+   │ │     │     ││   │││ ││││││││  │       └────────────────────────────── Field · propertyName    in Query › Pipeline › Command
+   │ │     │     ││   │││ ││││││││  └────────────────────────────────────── Keyword · keyword       in Query › Pipeline › Command
+   │ │     │     ││   │││ │││││││└───────────────────────────────────────── ")" · punctuation       in Query › Pipeline › Command › CallExpression › ArgList
+   │ │     │     ││   │││ ││││││└────────────────────────────────────────── ")" · punctuation       in Query › Pipeline › Command › CallExpression › ArgList › CallExpression › ArgList
+   │ │     │     ││   │││ │││││└─────────────────────────────────────────── Number · number         in Query › Pipeline › Command › CallExpression › ArgList › CallExpression › ArgList › BinaryExpression
+   │ │     │     ││   │││ ││││└──────────────────────────────────────────── CompareOp · operator    in Query › Pipeline › Command › CallExpression › ArgList › CallExpression › ArgList › BinaryExpression
+   │ │     │     ││   │││ │││└───────────────────────────────────────────── Field · propertyName    in Query › Pipeline › Command › CallExpression › ArgList › CallExpression › ArgList › BinaryExpression › BinaryExpression
+   │ │     │     ││   │││ ││└────────────────────────────────────────────── "/" · operator          in Query › Pipeline › Command › CallExpression › ArgList › CallExpression › ArgList › BinaryExpression › BinaryExpression
+   │ │     │     ││   │││ │└─────────────────────────────────────────────── Field · propertyName    in Query › Pipeline › Command › CallExpression › ArgList › CallExpression › ArgList › BinaryExpression › BinaryExpression › BinaryExpression
+   │ │     │     ││   │││ └──────────────────────────────────────────────── "/" · operator          in Query › Pipeline › Command › CallExpression › ArgList › CallExpression › ArgList › BinaryExpression › BinaryExpression › BinaryExpression
+   │ │     │     ││   ││└────────────────────────────────────────────────── Field · propertyName    in Query › Pipeline › Command › CallExpression › ArgList › CallExpression › ArgList › BinaryExpression › BinaryExpression › BinaryExpression
+   │ │     │     ││   │└─────────────────────────────────────────────────── "(" · punctuation       in Query › Pipeline › Command › CallExpression › ArgList › CallExpression › ArgList
+   │ │     │     ││   └──────────────────────────────────────────────────── Field · variableName    in Query › Pipeline › Command › CallExpression › ArgList › CallExpression
+   │ │     │     │└──────────────────────────────────────────────────────── "(" · punctuation       in Query › Pipeline › Command › CallExpression › ArgList
+   │ │     │     └───────────────────────────────────────────────────────── Field · variableName    in Query › Pipeline › Command › CallExpression
+   │ │     └─────────────────────────────────────────────────────────────── CommandName · keyword   in Query › Pipeline › Command
+   │ └───────────────────────────────────────────────────────────────────── "|" · operator          in Query › Pipeline
