@@ -1,0 +1,99 @@
+ 1 │ $version: "2"
+   │ │└─────┤│ └─┴─ String · string
+   │ │      │└───── ":" · punctuation
+   │ │      └────── PropertyName · propertyName
+   │ └───────────── "$" · meta
+   │                in Document › ControlStatement
+ 2 │ namespace example.cards
+   │ └───────┤ └───────────┴─ Namespace · namespace
+   │         └─────────────── Keyword · keyword
+   │                          in Document › NamespaceStatement
+ 3 │
+ 4 │ resource Card {
+   │ └──────┤ └──┤ └─ "{" · punctuation     in Document › ShapeStatement › EntityShape › Object
+   │        │    └─── TypeName · typeName   in Document › ShapeStatement › EntityShape
+   │        └──────── Keyword · keyword     in Document › ShapeStatement › EntityShape
+ 5 │     identifiers: {id: String}
+   │     └─────────┤│ │└┤│ └────┤└─ "}" · punctuation             in Document › ShapeStatement › EntityShape › Object › Property › Object
+   │               ││ │ ││      └── ShapeId · typeName            in Document › ShapeStatement › EntityShape › Object › Property › Object › Property
+   │               ││ │ │└───────── ":" · punctuation             in Document › ShapeStatement › EntityShape › Object › Property › Object › Property
+   │               ││ │ └────────── PropertyName · propertyName   in Document › ShapeStatement › EntityShape › Object › Property › Object › Property
+   │               ││ └──────────── "{" · punctuation             in Document › ShapeStatement › EntityShape › Object › Property › Object
+   │               │└────────────── ":" · punctuation             in Document › ShapeStatement › EntityShape › Object › Property
+   │               └─────────────── PropertyName · propertyName   in Document › ShapeStatement › EntityShape › Object › Property
+ 6 │ }
+   │ └─ "}" · punctuation
+   │    in Document › ShapeStatement › EntityShape › Object
+ 7 │
+ 8 │ @mixin
+   │ │└───┴─ ShapeId · typeName
+   │ └────── "@" · meta
+   │         in Document › ShapeStatement › Trait
+ 9 │ structure Audit {
+   │ └───────┤ └───┤ └─ "{" · punctuation     in Document › ShapeStatement › AggregateShape › ShapeMembers
+   │         │     └─── TypeName · typeName   in Document › ShapeStatement › AggregateShape
+   │         └───────── Keyword · keyword     in Document › ShapeStatement › AggregateShape
+10 │     updated: Timestamp
+   │     └─────┤│ └───────┴─ ShapeId · typeName
+   │           │└─────────── ":" · punctuation
+   │           └──────────── PropertyName · propertyName
+   │                         in Document › ShapeStatement › AggregateShape › ShapeMembers › Member
+11 │ }
+   │ └─ "}" · punctuation
+   │    in Document › ShapeStatement › AggregateShape › ShapeMembers
+12 │
+13 │ operation Fetch {
+   │ └───────┤ └───┤ └─ "{" · punctuation
+   │         │     └─── TypeName · typeName
+   │         └───────── Keyword · keyword
+   │                    in Document › ShapeStatement › OperationShape
+14 │     input := for Card { @required $id }
+   │     └───┤ └┤ └─┤ └──┤ │ │└──────┤ └─┤ └─ "}" · punctuation             in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape › ShapeMembers
+   │         │  │   │    │ │ │       │   └─── ElidedMember · propertyName   in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape › ShapeMembers › Member
+   │         │  │   │    │ │ │       └─────── ShapeId · typeName            in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape › ShapeMembers › Member › Trait
+   │         │  │   │    │ │ └─────────────── "@" · meta                    in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape › ShapeMembers › Member › Trait
+   │         │  │   │    │ └───────────────── "{" · punctuation             in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape › ShapeMembers
+   │         │  │   │    └─────────────────── ShapeId · typeName            in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape › ForResource
+   │         │  │   └──────────────────────── Keyword · keyword             in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape › ForResource
+   │         │  └──────────────────────────── ":=" · operator               in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape
+   │         └─────────────────────────────── Keyword · keyword             in Document › ShapeStatement › OperationShape › OperationProperty
+15 │     output := @sensitive with [Audit] { $updated }
+   │     └────┤ └┤ │└───────┤ └──┤ │└───┤│ │ └──────┤ └─ "}" · punctuation             in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape › ShapeMembers
+   │          │  │ │        │    │ │    ││ │        └─── ElidedMember · propertyName   in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape › ShapeMembers › Member
+   │          │  │ │        │    │ │    ││ └──────────── "{" · punctuation             in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape › ShapeMembers
+   │          │  │ │        │    │ │    │└────────────── "]" · punctuation             in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape › Mixins
+   │          │  │ │        │    │ │    └─────────────── ShapeId · typeName            in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape › Mixins
+   │          │  │ │        │    │ └──────────────────── "[" · punctuation             in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape › Mixins
+   │          │  │ │        │    └────────────────────── Keyword · keyword             in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape › Mixins
+   │          │  │ │        └─────────────────────────── ShapeId · typeName            in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape › Trait
+   │          │  │ └──────────────────────────────────── "@" · meta                    in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape › Trait
+   │          │  └────────────────────────────────────── ":=" · operator               in Document › ShapeStatement › OperationShape › OperationProperty › InlineShape
+   │          └───────────────────────────────────────── Keyword · keyword             in Document › ShapeStatement › OperationShape › OperationProperty
+16 │ }
+   │ └─ "}" · punctuation
+   │    in Document › ShapeStatement › OperationShape
+17 │ structure Record for Card with [Audit] {
+   │ └───────┤ └────┤ └─┤ └──┤ └──┤ │└───┤│ └─ "{" · punctuation     in Document › ShapeStatement › AggregateShape › ShapeMembers
+   │         │      │   │    │    │ │    │└─── "]" · punctuation     in Document › ShapeStatement › AggregateShape › Mixins
+   │         │      │   │    │    │ │    └──── ShapeId · typeName    in Document › ShapeStatement › AggregateShape › Mixins
+   │         │      │   │    │    │ └───────── "[" · punctuation     in Document › ShapeStatement › AggregateShape › Mixins
+   │         │      │   │    │    └─────────── Keyword · keyword     in Document › ShapeStatement › AggregateShape › Mixins
+   │         │      │   │    └──────────────── ShapeId · typeName    in Document › ShapeStatement › AggregateShape › ForResource
+   │         │      │   └───────────────────── Keyword · keyword     in Document › ShapeStatement › AggregateShape › ForResource
+   │         │      └───────────────────────── TypeName · typeName   in Document › ShapeStatement › AggregateShape
+   │         └──────────────────────────────── Keyword · keyword     in Document › ShapeStatement › AggregateShape
+18 │     $id
+   │     └─┴─ ElidedMember · propertyName
+   │          in Document › ShapeStatement › AggregateShape › ShapeMembers › Member
+19 │     $updated
+   │     └──────┴─ ElidedMember · propertyName
+   │               in Document › ShapeStatement › AggregateShape › ShapeMembers › Member
+20 │     active: Boolean = true
+   │     └────┤│ └─────┤ │ └──┴─ Boolean · bool                in Document › ShapeStatement › AggregateShape › ShapeMembers › Member › DefaultValue
+   │          ││       │ └────── "=" · operator                in Document › ShapeStatement › AggregateShape › ShapeMembers › Member › DefaultValue
+   │          ││       └──────── ShapeId · typeName            in Document › ShapeStatement › AggregateShape › ShapeMembers › Member
+   │          │└──────────────── ":" · punctuation             in Document › ShapeStatement › AggregateShape › ShapeMembers › Member
+   │          └───────────────── PropertyName · propertyName   in Document › ShapeStatement › AggregateShape › ShapeMembers › Member
+21 │ }
+   │ └─ "}" · punctuation
+   │    in Document › ShapeStatement › AggregateShape › ShapeMembers
