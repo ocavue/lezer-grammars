@@ -9,7 +9,7 @@ topItem { declaration | Directive | TopLevelIf | ";" }
 
 declaration {
   ModuleDeclaration | ImportDeclaration | FunctionDeclaration | MacroDeclaration |
-  StructDeclaration | EnumDeclaration | AliasDeclaration | VariableDeclaration
+  StructDeclaration | InterfaceDeclaration | EnumDeclaration | AliasDeclaration | VariableDeclaration
 }
 statement {
   VariableDeclaration | StructDeclaration | AliasDeclaration |
@@ -29,16 +29,30 @@ Parameters { "(" (Parameter (("," | ";") Parameter)* ","? | ";" Parameter)? ")" 
 Parameter { (part | inlineKeyword | binding)+ ("=" part+)? }
 Attribute { MacroName Arguments? }
 body { Block | ";" | "=>" (ExpressionStatement | Initializer ";") }
-StructDeclaration {
-  kw<"struct" | "union" | "bitstruct" | "interface"> TypeName? Arguments? (":" Type)? Attribute* StructBody
+InterfaceDeclaration {
+  kw<"interface"> TypeName (":" InterfaceParents)? Attribute* InterfaceBody
 }
-StructBody { openBrace declaration* closeBrace }
+InterfaceParents { TypeName ("," TypeName)* }
+InterfaceBody { openBrace FunctionDeclaration* closeBrace }
+InterfaceList { "(" (interfaceType ("," interfaceType)*)? ")" }
+interfaceType { Namespace* TypeName GenericArguments? }
+aggregate { kw<"struct" | "union"> }
+bits { kw<"bitstruct"> }
+bitType[@name=Type] { Namespace* typeWord ("*" | Index)* }
+StructDeclaration {
+  (aggregate TypeName InterfaceList? | bits TypeName InterfaceList? ":" bitType) Attribute* StructBody
+}
+StructBody { openBrace (VariableDeclaration | NestedMember)* closeBrace }
+NestedMember {
+  (aggregate VariableName? | bits VariableName? ":" bitType) Attribute* StructBody
+}
 EnumDeclaration {
   excuseKeyword (Initializer | (Constant | TypeName) (Initializer | ";")) |
   kw<"enum" | "constset"> TypeName (":" inlineKeyword? Type?)? Arguments? Attribute* Initializer
 }
 AliasDeclaration {
-  kw<"alias" | "typedef" | "def"> (name | TypeName | MacroName) Attribute* ("=" (functionKeyword | inlineKeyword)? (AliasType | expression))? ";"
+  kw<"typedef"> TypeName InterfaceList? Attribute* "=" inlineKeyword? Type ";" |
+  kw<"alias" | "def"> (name | TypeName | MacroName) Attribute* ("=" (functionKeyword | inlineKeyword)? (AliasType | expression))? ";"
 }
 AliasType[@dynamicPrecedence=1] { Type }
 modifier { kw<"static" | "extern" | "tlocal"> | inlineKeyword }
@@ -63,7 +77,12 @@ PrimitiveType {
 
 Block { openBrace statement* closeBrace }
 IfStatement { kw<"if"> Condition statement (!otherwise kw<"else"> statement)? }
-LoopStatement { kw<"while" | "for" | "foreach" | "foreach_r"> Condition statement | kw<"do"> statement }
+LoopStatement {
+  (whileKeyword | kw<"for" | "foreach" | "foreach_r">) Condition statement |
+  kw<"do"> (Constant ":")? Block (whileKeyword doCondition)? ";"
+}
+whileKeyword { kw<"while"> }
+doCondition[@name=Condition] { "(" expression ")" }
 SwitchStatement { kw<"switch"> Condition? Block }
 Condition { (Constant ":")? "(" contents ")" }
 CaseLabel { kw<"case"> part+ ":" | kw<"default"> ":" }

@@ -7,7 +7,7 @@ export const c3Highlighting: NodePropSource = styleTags({
   'Keyword DirectiveKeyword': tags.keyword,
   'PrimitiveType TypeName': tags.typeName,
   'VariableName HashName Namespace': tags.variableName,
-  'Member/VariableName': tags.propertyName,
+  'Member/VariableName NestedMember/VariableName': tags.propertyName,
   'MacroName FunctionName': tags.function(tags.variableName),
   CompileTimeName: tags.special(tags.variableName),
   Constant: tags.constant(tags.variableName),
