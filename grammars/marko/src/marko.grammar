@@ -1,0 +1,55 @@
+@top Document { (item | Declaration (WithKeyword Value)? | Static | Style | ConciseTag | LineComment | BlockComment | TextStart)* }
+
+item { Text | EntityReference | Comment | DoctypeDecl | Placeholder | Scriptlet | Element }
+
+Placeholder { StartPlaceholder Expression "}" }
+Scriptlet { Dollar Script }
+Static { StaticKeyword Script }
+Style { StyleKeyword space? "{" StyleText? "}" }
+
+Element {
+  OpenTag item* CloseTag |
+  SelfClosingTag |
+  ScriptTag ScriptText? CloseTag |
+  StyleTag Styles? CloseTag |
+  TextareaTag (TextareaText | Placeholder)* CloseTag
+}
+
+OpenTag { StartTag head EndTag }
+SelfClosingTag { (StartTag | StartScript | StartStyle | StartTextarea) head SelfClose | StartVoid head (SelfClose | EndTag) }
+ScriptTag[@name=OpenTag] { StartScript head EndTag }
+StyleTag[@name=OpenTag] { StartStyle head EndTag }
+TextareaTag[@name=OpenTag] { StartTextarea head EndTag }
+CloseTag { StartClose TagName? EndTag }
+head { (TagName | Placeholder) part* }
+ConciseTag { ConciseName part* lineEnd }
+
+part {
+  Shorthand (Placeholder ShorthandSuffix?)* | TagVariable | TagParameters | Arguments | MethodParameters | Attribute |
+  SpreadAttribute | DefaultAttribute | MethodBody | separator | TypeArguments
+}
+TagVariable { Slash Binding }
+TagParameters { Pipe Parameters? Pipe }
+Attribute { AttributeName (Assign Value)? }
+DefaultAttribute { DirectAssign Value }
+SpreadAttribute { Spread Value }
+
+@external tokens textarea from "./tokens.ts" { TextareaText[@name=Text] }
+@external tokens content from "./tokens.ts" {
+  Text, EntityReference, Comment, DoctypeDecl, Dollar, StartPlaceholder,
+  StartTag, StartVoid[@name=StartTag], StartScript[@name=StartTag], StartStyle[@name=StartTag],
+  StartTextarea[@name=StartTag], StartClose, WithKeyword, Declaration, StaticKeyword, StyleKeyword, ConciseName[@name=TagName],
+  LineComment[@name=Comment], BlockComment[@name=Comment], TextStart
+}
+@external tokens raw from "./tokens.ts" { ScriptText, Styles, StyleText }
+@external tokens expression from "./tokens.ts" { Expression }
+@external tokens script from "./tokens.ts" { Script }
+@external tokens value from "./tokens.ts" { Value }
+@external tokens binding from "./tokens.ts" { Binding }
+@external tokens parameters from "./tokens.ts" { Parameters }
+@external tokens header from "./tokens.ts" {
+ TagName, AttributeName, EndTag, SelfClose, Slash, Pipe, Shorthand, ShorthandSuffix[@name=Shorthand], Arguments, MethodParameters,
+ Assign, DirectAssign[@name=Assign], Spread, MethodBody, separator, lineEnd, TypeArguments
+}
+@tokens { space { $[ \t]+ } "{" "}" }
+@external propSource highlighting from "./highlight.ts"

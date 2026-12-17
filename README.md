@@ -168,6 +168,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/luau`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/luau)
 - [`@lezer-grammars/makefile`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/makefile)
 - [`@lezer-grammars/markdown`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/markdown)
+- [`@lezer-grammars/marko`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/marko)
 - [`@lezer-grammars/matlab`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/matlab)
 - [`@lezer-grammars/mdx`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/mdx)
 - [`@lezer-grammars/mermaid`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/mermaid)
