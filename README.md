@@ -177,6 +177,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/rbs`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/rbs)
 - [`@lezer-grammars/reg`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/reg)
 - [`@lezer-grammars/regex`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/regex)
+- [`@lezer-grammars/rel`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/rel)
 - [`@lezer-grammars/ron`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ron)
 - [`@lezer-grammars/rosmsg`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/rosmsg)
 - [`@lezer-grammars/ruby`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ruby)

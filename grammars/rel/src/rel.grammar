@@ -1,0 +1,116 @@
+@top Program { declaration+ | expression? }
+
+@skip { space | Comment | BlockComment }
+
+declaration { Annotation* (Definition | BoundDeclaration | TypeDeclaration | Constraint | Module | Import) }
+Definition { kw<"def"> (head body | VariableDefinition (Index+ | ArgList) ":" expression) }
+BoundDeclaration { kw<"bound"> head body }
+TypeDeclaration { (kw<"entity"> | contextual<"value">) contextual<"type"> head body }
+Constraint { kw<"ic"> (head | Index* ArgList?) (body | contextual<"requires"> expression) }
+Module { kw<"module"> head declaration* kw<"end"> }
+Import { kw<"with"> Name kw<"use"> ImportItem ("," ImportItem)* }
+ImportItem { Name (kw<"as"> VariableDefinition)? }
+head { VariableDefinition Symbol* Index* ArgList? }
+VariableDefinition { id | caretId | InfixName }
+InfixName { "(" (infixPower | MulOp | AddOp | SumOp | UnionOp | CompareOp | "=" | RestrictionOp | OverrideOp) ")" }
+body { "=" expression | Relation }
+
+@precedence {
+  infix, dot @left, apply @left, power @right, unary,
+  product @left, sum @left, union @left, compare @left, negate,
+  conjunction @left, disjunction @left, implies @right, reverse @left,
+  restriction @left, override @left, tuple @left, alternative @left,
+  equivalence @right, xor @right, binding @right
+}
+expression {
+  Name | Date | Number | Boolean | String | Character | Symbol | Relation |
+  ParenthesizedExpression | CallExpression | UnaryExpression | BinaryExpression |
+  IfExpression | Quantifier | Abstraction
+}
+Name { "::"? VariableName ("::" VariableName)* Symbol* }
+VariableName {
+  id | caretId | InfixName |
+  customProduct | customSum | customUnion | customComparison
+}
+Relation { "{" expression? "}" }
+ParenthesizedExpression { "(" expression? ")" }
+ArgList { "(" expression? ")" }
+Index { "[" expression? "]" }
+CallExpression { expression !apply (ArgList | Index) }
+IfExpression { kw<"if"> expression kw<"then"> expression (kw<"else"> expression)? kw<"end"> }
+Quantifier { (kw<"exists"> | kw<"forall"> | "∀" | "∃") ArgList }
+UnaryExpression {
+  (AddOp | "#") !unary expression |
+  (kw<"not"> | "¬") !negate expression
+}
+BinaryExpression {
+  expression !power Power expression |
+  expression !dot "." expression |
+  expression !product MulOp expression |
+  expression !sum (AddOp | SumOp) expression |
+  expression !union UnionOp expression |
+  expression !compare (CompareOp | "=" | kw<"in">) expression |
+  expression !conjunction (kw<"and"> | "∧") expression |
+  expression !disjunction (kw<"or"> | "∨") expression |
+  expression !implies (kw<"implies"> | "⇒") expression |
+  expression !reverse "⇐" expression |
+  expression !restriction RestrictionOp expression |
+  expression !override OverrideOp expression |
+  expression !tuple "," expression |
+  expression !alternative ";" expression |
+  expression !equivalence (kw<"iff"> | EquivalenceOp) expression |
+  expression !xor (kw<"xor"> | XorOp) expression
+}
+Abstraction { expression !binding (kw<"from"> | kw<"for"> | kw<"where"> | "|" | ":") expression }
+
+Boolean { @specialize<id, "true" | "false"> }
+kw<word> { @specialize[@name={word}]<id, word> }
+contextual<word> { @extend[@name={word}]<id, word> }
+
+MulOp { productToken | customProduct !infix }
+SumOp { intersection | customSum !infix }
+UnionOp { unionToken | customUnion !infix }
+CompareOp { comparison | customComparison !infix }
+
+@tokens {
+  "(" ")" "[" "]" "{" "}" "," ";" ":" "::" "." "=" "∧" "¬" "∀" "∃" "|" "#" "∨" "⇒" "⇐"
+  pair { @digit @digit }
+  Date { pair pair "-" pair "-" pair }
+  @precedence { Date, Number }
+  space { $[ \t\n\r\u{feff}]+ }
+  Comment { "//" ![\r\n]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  letter { @asciiLetter | "_" | $[ßα-ωΑ-Ω] }
+  caretId { "^" id }
+  id { letter (letter | @digit)* }
+  Symbol { ":" (id | caretId | String | "[]") }
+  Annotation { "@" id }
+  Number { "0x" $[0-9a-fA-F]+ | @digit+ ("." @digit+)? ($[eE] $[+\-]? @digit+)? }
+  escape { "\\" ![\r\n] }
+  Character { "'" (escape | !['\\\r\n]) "'" }
+  String {
+    "raw"? ("\"" (!["\\\n\r] | escape)* "\"" |
+      '"""' ('"'? '"'? (!["\\] | escape))* '"""')
+  }
+  infixPower[@name=Power] { "^" }
+  @precedence { caretId, infixPower }
+  Power { "^" }
+  productToken { $[*/%÷×] }
+  customProduct { $[⊗⊙] }
+  AddOp { $[+\-] }
+  intersection { "∩" }
+  customSum { $[⊕⊓] }
+  unionToken { "∪" }
+  customUnion { "⊔" }
+  RestrictionOp { ":>" | "<:" }
+  OverrideOp { "++>" | "<++" }
+  customComparison { $[∼≼≽≺≻→←≈] }
+  comparison { $[<>≠≥≤∈⊃⊂⊇⊆] | ">=" | "<=" | "!=" }
+  XorOp { $[⊻≢⇎] }
+  EquivalenceOp { $[⇔≡] }
+  @precedence { Comment, BlockComment, productToken }
+  @precedence { String, id }
+  @precedence { OverrideOp, AddOp, RestrictionOp, comparison, "::", Symbol, ":" }
+}
+@detectDelim
+@external propSource relHighlighting from "./highlight.ts"
