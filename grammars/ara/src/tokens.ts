@@ -2,6 +2,12 @@ import { ExternalTokenizer, type InputStream } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
+  HASH,
+  OPEN_BRACKET,
+  CLOSE_BRACKET,
+  SINGLE_QUOTE,
+  DOUBLE_QUOTE,
+  BACKSLASH,
   GREATER,
   EQUAL,
   AS,
@@ -59,9 +65,41 @@ function wordAt(input: InputStream, start: number): string {
   return word
 }
 
+function skipAttribute(input: InputStream, pos: number): number {
+  let depth = 1
+  pos += 2
+  while (depth > 0) {
+    pos = skipTrivia(input, pos)
+    const ch = input.peek(pos++)
+    if (ch < 0) return -1
+    if (ch === OPEN_BRACKET) depth++
+    else if (ch === CLOSE_BRACKET) depth--
+    else if (ch === SINGLE_QUOTE || ch === DOUBLE_QUOTE) {
+      while (true) {
+        const next = input.peek(pos++)
+        if (next === ch) break
+        if (next < 0 || next === LF || next === CR) return -1
+        if (next === BACKSLASH) pos++
+      }
+    }
+  }
+  return pos
+}
+
+const modifier = /^(?:final|readonly|abstract|Abstract|async|public|private|protected|static)$/
+
 function startsDeclaration(input: InputStream): boolean {
-  const pos = skipTrivia(input, 0)
-  const word = wordAt(input, pos)
+  let pos = skipTrivia(input, 0)
+  while (input.peek(pos) === HASH && input.peek(pos + 1) === OPEN_BRACKET) {
+    pos = skipAttribute(input, pos)
+    if (pos < 0) return false
+    pos = skipTrivia(input, pos)
+  }
+  let word = wordAt(input, pos)
+  while (modifier.test(word)) {
+    pos = skipTrivia(input, pos + word.length)
+    word = wordAt(input, pos)
+  }
   if (!/^(?:type|class|enum|interface|function|const|namespace|use)$/.test(word)) return false
   const next = skipTrivia(input, pos + word.length)
   return /[a-z_]/i.test(String.fromCharCode(input.peek(next)))
