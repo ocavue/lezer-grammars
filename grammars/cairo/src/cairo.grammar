@@ -98,13 +98,14 @@ FieldPattern { ".." | modifier* Property (":" Pattern)? }
 control { IfExpression | MatchExpression | LoopExpression | ForExpression | WhileExpression | Block }
 condition { expr<conditionValue> }
 conditionValue { Path | LetCondition }
-LetCondition { kw<"let"> Pattern "=" expr<Path> !binding }
+LetCondition { kw<"let"> alternatives "=" expr<Path> !binding }
 IfExpression { kw<"if"> condition Block (!postfix kw<"else"> (Block | IfExpression))? }
 LoopExpression { kw<"loop"> Block }
 WhileExpression { kw<"while"> condition Block }
 ForExpression { kw<"for"> Pattern kw<"in"> expr<Path> Block }
 MatchExpression { kw<"match"> expr<Path> "{" list<MatchArm> "}" }
-MatchArm { Pattern ("|" Pattern)* "=>" expression }
+alternatives { Pattern ("|" Pattern)* }
+MatchArm { alternatives "=>" expression }
 
 expression { expr<value> }
 value { Path | StructExpression }

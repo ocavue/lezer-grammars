@@ -6,3 +6,7 @@ fn repair() {
     let c = b + ;
     consume(b);
 }
+fn recover(x: u8) {
+    if let 0 | = x {}
+    while let 0 | 1 = x { break; }
+}

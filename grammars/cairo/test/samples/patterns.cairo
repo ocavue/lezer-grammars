@@ -12,3 +12,11 @@ fn next<I, +Iterator<I>[Item: u8]>(ref iter: I) {
         consume(x);
     }
 }
+
+fn classify(x: u8, mask: u8) {
+    if let 0 | 1 = x {}
+    while let 0 | 1 = x { break; }
+    if let 2|3|4 = x | mask && let Some(y) | Other(y) = lookup(x) {
+        consume(y);
+    }
+}
