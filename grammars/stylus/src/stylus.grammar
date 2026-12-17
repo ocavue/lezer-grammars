@@ -8,7 +8,7 @@ statement {
   (Assignment | Property | Return | expressionStart Expression) body
 }
 
-Group { selectorStart Selector body }
+Group { selectorStart Selector (continuedComma newline Selector)* body }
 Selector { selectorAtom+ }
 selectorAtom { ClassSelector | IdSelector | PseudoSelector | ParentSelector | SelectorParens | value }
 SelectorParens { "(" (selectorAtom | newline | ";")* ")" }
@@ -18,8 +18,7 @@ Each { eachStart Keyword Expression body }
 If { ifStart Keyword Expression? body }
 AtRule { AtKeyword Expression? body }
 Assignment { VariableName AssignOp Expression? }
-Property { propertyStart PropertyName (propertyColon newline?)? propertyExpression }
-propertyExpression[@name=Expression] { atom (atom | continuedComma newline atom)* }
+Property { propertyStart PropertyName (propertyColon newline?)? Expression }
 PropertyName { part (join part)* }
 part { PropertyPart | Interpolation }
 Return { returnStart Keyword Expression? }
@@ -28,7 +27,7 @@ body { Block | newline IndentedBlock? | ";" | implicitEnd }
 Block { OpenBrace item* CloseBrace }
 IndentedBlock[@name=Block] { indent item* dedent }
 
-Expression { atom+ }
+Expression { atom (atom | continuedComma newline atom)* }
 atom { value | Parens }
 value {
   Url | Ident | Unit | Color | String | Boolean | Null | Operator | AssignOp |

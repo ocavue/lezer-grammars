@@ -107,6 +107,25 @@ export const braces: ExternalTokenizer = new ExternalTokenizer(
   { contextual: true },
 )
 
+function skipTrivia(input: InputStream, pos: number): number {
+  let i = spaces(input, pos)
+  while (input.peek(i) === SLASH) {
+    const end = commentEnd(input, i)
+    if (end === i) break
+    i = spaces(input, end)
+  }
+  return i
+}
+
+function continuationStart(input: InputStream, comma: number): number {
+  const start = skipTrivia(input, comma + 1)
+  let i = start
+  while (input.peek(i) === CR || input.peek(i) === LF) i++
+  if (i === start) return 0
+  const next = skipTrivia(input, i)
+  return boundary(input.peek(next)) ? 0 : next
+}
+
 function hasBlock(input: InputStream, width: number): boolean {
   let quote = 0
   let depth = 0
@@ -121,7 +140,7 @@ function hasBlock(input: InputStream, width: number): boolean {
       }
     }
     if (boundary(c)) {
-      if (depth > 0 || last === COMMA || last === COLON) return false
+      if (depth > 0 || last === COLON) return false
       while (input.peek(i) === LF || input.peek(i) === CR) {
         const start = ++i
         i = spaces(input, start)
@@ -136,7 +155,10 @@ function hasBlock(input: InputStream, width: number): boolean {
     } else if (c === SINGLE || c === DOUBLE) quote = c
     else if (c === PAREN) depth++
     else if (c === RIGHT) depth--
-    else if (c === OPEN) {
+    else if (c === COMMA && depth === 0) {
+      const next = continuationStart(input, i)
+      if (next) i = next - 1
+    } else if (c === OPEN) {
       const end = interpolationEnd(input, i, i === 0)
       if (!end) return true
       i = end - 1
@@ -152,18 +174,8 @@ function startsProperty(input: InputStream): boolean {
 }
 
 export const continuation: ExternalTokenizer = new ExternalTokenizer((input) => {
-  if (input.next !== COMMA) return
-  let start = spaces(input, 1)
-  while (input.peek(start) === SLASH) {
-    const end = commentEnd(input, start)
-    if (end === start) return
-    start = spaces(input, end)
-  }
-  const c = input.peek(start)
-  if (c !== CR && c !== LF) return
-  const end = start + (c === CR && input.peek(start + 1) === LF ? 2 : 1)
-  const next = spaces(input, end)
-  if (next > end && !boundary(input.peek(next))) input.acceptToken(terms.continuedComma, 1)
+  if (input.next === COMMA && continuationStart(input, 0))
+    input.acceptToken(terms.continuedComma, 1)
 })
 
 export const heads: ExternalTokenizer = new ExternalTokenizer(
