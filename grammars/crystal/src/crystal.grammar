@@ -1,0 +1,88 @@
+@top Program { body }
+
+@skip { space | Comment }
+body { separator* (Statement separator+)* Statement? }
+separator { newline | ";" }
+Statement { part+ }
+part { FunDef | common }
+common { atom | Def | ClassDef | ModuleDef | EnumDef | LibDef | Macro | AnnotationDef |
+       If | While | Case | Select | Begin | Block | MacroStatement }
+Def { defKeyword body End }
+ClassDef { classKeyword body End }
+ModuleDef { moduleKeyword body End }
+EnumDef { enumKeyword body End }
+LibDef { libKeyword separator* (libStatement separator+)* libStatement? End }
+libStatement[@name=Statement] { (common | funKeyword)+ }
+FunDef { funKeyword body End }
+AnnotationDef { annotationKeyword body End }
+Macro { macroKeyword body End }
+If { ifKeyword body End }
+While { loopKeyword body End }
+Case { caseKeyword body End }
+Select { selectKeyword body End }
+Begin { beginKeyword body End }
+Block { doKeyword body End }
+
+atom {
+  MacroVariable | VariableName | TypeName | InstanceVariable | ClassVariable | GlobalVariable |
+  MethodName | PropertyName | Keyword | Self | Bool | Nil | Number | Char | Symbol |
+  String | Regex | PercentString | Command | Heredoc |
+  ParenthesizedExpression | ArrayLiteral | IndexExpression | BraceExpression | Annotation | MacroExpression |
+  Operator | "." | "," | ":" | "::" | "=>" | "->"
+}
+ParenthesizedExpression { "(" body ")" }
+IndexExpression { IndexStart body "]" }
+ArrayLiteral { "[" body "]" }
+BraceExpression { "{" body "}" }
+Annotation { "@[" body "]" }
+MacroExpression { MacroOpen body "}" "}" }
+MacroStatement { MacroStart (atom | separator | funKeyword | defKeyword | classKeyword | moduleKeyword |
+  enumKeyword | libKeyword | annotationKeyword | macroKeyword | ifKeyword | loopKeyword |
+  caseKeyword | selectKeyword | beginKeyword | doKeyword | End)* MacroEnd }
+
+Interpolation { InterpolationStart body "}" }
+@skip {} {
+  String { StringStart (StringContent | Escape | Interpolation)* Quote }
+}
+
+@external tokens literals from "./tokens.ts" {
+  IndexStart, Regex, PercentString, Command, Heredoc, MacroOpen, MacroStart, MacroEnd
+}
+@external tokens names from "./tokens.ts" {
+  VariableName, TypeName, MethodName, PropertyName, Keyword, Self, Bool, Nil, End,
+  funKeyword[@name=Keyword], defKeyword[@name=Keyword], classKeyword[@name=Keyword], moduleKeyword[@name=Keyword],
+  enumKeyword[@name=Keyword], libKeyword[@name=Keyword], annotationKeyword[@name=Keyword],
+  macroKeyword[@name=Keyword], ifKeyword[@name=Keyword], loopKeyword[@name=Keyword],
+  caseKeyword[@name=Keyword], selectKeyword[@name=Keyword], beginKeyword[@name=Keyword],
+  doKeyword[@name=Keyword]
+}
+@local tokens {
+  InterpolationStart { "#{" }
+  Escape { "\\" _ }
+  Quote { '"' }
+  @else StringContent
+}
+@tokens {
+  "(" ")" "{" "}" "[" "]" "@[" "." "," ":" "::" "=>" "->" ";"
+  MacroVariable { "@@" | "@" | "$" }
+  @precedence { "@[", InstanceVariable, ClassVariable, GlobalVariable, MacroVariable }
+  StringStart { '"' }
+  space { $[ \t\r\u{B}\u{C}\u{FEFF}]+ | "\\" "\r"? "\n" }
+  newline { "\n" }
+  Comment { "#" ![\n\r]* }
+  word { $[a-zA-Z_\u{80}-\u{FEFE}] $[a-zA-Z_0-9\u{80}-\u{FEFE}]* }
+  InstanceVariable { "@" word }
+  ClassVariable { "@@" word }
+  GlobalVariable { "$" (word | @digit+ "?"? | $[~?]) }
+  Char { "'" (!['\\\n] | "\\" ![\n])* "'" }
+  Symbol { ":" (word $[?!]? | '"' (!["\\] | "\\" _)* '"') }
+  digits { @digit $[0-9_]* }
+  Number {
+    ("0x" $[0-9a-fA-F_]+ | "0o" $[0-7_]+ | "0b" $[01_]+ |
+      digits ("." digits)? ($[eE] $[+\-]? digits)?) ("_"? $[iuf] @digit+)?
+  }
+  Operator { "..." | ".." | $[+\-*/%<>=!~^&|?\\]+ }
+  @precedence { Symbol, ":" }
+  @precedence { "=>", "->", space, Operator, "." }
+}
+@external propSource crystalHighlighting from "./highlight.ts"

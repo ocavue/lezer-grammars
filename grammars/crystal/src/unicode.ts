@@ -1,0 +1,16 @@
+export const EOF = -1
+export const LF = 10
+export const CR = 13
+export const SPACE = 32
+export const TAB = 9
+export const BACKSLASH = 92
+export const SLASH = 47
+export const PERCENT = 37
+export const BACKTICK = 96
+export const LESS = 60
+export const OPEN = 123
+export const CLOSE = 125
+export const COLON = 58
+export const DOT = 46
+export const PAREN = 40
+export const BRACKET = 91
