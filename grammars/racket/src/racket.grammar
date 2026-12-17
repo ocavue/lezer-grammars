@@ -31,7 +31,10 @@ Prefab { PrefabPrefix List }
 @local tokens {
   end[@name='"'] { '"' }
   text { !["\\\n]+ | "\n" }
-  Escape { "\\" _ }
+  hex { $[a-fA-F0-9] }
+  pair { hex hex? }
+  quad { pair pair? }
+  Escape { "\\" (_ | "u" quad | "U" quad quad? | "x" pair | $[0-7] $[0-7] $[0-7]? | "\r\n") }
 }
 @external tokens multiline from "./tokens.ts" {
   BlockComment, HereString, UnclosedComment, UnclosedHereString, missingEnd
@@ -39,7 +42,9 @@ Prefab { PrefabPrefix List }
 @external specialize { Symbol } classify from "./tokens.ts" { Number, SpecialForm, Operator, Dot }
 @tokens {
   space { (@whitespace | "\u{FEFF}" | "\u{85}")+ }
-  Comment { (";" | "#!" $[ /]) ![\r\n\u{85}\u{2028}\u{2029}]* }
+  lineText { ![\r\n\u{85}\u{2028}\u{2029}]* }
+  continued { "\\" ("\r\n" | $[\r\n\u{85}\u{2028}\u{2029}]) }
+  Comment { ";" lineText | "#!" $[ /] lineText (continued lineText)* }
   Language { ("#lang " | "#!") $[a-zA-Z0-9+_/-]+ }
   start[@name='"'] { '"' }
   bytes[@name='bytes'] { '#"' }
@@ -57,7 +62,7 @@ Prefab { PrefabPrefix List }
   HashPrefix { "#hash" ("eq" | "eqv" | "alw")? }
   PrefabPrefix { "#" $[sS] }
   VectorPrefix { "#" @digit* }
-  specialized[@name=VectorPrefix] { ("#fl" | "#fx") @digit* }
+  specialized[@name=VectorPrefix] { "#" $[fF] $[lx] @digit* }
   prefix { "#" $[bBoOdDxXeEiI] }
   prefixed[@name=Number] { prefix prefix? (plain | "#")+ }
   @precedence { Comment, Language, Symbol, Keyword, specialized, Boolean, prefixed, Character, bytes, pattern, "#'", "#`", "#,@", "#,", "#&", Reference, Label, "#;", CasePrefix, PrefabPrefix, HashPrefix, "#reader", VectorPrefix }

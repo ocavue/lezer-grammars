@@ -1,11 +1,11 @@
 import { ExternalTokenizer, type InputStream, type Stack } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { BAR, HASH, LESS, LF, CR } from './unicode.ts'
+import { BAR, HASH, LESS, LF } from './unicode.ts'
 
 function line(input: InputStream): string {
   let value = ''
-  while (input.next >= 0 && input.next !== LF && input.next !== CR) {
+  while (input.next >= 0 && input.next !== LF) {
     value += String.fromCharCode(input.next)
     input.advance()
   }
@@ -37,9 +37,8 @@ export const multiline: ExternalTokenizer = new ExternalTokenizer((input) => {
     input.advance()
     const marker = line(input)
     while (input.peek(0) >= 0) {
-      if (input.peek(0) === CR && input.peek(1) === LF) input.advance()
       input.advance()
-      if (line(input) === marker) {
+      if (line(input) === marker && marker.length > 0) {
         input.acceptToken(terms.HereString)
         return
       }
@@ -90,7 +89,8 @@ const special = new Set([
   'for/fold',
 ])
 
-const real = /^(?:(?:\d+\/\d+|\d+(?:\.\d*)?|\.\d+)(?:[esfdlt][+-]?\d+)?|inf\.[0ft]|nan\.[0ft])$/i
+const real =
+  /^(?:(?:\d+#*\/\d+#*|\d+(?:\.\d*|#+\.)?#*|\.\d+#*)(?:[esfdlt][+-]?\d+)?|inf\.[0ft]|nan\.[0ft])$/i
 
 function signed(text: string): boolean {
   return /^[+-]/.test(text) ? real.test(text.slice(1)) : /^\d|^\./.test(text) && real.test(text)
