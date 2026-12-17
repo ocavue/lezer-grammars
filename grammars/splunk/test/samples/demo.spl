@@ -1,0 +1,22 @@
+index=web sourcetype=access earliest=-24h@h latest=@h
+    (method=GET OR method=POST)
+    NOT path="/health"
+| eval failed=if(status>=500, 1, 0)
+| eval duration_ms=round(duration*1000, 2)
+| bin _time span=1h
+| stats count AS requests
+        sum(failed) AS failures
+        perc95(duration_ms) AS latency
+        dc(clientip) AS visitors
+        BY _time host
+| where requests >= 100
+| eval error_pct=round(100*failures/requests, 2)
+| eventstats avg(error_pct) AS baseline BY host
+| eval severity=case(
+    error_pct>10, "critical",
+    error_pct>baseline*2, "warning",
+    true(), "normal")
+| where severity!="normal"
+| sort 0 - error_pct
+| table _time host requests failures error_pct latency visitors severity
+| rename error_pct AS "Errors (%)"
