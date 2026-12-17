@@ -80,6 +80,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/blade`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/blade)
 - [`@lezer-grammars/bsl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/bsl)
 - [`@lezer-grammars/c3`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/c3)
+- [`@lezer-grammars/cadence`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/cadence)
 - [`@lezer-grammars/cairo`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/cairo)
 - [`@lezer-grammars/chapel`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/chapel)
 - [`@lezer-grammars/clarity`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/clarity)

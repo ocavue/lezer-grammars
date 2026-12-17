@@ -1,0 +1,72 @@
+1 │ let bad = ;
+  │ └─┤ └─┤ │ └─ ";" · punctuation                      in Program
+  │   │   │ │ └─ ⚠                                      in Program › VariableDeclaration
+  │   │   │ └─── "=" · operator                         in Program › VariableDeclaration
+  │   │   └───── Definition · variableName.definition   in Program › VariableDeclaration
+  │   └───────── let · keyword                          in Program › VariableDeclaration
+2 │ let good = 1
+  │ └─┤ └──┤ │ └─ Integer · number
+  │   │    │ └─── "=" · operator
+  │   │    └───── Definition · variableName.definition
+  │   └────────── let · keyword
+  │               in Program › VariableDeclaration
+3 │ let missing: = 2
+  │ └─┤ └─────┤│ │ └─ Integer · number                       in Program › VariableDeclaration › ⚠
+  │   │       ││ └─── "=" · operator                         in Program › VariableDeclaration › ⚠
+  │   │       │└───── ":" · punctuation                      in Program › VariableDeclaration
+  │   │       └────── Definition · variableName.definition   in Program › VariableDeclaration
+  │   └────────────── let · keyword                          in Program › VariableDeclaration
+4 │ let next = true
+  │ └─┤ └──┤ │ └──┴─ true · bool                            in Program › VariableDeclaration › Boolean
+  │   │    │ └────── "=" · operator                         in Program › VariableDeclaration
+  │   │    └──────── Definition · variableName.definition   in Program › VariableDeclaration
+  │   └───────────── let · keyword                          in Program › VariableDeclaration
+5 │ transaction { pre {true} pre {true} execute {} }
+  │ └─────────┤ │ └─┤ │└──┤│ └─┤ │└──┤│ └─────┤ ││ └─ "}" · punctuation       in Program › TransactionDeclaration
+  │           │ │   │ │   ││   │ │   ││       │ │└─── "}" · punctuation       in Program › TransactionDeclaration › Execute › Block
+  │           │ │   │ │   ││   │ │   ││       │ └──── "{" · punctuation       in Program › TransactionDeclaration › Execute › Block
+  │           │ │   │ │   ││   │ │   ││       └────── execute · keyword       in Program › TransactionDeclaration › Execute
+  │           │ │   │ │   ││   │ │   │└────────────── "}" · punctuation       in Program › TransactionDeclaration › Conditions
+  │           │ │   │ │   ││   │ │   └─────────────── true · bool             in Program › TransactionDeclaration › Conditions › Boolean
+  │           │ │   │ │   ││   │ └─────────────────── "{" · punctuation       in Program › TransactionDeclaration › Conditions
+  │           │ │   │ │   ││   │ └─────────────────── ⚠                       in Program › TransactionDeclaration › Conditions
+  │           │ │   │ │   ││   └───────────────────── pre · keyword           in Program › TransactionDeclaration › ⚠
+  │           │ │   │ │   │└───────────────────────── "}" · punctuation       in Program › TransactionDeclaration › Conditions
+  │           │ │   │ │   └────────────────────────── true · bool             in Program › TransactionDeclaration › Conditions › Boolean
+  │           │ │   │ └────────────────────────────── "{" · punctuation       in Program › TransactionDeclaration › Conditions
+  │           │ │   └──────────────────────────────── pre · keyword           in Program › TransactionDeclaration › Conditions
+  │           │ └──────────────────────────────────── "{" · punctuation       in Program › TransactionDeclaration
+  │           └────────────────────────────────────── transaction · keyword   in Program › TransactionDeclaration
+6 │ let recovered = 3
+  │ └─┤ └───────┤ │ └─ Integer · number
+  │   │         │ └─── "=" · operator
+  │   │         └───── Definition · variableName.definition
+  │   └─────────────── let · keyword
+  │                    in Program › VariableDeclaration
+7 │ fun f(){switch x {case 1: pre {true} default: break}}
+  │ └─┤ ││││└────┤ │ │└──┤ ││ └─┤ │└──┤│ └─────┤│ └───┤│└─ "}" · punctuation                      in Program › FunctionDeclaration › Block
+  │   │ ││││     │ │ │   │ ││   │ │   ││       ││     │└── "}" · punctuation                      in Program › FunctionDeclaration › Block › SwitchStatement
+  │   │ ││││     │ │ │   │ ││   │ │   ││       ││     └─── break · keyword                        in Program › FunctionDeclaration › Block › SwitchStatement › SwitchCase
+  │   │ ││││     │ │ │   │ ││   │ │   ││       │└───────── ":" · punctuation                      in Program › FunctionDeclaration › Block › SwitchStatement › SwitchCase
+  │   │ ││││     │ │ │   │ ││   │ │   ││       └────────── default · keyword                      in Program › FunctionDeclaration › Block › SwitchStatement › SwitchCase
+  │   │ ││││     │ │ │   │ ││   │ │   │└────────────────── "}" · punctuation                      in Program › FunctionDeclaration › Block › SwitchStatement › SwitchCase › ExpressionStatement › DictionaryExpression
+  │   │ ││││     │ │ │   │ ││   │ │   │└────────────────── ⚠                                      in Program › FunctionDeclaration › Block › SwitchStatement › SwitchCase › ExpressionStatement › DictionaryExpression › Pair
+  │   │ ││││     │ │ │   │ ││   │ │   └─────────────────── true · bool                            in Program › FunctionDeclaration › Block › SwitchStatement › SwitchCase › ExpressionStatement › DictionaryExpression › Pair › Boolean
+  │   │ ││││     │ │ │   │ ││   │ └─────────────────────── "{" · punctuation                      in Program › FunctionDeclaration › Block › SwitchStatement › SwitchCase › ExpressionStatement › DictionaryExpression
+  │   │ ││││     │ │ │   │ ││   └───────────────────────── pre · keyword                          in Program › FunctionDeclaration › Block › SwitchStatement › SwitchCase › ⚠
+  │   │ ││││     │ │ │   │ │└───────────────────────────── ":" · punctuation                      in Program › FunctionDeclaration › Block › SwitchStatement › SwitchCase
+  │   │ ││││     │ │ │   │ └────────────────────────────── Integer · number                       in Program › FunctionDeclaration › Block › SwitchStatement › SwitchCase
+  │   │ ││││     │ │ │   └──────────────────────────────── case · keyword                         in Program › FunctionDeclaration › Block › SwitchStatement › SwitchCase
+  │   │ ││││     │ │ └──────────────────────────────────── "{" · punctuation                      in Program › FunctionDeclaration › Block › SwitchStatement
+  │   │ ││││     │ └────────────────────────────────────── VariableName · variableName            in Program › FunctionDeclaration › Block › SwitchStatement
+  │   │ ││││     └──────────────────────────────────────── switch · keyword                       in Program › FunctionDeclaration › Block › SwitchStatement
+  │   │ │││└────────────────────────────────────────────── "{" · punctuation                      in Program › FunctionDeclaration › Block
+  │   │ ││└─────────────────────────────────────────────── ")" · punctuation                      in Program › FunctionDeclaration › Parameters
+  │   │ │└──────────────────────────────────────────────── "(" · punctuation                      in Program › FunctionDeclaration › Parameters
+  │   │ └───────────────────────────────────────────────── Definition · variableName.definition   in Program › FunctionDeclaration
+  │   └─────────────────────────────────────────────────── fun · keyword                          in Program › FunctionDeclaration
+8 │ let last = false
+  │ └─┤ └──┤ │ └───┴─ false · bool                           in Program › VariableDeclaration › Boolean
+  │   │    │ └─────── "=" · operator                         in Program › VariableDeclaration
+  │   │    └───────── Definition · variableName.definition   in Program › VariableDeclaration
+  │   └────────────── let · keyword                          in Program › VariableDeclaration
