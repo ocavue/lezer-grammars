@@ -166,22 +166,31 @@ export const tokens: ExternalTokenizer = new ExternalTokenizer(
 )
 
 function inline(input: InputStream, text: string, partial: boolean, row: boolean): boolean {
-  cellSpec.lastIndex = prefixLength
-  const spec = row ? cellSpec.exec(text) : null
+  if (row) {
+    const separator = /(?<!\\)\|/g
+    separator.lastIndex = prefixLength
+    const pipe = separator.exec(text)
+    if (pipe?.index === prefixLength) {
+      input.advance()
+      input.acceptToken(terms.Pipe)
+      return true
+    }
+    if (pipe) {
+      cellSpec.lastIndex = prefixLength
+      const spec = cellSpec.exec(text.slice(0, pipe.index + 1))
+      if (spec?.index === prefixLength) {
+        input.advance(spec[0].length)
+        input.acceptToken(terms.CellSpecifier)
+        return true
+      }
+      text = text.slice(0, spec?.index ?? pipe.index)
+      partial = false
+    }
+  }
   const candidates = /[\\{<[+*_#`^~|]|(?<![\w-])[\w-]+:/g
   candidates.lastIndex = prefixLength
   let match
   while ((match = candidates.exec(text))) {
-    if (spec && spec.index <= match.index) {
-      if (spec.index === prefixLength) {
-        input.advance(spec[0].length)
-        input.acceptToken(terms.CellSpecifier)
-      } else {
-        input.advance(spec.index - prefixLength)
-        input.acceptToken(terms.Text)
-      }
-      return true
-    }
     for (const [pattern, term] of spans) {
       pattern.lastIndex = match.index
       const span = pattern.exec(text)
@@ -190,7 +199,7 @@ function inline(input: InputStream, text: string, partial: boolean, row: boolean
         return false
       if (match.index === prefixLength) {
         input.advance(span[0].length)
-        input.acceptToken(term)
+        input.acceptToken(row && term === terms.Pipe ? terms.Escape : term)
         return true
       }
       input.advance(match.index - prefixLength)
