@@ -1,5 +1,6 @@
 @dialects { ahk, ahk2 }
-@top Script { lines }
+@top Script { newline* (topLine newline+)* topLine? }
+topLine { line }
 lines { newline* (line newline+)* line? }
 line { Hotkey | Hotstring | Label Comment? | Directive | statement | Comment | BlockComment statement? }
 statement { (FunctionDeclaration | Command | CallStatement | LegacyAssignment | AssignmentExpression | ClassDeclaration | ControlStatement | ExpressionStatement | Block) Comment? }
@@ -26,8 +27,9 @@ contents { (part | innerBreak | Comment | BlockComment)* }
 ParenthesizedExpression { "(" contents ")" }
 ArrayExpression { "[" contents "]" }
 ObjectExpression { ObjectStart contents "}" }
-Block { "{" lines "}" (ClauseKeyword Expression? Block?)? }
+Block { blockStart lines "}" (ClauseKeyword Expression? Block?)? }
 
+@context blockDepth from "./tokens.ts"
 @skip { space }
 @external tokens syntax from "./tokens.ts" {
  sectionBody[@name=ContinuationSection], sectionBreak, innerBreak, MethodName, Definition, StaticModifier, CallName, ClauseKeyword, Target, ClassKeyword, ControlKeyword, Key, Trigger, ExecuteTrigger, Replacement, Label, DirectiveValue, DirectiveName, CommandName,
@@ -35,7 +37,8 @@ Block { "{" lines "}" (ClauseKeyword Expression? Block?)? }
  String, FunctionName, PropertyName, Keyword, Boolean, ObjectStart[@name="{"]
 }
 @tokens {
- "(" ")" "[" "]" "{" "}" "," "." "=" ":="
+ "(" ")" "[" "]" "}" "," "." "=" ":="
+ blockStart[@name="{"] { "{" }
  space { $[ \t\uFEFF]+ }
  newline { "\r\n" | $[\n\r] }
  VariableName { $[a-zA-Z_#@\u0080-\uFEFE] $[a-zA-Z_0-9#@\u0080-\uFEFE]* }

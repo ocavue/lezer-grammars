@@ -1,4 +1,4 @@
-import { ExternalTokenizer } from '@lezer/lr'
+import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import { BOM, ESCAPE } from './unicode.ts'
@@ -15,6 +15,17 @@ const commands = new Set(
     ' ',
   ),
 )
+
+export const blockDepth: ContextTracker<number> = new ContextTracker<number>({
+  start: 0,
+  shift(depth, term) {
+    return term === terms.blockStart ? depth + 1 : depth
+  },
+  reduce(depth, term) {
+    return term === terms.Block ? depth - 1 : depth
+  },
+  hash: (depth) => depth,
+})
 
 export const syntax: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
