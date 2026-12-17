@@ -5,6 +5,7 @@ export const araHighlighting: NodePropSource = styleTags({
   Comment: tags.lineComment,
   BlockComment: tags.blockComment,
   'String UnclosedString': tags.string,
+  RightShift: tags.operator,
   Number: tags.number,
   'true false': tags.bool,
   null: tags.null,
@@ -14,7 +15,7 @@ export const araHighlighting: NodePropSource = styleTags({
     tags.controlKeyword,
   'async await concurrently static readonly final abstract Abstract public protected private':
     tags.modifier,
-  'new in into is isset unset': tags.keyword,
+  'new in into instanceof is isset unset': tags.keyword,
   'TypeName CollectionName': tags.typeName,
   NamespaceName: tags.namespace,
   FunctionName: tags.function(tags.definition(tags.variableName)),
