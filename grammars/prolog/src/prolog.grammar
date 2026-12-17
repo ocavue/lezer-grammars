@@ -1,0 +1,36 @@
+@top Program { Clause* }
+@skip { space | Comment | BlockComment }
+
+Clause { (Directive | Query | sequence (Rule | DCG)?) End }
+Directive { ruleOp sequence }
+Query { queryOp sequence }
+Rule { ruleOp sequence }
+DCG { dcgOp sequence }
+sequence { Expression ("," Expression)* }
+Expression { (Compound | Atom | QuotedAtom | Variable | Number | String | List | Group | Braces | Operator | Cut)+ }
+@precedence { call }
+Compound { (Functor | QuotedAtom) !call "(" sequence? ")" }
+List { "[" (sequence ("|" Expression)?)? "]" }
+Group { "(" sequence ")" }
+Braces { "{" sequence? "}" }
+
+@external tokens scan from "./tokens.ts" {
+  Atom, Variable, Functor, Operator, End, BlockComment,
+  ruleOp[@name=":-"], queryOp[@name="?-"], dcgOp[@name="-->"]
+}
+
+@tokens {
+  space { @whitespace+ }
+  Comment { "%" ![\n\r]* }
+  Cut { "!" }
+  digits { @digit ("_"? @digit)* }
+  Number {
+    "0'" ("\\" _ | _) |
+    "0x" $[0-9a-fA-F]+ | "0o" $[0-7]+ | "0b" $[01]+ |
+    digits ("'" $[a-zA-Z0-9]+ | "r" digits | ("." digits)? ($[eE] $[+\-]? digits)?)
+  }
+  QuotedAtom { "'" (!['\\\r\n] | "''" | "\\" _)* "'" }
+  String { '"' (!["\\\r\n] | '""' | "\\" _)* '"' | "\u{60}" (![\u{60}\\\r\n] | "\u{60}\u{60}" | "\\" _)* "\u{60}" }
+  "(" ")" "[" "]" "{" "}" "|" ","
+}
+@external propSource prologHighlighting from "./highlight.ts"

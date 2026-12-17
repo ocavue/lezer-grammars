@@ -163,6 +163,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/polar`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/polar)
 - [`@lezer-grammars/powershell`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/powershell)
 - [`@lezer-grammars/prisma`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/prisma)
+- [`@lezer-grammars/prolog`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/prolog)
 - [`@lezer-grammars/properties`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/properties)
 - [`@lezer-grammars/protobuf`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/protobuf)
 - [`@lezer-grammars/python`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/python)
