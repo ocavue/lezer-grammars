@@ -46,7 +46,7 @@ DocumentInterpolation[@name=Interpolation] { documentBracket inner "]" }
 @local tokens {
   documentEnd[@name='"}'] { '"}' }
   documentBracket[@name="["] { "[" }
-  DocumentEscape[@name=Escape] { "\\" _ }
+  DocumentEscape[@name=Escape] { escapeSequence }
   @else DocumentContent[@name=StringContent]
 }
 
@@ -58,7 +58,16 @@ DocumentInterpolation[@name=Interpolation] { documentBracket inner "]" }
 
 @tokens {
   "(" ")" "[" "]" "{" "}" "," ";" "." "/" '"' '{"'
-  Escape { "\\" ("\r"? "\n" $[ \t\r\n]* | _) }
+  Escape { escapeSequence }
+  hexPair { $[a-fA-F0-9] $[a-fA-F0-9] }
+  escapeSequence {
+    "\\" (
+      "\r"? "\n" $[ \t\r\n]* | "..." |
+      "x" hexPair | "u" hexPair hexPair | "U" hexPair hexPair hexPair |
+      $[tT] "he" | $[aA] "n" | $[hH] ("e" | "is" | "im" | "imself" | "erself" | "ers") |
+      $[sS] "he" | "proper" | "improper" | "th" | "icon" | "ref" | $[rR] "oman" | _
+    )
+  }
   StringContent { !["\\\[\r\n]+ }
   space { $[ \t\u{b}\u{c}\u{feff}]+ }
   newline { $[\r\n]+ }
