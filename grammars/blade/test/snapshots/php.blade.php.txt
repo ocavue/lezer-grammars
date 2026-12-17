@@ -109,3 +109,60 @@
 20 │ }}
    │ └┴─ EchoClose · meta
    │     in Template › Body › Echo
+21 │ @php ($callback)(); @endphp
+   │ └──┤ │└───────┤││││ └─────┴─ PhpEnd · keyword              in Template › Body › PhpBlock
+   │    │ │        ││││└───────── ";" · punctuation             in Template › Body › PhpBlock › Program › ExpressionStatement
+   │    │ │        │││└────────── ")" · punctuation             in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ArgList
+   │    │ │        ││└─────────── "(" · punctuation             in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ArgList
+   │    │ │        │└──────────── ")" · punctuation             in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ParenthesizedExpression
+   │    │ │        └───────────── VariableName · variableName   in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ParenthesizedExpression
+   │    │ └────────────────────── "(" · punctuation             in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ParenthesizedExpression
+   │    └──────────────────────── PhpStart · keyword            in Template › Body › PhpBlock
+22 │ @php (make(')'))($arg); @endphp
+   │ └──┤ │└──┤│└─┤│││└──┤││ └─────┴─ PhpEnd · keyword              in Template › Body › PhpBlock
+   │    │ │   ││  ││││   ││└───────── ";" · punctuation             in Template › Body › PhpBlock › Program › ExpressionStatement
+   │    │ │   ││  ││││   │└────────── ")" · punctuation             in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ArgList
+   │    │ │   ││  ││││   └─────────── VariableName · variableName   in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ArgList
+   │    │ │   ││  │││└─────────────── "(" · punctuation             in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ArgList
+   │    │ │   ││  ││└──────────────── ")" · punctuation             in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ParenthesizedExpression
+   │    │ │   ││  │└───────────────── ")" · punctuation             in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ParenthesizedExpression › CallExpression › ArgList
+   │    │ │   ││  └────────────────── String · string               in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ParenthesizedExpression › CallExpression › ArgList
+   │    │ │   │└───────────────────── "(" · punctuation             in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ParenthesizedExpression › CallExpression › ArgList
+   │    │ │   └────────────────────── Name · variableName           in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ParenthesizedExpression › CallExpression
+   │    │ └────────────────────────── "(" · punctuation             in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ParenthesizedExpression
+   │    └──────────────────────────── PhpStart · keyword            in Template › Body › PhpBlock
+23 │ @php($label = '@endphp')
+   │ └──┤│└────┤ │ └───────┤└─ CloseParen · punctuation      in Template › Body › Directive
+   │    ││     │ │         └── String · string               in Template › Body › Directive › Program › AssignmentExpression
+   │    ││     │ └──────────── AssignOp · operator           in Template › Body › Directive › Program › AssignmentExpression
+   │    ││     └────────────── VariableName · variableName   in Template › Body › Directive › Program › AssignmentExpression
+   │    │└──────────────────── OpenParen · punctuation       in Template › Body › Directive
+   │    └───────────────────── DirectiveName · keyword       in Template › Body › Directive
+24 │ {{ "first
+   │ └┤ └────┴─ String · string   in Template › Body › Echo › Program
+   │  └──────── EchoOpen · meta   in Template › Body › Echo
+25 │ @csrf
+   │ └───┴─ String · string
+   │        in Template › Body › Echo › Program
+26 │ last" }}
+   │ └───┤ └┴─ EchoClose · meta   in Template › Body › Echo
+   │     └──── String · string    in Template › Body › Echo › Program
+27 │ @php($n = 1) (draft);
+   │ └──┤│└┤ │ ││└───────┴─ Text                          in Template › Body
+   │    ││ │ │ │└────────── CloseParen · punctuation      in Template › Body › Directive
+   │    ││ │ │ └─────────── Integer · number              in Template › Body › Directive › Program › AssignmentExpression
+   │    ││ │ └───────────── AssignOp · operator           in Template › Body › Directive › Program › AssignmentExpression
+   │    ││ └─────────────── VariableName · variableName   in Template › Body › Directive › Program › AssignmentExpression
+   │    │└───────────────── OpenParen · punctuation       in Template › Body › Directive
+   │    └────────────────── DirectiveName · keyword       in Template › Body › Directive
+28 │ @php ($callback) /* invoke */ ('@endphp'); @endphp
+   │ └──┤ │└───────┤│ └──────────┤ │└───────┤││ └─────┴─ PhpEnd · keyword              in Template › Body › PhpBlock
+   │    │ │        ││            │ │        ││└───────── ";" · punctuation             in Template › Body › PhpBlock › Program › ExpressionStatement
+   │    │ │        ││            │ │        │└────────── ")" · punctuation             in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ArgList
+   │    │ │        ││            │ │        └─────────── String · string               in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ArgList
+   │    │ │        ││            │ └──────────────────── "(" · punctuation             in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ArgList
+   │    │ │        ││            └────────────────────── BlockComment · comment        in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression
+   │    │ │        │└─────────────────────────────────── ")" · punctuation             in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ParenthesizedExpression
+   │    │ │        └──────────────────────────────────── VariableName · variableName   in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ParenthesizedExpression
+   │    │ └───────────────────────────────────────────── "(" · punctuation             in Template › Body › PhpBlock › Program › ExpressionStatement › CallExpression › ParenthesizedExpression
+   │    └─────────────────────────────────────────────── PhpStart · keyword            in Template › Body › PhpBlock

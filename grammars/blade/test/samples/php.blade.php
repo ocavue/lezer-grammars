@@ -18,3 +18,11 @@ $copy = Js:: /* source */ from(trim($label));
 {{ $name ??
     @DEFAULT_NAME
 }}
+@php ($callback)(); @endphp
+@php (make(')'))($arg); @endphp
+@php($label = '@endphp')
+{{ "first
+@csrf
+last" }}
+@php($n = 1) (draft);
+@php ($callback) /* invoke */ ('@endphp'); @endphp

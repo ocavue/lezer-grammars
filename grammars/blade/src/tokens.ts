@@ -19,7 +19,7 @@ function matches(input: InputStream, value: string, offset = 0) {
   return true
 }
 
-function scan(input: InputStream, end: string, literal = false) {
+function scan(input: InputStream, end: string, mode: 'php' | 'literal' | 'probe' = 'php') {
   const echo = end === '}}' || end === '!!}'
   let recovery = -1
   let depth = 0
@@ -27,7 +27,25 @@ function scan(input: InputStream, end: string, literal = false) {
   let comment = ''
   while (input.next >= 0) {
     const c = input.next
-    if (literal) {
+    if (
+      echo &&
+      !depth &&
+      !comment &&
+      recovery < 0 &&
+      c === AT &&
+      lineStart(input) &&
+      letter.test(char(input, 1))
+    ) {
+      const after = horizontalSpace(input, directive(input).length + 1)
+      if (
+        input.peek(after) < 0 ||
+        input.peek(after) === OPEN ||
+        matches(input, '\n', after) ||
+        matches(input, '\r', after)
+      )
+        recovery = input.pos
+    }
+    if (mode === 'literal') {
       if (matches(input, end)) break
     } else if (comment) {
       if (matches(input, comment)) {
@@ -46,18 +64,8 @@ function scan(input: InputStream, end: string, literal = false) {
       }
       if (c === quote) quote = 0
     } else if (!depth && matches(input, end)) return 0
-    else if (
-      echo &&
-      !depth &&
-      recovery < 0 &&
-      c === AT &&
-      lineStart(input) &&
-      letter.test(char(input, 1))
-    ) {
-      const after = horizontalSpace(input, directive(input).length + 1)
-      if (input.peek(after) < 0 || matches(input, '\n', after) || matches(input, '\r', after))
-        recovery = input.pos
-    } else if (c === QUOTE || c === DOUBLE_QUOTE || c === BACKTICK) quote = c
+    else if (mode === 'probe' && matches(input, '@php') && !word.test(char(input, 4))) break
+    else if (c === QUOTE || c === DOUBLE_QUOTE || c === BACKTICK) quote = c
     else if (matches(input, '/*')) {
       comment = '*/'
       input.advance(2)
@@ -89,7 +97,7 @@ export const content: ExternalTokenizer = new ExternalTokenizer(
         return
       }
       if (!stack.canShift(body)) continue
-      const offset = scan(input, end, body === terms.Literal)
+      const offset = scan(input, end, body === terms.Literal ? 'literal' : 'php')
       if (input.pos + offset > start) input.acceptToken(body, offset)
       return
     }
@@ -155,6 +163,21 @@ function special(input: InputStream) {
     (!word.test(char(input, -1)) && letter.test(char(input, 1)))
   )
 }
+
+function startsPhpBlock(input: InputStream, size: number) {
+  const open = horizontalSpace(input, size)
+  if (input.peek(open) !== OPEN) return true
+  input.advance(open + 1)
+  scan(input, ')')
+  if (input.next !== CLOSE) return false
+  const next = spaces(input, 1)
+  if (input.peek(next) !== OPEN && !matches(input, ';', next) && !matches(input, '/*', next))
+    return false
+  input.advance(next)
+  scan(input, '@endphp', 'probe')
+  return matches(input, '@endphp')
+}
+
 export const markup: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     if (stack.canShift(terms.OpenParen)) {
@@ -170,7 +193,7 @@ export const markup: ExternalTokenizer = new ExternalTokenizer(
       if (input.pos > start) input.acceptToken(terms.Text)
     } else if (matches(input, '{{--')) {
       input.advance(4)
-      scan(input, '--}}', true)
+      scan(input, '--}}', 'literal')
       if (input.next >= 0) input.advance(4)
       input.acceptToken(terms.Comment)
     } else if (matches(input, '{{')) input.acceptToken(terms.EchoOpen, 2)
@@ -179,18 +202,21 @@ export const markup: ExternalTokenizer = new ExternalTokenizer(
     else if (input.peek(1) === BRACE) {
       const raw = matches(input, '@{!!')
       input.advance(raw ? 4 : 3)
-      scan(input, raw ? '!!}' : '}}', true)
+      scan(input, raw ? '!!}' : '}}', 'literal')
       if (input.next >= 0) input.advance(raw ? 3 : 2)
       input.acceptToken(terms.Escape)
     } else {
       const name = directive(input)
       const size = name.length + 1
-      const args =
-        input.peek(name === 'php' ? horizontalSpace(input, size) : spaces(input, size)) === OPEN
+      if (name === 'php') {
+        const end = input.pos + size
+        input.acceptTokenTo(startsPhpBlock(input, size) ? terms.PhpStart : terms.DirectiveName, end)
+        return
+      }
       let term = terms.DirectiveName
       if (name === 'verbatim') term = terms.VerbatimStart
-      else if (name === 'php' && !args) term = terms.PhpStart
-      else if (blocks.has(name) && (name !== 'empty' || args)) term = terms.BlockStart
+      else if (blocks.has(name) && (name !== 'empty' || input.peek(spaces(input, size)) === OPEN))
+        term = terms.BlockStart
       else if (ends.has(name)) term = terms.BlockEnd
       input.acceptToken(term, size)
     }
