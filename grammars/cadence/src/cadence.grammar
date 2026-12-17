@@ -1,0 +1,155 @@
+@top Program { (declaration ";"?)* }
+@skip { space | LineComment | BlockComment }
+
+@precedence {
+  member @left, prefix, cast @left, move, mul @left, add @left, shift @left,
+  band @left, xor @left, bor @left, nil @right, compare @left,
+  and @left, or @left, conditional @right, assign @right, end
+}
+
+kw<word> { @specialize[@name={word}]<id, word> }
+soft<word> { @extend[@name={word}]<id, word> }
+list<t> { (t ("," t)* ","?)? ~generic }
+Definition { id }
+VariableName { id ~generic }
+Property { id | kw<"pre"> | kw<"post"> }
+TypeName { id ~generic }
+QualifiedType { TypeName (!member "." TypeName)* }
+
+declaration {
+  Access? (VariableDeclaration | FunctionDeclaration | CompositeDeclaration |
+    EventDeclaration | EntitlementDeclaration | Initializer | EnumCase)
+  | ImportDeclaration | TransactionDeclaration
+}
+Access { kw<"access"> "(" (accessScope | kw<"self"> | kw<"contract"> | Entitlements) ")" }
+accessScope[@dynamicPrecedence=1] { soft<"all"> | soft<"account"> }
+Entitlements { soft<"mapping"> QualifiedType | QualifiedType (("," | "|") QualifiedType)* }
+EntitlementDeclaration {
+  kw<"entitlement"> (Definition | soft<"mapping"> Definition "{" (soft<"include"> QualifiedType | QualifiedType "->" QualifiedType)* "}")
+}
+ImportDeclaration { kw<"import"> ((Definition ("," Definition)* soft<"from">)? (Integer | String) | VariableName) }
+CompositeDeclaration {
+  compositeKind kw<"interface">? Definition (kw<"for"> type)? (":" QualifiedType ("," QualifiedType)*)?
+  "{" (declaration ";"?)* "}"
+}
+compositeKind { kw<"contract"> | kw<"resource"> | kw<"struct"> | kw<"enum"> | kw<"attachment"> }
+EventDeclaration { soft<"event"> Definition Parameters }
+EnumCase { kw<"case"> Definition }
+Initializer { soft<"view">? soft<"init"> Parameters functionBlock? }
+FunctionDeclaration { soft<"view">? kw<"fun"> Definition TypeParameters? Parameters annotation? functionBlock? }
+TypeParameters { "<" list<TypeParameter> ">" }
+TypeParameter { Definition annotation? }
+Parameters { "(" list<Parameter> ")" }
+Parameter { Label? Definition annotation ("=" expression)? }
+Label { id }
+annotation { ":" type }
+VariableDeclaration { binding annotation? (!assign transfer expression (!assign transfer expression)?)? !end }
+binding { (kw<"let"> | kw<"var">) Definition }
+transfer { "=" | "<-" | "<-!" }
+TransactionDeclaration {
+  kw<"transaction"> Parameters? "{" (VariableDeclaration ";"?)*
+  Prepare? preConditions? (Execute postConditions? | postConditions Execute?)? "}"
+}
+Prepare { soft<"prepare"> Parameters functionBlock }
+Execute { soft<"execute"> Block }
+preConditions[@name=Conditions] { kw<"pre"> conditionBody }
+postConditions[@name=Conditions] { kw<"post"> conditionBody }
+conditionBody { "{" ((EmitStatement | expression (":" expression)?) ";"?)* "}" }
+
+type {
+  "@"? (Authorization? "&")?
+  (NamedType | ArrayType | DictionaryType | IntersectionType | FunctionType | "(" type ")")
+  (!member (adjacentQuestion | adjacentDoubleQuestion))*
+}
+NamedType { QualifiedType (!member TypeArguments)? }
+Authorization { kw<"auth"> "(" Entitlements ")" }
+TypeArguments { "<" list<type> ">" }
+ArrayType { "[" type (";" Integer)? "]" }
+DictionaryType { "{" type ":" type "}" }
+IntersectionType { "{" QualifiedType ("," QualifiedType)* "}" }
+FunctionType { soft<"view">? kw<"fun"> "(" list<type> ")" annotation }
+
+functionBlock[@name=Block] { "{" preConditions? postConditions? (statement ";"?)* "}" }
+Block { "{" (statement ";"?)* "}" }
+statement {
+  VariableDeclaration | ReturnStatement | IfStatement | WhileStatement | ForStatement |
+  SwitchStatement | EmitStatement | kw<"break"> | kw<"continue"> |
+  ExpressionStatement | RemoveStatement
+}
+ReturnStatement { kw<"return"> (!end expression)? }
+IfStatement { kw<"if"> (VariableDeclaration | expression) Block (kw<"else"> (Block | IfStatement))? }
+WhileStatement { kw<"while"> expression Block }
+ForStatement { kw<"for"> Definition ("," Definition)? kw<"in"> expression Block }
+SwitchStatement { kw<"switch"> expression "{" SwitchCase* "}" }
+SwitchCase { (kw<"case"> expression | kw<"default">) ":" caseItem* }
+caseItem { statement ";"? }
+EmitStatement { kw<"emit"> eventCall }
+eventCall[@name=CallExpression] { VariableName ("." Property)* Arguments }
+RemoveStatement { soft<"remove"> QualifiedType soft<"from"> expression }
+ExpressionStatement { expression (!assign (transfer | "<->") expression)? }
+
+expression {
+  VariableName | Integer | FixedPoint | String | Path | Boolean | kw<"nil"> | kw<"self"> |
+  ArrayExpression | DictionaryExpression | ParenthesizedExpression | FunctionExpression |
+  UnaryExpression | BinaryExpression | ConditionalExpression | CastExpression |
+  CallExpression | MemberExpression | IndexExpression | ForceExpression | AttachExpression
+}
+Boolean { kw<"true"> | kw<"false"> }
+ArrayExpression { "[" list<expression> "]" }
+DictionaryExpression { "{" list<Pair> "}" }
+Pair { expression ":" expression }
+ParenthesizedExpression { "(" expression ")" }
+FunctionExpression { kw<"fun"> Parameters annotation? functionBlock }
+UnaryExpression { ("*" | "!" | "-" | "&" | kw<"create"> | kw<"destroy">) !prefix expression | "<-" !move expression }
+BinaryExpression {
+  expression !mul ("*" | "/" | "%") expression |
+  expression !add ("+" | "-") expression |
+  expression !shift ("<<" | ">" ">") expression |
+  expression !band "&" expression | expression !xor "^" expression | expression !bor "|" expression |
+  expression !nil ("??" | adjacentDoubleQuestion) expression |
+  expression !compare ("==" | "!=" | "<" | "<=" | ">" | ">=") expression |
+  expression !and "&&" expression | expression !or "||" expression
+}
+ConditionalExpression { expression !conditional ("?" | adjacentQuestion) expression ":" expression }
+CastExpression { expression !cast kw<"as"> ("?" | "!")? type }
+CallExpression[@dynamicPrecedence=1] { expression !member TypeArguments? Arguments }
+Arguments { "(" list<Argument> ")" }
+Argument { (Label ":")? expression }
+MemberExpression { expression !member ("." | "?.") Property }
+IndexExpression { expression !member "[" expression "]" }
+ForceExpression { expression !member "!" }
+AttachExpression { kw<"attach"> expression soft<"to"> !prefix expression }
+
+Path { "/" id "/" id }
+Interpolation { InterpolationStart expression ")" }
+@skip {} {
+  String { quote (stringText | Escape | Interpolation)* quote }
+  BlockComment { "/*" (BlockComment | commentText | slash | star)* "*/" }
+}
+@external tokens adjacentQuestions from "./tokens.ts" {
+  adjacentQuestion[@name="?"], adjacentDoubleQuestion[@name="??"]
+}
+
+@tokens {
+  space { @whitespace+ }
+  LineComment { "//" ![\n\r]* }
+  slash { "/" }
+  star { "*" }
+  @precedence { "/*", slash }
+  @precedence { "*/", star }
+  commentText { ![/*]+ }
+  id { $[a-zA-Z_] $[a-zA-Z0-9_]* }
+  digits { @digit (@digit | "_")* }
+  Integer { digits | "0x" ($[a-fA-F0-9] | "_")+ | "0b" $[01_]+ | "0o" $[0-7_]+ }
+  FixedPoint { digits "." digits }
+  quote { '"' }
+  InterpolationStart { "\\(" }
+  Escape { "\\" ![(\n\r] }
+  stringText { !["\\\n\r]+ }
+  "(" ")" "[" "]" "{" "}" "," "." ":" ";" "?" "??" "?." "!" "@" "=" "<-" "<-!" "<->" "->"
+  "+" "-" "*" "/" "%" "==" "!=" "<" ">" "<=" ">=" "<<" "&" "|" "^" "&&" "||"
+  @precedence { FixedPoint, Integer }
+  @precedence { LineComment, "/*", "/" }
+}
+@external propSource cadenceHighlighting from "./highlight.ts"
+@context nesting from "./tokens.ts"

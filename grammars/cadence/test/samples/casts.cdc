@@ -1,0 +1,10 @@
+let x = v as? StoragePath ?? /storage/a
+let items = v as? [Int] ?? [1]
+let delta = v as? Int ?? -1
+let choice = v as? Int ?? (y)
+let nested: Int??? = nil
+let chained = v as? Int? ?? other ?? -1
+let boxed = f<Int??>() ?? y
+let signed = v as Int?? - 1
+let forced = v as! Int ?? (y)
+let less = a<b??c

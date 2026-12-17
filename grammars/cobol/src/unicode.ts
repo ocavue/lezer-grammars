@@ -1,6 +1,5 @@
 export const LF = 10
 export const CR = 13
-export const SPACE = 32
 export const DOUBLE_QUOTE = 34
 export const SINGLE_QUOTE = 39
 export const STAR = 42
