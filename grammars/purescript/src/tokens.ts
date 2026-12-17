@@ -14,6 +14,14 @@ import {
   COMMA,
   EQUALS,
   CLOSE_BRACE,
+  OPEN_BRACKET,
+  CLOSE_BRACKET,
+  CLOSE_PAREN,
+  COLON,
+  ANNOTATION,
+  QUOTE,
+  APOSTROPHE,
+  BACKSLASH,
 } from './unicode.ts'
 
 function lineBreakWidth(input: InputStream): number {
@@ -50,32 +58,77 @@ function startsWithElse(input: InputStream, offset: number): boolean {
   )
 }
 
-function startsBinding(input: InputStream, offset: number): boolean {
-  if (!/[\p{Ll}_]/u.test(String.fromCharCode(input.peek(offset)))) return false
-  while (/[\p{L}\p{N}_']/u.test(String.fromCharCode(input.peek(offset)))) offset++
-  offset = skipSpaces(input, offset)
+function bindingOperator(input: InputStream, offset: number): number {
+  if (!/[\p{Ll}_]/u.test(String.fromCharCode(input.peek(offset)))) return -1
+  do {
+    while (/[\p{L}\p{N}_']/u.test(String.fromCharCode(input.peek(offset)))) offset++
+    offset = skipSpaces(input, offset)
+  } while (/[\p{L}_]/u.test(String.fromCharCode(input.peek(offset))))
+
+  const next = input.peek(offset)
+  if (next === ANNOTATION || (next === COLON && input.peek(offset + 1) === COLON)) return offset
   if (
-    input.peek(offset) !== EQUALS ||
+    next !== EQUALS ||
     /[!#$%&*+./:<=>?@\\^|~-]/u.test(String.fromCharCode(input.peek(offset + 1)))
   ) {
-    return false
+    return -1
   }
-
-  let before = -1
-  while (input.peek(before) === SPACE || input.peek(before) === TAB) before--
-  if (input.peek(before) !== OPEN_BRACE && input.peek(before) !== COMMA) return true
-
-  return !continuesRecord(input, offset + 1)
+  return offset
 }
 
-function continuesRecord(input: InputStream, offset: number): boolean {
-  let next = input.peek(offset)
-  while (next >= 0 && next !== LF && next !== CR) {
-    if (next === COMMA || next === CLOSE_BRACE) return true
-    next = input.peek(++offset)
+function skipString(input: InputStream, start: number): number {
+  const raw = input.peek(start + 1) === QUOTE && input.peek(start + 2) === QUOTE
+  let cursor = start + (raw ? 3 : 1)
+  while (input.peek(cursor) >= 0) {
+    const next = input.peek(cursor)
+    if (next === QUOTE) {
+      if (!raw) return cursor
+      if (input.peek(cursor + 1) === QUOTE && input.peek(cursor + 2) === QUOTE) return cursor + 2
+    }
+    if (!raw && (next === LF || next === CR)) return cursor - 1
+    cursor += !raw && next === BACKSLASH && input.peek(cursor + 1) >= 0 ? 2 : 1
   }
-  while (next === SPACE || next === TAB || next === CR || next === LF) next = input.peek(++offset)
-  return next === COMMA || next === CLOSE_BRACE
+  return cursor - 1
+}
+
+function skipComment(input: InputStream, start: number): number {
+  const block = input.peek(start) === OPEN_BRACE
+  let cursor = start + 2
+  while (input.peek(cursor) >= 0) {
+    const next = input.peek(cursor)
+    if (!block && (next === LF || next === CR)) break
+    if (block && next === DASH && input.peek(cursor + 1) === CLOSE_BRACE) return cursor + 1
+    cursor++
+  }
+  return cursor - 1
+}
+
+function startsDeclaration(input: InputStream, offset: number, column: number): boolean {
+  let cursor = bindingOperator(input, offset)
+  if (cursor < 0) return false
+  let depth = 0
+  while (true) {
+    const next = input.peek(++cursor)
+    if (next < 0) return true
+    if (next === LF || next === CR) {
+      const start = skipSpaces(input, cursor + 1)
+      if (start - cursor - 1 <= column && bindingOperator(input, start) >= 0) return depth === 0
+      cursor = start - 1
+    } else if (startsComment(input, cursor)) {
+      cursor = skipComment(input, cursor)
+    } else if (next === QUOTE) {
+      cursor = skipString(input, cursor)
+    } else if (next === APOSTROPHE && input.peek(cursor + 2) === APOSTROPHE) {
+      cursor += 2
+    } else if (next === OPEN_PAREN || next === OPEN_BRACE || next === OPEN_BRACKET) {
+      depth++
+    } else if (next === CLOSE_PAREN || next === CLOSE_BRACE || next === CLOSE_BRACKET) {
+      if (depth === 0) return false
+      depth--
+    } else if (next === COMMA && depth === 0) {
+      return false
+    }
+  }
 }
 
 interface Layout {
@@ -90,6 +143,7 @@ export const indentation: ContextTracker<Layout> = new ContextTracker<Layout>({
       const width = lineBreakWidth(input)
       return { column: skipSpaces(input, width) - width, depth: 0 }
     }
+    if (term === terms.separator && context.depth !== 0) return { ...context, depth: 0 }
     if (term === terms.openParen || term === terms.openBracket || term === terms.openBrace)
       return { ...context, depth: context.depth + 1 }
     if (term === terms.closeParen || term === terms.closeBracket || term === terms.closeBrace)
@@ -119,7 +173,7 @@ export const layout: ExternalTokenizer = new ExternalTokenizer(
     const indent = offset - width
     const next = input.peek(offset)
     if (depth > 0) {
-      const recover = indent <= column && startsBinding(input, offset)
+      const recover = indent <= column && startsDeclaration(input, offset, column)
       input.acceptToken(recover ? terms.separator : terms.continued, width)
     } else if (next === LF || next === CR || next === OPEN_PAREN) {
       input.acceptToken(terms.continued, width)

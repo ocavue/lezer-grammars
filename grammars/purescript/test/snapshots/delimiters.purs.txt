@@ -99,3 +99,115 @@
 30 │ )
    │ └─ ")" · punctuation
    │    in Module › ValueDeclaration › Expression › Parenthesized
+31 │
+32 │ multiline r = r {
+   │ └───────┤ │ │ │ └─ "{" · punctuation                      in Module › ValueDeclaration › Expression › Record
+   │         │ │ │ └─── VariableName · variableName            in Module › ValueDeclaration › Expression
+   │         │ │ └───── Equals · operator                      in Module › ValueDeclaration
+   │         │ └─────── VariableName · variableName            in Module › ValueDeclaration › Pattern
+   │         └───────── Definition · variableName.definition   in Module › ValueDeclaration
+33 │ x =
+   │ │ └─ Equals · operator
+   │ └─── Property · propertyName
+   │      in Module › ValueDeclaration › Expression › Record › Field
+34 │   1
+   │   └─ Number · number
+   │      in Module › ValueDeclaration › Expression › Record › Field
+35 │ }
+   │ └─ "}" · punctuation
+   │    in Module › ValueDeclaration › Expression › Record
+36 │
+37 │ commented r = r {
+   │ └───────┤ │ │ │ └─ "{" · punctuation                      in Module › ValueDeclaration › Expression › Record
+   │         │ │ │ └─── VariableName · variableName            in Module › ValueDeclaration › Expression
+   │         │ │ └───── Equals · operator                      in Module › ValueDeclaration
+   │         │ └─────── VariableName · variableName            in Module › ValueDeclaration › Pattern
+   │         └───────── Definition · variableName.definition   in Module › ValueDeclaration
+38 │ -- keep this label
+   │ └────────────────┴─ Comment · comment
+   │                     in Module › ValueDeclaration › Expression › Record
+39 │ x = 1
+   │ │ │ └─ Number · number
+   │ │ └─── Equals · operator
+   │ └───── Property · propertyName
+   │        in Module › ValueDeclaration › Expression › Record › Field
+40 │ }
+   │ └─ "}" · punctuation
+   │    in Module › ValueDeclaration › Expression › Record
+41 │
+42 │ both r = r {
+   │ └──┤ │ │ │ └─ "{" · punctuation                      in Module › ValueDeclaration › Expression › Record
+   │    │ │ │ └─── VariableName · variableName            in Module › ValueDeclaration › Expression
+   │    │ │ └───── Equals · operator                      in Module › ValueDeclaration
+   │    │ └─────── VariableName · variableName            in Module › ValueDeclaration › Pattern
+   │    └───────── Definition · variableName.definition   in Module › ValueDeclaration
+43 │ {- first field -}
+   │ └───────────────┴─ BlockComment · comment
+   │                    in Module › ValueDeclaration › Expression › Record
+44 │ x =
+   │ │ └─ Equals · operator
+   │ └─── Property · propertyName
+   │      in Module › ValueDeclaration › Expression › Record › Field
+45 │   1
+   │   └─ Number · number
+   │      in Module › ValueDeclaration › Expression › Record › Field
+46 │ , y =
+   │ │ │ └─ Equals · operator         in Module › ValueDeclaration › Expression › Record › Field
+   │ │ └─── Property · propertyName   in Module › ValueDeclaration › Expression › Record › Field
+   │ └───── "," · punctuation         in Module › ValueDeclaration › Expression › Record
+47 │   2
+   │   └─ Number · number
+   │      in Module › ValueDeclaration › Expression › Record › Field
+48 │ }
+   │ └─ "}" · punctuation
+   │    in Module › ValueDeclaration › Expression › Record
+49 │
+50 │ done = 2
+   │ └──┤ │ └─ Number · number                        in Module › ValueDeclaration › Expression
+   │    │ └─── Equals · operator                      in Module › ValueDeclaration
+   │    └───── Definition · variableName.definition   in Module › ValueDeclaration
+51 │
+52 │ braces r = r {
+   │ └────┤ │ │ │ └─ "{" · punctuation                      in Module › ValueDeclaration › Expression › Record
+   │      │ │ │ └─── VariableName · variableName            in Module › ValueDeclaration › Expression
+   │      │ │ └───── Equals · operator                      in Module › ValueDeclaration
+   │      │ └─────── VariableName · variableName            in Module › ValueDeclaration › Pattern
+   │      └───────── Definition · variableName.definition   in Module › ValueDeclaration
+53 │ text = "{"
+   │ └──┤ │ └─┴─ String · string
+   │    │ └───── Equals · operator
+   │    └─────── Property · propertyName
+   │             in Module › ValueDeclaration › Expression › Record › Field
+54 │ , count = 1 -- (
+   │ │ └───┤ │ │ └──┴─ Comment · comment         in Module › ValueDeclaration › Expression › Record
+   │ │     │ │ └────── Number · number           in Module › ValueDeclaration › Expression › Record › Field
+   │ │     │ └──────── Equals · operator         in Module › ValueDeclaration › Expression › Record › Field
+   │ │     └────────── Property · propertyName   in Module › ValueDeclaration › Expression › Record › Field
+   │ └──────────────── "," · punctuation         in Module › ValueDeclaration › Expression › Record
+55 │ }
+   │ └─ "}" · punctuation
+   │    in Module › ValueDeclaration › Expression › Record
+56 │
+57 │ deep r child = r {
+   │ └──┤ │ └───┤ │ │ └─ "{" · punctuation                      in Module › ValueDeclaration › Expression › Record
+   │    │ │     │ │ └─── VariableName · variableName            in Module › ValueDeclaration › Expression
+   │    │ │     │ └───── Equals · operator                      in Module › ValueDeclaration
+   │    │ │     └─────── VariableName · variableName            in Module › ValueDeclaration › Pattern
+   │    │ └───────────── VariableName · variableName            in Module › ValueDeclaration › Pattern
+   │    └─────────────── Definition · variableName.definition   in Module › ValueDeclaration
+58 │ child = child {
+   │ └───┤ │ └───┤ └─ "{" · punctuation             in Module › ValueDeclaration › Expression › Record › Field › Record
+   │     │ │     └─── VariableName · variableName   in Module › ValueDeclaration › Expression › Record › Field
+   │     │ └───────── Equals · operator             in Module › ValueDeclaration › Expression › Record › Field
+   │     └─────────── Property · propertyName       in Module › ValueDeclaration › Expression › Record › Field
+59 │ value = 1
+   │ └───┤ │ └─ Number · number
+   │     │ └─── Equals · operator
+   │     └───── Property · propertyName
+   │            in Module › ValueDeclaration › Expression › Record › Field › Record › Field
+60 │ }
+   │ └─ "}" · punctuation
+   │    in Module › ValueDeclaration › Expression › Record › Field › Record
+61 │ }
+   │ └─ "}" · punctuation
+   │    in Module › ValueDeclaration › Expression › Record
