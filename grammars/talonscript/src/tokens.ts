@@ -15,13 +15,9 @@ export const lines: ExternalTokenizer = new ExternalTokenizer(
       if (n > 0) input.acceptToken(terms.blank, n)
       return
     }
+    if (first === HASH) return
     if (n > 0 && stack.canShift(terms.indent)) {
       input.acceptToken(terms.indent, n)
-      return
-    }
-    if (first === HASH) {
-      while (input.peek(n) >= 0 && input.peek(n) !== LF) n++
-      input.acceptToken(terms.lineComment, n + (input.peek(n) === LF ? 1 : 0))
       return
     }
     if (stack.canShift(terms.headerStart)) {
@@ -36,7 +32,9 @@ export const lines: ExternalTokenizer = new ExternalTokenizer(
         }
         while (input.peek(i) >= 0 && input.peek(i) !== LF) i++
         i++
-        if (input.peek(i) === SPACE || input.peek(i) === TAB) break
+        let j = i
+        while (input.peek(j) === SPACE || input.peek(j) === TAB) j++
+        if (j > i && ![HASH, LF, CR].includes(input.peek(j))) break
       }
     }
     if (stack.canShift(terms.BindingName)) {

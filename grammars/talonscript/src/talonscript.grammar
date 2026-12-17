@@ -1,16 +1,19 @@
 @top Document { lineComment* ((Header | declaration) (declaration | lineComment)*)? }
 @top Script { (Statement end | lineComment)* }
 
+@precedence { comment }
 @skip { space | blank }
+lineComment { !comment Comment (newline | eof) }
 declaration { Command | Settings | Tag }
 
 Header { headerStart (Match | lineComment)* "-" end }
 Match { Modifier* PropertyName ":" (RegExp | MatchValue) end }
 PropertyName { identifier }
-Settings { SettingsName "(" ")" ":" Comment? newline (indent (Assignment end | Comment (newline | eof)))+ }
+Settings { SettingsName "(" ")" ":" body<Assignment> }
 Tag { TagName "(" ")" ":" PropertyName end }
 Command { (Rule | Binding) ":" (Statement end | Block) }
-Block { Comment? newline (indent (Statement end | Comment (newline | eof)))+ }
+Block { body<Statement> }
+body<item> { Comment? newline lineComment* (indent item end lineComment*)+ }
 Binding { BindingName "(" KeySequence? ")" }
 Rule { "^"? choice "$"? }
 choice { sequence ("|" sequence)* }
@@ -46,19 +49,19 @@ end { Comment? (newline | eof) }
  String { '"' (doubleText | Escape | Interpolation | brace)* '"' | "'" (singleText | Escape | Interpolation | brace)* "'" }
 }
 
-@external tokens lines from "./tokens.ts" { headerStart, indent, blank, lineComment[@name=Comment], BindingName, SettingsName, TagName }
+@external tokens lines from "./tokens.ts" { headerStart, indent, blank, BindingName, SettingsName, TagName }
 @tokens {
  "(" ")" "[" "]" "{" "}" "<" ">" ":" "," "=" "+" "-" "*" "|" "^" "$"
  space { $[ \t]+ }
- Comment { "#" ![\r\n]* }
+ Comment { "#" ($[ \t]* ![ \t\r\n])* }
  newline { "\r"? "\n" }
  eof { @eof }
 
  identifier { $[a-zA-Z_] $[a-zA-Z0-9_.]* }
  Word { $[a-zA-Z0-9_'\u{80}-\u{feFE}]+ ("-" $[a-zA-Z0-9_']+)* }
- MatchValue { ![ \t#\r\n] ![#\r\n]* }
+ MatchValue { ![ \t#\r\n] ($[ \t]* ![ \t#\r\n])* }
  RegExp { "/" (![/\\\r\n] | "\\" ![\r\n])* "/" $[a-z]* }
- KeySequence { ![ \t"'()\r\n] ![()\r\n]* }
+ KeySequence { ![ \t"'()\r\n] ($[ \t]* ![ \t()\r\n])* }
  Number { @digit+ ("." @digit+)? ("ms" | "s")? }
  Operator { $[+*/%\-] }
  doubleText { !["\\{}\r\n]+ }
