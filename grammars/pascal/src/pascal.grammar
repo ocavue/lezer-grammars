@@ -1,0 +1,187 @@
+@external tokens comments from "./tokens.ts" { Comment, Directive }
+@top Document { (Program | Unit)* }
+
+@skip { space | Comment | LineComment | Directive }
+@precedence { otherwise @right }
+
+Program { ((ProgramKw | LibraryKw) Namespace ("(" names ")")? ";")? declarations Block "." }
+Unit {
+  UnitKw Namespace ";" InterfaceKw (section | Signature ";")*
+  ImplementationKw declarations
+  (Block | (InitializationKw statements)? (FinalizationKw statements)? EndKw) "."
+}
+Namespace { name ("." name)* }
+declarations { (section | RoutineDeclaration)* }
+section { UsesClause | TypeSection | ConstSection | VarSection | LabelSection }
+UsesClause { UsesKw Namespace (InKw String)? ("," Namespace (InKw String)?)* ";" }
+LabelSection { LabelKw label ("," label)* ";" }
+label { Label | Number }
+Label { name }
+ConstSection { (ConstKw | ResourcestringKw) ConstantDeclaration+ }
+ConstantDeclaration { Definition (":" type)? "=" expression ";" }
+VarSection { (VarKw | ThreadvarKw) VariableDeclaration+ }
+VariableDeclaration { fields ("=" expression)? ";" }
+fields { names ":" type }
+names { Definition ("," Definition)* }
+Definition { name }
+TypeSection { TypeKw TypeDeclaration+ }
+TypeDeclaration { TypeName "=" type ";" }
+TypeName { name ("." name)* }
+type {
+  TypeName ( "[" expression "]" | ".." bound )? |
+  Subrange | EnumType | PointerType | ArrayType | SetType | FileType |
+  RecordType | ClassType | ProcedureType
+}
+bound { sum }
+Subrange { (AddOp (Number | TypeName) | Number | String | Character) ".." bound }
+EnumType { "(" Definition ("," Definition)* ")" }
+PointerType { "^" type }
+ArrayType { PackedKw? ArrayKw ("[" type ("," type)* "]")? OfKw type }
+SetType { PackedKw? SetKw OfKw type }
+FileType { FileKw (OfKw type)? }
+RecordType { PackedKw? RecordKw (fields (";" fields)* ";"?)? EndKw }
+ClassType { (ClassKw | ObjectKw) ("(" TypeName ("," TypeName)* ")")? member* EndKw }
+member { Visibility | VariableDeclaration | ClassKw? Signature ";" | PropertyDeclaration | Modifier ";" }
+PropertyDeclaration { PropertyKw Property ":" type (Accessor Property)+ ";" }
+ProcedureType { (ProcedureKw | FunctionKw) Parameters? (":" TypeName)? (OfKw ObjectKw)? }
+RoutineDeclaration { ClassKw? Signature ";" (Modifier ";")* (ForwardKw | ExternalKw String? | declarations Block) ";" }
+Signature { (ProcedureKw | FunctionKw | ConstructorKw | DestructorKw) (Qualifier ".")* FunctionName Parameters? (":" type)? }
+Qualifier { name }
+FunctionName { name }
+Parameters { "(" (Parameter (";" Parameter)*)? ")" }
+Parameter { (VarKw | ConstKw | OutKw)? names (":" type)? ("=" expression)? }
+
+Block { BeginKw statements EndKw }
+statements { statement? (";" statement?)* }
+statement {
+  Block | IfStatement | ForStatement | WhileStatement | RepeatStatement | CaseStatement |
+  WithStatement | TryStatement | RaiseStatement | GotoStatement | LabeledStatement |
+  Assignment | CallStatement
+}
+Assignment { designator AssignOp expression }
+CallStatement { designator | InheritedKw }
+GotoStatement { GotoKw label }
+LabeledStatement { label ":" statement? }
+IfStatement { IfKw expression ThenKw statement? (!otherwise ElseKw statement?)? }
+ForStatement { ForKw VariableName (AssignOp expression (ToKw | DowntoKw) expression | InKw expression) DoKw statement? }
+WhileStatement { WhileKw expression DoKw statement? }
+RepeatStatement { RepeatKw statements UntilKw expression }
+WithStatement { WithKw expressions DoKw statement? }
+CaseStatement { CaseKw expression OfKw CaseArm (";" CaseArm)* ";"? ((ElseKw | OtherwiseKw) statements)? EndKw }
+CaseArm { range ("," range)* ":" statement? }
+TryStatement { TryKw statements (FinallyKw statements | ExceptKw (Handler (";" Handler)* ";"? (ElseKw statements)? | statements)) EndKw }
+Handler { OnKw (Definition ":")? TypeName DoKw statement? }
+RaiseStatement { RaiseKw expression? }
+
+expressions { expression ("," expression)* }
+expression { sum | Comparison }
+Comparison { sum (CompareOp | "=" | InKw | IsKw) sum }
+sum { product | SumExpression }
+SumExpression { product ((AddOp | OrKw | XorKw) product)+ }
+product { factor | ProductExpression }
+ProductExpression { factor ((MulOp | DivKw | ModKw | AndKw | ShlKw | ShrKw | AsKw) factor)+ }
+factor { UnaryExpression | Number | StringLiteral | Boolean | Nil | SetLiteral | designator | ParenthesizedExpression }
+UnaryExpression { (AddOp | NotKw | "@") factor }
+StringLiteral { (String | Character)+ }
+SetLiteral { "[" (range ("," range)*)? "]" }
+range { expression (".." expression)? }
+ParenthesizedExpression { "(" expressions ")" }
+designator { InheritedKw? VariableName (ArgumentList | Index | Member | Dereference)* }
+VariableName { name }
+Member { "." Property }
+Property { name }
+Dereference { "^" }
+Index { "[" expressions "]" }
+ArgumentList { "(" (Argument ("," Argument)*)? ")" }
+Argument { expression (":" expression (":" expression)?)? }
+
+@tokens {
+  space { $[ \t\n\r\u{b}\u{c}\u{feff}]+ }
+  name { "&"? $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  LineComment { "//" ![\r\n]* }
+  String { "'" (!['\r\n] | "''")* "'" }
+  integer { "$" $[0-9a-fA-F]+ | "&" $[0-7]+ | "%" $[01]+ | @digit+ }
+  exponent { $[eE] $[+\-]? @digit+ }
+  Number { integer | @digit+ ("." @digit+ exponent? | "."? exponent) }
+  Character { "#" integer }
+  AssignOp { ":=" | "+=" | "-=" | "*=" | "/=" }
+  CompareOp { "<" | ">" | "<=" | ">=" | "<>" }
+  AddOp { "+" | "-" }
+  MulOp { "*" | "/" | "**" }
+  @precedence { LineComment, MulOp }
+  "(" ")" "[" "]" ";" "," ":" "." ".." "^" "@" "="
+}
+@external propSource pascalHighlighting from "./highlight.ts"
+
+@external specialize {name} specialize from "./tokens.ts" {
+  Boolean,
+  Nil,
+  Visibility,
+  Accessor,
+  Modifier,
+  AndKw,
+  ArrayKw,
+  AsKw,
+  BeginKw,
+  CaseKw,
+  ClassKw,
+  ConstKw,
+  ConstructorKw,
+  DestructorKw,
+  DivKw,
+  DoKw,
+  DowntoKw,
+  ElseKw,
+  EndKw,
+  ExceptKw,
+  ExternalKw,
+  FileKw,
+  FinalizationKw,
+  FinallyKw,
+  ForKw,
+  ForwardKw,
+  FunctionKw,
+  GotoKw,
+  IfKw,
+  ImplementationKw,
+  InKw,
+  InheritedKw,
+  InitializationKw,
+  InterfaceKw,
+  IsKw,
+  LabelKw,
+  LibraryKw,
+  ModKw,
+  NotKw,
+  ObjectKw,
+  OfKw,
+  OnKw,
+  OrKw,
+  OtherwiseKw,
+  OutKw,
+  PackedKw,
+  ProcedureKw,
+  ProgramKw,
+  PropertyKw,
+  RaiseKw,
+  RecordKw,
+  RepeatKw,
+  ResourcestringKw,
+  SetKw,
+  ShlKw,
+  ShrKw,
+  ThenKw,
+  ThreadvarKw,
+  ToKw,
+  TryKw,
+  TypeKw,
+  UnitKw,
+  UntilKw,
+  UsesKw,
+  VarKw,
+  WhileKw,
+  WithKw,
+  XorKw
+}
+
+@detectDelim

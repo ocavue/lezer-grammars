@@ -1,0 +1,125 @@
+ 1 │ program Inventory;
+   │ └─────┤ └───────┤└─ ";" · punctuation
+   │       │         └── Namespace · namespace
+   │       └──────────── ProgramKw · keyword
+   │                     in Document › Program
+ 2 │ type
+   │ └──┴─ TypeKw · keyword
+   │       in Document › Program › TypeSection
+ 3 │   Color = (Red, Green, Blue);
+   │   └───┤ │ │└─┤│ └───┤│ └──┤│└─ ";" · punctuation                      in Document › Program › TypeSection › TypeDeclaration
+   │       │ │ │  ││     ││    │└── ")" · punctuation                      in Document › Program › TypeSection › TypeDeclaration › EnumType
+   │       │ │ │  ││     ││    └─── Definition · variableName.definition   in Document › Program › TypeSection › TypeDeclaration › EnumType
+   │       │ │ │  ││     │└──────── "," · punctuation                      in Document › Program › TypeSection › TypeDeclaration › EnumType
+   │       │ │ │  ││     └───────── Definition · variableName.definition   in Document › Program › TypeSection › TypeDeclaration › EnumType
+   │       │ │ │  │└─────────────── "," · punctuation                      in Document › Program › TypeSection › TypeDeclaration › EnumType
+   │       │ │ │  └──────────────── Definition · variableName.definition   in Document › Program › TypeSection › TypeDeclaration › EnumType
+   │       │ │ └─────────────────── "(" · punctuation                      in Document › Program › TypeSection › TypeDeclaration › EnumType
+   │       │ └───────────────────── "=" · operator                         in Document › Program › TypeSection › TypeDeclaration
+   │       └─────────────────────── TypeName · typeName                    in Document › Program › TypeSection › TypeDeclaration
+ 4 │   Palette = set of Color;
+   │   └─────┤ │ └─┤ └┤ └───┤└─ ";" · punctuation     in Document › Program › TypeSection › TypeDeclaration
+   │         │ │   │  │     └── TypeName · typeName   in Document › Program › TypeSection › TypeDeclaration › SetType
+   │         │ │   │  └──────── OfKw · keyword        in Document › Program › TypeSection › TypeDeclaration › SetType
+   │         │ │   └─────────── SetKw · keyword       in Document › Program › TypeSection › TypeDeclaration › SetType
+   │         │ └─────────────── "=" · operator        in Document › Program › TypeSection › TypeDeclaration
+   │         └───────────────── TypeName · typeName   in Document › Program › TypeSection › TypeDeclaration
+ 5 │   PItem = ^Item;
+   │   └───┤ │ │└──┤└─ ";" · punctuation     in Document › Program › TypeSection › TypeDeclaration
+   │       │ │ │   └── TypeName · typeName   in Document › Program › TypeSection › TypeDeclaration › PointerType
+   │       │ │ └────── "^" · operator        in Document › Program › TypeSection › TypeDeclaration › PointerType
+   │       │ └──────── "=" · operator        in Document › Program › TypeSection › TypeDeclaration
+   │       └────────── TypeName · typeName   in Document › Program › TypeSection › TypeDeclaration
+ 6 │   Item = packed record
+   │   └──┤ │ └────┤ └────┴─ RecordKw · keyword    in Document › Program › TypeSection › TypeDeclaration › RecordType
+   │      │ │      └──────── PackedKw · keyword    in Document › Program › TypeSection › TypeDeclaration › RecordType
+   │      │ └─────────────── "=" · operator        in Document › Program › TypeSection › TypeDeclaration
+   │      └───────────────── TypeName · typeName   in Document › Program › TypeSection › TypeDeclaration
+ 7 │     Name: String[20];
+   │     └──┤│ └────┤│└┤│└─ ";" · punctuation
+   │        ││      ││ │└── "]" · punctuation
+   │        ││      ││ └─── Number · number
+   │        ││      │└───── "[" · punctuation
+   │        ││      └────── TypeName · typeName
+   │        │└───────────── ":" · punctuation
+   │        └────────────── Definition · variableName.definition
+   │                        in Document › Program › TypeSection › TypeDeclaration › RecordType
+ 8 │     Next: PItem;
+   │     └──┤│ └───┤└─ ";" · punctuation
+   │        ││     └── TypeName · typeName
+   │        │└──────── ":" · punctuation
+   │        └───────── Definition · variableName.definition
+   │                   in Document › Program › TypeSection › TypeDeclaration › RecordType
+ 9 │     Shades: Palette
+   │     └────┤│ └─────┴─ TypeName · typeName
+   │          │└───────── ":" · punctuation
+   │          └────────── Definition · variableName.definition
+   │                      in Document › Program › TypeSection › TypeDeclaration › RecordType
+10 │   end;
+   │   └─┤└─ ";" · punctuation   in Document › Program › TypeSection › TypeDeclaration
+   │     └── EndKw · keyword     in Document › Program › TypeSection › TypeDeclaration › RecordType
+11 │ var
+   │ └─┴─ VarKw · keyword
+   │      in Document › Program › VarSection
+12 │   Head: Item;
+   │   └──┤│ └──┤└─ ";" · punctuation
+   │      ││    └── TypeName · typeName
+   │      │└─────── ":" · punctuation
+   │      └──────── Definition · variableName.definition
+   │                in Document › Program › VarSection › VariableDeclaration
+13 │   Ptr: PItem;
+   │   └─┤│ └───┤└─ ";" · punctuation
+   │     ││     └── TypeName · typeName
+   │     │└──────── ":" · punctuation
+   │     └───────── Definition · variableName.definition
+   │                in Document › Program › VarSection › VariableDeclaration
+14 │ begin
+   │ └───┴─ BeginKw · keyword
+   │        in Document › Program › Block
+15 │   Ptr := @Head;
+   │   └─┤ └┤ │└──┤└─ ";" · punctuation             in Document › Program › Block
+   │     │  │ │   └── VariableName · variableName   in Document › Program › Block › Assignment › UnaryExpression
+   │     │  │ └────── "@" · operator                in Document › Program › Block › Assignment › UnaryExpression
+   │     │  └──────── AssignOp · operator           in Document › Program › Block › Assignment
+   │     └─────────── VariableName · variableName   in Document › Program › Block › Assignment
+16 │   with Ptr^ do begin
+   │   └──┤ └─┤│ └┤ └───┴─ BeginKw · keyword             in Document › Program › Block › WithStatement › Block
+   │      │   ││  └─────── DoKw · keyword                in Document › Program › Block › WithStatement
+   │      │   │└────────── "^" · operator                in Document › Program › Block › WithStatement › Dereference
+   │      │   └─────────── VariableName · variableName   in Document › Program › Block › WithStatement
+   │      └─────────────── WithKw · keyword              in Document › Program › Block › WithStatement
+17 │     Next := nil;
+   │     └──┤ └┤ └─┤└─ ";" · punctuation             in Document › Program › Block › WithStatement › Block
+   │        │  │   └── Nil · keyword                 in Document › Program › Block › WithStatement › Block › Assignment
+   │        │  └────── AssignOp · operator           in Document › Program › Block › WithStatement › Block › Assignment
+   │        └───────── VariableName · variableName   in Document › Program › Block › WithStatement › Block › Assignment
+18 │     Shades := [Red..Green] + [Blue]
+   │     └────┤ └┤ │└─┤└┤└───┤│ │ │└──┤└─ "]" · punctuation             in Document › Program › Block › WithStatement › Block › Assignment › SumExpression › SetLiteral
+   │          │  │ │  │ │    ││ │ │   └── VariableName · variableName   in Document › Program › Block › WithStatement › Block › Assignment › SumExpression › SetLiteral
+   │          │  │ │  │ │    ││ │ └────── "[" · punctuation             in Document › Program › Block › WithStatement › Block › Assignment › SumExpression › SetLiteral
+   │          │  │ │  │ │    ││ └──────── AddOp · operator              in Document › Program › Block › WithStatement › Block › Assignment › SumExpression
+   │          │  │ │  │ │    │└────────── "]" · punctuation             in Document › Program › Block › WithStatement › Block › Assignment › SumExpression › SetLiteral
+   │          │  │ │  │ │    └─────────── VariableName · variableName   in Document › Program › Block › WithStatement › Block › Assignment › SumExpression › SetLiteral
+   │          │  │ │  │ └──────────────── ".." · operator               in Document › Program › Block › WithStatement › Block › Assignment › SumExpression › SetLiteral
+   │          │  │ │  └────────────────── VariableName · variableName   in Document › Program › Block › WithStatement › Block › Assignment › SumExpression › SetLiteral
+   │          │  │ └───────────────────── "[" · punctuation             in Document › Program › Block › WithStatement › Block › Assignment › SumExpression › SetLiteral
+   │          │  └─────────────────────── AssignOp · operator           in Document › Program › Block › WithStatement › Block › Assignment
+   │          └────────────────────────── VariableName · variableName   in Document › Program › Block › WithStatement › Block › Assignment
+19 │   end;
+   │   └─┤└─ ";" · punctuation   in Document › Program › Block
+   │     └── EndKw · keyword     in Document › Program › Block › WithStatement › Block
+20 │   if Blue in Head.Shades then WriteLn('blue')
+   │   └┤ └──┤ └┤ └──┤│└────┤ └──┤ └─────┤│└────┤└─ ")" · punctuation             in Document › Program › Block › IfStatement › CallStatement › ArgumentList
+   │    │    │  │    ││     │    │       ││     └── String · string               in Document › Program › Block › IfStatement › CallStatement › ArgumentList › Argument › StringLiteral
+   │    │    │  │    ││     │    │       │└──────── "(" · punctuation             in Document › Program › Block › IfStatement › CallStatement › ArgumentList
+   │    │    │  │    ││     │    │       └───────── VariableName · variableName   in Document › Program › Block › IfStatement › CallStatement
+   │    │    │  │    ││     │    └───────────────── ThenKw · keyword              in Document › Program › Block › IfStatement
+   │    │    │  │    ││     └────────────────────── Property · propertyName       in Document › Program › Block › IfStatement › Comparison › Member
+   │    │    │  │    │└──────────────────────────── "." · punctuation             in Document › Program › Block › IfStatement › Comparison › Member
+   │    │    │  │    └───────────────────────────── VariableName · variableName   in Document › Program › Block › IfStatement › Comparison
+   │    │    │  └────────────────────────────────── InKw · keyword                in Document › Program › Block › IfStatement › Comparison
+   │    │    └───────────────────────────────────── VariableName · variableName   in Document › Program › Block › IfStatement › Comparison
+   │    └────────────────────────────────────────── IfKw · keyword                in Document › Program › Block › IfStatement
+21 │ end.
+   │ └─┤└─ "." · punctuation   in Document › Program
+   │   └── EndKw · keyword     in Document › Program › Block
