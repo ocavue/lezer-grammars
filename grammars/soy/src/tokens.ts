@@ -1,18 +1,32 @@
-import { ExternalTokenizer } from '@lezer/lr'
+import { ExternalTokenizer, type InputStream } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { OPEN, GREATER, PIPE, CLOSE, SLASH, STAR, SPACE, END_LITERAL } from './unicode.ts'
+import {
+  OPEN,
+  GREATER,
+  PIPE,
+  CLOSE,
+  SLASH,
+  STAR,
+  SPACE,
+  START_LITERAL,
+  END_LITERAL,
+} from './unicode.ts'
+
+function matches(input: InputStream, offset: number, text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    if (input.peek(offset + i) !== text.charCodeAt(i)) return false
+  }
+  return true
+}
 
 export const content: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     if (stack.canShift(terms.LiteralText)) {
+      if (!matches(input, -START_LITERAL.length, START_LITERAL)) return
       let size = 0
       while (input.next >= 0) {
-        if (
-          input.next === OPEN &&
-          [...END_LITERAL].every((ch, i) => input.peek(i) === ch.charCodeAt(0))
-        )
-          break
+        if (input.next === OPEN && matches(input, 0, END_LITERAL)) break
         input.advance()
         size++
       }
@@ -126,10 +140,13 @@ export const command: ExternalTokenizer = new ExternalTokenizer((input) => {
   }
 })
 
-export const directive: ExternalTokenizer = new ExternalTokenizer(
+export const pipe: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
-    if (
-      input.next === PIPE &&
+    if (input.next !== PIPE || input.peek(1) === PIPE) return
+    if (stack.canShift(terms.unionPipe)) {
+      input.advance()
+      input.acceptToken(terms.unionPipe)
+    } else if (
       stack.canShift(terms.directivePipe) &&
       /[a-z_]/i.test(String.fromCharCode(input.peek(1)))
     ) {

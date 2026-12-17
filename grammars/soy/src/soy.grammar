@@ -22,11 +22,12 @@ item {
 Literal { startLiteral LiteralText? endLiteral }
 SpecialCharacter { startSp | startNil | startLb | startRb | startNbsp | startEscape_n | startEscape_r | startEscape_t }
 Parameter { (startDecl_param | startDecl_inject | startDecl_state | startDecl_attribute) "?"? Identifier (":" type)? ("=" expr)? "}" }
-type { atomType ("|" atomType)* }
-atomType { "?" | TypeName ("." TypeName)* ("<" type ("," type)* ">")? | RecordType }
+type { atomType (unionPipe atomType)* }
+atomType { "?" | Null | dottedType ("<" type ("," type)* ">")? | RecordType }
 RecordType { "[" field ("," field)* ","? "]" }
 field { Property "?"? ":" type }
-TypeName { word | Null }
+dottedType { TypeName ("." TypeName)* }
+TypeName { word }
 Print { ("{" | startPrint) expression<printBase> Directive* Attribute* "}" }
 Directive { directivePipe Identifier (":" expression<printBase> ("," expression<printBase>)*)? }
 If { startIf expr "}" item* ElseIf* Else? endIf }
@@ -74,7 +75,8 @@ bitAnd<base> { equality<base> | BinaryExpression<bitAnd<base>, "&", equality<bas
 equality<base> { comparison<base> | BinaryExpression<equality<base>, "==" | "!=" | "===" | "!==", comparison<base>> }
 comparison<base> {
   shift<base> |
-  BinaryExpression<comparison<base>, "<" | "<=" | ">" | ">=" | kw<"instanceof">, shift<base>>
+  BinaryExpression<comparison<base>, "<" | "<=" | ">" | ">=", shift<base>> |
+  BinaryExpression<comparison<base>, kw<"instanceof">, dottedType>
 }
 shift<base> { sum<base> | BinaryExpression<shift<base>, "<<" | rightShift, sum<base>> }
 sum<base> { product<base> | BinaryExpression<sum<base>, "+" | "-", product<base>> }
@@ -108,7 +110,7 @@ Null { @specialize<word, "null" | "undefined"> }
 kw<name> { @specialize[@name=Keyword]<word, name> }
 
 @external tokens rightShiftToken from "./tokens.ts" { rightShift[@name=">>"] }
-@external tokens directive from "./tokens.ts" { directivePipe[@name="|"] }
+@external tokens pipe from "./tokens.ts" { unionPipe[@name="|"], directivePipe[@name="|"] }
 @external tokens content from "./tokens.ts" { Text, LiteralText }
 @external tokens command from "./tokens.ts" {
   startNamespace[@name=Command],
