@@ -8,3 +8,7 @@ memo =
 first
 second
 )
+::addr::
+(
+hello
+)

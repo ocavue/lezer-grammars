@@ -3,6 +3,8 @@ import { ExternalTokenizer } from '@lezer/lr'
 import * as terms from './parser.gen.terms.ts'
 import { BOM, ESCAPE } from './unicode.ts'
 
+const keyPattern = /^[^:\s"']+(?:[ \t]+&[ \t]+[^:\s"']+)?(?:[ \t]+up)?::/i
+const assignment = /^[\w#@\u{80}-\u{FEFE}]+[ \t]*:=/u
 const keywords = new Set(
   'if else loop for in while until break continue return throw try catch finally switch case default class extends static global local and or not is contains between new unset super'.split(
     ' ',
@@ -37,13 +39,54 @@ export const syntax: ExternalTokenizer = new ExternalTokenizer(
       while (blank(i)) i++
       return i
     }
-    const first = at(0)
-    if (first && end(0) && stack.canShift(terms.innerBreak)) {
-      let i = nextLine(0)
-      while (/[\w#@\u{80}-\u{FEFE}]/u.test(at(i))) i++
+    function lineAt(offset: number) {
+      let line = ''
+      for (let i = offset; !end(i); i++) line += at(i)
+      return line
+    }
+    function hasBody(offset: number) {
+      let i = offset
+      while (!end(i) && at(i) !== ')') i++
+      if (at(i) !== ')') return false
+      i++
       while (blank(i)) i++
-      if (at(i) !== ':' || at(i + 1) !== '=')
-        return emit(terms.innerBreak, first === '\r' && at(1) === '\n' ? 2 : 1)
+      return at(end(i) ? nextLine(i) : i) === '{'
+    }
+    function resumesStatement(offset: number) {
+      const line = lineAt(offset)
+      if (keyPattern.test(line) || /^:[^:\s]*:.+?::/.test(line)) return true
+      if (!assignment.test(line)) return false
+      let depth = 0
+      let quote = ''
+      let last = ''
+      let i = offset
+      for (; !end(i); i++) {
+        const c = at(i)
+        if (blank(i)) continue
+        if (c === ESCAPE && !end(i + 1)) i++
+        else if (quote) {
+          if (c === quote) quote = ''
+        } else if (c === '"' || c === "'") quote = c
+        else if (c === ';' && blank(i - 1)) break
+        else if (/[([{]/.test(c)) depth++
+        else if (/[)\]}]/.test(c) && --depth < 0) return false
+        last = c
+      }
+      if (depth || /[,?+*/&|.-]/.test(last)) return false
+      do {
+        i = nextLine(i)
+      } while (at(i) && (end(i) || at(i) === ';'))
+      return !/[,)}\]]/.test(at(i))
+    }
+    const first = at(0)
+    if (first && end(0)) {
+      const size = first === '\r' && at(1) === '\n' ? 2 : 1
+      const next = nextLine(0)
+      if (stack.canShift(terms.sectionBreak) && at(next) === '(' && !lineAt(next).includes(')'))
+        return emit(terms.sectionBreak, size)
+      if (stack.canShift(terms.innerBreak) && !resumesStatement(next))
+        return emit(terms.innerBreak, size)
+      return
     }
     if (end(0) || blank(0) || first === BOM) return
     const start = stack.canShift(terms.Key)
@@ -59,11 +102,22 @@ export const syntax: ExternalTokenizer = new ExternalTokenizer(
       return emit(terms.Comment, i)
     }
     if (start && first === '/' && at(1) === '*') {
-      let i = nextLine(2)
-      while (at(i) && !(at(i) === '*' && at(i + 1) === '/')) i = nextLine(i)
-      return emit(terms.BlockComment, at(i) ? i + 2 : i)
+      let i = 2
+      while (at(i)) {
+        if (end(i)) {
+          i = nextLine(i)
+          if (at(i) === '*' && at(i + 1) === '/') return emit(terms.BlockComment, i + 2)
+        } else if (modern && at(i) === '*' && at(i + 1) === '/') {
+          const close = i + 2
+          i = close
+          while (blank(i)) i++
+          if (end(i)) return emit(terms.BlockComment, close)
+        } else i++
+      }
+      return emit(terms.BlockComment, i)
     }
-    const text = stack.canShift(terms.Text)
+    const commandText = stack.canShift(terms.Text)
+    const text = commandText || stack.canShift(terms.legacyText)
     if (text && first === '%' && blank(1) && stack.canShift(terms.Percent))
       return emit(terms.Percent, 1)
     if (first === '%' && stack.canShift(terms.Dereference)) {
@@ -73,7 +127,9 @@ export const syntax: ExternalTokenizer = new ExternalTokenizer(
     }
     if (text || stack.canShift(terms.Replacement) || stack.canShift(terms.DirectiveValue)) {
       const term = text
-        ? terms.Text
+        ? commandText
+          ? terms.Text
+          : terms.legacyText
         : stack.canShift(terms.Replacement)
           ? terms.Replacement
           : terms.DirectiveValue
@@ -81,8 +137,7 @@ export const syntax: ExternalTokenizer = new ExternalTokenizer(
         last = 0
       while (!end(i)) {
         if (at(i) === ';' && blank(i - 1)) break
-        if (text && ((at(i) === ',' && stack.canShift(terms.Percent)) || (i && at(i) === '%')))
-          break
+        if (text && ((at(i) === ',' && commandText) || (i && at(i) === '%'))) break
         if (at(i) === ESCAPE && !end(i + 1)) i++
         if (!blank(i)) last = i + 1
         i++
@@ -91,16 +146,16 @@ export const syntax: ExternalTokenizer = new ExternalTokenizer(
       return
     }
     if (start) {
-      let line = ''
-      for (let i = 0; !end(i); i++) line += at(i)
-      if (/^static[ \t]+[\w#@]+\([^)]*\)[ \t]*\{/i.test(line)) return emit(terms.StaticModifier, 6)
+      const line = lineAt(0)
+      const method = /^static[ \t]+[\w#@]+\(/i.exec(line)
+      if (method && hasBody(method[0].length)) return emit(terms.StaticModifier, 6)
       const trigger = /^:([^:\s]*):.+?::/.exec(line)
       if (trigger)
         return emit(
           /x(?!0)/i.test(trigger[1] ?? '') ? terms.ExecuteTrigger : terms.Trigger,
           trigger[0].length,
         )
-      const key = /^[^:\s"']+(?:[ \t]+&[ \t]+[^:\s"']+)?(?:[ \t]+up)?::/i.exec(line)
+      const key = keyPattern.exec(line)
       if (key) return emit(terms.Key, key[0].length)
       const label = /^[^\s:,]+:(?=\s|$)/.exec(line)
       if (label) return emit(terms.Label, label[0].length)
@@ -108,7 +163,8 @@ export const syntax: ExternalTokenizer = new ExternalTokenizer(
       if (directive) return emit(terms.DirectiveName, directive[0].length)
     }
     const quote = first === '"' || (modern && first === "'")
-    if (quote || (start && first === '(')) {
+    const section = first === '(' && stack.canShift(terms.sectionBody)
+    if (quote || section || (start && first === '(')) {
       let i = 1
       if (quote) {
         while (!end(i)) {
@@ -129,7 +185,11 @@ export const syntax: ExternalTokenizer = new ExternalTokenizer(
       }
       i = nextLine(i)
       while (at(i) && at(i) !== ')') i = nextLine(i)
-      if (at(i)) return emit(terms.ContinuationSection, i + (quote && at(i + 1) === first ? 2 : 1))
+      if (at(i))
+        return emit(
+          section ? terms.sectionBody : terms.ContinuationSection,
+          i + (quote && at(i + 1) === first ? 2 : 1),
+        )
       return
     }
     if (first === '{') {
@@ -159,13 +219,7 @@ export const syntax: ExternalTokenizer = new ExternalTokenizer(
         return emit(terms.ControlKeyword, name.length)
     }
     if (stack.canShift(terms.Definition) && !keywords.has(word) && at(name.length) === '(') {
-      let j = name.length
-      while (!end(j) && at(j) !== ')') j++
-      if (at(j) === ')') {
-        j++
-        while (blank(j)) j++
-        if (at(j) === '{') return emit(terms.Definition, name.length)
-      }
+      if (hasBody(name.length + 1)) return emit(terms.Definition, name.length)
     }
     if (keywords.has(word)) return emit(terms.Keyword, name.length)
     if (word === 'true' || word === 'false') return emit(terms.Boolean, name.length)

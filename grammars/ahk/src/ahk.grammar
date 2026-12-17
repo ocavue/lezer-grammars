@@ -1,24 +1,26 @@
 @dialects { ahk, ahk2 }
 @top Script { lines }
 lines { newline* (line newline+)* line? }
-line { Hotkey | Hotstring | Label Comment? | Directive | statement | Comment | BlockComment }
+line { Hotkey | Hotstring | Label Comment? | Directive | statement | Comment | BlockComment statement? }
 statement { (FunctionDeclaration | Command | CallStatement | LegacyAssignment | AssignmentExpression | ClassDeclaration | ControlStatement | ExpressionStatement | Block) Comment? }
 Hotkey { Key (statement | Comment)? }
-Hotstring { Trigger Replacement? Comment? | ExecuteTrigger statement? }
+Hotstring { Trigger Replacement? (sectionBreak sectionBody)? Comment? | ExecuteTrigger statement? }
 Directive { DirectiveName DirectiveValue? Comment? }
 CallStatement { CallName Expression }
-Command { CommandName argument* ForcedExpression? }
-argument { Text | Dereference | "," }
-ForcedExpression { Percent Expression }
-LegacyAssignment { LegacyName "=" (Text | Dereference)* }
+Command { CommandName argument? ("," argument?)* }
+argument { (Text | Dereference)+ | ForcedExpression }
+ForcedExpression { Percent ArgumentExpression }
+ArgumentExpression[@name=Expression] { item+ }
+LegacyAssignment { LegacyName "=" (legacyText | Dereference)* (sectionBreak sectionBody)? }
 AssignmentExpression { Target ":=" Expression }
-FunctionDeclaration { StaticModifier? Definition ParameterList Block }
+FunctionDeclaration { StaticModifier? Definition ParameterList newline? Block }
 ParameterList { "(" contents ")" }
 ClassDeclaration { ClassKeyword Expression Block? }
 ControlStatement { ControlKeyword Expression? Block? }
 ExpressionStatement { Expression Block? }
 Expression { part+ }
-part { VariableName | PropertyName | Keyword | Boolean | Number | String | Operator | "," | "." | Dereference | CallExpression | ParenthesizedExpression | ArrayExpression | ObjectExpression | ContinuationSection }
+part { item | "," }
+item { VariableName | PropertyName | Keyword | Boolean | Number | String | Operator | "." | Dereference | CallExpression | ParenthesizedExpression | ArrayExpression | ObjectExpression | ContinuationSection }
 CallExpression { (FunctionName | MethodName) ParenthesizedExpression }
 contents { (part | innerBreak | Comment | BlockComment)* }
 ParenthesizedExpression { "(" contents ")" }
@@ -28,8 +30,8 @@ Block { "{" lines "}" (ClauseKeyword Expression? Block?)? }
 
 @skip { space }
 @external tokens syntax from "./tokens.ts" {
- innerBreak, MethodName, Definition, StaticModifier, CallName, ClauseKeyword, Target, ClassKeyword, ControlKeyword, Key, Trigger, ExecuteTrigger, Replacement, Label, DirectiveValue, DirectiveName, CommandName,
- LegacyName, Text, Percent, Dereference, Comment, BlockComment, ContinuationSection,
+ sectionBody[@name=ContinuationSection], sectionBreak, innerBreak, MethodName, Definition, StaticModifier, CallName, ClauseKeyword, Target, ClassKeyword, ControlKeyword, Key, Trigger, ExecuteTrigger, Replacement, Label, DirectiveValue, DirectiveName, CommandName,
+ LegacyName, legacyText[@name=Text], Text, Percent, Dereference, Comment, BlockComment, ContinuationSection,
  String, FunctionName, PropertyName, Keyword, Boolean, ObjectStart[@name="{"]
 }
 @tokens {
