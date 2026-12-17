@@ -20,7 +20,7 @@ export const gdscriptHighlighting: NodePropSource = styleTags({
   'CallExpression/VariableName': tags.function(tags.variableName),
   PropertyName: tags.propertyName,
   TypeName: tags.typeName,
-  'NodePrefix PathName': tags.special(tags.string),
+  'NodePrefix! PathName': tags.special(tags.string),
   'AssignOp InferOp': tags.definitionOperator,
   'AddOp MulOp PowerOp "/" "%"': tags.arithmeticOperator,
   'ShiftOp BitNot "&" "^" "|"': tags.bitwiseOperator,

@@ -7,11 +7,12 @@
 
 statement {
   simple end | Annotation | FunctionDefinition | ClassDefinition | IfStatement |
-  WhileStatement | ForStatement | MatchStatement | PropertyDeclaration | LambdaDeclaration
+  WhileStatement | ForStatement | MatchStatement | PropertyDeclaration | LambdaDeclaration | lambdaReturn
 }
 
 end { newline | ";" | eof }
-Block { FunctionDefinition | simple (";"+ simple)* ";"* (newline | eof) | newline newline* indent (statement | newline | ";")+ dedent }
+block { inlineBody | indentedBody }
+inlineBody[@name=Block] { FunctionDefinition | simple (";"+ simple)* ";"* (newline | eof) }
 
 simple {
   VariableDeclaration | ConstantDeclaration | SignalDeclaration | EnumDeclaration |
@@ -22,8 +23,8 @@ simple {
 Annotation { AnnotationName (!attach ArgList)? }
 ExtendsStatement { extendsKeyword base }
 base { (String | TypeName) (!attach "." TypeName)* }
-ClassNameDeclaration { classNameKeyword TypeName }
-ClassDefinition { classKeyword TypeName ExtendsStatement? ":" Block }
+ClassNameDeclaration { classNameKeyword TypeName ExtendsStatement? }
+ClassDefinition { classKeyword TypeName ExtendsStatement? ":" block }
 SignalDeclaration { signalKeyword Definition ParamList? }
 EnumDeclaration { enumKeyword TypeName? openBrace list<EnumMember> closeBrace }
 EnumMember { Definition (AssignOp expression)? }
@@ -34,13 +35,15 @@ initializer { AssignOp | InferOp | ":" AssignOp }
 VariableDeclaration { binding }
 ConstantDeclaration { constKeyword Definition TypeAnnotation? initializer expression }
 PropertyDeclaration {
-  (variable | variable TypeAnnotation | variable TypeAnnotation? initializer expression) ":" newline newline* indent (Accessor | newline)+ dedent
+  (variable | variable TypeAnnotation | variable TypeAnnotation? initializer expression) ":"
+  (inlineAccessor ("," inlineAccessor)? end | newline newline* indent (Accessor | newline)+ dedent)
 }
-Accessor { (get (openParen closeParen)? | set (openParen Definition closeParen)?) (":" Block | AssignOp VariableName ("," | end)) }
+inlineAccessor[@name=Accessor,@dynamicPrecedence=1] { (get | set) AssignOp VariableName }
+Accessor { (get (openParen closeParen)? | set (openParen Definition closeParen)?) (":" block | AssignOp VariableName ("," | end)) }
 get[@name=get] { @extend<identifier,"get"> }
 set[@name=set] { @extend<identifier,"set"> }
 
-FunctionDefinition { staticKeyword? funcKeyword Definition signature (!attach ":" Block | end) }
+FunctionDefinition { staticKeyword? funcKeyword Definition signature (!attach ":" block | end) }
 signature { ParamList (Arrow Type)? }
 ParamList { openParen list<Parameter> closeParen }
 Parameter { VarArgs? Definition TypeAnnotation? (initializer expression)? }
@@ -51,12 +54,12 @@ Definition { identifier | Builtin }
 VariableName { identifier }
 PropertyName { attribute }
 
-IfStatement { (ifKeyword | elifKeyword) expression ":" Block | elseKeyword ":" Block }
-WhileStatement { whileKeyword expression ":" Block }
-ForStatement { forKeyword Definition TypeAnnotation? inKeyword expression ":" Block }
+IfStatement { (ifKeyword | elifKeyword) expression ":" block | elseKeyword ":" block }
+WhileStatement { whileKeyword expression ":" block }
+ForStatement { forKeyword Definition TypeAnnotation? inKeyword expression ":" block }
 MatchStatement { matchKeyword expression ":" newline newline* indent (MatchArm | Annotation | PassStatement end | newline)+ dedent }
 pattern { expression | PatternBinding }
-MatchArm { pattern ("," pattern)* (whenKeyword expression)? ":" Block }
+MatchArm { pattern ("," pattern)* (whenKeyword expression)? ":" block }
 PatternBinding { varKeyword Definition }
 ReturnStatement { returnKeyword expression? }
 BreakStatement { breakKeyword }
@@ -64,18 +67,23 @@ ContinueStatement { continueKeyword }
 PassStatement { passKeyword }
 BreakpointStatement { breakpointKeyword }
 ExpressionStatement { expression ((AssignOp | UpdateOp) expression)? }
-LambdaDeclaration { (variable TypeAnnotation? initializer | expression AssignOp) lambdaHead ":" newline newline* indent (statement | newline | ";")+ dedent }
+LambdaDeclaration { (variable TypeAnnotation? initializer | expression AssignOp) blockLambda }
+lambdaReturn[@name=ReturnStatement] { returnKeyword blockLambda }
+blockLambda[@name=LambdaExpression] { lambdaHead ":" indentedBody }
+indentedBody[@name=Block] { newline+ indent (statement | newline | ";")+ dedent }
 lambdaHead { funcKeyword Definition? signature }
 LambdaExpression { lambdaHead ":" (lambdaLine | LambdaBody) }
 LambdaBody { lambdaBreak lambdaLine (!attach lambdaBreak lambdaLine)* }
-lambdaLine { PassStatement | returnKeyword expression !lambda | expression (!attach (AssignOp | UpdateOp) expression)? !lambda }
+lambdaLine { lambdaStatement (!attach ";" (!lambda lambdaStatement)?)* !lambda }
+lambdaStatement { PassStatement | lambdaExit | expression (!attach (AssignOp | UpdateOp) expression)? !lambda }
+lambdaExit[@name=ReturnStatement] { returnKeyword (!lambda expression)? !empty }
 
 list<item> { (item ("," item)* ","?)? }
 
 @precedence {
   attach, member @left, await, power @left, unary, multiply @left, add @left, shift @left,
   bitAnd @left, bitXor @left, bitOr @left, compare @left, not, and @left, or @left,
-  conditional @right, cast @left, lambda
+  conditional @right, cast @left, lambda, empty
 }
 expression[@isGroup=Expression] {
   VariableName | Number | String | Boolean | Null | Self | Super | Builtin |
@@ -83,6 +91,7 @@ expression[@isGroup=Expression] {
   MemberExpression | CallExpression | UnaryExpression | BinaryExpression |
   ConditionalExpression | CastExpression | LambdaExpression | Rest
 }
+NodePrefix { "$" | "%" }
 NodePath { NodePrefix pathPart (!attach "/" pathPart)* }
 pathPart { "%"? String | PathName }
 ArrayExpression { openSquare list<pattern> closeSquare }
@@ -156,7 +165,6 @@ whileKeyword[@name=while] { @specialize<identifier, "while"> }
   attribute { identifier }
   AnnotationName { "@" identifier }
   PathName { "%"? identifier }
-  NodePrefix { "$" | "%" }
   digits { @digit $[0-9_]* }
   Number { "0x" $[0-9A-Fa-f_]+ | "0b" $[01_]+ | (digits ("." digits?)? | "." digits) ($[eE] $[+\-]? digits)? }
   escape { "\\" _ }
@@ -186,6 +194,7 @@ whileKeyword[@name=while] { @specialize<identifier, "while"> }
   VarArgs { "..." }
   Rest { ".." }
   @precedence { String, identifier }
+  @precedence { Number, "." }
   @precedence { String, PathName, "%" }
 }
 @external propSource gdscriptHighlighting from "./highlight.ts"
