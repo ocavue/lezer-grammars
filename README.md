@@ -243,6 +243,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/talonscript`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/talonscript)
 - [`@lezer-grammars/tasl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/tasl)
 - [`@lezer-grammars/tcl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/tcl)
+- [`@lezer-grammars/templ`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/templ)
 - [`@lezer-grammars/toml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/toml)
 - [`@lezer-grammars/turtle`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/turtle)
 - [`@lezer-grammars/twig`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/twig)

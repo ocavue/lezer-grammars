@@ -1,0 +1,98 @@
+@top TemplateFile { Comment* TemplateFileGoExpression? (template Comment* TemplateFileGoExpression?)* }
+
+@skip { space }
+template { HTMLTemplate | CSSTemplate | ScriptTemplate }
+
+HTMLTemplate { Templ Parameters? ComponentName TypeParameters? Parameters Body }
+CSSTemplate { Css ComponentName Parameters Group }
+ScriptTemplate { Script ComponentName Parameters Group }
+ComponentName { identifier }
+TypeParameters { brackets }
+Parameters { parens }
+TemplateFileGoExpression { (value | parens | brackets | Group | ":") go* }
+
+Body { "{" node* "}" }
+node {
+  Element | RawElement | HTMLComment | DocType | Text | Comment |
+  IfExpression | ForExpression | SwitchExpression | TemplElementExpression |
+  StringExpression | GoCode | CallTemplateExpression | ChildrenExpression
+}
+StringExpression { "{" GoExpression? "}" }
+GoExpression { go+ }
+GoCode { goOpen GoExpression? "}" "}" }
+CallTemplateExpression { callOpen go+ "}" }
+ChildrenExpression { children }
+TemplElementExpression { "@" ComponentName ("." ComponentName)* TypeParameters? Arguments? ChildBody? }
+Arguments { parens }
+ChildBody { childOpen node* "}" }
+IfExpression { If header Body (Else (Body | IfExpression))? }
+ForExpression { For header? Body }
+SwitchExpression { Switch header? "{" CaseExpression* "}" }
+CaseExpression { (Case (basic | Group)+ | Default) ":" node* }
+@precedence { literal }
+header { (operand | CompositeLiteral | Conversion) (operand | brackets)* }
+operand {
+  atom | parens |
+  (rangeKeyword | Operator | pointer | "," | Comment) !literal (CompositeLiteral | Conversion)
+}
+basic { atom | parens | brackets }
+CompositeLiteral { compositeType Comment* Group }
+Conversion { compositeType Comment* parens }
+compositeType { mapKeyword? !literal brackets elementType }
+elementType {
+  (Comment | pointer)* (
+    VariableName ("." VariableName)? brackets? |
+    compositeType |
+    (structKeyword | interfaceKeyword) Group |
+    parens
+  )
+}
+interfaceKeyword[@name=Keyword] { @specialize<identifier, "interface"> }
+rangeKeyword[@name=Keyword] { @specialize<identifier, "range"> }
+mapKeyword[@name=Keyword] { @specialize<identifier, "map"> }
+structKeyword[@name=Keyword] { @specialize<identifier, "struct"> }
+pointer[@name=Operator] { @specialize<Operator, "*"> }
+go { basic | Group | ":" }
+Group { "{" go* "}" }
+parens { "(" go* ")" }
+brackets { "[" go* "]" }
+atom { value | Comment }
+value { VariableName | Keyword | mapKeyword | rangeKeyword | structKeyword | interfaceKeyword | Boolean | Number | String | Operator | pointer | "." | "," }
+VariableName { identifier }
+Keyword { @specialize<identifier, "package" | "import" | "func" | "return" | "const" | "var" | "type" | "chan" | "go" | "defer" | "break" | "continue" | "fallthrough" | "goto" | "select" | "case" | "default" | "switch" | "for" | "if" | "else"> }
+Boolean { @specialize<identifier, "true" | "false" | "nil"> }
+
+Element { OpenTag node* CloseTag | SelfClosingTag }
+OpenTag { "<" TagName attribute* ">" }
+SelfClosingTag { "<" (VoidName attribute* (">" | "/>") | TagName attribute* "/>") }
+CloseTag { "</" TagName ">" }
+RawElement { "<" (ScriptName attribute* ("/>" | ">" ScriptText? CloseTag) | StyleName attribute* ("/>" | ">" StyleText? CloseTag)) }
+attribute { Attribute | SpreadAttributes | ConditionalAttribute | Comment }
+Attribute { AttributeName (("=" | "?=") (AttributeValue | StringExpression))? }
+
+SpreadAttributes { "{" go+ "}" (("=" | "?=") (AttributeValue | StringExpression))? }
+ConditionalAttribute { If header attributeBody (Else (attributeBody | ConditionalAttribute))? }
+attributeBody { "{" attribute* "}" }
+
+@external tokens declarations from "./tokens.ts" { Templ, Css, Script }
+@external tokens content from "./tokens.ts" { goOpen[@name="{{"], callOpen[@name="{!"], Text, If, For, Switch, Case, Default, Else, childOpen[@name="{"], children[@name=Children] }
+@external tokens names from "./tokens.ts" { VoidName[@name=TagName], ScriptName[@name=TagName], StyleName[@name=TagName] }
+@external tokens raw from "./tokens.ts" { ScriptText, StyleText }
+@external propSource templHighlighting from "./highlight.ts"
+
+@tokens {
+  "[" "]" "{" "}" "(" ")" "=" "." "," ":" "@" "<" ">" "</" "/>" "?="
+  space { $[ \r\n\t\u{feff}]+ }
+  identifier { $[a-zA-Z_\u{80}-\u{fefe}]+ $[a-zA-Z_0-9\u{80}-\u{fefe}]* }
+  Number { @digit $[a-zA-Z0-9_.]* }
+  Operator { ":=" | $[#$+\-*/&|^%<>=!~;] "="? }
+  String { '"' (!["\\\r\n] | "\\" _)* '"' | "'" (!['\\\r\n] | "\\" _)* "'" | "`" ![`]* "`" }
+  Comment { "//" ![\n\r]* | "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  HTMLComment { "<!--" (![-] | "-"+ ![\->])* "-"+ ">" }
+  DocType { "<!" ![>]* ">" }
+  TagName { $[a-zA-Z0-9_:.-]+ }
+  AttributeName { $[a-zA-Z0-9_:@.$#\[\]()*-]+ }
+  AttributeValue { '"' !["]* '"' | "'" ![']* "'" | ![\u{feff} \n\r\t>{/"']+ }
+  @precedence { Comment, Operator }
+  @precedence { HTMLComment, DocType, "<" }
+}
