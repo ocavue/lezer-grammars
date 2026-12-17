@@ -1,0 +1,85 @@
+@top Program { body }
+
+@skip { space | Comment | BlockComment | LineContinuation }
+
+@precedence { call, path }
+
+body { separator* (Statement separator+)* Statement? }
+separator { newline | ";" }
+Statement { (AbsolutePath | part) (part | "/")* }
+
+AbsolutePath { "/" Path (!call ParameterList)? }
+ParameterList { "(" inner ")" }
+NewExpression { NewKeyword (!path "/" Path (!call ArgumentList)?)? }
+Path { segment (!path "/" segment)* }
+segment { TypeName | special }
+TypeName { identifier }
+
+part {
+  NewExpression | VariableName | CallExpression | Declaration | ControlKeyword | Self | Null |
+  OperatorKeyword | Number | String | DocumentString | RawString | Resource |
+  Operator | "." | "," | ParenthesizedExpression | Index | Block | Directive
+}
+VariableName { identifier }
+CallExpression { VariableName !call ArgumentList }
+ArgumentList { "(" inner ")" }
+ParenthesizedExpression { "(" inner ")" }
+Index { "[" inner "]" }
+Block { "{" body "}" }
+inner { (part | "/" | separator)* }
+Declaration { DeclarationKeyword (!path "/" (DeclaredPath (!call ParameterList)? | Block))? }
+DeclaredPath { (PathSegment !path "/")* Definition }
+Definition { PathSegment }
+PathSegment { identifier | special }
+special { NewKeyword | DeclarationKeyword | ControlKeyword | Self | Null | OperatorKeyword }
+Operator { op }
+
+@skip {} {
+  String { '"' (StringContent | Escape | Interpolation)* '"' }
+  DocumentString[@name=String] { '{"' (DocumentContent | DocumentEscape | DocumentInterpolation)* documentEnd }
+}
+
+Interpolation { "[" inner "]" }
+
+DocumentInterpolation[@name=Interpolation] { documentBracket inner "]" }
+
+@local tokens {
+  documentEnd[@name='"}'] { '"}' }
+  documentBracket[@name="["] { "[" }
+  DocumentEscape[@name=Escape] { escapeSequence }
+  @else DocumentContent[@name=StringContent]
+}
+
+@external tokens scan from "./tokens.ts" { BlockComment, RawString }
+
+@external specialize {identifier} keyword from "./tokens.ts" {
+  NewKeyword, DeclarationKeyword, ControlKeyword, Self, Null, OperatorKeyword
+}
+
+@tokens {
+  "(" ")" "[" "]" "{" "}" "," ";" "." "/" '"' '{"'
+  Escape { escapeSequence }
+  hexPair { $[a-fA-F0-9] $[a-fA-F0-9] }
+  escapeSequence {
+    "\\" (
+      "\r"? "\n" $[ \t\r\n]* | "..." |
+      "x" hexPair | "u" hexPair hexPair | "U" hexPair hexPair hexPair |
+      $[tT] "he" | $[aA] "n" | $[hH] ("e" | "is" | "im" | "imself" | "erself" | "ers") |
+      $[sS] "he" | "proper" | "improper" | "th" | "icon" | "ref" | $[rR] "oman" | _
+    )
+  }
+  StringContent { !["\\\[\r\n]+ }
+  space { $[ \t\u{b}\u{c}\u{feff}]+ }
+  newline { $[\r\n]+ }
+  LineContinuation { "\\" "\r"? "\n" }
+  Comment { "//" ![\r\n]* }
+  Directive { "#" (![\r\n\\] | "\\" ("\r"? "\n" | _))* }
+  identifier { (@asciiLetter | "_" | $[\u{80}-\u{fefe}]) (@asciiLetter | @digit | "_" | $[\u{80}-\u{fefe}])* }
+  Number { "1.#" ("INF" | "IND") | "0" $[xX] $[0-9a-fA-F]+ | (@digit+ ("." @digit*)? | "." @digit+) ($[eE] $[+\-]? @digit+)? }
+  Resource { "'" (!['\\\r\n] | "\\" _)* "'" }
+  op { $[+\-*%&|^~!=<>?:] "="? | "<<" "="? | ">>" "="? | "&&" "="? | "||" "="? |
+    "++" | "--" | "**" | "%%" "="? | "~!" | "?." | "?:" | "::" | ".." | "..." | "/=" | "\\" }
+  @precedence { Comment, LineContinuation, Number, op, ".", "/" }
+}
+
+@external propSource dreamMakerHighlighting from "./highlight.ts"
