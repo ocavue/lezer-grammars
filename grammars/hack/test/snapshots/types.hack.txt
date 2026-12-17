@@ -1,0 +1,375 @@
+ 1 │ <?hh
+   │ └──┴─ OpenTag · meta
+   │       in Program
+ 2 │ type Simple = int;
+   │ └──┤ └────┤ │ └─┤└─ ";" · punctuation
+   │    │      │ │   └── PredefinedType · typeName
+   │    │      │ └────── "=" · operator
+   │    │      └──────── TypeDefinition · typeName
+   │    └─────────────── type · keyword
+   │                     in Program › TypeAliasDeclaration
+ 3 │ type Nullable = ?string;
+   │ └──┤ └──────┤ │ │└────┤└─ ";" · punctuation           in Program › TypeAliasDeclaration
+   │    │        │ │ │     └── PredefinedType · typeName   in Program › TypeAliasDeclaration › NullableType
+   │    │        │ │ └──────── "?" · operator              in Program › TypeAliasDeclaration › NullableType
+   │    │        │ └────────── "=" · operator              in Program › TypeAliasDeclaration
+   │    │        └──────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration
+   │    └───────────────────── type · keyword              in Program › TypeAliasDeclaration
+ 4 │ type Like = ~\Foo\Bar;
+   │ └──┤ └──┤ │ ││└─┤│└─┤└─ ";" · punctuation           in Program › TypeAliasDeclaration
+   │    │    │ │ ││  ││  └── TypeName · typeName         in Program › TypeAliasDeclaration › LikeType › QualifiedName
+   │    │    │ │ ││  │└───── "\\" · punctuation          in Program › TypeAliasDeclaration › LikeType › QualifiedName
+   │    │    │ │ ││  └────── NamespaceName · namespace   in Program › TypeAliasDeclaration › LikeType › QualifiedName
+   │    │    │ │ │└───────── "\\" · punctuation          in Program › TypeAliasDeclaration › LikeType › QualifiedName
+   │    │    │ │ └────────── "~" · operator              in Program › TypeAliasDeclaration › LikeType
+   │    │    │ └──────────── "=" · operator              in Program › TypeAliasDeclaration
+   │    │    └────────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration
+   │    └─────────────────── type · keyword              in Program › TypeAliasDeclaration
+ 5 │ type Maybe = Awaitable<?int>;
+   │ └──┤ └───┤ │ └───────┤││└─┤│└─ ";" · punctuation           in Program › TypeAliasDeclaration
+   │    │     │ │         │││  │└── ">" · punctuation           in Program › TypeAliasDeclaration › GenericType › TypeArguments
+   │    │     │ │         │││  └─── PredefinedType · typeName   in Program › TypeAliasDeclaration › GenericType › TypeArguments › NullableType
+   │    │     │ │         ││└────── "?" · operator              in Program › TypeAliasDeclaration › GenericType › TypeArguments › NullableType
+   │    │     │ │         │└─────── "<" · punctuation           in Program › TypeAliasDeclaration › GenericType › TypeArguments
+   │    │     │ │         └──────── TypeName · typeName         in Program › TypeAliasDeclaration › GenericType
+   │    │     │ └────────────────── "=" · operator              in Program › TypeAliasDeclaration
+   │    │     └──────────────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration
+   │    └────────────────────────── type · keyword              in Program › TypeAliasDeclaration
+ 6 │ type Nested = dict<string, vec<vec<int>>>;
+   │ └──┤ └────┤ │ └──┤│└────┤│ └─┤│└─┤│└─┤│││└─ ";" · punctuation           in Program › TypeAliasDeclaration
+   │    │      │ │    ││     ││   ││  ││  │││└── ">" · punctuation           in Program › TypeAliasDeclaration › GenericType › TypeArguments
+   │    │      │ │    ││     ││   ││  ││  ││└─── ">" · punctuation           in Program › TypeAliasDeclaration › GenericType › TypeArguments › GenericType › TypeArguments
+   │    │      │ │    ││     ││   ││  ││  │└──── ">" · punctuation           in Program › TypeAliasDeclaration › GenericType › TypeArguments › GenericType › TypeArguments › GenericType › TypeArguments
+   │    │      │ │    ││     ││   ││  ││  └───── PredefinedType · typeName   in Program › TypeAliasDeclaration › GenericType › TypeArguments › GenericType › TypeArguments › GenericType › TypeArguments
+   │    │      │ │    ││     ││   ││  │└──────── "<" · punctuation           in Program › TypeAliasDeclaration › GenericType › TypeArguments › GenericType › TypeArguments › GenericType › TypeArguments
+   │    │      │ │    ││     ││   ││  └───────── vec · typeName              in Program › TypeAliasDeclaration › GenericType › TypeArguments › GenericType › TypeArguments › GenericType
+   │    │      │ │    ││     ││   │└──────────── "<" · punctuation           in Program › TypeAliasDeclaration › GenericType › TypeArguments › GenericType › TypeArguments
+   │    │      │ │    ││     ││   └───────────── vec · typeName              in Program › TypeAliasDeclaration › GenericType › TypeArguments › GenericType
+   │    │      │ │    ││     │└───────────────── "," · punctuation           in Program › TypeAliasDeclaration › GenericType › TypeArguments
+   │    │      │ │    ││     └────────────────── PredefinedType · typeName   in Program › TypeAliasDeclaration › GenericType › TypeArguments
+   │    │      │ │    │└──────────────────────── "<" · punctuation           in Program › TypeAliasDeclaration › GenericType › TypeArguments
+   │    │      │ │    └───────────────────────── dict · typeName             in Program › TypeAliasDeclaration › GenericType
+   │    │      │ └────────────────────────────── "=" · operator              in Program › TypeAliasDeclaration
+   │    │      └──────────────────────────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration
+   │    └─────────────────────────────────────── type · keyword              in Program › TypeAliasDeclaration
+ 7 │ type Pair = (int, optional string, float...);
+   │ └──┤ └──┤ │ │└─┤│ └──────┤ └────┤│ └───┤└─┤│└─ ";" · punctuation           in Program › TypeAliasDeclaration
+   │    │    │ │ │  ││        │      ││     │  │└── ")" · punctuation           in Program › TypeAliasDeclaration › TupleType
+   │    │    │ │ │  ││        │      ││     │  └─── "..." · operator            in Program › TypeAliasDeclaration › TupleType
+   │    │    │ │ │  ││        │      ││     └────── PredefinedType · typeName   in Program › TypeAliasDeclaration › TupleType
+   │    │    │ │ │  ││        │      │└──────────── "," · punctuation           in Program › TypeAliasDeclaration › TupleType
+   │    │    │ │ │  ││        │      └───────────── PredefinedType · typeName   in Program › TypeAliasDeclaration › TupleType
+   │    │    │ │ │  ││        └──────────────────── optional · keyword          in Program › TypeAliasDeclaration › TupleType
+   │    │    │ │ │  │└───────────────────────────── "," · punctuation           in Program › TypeAliasDeclaration › TupleType
+   │    │    │ │ │  └────────────────────────────── PredefinedType · typeName   in Program › TypeAliasDeclaration › TupleType
+   │    │    │ │ └───────────────────────────────── "(" · punctuation           in Program › TypeAliasDeclaration › TupleType
+   │    │    │ └─────────────────────────────────── "=" · operator              in Program › TypeAliasDeclaration
+   │    │    └───────────────────────────────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration
+   │    └────────────────────────────────────────── type · keyword              in Program › TypeAliasDeclaration
+ 8 │ type Either = (int | string);
+   │ └──┤ └────┤ │ │└─┤ │ └────┤│└─ ";" · punctuation           in Program › TypeAliasDeclaration
+   │    │      │ │ │  │ │      │└── ")" · punctuation           in Program › TypeAliasDeclaration › UnionType
+   │    │      │ │ │  │ │      └─── PredefinedType · typeName   in Program › TypeAliasDeclaration › UnionType
+   │    │      │ │ │  │ └────────── "|" · operator              in Program › TypeAliasDeclaration › UnionType
+   │    │      │ │ │  └──────────── PredefinedType · typeName   in Program › TypeAliasDeclaration › UnionType
+   │    │      │ │ └─────────────── "(" · punctuation           in Program › TypeAliasDeclaration › UnionType
+   │    │      │ └───────────────── "=" · operator              in Program › TypeAliasDeclaration
+   │    │      └─────────────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration
+   │    └────────────────────────── type · keyword              in Program › TypeAliasDeclaration
+ 9 │ type Both = (Countable & Traversable<mixed>);
+   │ └──┤ └──┤ │ │└───────┤ │ └─────────┤│└───┤││└─ ";" · punctuation           in Program › TypeAliasDeclaration
+   │    │    │ │ │        │ │           ││    ││└── ")" · punctuation           in Program › TypeAliasDeclaration › IntersectionType
+   │    │    │ │ │        │ │           ││    │└─── ">" · punctuation           in Program › TypeAliasDeclaration › IntersectionType › GenericType › TypeArguments
+   │    │    │ │ │        │ │           ││    └──── PredefinedType · typeName   in Program › TypeAliasDeclaration › IntersectionType › GenericType › TypeArguments
+   │    │    │ │ │        │ │           │└───────── "<" · punctuation           in Program › TypeAliasDeclaration › IntersectionType › GenericType › TypeArguments
+   │    │    │ │ │        │ │           └────────── TypeName · typeName         in Program › TypeAliasDeclaration › IntersectionType › GenericType
+   │    │    │ │ │        │ └────────────────────── "&" · operator              in Program › TypeAliasDeclaration › IntersectionType
+   │    │    │ │ │        └──────────────────────── TypeName · typeName         in Program › TypeAliasDeclaration › IntersectionType
+   │    │    │ │ └───────────────────────────────── "(" · punctuation           in Program › TypeAliasDeclaration › IntersectionType
+   │    │    │ └─────────────────────────────────── "=" · operator              in Program › TypeAliasDeclaration
+   │    │    └───────────────────────────────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration
+   │    └────────────────────────────────────────── type · keyword              in Program › TypeAliasDeclaration
+10 │ type Callback = (function(int, inout string, bool...)[defaults]: ?Awaitable<void>);
+   │ └──┤ └──────┤ │ │└──────┤│└─┤│ └───┤ └────┤│ └──┤└─┤││└──────┤││ │└───────┤│└──┤││└─ ";" · punctuation           in Program › TypeAliasDeclaration
+   │    │        │ │ │       ││  ││     │      ││    │  │││       │││ │        ││   ││└── ")" · punctuation           in Program › TypeAliasDeclaration › FunctionType
+   │    │        │ │ │       ││  ││     │      ││    │  │││       │││ │        ││   │└─── ">" · punctuation           in Program › TypeAliasDeclaration › FunctionType › NullableType › GenericType › TypeArguments
+   │    │        │ │ │       ││  ││     │      ││    │  │││       │││ │        ││   └──── PredefinedType · typeName   in Program › TypeAliasDeclaration › FunctionType › NullableType › GenericType › TypeArguments
+   │    │        │ │ │       ││  ││     │      ││    │  │││       │││ │        │└──────── "<" · punctuation           in Program › TypeAliasDeclaration › FunctionType › NullableType › GenericType › TypeArguments
+   │    │        │ │ │       ││  ││     │      ││    │  │││       │││ │        └───────── TypeName · typeName         in Program › TypeAliasDeclaration › FunctionType › NullableType › GenericType
+   │    │        │ │ │       ││  ││     │      ││    │  │││       │││ └────────────────── "?" · operator              in Program › TypeAliasDeclaration › FunctionType › NullableType
+   │    │        │ │ │       ││  ││     │      ││    │  │││       ││└──────────────────── ":" · punctuation           in Program › TypeAliasDeclaration › FunctionType
+   │    │        │ │ │       ││  ││     │      ││    │  │││       │└───────────────────── "]" · punctuation           in Program › TypeAliasDeclaration › FunctionType › ContextList
+   │    │        │ │ │       ││  ││     │      ││    │  │││       └────────────────────── TypeName · typeName         in Program › TypeAliasDeclaration › FunctionType › ContextList
+   │    │        │ │ │       ││  ││     │      ││    │  ││└────────────────────────────── "[" · punctuation           in Program › TypeAliasDeclaration › FunctionType › ContextList
+   │    │        │ │ │       ││  ││     │      ││    │  │└─────────────────────────────── ")" · punctuation           in Program › TypeAliasDeclaration › FunctionType › ParamList
+   │    │        │ │ │       ││  ││     │      ││    │  └──────────────────────────────── "..." · operator            in Program › TypeAliasDeclaration › FunctionType › ParamList › Parameter
+   │    │        │ │ │       ││  ││     │      ││    └─────────────────────────────────── PredefinedType · typeName   in Program › TypeAliasDeclaration › FunctionType › ParamList › Parameter
+   │    │        │ │ │       ││  ││     │      │└──────────────────────────────────────── "," · punctuation           in Program › TypeAliasDeclaration › FunctionType › ParamList
+   │    │        │ │ │       ││  ││     │      └───────────────────────────────────────── PredefinedType · typeName   in Program › TypeAliasDeclaration › FunctionType › ParamList › Parameter
+   │    │        │ │ │       ││  ││     └──────────────────────────────────────────────── inout · keyword             in Program › TypeAliasDeclaration › FunctionType › ParamList › Parameter
+   │    │        │ │ │       ││  │└────────────────────────────────────────────────────── "," · punctuation           in Program › TypeAliasDeclaration › FunctionType › ParamList
+   │    │        │ │ │       ││  └─────────────────────────────────────────────────────── PredefinedType · typeName   in Program › TypeAliasDeclaration › FunctionType › ParamList › Parameter
+   │    │        │ │ │       │└────────────────────────────────────────────────────────── "(" · punctuation           in Program › TypeAliasDeclaration › FunctionType › ParamList
+   │    │        │ │ │       └─────────────────────────────────────────────────────────── function · keyword          in Program › TypeAliasDeclaration › FunctionType
+   │    │        │ │ └─────────────────────────────────────────────────────────────────── "(" · punctuation           in Program › TypeAliasDeclaration › FunctionType
+   │    │        │ └───────────────────────────────────────────────────────────────────── "=" · operator              in Program › TypeAliasDeclaration
+   │    │        └─────────────────────────────────────────────────────────────────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration
+   │    └──────────────────────────────────────────────────────────────────────────────── type · keyword              in Program › TypeAliasDeclaration
+11 │ type Generic = (readonly function<T as arraykey>(T): readonly T);
+   │ └──┤ └─────┤ │ │└──────┤ └──────┤││ └┤ └──────┤│││││ └──────┤ ││└─ ";" · punctuation           in Program › TypeAliasDeclaration
+   │    │       │ │ │       │        │││  │        ││││││        │ │└── ")" · punctuation           in Program › TypeAliasDeclaration › FunctionType
+   │    │       │ │ │       │        │││  │        ││││││        │ └─── TypeName · typeName         in Program › TypeAliasDeclaration › FunctionType
+   │    │       │ │ │       │        │││  │        ││││││        └───── readonly · keyword          in Program › TypeAliasDeclaration › FunctionType
+   │    │       │ │ │       │        │││  │        │││││└────────────── ":" · punctuation           in Program › TypeAliasDeclaration › FunctionType
+   │    │       │ │ │       │        │││  │        ││││└─────────────── ")" · punctuation           in Program › TypeAliasDeclaration › FunctionType › ParamList
+   │    │       │ │ │       │        │││  │        │││└──────────────── TypeName · typeName         in Program › TypeAliasDeclaration › FunctionType › ParamList › Parameter
+   │    │       │ │ │       │        │││  │        ││└───────────────── "(" · punctuation           in Program › TypeAliasDeclaration › FunctionType › ParamList
+   │    │       │ │ │       │        │││  │        │└────────────────── ">" · punctuation           in Program › TypeAliasDeclaration › FunctionType › TypeParameters
+   │    │       │ │ │       │        │││  │        └─────────────────── PredefinedType · typeName   in Program › TypeAliasDeclaration › FunctionType › TypeParameters › TypeParameter › TypeConstraint
+   │    │       │ │ │       │        │││  └──────────────────────────── as · keyword                in Program › TypeAliasDeclaration › FunctionType › TypeParameters › TypeParameter › TypeConstraint
+   │    │       │ │ │       │        ││└─────────────────────────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration › FunctionType › TypeParameters › TypeParameter
+   │    │       │ │ │       │        │└──────────────────────────────── "<" · punctuation           in Program › TypeAliasDeclaration › FunctionType › TypeParameters
+   │    │       │ │ │       │        └───────────────────────────────── function · keyword          in Program › TypeAliasDeclaration › FunctionType
+   │    │       │ │ │       └────────────────────────────────────────── readonly · keyword          in Program › TypeAliasDeclaration › FunctionType
+   │    │       │ │ └────────────────────────────────────────────────── "(" · punctuation           in Program › TypeAliasDeclaration › FunctionType
+   │    │       │ └──────────────────────────────────────────────────── "=" · operator              in Program › TypeAliasDeclaration
+   │    │       └────────────────────────────────────────────────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration
+   │    └────────────────────────────────────────────────────────────── type · keyword              in Program › TypeAliasDeclaration
+12 │ type User = shape(
+   │ └──┤ └──┤ │ └───┤└─ "(" · punctuation           in Program › TypeAliasDeclaration › ShapeType
+   │    │    │ │     └── shape · keyword             in Program › TypeAliasDeclaration › ShapeType
+   │    │    │ └──────── "=" · operator              in Program › TypeAliasDeclaration
+   │    │    └────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration
+   │    └─────────────── type · keyword              in Program › TypeAliasDeclaration
+13 │   'id' => int,
+   │   │    └┤ └─┤└─ "," · punctuation           in Program › TypeAliasDeclaration › ShapeType
+   │   │     │   └── PredefinedType · typeName   in Program › TypeAliasDeclaration › ShapeType › ShapeField
+   │   │     └────── "=>" · operator             in Program › TypeAliasDeclaration › ShapeType › ShapeField
+   │   └──────────── "'" · string                in Program › TypeAliasDeclaration › ShapeType › ShapeField › String
+14 │   ?'name' => string,
+   │   ││      └┤ └────┤└─ "," · punctuation           in Program › TypeAliasDeclaration › ShapeType
+   │   ││       │      └── PredefinedType · typeName   in Program › TypeAliasDeclaration › ShapeType › ShapeField
+   │   ││       └───────── "=>" · operator             in Program › TypeAliasDeclaration › ShapeType › ShapeField
+   │   │└───────────────── "'" · string                in Program › TypeAliasDeclaration › ShapeType › ShapeField › String
+   │   └────────────────── "?" · operator              in Program › TypeAliasDeclaration › ShapeType › ShapeField
+15 │   self::KEY => num,
+   │   └──┤└┤└─┤ └┤ └─┤└─ "," · punctuation             in Program › TypeAliasDeclaration › ShapeType
+   │      │ │  │  │   └── PredefinedType · typeName     in Program › TypeAliasDeclaration › ShapeType › ShapeField
+   │      │ │  │  └────── "=>" · operator               in Program › TypeAliasDeclaration › ShapeType › ShapeField
+   │      │ │  └───────── PropertyName · propertyName   in Program › TypeAliasDeclaration › ShapeType › ShapeField › ScopedExpression
+   │      │ └──────────── "::" · operator               in Program › TypeAliasDeclaration › ShapeType › ShapeField › ScopedExpression
+   │      └────────────── self · keyword                in Program › TypeAliasDeclaration › ShapeType › ShapeField › ScopedExpression
+16 │   Config::AGE => nothing,
+   │   └────┤└┤└─┤ └┤ └─────┤└─ "," · punctuation             in Program › TypeAliasDeclaration › ShapeType
+   │        │ │  │  │       └── PredefinedType · typeName     in Program › TypeAliasDeclaration › ShapeType › ShapeField
+   │        │ │  │  └────────── "=>" · operator               in Program › TypeAliasDeclaration › ShapeType › ShapeField
+   │        │ │  └───────────── PropertyName · propertyName   in Program › TypeAliasDeclaration › ShapeType › ShapeField › ScopedExpression
+   │        │ └──────────────── "::" · operator               in Program › TypeAliasDeclaration › ShapeType › ShapeField › ScopedExpression
+   │        └────────────────── TypeName · typeName           in Program › TypeAliasDeclaration › ShapeType › ShapeField › ScopedExpression
+17 │   ...
+   │   └─┴─ "..." · operator
+   │        in Program › TypeAliasDeclaration › ShapeType
+18 │ );
+   │ │└─ ";" · punctuation   in Program › TypeAliasDeclaration
+   │ └── ")" · punctuation   in Program › TypeAliasDeclaration › ShapeType
+19 │ type Open = shape(...);
+   │ └──┤ └──┤ │ └───┤│└─┤│└─ ";" · punctuation           in Program › TypeAliasDeclaration
+   │    │    │ │     ││  │└── ")" · punctuation           in Program › TypeAliasDeclaration › ShapeType
+   │    │    │ │     ││  └─── "..." · operator            in Program › TypeAliasDeclaration › ShapeType
+   │    │    │ │     │└────── "(" · punctuation           in Program › TypeAliasDeclaration › ShapeType
+   │    │    │ │     └─────── shape · keyword             in Program › TypeAliasDeclaration › ShapeType
+   │    │    │ └───────────── "=" · operator              in Program › TypeAliasDeclaration
+   │    │    └─────────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration
+   │    └──────────────────── type · keyword              in Program › TypeAliasDeclaration
+20 │ type Member = this::TValue::TItem;
+   │ └──┤ └────┤ │ └──┤└┤└────┤└┤└───┤└─ ";" · punctuation           in Program › TypeAliasDeclaration
+   │    │      │ │    │ │     │ │    └── TypeName · typeName         in Program › TypeAliasDeclaration › TypeConstant
+   │    │      │ │    │ │     │ └─────── "::" · operator             in Program › TypeAliasDeclaration › TypeConstant
+   │    │      │ │    │ │     └───────── TypeName · typeName         in Program › TypeAliasDeclaration › TypeConstant › TypeConstant
+   │    │      │ │    │ └─────────────── "::" · operator             in Program › TypeAliasDeclaration › TypeConstant › TypeConstant
+   │    │      │ │    └───────────────── PredefinedType · typeName   in Program › TypeAliasDeclaration › TypeConstant › TypeConstant
+   │    │      │ └────────────────────── "=" · operator              in Program › TypeAliasDeclaration
+   │    │      └──────────────────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration
+   │    └─────────────────────────────── type · keyword              in Program › TypeAliasDeclaration
+21 │ type Refined = Box with { type T = int; ctx C = [io] };
+   │ └──┤ └─────┤ │ └─┤ └──┤ │ └──┤ │ │ └─┤│ └─┤ │ │ │└┤│ │└─ ";" · punctuation           in Program › TypeAliasDeclaration
+   │    │       │ │   │    │ │    │ │ │   ││   │ │ │ │ ││ └── "}" · punctuation           in Program › TypeAliasDeclaration › RefinedType
+   │    │       │ │   │    │ │    │ │ │   ││   │ │ │ │ │└──── "]" · punctuation           in Program › TypeAliasDeclaration › RefinedType › ContextList
+   │    │       │ │   │    │ │    │ │ │   ││   │ │ │ │ └───── TypeName · typeName         in Program › TypeAliasDeclaration › RefinedType › ContextList
+   │    │       │ │   │    │ │    │ │ │   ││   │ │ │ └─────── "[" · punctuation           in Program › TypeAliasDeclaration › RefinedType › ContextList
+   │    │       │ │   │    │ │    │ │ │   ││   │ │ └───────── "=" · operator              in Program › TypeAliasDeclaration › RefinedType
+   │    │       │ │   │    │ │    │ │ │   ││   │ └─────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration › RefinedType
+   │    │       │ │   │    │ │    │ │ │   ││   └───────────── ctx · keyword               in Program › TypeAliasDeclaration › RefinedType
+   │    │       │ │   │    │ │    │ │ │   │└───────────────── ";" · punctuation           in Program › TypeAliasDeclaration › RefinedType
+   │    │       │ │   │    │ │    │ │ │   └────────────────── PredefinedType · typeName   in Program › TypeAliasDeclaration › RefinedType
+   │    │       │ │   │    │ │    │ │ └────────────────────── "=" · operator              in Program › TypeAliasDeclaration › RefinedType
+   │    │       │ │   │    │ │    │ └──────────────────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration › RefinedType
+   │    │       │ │   │    │ │    └────────────────────────── type · keyword              in Program › TypeAliasDeclaration › RefinedType
+   │    │       │ │   │    │ └─────────────────────────────── "{" · punctuation           in Program › TypeAliasDeclaration › RefinedType
+   │    │       │ │   │    └───────────────────────────────── with · keyword              in Program › TypeAliasDeclaration › RefinedType
+   │    │       │ │   └────────────────────────────────────── TypeName · typeName         in Program › TypeAliasDeclaration › RefinedType
+   │    │       │ └────────────────────────────────────────── "=" · operator              in Program › TypeAliasDeclaration
+   │    │       └──────────────────────────────────────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration
+   │    └──────────────────────────────────────────────────── type · keyword              in Program › TypeAliasDeclaration
+22 │ type Element = :my-app:header;
+   │ └──┤ └─────┤ │ └────────────┤└─ ";" · punctuation
+   │    │       │ │              └── TypeName · typeName
+   │    │       │ └───────────────── "=" · operator
+   │    │       └─────────────────── TypeDefinition · typeName
+   │    └─────────────────────────── type · keyword
+   │                                 in Program › TypeAliasDeclaration
+23 │ newtype Id<+T> as arraykey = int;
+   │ └─────┤ └┤││││ └┤ └──────┤ │ └─┤└─ ";" · punctuation           in Program › TypeAliasDeclaration
+   │       │  │││││  │        │ │   └── PredefinedType · typeName   in Program › TypeAliasDeclaration
+   │       │  │││││  │        │ └────── "=" · operator              in Program › TypeAliasDeclaration
+   │       │  │││││  │        └──────── PredefinedType · typeName   in Program › TypeAliasDeclaration › TypeConstraint
+   │       │  │││││  └───────────────── as · keyword                in Program › TypeAliasDeclaration › TypeConstraint
+   │       │  ││││└──────────────────── ">" · punctuation           in Program › TypeAliasDeclaration › TypeParameters
+   │       │  │││└───────────────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration › TypeParameters › TypeParameter
+   │       │  ││└────────────────────── "+" · operator              in Program › TypeAliasDeclaration › TypeParameters › TypeParameter
+   │       │  │└─────────────────────── "<" · punctuation           in Program › TypeAliasDeclaration › TypeParameters
+   │       │  └──────────────────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration
+   │       └─────────────────────────── newtype · keyword           in Program › TypeAliasDeclaration
+24 │ internal newtype Secret super int = num;
+   │ └──────┤ └─────┤ └────┤ └───┤ └─┤ │ └─┤└─ ";" · punctuation           in Program › TypeAliasDeclaration
+   │        │       │      │     │   │ │   └── PredefinedType · typeName   in Program › TypeAliasDeclaration
+   │        │       │      │     │   │ └────── "=" · operator              in Program › TypeAliasDeclaration
+   │        │       │      │     │   └──────── PredefinedType · typeName   in Program › TypeAliasDeclaration › TypeConstraint
+   │        │       │      │     └──────────── super · keyword             in Program › TypeAliasDeclaration › TypeConstraint
+   │        │       │      └────────────────── TypeDefinition · typeName   in Program › TypeAliasDeclaration
+   │        │       └───────────────────────── newtype · keyword           in Program › TypeAliasDeclaration
+   │        └───────────────────────────────── internal · keyword          in Program › TypeAliasDeclaration
+25 │ module newtype Shared = string;
+   │ └────┤ └─────┤ └────┤ │ └────┤└─ ";" · punctuation
+   │      │       │      │ │      └── PredefinedType · typeName
+   │      │       │      │ └───────── "=" · operator
+   │      │       │      └─────────── TypeDefinition · typeName
+   │      │       └────────────────── newtype · keyword
+   │      └────────────────────────── module · keyword
+   │                                  in Program › TypeAliasDeclaration
+26 │ newctx logging as [io, rx] = [io];
+   │ └────┤ └─────┤ └┤ │└┤│ └┤│ │ │└┤│└─ ";" · punctuation           in Program › ContextAliasDeclaration
+   │      │       │  │ │ ││  ││ │ │ │└── "]" · punctuation           in Program › ContextAliasDeclaration › ContextList
+   │      │       │  │ │ ││  ││ │ │ └─── TypeName · typeName         in Program › ContextAliasDeclaration › ContextList
+   │      │       │  │ │ ││  ││ │ └───── "[" · punctuation           in Program › ContextAliasDeclaration › ContextList
+   │      │       │  │ │ ││  ││ └─────── "=" · operator              in Program › ContextAliasDeclaration
+   │      │       │  │ │ ││  │└───────── "]" · punctuation           in Program › ContextAliasDeclaration › ContextConstraint › ContextList
+   │      │       │  │ │ ││  └────────── TypeName · typeName         in Program › ContextAliasDeclaration › ContextConstraint › ContextList
+   │      │       │  │ │ │└───────────── "," · punctuation           in Program › ContextAliasDeclaration › ContextConstraint › ContextList
+   │      │       │  │ │ └────────────── TypeName · typeName         in Program › ContextAliasDeclaration › ContextConstraint › ContextList
+   │      │       │  │ └──────────────── "[" · punctuation           in Program › ContextAliasDeclaration › ContextConstraint › ContextList
+   │      │       │  └────────────────── as · keyword                in Program › ContextAliasDeclaration › ContextConstraint
+   │      │       └───────────────────── TypeDefinition · typeName   in Program › ContextAliasDeclaration
+   │      └───────────────────────────── newctx · keyword            in Program › ContextAliasDeclaration
+27 │
+28 │ case type Value<T> as arraykey, mixed =
+   │ └──┤ └──┤ └───┤│││ └┤ └──────┤│ └───┤ └─ "=" · operator              in Program › CaseTypeDeclaration
+   │    │    │     ││││  │        ││     └─── PredefinedType · typeName   in Program › CaseTypeDeclaration
+   │    │    │     ││││  │        │└───────── "," · punctuation           in Program › CaseTypeDeclaration
+   │    │    │     ││││  │        └────────── PredefinedType · typeName   in Program › CaseTypeDeclaration
+   │    │    │     ││││  └─────────────────── as · keyword                in Program › CaseTypeDeclaration
+   │    │    │     │││└────────────────────── ">" · punctuation           in Program › CaseTypeDeclaration › TypeParameters
+   │    │    │     ││└─────────────────────── TypeDefinition · typeName   in Program › CaseTypeDeclaration › TypeParameters › TypeParameter
+   │    │    │     │└──────────────────────── "<" · punctuation           in Program › CaseTypeDeclaration › TypeParameters
+   │    │    │     └───────────────────────── TypeDefinition · typeName   in Program › CaseTypeDeclaration
+   │    │    └─────────────────────────────── type · keyword              in Program › CaseTypeDeclaration
+   │    └──────────────────────────────────── case · keyword              in Program › CaseTypeDeclaration
+29 │   | int where T = int
+   │   │ └─┤ └───┤ │ │ └─┴─ PredefinedType · typeName   in Program › CaseTypeDeclaration › CaseTypeVariant › WhereClause › WhereConstraint
+   │   │   │     │ │ └───── "=" · operator              in Program › CaseTypeDeclaration › CaseTypeVariant › WhereClause › WhereConstraint
+   │   │   │     │ └─────── TypeName · typeName         in Program › CaseTypeDeclaration › CaseTypeVariant › WhereClause › WhereConstraint
+   │   │   │     └───────── where · keyword             in Program › CaseTypeDeclaration › CaseTypeVariant › WhereClause
+   │   │   └─────────────── PredefinedType · typeName   in Program › CaseTypeDeclaration › CaseTypeVariant
+   │   └─────────────────── "|" · operator              in Program › CaseTypeDeclaration
+30 │   | string where T super string, T as arraykey
+   │   │ └────┤ └───┤ │ └───┤ └────┤│ │ └┤ └──────┴─ PredefinedType · typeName   in Program › CaseTypeDeclaration › CaseTypeVariant › WhereClause › WhereConstraint
+   │   │      │     │ │     │      ││ │  └────────── as · keyword                in Program › CaseTypeDeclaration › CaseTypeVariant › WhereClause › WhereConstraint
+   │   │      │     │ │     │      ││ └───────────── TypeName · typeName         in Program › CaseTypeDeclaration › CaseTypeVariant › WhereClause › WhereConstraint
+   │   │      │     │ │     │      │└─────────────── "," · punctuation           in Program › CaseTypeDeclaration › CaseTypeVariant › WhereClause
+   │   │      │     │ │     │      └──────────────── PredefinedType · typeName   in Program › CaseTypeDeclaration › CaseTypeVariant › WhereClause › WhereConstraint
+   │   │      │     │ │     └─────────────────────── super · keyword             in Program › CaseTypeDeclaration › CaseTypeVariant › WhereClause › WhereConstraint
+   │   │      │     │ └───────────────────────────── TypeName · typeName         in Program › CaseTypeDeclaration › CaseTypeVariant › WhereClause › WhereConstraint
+   │   │      │     └─────────────────────────────── where · keyword             in Program › CaseTypeDeclaration › CaseTypeVariant › WhereClause
+   │   │      └───────────────────────────────────── PredefinedType · typeName   in Program › CaseTypeDeclaration › CaseTypeVariant
+   │   └──────────────────────────────────────────── "|" · operator              in Program › CaseTypeDeclaration
+31 │   | vec<T>;
+   │   │ └─┤│││└─ ";" · punctuation     in Program › CaseTypeDeclaration
+   │   │   │││└── ">" · punctuation     in Program › CaseTypeDeclaration › CaseTypeVariant › GenericType › TypeArguments
+   │   │   ││└─── TypeName · typeName   in Program › CaseTypeDeclaration › CaseTypeVariant › GenericType › TypeArguments
+   │   │   │└──── "<" · punctuation     in Program › CaseTypeDeclaration › CaseTypeVariant › GenericType › TypeArguments
+   │   │   └───── vec · typeName        in Program › CaseTypeDeclaration › CaseTypeVariant › GenericType
+   │   └───────── "|" · operator        in Program › CaseTypeDeclaration
+32 │
+33 │ function bounds<reify T as num super int, -Tin, +Tout, <<__Enforceable>> reify Te>(
+   │ └──────┤ └────┤│└───┤ │ └┤ └─┤ └───┤ └─┤│ │└─┤│ │└──┤│ └┤└───────────┤└┤ └───┤ └┤│└─ "(" · punctuation                              in Program › FunctionDeclaration › ParamList
+   │        │      ││    │ │  │   │     │   ││ │  ││ │   ││  │            │ │     │  │└── ">" · punctuation                              in Program › FunctionDeclaration › TypeParameters
+   │        │      ││    │ │  │   │     │   ││ │  ││ │   ││  │            │ │     │  └─── TypeDefinition · typeName                      in Program › FunctionDeclaration › TypeParameters › TypeParameter
+   │        │      ││    │ │  │   │     │   ││ │  ││ │   ││  │            │ │     └────── reify · keyword                                in Program › FunctionDeclaration › TypeParameters › TypeParameter
+   │        │      ││    │ │  │   │     │   ││ │  ││ │   ││  │            │ └──────────── ">>" · punctuation                             in Program › FunctionDeclaration › TypeParameters › TypeParameter › AttributeList
+   │        │      ││    │ │  │   │     │   ││ │  ││ │   ││  │            └────────────── Name · meta                                    in Program › FunctionDeclaration › TypeParameters › TypeParameter › AttributeList › Attribute
+   │        │      ││    │ │  │   │     │   ││ │  ││ │   ││  └─────────────────────────── "<<" · punctuation                             in Program › FunctionDeclaration › TypeParameters › TypeParameter › AttributeList
+   │        │      ││    │ │  │   │     │   ││ │  ││ │   │└────────────────────────────── "," · punctuation                              in Program › FunctionDeclaration › TypeParameters
+   │        │      ││    │ │  │   │     │   ││ │  ││ │   └─────────────────────────────── TypeDefinition · typeName                      in Program › FunctionDeclaration › TypeParameters › TypeParameter
+   │        │      ││    │ │  │   │     │   ││ │  ││ └─────────────────────────────────── "+" · operator                                 in Program › FunctionDeclaration › TypeParameters › TypeParameter
+   │        │      ││    │ │  │   │     │   ││ │  │└───────────────────────────────────── "," · punctuation                              in Program › FunctionDeclaration › TypeParameters
+   │        │      ││    │ │  │   │     │   ││ │  └────────────────────────────────────── TypeDefinition · typeName                      in Program › FunctionDeclaration › TypeParameters › TypeParameter
+   │        │      ││    │ │  │   │     │   ││ └───────────────────────────────────────── "-" · operator                                 in Program › FunctionDeclaration › TypeParameters › TypeParameter
+   │        │      ││    │ │  │   │     │   │└─────────────────────────────────────────── "," · punctuation                              in Program › FunctionDeclaration › TypeParameters
+   │        │      ││    │ │  │   │     │   └──────────────────────────────────────────── PredefinedType · typeName                      in Program › FunctionDeclaration › TypeParameters › TypeParameter › TypeConstraint
+   │        │      ││    │ │  │   │     └──────────────────────────────────────────────── super · keyword                                in Program › FunctionDeclaration › TypeParameters › TypeParameter › TypeConstraint
+   │        │      ││    │ │  │   └────────────────────────────────────────────────────── PredefinedType · typeName                      in Program › FunctionDeclaration › TypeParameters › TypeParameter › TypeConstraint
+   │        │      ││    │ │  └────────────────────────────────────────────────────────── as · keyword                                   in Program › FunctionDeclaration › TypeParameters › TypeParameter › TypeConstraint
+   │        │      ││    │ └───────────────────────────────────────────────────────────── TypeDefinition · typeName                      in Program › FunctionDeclaration › TypeParameters › TypeParameter
+   │        │      ││    └─────────────────────────────────────────────────────────────── reify · keyword                                in Program › FunctionDeclaration › TypeParameters › TypeParameter
+   │        │      │└──────────────────────────────────────────────────────────────────── "<" · punctuation                              in Program › FunctionDeclaration › TypeParameters
+   │        │      └───────────────────────────────────────────────────────────────────── FunctionDefinition · variableName.definition   in Program › FunctionDeclaration
+   │        └──────────────────────────────────────────────────────────────────────────── function · keyword                             in Program › FunctionDeclaration
+34 │   T $x,
+   │   │ └┤└─ "," · punctuation             in Program › FunctionDeclaration › ParamList
+   │   │  └── VariableName · variableName   in Program › FunctionDeclaration › ParamList › Parameter
+   │   └───── TypeName · typeName           in Program › FunctionDeclaration › ParamList › Parameter
+35 │   class<T> $c,
+   │   └───┤│││ └┤└─ "," · punctuation             in Program › FunctionDeclaration › ParamList
+   │       ││││  └── VariableName · variableName   in Program › FunctionDeclaration › ParamList › Parameter
+   │       │││└───── ">" · punctuation             in Program › FunctionDeclaration › ParamList › Parameter › GenericType › TypeArguments
+   │       ││└────── TypeName · typeName           in Program › FunctionDeclaration › ParamList › Parameter › GenericType › TypeArguments
+   │       │└─────── "<" · punctuation             in Program › FunctionDeclaration › ParamList › Parameter › GenericType › TypeArguments
+   │       └──────── class · keyword               in Program › FunctionDeclaration › ParamList › Parameter › GenericType
+36 │   classname<T> $n,
+   │   └───────┤│││ └┤└─ "," · punctuation             in Program › FunctionDeclaration › ParamList
+   │           ││││  └── VariableName · variableName   in Program › FunctionDeclaration › ParamList › Parameter
+   │           │││└───── ">" · punctuation             in Program › FunctionDeclaration › ParamList › Parameter › GenericType › TypeArguments
+   │           ││└────── TypeName · typeName           in Program › FunctionDeclaration › ParamList › Parameter › GenericType › TypeArguments
+   │           │└─────── "<" · punctuation             in Program › FunctionDeclaration › ParamList › Parameter › GenericType › TypeArguments
+   │           └──────── PredefinedType · typeName     in Program › FunctionDeclaration › ParamList › Parameter › GenericType
+37 │ )[rx, ctx $f, $c::C, T::Cdefer]: noreturn where T as Comparable<T>, Tin = Tout {}
+   │ ││└┤│ └─┤ └┤│ └┤└┤││ │└┤└────┤││ └──────┤ └───┤ │ └┤ └────────┤││││ └─┤ │ └──┤ │└─ "}" · punctuation             in Program › FunctionDeclaration › Block
+   │ ││ ││   │  ││  │ │││ │ │     │││        │     │ │  │          │││││   │ │    │ └── "{" · punctuation             in Program › FunctionDeclaration › Block
+   │ ││ ││   │  ││  │ │││ │ │     │││        │     │ │  │          │││││   │ │    └──── TypeName · typeName           in Program › FunctionDeclaration › WhereClause › WhereConstraint
+   │ ││ ││   │  ││  │ │││ │ │     │││        │     │ │  │          │││││   │ └───────── "=" · operator                in Program › FunctionDeclaration › WhereClause › WhereConstraint
+   │ ││ ││   │  ││  │ │││ │ │     │││        │     │ │  │          │││││   └─────────── TypeName · typeName           in Program › FunctionDeclaration › WhereClause › WhereConstraint
+   │ ││ ││   │  ││  │ │││ │ │     │││        │     │ │  │          ││││└─────────────── "," · punctuation             in Program › FunctionDeclaration › WhereClause
+   │ ││ ││   │  ││  │ │││ │ │     │││        │     │ │  │          │││└──────────────── ">" · punctuation             in Program › FunctionDeclaration › WhereClause › WhereConstraint › GenericType › TypeArguments
+   │ ││ ││   │  ││  │ │││ │ │     │││        │     │ │  │          ││└───────────────── TypeName · typeName           in Program › FunctionDeclaration › WhereClause › WhereConstraint › GenericType › TypeArguments
+   │ ││ ││   │  ││  │ │││ │ │     │││        │     │ │  │          │└────────────────── "<" · punctuation             in Program › FunctionDeclaration › WhereClause › WhereConstraint › GenericType › TypeArguments
+   │ ││ ││   │  ││  │ │││ │ │     │││        │     │ │  │          └─────────────────── TypeName · typeName           in Program › FunctionDeclaration › WhereClause › WhereConstraint › GenericType
+   │ ││ ││   │  ││  │ │││ │ │     │││        │     │ │  └────────────────────────────── as · keyword                  in Program › FunctionDeclaration › WhereClause › WhereConstraint
+   │ ││ ││   │  ││  │ │││ │ │     │││        │     │ └───────────────────────────────── TypeName · typeName           in Program › FunctionDeclaration › WhereClause › WhereConstraint
+   │ ││ ││   │  ││  │ │││ │ │     │││        │     └─────────────────────────────────── where · keyword               in Program › FunctionDeclaration › WhereClause
+   │ ││ ││   │  ││  │ │││ │ │     │││        └───────────────────────────────────────── PredefinedType · typeName     in Program › FunctionDeclaration
+   │ ││ ││   │  ││  │ │││ │ │     ││└────────────────────────────────────────────────── ":" · punctuation             in Program › FunctionDeclaration
+   │ ││ ││   │  ││  │ │││ │ │     │└─────────────────────────────────────────────────── "]" · punctuation             in Program › FunctionDeclaration › ContextList
+   │ ││ ││   │  ││  │ │││ │ │     └──────────────────────────────────────────────────── TypeName · typeName           in Program › FunctionDeclaration › ContextList › TypeConstant
+   │ ││ ││   │  ││  │ │││ │ └────────────────────────────────────────────────────────── "::" · operator               in Program › FunctionDeclaration › ContextList › TypeConstant
+   │ ││ ││   │  ││  │ │││ └──────────────────────────────────────────────────────────── TypeName · typeName           in Program › FunctionDeclaration › ContextList › TypeConstant
+   │ ││ ││   │  ││  │ ││└────────────────────────────────────────────────────────────── "," · punctuation             in Program › FunctionDeclaration › ContextList
+   │ ││ ││   │  ││  │ │└─────────────────────────────────────────────────────────────── TypeName · typeName           in Program › FunctionDeclaration › ContextList › TypeConstant
+   │ ││ ││   │  ││  │ └──────────────────────────────────────────────────────────────── "::" · operator               in Program › FunctionDeclaration › ContextList › TypeConstant
+   │ ││ ││   │  ││  └────────────────────────────────────────────────────────────────── VariableName · variableName   in Program › FunctionDeclaration › ContextList › TypeConstant
+   │ ││ ││   │  │└───────────────────────────────────────────────────────────────────── "," · punctuation             in Program › FunctionDeclaration › ContextList
+   │ ││ ││   │  └────────────────────────────────────────────────────────────────────── VariableName · variableName   in Program › FunctionDeclaration › ContextList › ContextParameter
+   │ ││ ││   └───────────────────────────────────────────────────────────────────────── ctx · keyword                 in Program › FunctionDeclaration › ContextList › ContextParameter
+   │ ││ │└───────────────────────────────────────────────────────────────────────────── "," · punctuation             in Program › FunctionDeclaration › ContextList
+   │ ││ └────────────────────────────────────────────────────────────────────────────── TypeName · typeName           in Program › FunctionDeclaration › ContextList
+   │ │└──────────────────────────────────────────────────────────────────────────────── "[" · punctuation             in Program › FunctionDeclaration › ContextList
+   │ └───────────────────────────────────────────────────────────────────────────────── ")" · punctuation             in Program › FunctionDeclaration › ParamList
