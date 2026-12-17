@@ -1,0 +1,14 @@
+export const TAB = 9
+export const LF = 10
+export const CR = 13
+export const SPACE = 32
+export const DOUBLE = 34
+export const HASH = 35
+export const SINGLE = 39
+export const PAREN = 40
+export const DOT = 46
+export const SLASH = 47
+export const COLON = 58
+export const BACKSLASH = 92
+export const BACKTICK = 96
+export const BRACE = 123
