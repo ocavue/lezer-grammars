@@ -4,6 +4,5 @@ export const SPACE = 32
 export const TAB = 9
 export const DASH = 45
 export const OPEN_PAREN = 40
-export const COMMA = 44
-export const CLOSE_PAREN = 41
+export const OPEN_BRACE = 123
 export const ELSE = 'else'

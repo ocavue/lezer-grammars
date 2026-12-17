@@ -30,8 +30,8 @@ TypeDeclaration {
 }
 role { nominalKeyword | representationalKeyword | phantomKeyword }
 ClassDeclaration { classKeyword sequence }
-InstanceDeclaration { Instance (chainBreak elseKeyword separator* Instance)* }
-Instance { instanceKeyword sequence }
+InstanceDeclaration { Instance (chainBreak? elseKeyword separator* Instance)* }
+Instance { instanceKeyword sequence ~chain }
 DeriveDeclaration { deriveKeyword newtypeKeyword? instanceKeyword Type }
 ForeignDeclaration { foreignKeyword importKeyword (dataKeyword Constructor | Definition) Annotation Type }
 FixityDeclaration {
@@ -58,7 +58,7 @@ LetExpression { letKeyword expressionPart+ }
 IfExpression { ifKeyword expressionPart+ }
 expressionPart { part | "," | bodyComment }
 sequence { memberPart+ ("," memberPart+)* }
-memberPart { part }
+memberPart { typePart | memberKeyword | ~chain elseKeyword | Equals | Bar | Backtick }
 part { typePart | keyword | Equals | Bar | Backtick }
 atom {
   VariableName | Constructor | Boolean | Wildcard | Hole |
@@ -102,10 +102,13 @@ Property { identifier | String | keyword | Boolean | Wildcard }
 
 VariableName { identifier }
 Operator { op }
-keyword { otherKeyword | doKeyword | adoKeyword | letKeyword | caseKeyword | ifKeyword }
-otherKeyword {
+keyword { otherKeyword | controlKeyword }
+controlKeyword { doKeyword | adoKeyword | letKeyword | caseKeyword | ifKeyword }
+memberKeyword { commonKeyword | controlKeyword }
+otherKeyword { commonKeyword | instanceKeyword | elseKeyword }
+commonKeyword {
   moduleKeyword | importKeyword | whereKeyword | dataKeyword | typeKeyword |
-  newtypeKeyword | classKeyword | instanceKeyword | elseKeyword |
+  newtypeKeyword | classKeyword |
   foreignKeyword | inKeyword | ofKeyword | thenKeyword
 }
 
