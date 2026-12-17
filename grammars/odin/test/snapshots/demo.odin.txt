@@ -1,0 +1,160 @@
+ 1 │ package main
+   │ └─────┤ └──┴─ VariableName · variableName
+   │       └────── PackageKeyword · keyword
+   │               in SourceFile › Statement › PackageDeclaration
+ 2 │
+ 3 │ import "core:fmt"
+   │ └────┤ └────────┴─ String · string
+   │      └──────────── ImportKeyword · keyword
+   │                    in SourceFile › Statement › ImportDeclaration
+ 4 │
+ 5 │ Reading :: struct {
+   │ └─────┤ └┤ └────┤ └─ "{" · punctuation                              in SourceFile › Statement › Declaration › Block
+   │       │  │      └─── AggregateKeyword · keyword                     in SourceFile › Statement › Declaration › Aggregate
+   │       │  └────────── Define · operator                              in SourceFile › Statement › Declaration › Binding
+   │       └───────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+ 6 │     station: string,
+   │     └─────┤│ └────┤└─ "," · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │           ││      └── TypeName · typeName                            in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │           │└───────── ":" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+   │           └────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+ 7 │     temperature: f64,
+   │     └─────────┤│ └─┤└─ "," · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │               ││   └── TypeName · typeName                            in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │               │└────── ":" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+   │               └─────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+ 8 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › Statement › Declaration › Block
+ 9 │
+10 │ warmest :: proc(data: []Reading) -> Reading {
+   │ └─────┤ └┤ └──┤│└──┤│ ││└─────┤│ └┤ └─────┤ └─ "{" · punctuation                              in SourceFile › Statement › Declaration › Block
+   │       │  │    ││   ││ ││      ││  │       └─── VariableName · variableName                    in SourceFile › Statement › Declaration
+   │       │  │    ││   ││ ││      ││  └─────────── Operator · operator                            in SourceFile › Statement › Declaration
+   │       │  │    ││   ││ ││      │└────────────── ")" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList
+   │       │  │    ││   ││ ││      └─────────────── VariableName · variableName                    in SourceFile › Statement › Declaration › Procedure › ParameterList
+   │       │  │    ││   ││ │└────────────────────── "]" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList › Brackets
+   │       │  │    ││   ││ └─────────────────────── "[" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList › Brackets
+   │       │  │    ││   │└───────────────────────── ":" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList › Binding
+   │       │  │    ││   └────────────────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Procedure › ParameterList › Binding
+   │       │  │    │└────────────────────────────── "(" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList
+   │       │  │    └─────────────────────────────── ProcKeyword · keyword                          in SourceFile › Statement › Declaration › Procedure
+   │       │  └──────────────────────────────────── Define · operator                              in SourceFile › Statement › Declaration › Binding
+   │       └─────────────────────────────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+11 │     best := data[0]
+   │     └──┤ └┤ └──┤││└─ "]" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › Brackets
+   │        │  │    ││└── Number · number                                in SourceFile › Statement › Declaration › Block › Statement › Declaration › Brackets
+   │        │  │    │└─── "[" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › Brackets
+   │        │  │    └──── VariableName · variableName                    in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │        │  └───────── AssignDefine · operator                        in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+   │        └──────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+12 │     start := 1
+   │     └───┤ └┤ └─ Number · number                                in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │         │  └─── AssignDefine · operator                        in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+   │         └────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+13 │     for reading in data[start:] {
+   │     └─┤ └─────┤ └┤ └──┤│└───┤││ └─ "{" · punctuation             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block
+   │       │       │  │    ││    ││└─── "]" · punctuation             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Brackets
+   │       │       │  │    ││    │└──── ":" · punctuation             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Brackets
+   │       │       │  │    ││    └───── VariableName · variableName   in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Brackets
+   │       │       │  │    │└────────── "[" · punctuation             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Brackets
+   │       │       │  │    └─────────── VariableName · variableName   in SourceFile › Statement › Declaration › Block › Statement › ControlStatement
+   │       │       │  └──────────────── Keyword · keyword             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement
+   │       │       └─────────────────── VariableName · variableName   in SourceFile › Statement › Declaration › Block › Statement › ControlStatement
+   │       └─────────────────────────── ControlKeyword · keyword      in SourceFile › Statement › Declaration › Block › Statement › ControlStatement
+14 │         if reading.temperature > best.temperature {
+   │         └┤ └─────┤│└─────────┤ │ └──┤│└─────────┤ └─ "{" · punctuation             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › ControlStatement › Block
+   │          │       ││          │ │    ││          └─── PropertyName · propertyName   in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › ControlStatement › Selector
+   │          │       ││          │ │    │└────────────── "." · punctuation             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › ControlStatement › Selector
+   │          │       ││          │ │    └─────────────── VariableName · variableName   in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › ControlStatement
+   │          │       ││          │ └──────────────────── Operator · operator           in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › ControlStatement
+   │          │       ││          └────────────────────── PropertyName · propertyName   in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › ControlStatement › Selector
+   │          │       │└───────────────────────────────── "." · punctuation             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › ControlStatement › Selector
+   │          │       └────────────────────────────────── VariableName · variableName   in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › ControlStatement
+   │          └────────────────────────────────────────── ControlKeyword · keyword      in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › ControlStatement
+15 │             best = reading
+   │             └──┤ │ └─────┴─ VariableName · variableName
+   │                │ └───────── Operator · operator
+   │                └─────────── VariableName · variableName
+   │                             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › ControlStatement › Block › Statement
+16 │         }
+   │         └─ "}" · punctuation
+   │            in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › ControlStatement › Block
+17 │     }
+   │     └─ "}" · punctuation
+   │        in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block
+18 │     return best
+   │     └────┤ └──┴─ VariableName · variableName
+   │          └────── ReturnKeyword · keyword
+   │                  in SourceFile › Statement › Declaration › Block › Statement › ReturnStatement
+19 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › Statement › Declaration › Block
+20 │
+21 │ main :: proc() {
+   │ └──┤ └┤ └──┤││ └─ "{" · punctuation                              in SourceFile › Statement › Declaration › Block
+   │    │  │    ││└─── ")" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList
+   │    │  │    │└──── "(" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList
+   │    │  │    └───── ProcKeyword · keyword                          in SourceFile › Statement › Declaration › Procedure
+   │    │  └────────── Define · operator                              in SourceFile › Statement › Declaration › Binding
+   │    └───────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+22 │     readings := [?]Reading{
+   │     └──────┤ └┤ │││└─────┤└─ "{" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block
+   │            │  │ │││      └── VariableName · variableName                    in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │            │  │ ││└───────── "]" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › Brackets
+   │            │  │ │└────────── Operator · operator                            in SourceFile › Statement › Declaration › Block › Statement › Declaration › Brackets
+   │            │  │ └─────────── "[" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › Brackets
+   │            │  └───────────── AssignDefine · operator                        in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+   │            └──────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+23 │         {"Harbour", 18.5},
+   │         │└───────┤│ └──┤│└─ "," · punctuation   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement
+   │         │        ││    │└── "}" · punctuation   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement › Block
+   │         │        ││    └─── Number · number     in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement › Block › Statement
+   │         │        │└──────── "," · punctuation   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement › Block › Statement
+   │         │        └───────── String · string     in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement › Block › Statement
+   │         └────────────────── "{" · punctuation   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement › Block
+24 │         {"Airport", 20.1},
+   │         │└───────┤│ └──┤│└─ "," · punctuation   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement
+   │         │        ││    │└── "}" · punctuation   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement › Block
+   │         │        ││    └─── Number · number     in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement › Block › Statement
+   │         │        │└──────── "," · punctuation   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement › Block › Statement
+   │         │        └───────── String · string     in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement › Block › Statement
+   │         └────────────────── "{" · punctuation   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement › Block
+25 │         {"Forest", 15.0},
+   │         │└──────┤│ └──┤│└─ "," · punctuation   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement
+   │         │       ││    │└── "}" · punctuation   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement › Block
+   │         │       ││    └─── Number · number     in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement › Block › Statement
+   │         │       │└──────── "," · punctuation   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement › Block › Statement
+   │         │       └───────── String · string     in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement › Block › Statement
+   │         └───────────────── "{" · punctuation   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block › Statement › Block
+26 │     }
+   │     └─ "}" · punctuation
+   │        in SourceFile › Statement › Declaration › Block › Statement › Declaration › Block
+27 │     result := warmest(readings[:])
+   │     └────┤ └┤ └─────┤│└──────┤│││└─ ")" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › CallExpression › ArgumentList
+   │          │  │       ││       │││└── "]" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › CallExpression › ArgumentList › Brackets
+   │          │  │       ││       ││└─── ":" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › CallExpression › ArgumentList › Brackets
+   │          │  │       ││       │└──── "[" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › CallExpression › ArgumentList › Brackets
+   │          │  │       ││       └───── VariableName · variableName                    in SourceFile › Statement › Declaration › Block › Statement › Declaration › CallExpression › ArgumentList
+   │          │  │       │└───────────── "(" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › CallExpression › ArgumentList
+   │          │  │       └────────────── VariableName · variableName                    in SourceFile › Statement › Declaration › Block › Statement › Declaration › CallExpression
+   │          │  └────────────────────── AssignDefine · operator                        in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+   │          └───────────────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+28 │     fmt.printf("%s: %.1f C\n", result.station, result.temperature)
+   │     └─┤│└────┤│└────────────┤│ └────┤│└─────┤│ └────┤│└─────────┤└─ ")" · punctuation             in SourceFile › Statement › Declaration › Block › Statement › Selector › ArgumentList
+   │       ││     ││             ││      ││      ││      ││          └── PropertyName · propertyName   in SourceFile › Statement › Declaration › Block › Statement › Selector › ArgumentList › Selector
+   │       ││     ││             ││      ││      ││      │└───────────── "." · punctuation             in SourceFile › Statement › Declaration › Block › Statement › Selector › ArgumentList › Selector
+   │       ││     ││             ││      ││      ││      └────────────── VariableName · variableName   in SourceFile › Statement › Declaration › Block › Statement › Selector › ArgumentList
+   │       ││     ││             ││      ││      │└───────────────────── "," · punctuation             in SourceFile › Statement › Declaration › Block › Statement › Selector › ArgumentList
+   │       ││     ││             ││      ││      └────────────────────── PropertyName · propertyName   in SourceFile › Statement › Declaration › Block › Statement › Selector › ArgumentList › Selector
+   │       ││     ││             ││      │└───────────────────────────── "." · punctuation             in SourceFile › Statement › Declaration › Block › Statement › Selector › ArgumentList › Selector
+   │       ││     ││             ││      └────────────────────────────── VariableName · variableName   in SourceFile › Statement › Declaration › Block › Statement › Selector › ArgumentList
+   │       ││     ││             │└───────────────────────────────────── "," · punctuation             in SourceFile › Statement › Declaration › Block › Statement › Selector › ArgumentList
+   │       ││     ││             └────────────────────────────────────── String · string               in SourceFile › Statement › Declaration › Block › Statement › Selector › ArgumentList
+   │       ││     │└──────────────────────────────────────────────────── "(" · punctuation             in SourceFile › Statement › Declaration › Block › Statement › Selector › ArgumentList
+   │       ││     └───────────────────────────────────────────────────── PropertyName · propertyName   in SourceFile › Statement › Declaration › Block › Statement › Selector
+   │       │└─────────────────────────────────────────────────────────── "." · punctuation             in SourceFile › Statement › Declaration › Block › Statement › Selector
+   │       └──────────────────────────────────────────────────────────── VariableName · variableName   in SourceFile › Statement › Declaration › Block › Statement
+29 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › Statement › Declaration › Block
