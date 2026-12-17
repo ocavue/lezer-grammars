@@ -1,0 +1,141 @@
+ 1 │ namespace Inventory
+   │ └───────┤ └───────┴─ VariableName · variableName
+   │         └─────────── NamespaceKeyword · keyword
+   │                      in Module › Namespace
+ 2 │
+ 3 │ structure Stock where
+   │ └───────┤ └───┤ └───┴─ Keyword · keyword
+   │         │     └─────── Definition · variableName.definition
+   │         └───────────── DeclarationKeyword · keyword
+   │                        in Module › Declaration
+ 4 │   apples : Nat
+   │   └────┤ │ └─┴─ TypeName · typeName
+   │        │ └───── ":" · punctuation
+   │        └─────── VariableName · variableName
+   │                 in Module › Declaration
+ 5 │   pears : Nat
+   │   └───┤ │ └─┴─ TypeName · typeName
+   │       │ └───── ":" · punctuation
+   │       └─────── VariableName · variableName
+   │                in Module › Declaration
+ 6 │   deriving Repr
+   │   └──────┤ └──┴─ VariableName · variableName
+   │          └────── Keyword · keyword
+   │                  in Module › Declaration
+ 7 │
+ 8 │ def Stock.total (s : Stock) : Nat :=
+   │ └─┤ └─────────┤ ││ │ └───┤│ │ └─┤ └┴─ ":=" · operator                        in Module › Declaration › Assignment
+   │   │           │ ││ │     ││ │   └──── TypeName · typeName                    in Module › Declaration
+   │   │           │ ││ │     ││ └──────── ":" · punctuation                      in Module › Declaration
+   │   │           │ ││ │     │└────────── ")" · punctuation                      in Module › Declaration › Parenthesized
+   │   │           │ ││ │     └─────────── VariableName · variableName            in Module › Declaration › Parenthesized
+   │   │           │ ││ └───────────────── ":" · punctuation                      in Module › Declaration › Parenthesized
+   │   │           │ │└─────────────────── VariableName · variableName            in Module › Declaration › Parenthesized
+   │   │           │ └──────────────────── "(" · punctuation                      in Module › Declaration › Parenthesized
+   │   │           └────────────────────── Definition · variableName.definition   in Module › Declaration
+   │   └────────────────────────────────── DeclarationKeyword · keyword           in Module › Declaration
+ 9 │   s.apples + s.pears
+   │   └──────┤ │ └─────┴─ VariableName · variableName
+   │          │ └───────── Operator · operator
+   │          └─────────── VariableName · variableName
+   │                       in Module › Declaration › Assignment
+10 │
+11 │ /-- Add a delivery to the current stock. -/
+   │ └─────────────────────────────────────────┴─ DocComment · comment
+   │                                              in Module
+12 │ def Stock.receive (s : Stock) (count : Nat) : Stock :=
+   │ └─┤ └───────────┤ ││ │ └───┤│ │└───┤ │ └─┤│ │ └───┤ └┴─ ":=" · operator                        in Module › Declaration › Assignment
+   │   │             │ ││ │     ││ │    │ │   ││ │     └──── VariableName · variableName            in Module › Declaration
+   │   │             │ ││ │     ││ │    │ │   ││ └────────── ":" · punctuation                      in Module › Declaration
+   │   │             │ ││ │     ││ │    │ │   │└──────────── ")" · punctuation                      in Module › Declaration › Parenthesized
+   │   │             │ ││ │     ││ │    │ │   └───────────── TypeName · typeName                    in Module › Declaration › Parenthesized
+   │   │             │ ││ │     ││ │    │ └───────────────── ":" · punctuation                      in Module › Declaration › Parenthesized
+   │   │             │ ││ │     ││ │    └─────────────────── VariableName · variableName            in Module › Declaration › Parenthesized
+   │   │             │ ││ │     ││ └──────────────────────── "(" · punctuation                      in Module › Declaration › Parenthesized
+   │   │             │ ││ │     │└────────────────────────── ")" · punctuation                      in Module › Declaration › Parenthesized
+   │   │             │ ││ │     └─────────────────────────── VariableName · variableName            in Module › Declaration › Parenthesized
+   │   │             │ ││ └───────────────────────────────── ":" · punctuation                      in Module › Declaration › Parenthesized
+   │   │             │ │└─────────────────────────────────── VariableName · variableName            in Module › Declaration › Parenthesized
+   │   │             │ └──────────────────────────────────── "(" · punctuation                      in Module › Declaration › Parenthesized
+   │   │             └────────────────────────────────────── Definition · variableName.definition   in Module › Declaration
+   │   └──────────────────────────────────────────────────── DeclarationKeyword · keyword           in Module › Declaration
+13 │   { s with apples := s.apples + count }
+   │   │ │ └──┤ └────┤ └┤ └──────┤ │ └───┤ └─ "}" · punctuation
+   │   │ │    │      │  │        │ │     └─── VariableName · variableName
+   │   │ │    │      │  │        │ └───────── Operator · operator
+   │   │ │    │      │  │        └─────────── VariableName · variableName
+   │   │ │    │      │  └──────────────────── ":=" · operator
+   │   │ │    │      └─────────────────────── VariableName · variableName
+   │   │ │    └────────────────────────────── Keyword · keyword
+   │   │ └─────────────────────────────────── VariableName · variableName
+   │   └───────────────────────────────────── "{" · punctuation
+   │                                          in Module › Declaration › Assignment › Braces
+14 │
+15 │ @[simp] theorem receive_zero (s : Stock) : s.receive 0 = s := by
+   │ └┤└──┤│ └─────┤ └──────────┤ ││ │ └───┤│ │ └───────┤ │ │ │ └┤ └┴─ By · keyword                           in Module › Declaration › Assignment › TacticProof
+   │  │   ││       │            │ ││ │     ││ │         │ │ │ │  └──── ":=" · operator                        in Module › Declaration › Assignment
+   │  │   ││       │            │ ││ │     ││ │         │ │ │ └─────── VariableName · variableName            in Module › Declaration
+   │  │   ││       │            │ ││ │     ││ │         │ │ └───────── Operator · operator                    in Module › Declaration
+   │  │   ││       │            │ ││ │     ││ │         │ └─────────── Number · number                        in Module › Declaration
+   │  │   ││       │            │ ││ │     ││ │         └───────────── VariableName · variableName            in Module › Declaration
+   │  │   ││       │            │ ││ │     ││ └─────────────────────── ":" · punctuation                      in Module › Declaration
+   │  │   ││       │            │ ││ │     │└───────────────────────── ")" · punctuation                      in Module › Declaration › Parenthesized
+   │  │   ││       │            │ ││ │     └────────────────────────── VariableName · variableName            in Module › Declaration › Parenthesized
+   │  │   ││       │            │ ││ └──────────────────────────────── ":" · punctuation                      in Module › Declaration › Parenthesized
+   │  │   ││       │            │ │└────────────────────────────────── VariableName · variableName            in Module › Declaration › Parenthesized
+   │  │   ││       │            │ └─────────────────────────────────── "(" · punctuation                      in Module › Declaration › Parenthesized
+   │  │   ││       │            └───────────────────────────────────── Definition · variableName.definition   in Module › Declaration
+   │  │   ││       └────────────────────────────────────────────────── DeclarationKeyword · keyword           in Module › Declaration
+   │  │   │└────────────────────────────────────────────────────────── "]" · punctuation                      in Module › Attribute
+   │  │   └─────────────────────────────────────────────────────────── Tactic · keyword                       in Module › Attribute
+   │  └─────────────────────────────────────────────────────────────── "@[" · punctuation                     in Module › Attribute
+16 │   rfl
+   │   └─┴─ Tactic · keyword
+   │        in Module › Declaration › Assignment › TacticProof
+17 │
+18 │ def report (s : Stock) : String :=
+   │ └─┤ └────┤ ││ │ └───┤│ │ └────┤ └┴─ ":=" · operator                        in Module › Declaration › Assignment
+   │   │      │ ││ │     ││ │      └──── TypeName · typeName                    in Module › Declaration
+   │   │      │ ││ │     ││ └─────────── ":" · punctuation                      in Module › Declaration
+   │   │      │ ││ │     │└───────────── ")" · punctuation                      in Module › Declaration › Parenthesized
+   │   │      │ ││ │     └────────────── VariableName · variableName            in Module › Declaration › Parenthesized
+   │   │      │ ││ └──────────────────── ":" · punctuation                      in Module › Declaration › Parenthesized
+   │   │      │ │└────────────────────── VariableName · variableName            in Module › Declaration › Parenthesized
+   │   │      │ └─────────────────────── "(" · punctuation                      in Module › Declaration › Parenthesized
+   │   │      └───────────────────────── Definition · variableName.definition   in Module › Declaration
+   │   └──────────────────────────────── DeclarationKeyword · keyword           in Module › Declaration
+19 │   if s.total == 0 then "empty"
+   │   └┤ └─────┤ └┤ │ └──┤ └─────┴─ String · string
+   │    │       │  │ │    └───────── Keyword · keyword
+   │    │       │  │ └────────────── Number · number
+   │    │       │  └──────────────── Operator · operator
+   │    │       └─────────────────── VariableName · variableName
+   │    └─────────────────────────── Keyword · keyword
+   │                                 in Module › Declaration › Assignment
+20 │   else s!"{s.total} pieces of fruit"
+   │   └──┤ └─┤│└─────┤│└──────────────┤└─ StringEnd · string                 in Module › Declaration › Assignment › InterpolatedString
+   │      │   ││      ││               └── StringContent · string             in Module › Declaration › Assignment › InterpolatedString
+   │      │   ││      │└────────────────── "}" · punctuation                  in Module › Declaration › Assignment › InterpolatedString › Interpolation
+   │      │   ││      └─────────────────── VariableName · variableName        in Module › Declaration › Assignment › InterpolatedString › Interpolation
+   │      │   │└────────────────────────── InterpolationStart · punctuation   in Module › Declaration › Assignment › InterpolatedString › Interpolation
+   │      │   └─────────────────────────── StringStart · string               in Module › Declaration › Assignment › InterpolatedString
+   │      └─────────────────────────────── Keyword · keyword                  in Module › Declaration › Assignment
+21 │
+22 │ #eval report ((Stock.mk 2 3).receive 4)
+   │ └───┤ └────┤ ││└──────┤ │ │││└─────┤ │└─ ")" · punctuation             in Module › Directive › Parenthesized
+   │     │      │ ││       │ │ │││      │ └── Number · number               in Module › Directive › Parenthesized
+   │     │      │ ││       │ │ │││      └──── VariableName · variableName   in Module › Directive › Parenthesized
+   │     │      │ ││       │ │ ││└─────────── "." · punctuation             in Module › Directive › Parenthesized
+   │     │      │ ││       │ │ │└──────────── ")" · punctuation             in Module › Directive › Parenthesized › Parenthesized
+   │     │      │ ││       │ │ └───────────── Number · number               in Module › Directive › Parenthesized › Parenthesized
+   │     │      │ ││       │ └─────────────── Number · number               in Module › Directive › Parenthesized › Parenthesized
+   │     │      │ ││       └───────────────── VariableName · variableName   in Module › Directive › Parenthesized › Parenthesized
+   │     │      │ │└───────────────────────── "(" · punctuation             in Module › Directive › Parenthesized › Parenthesized
+   │     │      │ └────────────────────────── "(" · punctuation             in Module › Directive › Parenthesized
+   │     │      └──────────────────────────── VariableName · variableName   in Module › Directive
+   │     └─────────────────────────────────── DirectiveName · meta          in Module › Directive
+23 │
+24 │ end Inventory
+   │ └─┤ └───────┴─ VariableName · variableName
+   │   └─────────── EndKeyword · keyword
+   │                in Module › End
