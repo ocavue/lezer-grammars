@@ -1,0 +1,25 @@
+namespace Shop\Inventory;
+
+use Shop\Product;
+
+type Catalog = dict<string, Product>;
+
+final class Shelf {
+    public function __construct(
+        private Catalog $products,
+    ) {}
+
+    public function labels(): vec<string> {
+        $labels = vec[];
+        foreach $this->products as $code => $product {
+            if $product->available() {
+                $labels[] = $code . ": " . $product->name;
+            }
+        }
+        return $labels;
+    }
+}
+
+function inventory(Catalog $items): Shelf {
+    return new Shelf($items);
+}
