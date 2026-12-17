@@ -1,0 +1,106 @@
+ 1 │ module Store where
+   │ └────┤ └───┤ └───┴─ where · keyword           in Module › ModuleHeader
+   │      │     └─────── Constructor · namespace   in Module › ModuleHeader › ModuleName
+   │      └───────────── module · keyword          in Module › ModuleHeader
+ 2 │
+ 3 │ import Prelude hiding (show)
+   │ └────┤ └─────┤ └────┤ │└──┤└─ ")" · punctuation             in Module › ImportDeclaration › Exports
+   │      │       │      │ │   └── VariableName · variableName   in Module › ImportDeclaration › Exports › Export
+   │      │       │      │ └────── "(" · punctuation             in Module › ImportDeclaration › Exports
+   │      │       │      └──────── hiding · keyword              in Module › ImportDeclaration
+   │      │       └─────────────── Constructor · namespace       in Module › ImportDeclaration › ModuleName
+   │      └─────────────────────── import · keyword              in Module › ImportDeclaration
+ 4 │ import Data.Array as A
+   │ └────┤ └──┤│└───┤ └┤ └─ Constructor · namespace   in Module › ImportDeclaration › ModuleName
+   │      │    ││    │  └─── as · keyword              in Module › ImportDeclaration
+   │      │    ││    └────── Constructor · namespace   in Module › ImportDeclaration › ModuleName
+   │      │    │└─────────── Dot · operator            in Module › ImportDeclaration › ModuleName
+   │      │    └──────────── Constructor · namespace   in Module › ImportDeclaration › ModuleName
+   │      └───────────────── import · keyword          in Module › ImportDeclaration
+ 5 │
+ 6 │ newtype Key a = Key Int
+   │ └─────┤ └─┤ │ │ └─┤ └─┴─ Constructor · typeName        in Module › NewtypeDeclaration › DataConstructor
+   │       │   │ │ │   └───── Constructor · typeName        in Module › NewtypeDeclaration › DataConstructor
+   │       │   │ │ └───────── Equals · operator             in Module › NewtypeDeclaration
+   │       │   │ └─────────── VariableName · variableName   in Module › NewtypeDeclaration › TypeParameters
+   │       │   └───────────── Constructor · typeName        in Module › NewtypeDeclaration
+   │       └───────────────── newtype · keyword             in Module › NewtypeDeclaration
+ 7 │ derive newtype instance eqKey :: Eq (Key a)
+   │ └────┤ └─────┤ └──────┤ └───┤ └┤ └┤ │└─┤ │└─ ")" · punctuation             in Module › DeriveDeclaration › Type › Parenthesized
+   │      │       │        │     │  │  │ │  │ └── VariableName · variableName   in Module › DeriveDeclaration › Type › Parenthesized
+   │      │       │        │     │  │  │ │  └──── Constructor · typeName        in Module › DeriveDeclaration › Type › Parenthesized
+   │      │       │        │     │  │  │ └─────── "(" · punctuation             in Module › DeriveDeclaration › Type › Parenthesized
+   │      │       │        │     │  │  └───────── Constructor · typeName        in Module › DeriveDeclaration › Type
+   │      │       │        │     │  └──────────── Annotation · operator         in Module › DeriveDeclaration › Type
+   │      │       │        │     └─────────────── VariableName · variableName   in Module › DeriveDeclaration › Type
+   │      │       │        └───────────────────── instance · keyword            in Module › DeriveDeclaration
+   │      │       └────────────────────────────── newtype · keyword             in Module › DeriveDeclaration
+   │      └────────────────────────────────────── derive · keyword              in Module › DeriveDeclaration
+ 8 │ class Lookup k v | k -> v where
+   │ └───┤ └────┤ │ │ │ │ └┤ │ └───┴─ where · keyword
+   │     │      │ │ │ │ │  │ └─────── VariableName · variableName
+   │     │      │ │ │ │ │  └───────── Arrow · operator
+   │     │      │ │ │ │ └──────────── VariableName · variableName
+   │     │      │ │ │ └────────────── Bar · operator
+   │     │      │ │ └──────────────── VariableName · variableName
+   │     │      │ └────────────────── VariableName · variableName
+   │     │      └──────────────────── Constructor · typeName
+   │     └─────────────────────────── class · keyword
+   │                                  in Module › ClassDeclaration
+ 9 │   lookup :: k -> v
+   │   └────┤ └┤ │ └┤ └─ VariableName · variableName
+   │        │  │ │  └─── Arrow · operator
+   │        │  │ └────── VariableName · variableName
+   │        │  └──────── Annotation · operator
+   │        └─────────── VariableName · variableName
+   │                     in Module › ClassDeclaration
+10 │
+11 │ instance Lookup Int String where
+   │ └──────┤ └────┤ └─┤ └────┤ └───┴─ where · keyword
+   │        │      │   │      └─────── Constructor · typeName
+   │        │      │   └────────────── Constructor · typeName
+   │        │      └────────────────── Constructor · typeName
+   │        └───────────────────────── instance · keyword
+   │                                   in Module › InstanceDeclaration › Instance
+12 │   lookup _ = "item"
+   │   └────┤ │ │ └────┴─ String · string
+   │        │ │ └──────── Equals · operator
+   │        │ └────────── Wildcard · variableName2
+   │        └──────────── VariableName · variableName
+   │                      in Module › InstanceDeclaration › Instance
+13 │
+14 │ type Named r = { name :: String | r }
+   │ └──┤ └───┤ │ │ │ └──┤ └┤ └────┤ │ │ └─ "}" · punctuation             in Module › TypeDeclaration › Type › Record
+   │    │     │ │ │ │    │  │      │ │ └─── VariableName · variableName   in Module › TypeDeclaration › Type › Record › Field
+   │    │     │ │ │ │    │  │      │ └───── Bar · operator                in Module › TypeDeclaration › Type › Record › Field
+   │    │     │ │ │ │    │  │      └─────── Constructor · typeName        in Module › TypeDeclaration › Type › Record › Field
+   │    │     │ │ │ │    │  └────────────── Annotation · operator         in Module › TypeDeclaration › Type › Record › Field
+   │    │     │ │ │ │    └───────────────── Property · propertyName       in Module › TypeDeclaration › Type › Record › Field
+   │    │     │ │ │ └────────────────────── "{" · punctuation             in Module › TypeDeclaration › Type › Record
+   │    │     │ │ └──────────────────────── Equals · operator             in Module › TypeDeclaration
+   │    │     │ └────────────────────────── VariableName · variableName   in Module › TypeDeclaration › TypeParameters
+   │    │     └──────────────────────────── Constructor · typeName        in Module › TypeDeclaration
+   │    └────────────────────────────────── type · keyword                in Module › TypeDeclaration
+15 │ names :: forall r. Array (Named r) -> Array String
+   │ └───┤ └┤ └────┤ ││ └───┤ │└───┤ ││ └┤ └───┤ └────┴─ Constructor · typeName                 in Module › TypeSignature › Type
+   │     │  │      │ ││     │ │    │ ││  │     └──────── Constructor · typeName                 in Module › TypeSignature › Type
+   │     │  │      │ ││     │ │    │ ││  └────────────── Arrow · operator                       in Module › TypeSignature › Type
+   │     │  │      │ ││     │ │    │ │└───────────────── ")" · punctuation                      in Module › TypeSignature › Type › Parenthesized
+   │     │  │      │ ││     │ │    │ └────────────────── VariableName · variableName            in Module › TypeSignature › Type › Parenthesized
+   │     │  │      │ ││     │ │    └──────────────────── Constructor · typeName                 in Module › TypeSignature › Type › Parenthesized
+   │     │  │      │ ││     │ └───────────────────────── "(" · punctuation                      in Module › TypeSignature › Type › Parenthesized
+   │     │  │      │ ││     └─────────────────────────── Constructor · typeName                 in Module › TypeSignature › Type
+   │     │  │      │ │└───────────────────────────────── Dot · operator                         in Module › TypeSignature › Type
+   │     │  │      │ └────────────────────────────────── VariableName · variableName            in Module › TypeSignature › Type
+   │     │  │      └──────────────────────────────────── forall · keyword                       in Module › TypeSignature › Type
+   │     │  └─────────────────────────────────────────── Annotation · operator                  in Module › TypeSignature
+   │     └────────────────────────────────────────────── Definition · variableName.definition   in Module › TypeSignature
+16 │ names = A.map _.name
+   │ └───┤ │ ││└─┤ ││└──┴─ VariableName · variableName            in Module › ValueDeclaration › Expression
+   │     │ │ ││  │ │└───── Dot · operator                         in Module › ValueDeclaration › Expression
+   │     │ │ ││  │ └────── Wildcard · variableName2               in Module › ValueDeclaration › Expression
+   │     │ │ ││  └──────── VariableName · variableName            in Module › ValueDeclaration › Expression
+   │     │ │ │└─────────── Dot · operator                         in Module › ValueDeclaration › Expression
+   │     │ │ └──────────── Constructor · typeName                 in Module › ValueDeclaration › Expression
+   │     │ └────────────── Equals · operator                      in Module › ValueDeclaration
+   │     └──────────────── Definition · variableName.definition   in Module › ValueDeclaration

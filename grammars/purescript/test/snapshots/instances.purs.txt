@@ -1,0 +1,71 @@
+ 1 │ module Render where
+   │ └────┤ └────┤ └───┴─ where · keyword           in Module › ModuleHeader
+   │      │      └─────── Constructor · namespace   in Module › ModuleHeader › ModuleName
+   │      └────────────── module · keyword          in Module › ModuleHeader
+ 2 │
+ 3 │ foreign import data Handle :: Type
+   │ └─────┤ └────┤ └──┤ └────┤ └┤ └──┴─ Constructor · typeName   in Module › ForeignDeclaration › Type
+   │       │      │    │      │  └────── Annotation · operator    in Module › ForeignDeclaration
+   │       │      │    │      └───────── Constructor · typeName   in Module › ForeignDeclaration
+   │       │      │    └──────────────── data · keyword           in Module › ForeignDeclaration
+   │       │      └───────────────────── import · keyword         in Module › ForeignDeclaration
+   │       └──────────────────────────── foreign · keyword        in Module › ForeignDeclaration
+ 4 │ foreign import close :: Handle -> Int
+   │ └─────┤ └────┤ └───┤ └┤ └────┤ └┤ └─┴─ Constructor · typeName                 in Module › ForeignDeclaration › Type
+   │       │      │     │  │      │  └───── Arrow · operator                       in Module › ForeignDeclaration › Type
+   │       │      │     │  │      └──────── Constructor · typeName                 in Module › ForeignDeclaration › Type
+   │       │      │     │  └─────────────── Annotation · operator                  in Module › ForeignDeclaration
+   │       │      │     └────────────────── Definition · variableName.definition   in Module › ForeignDeclaration
+   │       │      └──────────────────────── import · keyword                       in Module › ForeignDeclaration
+   │       └─────────────────────────────── foreign · keyword                      in Module › ForeignDeclaration
+ 5 │
+ 6 │ class Render a where
+   │ └───┤ └────┤ │ └───┴─ where · keyword
+   │     │      │ └─────── VariableName · variableName
+   │     │      └───────── Constructor · typeName
+   │     └──────────────── class · keyword
+   │                       in Module › ClassDeclaration
+ 7 │   render :: a -> String
+   │   └────┤ └┤ │ └┤ └────┴─ Constructor · typeName
+   │        │  │ │  └──────── Arrow · operator
+   │        │  │ └─────────── VariableName · variableName
+   │        │  └───────────── Annotation · operator
+   │        └──────────────── VariableName · variableName
+   │                          in Module › ClassDeclaration
+ 8 │
+ 9 │ instance Render String where
+   │ └──────┤ └────┤ └────┤ └───┴─ where · keyword
+   │        │      │      └─────── Constructor · typeName
+   │        │      └────────────── Constructor · typeName
+   │        └───────────────────── instance · keyword
+   │                               in Module › InstanceDeclaration › Instance
+10 │   render s = s
+   │   └────┤ │ │ └─ VariableName · variableName
+   │        │ │ └─── Equals · operator
+   │        │ └───── VariableName · variableName
+   │        └─────── VariableName · variableName
+   │                 in Module › InstanceDeclaration › Instance
+11 │ else instance Render a where
+   │ └──┤ └──────┤ └────┤ │ └───┴─ where · keyword               in Module › InstanceDeclaration › Instance
+   │    │        │      │ └─────── VariableName · variableName   in Module › InstanceDeclaration › Instance
+   │    │        │      └───────── Constructor · typeName        in Module › InstanceDeclaration › Instance
+   │    │        └──────────────── instance · keyword            in Module › InstanceDeclaration › Instance
+   │    └───────────────────────── else · keyword                in Module › InstanceDeclaration
+12 │   render _ = "unknown"
+   │   └────┤ │ │ └───────┴─ String · string
+   │        │ │ └─────────── Equals · operator
+   │        │ └───────────── Wildcard · variableName2
+   │        └─────────────── VariableName · variableName
+   │                         in Module › InstanceDeclaration › Instance
+13 │
+14 │ describe value =
+   │ └──────┤ └───┤ └─ Equals · operator                      in Module › ValueDeclaration
+   │        │     └─── VariableName · variableName            in Module › ValueDeclaration › Pattern
+   │        └───────── Definition · variableName.definition   in Module › ValueDeclaration
+15 │   -- Use the first matching instance.
+   │   └─────────────────────────────────┴─ Comment · comment
+   │                                        in Module › ValueDeclaration
+16 │   render value
+   │   └────┤ └───┴─ VariableName · variableName
+   │        └─────── VariableName · variableName
+   │                 in Module › ValueDeclaration › Expression
