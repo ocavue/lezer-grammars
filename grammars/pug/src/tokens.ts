@@ -1,3 +1,4 @@
+import { parser as javascript } from '@lezer/javascript'
 import type { InputStream } from '@lezer/lr'
 import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
@@ -150,6 +151,11 @@ function scan(input: InputStream, term: number) {
         continue
       }
       if (inlineMode === 'tag') {
+        if (c === ':' && blank(input.peek(n + 1))) {
+          n += 1 + width(input, n + 1)
+          previous = ''
+          continue
+        }
         if (c === '=' || (c === '-' && !previous)) inlineMode = 'code'
         else if (blank(input.peek(n))) inlineMode = 'text'
       }
@@ -239,12 +245,19 @@ function script(input: InputStream) {
   let line = ''
   while (!end(input.peek(line.length))) line += char(input, line.length)
   const text = line.trim()
+  const opensBlock =
+    text.endsWith('{') &&
+    (!text.includes('/') || javascript.parse(text).resolveInner(text.length, -1).name === '{')
   if (text.startsWith('}'))
-    return input.acceptToken(text.endsWith('{') ? t.ScriptBranch : t.ScriptEnd, line.length)
-  if (text.endsWith('{')) return input.acceptToken(t.ScriptStart, line.length)
+    return input.acceptToken(opensBlock ? t.ScriptBranch : t.ScriptEnd, line.length)
+  if (opensBlock) return input.acceptToken(t.ScriptStart, line.length)
   if (text === 'else') return input.acceptToken(t.Otherwise, line.length)
   const control = /^(?:else\s+)?(?:if|while)(?=\s*\()/.exec(line)
-  if (control && text.endsWith(')')) return input.acceptToken(t.Control, control[0].length)
+  if (control && text.endsWith(')')) {
+    const statement = javascript.parse(text).topNode.lastChild
+    if (statement?.getChild('ParenthesizedExpression')?.to === text.length)
+      return input.acceptToken(t.Control, control[0].length)
+  }
   return scan(input, t.Script)
 }
 
