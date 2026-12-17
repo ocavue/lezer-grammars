@@ -1,0 +1,27 @@
+1 │ "a\n\"b" #"bytes" #rx"x+" #px#"abc"
+  │ │ └┤└┤└│ └┤     │ └──┤  │ └───┤   └─ "\"" · string2      in Program › RegExp
+  │ │  │ │ │  │     │    │  │     └───── pattern · string2   in Program › RegExp
+  │ │  │ │ │  │     │    │  └─────────── "\"" · string2      in Program › RegExp
+  │ │  │ │ │  │     │    └────────────── pattern · string2   in Program › RegExp
+  │ │  │ │ │  │     └─────────────────── "\"" · string       in Program › ByteString
+  │ │  │ │ │  └───────────────────────── bytes · string      in Program › ByteString
+  │ │  │ │ └──────────────────────────── "\"" · string       in Program › String
+  │ │  │ │ └──────────────────────────── String · string     in Program
+  │ │  │ └────────────────────────────── Escape · string2    in Program › String
+  │ │  └──────────────────────────────── Escape · string2    in Program › String
+  │ └─────────────────────────────────── "\"" · string       in Program › String
+2 │ #<<END
+  │ └────┴─ HereString · string
+  │         in Program
+3 │ a "quoted" line
+  │ └─────────────┴─ HereString · string
+  │                  in Program
+4 │ END
+  │ └─┴─ HereString · string
+  │      in Program
+5 │ #\space #\) #\u03bb #\λ
+  │ └─────┤ └─┤ └─────┤ └─┴─ Character · string
+  │       │   │       └───── Character · string
+  │       │   └───────────── Character · string
+  │       └───────────────── Character · string
+  │                          in Program
