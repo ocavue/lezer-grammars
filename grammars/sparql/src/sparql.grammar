@@ -78,13 +78,22 @@ Unary { ("!" | "+" | "-")? (VariableName | literal | iri | constraint) }
 @skip { space | Comment }
 @external propSource sparqlHighlighting from "./highlight.ts"
 
+CompareOp { "=" | "!=" | "<" | "<=" | ">" | ">=" }
+
 @skip {} {
+  IRI { ("<" | "<=") iriContent* iriEnd }
+
   String {
     singleStart singleContent* singleEnd |
     doubleStart doubleContent* doubleEnd |
     longSingleStart longSingleContent* longSingleEnd |
     longDoubleStart longDoubleContent* longDoubleEnd
   }
+}
+
+@local tokens {
+  iriEnd { ">" }
+  iriContent { ![\u{0}-\u{20}<>"{}|^\u{60}\\]+ }
 }
 
 @local tokens {
@@ -131,18 +140,13 @@ Unary { ("!" | "+" | "-")? (VariableName | literal | iri | constraint) }
   BlankNode { "_:" initial ("."* nameChar)* }
   VariableName { $[?$] initial part* }
   LanguageTag { "@" $[a-zA-Z]+ ("-" $[a-zA-Z0-9]+)* }
-  IRI { "<" (![\u{0}-\u{20}<>"{}|^\u{60}\\] | unicodeEscape)* ">" }
-  CompareOp { "=" | "!=" | "<" | "<=" | ">" | ">=" }
   exponent { $[eE] $[+\-]? @digit+ }
   SignedNumber[@name=Number] { $[+\-] (Integer | Decimal) }
   Integer[@name=Number] { @digit+ }
   Decimal[@name=Number] { @digit* "." @digit+ exponent? | @digit+ "."? exponent }
-  hex4 { $[a-fA-F0-9] $[a-fA-F0-9] $[a-fA-F0-9] $[a-fA-F0-9] }
-  unicodeEscape { "\\u" hex4 | "\\U" hex4 hex4 }
-  escape { "\\" $[tbnrf"'\\] | unicodeEscape }
+  escape { "\\" $[tbnrf"'\\] }
   @precedence { PrefixedName, BlankNode, word }
   @precedence { VariableName, "?" }
-  @precedence { IRI, CompareOp }
   @precedence { SignedNumber, "+", "-" }
   @precedence { Decimal, Integer, "." }
 }
