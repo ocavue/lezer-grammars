@@ -1,7 +1,7 @@
-@top TemplateFile { TemplateFileGoExpression? (template TemplateFileGoExpression?)* }
+@top TemplateFile { Comment* TemplateFileGoExpression? (template Comment* TemplateFileGoExpression?)* }
 
 @skip { space }
-template { HTMLTemplate | CSSTemplate | ScriptTemplate | Comment }
+template { HTMLTemplate | CSSTemplate | ScriptTemplate }
 
 HTMLTemplate { Templ Parameters? ComponentName TypeParameters? Parameters Body }
 CSSTemplate { Css ComponentName Parameters Group }
@@ -9,7 +9,7 @@ ScriptTemplate { Script ComponentName Parameters Group }
 ComponentName { identifier }
 TypeParameters { brackets }
 Parameters { parens }
-TemplateFileGoExpression { (value | parens | brackets | Group | ":")+ }
+TemplateFileGoExpression { (value | parens | brackets | Group | ":") go* }
 
 Body { "{" node* "}" }
 node {
@@ -19,8 +19,8 @@ node {
 }
 StringExpression { "{" GoExpression? "}" }
 GoExpression { go+ }
-GoCode { "{{" GoExpression? "}" "}" }
-CallTemplateExpression { "{!" go+ "}" }
+GoCode { goOpen GoExpression? "}" "}" }
+CallTemplateExpression { callOpen go+ "}" }
 ChildrenExpression { children }
 TemplElementExpression { "@" ComponentName ("." ComponentName)* TypeParameters? Arguments? ChildBody? }
 Arguments { parens }
@@ -29,15 +29,19 @@ IfExpression { If condition+ Body (Else (Body | IfExpression))? }
 ForExpression { For condition* Body }
 SwitchExpression { Switch condition* "{" CaseExpression* "}" }
 CaseExpression { (Case condition+ | Default) ":" node* }
-condition { basic | CompositeLiteral }
+@precedence { literal }
+condition { basic | CompositeLiteral | Conversion }
 basic { atom | parens | brackets }
-CompositeLiteral { compositeOpen go* "}" }
+CompositeLiteral { compositeType Group }
+Conversion { compositeType parens }
+compositeType { (brackets !literal | "[" "]" !literal pointer+) VariableName ("." VariableName)? }
+pointer[@name=Operator] { @specialize<Operator, "*"> }
 go { basic | Group | ":" }
 Group { "{" go* "}" }
 parens { "(" go* ")" }
 brackets { "[" go* "]" }
 atom { value | Comment }
-value { VariableName | Keyword | Boolean | Number | String | Operator | "." | "," }
+value { VariableName | Keyword | Boolean | Number | String | Operator | pointer | "." | "," }
 VariableName { identifier }
 Keyword { @specialize<identifier, "package" | "import" | "func" | "return" | "const" | "var" | "type" | "struct" | "interface" | "map" | "chan" | "go" | "defer" | "break" | "continue" | "fallthrough" | "goto" | "range" | "select" | "case" | "default" | "switch" | "for" | "if" | "else"> }
 Boolean { @specialize<identifier, "true" | "false" | "nil"> }
@@ -54,15 +58,14 @@ SpreadAttributes { "{" go+ "}" (("=" | "?=") (AttributeValue | StringExpression)
 ConditionalAttribute { If condition+ attributeBody (Else (attributeBody | ConditionalAttribute))? }
 attributeBody { "{" attribute* "}" }
 
-@external tokens composite from "./tokens.ts" { compositeOpen[@name="{"] }
 @external tokens declarations from "./tokens.ts" { Templ, Css, Script }
-@external tokens content from "./tokens.ts" { Text, If, For, Switch, Case, Default, Else, childOpen[@name="{"], children[@name=Children] }
+@external tokens content from "./tokens.ts" { goOpen[@name="{{"], callOpen[@name="{!"], Text, If, For, Switch, Case, Default, Else, childOpen[@name="{"], children[@name=Children] }
 @external tokens names from "./tokens.ts" { VoidName[@name=TagName], ScriptName[@name=TagName], StyleName[@name=TagName] }
 @external tokens raw from "./tokens.ts" { ScriptText, StyleText }
 @external propSource templHighlighting from "./highlight.ts"
 
 @tokens {
-  "[" "]" "{" "}" "(" ")" "=" "." "," ":" "@" "{!" "{{" "<" ">" "</" "/>" "?="
+  "[" "]" "{" "}" "(" ")" "=" "." "," ":" "@" "<" ">" "</" "/>" "?="
   space { $[ \r\n\t\u{feff}]+ }
   identifier { $[a-zA-Z_\u{80}-\u{fefe}]+ $[a-zA-Z_0-9\u{80}-\u{fefe}]* }
   Number { @digit $[a-zA-Z0-9_.]* }

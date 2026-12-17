@@ -2,6 +2,7 @@ import { ExternalTokenizer, type InputStream } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
+  BANG,
   DOT,
   PAREN,
   BRACKET,
@@ -90,6 +91,10 @@ export const content: ExternalTokenizer = new ExternalTokenizer(
       while (input.peek(before) === SPACE || input.peek(before) === TAB) before--
       if (stack.canShift(terms.childOpen) && input.peek(before) !== LF && input.peek(before) !== CR)
         input.acceptToken(terms.childOpen, 1)
+      else if (input.peek(1) === OPEN && stack.canShift(terms.goOpen))
+        input.acceptToken(terms.goOpen, 2)
+      else if (input.peek(1) === BANG && stack.canShift(terms.callOpen))
+        input.acceptToken(terms.callOpen, 2)
       else if (stack.canShift(terms.children)) {
         let end = 1
         while (blank(input.peek(end))) end++
@@ -130,12 +135,3 @@ export const content: ExternalTokenizer = new ExternalTokenizer(
   },
   { contextual: true },
 )
-
-export const composite: ExternalTokenizer = new ExternalTokenizer((input) => {
-  if (
-    input.next === OPEN &&
-    /[\w\]]/.test(String.fromCharCode(input.peek(-1))) &&
-    /["'`0-9]/.test(String.fromCharCode(input.peek(1)))
-  )
-    input.acceptToken(terms.compositeOpen, 1)
-})

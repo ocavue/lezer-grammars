@@ -11,3 +11,4 @@ export const STAR = 42
 export const DOT = 46
 export const PAREN = 40
 export const BRACKET = 91
+export const BANG = 33
