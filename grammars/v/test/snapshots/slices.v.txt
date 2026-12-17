@@ -1,0 +1,79 @@
+ 1 │ /* Extract a prefix /* without a bounds check at the call site */. */
+   │ └───────────────────────────────────────────────────────────────────┴─ BlockComment · comment
+   │                                                                        in Program
+ 2 │ fn prefix(data []u8) ![]u8 {
+   │ └┤ └────┤│└──┤ ││└┤│ │││└┤ └─ "{" · punctuation                        in Program › FunctionDeclaration › Block
+   │  │      ││   │ ││ ││ │││ └─── TypeName · typeName                      in Program › FunctionDeclaration › ReturnType › ResultType
+   │  │      ││   │ ││ ││ ││└───── "]" · punctuation                        in Program › FunctionDeclaration › ReturnType › ResultType › ArrayExpression
+   │  │      ││   │ ││ ││ │└────── "[" · punctuation                        in Program › FunctionDeclaration › ReturnType › ResultType › ArrayExpression
+   │  │      ││   │ ││ ││ └─────── Bang · operator                          in Program › FunctionDeclaration › ReturnType › ResultType
+   │  │      ││   │ ││ │└───────── ")" · punctuation                        in Program › FunctionDeclaration › ParameterList
+   │  │      ││   │ ││ └────────── TypeName · typeName                      in Program › FunctionDeclaration › ParameterList
+   │  │      ││   │ │└──────────── "]" · punctuation                        in Program › FunctionDeclaration › ParameterList › ArrayExpression
+   │  │      ││   │ └───────────── "[" · punctuation                        in Program › FunctionDeclaration › ParameterList › ArrayExpression
+   │  │      ││   └─────────────── VariableName · variableName.definition   in Program › FunctionDeclaration › ParameterList
+   │  │      │└─────────────────── "(" · punctuation                        in Program › FunctionDeclaration › ParameterList
+   │  │      └──────────────────── FunctionName · variableName.definition   in Program › FunctionDeclaration
+   │  └─────────────────────────── Keyword · keyword                        in Program › FunctionDeclaration
+ 3 │ →if data.len == 0 {
+   │  └┤ └──┤│└─┤ └┤ │ └─ "{" · punctuation             in Program › FunctionDeclaration › Block › Block
+   │   │    ││  │  │ └─── Number · number               in Program › FunctionDeclaration › Block
+   │   │    ││  │  └───── Operator · operator           in Program › FunctionDeclaration › Block
+   │   │    ││  └──────── VariableName · variableName   in Program › FunctionDeclaration › Block
+   │   │    │└─────────── "." · punctuation             in Program › FunctionDeclaration › Block
+   │   │    └──────────── VariableName · variableName   in Program › FunctionDeclaration › Block
+   │   └───────────────── Keyword · keyword             in Program › FunctionDeclaration › Block
+ 4 │ →→return error('missing data')
+   │   └────┤ └───┤││└──────────┤│└─ ")" · punctuation             in Program › FunctionDeclaration › Block › Block › CallExpression › ArgumentList
+   │        │     │││           │└── Quote · string                in Program › FunctionDeclaration › Block › Block › CallExpression › ArgumentList › String
+   │        │     │││           └─── StringContent · string        in Program › FunctionDeclaration › Block › Block › CallExpression › ArgumentList › String
+   │        │     ││└─────────────── Quote · string                in Program › FunctionDeclaration › Block › Block › CallExpression › ArgumentList › String
+   │        │     │└──────────────── "(" · punctuation             in Program › FunctionDeclaration › Block › Block › CallExpression › ArgumentList
+   │        │     └───────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › Block › CallExpression
+   │        └─────────────────────── Keyword · keyword             in Program › FunctionDeclaration › Block › Block
+ 5 │ →}
+   │  └─ "}" · punctuation
+   │     in Program › FunctionDeclaration › Block › Block
+ 6 │ →return data#[..2]
+   │  └────┤ └──┤││└┤│└─ "]" · punctuation             in Program › FunctionDeclaration › Block › ArrayExpression
+   │       │    │││ │└── Number · number               in Program › FunctionDeclaration › Block › ArrayExpression
+   │       │    │││ └─── Operator · operator           in Program › FunctionDeclaration › Block › ArrayExpression
+   │       │    ││└───── "[" · punctuation             in Program › FunctionDeclaration › Block › ArrayExpression
+   │       │    │└────── Operator · operator           in Program › FunctionDeclaration › Block
+   │       │    └─────── VariableName · variableName   in Program › FunctionDeclaration › Block
+   │       └──────────── Keyword · keyword             in Program › FunctionDeclaration › Block
+ 7 │ }
+   │ └─ "}" · punctuation
+   │    in Program › FunctionDeclaration › Block
+ 8 │
+ 9 │ fn main() {
+   │ └┤ └──┤││ └─ "{" · punctuation                        in Program › FunctionDeclaration › Block
+   │  │    ││└─── ")" · punctuation                        in Program › FunctionDeclaration › ParameterList
+   │  │    │└──── "(" · punctuation                        in Program › FunctionDeclaration › ParameterList
+   │  │    └───── FunctionName · variableName.definition   in Program › FunctionDeclaration
+   │  └────────── Keyword · keyword                        in Program › FunctionDeclaration
+10 │ →println(prefix('hi'.bytes()) or { []u8{} })
+   │  └─────┤│└────┤││└┤││└───┤│││ └┤ │ ││└┤││ │└─ ")" · punctuation             in Program › FunctionDeclaration › Block › CallExpression › ArgumentList
+   │        ││     │││ │││    ││││  │ │ ││ │││ └── "}" · punctuation             in Program › FunctionDeclaration › Block › CallExpression › ArgumentList › Block
+   │        ││     │││ │││    ││││  │ │ ││ ││└──── "}" · punctuation             in Program › FunctionDeclaration › Block › CallExpression › ArgumentList › Block › ArrayLiteral › Block
+   │        ││     │││ │││    ││││  │ │ ││ │└───── "{" · punctuation             in Program › FunctionDeclaration › Block › CallExpression › ArgumentList › Block › ArrayLiteral › Block
+   │        ││     │││ │││    ││││  │ │ ││ └────── TypeName · typeName           in Program › FunctionDeclaration › Block › CallExpression › ArgumentList › Block › ArrayLiteral › ArrayType
+   │        ││     │││ │││    ││││  │ │ │└──────── "]" · punctuation             in Program › FunctionDeclaration › Block › CallExpression › ArgumentList › Block › ArrayLiteral › ArrayType › ArrayExpression
+   │        ││     │││ │││    ││││  │ │ └───────── "[" · punctuation             in Program › FunctionDeclaration › Block › CallExpression › ArgumentList › Block › ArrayLiteral › ArrayType › ArrayExpression
+   │        ││     │││ │││    ││││  │ └─────────── "{" · punctuation             in Program › FunctionDeclaration › Block › CallExpression › ArgumentList › Block
+   │        ││     │││ │││    ││││  └───────────── Keyword · keyword             in Program › FunctionDeclaration › Block › CallExpression › ArgumentList
+   │        ││     │││ │││    │││└──────────────── ")" · punctuation             in Program › FunctionDeclaration › Block › CallExpression › ArgumentList › CallExpression › ArgumentList
+   │        ││     │││ │││    ││└───────────────── ")" · punctuation             in Program › FunctionDeclaration › Block › CallExpression › ArgumentList › CallExpression › ArgumentList › CallExpression › ArgumentList
+   │        ││     │││ │││    │└────────────────── "(" · punctuation             in Program › FunctionDeclaration › Block › CallExpression › ArgumentList › CallExpression › ArgumentList › CallExpression › ArgumentList
+   │        ││     │││ │││    └─────────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › CallExpression › ArgumentList › CallExpression › ArgumentList › CallExpression
+   │        ││     │││ ││└──────────────────────── "." · punctuation             in Program › FunctionDeclaration › Block › CallExpression › ArgumentList › CallExpression › ArgumentList
+   │        ││     │││ │└───────────────────────── Quote · string                in Program › FunctionDeclaration › Block › CallExpression › ArgumentList › CallExpression › ArgumentList › String
+   │        ││     │││ └────────────────────────── StringContent · string        in Program › FunctionDeclaration › Block › CallExpression › ArgumentList › CallExpression › ArgumentList › String
+   │        ││     ││└──────────────────────────── Quote · string                in Program › FunctionDeclaration › Block › CallExpression › ArgumentList › CallExpression › ArgumentList › String
+   │        ││     │└───────────────────────────── "(" · punctuation             in Program › FunctionDeclaration › Block › CallExpression › ArgumentList › CallExpression › ArgumentList
+   │        ││     └────────────────────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › CallExpression › ArgumentList › CallExpression
+   │        │└──────────────────────────────────── "(" · punctuation             in Program › FunctionDeclaration › Block › CallExpression › ArgumentList
+   │        └───────────────────────────────────── VariableName · variableName   in Program › FunctionDeclaration › Block › CallExpression
+11 │ }
+   │ └─ "}" · punctuation
+   │    in Program › FunctionDeclaration › Block
