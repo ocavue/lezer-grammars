@@ -1,0 +1,11 @@
+say 1_000, 0x1F, 0b1010, 0o17, 0d9, :16<FF>, :2('101');
+say 3.14, .5, 6.02e23, 1e-9, 2i, 1e3i, <1/3>, <1+2i>;
+say ½, ∞, Inf, NaN, 𝑒, π;
+say True, False, Nil, Any, *, v6.c, v1.2.3+;
+say :flag, :!flag, :key<value>, :key(1), :$_, :3rd, :@*ARGS;
+say (key => 'value', 'other' => 2, :a:b);
+my %hash = { one => 1, 'two' => 2 }, %();
+my %object{Int} = :{ 1 => 2 };
+say <a b c>, << a "b c" $_ >>, «x y»;
+say [1, 2, [3]], (4, 5), ();
+say Int:D, Str:U, Array[Int], Int(Str);

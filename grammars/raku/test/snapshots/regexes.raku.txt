@@ -1,0 +1,294 @@
+ 1 │ my $text = 'key = value';
+   │ └┤ └───┤ │ │└─────────┤│└─ ";" · punctuation             in Program
+   │  │     │ │ │          │└── StringEnd · string            in Program › Statement › String
+   │  │     │ │ │          └─── StringContent · string        in Program › Statement › String
+   │  │     │ │ └────────────── StringStart · string          in Program › Statement › String
+   │  │     │ └──────────────── Operator · operator           in Program › Statement
+   │  │     └────────────────── VariableName · variableName   in Program › Statement
+   │  └──────────────────────── Keyword · keyword             in Program › Statement
+ 2 │ say $text ~~ / ^ (\w+) \s* '=' \s* $<value>=[ \N* ] $ /;
+   │ └─┤ └───┤ └┤ │ │ │└┤││ └┤│ │││ └┤│ └──────┤││ └┤│ │ │ │└─ ";" · punctuation                 in Program
+   │   │     │  │ │ │ │ │││  ││ │││  ││        │││  ││ │ │ └── RegexEnd · string2                in Program › Statement › Regex
+   │   │     │  │ │ │ │ │││  ││ │││  ││        │││  ││ │ └──── RegexOperator · operator          in Program › Statement › Regex
+   │   │     │  │ │ │ │ │││  ││ │││  ││        │││  ││ └────── "]" · punctuation                 in Program › Statement › Regex › RegexGroup
+   │   │     │  │ │ │ │ │││  ││ │││  ││        │││  │└──────── RegexOperator · operator          in Program › Statement › Regex › RegexGroup
+   │   │     │  │ │ │ │ │││  ││ │││  ││        │││  └───────── Escape · string2                  in Program › Statement › Regex › RegexGroup
+   │   │     │  │ │ │ │ │││  ││ │││  ││        ││└──────────── "[" · punctuation                 in Program › Statement › Regex › RegexGroup
+   │   │     │  │ │ │ │ │││  ││ │││  ││        │└───────────── RegexOperator · operator          in Program › Statement › Regex
+   │   │     │  │ │ │ │ │││  ││ │││  ││        └────────────── SpecialVariable · variableName2   in Program › Statement › Regex
+   │   │     │  │ │ │ │ │││  ││ │││  │└─────────────────────── RegexOperator · operator          in Program › Statement › Regex
+   │   │     │  │ │ │ │ │││  ││ │││  └──────────────────────── Escape · string2                  in Program › Statement › Regex
+   │   │     │  │ │ │ │ │││  ││ ││└─────────────────────────── StringEnd · string                in Program › Statement › Regex › String
+   │   │     │  │ │ │ │ │││  ││ │└──────────────────────────── StringContent · string            in Program › Statement › Regex › String
+   │   │     │  │ │ │ │ │││  ││ └───────────────────────────── StringStart · string              in Program › Statement › Regex › String
+   │   │     │  │ │ │ │ │││  │└─────────────────────────────── RegexOperator · operator          in Program › Statement › Regex
+   │   │     │  │ │ │ │ │││  └──────────────────────────────── Escape · string2                  in Program › Statement › Regex
+   │   │     │  │ │ │ │ ││└─────────────────────────────────── ")" · punctuation                 in Program › Statement › Regex › RegexGroup
+   │   │     │  │ │ │ │ │└──────────────────────────────────── RegexOperator · operator          in Program › Statement › Regex › RegexGroup
+   │   │     │  │ │ │ │ └───────────────────────────────────── Escape · string2                  in Program › Statement › Regex › RegexGroup
+   │   │     │  │ │ │ └─────────────────────────────────────── "(" · punctuation                 in Program › Statement › Regex › RegexGroup
+   │   │     │  │ │ └───────────────────────────────────────── RegexOperator · operator          in Program › Statement › Regex
+   │   │     │  │ └─────────────────────────────────────────── RegexStart · string2              in Program › Statement › Regex
+   │   │     │  └───────────────────────────────────────────── Operator · operator               in Program › Statement
+   │   │     └──────────────────────────────────────────────── VariableName · variableName       in Program › Statement
+   │   └────────────────────────────────────────────────────── FunctionName · variableName       in Program › Statement
+ 3 │ say $text ~~ m:i/ KEY | \d+ /, $text ~~ rx{ <[a..z]>+ % ',' };
+   │ └─┤ └───┤ └┤ └──┤ └─┤ │ └┤│ ││ └───┤ └┤ └─┤ ││└──┤│││ │ │││ │└─ ";" · punctuation             in Program
+   │   │     │  │    │   │ │  ││ ││     │  │   │ ││   ││││ │ │││ └── RegexEnd · string2            in Program › Statement › Regex
+   │   │     │  │    │   │ │  ││ ││     │  │   │ ││   ││││ │ ││└──── StringEnd · string            in Program › Statement › Regex › String
+   │   │     │  │    │   │ │  ││ ││     │  │   │ ││   ││││ │ │└───── StringContent · string        in Program › Statement › Regex › String
+   │   │     │  │    │   │ │  ││ ││     │  │   │ ││   ││││ │ └────── StringStart · string          in Program › Statement › Regex › String
+   │   │     │  │    │   │ │  ││ ││     │  │   │ ││   ││││ └──────── RegexOperator · operator      in Program › Statement › Regex
+   │   │     │  │    │   │ │  ││ ││     │  │   │ ││   │││└────────── RegexOperator · operator      in Program › Statement › Regex
+   │   │     │  │    │   │ │  ││ ││     │  │   │ ││   ││└─────────── ">" · punctuation             in Program › Statement › Regex › RegexAssertion
+   │   │     │  │    │   │ │  ││ ││     │  │   │ ││   │└──────────── "]" · punctuation             in Program › Statement › Regex › RegexAssertion › CharacterClass
+   │   │     │  │    │   │ │  ││ ││     │  │   │ ││   └───────────── ClassContent · string2        in Program › Statement › Regex › RegexAssertion › CharacterClass
+   │   │     │  │    │   │ │  ││ ││     │  │   │ │└───────────────── "[" · punctuation             in Program › Statement › Regex › RegexAssertion › CharacterClass
+   │   │     │  │    │   │ │  ││ ││     │  │   │ └────────────────── "<" · punctuation             in Program › Statement › Regex › RegexAssertion
+   │   │     │  │    │   │ │  ││ ││     │  │   └──────────────────── RegexStart · string2          in Program › Statement › Regex
+   │   │     │  │    │   │ │  ││ ││     │  └──────────────────────── Operator · operator           in Program › Statement
+   │   │     │  │    │   │ │  ││ ││     └─────────────────────────── VariableName · variableName   in Program › Statement
+   │   │     │  │    │   │ │  ││ │└───────────────────────────────── "," · punctuation             in Program › Statement
+   │   │     │  │    │   │ │  ││ └────────────────────────────────── RegexEnd · string2            in Program › Statement › Regex
+   │   │     │  │    │   │ │  │└──────────────────────────────────── RegexOperator · operator      in Program › Statement › Regex
+   │   │     │  │    │   │ │  └───────────────────────────────────── Escape · string2              in Program › Statement › Regex
+   │   │     │  │    │   │ └──────────────────────────────────────── RegexOperator · operator      in Program › Statement › Regex
+   │   │     │  │    │   └────────────────────────────────────────── RegexText · string2           in Program › Statement › Regex
+   │   │     │  │    └────────────────────────────────────────────── RegexStart · string2          in Program › Statement › Regex
+   │   │     │  └─────────────────────────────────────────────────── Operator · operator           in Program › Statement
+   │   │     └────────────────────────────────────────────────────── VariableName · variableName   in Program › Statement
+   │   └──────────────────────────────────────────────────────────── FunctionName · variableName   in Program › Statement
+ 4 │ say $text.subst(/ \s+ /, '', :g), $text.comb(/\w/);
+   │ └─┤ └───┤│└───┤││ └┤│ ││ │││ └┤││ └───┤│└──┤││└┤││└─ ";" · punctuation             in Program
+   │   │     ││    │││  ││ ││ │││  │││     ││   │││ ││└── ")" · punctuation             in Program › Statement › ArgList
+   │   │     ││    │││  ││ ││ │││  │││     ││   │││ │└─── RegexEnd · string2            in Program › Statement › ArgList › Statement › Regex
+   │   │     ││    │││  ││ ││ │││  │││     ││   │││ └──── Escape · string2              in Program › Statement › ArgList › Statement › Regex
+   │   │     ││    │││  ││ ││ │││  │││     ││   ││└────── RegexStart · string2          in Program › Statement › ArgList › Statement › Regex
+   │   │     ││    │││  ││ ││ │││  │││     ││   │└─────── "(" · punctuation             in Program › Statement › ArgList
+   │   │     ││    │││  ││ ││ │││  │││     ││   └──────── MethodName · propertyName     in Program › Statement
+   │   │     ││    │││  ││ ││ │││  │││     │└──────────── "." · operator                in Program › Statement
+   │   │     ││    │││  ││ ││ │││  │││     └───────────── VariableName · variableName   in Program › Statement
+   │   │     ││    │││  ││ ││ │││  ││└─────────────────── "," · punctuation             in Program › Statement
+   │   │     ││    │││  ││ ││ │││  │└──────────────────── ")" · punctuation             in Program › Statement › ArgList
+   │   │     ││    │││  ││ ││ │││  └───────────────────── PairName · propertyName       in Program › Statement › ArgList › Statement
+   │   │     ││    │││  ││ ││ ││└──────────────────────── "," · punctuation             in Program › Statement › ArgList › Statement
+   │   │     ││    │││  ││ ││ │└───────────────────────── StringEnd · string            in Program › Statement › ArgList › Statement › String
+   │   │     ││    │││  ││ ││ └────────────────────────── StringStart · string          in Program › Statement › ArgList › Statement › String
+   │   │     ││    │││  ││ │└──────────────────────────── "," · punctuation             in Program › Statement › ArgList › Statement
+   │   │     ││    │││  ││ └───────────────────────────── RegexEnd · string2            in Program › Statement › ArgList › Statement › Regex
+   │   │     ││    │││  │└─────────────────────────────── RegexOperator · operator      in Program › Statement › ArgList › Statement › Regex
+   │   │     ││    │││  └──────────────────────────────── Escape · string2              in Program › Statement › ArgList › Statement › Regex
+   │   │     ││    ││└─────────────────────────────────── RegexStart · string2          in Program › Statement › ArgList › Statement › Regex
+   │   │     ││    │└──────────────────────────────────── "(" · punctuation             in Program › Statement › ArgList
+   │   │     ││    └───────────────────────────────────── MethodName · propertyName     in Program › Statement
+   │   │     │└────────────────────────────────────────── "." · operator                in Program › Statement
+   │   │     └─────────────────────────────────────────── VariableName · variableName   in Program › Statement
+   │   └───────────────────────────────────────────────── FunctionName · variableName   in Program › Statement
+ 5 │ say $text ~~ m/ <-[\s \]]> ** 2..3 <+alpha -[aeiou]> <:Lu> <!before '='> /;
+   │ └─┤ └───┤ └┤ └┤ │││└┤│└┤││ └┤ │└┤│ ││└───┤ ││└───┤││ │└─┤│ ││└────┤ ││││ │└─ ";" · punctuation               in Program
+   │   │     │  │  │ │││ ││ │││  │ │ ││ ││    │ ││    │││ │  ││ ││     │ ││││ └── RegexEnd · string2              in Program › Statement › Regex
+   │   │     │  │  │ │││ ││ │││  │ │ ││ ││    │ ││    │││ │  ││ ││     │ │││└──── ">" · punctuation               in Program › Statement › Regex › RegexAssertion
+   │   │     │  │  │ │││ ││ │││  │ │ ││ ││    │ ││    │││ │  ││ ││     │ ││└───── StringEnd · string              in Program › Statement › Regex › RegexAssertion › String
+   │   │     │  │  │ │││ ││ │││  │ │ ││ ││    │ ││    │││ │  ││ ││     │ │└────── StringContent · string          in Program › Statement › Regex › RegexAssertion › String
+   │   │     │  │  │ │││ ││ │││  │ │ ││ ││    │ ││    │││ │  ││ ││     │ └─────── StringStart · string            in Program › Statement › Regex › RegexAssertion › String
+   │   │     │  │  │ │││ ││ │││  │ │ ││ ││    │ ││    │││ │  ││ ││     └───────── AssertionName · variableName    in Program › Statement › Regex › RegexAssertion
+   │   │     │  │  │ │││ ││ │││  │ │ ││ ││    │ ││    │││ │  ││ │└─────────────── RegexOperator · operator        in Program › Statement › Regex › RegexAssertion
+   │   │     │  │  │ │││ ││ │││  │ │ ││ ││    │ ││    │││ │  ││ └──────────────── "<" · punctuation               in Program › Statement › Regex › RegexAssertion
+   │   │     │  │  │ │││ ││ │││  │ │ ││ ││    │ ││    │││ │  │└────────────────── ">" · punctuation               in Program › Statement › Regex › RegexAssertion
+   │   │     │  │  │ │││ ││ │││  │ │ ││ ││    │ ││    │││ │  └─────────────────── CharacterProperty · className   in Program › Statement › Regex › RegexAssertion
+   │   │     │  │  │ │││ ││ │││  │ │ ││ ││    │ ││    │││ └────────────────────── "<" · punctuation               in Program › Statement › Regex › RegexAssertion
+   │   │     │  │  │ │││ ││ │││  │ │ ││ ││    │ ││    ││└──────────────────────── ">" · punctuation               in Program › Statement › Regex › RegexAssertion
+   │   │     │  │  │ │││ ││ │││  │ │ ││ ││    │ ││    │└───────────────────────── "]" · punctuation               in Program › Statement › Regex › RegexAssertion › CharacterClass
+   │   │     │  │  │ │││ ││ │││  │ │ ││ ││    │ ││    └────────────────────────── ClassContent · string2          in Program › Statement › Regex › RegexAssertion › CharacterClass
+   │   │     │  │  │ │││ ││ │││  │ │ ││ ││    │ │└─────────────────────────────── "[" · punctuation               in Program › Statement › Regex › RegexAssertion › CharacterClass
+   │   │     │  │  │ │││ ││ │││  │ │ ││ ││    │ └──────────────────────────────── RegexOperator · operator        in Program › Statement › Regex › RegexAssertion
+   │   │     │  │  │ │││ ││ │││  │ │ ││ ││    └────────────────────────────────── AssertionName · variableName    in Program › Statement › Regex › RegexAssertion
+   │   │     │  │  │ │││ ││ │││  │ │ ││ │└─────────────────────────────────────── RegexOperator · operator        in Program › Statement › Regex › RegexAssertion
+   │   │     │  │  │ │││ ││ │││  │ │ ││ └──────────────────────────────────────── "<" · punctuation               in Program › Statement › Regex › RegexAssertion
+   │   │     │  │  │ │││ ││ │││  │ │ │└────────────────────────────────────────── Number · number                 in Program › Statement › Regex
+   │   │     │  │  │ │││ ││ │││  │ │ └─────────────────────────────────────────── RegexOperator · operator        in Program › Statement › Regex
+   │   │     │  │  │ │││ ││ │││  │ └───────────────────────────────────────────── Number · number                 in Program › Statement › Regex
+   │   │     │  │  │ │││ ││ │││  └─────────────────────────────────────────────── RegexOperator · operator        in Program › Statement › Regex
+   │   │     │  │  │ │││ ││ ││└────────────────────────────────────────────────── ">" · punctuation               in Program › Statement › Regex › RegexAssertion
+   │   │     │  │  │ │││ ││ │└─────────────────────────────────────────────────── "]" · punctuation               in Program › Statement › Regex › RegexAssertion › CharacterClass
+   │   │     │  │  │ │││ ││ └──────────────────────────────────────────────────── Escape · string2                in Program › Statement › Regex › RegexAssertion › CharacterClass
+   │   │     │  │  │ │││ │└────────────────────────────────────────────────────── ClassContent · string2          in Program › Statement › Regex › RegexAssertion › CharacterClass
+   │   │     │  │  │ │││ └─────────────────────────────────────────────────────── Escape · string2                in Program › Statement › Regex › RegexAssertion › CharacterClass
+   │   │     │  │  │ ││└───────────────────────────────────────────────────────── "[" · punctuation               in Program › Statement › Regex › RegexAssertion › CharacterClass
+   │   │     │  │  │ │└────────────────────────────────────────────────────────── RegexOperator · operator        in Program › Statement › Regex › RegexAssertion
+   │   │     │  │  │ └─────────────────────────────────────────────────────────── "<" · punctuation               in Program › Statement › Regex › RegexAssertion
+   │   │     │  │  └───────────────────────────────────────────────────────────── RegexStart · string2            in Program › Statement › Regex
+   │   │     │  └──────────────────────────────────────────────────────────────── Operator · operator             in Program › Statement
+   │   │     └─────────────────────────────────────────────────────────────────── VariableName · variableName     in Program › Statement
+   │   └───────────────────────────────────────────────────────────────────────── FunctionName · variableName     in Program › Statement
+ 6 │ say $text ~~ / <ident> '.' .*? <.ws> <?{ $0 > 1 }> { say $/ } $$ /;
+   │ └─┤ └───┤ └┤ │ │└───┤│ │││ │└┤ ││└┤│ │││ └┤ │ │ ││ │ └─┤ └┤ │ └┤ │└─ ";" · punctuation                 in Program
+   │   │     │  │ │ │    ││ │││ │ │ ││ ││ │││  │ │ │ ││ │   │  │ │  │ └── RegexEnd · string2                in Program › Statement › Regex
+   │   │     │  │ │ │    ││ │││ │ │ ││ ││ │││  │ │ │ ││ │   │  │ │  └──── RegexOperator · operator          in Program › Statement › Regex
+   │   │     │  │ │ │    ││ │││ │ │ ││ ││ │││  │ │ │ ││ │   │  │ └─────── "}" · punctuation                 in Program › Statement › Regex › Block
+   │   │     │  │ │ │    ││ │││ │ │ ││ ││ │││  │ │ │ ││ │   │  └───────── SpecialVariable · variableName2   in Program › Statement › Regex › Block › Statement
+   │   │     │  │ │ │    ││ │││ │ │ ││ ││ │││  │ │ │ ││ │   └──────────── FunctionName · variableName       in Program › Statement › Regex › Block › Statement
+   │   │     │  │ │ │    ││ │││ │ │ ││ ││ │││  │ │ │ ││ └──────────────── "{" · punctuation                 in Program › Statement › Regex › Block
+   │   │     │  │ │ │    ││ │││ │ │ ││ ││ │││  │ │ │ │└────────────────── ">" · punctuation                 in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │    ││ │││ │ │ ││ ││ │││  │ │ │ └─────────────────── "}" · punctuation                 in Program › Statement › Regex › RegexAssertion › Block
+   │   │     │  │ │ │    ││ │││ │ │ ││ ││ │││  │ │ └───────────────────── Number · number                   in Program › Statement › Regex › RegexAssertion › Block › Statement
+   │   │     │  │ │ │    ││ │││ │ │ ││ ││ │││  │ └─────────────────────── Operator · operator               in Program › Statement › Regex › RegexAssertion › Block › Statement
+   │   │     │  │ │ │    ││ │││ │ │ ││ ││ │││  └───────────────────────── SpecialVariable · variableName2   in Program › Statement › Regex › RegexAssertion › Block › Statement
+   │   │     │  │ │ │    ││ │││ │ │ ││ ││ ││└──────────────────────────── "{" · punctuation                 in Program › Statement › Regex › RegexAssertion › Block
+   │   │     │  │ │ │    ││ │││ │ │ ││ ││ │└───────────────────────────── RegexOperator · operator          in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │    ││ │││ │ │ ││ ││ └────────────────────────────── "<" · punctuation                 in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │    ││ │││ │ │ ││ │└──────────────────────────────── ">" · punctuation                 in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │    ││ │││ │ │ ││ └───────────────────────────────── AssertionName · variableName      in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │    ││ │││ │ │ │└─────────────────────────────────── RegexOperator · operator          in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │    ││ │││ │ │ └──────────────────────────────────── "<" · punctuation                 in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │    ││ │││ │ └────────────────────────────────────── RegexOperator · operator          in Program › Statement › Regex
+   │   │     │  │ │ │    ││ │││ └──────────────────────────────────────── RegexOperator · operator          in Program › Statement › Regex
+   │   │     │  │ │ │    ││ ││└────────────────────────────────────────── StringEnd · string                in Program › Statement › Regex › String
+   │   │     │  │ │ │    ││ │└─────────────────────────────────────────── StringContent · string            in Program › Statement › Regex › String
+   │   │     │  │ │ │    ││ └──────────────────────────────────────────── StringStart · string              in Program › Statement › Regex › String
+   │   │     │  │ │ │    │└────────────────────────────────────────────── ">" · punctuation                 in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │    └─────────────────────────────────────────────── AssertionName · variableName      in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ └──────────────────────────────────────────────────── "<" · punctuation                 in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ └────────────────────────────────────────────────────── RegexStart · string2              in Program › Statement › Regex
+   │   │     │  └──────────────────────────────────────────────────────── Operator · operator               in Program › Statement
+   │   │     └─────────────────────────────────────────────────────────── VariableName · variableName       in Program › Statement
+   │   └───────────────────────────────────────────────────────────────── FunctionName · variableName       in Program › Statement
+ 7 │ say $text ~~ / :my $x = 5; <$text> || "q $x" && . <( \w )> <name=.ident> /;
+   │ └─┤ └───┤ └┤ │ │└┤ └┤ │ ││ │└───┤│ └┤ │└┤└┤│ └┤ │ └┤ └┤ └┤ │└──┤││└───┤│ │└─ ";" · punctuation              in Program
+   │   │     │  │ │ │ │  │ │ ││ │    ││  │ │ │ ││  │ │  │  │  │ │   │││    ││ └── RegexEnd · string2             in Program › Statement › Regex
+   │   │     │  │ │ │ │  │ │ ││ │    ││  │ │ │ ││  │ │  │  │  │ │   │││    │└──── ">" · punctuation              in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││ │    ││  │ │ │ ││  │ │  │  │  │ │   │││    └───── AssertionName · variableName   in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││ │    ││  │ │ │ ││  │ │  │  │  │ │   ││└────────── RegexOperator · operator       in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││ │    ││  │ │ │ ││  │ │  │  │  │ │   │└─────────── RegexOperator · operator       in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││ │    ││  │ │ │ ││  │ │  │  │  │ │   └──────────── AssertionName · variableName   in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││ │    ││  │ │ │ ││  │ │  │  │  │ └──────────────── "<" · punctuation              in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││ │    ││  │ │ │ ││  │ │  │  │  └────────────────── RegexOperator · operator       in Program › Statement › Regex
+   │   │     │  │ │ │ │  │ │ ││ │    ││  │ │ │ ││  │ │  │  └───────────────────── Escape · string2               in Program › Statement › Regex
+   │   │     │  │ │ │ │  │ │ ││ │    ││  │ │ │ ││  │ │  └──────────────────────── RegexOperator · operator       in Program › Statement › Regex
+   │   │     │  │ │ │ │  │ │ ││ │    ││  │ │ │ ││  │ └─────────────────────────── RegexOperator · operator       in Program › Statement › Regex
+   │   │     │  │ │ │ │  │ │ ││ │    ││  │ │ │ ││  └───────────────────────────── RegexOperator · operator       in Program › Statement › Regex
+   │   │     │  │ │ │ │  │ │ ││ │    ││  │ │ │ │└──────────────────────────────── StringEnd · string             in Program › Statement › Regex › String
+   │   │     │  │ │ │ │  │ │ ││ │    ││  │ │ │ └───────────────────────────────── VariableName · variableName    in Program › Statement › Regex › String
+   │   │     │  │ │ │ │  │ │ ││ │    ││  │ │ └─────────────────────────────────── StringContent · string         in Program › Statement › Regex › String
+   │   │     │  │ │ │ │  │ │ ││ │    ││  │ └───────────────────────────────────── StringStart · string           in Program › Statement › Regex › String
+   │   │     │  │ │ │ │  │ │ ││ │    ││  └─────────────────────────────────────── RegexOperator · operator       in Program › Statement › Regex
+   │   │     │  │ │ │ │  │ │ ││ │    │└────────────────────────────────────────── ">" · punctuation              in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││ │    └─────────────────────────────────────────── VariableName · variableName    in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││ └──────────────────────────────────────────────── "<" · punctuation              in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ │└────────────────────────────────────────────────── ";" · punctuation              in Program › Statement › Regex › RegexStatement
+   │   │     │  │ │ │ │  │ │ └─────────────────────────────────────────────────── Number · number                in Program › Statement › Regex › RegexStatement
+   │   │     │  │ │ │ │  │ └───────────────────────────────────────────────────── Operator · operator            in Program › Statement › Regex › RegexStatement
+   │   │     │  │ │ │ │  └─────────────────────────────────────────────────────── VariableName · variableName    in Program › Statement › Regex › RegexStatement
+   │   │     │  │ │ │ └────────────────────────────────────────────────────────── Keyword · keyword              in Program › Statement › Regex › RegexStatement
+   │   │     │  │ │ └──────────────────────────────────────────────────────────── ":" · punctuation              in Program › Statement › Regex › RegexStatement
+   │   │     │  │ └────────────────────────────────────────────────────────────── RegexStart · string2           in Program › Statement › Regex
+   │   │     │  └──────────────────────────────────────────────────────────────── Operator · operator            in Program › Statement
+   │   │     └─────────────────────────────────────────────────────────────────── VariableName · variableName    in Program › Statement
+   │   └───────────────────────────────────────────────────────────────────────── FunctionName · variableName    in Program › Statement
+ 8 │ say $text ~~ / [ a || b ]+ %% \, <?after x \w> << \w+ >> <foo: $text, 1> /;
+   │ └─┤ └───┤ └┤ │ │ │ └┤ │ ││ └┤ └┤ ││└───┤ │ └┤│ └┤ └┤│ └┤ │└─┤│ └───┤│ ││ │└─ ";" · punctuation              in Program
+   │   │     │  │ │ │ │  │ │ ││  │  │ ││    │ │  ││  │  ││  │ │  ││     ││ ││ └── RegexEnd · string2             in Program › Statement › Regex
+   │   │     │  │ │ │ │  │ │ ││  │  │ ││    │ │  ││  │  ││  │ │  ││     ││ │└──── ">" · punctuation              in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││  │  │ ││    │ │  ││  │  ││  │ │  ││     ││ └───── Number · number                in Program › Statement › Regex › RegexAssertion › Statement
+   │   │     │  │ │ │ │  │ │ ││  │  │ ││    │ │  ││  │  ││  │ │  ││     │└─────── "," · punctuation              in Program › Statement › Regex › RegexAssertion › Statement
+   │   │     │  │ │ │ │  │ │ ││  │  │ ││    │ │  ││  │  ││  │ │  ││     └──────── VariableName · variableName    in Program › Statement › Regex › RegexAssertion › Statement
+   │   │     │  │ │ │ │  │ │ ││  │  │ ││    │ │  ││  │  ││  │ │  │└────────────── ":" · punctuation              in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││  │  │ ││    │ │  ││  │  ││  │ │  └─────────────── AssertionName · variableName   in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││  │  │ ││    │ │  ││  │  ││  │ └────────────────── "<" · punctuation              in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││  │  │ ││    │ │  ││  │  ││  └──────────────────── RegexOperator · operator       in Program › Statement › Regex
+   │   │     │  │ │ │ │  │ │ ││  │  │ ││    │ │  ││  │  │└─────────────────────── RegexOperator · operator       in Program › Statement › Regex
+   │   │     │  │ │ │ │  │ │ ││  │  │ ││    │ │  ││  │  └──────────────────────── Escape · string2               in Program › Statement › Regex
+   │   │     │  │ │ │ │  │ │ ││  │  │ ││    │ │  ││  └─────────────────────────── RegexOperator · operator       in Program › Statement › Regex
+   │   │     │  │ │ │ │  │ │ ││  │  │ ││    │ │  │└────────────────────────────── ">" · punctuation              in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││  │  │ ││    │ │  └─────────────────────────────── Escape · string2               in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││  │  │ ││    │ └────────────────────────────────── RegexText · string2            in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││  │  │ ││    └──────────────────────────────────── AssertionName · variableName   in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││  │  │ │└───────────────────────────────────────── RegexOperator · operator       in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││  │  │ └────────────────────────────────────────── "<" · punctuation              in Program › Statement › Regex › RegexAssertion
+   │   │     │  │ │ │ │  │ │ ││  │  └──────────────────────────────────────────── Escape · string2               in Program › Statement › Regex
+   │   │     │  │ │ │ │  │ │ ││  └─────────────────────────────────────────────── RegexOperator · operator       in Program › Statement › Regex
+   │   │     │  │ │ │ │  │ │ │└────────────────────────────────────────────────── RegexOperator · operator       in Program › Statement › Regex
+   │   │     │  │ │ │ │  │ │ └─────────────────────────────────────────────────── "]" · punctuation              in Program › Statement › Regex › RegexGroup
+   │   │     │  │ │ │ │  │ └───────────────────────────────────────────────────── RegexText · string2            in Program › Statement › Regex › RegexGroup
+   │   │     │  │ │ │ │  └─────────────────────────────────────────────────────── RegexOperator · operator       in Program › Statement › Regex › RegexGroup
+   │   │     │  │ │ │ └────────────────────────────────────────────────────────── RegexText · string2            in Program › Statement › Regex › RegexGroup
+   │   │     │  │ │ └──────────────────────────────────────────────────────────── "[" · punctuation              in Program › Statement › Regex › RegexGroup
+   │   │     │  │ └────────────────────────────────────────────────────────────── RegexStart · string2           in Program › Statement › Regex
+   │   │     │  └──────────────────────────────────────────────────────────────── Operator · operator            in Program › Statement
+   │   │     └─────────────────────────────────────────────────────────────────── VariableName · variableName    in Program › Statement
+   │   └───────────────────────────────────────────────────────────────────────── FunctionName · variableName    in Program › Statement
+ 9 │ $text ~~ s/ key /name $0 { 1 + 1 }/;
+   │ └───┤ └┤ └┤ └─┤ │└───┤└┤││ │ │ │ ││└─ ";" · punctuation                 in Program
+   │     │  │  │   │ │    │ │││ │ │ │ │└── StringEnd · string                in Program › Statement › Substitution
+   │     │  │  │   │ │    │ │││ │ │ │ └─── "}" · punctuation                 in Program › Statement › Substitution › Interpolation
+   │     │  │  │   │ │    │ │││ │ │ └───── Number · number                   in Program › Statement › Substitution › Interpolation › Statement
+   │     │  │  │   │ │    │ │││ │ └─────── Operator · operator               in Program › Statement › Substitution › Interpolation › Statement
+   │     │  │  │   │ │    │ │││ └───────── Number · number                   in Program › Statement › Substitution › Interpolation › Statement
+   │     │  │  │   │ │    │ ││└─────────── "{" · punctuation                 in Program › Statement › Substitution › Interpolation
+   │     │  │  │   │ │    │ │└──────────── StringContent · string            in Program › Statement › Substitution
+   │     │  │  │   │ │    │ └───────────── SpecialVariable · variableName2   in Program › Statement › Substitution
+   │     │  │  │   │ │    └─────────────── StringContent · string            in Program › Statement › Substitution
+   │     │  │  │   │ └──────────────────── RegexMiddle · string2             in Program › Statement › Substitution
+   │     │  │  │   └────────────────────── RegexText · string2               in Program › Statement › Substitution
+   │     │  │  └────────────────────────── RegexStart · string2              in Program › Statement › Substitution
+   │     │  └───────────────────────────── Operator · operator               in Program › Statement
+   │     └──────────────────────────────── VariableName · variableName       in Program › Statement
+10 │ $text ~~ s:g[ \s+ ] = '-';
+   │ └───┤ └┤ └──┤ └┤│ │ │ │││└─ ";" · punctuation             in Program
+   │     │  │    │  ││ │ │ ││└── StringEnd · string            in Program › Statement › String
+   │     │  │    │  ││ │ │ │└─── StringContent · string        in Program › Statement › String
+   │     │  │    │  ││ │ │ └──── StringStart · string          in Program › Statement › String
+   │     │  │    │  ││ │ └────── Operator · operator           in Program › Statement
+   │     │  │    │  ││ └──────── RegexEnd · string2            in Program › Statement › Substitution
+   │     │  │    │  │└────────── RegexOperator · operator      in Program › Statement › Substitution
+   │     │  │    │  └─────────── Escape · string2              in Program › Statement › Substitution
+   │     │  │    └────────────── RegexStart · string2          in Program › Statement › Substitution
+   │     │  └─────────────────── Operator · operator           in Program › Statement
+   │     └────────────────────── VariableName · variableName   in Program › Statement
+11 │ $text ~~ tr/a..z/A..Z/;
+   │ └───┤ └┤ └─┤└──┤│└──┤│└─ ";" · punctuation             in Program
+   │     │  │   │   ││   │└── StringEnd · string            in Program › Statement › Transliteration
+   │     │  │   │   ││   └─── StringContent · string        in Program › Statement › Transliteration
+   │     │  │   │   │└─────── StringMiddle · string         in Program › Statement › Transliteration
+   │     │  │   │   └──────── StringContent · string        in Program › Statement › Transliteration
+   │     │  │   └──────────── StringStart · string          in Program › Statement › Transliteration
+   │     │  └──────────────── Operator · operator           in Program › Statement
+   │     └─────────────────── VariableName · variableName   in Program › Statement
+12 │ say S:2nd/a/b/ given $text;
+   │ └─┤ └────┤││││ └───┤ └───┤└─ ";" · punctuation             in Program
+   │   │      │││││     │     └── VariableName · variableName   in Program › Statement
+   │   │      │││││     └──────── ControlKeyword · keyword      in Program › Statement
+   │   │      ││││└────────────── StringEnd · string            in Program › Statement › Substitution
+   │   │      │││└─────────────── StringContent · string        in Program › Statement › Substitution
+   │   │      ││└──────────────── RegexMiddle · string2         in Program › Statement › Substitution
+   │   │      │└───────────────── RegexText · string2           in Program › Statement › Substitution
+   │   │      └────────────────── RegexStart · string2          in Program › Statement › Substitution
+   │   └───────────────────────── FunctionName · variableName   in Program › Statement
+13 │ say 10 / 2, (4) / 2, $text.chars / 2;
+   │ └─┤ └┤ │ ││ │││ │ ││ └───┤│└───┤ │ │└─ ";" · punctuation             in Program
+   │   │  │ │ ││ │││ │ ││     ││    │ │ └── Number · number               in Program › Statement
+   │   │  │ │ ││ │││ │ ││     ││    │ └──── Operator · operator           in Program › Statement
+   │   │  │ │ ││ │││ │ ││     ││    └────── MethodName · propertyName     in Program › Statement
+   │   │  │ │ ││ │││ │ ││     │└─────────── "." · operator                in Program › Statement
+   │   │  │ │ ││ │││ │ ││     └──────────── VariableName · variableName   in Program › Statement
+   │   │  │ │ ││ │││ │ │└────────────────── "," · punctuation             in Program › Statement
+   │   │  │ │ ││ │││ │ └─────────────────── Number · number               in Program › Statement
+   │   │  │ │ ││ │││ └───────────────────── Operator · operator           in Program › Statement
+   │   │  │ │ ││ ││└─────────────────────── ")" · punctuation             in Program › Statement › ParenthesizedExpression
+   │   │  │ │ ││ │└──────────────────────── Number · number               in Program › Statement › ParenthesizedExpression › Statement
+   │   │  │ │ ││ └───────────────────────── "(" · punctuation             in Program › Statement › ParenthesizedExpression
+   │   │  │ │ │└─────────────────────────── "," · punctuation             in Program › Statement
+   │   │  │ │ └──────────────────────────── Number · number               in Program › Statement
+   │   │  │ └────────────────────────────── Operator · operator           in Program › Statement
+   │   │  └──────────────────────────────── Number · number               in Program › Statement
+   │   └─────────────────────────────────── FunctionName · variableName   in Program › Statement
+14 │ say $text ~~ m:sigspace/\d+ years/;
+   │ └─┤ └───┤ └┤ └─────────┤└┤│ └───┤│└─ ";" · punctuation             in Program
+   │   │     │  │           │ ││     │└── RegexEnd · string2            in Program › Statement › Regex
+   │   │     │  │           │ ││     └─── RegexText · string2           in Program › Statement › Regex
+   │   │     │  │           │ │└───────── RegexOperator · operator      in Program › Statement › Regex
+   │   │     │  │           │ └────────── Escape · string2              in Program › Statement › Regex
+   │   │     │  │           └──────────── RegexStart · string2          in Program › Statement › Regex
+   │   │     │  └──────────────────────── Operator · operator           in Program › Statement
+   │   │     └─────────────────────────── VariableName · variableName   in Program › Statement
+   │   └───────────────────────────────── FunctionName · variableName   in Program › Statement

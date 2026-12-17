@@ -1,0 +1,17 @@
+my ($a, $b, @x, @y) = 1, 2;
+say $a + $b * 3 ** 2 / 4 % 5 div 6 mod 7;
+say $a == $b || $a !== $b && !($a <=> $b);
+say $a eq 'x' ?? 'yes' !! 'no' if $a ~~ Int;
+say $a < $b, $a > $b, $a ≤ $b, $b ∈ @x, $a (elem) @y;
+$a += 1; $b ~= 'x'; $a //= 5; $a max= 3; $a++; --$b;
+say [+] @x; say [\*] 1..5; say [max] @x; say [Z~] @x, @y;
+say @x »+« @y, @x >>*>> 2, -« @x, @x».abs, @x>>.Str;
+say (@x Z @y), (@x Z=> @y), (@x X~ @y), $a R- $b, 1 !eq 2, 3 !%% 2;
+say (1 ... 10), (1 ...^ 5), 0 ..^ 3, ^5, (1 … *);
+say @x.map(* + 1), @x.grep: * %% 2;
+@x ==> map { $_ * 2 } ==> my @doubled;
+say ~$a, +$b, ?$a, so $a, not $b, |@x, $a ~ $b;
+say $a +& 1 +| 2 +^ 3 +< 4, $a ?| $b, 2², $a × $b ÷ 2;
+say "ab" x 3, 'a' xx 2, 'a' leg 'b', $a =:= $b, $a === $b;
+$a.=succ; @x.push: 1, 2;
+say $a andthen .so orelse 'none' and 1 or 0;
