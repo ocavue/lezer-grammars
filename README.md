@@ -148,6 +148,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/hurl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/hurl)
 - [`@lezer-grammars/hxml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/hxml)
 - [`@lezer-grammars/hy`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/hy)
+- [`@lezer-grammars/imba`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/imba)
 - [`@lezer-grammars/ini`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ini)
 - [`@lezer-grammars/java`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/java)
 - [`@lezer-grammars/javascript`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/javascript)

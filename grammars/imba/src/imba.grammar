@@ -1,0 +1,135 @@
+@precedence { nest @right, tail @left }
+
+@top Program { body }
+
+@context frames from "./tokens.ts"
+
+@skip { space | blankLine | continuation | softBreak | Comment }
+
+body { separator* (Statement separator+)* Statement? }
+separator { newline | semicolon }
+Statement { part+ }
+part { inline | Block }
+Block { indent body dedent }
+
+ClassBlock[@name=Block] { indent separator* (ClassStatement separator+)* ClassStatement? dedent }
+ClassStatement[@name=Statement] { (part | classMember)+ }
+classMember { memberKeyword | FieldName }
+
+group { separator* (groupItem separator+)* groupItem? }
+groupItem { part+ }
+objectBody { separator* (objectItem separator+)* objectItem? }
+objectItem { (part | memberKeyword)+ }
+
+inline {
+  atom | keyword | ternary | ClassDeclaration | MethodDeclaration | LoopExpression |
+  ImportDeclaration | ExportDeclaration | StyleRule | BlockParameters
+}
+keyword { Keyword | ControlKeyword | OperatorKeyword | doKeyword }
+ternary { question (!nest part)* (!nest ternaryColon (!nest part)*)? }
+ClassDeclaration { (classKeyword | extendKeyword) (!nest (inline | SuperName))* (!nest ClassBlock)? }
+MethodDeclaration { (methodKeyword (!nest DefinitionName)? | constructorKeyword) (!nest inline)* (!nest Block)? }
+BlockParameters { paramOpen (atom | keyword)* paramClose }
+LoopExpression { loopKeyword (!nest (part | guardKeyword))* }
+ImportDeclaration { importKeyword (!nest (part | fromKeyword))* }
+ExportDeclaration { exportKeyword (!nest (part | fromKeyword))* }
+
+atom {
+  VariableName | FunctionName | TypeName | PropertyName | PrivateName | MixinName | Self |
+  Boolean | Null | Number | Unit | Symbol | RegExp | String |
+  Decorator | EnvironmentFlag | ArgumentName | BlockReference | TypeAnnotation | TypeArguments |
+  ArithOp | CompareOp | LogicOp | AssignOp | Operator | 
+  dot | comma | colon |
+  Tag | ParenthesizedExpression | ArgList | ArrayExpression | IndexExpression | ObjectExpression
+}
+
+ParenthesizedExpression { parenOpen group parenClose }
+ArgList { callOpen group parenClose }
+ArrayExpression { bracketOpen group bracketClose }
+IndexExpression { indexOpen group bracketClose }
+ObjectExpression { braceOpen objectBody braceClose }
+Interpolation { interpolationOpen group braceClose }
+
+StyleRule {
+  (styleKeyword (!nest Selector)? | MixinSelector) (!nest (styleItem | StyleBlock))*
+}
+StyleBlock[@name=Block] { indent separator* (styleStatement separator+)* styleStatement? dedent }
+styleStatement { StyleRuleInner | styleItem (styleItem | StyleBlock)* }
+StyleRuleInner[@name=StyleRule] { Selector (styleItem | StyleBlock)* }
+styleItem {
+  StyleName | StyleModifier | styleColon | styleAssign | ValueName | StyleVariable | StyleFunction | Number | Unit |
+  ColorLiteral | URL | StyleOperator | CompareOp | comma | String | Interpolation | StyleParens
+}
+StyleParens[@name=ParenthesizedExpression] { styleParen (styleItem | separator)* parenClose }
+InlineStyle { styleOpen (styleItem | semicolon)* bracketClose }
+
+@skip {} {
+  String {
+    singleQuote (singleText | Escape)* endQuote |
+    doubleQuote (doubleText | Escape | Interpolation)* endQuote |
+    backtick (templateText | Escape | Interpolation)* endQuote |
+    tripleSingle tripleSingleText* endQuote |
+    tripleDouble (tripleDoubleText | Escape | Interpolation)* endQuote
+  }
+  Tag { tagOpen tagItem* tagClose }
+  tagItem {
+    tagSpace | tagComment | TagName | Self | Reference | ClassName | IdName | MixinName | tagPart |
+    Attribute | EventHandler | InlineStyle | AttributeValue
+  }
+  tagPart { Interpolation | ArgList }
+  Attribute { AttributeName }
+  EventHandler { EventName (!nest (Modifier | tagPart))* }
+  AttributeValue { tagAssign atom* valueEnd }
+  Selector { selectorToken selectorPart* selectorEnd }
+  MixinSelector[@name=Selector] { mixinStart selectorPart* selectorEnd }
+  selectorPart { selectorSpace | selectorToken | String }
+  selectorToken {
+    TagName | ClassName | IdName | PseudoClassName | MixinName | Reference | NestingSelector | Combinator |
+    selectorComma | selectorGroup
+  }
+  selectorGroup {
+    selectorParen selectorPart* parenClose |
+    selectorBracket (AttributeName | selectorSpace | selectorOperator | ValueName | String)* bracketClose
+  }
+}
+
+@external tokens tokens from "./tokens.ts" {
+  newline, indent, dedent, blankLine, continuation, softBreak, Comment,
+  semicolon[@name=";"], comma[@name=","], dot[@name="."],
+  parenOpen[@name="("], callOpen[@name="("], parenClose[@name=")"],
+  bracketOpen[@name="["], indexOpen[@name="["], bracketClose[@name="]"],
+  braceOpen[@name="{"], interpolationOpen[@name="{"], braceClose[@name="}"],
+  colon[@name=":"], question[@name="?"], ternaryColon[@name=":"],
+
+  VariableName, FunctionName, TypeName, SuperName[@name=TypeName], PropertyName, FieldName[@name=PropertyDefinition], DefinitionName[@name=FunctionName],
+  PrivateName, MixinName, mixinStart[@name=MixinName],
+  Self, Boolean, Null, Number, Unit, Symbol, RegExp, Decorator, EnvironmentFlag, ArgumentName,
+  BlockReference, TypeAnnotation, TypeArguments,
+  ArithOp, CompareOp, LogicOp, AssignOp, Operator, paramOpen[@name="|"], paramClose[@name="|"],
+
+  Keyword, ControlKeyword, OperatorKeyword, doKeyword[@name=ControlKeyword], memberKeyword[@name=Keyword],
+  classKeyword[@name=Keyword], extendKeyword[@name=Keyword], methodKeyword[@name=Keyword],
+  constructorKeyword[@name=Keyword],
+  loopKeyword[@name=ControlKeyword], guardKeyword[@name=ControlKeyword],
+  importKeyword[@name=Keyword], exportKeyword[@name=Keyword], fromKeyword[@name=Keyword],
+  styleKeyword[@name=Keyword],
+
+  singleQuote[@name=Quote], doubleQuote[@name=Quote], backtick[@name=Quote],
+  tripleSingle[@name=Quote], tripleDouble[@name=Quote], endQuote[@name=Quote],
+  singleText[@name=StringContent], doubleText[@name=StringContent], templateText[@name=StringContent],
+  tripleSingleText[@name=StringContent], tripleDoubleText[@name=StringContent], Escape,
+
+  tagOpen[@name="<"], tagClose[@name=">"], tagSpace, tagComment[@name=Comment], tagAssign[@name=AssignOp], valueEnd,
+  TagName, Reference, ClassName, IdName, AttributeName, EventName, Modifier,
+
+  selectorSpace, selectorEnd, PseudoClassName, NestingSelector, Combinator, selectorComma[@name=","],
+  selectorParen[@name="("], selectorBracket[@name="["], selectorOperator[@name=CompareOp],
+
+  styleOpen[@name="["], styleParen[@name="("], StyleName[@name=PropertyName], StyleModifier[@name=Modifier], styleColon[@name=":"],
+  styleAssign[@name=AssignOp], ValueName, StyleVariable[@name=VariableName], StyleFunction[@name=FunctionName], ColorLiteral, URL,
+  StyleOperator[@name=ArithOp]
+}
+
+@tokens { space { $[ \t\r\u{B}\u{C}\u{A0}\u{FEFF}]+ } }
+
+@external propSource imbaHighlighting from "./highlight.ts"
