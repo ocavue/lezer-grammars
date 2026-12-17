@@ -1,0 +1,85 @@
+ 1 │ const BAD: u32 = ;
+   │ └───┤ └─┤│ └─┤ │ └─ ";" · punctuation                      in Program › ConstDeclaration
+   │     │   ││   │ │ └─ ⚠                                      in Program › ConstDeclaration › Path › VariableName
+   │     │   ││   │ └─── "=" · operator                         in Program › ConstDeclaration
+   │     │   ││   └───── TypeName · typeName                    in Program › ConstDeclaration › TypePath
+   │     │   │└───────── ":" · punctuation                      in Program › ConstDeclaration
+   │     │   └────────── Definition · variableName.definition   in Program › ConstDeclaration
+   │     └────────────── const · keyword                        in Program › ConstDeclaration
+ 2 │ const GOOD: u32 = 1;
+   │ └───┤ └──┤│ └─┤ │ │└─ ";" · punctuation                      in Program › ConstDeclaration
+   │     │    ││   │ │ └── Number · number                        in Program › ConstDeclaration
+   │     │    ││   │ └──── "=" · operator                         in Program › ConstDeclaration
+   │     │    ││   └────── TypeName · typeName                    in Program › ConstDeclaration › TypePath
+   │     │    │└────────── ":" · punctuation                      in Program › ConstDeclaration
+   │     │    └─────────── Definition · variableName.definition   in Program › ConstDeclaration
+   │     └──────────────── const · keyword                        in Program › ConstDeclaration
+ 3 │ fn repair() {
+   │ └┤ └────┤││ └─ "{" · punctuation                      in Program › FunctionDeclaration › Block
+   │  │      ││└─── ")" · punctuation                      in Program › FunctionDeclaration › ParameterList
+   │  │      │└──── "(" · punctuation                      in Program › FunctionDeclaration › ParameterList
+   │  │      └───── Definition · variableName.definition   in Program › FunctionDeclaration
+   │  └──────────── fn · keyword                           in Program › FunctionDeclaration
+ 4 │     let a = ;
+   │     └─┤ │ │ └─ ";" · punctuation             in Program › FunctionDeclaration › Block › LetStatement
+   │       │ │ │ └─ ⚠                             in Program › FunctionDeclaration › Block › LetStatement › Path › VariableName
+   │       │ │ └─── "=" · operator                in Program › FunctionDeclaration › Block › LetStatement
+   │       │ └───── VariableName · variableName   in Program › FunctionDeclaration › Block › LetStatement › Pattern › Path
+   │       └─────── let · keyword                 in Program › FunctionDeclaration › Block › LetStatement
+ 5 │     let b = 2;
+   │     └─┤ │ │ │└─ ";" · punctuation             in Program › FunctionDeclaration › Block › LetStatement
+   │       │ │ │ └── Number · number               in Program › FunctionDeclaration › Block › LetStatement
+   │       │ │ └──── "=" · operator                in Program › FunctionDeclaration › Block › LetStatement
+   │       │ └────── VariableName · variableName   in Program › FunctionDeclaration › Block › LetStatement › Pattern › Path
+   │       └──────── let · keyword                 in Program › FunctionDeclaration › Block › LetStatement
+ 6 │     let c = b + ;
+   │     └─┤ │ │ │ │ └─ ";" · punctuation             in Program › FunctionDeclaration › Block › LetStatement
+   │       │ │ │ │ │ └─ ⚠                             in Program › FunctionDeclaration › Block › LetStatement › BinaryExpression
+   │       │ │ │ │ └─── "+" · operator                in Program › FunctionDeclaration › Block › LetStatement › BinaryExpression
+   │       │ │ │ └───── VariableName · variableName   in Program › FunctionDeclaration › Block › LetStatement › BinaryExpression › Path
+   │       │ │ └─────── "=" · operator                in Program › FunctionDeclaration › Block › LetStatement
+   │       │ └───────── VariableName · variableName   in Program › FunctionDeclaration › Block › LetStatement › Pattern › Path
+   │       └─────────── let · keyword                 in Program › FunctionDeclaration › Block › LetStatement
+ 7 │     consume(b);
+   │     └─────┤│││└─ ";" · punctuation             in Program › FunctionDeclaration › Block
+   │           │││└── ")" · punctuation             in Program › FunctionDeclaration › Block › CallExpression
+   │           ││└─── VariableName · variableName   in Program › FunctionDeclaration › Block › CallExpression › Argument › Path
+   │           │└──── "(" · punctuation             in Program › FunctionDeclaration › Block › CallExpression
+   │           └───── VariableName · variableName   in Program › FunctionDeclaration › Block › CallExpression › Path
+ 8 │ }
+   │ └─ "}" · punctuation
+   │    in Program › FunctionDeclaration › Block
+ 9 │ fn recover(x: u8) {
+   │ └┤ └─────┤│││ └┤│ └─ "{" · punctuation                      in Program › FunctionDeclaration › Block
+   │  │       ││││  │└─── ")" · punctuation                      in Program › FunctionDeclaration › ParameterList
+   │  │       ││││  └──── TypeName · typeName                    in Program › FunctionDeclaration › ParameterList › Parameter › TypePath
+   │  │       │││└─────── ":" · punctuation                      in Program › FunctionDeclaration › ParameterList › Parameter
+   │  │       ││└──────── Definition · variableName.definition   in Program › FunctionDeclaration › ParameterList › Parameter
+   │  │       │└───────── "(" · punctuation                      in Program › FunctionDeclaration › ParameterList
+   │  │       └────────── Definition · variableName.definition   in Program › FunctionDeclaration
+   │  └────────────────── fn · keyword                           in Program › FunctionDeclaration
+10 │     if let 0 | = x {}
+   │     └┤ └─┤ │ │ │ │ │└─ "}" · punctuation             in Program › FunctionDeclaration › Block › IfExpression › Block
+   │      │   │ │ │ │ │ └── "{" · punctuation             in Program › FunctionDeclaration › Block › IfExpression › Block
+   │      │   │ │ │ │ └──── VariableName · variableName   in Program › FunctionDeclaration › Block › IfExpression › LetCondition › Path
+   │      │   │ │ │ └────── "=" · operator                in Program › FunctionDeclaration › Block › IfExpression › LetCondition
+   │      │   │ │ │ └────── ⚠                             in Program › FunctionDeclaration › Block › IfExpression › LetCondition
+   │      │   │ │ └──────── "|" · operator                in Program › FunctionDeclaration › Block › IfExpression › LetCondition
+   │      │   │ └────────── Number · number               in Program › FunctionDeclaration › Block › IfExpression › LetCondition › Pattern
+   │      │   └──────────── let · keyword                 in Program › FunctionDeclaration › Block › IfExpression › LetCondition
+   │      └──────────────── if · keyword                  in Program › FunctionDeclaration › Block › IfExpression
+11 │     while let 0 | 1 = x { break; }
+   │     └───┤ └─┤ │ │ │ │ │ │ └───┤│ └─ "}" · punctuation             in Program › FunctionDeclaration › Block › WhileExpression › Block
+   │         │   │ │ │ │ │ │ │     │└─── ";" · punctuation             in Program › FunctionDeclaration › Block › WhileExpression › Block › BreakStatement
+   │         │   │ │ │ │ │ │ │     └──── break · keyword               in Program › FunctionDeclaration › Block › WhileExpression › Block › BreakStatement
+   │         │   │ │ │ │ │ │ └────────── "{" · punctuation             in Program › FunctionDeclaration › Block › WhileExpression › Block
+   │         │   │ │ │ │ │ └──────────── VariableName · variableName   in Program › FunctionDeclaration › Block › WhileExpression › LetCondition › Path
+   │         │   │ │ │ │ └────────────── "=" · operator                in Program › FunctionDeclaration › Block › WhileExpression › LetCondition
+   │         │   │ │ │ └──────────────── Number · number               in Program › FunctionDeclaration › Block › WhileExpression › LetCondition › Pattern
+   │         │   │ │ └────────────────── "|" · operator                in Program › FunctionDeclaration › Block › WhileExpression › LetCondition
+   │         │   │ └──────────────────── Number · number               in Program › FunctionDeclaration › Block › WhileExpression › LetCondition › Pattern
+   │         │   └────────────────────── let · keyword                 in Program › FunctionDeclaration › Block › WhileExpression › LetCondition
+   │         └────────────────────────── while · keyword               in Program › FunctionDeclaration › Block › WhileExpression
+12 │ }
+   │ └─ "}" · punctuation
+   │    in Program › FunctionDeclaration › Block
