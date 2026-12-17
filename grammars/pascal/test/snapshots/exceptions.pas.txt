@@ -1,0 +1,65 @@
+ 1 │ program Parse;
+   │ └─────┤ └───┤└─ ";" · punctuation
+   │       │     └── Namespace · namespace
+   │       └──────── ProgramKw · keyword
+   │                 in Document › Program
+ 2 │ {$mode objfpc}
+   │ └────────────┴─ Directive · meta
+   │                 in Document › Program
+ 3 │ uses SysUtils;
+   │ └──┤ └──────┤└─ ";" · punctuation
+   │    │        └── Namespace · namespace
+   │    └─────────── UsesKw · keyword
+   │                 in Document › Program › UsesClause
+ 4 │ begin
+   │ └───┴─ BeginKw · keyword
+   │        in Document › Program › Block
+ 5 │   try
+   │   └─┴─ TryKw · keyword
+   │        in Document › Program › Block › TryStatement
+ 6 │     try
+   │     └─┴─ TryKw · keyword
+   │          in Document › Program › Block › TryStatement › TryStatement
+ 7 │       WriteLn(StrToInt(ParamStr(1)))
+   │       └─────┤│└──────┤│└──────┤││││└─ ")" · punctuation             in Document › Program › Block › TryStatement › TryStatement › CallStatement › ArgumentList
+   │             ││       ││       ││││└── ")" · punctuation             in Document › Program › Block › TryStatement › TryStatement › CallStatement › ArgumentList › Argument › ArgumentList
+   │             ││       ││       │││└─── ")" · punctuation             in Document › Program › Block › TryStatement › TryStatement › CallStatement › ArgumentList › Argument › ArgumentList › Argument › ArgumentList
+   │             ││       ││       ││└──── Number · number               in Document › Program › Block › TryStatement › TryStatement › CallStatement › ArgumentList › Argument › ArgumentList › Argument › ArgumentList › Argument
+   │             ││       ││       │└───── "(" · punctuation             in Document › Program › Block › TryStatement › TryStatement › CallStatement › ArgumentList › Argument › ArgumentList › Argument › ArgumentList
+   │             ││       ││       └────── VariableName · variableName   in Document › Program › Block › TryStatement › TryStatement › CallStatement › ArgumentList › Argument › ArgumentList › Argument
+   │             ││       │└────────────── "(" · punctuation             in Document › Program › Block › TryStatement › TryStatement › CallStatement › ArgumentList › Argument › ArgumentList
+   │             ││       └─────────────── VariableName · variableName   in Document › Program › Block › TryStatement › TryStatement › CallStatement › ArgumentList › Argument
+   │             │└─────────────────────── "(" · punctuation             in Document › Program › Block › TryStatement › TryStatement › CallStatement › ArgumentList
+   │             └──────────────────────── VariableName · variableName   in Document › Program › Block › TryStatement › TryStatement › CallStatement
+ 8 │     except
+   │     └────┴─ ExceptKw · keyword
+   │             in Document › Program › Block › TryStatement › TryStatement
+ 9 │       on E: EConvertError do WriteLn(E.Message)
+   │       └┤ ││ └───────────┤ └┤ └─────┤│││└─────┤└─ ")" · punctuation                      in Document › Program › Block › TryStatement › TryStatement › Handler › CallStatement › ArgumentList
+   │        │ ││             │  │       ││││      └── Property · propertyName                in Document › Program › Block › TryStatement › TryStatement › Handler › CallStatement › ArgumentList › Argument › Member
+   │        │ ││             │  │       │││└───────── "." · punctuation                      in Document › Program › Block › TryStatement › TryStatement › Handler › CallStatement › ArgumentList › Argument › Member
+   │        │ ││             │  │       ││└────────── VariableName · variableName            in Document › Program › Block › TryStatement › TryStatement › Handler › CallStatement › ArgumentList › Argument
+   │        │ ││             │  │       │└─────────── "(" · punctuation                      in Document › Program › Block › TryStatement › TryStatement › Handler › CallStatement › ArgumentList
+   │        │ ││             │  │       └──────────── VariableName · variableName            in Document › Program › Block › TryStatement › TryStatement › Handler › CallStatement
+   │        │ ││             │  └──────────────────── DoKw · keyword                         in Document › Program › Block › TryStatement › TryStatement › Handler
+   │        │ ││             └─────────────────────── TypeName · typeName                    in Document › Program › Block › TryStatement › TryStatement › Handler
+   │        │ │└───────────────────────────────────── ":" · punctuation                      in Document › Program › Block › TryStatement › TryStatement › Handler
+   │        │ └────────────────────────────────────── Definition · variableName.definition   in Document › Program › Block › TryStatement › TryStatement › Handler
+   │        └──────────────────────────────────────── OnKw · keyword                         in Document › Program › Block › TryStatement › TryStatement › Handler
+10 │     end
+   │     └─┴─ EndKw · keyword
+   │          in Document › Program › Block › TryStatement › TryStatement
+11 │   finally
+   │   └─────┴─ FinallyKw · keyword
+   │            in Document › Program › Block › TryStatement
+12 │     Flush(Output)
+   │     └───┤│└────┤└─ ")" · punctuation             in Document › Program › Block › TryStatement › CallStatement › ArgumentList
+   │         ││     └── VariableName · variableName   in Document › Program › Block › TryStatement › CallStatement › ArgumentList › Argument
+   │         │└──────── "(" · punctuation             in Document › Program › Block › TryStatement › CallStatement › ArgumentList
+   │         └───────── VariableName · variableName   in Document › Program › Block › TryStatement › CallStatement
+13 │   end
+   │   └─┴─ EndKw · keyword
+   │        in Document › Program › Block › TryStatement
+14 │ end.
+   │ └─┤└─ "." · punctuation   in Document › Program
+   │   └── EndKw · keyword     in Document › Program › Block
