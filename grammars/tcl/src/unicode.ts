@@ -1,0 +1,11 @@
+export const HASH = 35
+export const OPEN = 123
+export const STAR = 42
+export const CLOSE = 125
+export const LF = 10
+export const BACKSLASH = 92
+export const SEMICOLON = 59
+export const BRACKET = 93
+export const SPACE = 32
+export const TAB = 9
+export const CR = 13

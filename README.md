@@ -198,6 +198,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/svelte`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/svelte)
 - [`@lezer-grammars/swift`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/swift)
 - [`@lezer-grammars/talonscript`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/talonscript)
+- [`@lezer-grammars/tcl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/tcl)
 - [`@lezer-grammars/toml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/toml)
 - [`@lezer-grammars/twig`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/twig)
 - [`@lezer-grammars/typst`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/typst)
