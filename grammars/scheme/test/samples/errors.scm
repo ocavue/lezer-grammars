@@ -1,0 +1,6 @@
+)
+(display "ok")
+(.)
+(define n 4)
+#u8(bad)
+(list n)
