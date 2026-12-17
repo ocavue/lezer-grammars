@@ -1,5 +1,6 @@
+import { trackNestingWith, type Nested } from '@lezer-grammars/nesting'
 import type { InputStream, Stack } from '@lezer/lr'
-import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
+import { type ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
@@ -684,20 +685,22 @@ function countRun(input: InputStream, offset: number, char: number): number {
   return length
 }
 
-export const rawStringContext: ContextTracker<RawFrame | null> =
-  new ContextTracker<RawFrame | null>({
-    start: null,
-    shift(context, term, _stack, input) {
-      if (term === terms.rawInterpolatedStart) {
-        const dollars = countRun(input, 0, DOLLAR)
-        return new RawFrame(dollars, countRun(input, dollars, DOUBLE_QUOTE), context)
-      }
-      if (term === terms.rawEnd) return context ? context.parent : null
-      return context
+export const rawStringContext: ContextTracker<Nested<RawFrame | null>> =
+  trackNestingWith<RawFrame | null>(
+    { openers: ['(', '[', '{', '?['], closers: [')', ']', '}'], recovery: true },
+    {
+      start: null,
+      shift(context, term, _stack, input) {
+        if (term === terms.rawInterpolatedStart) {
+          const dollars = countRun(input, 0, DOLLAR)
+          return new RawFrame(dollars, countRun(input, dollars, DOUBLE_QUOTE), context)
+        }
+        if (term === terms.rawEnd) return context ? context.parent : null
+        return context
+      },
+      hash: (context) => (context ? context.hash : 0),
     },
-    hash: (context) => (context ? context.hash : 0),
-    strict: false,
-  })
+  )
 
 export const rawStringTokenizer: ExternalTokenizer = new ExternalTokenizer((input) => {
   const dollars = countRun(input, 0, DOLLAR)
@@ -850,7 +853,7 @@ function formatSpecifier(input: InputStream, raw: boolean): void {
 }
 
 function currentFrame(stack: Stack): RawFrame | null {
-  return stack.context as RawFrame | null
+  return (stack.context as Nested<RawFrame | null>).value
 }
 
 export const stringTokenizer: ExternalTokenizer = new ExternalTokenizer(
