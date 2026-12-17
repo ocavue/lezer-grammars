@@ -28,7 +28,7 @@ TypeArguments { "<" list<Type> ">" }
 TypeName { name ~ref }
 Definition { name }
 VariableName { Trigger | name ~ref }
-Property { Access | name | New | Dml | Control | Modifier | Return | Switch | When | Else | If | For | While | Try | Catch | Throw | Do | Finally | InstanceOf }
+Property { Access | name | New | Merge | Upsert | Dml | Control | Modifier | Return | Switch | When | Else | If | For | While | Try | Catch | Throw | Do | Finally | InstanceOf }
 name { word | On | Timing | Select | Find }
 list<t> { t ("," t)* }
 
@@ -39,7 +39,7 @@ statement {
   SwitchStatement | ReturnStatement | ThrowStatement | DmlStatement |
   ControlStatement | RunAsStatement | ExpressionStatement
 }
-@precedence { otherwise }
+@precedence { bind, otherwise }
 IfStatement { If condition localItem (!otherwise Else localItem)? }
 condition { "(" expression ")" }
 ForStatement { For "(" (Modifier* Type Definition ":" expression |
@@ -53,13 +53,18 @@ WhenClause { When (Else | Type Definition | list<expression>) Block }
 ReturnStatement { Return expression? ";" }
 ThrowStatement { Throw expression ";" }
 ControlStatement { Control ";" }
-DmlStatement { Dml (Access VariableName)? expression VariableName? ";" }
+DmlStatement { (Dml access? expression | Upsert access? expression Field? | Merge access? MergeOperand MergeOperand) ";" }
+MergeOperand { expression }
+access { Access VariableName }
+Field { VariableName ("." Property)? }
 ExpressionStatement { expression ";" }
 RunAsStatement { value "." RunAs ArgumentList Block }
 
-expression { operand (binary operand | InstanceOf Type)* ("?" expression ":" expression)? }
+expression { operand (~merge continuation)* ("?" expression ":" expression)? ~merge }
+continuation { binary operand | InstanceOf Type }
 binary { Operator | "=" | "<" | ">" | ">" ">" ">"? | "<" "<" | "+" | "-" }
-operand { (Unary | "+" | "-" | UpdateOp | Cast)* value (Member | ArgumentList | Index | UpdateOp)* }
+operand { (Unary | "+" | "-" | UpdateOp | Cast)* value (~merge postfix)* ~merge }
+postfix { Member | ArgumentList | Index | UpdateOp }
 Cast { "(" Type ")" }
 value { ClassLiteral | VariableName | String | Number | Boolean | Null | ParenthesizedExpression | NewExpression | query }
 ClassLiteral { Type "." Class }
@@ -74,12 +79,13 @@ entry { expression ("=>" expression)? }
 query { SOQL | SOSL }
 SOQL { "[" Select queryPart+ From queryPart+ "]" }
 SOSL { "[" Find queryPart+ "]" }
-queryPart { QueryName | QueryKeyword | Number | String | Operator | "=" | "<" | ">" | "+" | "-" |
+queryPart { DateRange | DateLiteral | DateTimeLiteral | QueryName | QueryKeyword | Number | String | Operator | "=" | "<" | ">" | "+" | "-" |
   "." | "," | Bind | QueryGroup | Index }
+DateRange { RelativeDate ":" Number }
 QueryGroup { "(" (queryPart | From)* ")" }
-Bind { ":" (VariableName | Number | ParenthesizedExpression | NewExpression) }
+Bind { ":" (VariableName | Number | ParenthesizedExpression | NewExpression) (!bind postfix)* }
 
-@external specialize { queryWord } queryKeyword from "./tokens.ts" { QueryKeyword, From }
+@external specialize { queryWord } queryKeyword from "./tokens.ts" { QueryKeyword, From, RelativeDate }
 QueryName { queryWord }
 @external propSource apexHighlighting from "./highlight.ts"
 @skip {} { String { stringStart "'" } }
@@ -94,6 +100,10 @@ QueryName { queryWord }
   letter { $[a-zA-Z_$] }
   word { letter (letter | @digit)* }
   queryWord { letter (letter | @digit)* }
+  pair { @digit @digit }
+  DateLiteral { pair pair "-" pair "-" pair }
+  DateTimeLiteral { DateLiteral $[tT] pair ":" pair ":" pair ("." @digit+)? ($[zZ] | $[+\-] pair (":"? pair)?) }
+  @precedence { DateTimeLiteral, DateLiteral, Number }
   Number { (@digit+ ("." @digit+)? | "." @digit+) ($[eE] $[+\-]? @digit+)? $[lLdD]? }
   Operator { $[*/&|^] | $[=!<>+\-*/&|^] "=" | "===" | "!==" | "&&" | "||" | "??" | "<<" "=" | ">>" "=" | ">>>" "=" | "<>" }
   Unary { "!" | "~" }
@@ -104,5 +114,5 @@ QueryName { queryWord }
 }
 @detectDelim
 @external specialize { word } keyword from "./tokens.ts" {
-  RunAs, Class, Interface, Extends, Implements, Enum, Trigger, On, If, Else, For, While, Do, Try, Catch, Finally, Throw, Switch, When, Return, InstanceOf, New, Null, Select, Find, Modifier, Dml, Access, Timing, Control, Boolean
+  Merge, Upsert, RunAs, Class, Interface, Extends, Implements, Enum, Trigger, On, If, Else, For, While, Do, Try, Catch, Finally, Throw, Switch, When, Return, InstanceOf, New, Null, Select, Find, Modifier, Dml, Access, Timing, Control, Boolean
 }

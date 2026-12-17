@@ -48,8 +48,8 @@ const keywords = new Map<string, number>([
   ['update', terms.Dml],
   ['delete', terms.Dml],
   ['undelete', terms.Dml],
-  ['upsert', terms.Dml],
-  ['merge', terms.Dml],
+  ['upsert', terms.Upsert],
+  ['merge', terms.Merge],
   ['as', terms.Access],
   ['before', terms.Timing],
   ['after', terms.Timing],
@@ -70,8 +70,13 @@ const queryWords = new Set(
 )
 
 export function queryKeyword(value: unknown, _stack: unknown): number {
-  if (String(value).toLowerCase() === 'from') return terms.From
-  return queryWords.has(String(value).toLowerCase()) ? terms.QueryKeyword : -1
+  const word = String(value).toLowerCase()
+  if (word === 'from') return terms.From
+  if (
+    /^(?:last_n|next_n|n)_(?:days|weeks|months|(?:fiscal_)?(?:quarters|years))(?:_ago)?$/.test(word)
+  )
+    return terms.RelativeDate
+  return queryWords.has(word) ? terms.QueryKeyword : -1
 }
 
 export const depth: ContextTracker<number> = new ContextTracker<number>({
