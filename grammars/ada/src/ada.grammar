@@ -38,7 +38,7 @@ Subprogram {
   (Krenames Name | Kis (Kabstract | Kseparate | Knull | Box | Arguments | Instantiation | body) Aspects?)? ";"
 }
 specification { (Kprocedure | Kfunction) (path | String) Parameters? (Kreturn subtype)? }
-body { (declaration | Generic)* Kbegin handled finish }
+body[@dynamicPrecedence=10] { (declaration | Generic)* Kbegin handled finish }
 Parameters { "(" (Box | Parameter (";" Parameter)*) ")" }
 Parameter { definitions ":" Kaliased? Kin? Kout? subtype Initializer? }
 Initializer { Assign expression }
@@ -106,7 +106,7 @@ IfStatement {
 }
 LoopStatement { Kparallel? (Kwhile expression | Iterator)? Kloop statement* Kend Kloop VariableName? ";" }
 Iterator { Kfor Definition (Kin | Kof) Kreverse? range (Kwhen expression)? }
-CaseStatement { Kcase expression Kis CaseAlternative+ Kend Kcase ";" }
+CaseStatement[@dynamicPrecedence=-1] { Kcase expression Kis CaseAlternative+ Kend Kcase ";" }
 CaseAlternative { CaseChoices caseItem+ }
 CaseChoices { Kwhen choices Arrow }
 caseItem { statement }
@@ -131,7 +131,7 @@ relation { sum (CompareOp sum | Knot? Kin member (!membership "|" member)*)? }
 member { sum (!membership RangeOp sum)? }
 sum { AddOp? product ((AddOp | "&") product)* }
 product { factor ((MultiplyOp | Kmod | Krem) factor)* }
-factor { (Knot | Kabs)? primary (Power primary)? }
+factor[@inline] { (Knot | Kabs)? primary (Power primary)? }
 primary { Name | Number | Character | Knull | Kothers | "@" | Knew Name | Arguments | Aggregate }
 Name { (VariableName | String) (Selector | Attribute | Arguments | QualifiedExpression)* }
 Selector { "." (Property | Kall | String | Character) }
