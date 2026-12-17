@@ -207,13 +207,14 @@ export const trackContext: ContextTracker<Context> = new ContextTracker<Context>
     if (term === terms.HeredocEnd) return dropHeredoc(context)
     return context
   },
-  reuse: (context, node, _stack, input) => {
+  reuse: (context, node, stack, input) => {
+    const start = stack.pos - node.length
     node.iterate({
       enter: ({ type, from, to }) => {
         if (type.id === terms.HeredocMarker) {
           context = {
             ...context,
-            heredocs: [...context.heredocs, readHeredocMarker(input, from, to)],
+            heredocs: [...context.heredocs, readHeredocMarker(input, start + from, start + to)],
           }
         } else if (type.id === terms.HeredocEnd) {
           context = dropHeredoc(context)
