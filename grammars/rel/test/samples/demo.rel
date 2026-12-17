@@ -1,0 +1,21 @@
+// Track routes between stations.
+module network
+    def link = {
+        ("Harbor", "Market");
+        ("Market", "Hill");
+        ("Market", "Park");
+        ("Park", "Harbor")
+    }
+
+    def route = link
+    def route = link . route
+
+    def interchange(s) {
+        exists(a, b : link(s, a) and link(s, b) and a != b)
+    }
+end
+
+with network use route, interchange
+
+def output:reachable = route["Harbor"]
+def output:changes = interchange
