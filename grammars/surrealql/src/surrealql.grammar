@@ -15,16 +15,16 @@ item { FunctionKeyword | part | Select | Let | Relate | Define | Return }
 part { value | "," }
 value {
   name | RecordId | Parameter | FunctionName | LastIndex | Number | Duration | String | Bool | Null |
-  Keyword | TypeName | Operator | Range | "." | Projection | Colon | Lookup | CallExpression |
+  Keyword | TypeName | Operator | Range | Spread | "." | Projection | Colon | Lookup | CallExpression |
   Parens | Array | Object | Block
 }
 name { Identifier | QuotedIdentifier }
 RecordId { name !bind Colon (recordKey (!range rangeTail)? | rangeTail) }
 recordKey { RecordKey | Array | Object | Generator }
-rangeTail { !range Range (!range (Number | name | Array | Object))? }
+rangeTail { !range Range (joinedKey recordKey)? }
 Lookup { Arrow (RecordId | name | Parens | Wildcard | Array | Parameter | Keyword | TypeName) }
 CallExpression { (name | FunctionName | TypeName) !call Parens }
-Parens { "(" statements ")" }
+Parens { "(" Statement? ")" }
 Array { "[" item* "]" }
 Projection { "." !bind "{" projectionItem ("," projectionItem)* ","? "}" }
 projectionItem { Property | field+ }
@@ -38,6 +38,7 @@ Block { "{" Statement (";" Statement)* ";"? "}" }
   Select, Let, Relate, Define, Return, FunctionKeyword, Keyword, TypeName, Bool, Null
 }
 
+@external tokens rangeKey from "./tokens.ts" { joinedKey }
 @external tokens property from "./tokens.ts" { PropertyColon[@name=Colon] }
 
 @tokens {
@@ -53,9 +54,11 @@ Block { "{" Statement (";" Statement)* ";"? "}" }
   @precedence { Parameter, LastIndex }
   Parameter { "$" (word | quoted) }
   FunctionName { word ("::" word)+ }
-  RecordKey { $[a-zA-Z0-9_]+ | quoted }
+  RecordKey { $[a-zA-Z0-9_]+ | quoted | "-" digits | "u" ('"' uuid '"' | "'" uuid "'") }
+  uuid { $[a-fA-F0-9\-]+ }
   Generator { ("ulid" | "uuid" | "rand") "()" }
-  Range { ".." "="? }
+  Spread[@name=Operator] { "..." }
+  Range { ">"? ".." "="? }
   digits { @digit (@digit | "_")* }
   Number { digits ("." digits)? ($[eE] $[+\-]? digits)? ("f" | "dec")? }
   Duration { (digits ("ns" | "us" | "µs" | "ms" | $[smhdwy]))+ }
@@ -66,9 +69,9 @@ Block { "{" Statement (";" Statement)* ";"? "}" }
   Wildcard { "?" }
   Operator {
     $[+\-*/%=!?<>~&|^@×÷∈∉∋∌⊆⊇⊂⊃∪∩] "="? |
-    "==" | "!==" | "??" | "?:" | "&&" | "||" | "**" | "+?=" | "..." | "@@" | "!~" | "::"
+    "==" | "!==" | "??" | "?:" | "&&" | "||" | "**" | "+?=" | "@@" | "!~" | "::"
   }
-  @precedence { Comment, BlockComment, Arrow, Operator, Range, "." }
+  @precedence { Comment, BlockComment, Arrow, Spread, Range, Operator, "." }
   @precedence { Duration, Number }
   @precedence { String, FunctionName, Identifier }
   @precedence { Generator, RecordKey }

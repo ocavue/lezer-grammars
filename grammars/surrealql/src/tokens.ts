@@ -1,7 +1,7 @@
 import { ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { COLON } from './unicode.ts'
+import { COLON, DOT, EQUALS } from './unicode.ts'
 
 const words = new Map<string, number>([
   ['SELECT', terms.Select],
@@ -48,6 +48,17 @@ export const property: ExternalTokenizer = new ExternalTokenizer(
     if (input.next === COLON && input.peek(1) !== COLON && stack.canShift(terms.PropertyColon)) {
       input.advance()
       input.acceptToken(terms.PropertyColon)
+    }
+  },
+  { contextual: true },
+)
+
+export const rangeKey: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
+    const previous = input.peek(-1)
+    if (previous !== DOT && previous !== EQUALS) return
+    if (/[\w`⟨{[\-]/u.test(String.fromCharCode(input.next)) && stack.canShift(terms.joinedKey)) {
+      input.acceptToken(terms.joinedKey)
     }
   },
   { contextual: true },

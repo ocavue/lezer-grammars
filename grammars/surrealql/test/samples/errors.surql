@@ -2,3 +2,7 @@ RETURN ];
 RETURN gate:17;
 SELECT * FROM );
 LET $ok = true;
+RETURN (SELECT * FROM x;
+RETURN gate:1;
+RETURN (SELECT * FROM x; RETURN gate:2;);
+RETURN gate:3;
