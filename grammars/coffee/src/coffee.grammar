@@ -3,8 +3,9 @@
 
 @skip { space | Comment | LineContinuation }
 
-body { newline* (Statement newline+)* Statement? }
-Statement { (expression | LineComment) Block? }
+body { newline* (item newline+)* item? }
+item { Statement | LineComment }
+Statement { expression Block? }
 Block { indent body dedent }
 
 expression { AssignmentExpression | FunctionExpression | ForExpression | PropertyValue | sequence }
@@ -37,7 +38,7 @@ ObjectExpression { openBrace group closeBrace }
     quote (text | Interpolation)* endQuote |
     triple (multiline | Interpolation)* endTriple
   }
-  Heregex { here (pattern | Interpolation)* endHere }
+  Heregex { here (pattern | patternComment | Interpolation)* endHere }
 }
 
 Interpolation { interpolationStart group closeBrace }
@@ -46,7 +47,7 @@ Interpolation { interpolationStart group closeBrace }
 
 @external tokens content from "./tokens.ts" {
   literal[@name=StringContent], blockLiteral[@name=StringContent], endSingle[@name=Quote], endBlock[@name=Quote],
-  text[@name=StringContent], multiline[@name=StringContent], pattern[@name=Pattern],
+  text[@name=StringContent], multiline[@name=StringContent], pattern[@name=Pattern], patternComment[@name=Comment],
   endQuote[@name=Quote], endTriple[@name=Quote], endHere[@name=RegexMark], interpolationStart[@name="#{"]
 }
 

@@ -27,8 +27,8 @@ function line(c: number) {
   return c === LF || c === CR
 }
 
-function afterBreak(input: InputStream) {
-  return input.next === CR && input.peek(1) === LF ? 2 : 1
+function afterBreak(input: InputStream, at = 0) {
+  return at + (input.peek(at) === CR && input.peek(at + 1) === LF ? 2 : 1)
 }
 
 function triple(input: InputStream, c: number, i = 0) {
@@ -43,6 +43,24 @@ function escaped(input: InputStream, i: number) {
   return input.peek(i) === BACKSLASH && input.peek(i + 1) !== -1 ? 2 : 1
 }
 
+function lineComment(input: InputStream, at: number) {
+  return input.peek(at) === HASH && (!triple(input, HASH, at) || input.peek(at + 3) === HASH)
+}
+
+function blockWidth(input: InputStream) {
+  let pos = 0
+  while (line(input.peek(pos))) {
+    const start = afterBreak(input, pos)
+    pos = spaces(input, start)
+    if (lineComment(input, pos)) {
+      while (input.peek(pos) !== -1 && !line(input.peek(pos))) pos++
+    } else if (!line(input.peek(pos))) {
+      return input.peek(pos) === -1 ? 0 : pos - start
+    }
+  }
+  return 0
+}
+
 interface Level {
   width: number
   parent?: Level
@@ -52,8 +70,7 @@ export const layout: ContextTracker<Level> = new ContextTracker<Level>({
   start: { width: 0, hash: 0 },
   shift(level, term, _stack, input) {
     if (term === terms.indent && line(input.next)) {
-      const start = afterBreak(input)
-      const width = spaces(input, start) - start
+      const width = blockWidth(input)
       if (width > level.width)
         return { width, parent: level, hash: Math.imul(level.hash, 31) + width }
     }
@@ -73,17 +90,42 @@ const strings = [
   [terms.text, terms.endQuote, DOUBLE, false],
 ] as const
 
+function startsLiteralAssignment(input: InputStream, after: number, delimiter: number) {
+  const start = spaces(input, after)
+  const name = wordAt(input, start)
+  const op = spaces(input, start + name.length)
+  if (!name || char(input, op) !== '=') return false
+  const value = spaces(input, op + 1)
+  if (delimiter === SLASH) return triple(input, SLASH, value)
+  if (input.peek(value) !== delimiter) return false
+  const next = spaces(input, value + 1)
+  return input.peek(next) !== -1 && !line(input.peek(next)) && !/[+,)\]}]/.test(char(input, next))
+}
+
+function patternSpace(input: InputStream, at: number) {
+  if (!/\s/.test(char(input, at))) return false
+  let start = at
+  while (input.peek(start - 1) === BACKSLASH) start--
+  return (at - start) % 2 === 0
+}
+
 export const content: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     const mode = strings.find(([term]) => stack.canShift(term))
     if (!mode) return
     const [text, close, delimiter, multi] = mode
     let i = 0
+    let firstBreak = -1
     while (input.peek(i) !== -1) {
       const c = input.peek(i)
       if (delimiter !== SINGLE && c === HASH && input.peek(i + 1) === BRACE) {
         if (!i) return input.acceptToken(terms.interpolationStart, 2)
         break
+      }
+      if (delimiter === SLASH && c === HASH && patternSpace(input, i - 1)) {
+        if (i) break
+        while (input.peek(i) !== -1 && !line(input.peek(i))) i++
+        return input.acceptToken(terms.patternComment, i)
       }
       if (c === delimiter && (!multi || triple(input, c, i))) {
         if (i) break
@@ -92,12 +134,19 @@ export const content: ExternalTokenizer = new ExternalTokenizer(
         return input.acceptToken(close, end)
       }
       if (line(c)) {
-        const after = i + (c === CR && input.peek(i + 1) === LF ? 2 : 1)
-        if (multi || line(input.peek(after)) || spaces(input, after) > after) i = after
-        break
+        const after = afterBreak(input, i)
+        if (firstBreak < 0) firstBreak = i
+        if ((!multi || delimiter === SLASH) && startsLiteralAssignment(input, after, delimiter)) {
+          i = firstBreak
+          break
+        }
+        i = after
+        if (multi) break
+        continue
       }
       i += escaped(input, i)
     }
+    if (!multi && input.peek(i) === -1 && firstBreak >= 0) i = firstBreak
     if (i) input.acceptToken(text, i)
   },
   { contextual: true },
@@ -118,20 +167,35 @@ for (const [term, list] of [
 ] as const)
   for (const word of list.split(' ')) words.set(word, term)
 
+const wordChar = /[\w$\u{80}-\u{FEFE}]/u
+
 function wordAt(input: InputStream, i: number) {
   let word = ''
-  while (input.peek(i) !== -1 && /[\w$\u{80}-\u{FEFE}]/u.test(char(input, i)))
-    word += char(input, i++)
+  while (input.peek(i) !== -1 && wordChar.test(char(input, i))) word += char(input, i++)
   return word
+}
+
+function allowsRegex(input: InputStream) {
+  let prev = -1
+  while (input.peek(prev) === SPACE || input.peek(prev) === TAB) prev--
+  const last = char(input, prev)
+  if (/['"]/.test(last)) return false
+  const implicit = prev < -1 && !/\s/.test(char(input, 1))
+  if (/[)\]}]/.test(last)) return implicit
+  if (!wordChar.test(last)) return true
+  let start = prev
+  while (wordChar.test(char(input, start - 1))) start--
+  const word = wordAt(input, start)
+  if (/^\d/.test(word)) return false
+  if (input.peek(start - 1) === DOT || char(input, start - 1) === '@') return implicit
+  const kind = words.get(word)
+  if (kind === terms.Boolean || kind === terms.Null) return false
+  return (kind !== undefined && kind !== terms.This) || implicit
 }
 
 function regexEnd(input: InputStream, start = 0) {
   if (input.peek(start + 1) === SLASH) return 0
-  if (/\s/.test(char(input, start + 1))) {
-    let prev = start - 1
-    while (input.peek(prev) === SPACE || input.peek(prev) === TAB) prev--
-    if (prev >= 0 || /[\w$)\]}'"]/.test(char(input, prev))) return 0
-  }
+  if (start && /\s/.test(char(input, start + 1))) return 0
   let set = false
   for (let i = start + 1; input.peek(i) !== -1 && !line(input.peek(i)); i += escaped(input, i)) {
     const c = char(input, i)
@@ -164,7 +228,11 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
           input.acceptToken(terms.continuation, start)
         return
       }
-      if (line(next)) return
+      if (line(next) || lineComment(input, end)) {
+        if (stack.canShift(terms.indent) && blockWidth(input) > level.width)
+          input.acceptToken(terms.indent, end)
+        return
+      }
       if (
         (next === -1 || end - start < level.width) &&
         level.parent &&
@@ -179,22 +247,22 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
       if (stack.canShift(terms.implicit)) input.acceptToken(terms.implicit, spaces(input, 0))
       return
     }
-    if (char(input, 0) === '[' && /[\w$)\]}?'"]/.test(char(input, -1)))
+    if (
+      char(input, 0) === '[' &&
+      (wordChar.test(char(input, -1)) || /[)\]}?'"]/.test(char(input, -1)))
+    )
       return input.acceptToken(terms.indexOpen, 1)
     if (c === BACKSLASH) {
       const end = spaces(input, 1)
       if (line(input.peek(end)))
-        return input.acceptToken(
-          terms.LineContinuation,
-          end + (input.peek(end) === CR && input.peek(end + 1) === LF ? 2 : 1),
-        )
+        return input.acceptToken(terms.LineContinuation, afterBreak(input, end))
     }
     if (c === SINGLE) {
       if (triple(input, c)) return input.acceptToken(terms.tripleSingle, 3)
       return input.acceptToken(terms.single, 1)
     }
     if (c === HASH || c === BACKTICK) {
-      const multi = triple(input, c) && (c !== HASH || input.peek(3) !== HASH)
+      const multi = c === HASH ? !lineComment(input, 0) : triple(input, c)
       let i = multi ? 3 : 1
       while (input.peek(i) !== -1) {
         if (!multi && c === HASH) {
@@ -215,7 +283,7 @@ export const scan: ExternalTokenizer = new ExternalTokenizer(
     if (c === DOUBLE && triple(input, c)) return input.acceptToken(terms.triple, 3)
     if (c === SLASH) {
       if (triple(input, c)) return input.acceptToken(terms.here, 3)
-      if (!/[\w$)\]}'"]/.test(char(input, -1))) {
+      if (allowsRegex(input)) {
         const end = regexEnd(input)
         if (end) input.acceptToken(terms.RegExp, end)
       }

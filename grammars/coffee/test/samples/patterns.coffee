@@ -7,3 +7,10 @@ route = ///
 share = amount /size
 total += amount // 2
 spaced = / item/
+x = 12 /3/ 2
+check2 /3/, value
+fn = ->
+  return / abc/
+tags = ///
+  [#] \# a#b #{suffix} # literal hashes
+///i

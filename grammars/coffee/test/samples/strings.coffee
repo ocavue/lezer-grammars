@@ -5,3 +5,11 @@ text = """
   Total: #{price * 2}
 """
 escaped = "say \"#{word}\""
+if ready
+  message = "first
+  second #{name}
+  last"
+  label = 'one
+two'
+prompt = "Details
+  key = "
