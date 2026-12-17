@@ -1,0 +1,73 @@
+@top Document { Shader* }
+
+Shader { ShaderKeyword String "{" (Properties | SubShader | Category | Fallback | Dependency | CustomEditor | program | Command | PackageRequirements)* "}" }
+Properties { PropertiesKeyword "{" Property* "}" }
+Property { Attribute* PropertyName "(" String "," PropertyType ")" "=" (Number | Vector | Texture) }
+Attribute { "[" AttributeName ("(" (Argument | Number | String | "," | ".")* ")")? "]" }
+Argument { plain }
+AttributeName { plain }
+PropertyName { plain }
+PropertyType { TypeName ("(" Number "," Number ")")? }
+TypeName { plain | dimension }
+Texture { String ("{" Identifier* "}")? }
+Vector { "(" Number ("," Number)+ ")" }
+Category { CategoryKeyword "{" (SubShader | state)* "}" }
+SubShader { SubShaderKeyword "{" (Pass | GrabPass | UsePass | state)* "}" }
+Pass { PassKeyword "{" state* "}" }
+GrabPass { GrabPassKeyword "{" String? state* "}" }
+UsePass { UsePassKeyword String }
+state { Tags | Command | program | PackageRequirements | Stencil | StateBlock }
+Tags { TagsKeyword "{" Tag* "}" }
+Tag { String "=" String }
+PackageRequirements { RequirementsKeyword "{" Requirement* "}" }
+Requirement { String (":" String)? }
+Fallback { FallbackKeyword (String | Identifier) }
+Dependency { DependencyKeyword String "=" String }
+CustomEditor { EditorKeyword String | PipelineEditorKeyword String String }
+Stencil { StencilKeyword "{" StencilCommand* "}" }
+StencilCommand { (CommandName | PassKeyword) value }
+Command { CommandName value+ ("," value+)* }
+StateBlock { BlockName Reference? "{" (Command | Bind | Combine)* "}" }
+Bind { BindKeyword String "," Channel }
+Channel { plain }
+Combine { CombineKeyword (Identifier | "*" | "+" | "-" | "," | "(" | ")")+ }
+value { Number | String | Identifier | Reference | Vector }
+Identifier { word }
+Reference { "[" PropertyName "]" }
+
+program { HLSLProgram | CGProgram | GLSLProgram }
+@skip {} {
+  HLSLProgram { HLSLStart HLSLCode? HLSLEnd }
+  CGProgram { CGStart CGCode? CGEnd }
+  GLSLProgram { GLSLStart GLSLCode? GLSLEnd }
+}
+
+@external tokens hlsl from "./tokens.ts" { HLSLCode, HLSLEnd }
+@external tokens cg from "./tokens.ts" { CGCode, CGEnd }
+@external tokens glsl from "./tokens.ts" { GLSLCode, GLSLEnd }
+
+@external specialize {word} keyword from "./tokens.ts" {
+  ShaderKeyword, PropertiesKeyword, SubShaderKeyword, CategoryKeyword,
+  PassKeyword, GrabPassKeyword, UsePassKeyword, TagsKeyword, RequirementsKeyword,
+  FallbackKeyword, DependencyKeyword, EditorKeyword, PipelineEditorKeyword,
+  StencilKeyword, CommandName, BlockName, BindKeyword, CombineKeyword,
+  HLSLStart, CGStart, GLSLStart
+}
+
+@skip { space | LineComment | BlockComment }
+@tokens {
+  @precedence { Number, "." }
+  space { $[ \t\n\r\u{FEFF}]+ }
+  LineComment { "//" ![\r\n]* }
+  BlockComment { "/*" rest }
+  rest { ![*] rest | "*" afterStar }
+  afterStar { "/" | "*" afterStar | ![/*] rest }
+  plain { word }
+  word { $[a-zA-Z_] $[a-zA-Z0-9_]* }
+  dimension { $[23] $[dD] $[a-zA-Z]* }
+  String { '"' (!["\\\n\r] | "\\" ![\n\r])* '"' }
+  Number { $[+\-]? (@digit+ ("." @digit*)? | "." @digit+) ($[Ee] $[+\-]? @digit+)? }
+  "{" "}" "[" "]" "(" ")" "," "=" "." ":" "*" "+" "-"
+}
+@detectDelim
+@external propSource shaderlabHighlighting from "./highlight.ts"
