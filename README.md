@@ -67,6 +67,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/apl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/apl)
 - [`@lezer-grammars/applescript`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/applescript)
 - [`@lezer-grammars/ara`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ara)
+- [`@lezer-grammars/asciidoc`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/asciidoc)
 - [`@lezer-grammars/asm`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/asm)
 - [`@lezer-grammars/astro`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/astro)
 - [`@lezer-grammars/awk`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/awk)
