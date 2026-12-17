@@ -250,6 +250,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/typespec`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/typespec)
 - [`@lezer-grammars/typst`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/typst)
 - [`@lezer-grammars/v`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/v)
+- [`@lezer-grammars/vala`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vala)
 - [`@lezer-grammars/vb`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vb)
 - [`@lezer-grammars/vim`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vim)
 - [`@lezer-grammars/vue`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vue)
