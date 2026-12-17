@@ -1,0 +1,52 @@
+ 1 │ bad: insert(,)
+   │ └─┤│ └────┤││└─ ")" · punctuation           in Document › Command › Statement › CallExpression › ArgList
+   │   ││      ││└── ⚠                           in Document › Command › Statement › CallExpression › ArgList
+   │   ││      │└─── "(" · punctuation           in Document › Command › Statement › CallExpression › ArgList
+   │   ││      └──── ActionName · variableName   in Document › Command › Statement › CallExpression
+   │   │└─────────── ":" · punctuation           in Document › Command
+   │   └──────────── Word · labelName            in Document › Command › Rule
+ 2 │ good: key(tab)
+   │ └──┤│ └─┤│└─┤└─ ")" · punctuation      in Document › Command › Statement › CallExpression
+   │    ││   ││  └── KeySequence · string   in Document › Command › Statement › CallExpression
+   │    ││   │└───── "(" · punctuation      in Document › Command › Statement › CallExpression
+   │    ││   └────── Key · variableName     in Document › Command › Statement › CallExpression
+   │    │└────────── ":" · punctuation      in Document › Command
+   │    └─────────── Word · labelName       in Document › Command › Rule
+ 3 │ oops: value =
+   │ └──┤│ └───┤ │└─ ⚠                             in Document › Command › Statement › Assignment
+   │    ││     │ └── "=" · operator                in Document › Command › Statement › Assignment
+   │    ││     └──── VariableName · variableName   in Document › Command › Statement › Assignment
+   │    │└────────── ":" · punctuation             in Document › Command
+   │    └─────────── Word · labelName              in Document › Command › Rule
+ 4 │ fine: "done"
+   │ └──┤│ └────┴─ String · string     in Document › Command › Statement
+   │    │└──────── ":" · punctuation   in Document › Command
+   │    └───────── Word · labelName    in Document › Command › Rule
+ 5 │ empty:
+   │ └───┤└─ ":" · punctuation   in Document › Command
+   │     └── Word · labelName    in Document › Command › Rule
+ 6 │     # Missing statement
+   │     └─────────────────┴─ Comment · comment
+   │                          in Document › Command › Block
+ 7 │ after: "ok"
+   │ └───┤│ └──┴─ String · string     in Document › Command › Statement
+   │ │   │└────── ":" · punctuation   in Document › Command
+   │ │   └─────── Word · labelName    in Document › Command › Rule
+   │ └─────────── ⚠                   in Document › Command › Block
+ 8 │ settings():
+   │ └──────┤││└─ ":" · punctuation
+   │        ││└── ")" · punctuation
+   │        │└─── "(" · punctuation
+   │        └──── SettingsName · keyword
+   │              in Document › Settings
+ 9 │     # Missing assignment
+   │     └──────────────────┴─ Comment · comment
+   │                           in Document › Settings
+10 │ last: key(x)
+   │ └──┤│ └─┤││└─ ")" · punctuation      in Document › Command › Statement › CallExpression
+   │ │  ││   ││└── KeySequence · string   in Document › Command › Statement › CallExpression
+   │ │  ││   │└─── "(" · punctuation      in Document › Command › Statement › CallExpression
+   │ │  ││   └──── Key · variableName     in Document › Command › Statement › CallExpression
+   │ │  │└──────── ":" · punctuation      in Document › Command
+   │ │  └───────── Word · labelName       in Document › Command › Rule
+   │ └──────────── ⚠                      in Document › Settings
