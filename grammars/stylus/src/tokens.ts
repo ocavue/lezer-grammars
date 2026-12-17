@@ -70,8 +70,22 @@ export const breaks: ExternalTokenizer = new ExternalTokenizer(
   { contextual: true },
 )
 
-function interpolationEnd(input: InputStream, i: number): number {
-  if (input.peek(i - 1) === SPACE && input.peek(i + 1) === SPACE) return 0
+function commentEnd(input: InputStream, i: number): number {
+  if (input.peek(i + 1) === SLASH) {
+    while (!boundary(input.peek(i))) i++
+    return i
+  }
+  if (input.peek(i + 1) !== STAR) return i
+  i += 2
+  while (input.peek(i) >= 0) {
+    if (input.peek(i) === STAR && input.peek(i + 1) === SLASH) return i + 2
+    i++
+  }
+  return i
+}
+
+function interpolationEnd(input: InputStream, i: number, atHead = false): number {
+  if (!atHead && input.peek(i - 1) === SPACE && input.peek(i + 1) === SPACE) return 0
   for (let j = i + 1; !boundary(input.peek(j)); j++) {
     const c = input.peek(j)
     if (c === CLOSE) return j > i + 1 ? j + 1 : 0
@@ -99,22 +113,21 @@ function hasBlock(input: InputStream, width: number): boolean {
   let last = 0
   for (let i = 0; ; i++) {
     const c = input.peek(i)
-    if (boundary(c) || (!quote && c === SLASH && input.peek(i + 1) === SLASH)) {
+    if (!quote && c === SLASH) {
+      const end = commentEnd(input, i)
+      if (end > i) {
+        i = end - 1
+        continue
+      }
+    }
+    if (boundary(c)) {
       if (depth > 0 || last === COMMA || last === COLON) return false
-      while (!boundary(input.peek(i))) i++
       while (input.peek(i) === LF || input.peek(i) === CR) {
         const start = ++i
         i = spaces(input, start)
         if (!boundary(input.peek(i))) return i - start > width
       }
       return false
-    }
-    if (!quote && c === SLASH && input.peek(i + 1) === STAR) {
-      i += 2
-      while (input.peek(i) >= 0 && !(input.peek(i) === STAR && input.peek(i + 1) === SLASH)) i++
-      if (input.peek(i) < 0) return false
-      i++
-      continue
     }
     if (c !== SPACE && c !== TAB) last = c
     if (c === ESCAPE && input.peek(i + 1) >= 0) i++
@@ -124,7 +137,7 @@ function hasBlock(input: InputStream, width: number): boolean {
     else if (c === PAREN) depth++
     else if (c === RIGHT) depth--
     else if (c === OPEN) {
-      const end = interpolationEnd(input, i)
+      const end = interpolationEnd(input, i, i === 0)
       if (!end) return true
       i = end - 1
     } else if (c === SEMI || c === CLOSE) return false
@@ -132,7 +145,7 @@ function hasBlock(input: InputStream, width: number): boolean {
 }
 
 function startsProperty(input: InputStream): boolean {
-  const end = interpolationEnd(input, 0)
+  const end = interpolationEnd(input, 0, true)
   if (!end) return false
   const c = input.peek(spaces(input, end))
   return !boundary(c) && c !== CLOSE && c !== SEMI
@@ -140,7 +153,12 @@ function startsProperty(input: InputStream): boolean {
 
 export const continuation: ExternalTokenizer = new ExternalTokenizer((input) => {
   if (input.next !== COMMA) return
-  const start = spaces(input, 1)
+  let start = spaces(input, 1)
+  while (input.peek(start) === SLASH) {
+    const end = commentEnd(input, start)
+    if (end === start) return
+    start = spaces(input, end)
+  }
   const c = input.peek(start)
   if (c !== CR && c !== LF) return
   const end = start + (c === CR && input.peek(start + 1) === LF ? 2 : 1)

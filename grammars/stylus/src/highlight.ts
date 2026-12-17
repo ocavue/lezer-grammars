@@ -6,7 +6,7 @@ export const stylusHighlighting: NodePropSource = styleTags({
   'AtKeyword Keyword': tags.keyword,
   VariableName: tags.definition(tags.variableName),
   Ident: tags.variableName,
-  'Selector/Ident': tags.tagName,
+  'Selector/Ident SelectorParens/Ident': tags.tagName,
   ClassSelector: tags.className,
   PseudoSelector: tags.attributeName,
   'IdSelector ParentSelector': tags.labelName,
