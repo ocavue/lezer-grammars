@@ -1,0 +1,29 @@
+# A library catalog
+namespace lib https://example.org/library/
+namespace xsd http://www.w3.org/2001/XMLSchema#
+
+literal Year xsd:gYear
+
+class lib:Author {
+  lib:name -> string
+  lib:profile -> uri
+}
+
+type Edition [
+  lib:print <- {
+    lib:isbn -> string
+    lib:pages -> integer
+  }
+  lib:digital <- uri
+]
+
+class lib:Book {
+  lib:title -> string
+  lib:author -> * lib:Author
+  lib:published -> Year
+  lib:edition -> Edition
+  lib:sequel -> [
+    lib:none
+    lib:next <- * lib:Book
+  ]
+}
