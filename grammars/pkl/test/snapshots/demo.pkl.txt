@@ -1,0 +1,146 @@
+ 1 │ module deployment
+   │ └────┤ └────────┴─ TypeName · typeName
+   │      └──────────── module · keyword
+   │                    in Module › ModuleDeclaration
+ 2 │
+ 3 │ typealias Region = "east" | "west"
+   │ └───────┤ └────┤ │ │└──┤│ │ │└──┤└─ StringEnd · string       in Module › TypeAlias › UnionType › String
+   │         │      │ │ │   ││ │ │   └── StringContent · string   in Module › TypeAlias › UnionType › String
+   │         │      │ │ │   ││ │ └────── StringStart · string     in Module › TypeAlias › UnionType › String
+   │         │      │ │ │   ││ └──────── "|" · operator           in Module › TypeAlias › UnionType
+   │         │      │ │ │   │└────────── StringEnd · string       in Module › TypeAlias › UnionType › String
+   │         │      │ │ │   └─────────── StringContent · string   in Module › TypeAlias › UnionType › String
+   │         │      │ │ └─────────────── StringStart · string     in Module › TypeAlias › UnionType › String
+   │         │      │ └───────────────── "=" · operator           in Module › TypeAlias
+   │         │      └─────────────────── TypeName · typeName      in Module › TypeAlias
+   │         └────────────────────────── typealias · keyword      in Module › TypeAlias
+ 4 │
+ 5 │ class Service {
+   │ └───┤ └─────┤ └─ "{" · punctuation     in Module › ClassDeclaration › ClassBody
+   │     │       └─── TypeName · typeName   in Module › ClassDeclaration
+   │     └─────────── class · keyword       in Module › ClassDeclaration
+ 6 │   name: String
+   │   └──┤│ └────┴─ TypeName · typeName           in Module › ClassDeclaration › ClassBody › Property › TypeAnnotation › NamedType
+   │      │└──────── ":" · punctuation             in Module › ClassDeclaration › ClassBody › Property › TypeAnnotation
+   │      └───────── PropertyName · propertyName   in Module › ClassDeclaration › ClassBody › Property
+ 7 │   port: UInt16
+   │   └──┤│ └────┴─ TypeName · typeName           in Module › ClassDeclaration › ClassBody › Property › TypeAnnotation › NamedType
+   │      │└──────── ":" · punctuation             in Module › ClassDeclaration › ClassBody › Property › TypeAnnotation
+   │      └───────── PropertyName · propertyName   in Module › ClassDeclaration › ClassBody › Property
+ 8 │   replicas: Int(isPositive) = 2
+   │   └──────┤│ └─┤│└────────┤│ │ └─ Number · number               in Module › ClassDeclaration › ClassBody › Property
+   │          ││   ││         ││ └─── "=" · operator                in Module › ClassDeclaration › ClassBody › Property
+   │          ││   ││         │└───── ")" · punctuation             in Module › ClassDeclaration › ClassBody › Property › TypeAnnotation › ConstrainedType › Arguments
+   │          ││   ││         └────── VariableName · variableName   in Module › ClassDeclaration › ClassBody › Property › TypeAnnotation › ConstrainedType › Arguments
+   │          ││   │└──────────────── "(" · punctuation             in Module › ClassDeclaration › ClassBody › Property › TypeAnnotation › ConstrainedType › Arguments
+   │          ││   └───────────────── TypeName · typeName           in Module › ClassDeclaration › ClassBody › Property › TypeAnnotation › ConstrainedType › NamedType
+   │          │└───────────────────── ":" · punctuation             in Module › ClassDeclaration › ClassBody › Property › TypeAnnotation
+   │          └────────────────────── PropertyName · propertyName   in Module › ClassDeclaration › ClassBody › Property
+ 9 │ }
+   │ └─ "}" · punctuation
+   │    in Module › ClassDeclaration › ClassBody
+10 │
+11 │ region: Region = "east"
+   │ └────┤│ └────┤ │ │└──┤└─ StringEnd · string            in Module › Property › String
+   │      ││      │ │ │   └── StringContent · string        in Module › Property › String
+   │      ││      │ │ └────── StringStart · string          in Module › Property › String
+   │      ││      │ └──────── "=" · operator                in Module › Property
+   │      ││      └────────── TypeName · typeName           in Module › Property › TypeAnnotation › NamedType
+   │      │└───────────────── ":" · punctuation             in Module › Property › TypeAnnotation
+   │      └────────────────── PropertyName · propertyName   in Module › Property
+12 │
+13 │ services: Listing<Service> = new {
+   │ └──────┤│ └─────┤│└─────┤│ │ └─┤ └─ "{" · punctuation             in Module › Property › NewExpression › ObjectBody
+   │        ││       ││      ││ │   └─── new · keyword                 in Module › Property › NewExpression
+   │        ││       ││      ││ └─────── "=" · operator                in Module › Property
+   │        ││       ││      │└───────── ">" · operator                in Module › Property › TypeAnnotation › NamedType › TypeArguments
+   │        ││       ││      └────────── TypeName · typeName           in Module › Property › TypeAnnotation › NamedType › TypeArguments › NamedType
+   │        ││       │└───────────────── "<" · operator                in Module › Property › TypeAnnotation › NamedType › TypeArguments
+   │        ││       └────────────────── TypeName · typeName           in Module › Property › TypeAnnotation › NamedType
+   │        │└────────────────────────── ":" · punctuation             in Module › Property › TypeAnnotation
+   │        └─────────────────────────── PropertyName · propertyName   in Module › Property
+14 │   new { name = "search"; port = 8080 }
+   │   └─┤ │ └──┤ │ │└────┤││ └──┤ │ └──┤ └─ "}" · punctuation             in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody
+   │     │ │    │ │ │     │││    │ │    └─── Number · number               in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property
+   │     │ │    │ │ │     │││    │ └──────── "=" · operator                in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property
+   │     │ │    │ │ │     │││    └────────── PropertyName · propertyName   in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property
+   │     │ │    │ │ │     ││└─────────────── ";" · punctuation             in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody
+   │     │ │    │ │ │     │└──────────────── StringEnd · string            in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property › String
+   │     │ │    │ │ │     └───────────────── StringContent · string        in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property › String
+   │     │ │    │ │ └─────────────────────── StringStart · string          in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property › String
+   │     │ │    │ └───────────────────────── "=" · operator                in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property
+   │     │ │    └─────────────────────────── PropertyName · propertyName   in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property
+   │     │ └──────────────────────────────── "{" · punctuation             in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody
+   │     └────────────────────────────────── new · keyword                 in Module › Property › NewExpression › ObjectBody › NewExpression
+15 │   new { name = "web"; port = 8081; replicas = 3 }
+   │   └─┤ │ └──┤ │ │└─┤││ └──┤ │ └──┤│ └──────┤ │ │ └─ "}" · punctuation             in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody
+   │     │ │    │ │ │  │││    │ │    ││        │ │ └─── Number · number               in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property
+   │     │ │    │ │ │  │││    │ │    ││        │ └───── "=" · operator                in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property
+   │     │ │    │ │ │  │││    │ │    ││        └─────── PropertyName · propertyName   in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property
+   │     │ │    │ │ │  │││    │ │    │└──────────────── ";" · punctuation             in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody
+   │     │ │    │ │ │  │││    │ │    └───────────────── Number · number               in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property
+   │     │ │    │ │ │  │││    │ └────────────────────── "=" · operator                in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property
+   │     │ │    │ │ │  │││    └──────────────────────── PropertyName · propertyName   in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property
+   │     │ │    │ │ │  ││└───────────────────────────── ";" · punctuation             in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody
+   │     │ │    │ │ │  │└────────────────────────────── StringEnd · string            in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property › String
+   │     │ │    │ │ │  └─────────────────────────────── StringContent · string        in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property › String
+   │     │ │    │ │ └────────────────────────────────── StringStart · string          in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property › String
+   │     │ │    │ └──────────────────────────────────── "=" · operator                in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property
+   │     │ │    └────────────────────────────────────── PropertyName · propertyName   in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody › Property
+   │     │ └─────────────────────────────────────────── "{" · punctuation             in Module › Property › NewExpression › ObjectBody › NewExpression › ObjectBody
+   │     └───────────────────────────────────────────── new · keyword                 in Module › Property › NewExpression › ObjectBody › NewExpression
+16 │ }
+   │ └─ "}" · punctuation
+   │    in Module › Property › NewExpression › ObjectBody
+17 │
+18 │ routes: Mapping<String, String> = new {
+   │ └────┤│ └─────┤│└────┤│ └────┤│ │ └─┤ └─ "{" · punctuation             in Module › Property › NewExpression › ObjectBody
+   │      ││       ││     ││      ││ │   └─── new · keyword                 in Module › Property › NewExpression
+   │      ││       ││     ││      ││ └─────── "=" · operator                in Module › Property
+   │      ││       ││     ││      │└───────── ">" · operator                in Module › Property › TypeAnnotation › NamedType › TypeArguments
+   │      ││       ││     ││      └────────── TypeName · typeName           in Module › Property › TypeAnnotation › NamedType › TypeArguments › NamedType
+   │      ││       ││     │└───────────────── "," · punctuation             in Module › Property › TypeAnnotation › NamedType › TypeArguments
+   │      ││       ││     └────────────────── TypeName · typeName           in Module › Property › TypeAnnotation › NamedType › TypeArguments › NamedType
+   │      ││       │└──────────────────────── "<" · operator                in Module › Property › TypeAnnotation › NamedType › TypeArguments
+   │      ││       └───────────────────────── TypeName · typeName           in Module › Property › TypeAnnotation › NamedType
+   │      │└───────────────────────────────── ":" · punctuation             in Module › Property › TypeAnnotation
+   │      └────────────────────────────────── PropertyName · propertyName   in Module › Property
+19 │   for (service in services) {
+   │   └─┤ │└─────┤ └┤ └──────┤│ └─ "{" · punctuation                              in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody
+   │     │ │      │  │        │└─── ")" · punctuation                              in Module › Property › NewExpression › ObjectBody › ForGenerator
+   │     │ │      │  │        └──── VariableName · variableName                    in Module › Property › NewExpression › ObjectBody › ForGenerator
+   │     │ │      │  └───────────── in · keyword                                   in Module › Property › NewExpression › ObjectBody › ForGenerator
+   │     │ │      └──────────────── VariableDefinition · variableName.definition   in Module › Property › NewExpression › ObjectBody › ForGenerator › Parameter
+   │     │ └─────────────────────── "(" · punctuation                              in Module › Property › NewExpression › ObjectBody › ForGenerator
+   │     └───────────────────────── for · keyword                                  in Module › Property › NewExpression › ObjectBody › ForGenerator
+20 │     [service.name] = "https://\(service.name).\(region):\(service.port)"
+   │     │└─────┤│└──┤│ │ │└──────┤└┤└─────┤│└──┤││└┤└────┤││└┤└─────┤│└──┤│└─ StringEnd · string                 in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String
+   │     │      ││   ││ │ │       │ │      ││   │││ │     │││ │      ││   │└── ")" · punctuation                  in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String › Interpolation
+   │     │      ││   ││ │ │       │ │      ││   │││ │     │││ │      ││   └─── PropertyName · propertyName        in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String › Interpolation › MemberExpression
+   │     │      ││   ││ │ │       │ │      ││   │││ │     │││ │      │└─────── "." · punctuation                  in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String › Interpolation › MemberExpression
+   │     │      ││   ││ │ │       │ │      ││   │││ │     │││ │      └──────── VariableName · variableName        in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String › Interpolation › MemberExpression
+   │     │      ││   ││ │ │       │ │      ││   │││ │     │││ └─────────────── InterpolationStart · punctuation   in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String › Interpolation
+   │     │      ││   ││ │ │       │ │      ││   │││ │     ││└───────────────── StringContent · string             in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String
+   │     │      ││   ││ │ │       │ │      ││   │││ │     │└────────────────── ")" · punctuation                  in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String › Interpolation
+   │     │      ││   ││ │ │       │ │      ││   │││ │     └─────────────────── VariableName · variableName        in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String › Interpolation
+   │     │      ││   ││ │ │       │ │      ││   │││ └───────────────────────── InterpolationStart · punctuation   in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String › Interpolation
+   │     │      ││   ││ │ │       │ │      ││   ││└─────────────────────────── StringContent · string             in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String
+   │     │      ││   ││ │ │       │ │      ││   │└──────────────────────────── ")" · punctuation                  in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String › Interpolation
+   │     │      ││   ││ │ │       │ │      ││   └───────────────────────────── PropertyName · propertyName        in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String › Interpolation › MemberExpression
+   │     │      ││   ││ │ │       │ │      │└───────────────────────────────── "." · punctuation                  in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String › Interpolation › MemberExpression
+   │     │      ││   ││ │ │       │ │      └────────────────────────────────── VariableName · variableName        in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String › Interpolation › MemberExpression
+   │     │      ││   ││ │ │       │ └───────────────────────────────────────── InterpolationStart · punctuation   in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String › Interpolation
+   │     │      ││   ││ │ │       └─────────────────────────────────────────── StringContent · string             in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String
+   │     │      ││   ││ │ └─────────────────────────────────────────────────── StringStart · string               in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › String
+   │     │      ││   ││ └───────────────────────────────────────────────────── "=" · operator                     in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry
+   │     │      ││   │└─────────────────────────────────────────────────────── "]" · punctuation                  in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry
+   │     │      ││   └──────────────────────────────────────────────────────── PropertyName · propertyName        in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › MemberExpression
+   │     │      │└──────────────────────────────────────────────────────────── "." · punctuation                  in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › MemberExpression
+   │     │      └───────────────────────────────────────────────────────────── VariableName · variableName        in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry › MemberExpression
+   │     └──────────────────────────────────────────────────────────────────── "[" · punctuation                  in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody › Entry
+21 │   }
+   │   └─ "}" · punctuation
+   │      in Module › Property › NewExpression › ObjectBody › ForGenerator › ObjectBody
+22 │ }
+   │ └─ "}" · punctuation
+   │    in Module › Property › NewExpression › ObjectBody
