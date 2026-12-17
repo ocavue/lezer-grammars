@@ -25,25 +25,41 @@ ChildrenExpression { children }
 TemplElementExpression { "@" ComponentName ("." ComponentName)* TypeParameters? Arguments? ChildBody? }
 Arguments { parens }
 ChildBody { childOpen node* "}" }
-IfExpression { If condition+ Body (Else (Body | IfExpression))? }
-ForExpression { For condition* Body }
-SwitchExpression { Switch condition* "{" CaseExpression* "}" }
-CaseExpression { (Case condition+ | Default) ":" node* }
+IfExpression { If header Body (Else (Body | IfExpression))? }
+ForExpression { For header? Body }
+SwitchExpression { Switch header? "{" CaseExpression* "}" }
+CaseExpression { (Case header | Default) ":" node* }
 @precedence { literal }
-condition { basic | CompositeLiteral | Conversion }
+header { (operand | CompositeLiteral | Conversion) (operand | brackets)* }
+operand {
+  atom | parens |
+  (rangeKeyword | Operator | pointer | "," | Comment) !literal (CompositeLiteral | Conversion)
+}
 basic { atom | parens | brackets }
 CompositeLiteral { compositeType Group }
 Conversion { compositeType parens }
-compositeType { (brackets !literal | "[" "]" !literal pointer+) VariableName ("." VariableName)? }
+compositeType { mapKeyword? !literal brackets elementType }
+elementType {
+  (Comment | pointer)* (
+    VariableName ("." VariableName)? brackets? |
+    compositeType |
+    (structKeyword | interfaceKeyword) Group |
+    parens
+  )
+}
+interfaceKeyword[@name=Keyword] { @specialize<identifier, "interface"> }
+rangeKeyword[@name=Keyword] { @specialize<identifier, "range"> }
+mapKeyword[@name=Keyword] { @specialize<identifier, "map"> }
+structKeyword[@name=Keyword] { @specialize<identifier, "struct"> }
 pointer[@name=Operator] { @specialize<Operator, "*"> }
 go { basic | Group | ":" }
 Group { "{" go* "}" }
 parens { "(" go* ")" }
 brackets { "[" go* "]" }
 atom { value | Comment }
-value { VariableName | Keyword | Boolean | Number | String | Operator | pointer | "." | "," }
+value { VariableName | Keyword | mapKeyword | rangeKeyword | structKeyword | interfaceKeyword | Boolean | Number | String | Operator | pointer | "." | "," }
 VariableName { identifier }
-Keyword { @specialize<identifier, "package" | "import" | "func" | "return" | "const" | "var" | "type" | "struct" | "interface" | "map" | "chan" | "go" | "defer" | "break" | "continue" | "fallthrough" | "goto" | "range" | "select" | "case" | "default" | "switch" | "for" | "if" | "else"> }
+Keyword { @specialize<identifier, "package" | "import" | "func" | "return" | "const" | "var" | "type" | "chan" | "go" | "defer" | "break" | "continue" | "fallthrough" | "goto" | "select" | "case" | "default" | "switch" | "for" | "if" | "else"> }
 Boolean { @specialize<identifier, "true" | "false" | "nil"> }
 
 Element { OpenTag node* CloseTag | SelfClosingTag }
@@ -55,7 +71,7 @@ attribute { Attribute | SpreadAttributes | ConditionalAttribute | Comment }
 Attribute { AttributeName (("=" | "?=") (AttributeValue | StringExpression))? }
 
 SpreadAttributes { "{" go+ "}" (("=" | "?=") (AttributeValue | StringExpression))? }
-ConditionalAttribute { If condition+ attributeBody (Else (attributeBody | ConditionalAttribute))? }
+ConditionalAttribute { If header attributeBody (Else (attributeBody | ConditionalAttribute))? }
 attributeBody { "{" attribute* "}" }
 
 @external tokens declarations from "./tokens.ts" { Templ, Css, Script }
