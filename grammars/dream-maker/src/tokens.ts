@@ -39,7 +39,9 @@ function comment(input: InputStream) {
   while (input.next >= 0) {
     const ch = input.next
     const next = input.advance()
-    if (ch === SLASH && next === STAR) {
+    if (ch === SLASH && next === SLASH) {
+      while (!lineEnd(input.next)) input.advance()
+    } else if (ch === SLASH && next === STAR) {
       depth++
       input.advance()
     } else if (ch === STAR && next === SLASH) {
