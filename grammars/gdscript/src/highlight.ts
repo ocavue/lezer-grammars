@@ -1,0 +1,35 @@
+import type { NodePropSource } from '@lezer/common'
+import { styleTags, tags } from '@lezer/highlight'
+
+export const gdscriptHighlighting: NodePropSource = styleTags({
+  'var const class class_name enum signal func static extends get set': tags.definitionKeyword,
+  'return pass break breakpoint continue if elif else for while match when await':
+    tags.controlKeyword,
+  'and or not in is as': tags.operatorKeyword,
+  Comment: tags.lineComment,
+  AnnotationName: tags.meta,
+  String: tags.string,
+  Number: tags.number,
+  Boolean: tags.bool,
+  Null: tags.null,
+  'Self Super': tags.self,
+  Builtin: tags.constant(tags.variableName),
+  Definition: tags.definition(tags.variableName),
+  'FunctionDefinition/Definition': tags.function(tags.definition(tags.variableName)),
+  VariableName: tags.variableName,
+  'CallExpression/VariableName': tags.function(tags.variableName),
+  PropertyName: tags.propertyName,
+  TypeName: tags.typeName,
+  'NodePrefix PathName': tags.special(tags.string),
+  'AssignOp InferOp': tags.definitionOperator,
+  'AddOp MulOp PowerOp "/" "%"': tags.arithmeticOperator,
+  'ShiftOp BitNot "&" "^" "|"': tags.bitwiseOperator,
+  'Bang "&&" "||"': tags.logicOperator,
+  CompareOp: tags.compareOperator,
+  'Arrow VarArgs Rest UpdateOp': tags.operator,
+  '( )': tags.paren,
+  '[ ]': tags.squareBracket,
+  '{ }': tags.brace,
+  '"." ,': tags.separator,
+  ': ;': tags.punctuation,
+})
