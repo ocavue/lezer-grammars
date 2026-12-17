@@ -75,7 +75,13 @@ export const scan: ExternalTokenizer = new ExternalTokenizer((input) => {
     text += char()
     input.advance()
   } while (graphic.test(char()) && !comment())
-  if (text === '.' && (input.next < 0 || input.next === PERCENT || comment() || /\s/u.test(char())))
+  if (
+    text === '.' &&
+    (input.next < 0 ||
+      input.next === PERCENT ||
+      comment() ||
+      /\p{Pattern_White_Space}/u.test(char()))
+  )
     input.acceptToken(terms.End)
   else if (text === ':-') input.acceptToken(terms.ruleOp)
   else if (text === '?-') input.acceptToken(terms.queryOp)
