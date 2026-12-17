@@ -1,0 +1,11 @@
+export const LF = 10
+export const CR = 13
+export const DOUBLE_QUOTE = 34
+export const SINGLE_QUOTE = 39
+export const STAR = 42
+export const DASH = 45
+export const DOT = 46
+export const SLASH = 47
+export const GREATER = 62
+export const COMMA = 44
+export const SPACE = 32
