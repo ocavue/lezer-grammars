@@ -1,0 +1,27 @@
+// Find items that need replenishment
+SELECT
+    Stock.Item AS Item,
+    SUM(Stock.QuantityBalance) AS Available
+INTO Inventory
+FROM
+    AccumulationRegister.Stock.Balance(&AsOf, Warehouse = &Warehouse) AS Stock
+GROUP BY
+    Stock.Item
+INDEX BY
+    Item;
+
+SELECT TOP 50
+    Items.Description AS Product,
+    Items.MinimumStock - ISNULL(Inventory.Available, 0) AS Shortage
+FROM
+    Catalog.Items AS Items
+    LEFT JOIN Inventory AS Inventory
+    ON Items.Ref = Inventory.Item
+WHERE
+    NOT Items.IsFolder
+    AND Items.MinimumStock > ISNULL(Inventory.Available, 0)
+ORDER BY
+    Shortage DESC,
+    Product;
+
+DROP Inventory;
