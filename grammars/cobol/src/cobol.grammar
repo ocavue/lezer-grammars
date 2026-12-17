@@ -1,0 +1,60 @@
+@top Program { (ProgramId | Division | Section | Paragraph | DataDescription | Sentence | Entry | Period)* }
+
+@skip { space | Comment | SequenceNumber | IdentificationArea | Continuation | Directive }
+
+ProgramId { programId Period? (Identifier | String) atom* (Period | eof) }
+Division { divisionName divisionKeyword atom* Period }
+Section { Identifier sectionKeyword Number? Period }
+Paragraph { Identifier Period }
+DataDescription { LevelNumber (atom | PictureClause | verb)* Period }
+LevelNumber { number }
+PictureClause { pic isKeyword? Picture }
+Entry { (Identifier (atom | PictureClause | verb)+ | Keyword atom* | isKeyword atom*) Period }
+Sentence { statement+ Period }
+statement { !inner (Statement | ReadStatement | IfStatement | PerformStatement | EvaluateStatement) }
+ReadStatement { readStart atom+ (!inner atEnd endWord statement+)? (!inner notEnd atEnd endWord statement+)? (!inner readEnd)? }
+Statement { verb atom* }
+IfStatement { ifStart Condition statement+ (!inner elseStart statement+)? (!inner ifEnd)? }
+Condition { atom+ }
+PerformStatement { performStart atom* !inner ~loop | performStart atom* body performEnd }
+EvaluateStatement { evaluateStart atom+ WhenClause+ (!inner evaluateEnd)? }
+WhenClause { !inner whenStart atom+ statement* }
+body { !inner ~loop statement+ }
+@precedence { inner @right }
+
+atom { PseudoText | plain }
+PseudoText { Delimiter (plain | Period | verb)* Delimiter }
+plain { Identifier | Keyword | isKeyword | Number | String | Operator | Group | Constant }
+Number { number }
+Group { OpenParen atom+ CloseParen }
+
+@external tokens layout from "./tokens.ts" {
+  SequenceNumber, IdentificationArea, Comment, Directive, Continuation, String
+}
+
+@external tokens picture from "./tokens.ts" { Picture }
+
+@external specialize {Identifier} specialize from "./tokens.ts" {
+  Keyword, Constant,
+  programId[@name=Keyword], divisionName[@name=Keyword], divisionKeyword[@name=Keyword], sectionKeyword[@name=Keyword],
+  endWord[@name=Keyword], readStart[@name=Keyword], readEnd[@name=Keyword], atEnd[@name=Keyword], notEnd[@name=Keyword],
+  verb[@name=Keyword], ifStart[@name=Keyword], ifEnd[@name=Keyword], elseStart[@name=Keyword],
+  evaluateStart[@name=Keyword], whenStart[@name=Keyword], evaluateEnd[@name=Keyword],
+  performStart[@name=Keyword], performEnd[@name=Keyword], pic[@name=Keyword], isKeyword[@name=Keyword]
+}
+
+@tokens {
+  eof { @eof }
+  space { $[ \t,;] | $[\n\r] }
+  OpenParen { "(" }
+  CloseParen { ")" }
+  Identifier { ( @digit+ "-"? )? $[a-zA-Z_] $[a-zA-Z0-9_]* ("-" $[a-zA-Z0-9_]+)* }
+  number { @digit+ ("." @digit+)? }
+  @precedence { Identifier, number }
+  Period { "." }
+  Delimiter { "==" }
+  @precedence { Delimiter, Operator }
+  Operator { $[+*/=:<>$&-] | "<=" | ">=" | "<>" | "**" }
+}
+
+@external propSource cobolHighlighting from "./highlight.ts"

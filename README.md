@@ -84,6 +84,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/clarity`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/clarity)
 - [`@lezer-grammars/clojure`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/clojure)
 - [`@lezer-grammars/cmake`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/cmake)
+- [`@lezer-grammars/cobol`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/cobol)
 - [`@lezer-grammars/codeowners`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/codeowners)
 - [`@lezer-grammars/codeql`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/codeql)
 - [`@lezer-grammars/common-lisp`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/common-lisp)
