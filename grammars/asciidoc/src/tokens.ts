@@ -1,7 +1,7 @@
 import { ContextTracker, ExternalTokenizer, type InputStream } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { BOM, CR, LF } from './unicode.ts'
+import { BOM, CR, EQUALS, LF } from './unicode.ts'
 
 const blocks: [RegExp, number][] = [
   [/^\/\/.*/, terms.Comment],
@@ -24,21 +24,33 @@ const blocks: [RegExp, number][] = [
   [/^.+?(?::{2,4}|;;)(?=\s|$)/, terms.DescriptionTerm],
 ]
 
-export const tableContext: ContextTracker<boolean> = new ContextTracker<boolean>({
-  start: false,
-  shift(active, term) {
-    return term === terms.pipeTable ? !active : active
+function delimiterLength(input: InputStream, offset: number): number {
+  let length = 1
+  while (input.peek(offset + length) === EQUALS) length++
+  return length
+}
+
+export const tableContext: ContextTracker<number> = new ContextTracker<number>({
+  start: 0,
+  shift(length, term, _stack, input) {
+    if (term !== terms.pipeTable) return length
+    return length ? 0 : delimiterLength(input, 0)
   },
-  reuse(active, node) {
+  reuse(length, node, _stack, input) {
     node.iterate({
       enter(child) {
-        if (child.type.id === terms.pipeTable) active = !active
+        if (child.type.id === terms.pipeTable) {
+          length = length ? 0 : delimiterLength(input, child.from)
+        }
       },
     })
-    return active
+    return length
   },
   hash: Number,
 })
+
+const cellSpec =
+  /(?<!\S)(?!\|)(?:(?:\d+(?:\.\d+)?|\.\d+)\+|\d+\*)?[<^>]?(?:\.[<^>])?[adehlmsv]?(?=\|)/g
 
 const fences = new Map([
   ['-', terms.ListingBlock],
@@ -66,7 +78,7 @@ function newline(input: InputStream): void {
   input.advance(input.next === CR && input.peek(1) === LF ? 2 : 1)
 }
 
-function block(input: InputStream, source: string, table: boolean): boolean {
+function block(input: InputStream, source: string, table: number): boolean {
   const line = source.trimEnd()
   const fence = /^(?:(?:-{4,}|\.{4,}|\+{4,}|\/{4,})$|`{3}(?!`))/.exec(line)?.[0]
   if (fence) {
@@ -80,13 +92,17 @@ function block(input: InputStream, source: string, table: boolean): boolean {
     input.acceptToken(fences.get(fence.charAt(0))!)
     return true
   }
-  if (table && !/^\|={3,}$/.test(line)) {
-    const spec = /^(?:(?:\d+(?:\.\d+)?|\.\d+)\+|\d+\*)?[<^>]?(?:\.[<^>])?[adehlmsv]?(?=\|)/.exec(
-      line,
-    )
-    if (spec) {
-      input.advance(spec[0].length || 1)
-      input.acceptToken(spec[0] ? terms.CellSpecifier : terms.CellMark)
+  if (table && (line.length !== table || !/^\|={3,}$/.test(line))) {
+    if (line.startsWith('|')) {
+      input.advance()
+      input.acceptToken(terms.CellMark)
+      return true
+    }
+    cellSpec.lastIndex = 0
+    const spec = cellSpec.exec(line)
+    if (spec?.index === 0) {
+      input.advance(spec[0].length)
+      input.acceptToken(terms.CellSpecifier)
       return true
     }
   }
@@ -137,21 +153,35 @@ export const tokens: ExternalTokenizer = new ExternalTokenizer(
     const previous = input.peek(-1)
     const start = atEnd(previous) || (input.pos === 1 && previous === BOM)
     const line = readLine(input, start ? Infinity : 64)
-    if (start && block(input, line, stack.context === true)) return
+    const table = stack.context as number
+    if (start && block(input, line, table)) return
+    const row = !start && table > 0 && stack.canShift(terms.CellSpecifier)
     const prefix = String.fromCharCode(input.peek(-2), previous)
     const partial = !start && line.length === 64
-    if (partial && inline(input, prefix + line, true)) return
+    if (partial && inline(input, prefix + line, true, row)) return
     const content = partial ? readLine(input, inlineLimit) : line.slice(0, inlineLimit)
-    inline(input, prefix + content, false)
+    inline(input, prefix + content, false, row)
   },
   { contextual: true },
 )
 
-function inline(input: InputStream, text: string, partial: boolean): boolean {
+function inline(input: InputStream, text: string, partial: boolean, row: boolean): boolean {
+  cellSpec.lastIndex = prefixLength
+  const spec = row ? cellSpec.exec(text) : null
   const candidates = /[\\{<[+*_#`^~|]|(?<![\w-])[\w-]+:/g
   candidates.lastIndex = prefixLength
   let match
   while ((match = candidates.exec(text))) {
+    if (spec && spec.index <= match.index) {
+      if (spec.index === prefixLength) {
+        input.advance(spec[0].length)
+        input.acceptToken(terms.CellSpecifier)
+      } else {
+        input.advance(spec.index - prefixLength)
+        input.acceptToken(terms.Text)
+      }
+      return true
+    }
     for (const [pattern, term] of spans) {
       pattern.lastIndex = match.index
       const span = pattern.exec(text)
