@@ -30,7 +30,7 @@ OperationProperty { (kw<"input" | "output"> (":" ShapeId | InlineShape)) | kw<"e
 InlineShape { ":=" Trait* structure }
 
 Trait { "@" ShapeId TraitBody? }
-TraitBody { openParen (Property+ | value)? closeParen }
+TraitBody { openParen (Property+ | value)? traitBoundary? closeParen }
 Property { key ":" value }
 key { PropertyName | String }
 value { Object | Array | String | TextBlock | TaggedString | Number | Boolean | Null | ShapeId }
@@ -44,6 +44,8 @@ kw<word> { @extend[@name=Keyword]<identifier, word> }
 TypeName { identifier }
 PropertyName { identifier }
 ShapeId { identifier | AbsoluteShapeId | MemberId }
+
+@external tokens traitBoundaries from "./tokens.ts" { traitBoundary }
 
 @tokens {
   space { $[ \t\r\n\uFEFF]+ }

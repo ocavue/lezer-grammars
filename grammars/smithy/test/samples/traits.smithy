@@ -8,3 +8,9 @@ apply example.notes#Entry$note {
     @smithy.api#documentation("Line\nTwo")
     @deprecated(message: "Use body")
 }
+
+@x(a: [{b: [1]}]
+    string // A key that matches a shape keyword
+        : "value"
+    structure: {string: true})
+string Label
