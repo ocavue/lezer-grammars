@@ -1,0 +1,161 @@
+@top Program { declaration* }
+
+@skip { space | Comment | BlockComment | Directive }
+
+@precedence {
+  type, member @left, prefix @right, mult @left, add @left, shift @left,
+  rel @left, eq @left, bitAnd @left, xor @left, bitOr @left,
+  and @left, or @left, coalesce @right, cond @right, assign @right,
+  lambda @right, otherwise @right
+}
+
+declaration {
+  UsingDirective | Attribute* (Modifier | kw<"new">)* (
+    NamespaceDeclaration | ClassDeclaration | InterfaceDeclaration |
+    StructDeclaration | EnumDeclaration | ErrorDomainDeclaration |
+    DelegateDeclaration | SignalDeclaration | ConstructorDeclaration |
+    MethodDeclaration | PropertyDeclaration | FieldDeclaration | ConstructBlock
+  )
+}
+
+UsingDirective { kw<"using"> list<qualified> ";" }
+NamespaceDeclaration { kw<"namespace"> qualified Body }
+ClassDeclaration { kw<"class"> header Body }
+InterfaceDeclaration { kw<"interface"> header Body }
+StructDeclaration { kw<"struct"> header Body }
+header { qualified TypeParameters? (":" list<Type>)? }
+Body { "{" declaration* "}" }
+EnumDeclaration { kw<"enum"> qualified EnumBody }
+ErrorDomainDeclaration { kw<"errordomain"> qualified EnumBody }
+EnumBody { "{" (EnumMember ("," EnumMember)* ","?)? (";" declaration*)? "}" }
+EnumMember { Attribute* Definition ("=" (expression | Initializer))? }
+Attribute { "[" qualified ArgumentList? "]" }
+DelegateDeclaration { kw<"delegate"> Type signature ";" }
+SignalDeclaration { kw<"signal"> Type signature (Block | ";") }
+ConstructorDeclaration { "~"? qualified ParameterList contracts (Block | ";") }
+ConstructBlock { kw<"construct"> Block }
+MethodDeclaration { Type signature (Block | ";") }
+signature { Definition TypeParameters? ParameterList contracts }
+contracts { (kw<"throws"> list<Type>)? (Contract ParenthesizedExpression)* }
+PropertyDeclaration { Type Definition "{" Accessor+ "}" }
+Accessor { Modifier* ((soft<"get"> | soft<"set"> kw<"construct">? | kw<"construct">) (";" | Block) | kw<"default"> "=" expression ";") }
+FieldDeclaration { variables ";" }
+variables { Type list<VariableDeclarator> }
+VariableDeclarator { Definition ("=" (expression | Initializer))? }
+ParameterList { "(" list<Parameter>? ")" }
+Parameter { "..." | Attribute* ParameterModifier* Type Definition ("=" (expression | Initializer))? }
+TypeParameters { "<" list<Definition> ">" }
+TypeArguments { "<" list<typeArgument> ">" }
+typeArgument { Ownership? Type }
+baseType { (PrimitiveType | qualified) (!type TypeArguments)? }
+Type { baseType (!type "?" | !type "*" | ArrayType)* }
+ArrayType { !type "[" ((expression ("," expression)*) | ","+)? "]" }
+qualified { TypeName (!type "." TypeName)* }
+TypeName { identifier ~name }
+Definition { identifier ~name }
+list<item> { item ("," item)* }
+
+Block { "{" statement* "}" }
+statement {
+  Block | LocalDeclaration | ExpressionStatement | IfStatement | LoopStatement |
+  ForStatement | ForeachStatement | JumpStatement | SwitchStatement | TryStatement |
+  LockStatement | ";"
+}
+LocalDeclaration { local ";" }
+local { Modifier* (variables | kw<"var"> list<VariableDeclarator>) }
+ExpressionStatement { expression ";" }
+IfStatement { kw<"if"> ParenthesizedExpression statement (!otherwise kw<"else"> statement)? }
+LoopStatement { kw<"while"> ParenthesizedExpression statement | kw<"do"> statement kw<"while"> ParenthesizedExpression ";" }
+ForStatement { kw<"for"> "(" (local | list<expression>)? ";" expression? ";" list<expression>? ")" statement }
+ForeachStatement { soft<"foreach"> "(" Modifier* (kw<"var"> | Type) Definition kw<"in"> expression ")" statement }
+LockStatement { (kw<"lock"> | kw<"with">) ParenthesizedExpression statement }
+JumpStatement { kw<"yield"> ";" | JumpKeyword expression? ";" }
+TryStatement { kw<"try"> Block CatchClause* (kw<"finally"> Block)? }
+CatchClause { kw<"catch"> ("(" Type Definition? ")")? Block }
+SwitchStatement { kw<"switch"> ParenthesizedExpression "{" CaseClause* "}" }
+CaseClause { (kw<"case"> expression | kw<"default">) ":" statement* }
+
+expression {
+  VariableName | Self | Boolean | Null | Number | String | Character |
+  TemplateString | RegExp | ParenthesizedExpression | NewExpression |
+  CallExpression | MemberExpression | IndexExpression | UnaryExpression |
+  BinaryExpression | ConditionalExpression | AssignmentExpression | LambdaExpression |
+  CastExpression | TypeExpression
+}
+VariableName { identifier ~name }
+ParenthesizedExpression { "(" expression ")" }
+NewExpression { kw<"new"> baseType (ArgumentList | ArrayType+) Initializer? }
+Initializer { "{" (element ("," element)* ","?)? "}" }
+element { expression | Initializer }
+CallExpression { expression !member TypeArguments? ArgumentList }
+ArgumentList { "(" list<Argument>? ")" }
+Argument { (PropertyName ":")? ParameterModifier? element }
+MemberExpression { (expression | PrimitiveType) !member ("." | "?." | "->") PropertyName }
+PropertyName { identifier ~name }
+IndexExpression { expression !member "[" list<expression> (":" expression)? "]" }
+UnaryExpression {
+  ("!" | "~" | "+" | "-" | "*" | "&" | "++" | "--" | kw<"yield"> | kw<"delete">) !prefix expression |
+  expression !member ("++" | "--")
+}
+CastExpression { "(" (Type | Ownership | "!") ")" !prefix expression }
+TypeExpression { (kw<"typeof"> | kw<"sizeof">) "(" Type ")" }
+BinaryExpression {
+  expression !mult ("*" | "/" | "%") expression |
+  expression !add ("+" | "-") expression |
+  expression !shift ("<" "<" | ">" ">") expression |
+  expression !rel ("<" | ">" | "<=" | ">=" | kw<"in">) expression |
+  expression !rel (kw<"is"> | kw<"as">) baseType |
+  expression !eq ("==" | "!=") expression |
+  expression !bitAnd "&" expression |
+  expression !xor "^" expression |
+  expression !bitOr "|" expression |
+  expression !and "&&" expression |
+  expression !or "||" expression |
+  expression !coalesce "??" expression
+}
+ConditionalExpression { expression !cond "?" expression ":" expression }
+AssignmentExpression { expression !assign ("=" | AssignOp) expression }
+LambdaExpression { ("(" list<Definition>? ")" | Definition) "=>" !lambda (expression | Block) }
+
+@skip {} {
+  String { stringStart '"' | rawString }
+  TemplateString { '@"' (templateText | Escape | Interpolation)* '"' }
+  Interpolation { "$" (VariableName | ParenthesizedExpression) }
+}
+
+@tokens {
+  "(" ")" "[" "]" "{" "}" ";" ":" "," "." "?" "?." "->" "=>" "="
+  "+" "-" "*" "/" "%" "++" "--" "==" "!=" "<" ">" "<=" ">=" "!" "&&" "||" "??" "~" "^" "&" "|" "..." "$"
+  space { $[ \t\r\n\u{feff}]+ }
+  Comment { "//" ![\n\r]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  Directive { "#" ![\n\r]* }
+  identifier { "@"? $[a-zA-Z_] $[a-zA-Z_0-9]* }
+  digits { @digit+ }
+  Number {
+    ("0" $[xX] $[A-Fa-f0-9]+ | "0" $[bB] $[01]+ | digits ("." digits)? ($[eE] $[+\-]? digits)?) $[uUlLfFdD]*
+  }
+  escape { "\\" ![\n\r] }
+  stringStart { '"' (!["\\\n\r] | escape)* }
+  rawString { '"""' (!["] | '"' !["] | '""' !["])* '"""' }
+  Character { "'" (!['\\\n\r] | escape)+ "'" }
+  templateText { !["\\$\n\r]+ }
+  Escape { escape | "$$" }
+  RegExp { "/" (![\\/\n\r] | escape)+ "/" $[imsx]* }
+  AssignOp { $[+\-*/%&|^] "=" | "<<=" | ">>=" }
+  @precedence { rawString, stringStart }
+  @precedence { Comment, BlockComment, RegExp, AssignOp, "/" }
+}
+
+@external propSource valaHighlighting from "./highlight.ts"
+soft<word> { @extend[@name=Keyword]<identifier, word> }
+kw<word> { @specialize[@name=Keyword]<identifier, word> }
+Modifier { Ownership | @specialize<identifier, "public" | "private" | "protected" | "internal" | "static" | "abstract" | "virtual" | "override" | "async" | "extern" | "inline" | "sealed" | "const" | "volatile" | "dynamic"> }
+Ownership { @specialize<identifier, "owned" | "unowned" | "weak"> }
+ParameterModifier { Ownership | @specialize<identifier, "ref" | "out" | "params"> }
+Contract { @specialize<identifier, "requires" | "ensures"> }
+JumpKeyword { @specialize<identifier, "return" | "break" | "continue" | "throw"> }
+Self { @specialize<identifier, "this" | "base"> }
+Boolean { @specialize<identifier, "true" | "false"> }
+Null { @specialize<identifier, "null"> }
+PrimitiveType { @specialize<identifier, "void" | "bool" | "int" | "uint" | "long" | "ulong" | "short" | "ushort" | "char" | "uchar" | "unichar" | "float" | "double" | "string" | "int8" | "uint8" | "int16" | "uint16" | "int32" | "uint32" | "int64" | "uint64" | "size_t" | "ssize_t"> }
