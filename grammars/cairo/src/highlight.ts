@@ -1,0 +1,30 @@
+import type { NodePropSource } from '@lezer/common'
+import { styleTags, tags } from '@lezer/highlight'
+
+export const cairoHighlighting: NodePropSource = styleTags({
+  Comment: tags.lineComment,
+  'fn const struct enum trait impl type mod let macro': tags.definitionKeyword,
+  'if else match for in while loop break continue return': tags.controlKeyword,
+  'pub ref mut extern nopanic implicits of as use': tags.keyword,
+  'Attribute/Path/VariableName': tags.meta,
+  'MacroInvocation/Path/VariableName MacroVariable': tags.macroName,
+  Definition: tags.definition(tags.variableName),
+  'FunctionDeclaration/Definition': tags.definition(tags.function(tags.variableName)),
+  VariableName: tags.variableName,
+  TypeName: tags.typeName,
+  Property: tags.propertyName,
+  Number: tags.integer,
+  Boolean: tags.bool,
+  'String ShortString': tags.string,
+  '"+" "-" "*" "/" "%"': tags.arithmeticOperator,
+  '"&" "|" "^" "~"': tags.bitwiseOperator,
+  '"!" "&&" "||"': tags.logicOperator,
+  '"==" "!=" "<" ">" "<=" ">="': tags.compareOperator,
+  '"=" "+=" "-=" "*=" "/=" "%="': tags.definitionOperator,
+  '"@" "?" ".." "..=" "->" "=>" "#" "$"': tags.operator,
+  '"." "::"': tags.derefOperator,
+  '"," ":" ";"': tags.separator,
+  '( )': tags.paren,
+  '[ ]': tags.squareBracket,
+  '{ }': tags.brace,
+})
