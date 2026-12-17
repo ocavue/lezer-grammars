@@ -1,0 +1,110 @@
+ 1 │ # A library catalog
+   │ └─────────────────┴─ Comment · comment
+   │                      in Document
+ 2 │ namespace lib https://example.org/library/
+   │ └───────┤ └─┤ └──────────────────────────┴─ NamespaceURI · url
+   │         │   └────────────────────────────── Namespace · namespace
+   │         └────────────────────────────────── namespace · keyword
+   │                                             in Document › NamespaceDefinition
+ 3 │ namespace xsd http://www.w3.org/2001/XMLSchema#
+   │ └───────┤ └─┤ └───────────────────────────────┴─ NamespaceURI · url
+   │         │   └─────────────────────────────────── Namespace · namespace
+   │         └─────────────────────────────────────── namespace · keyword
+   │                                                  in Document › NamespaceDefinition
+ 4 │
+ 5 │ literal Year xsd:gYear
+   │ └─────┤ └──┤ └───────┴─ Term · typeName
+   │       │    └─────────── TypeName · typeName
+   │       └──────────────── literal · keyword
+   │                         in Document › LiteralDefinition
+ 6 │
+ 7 │ class lib:Author {
+   │ └───┤ └────────┤ └─ "{" · punctuation   in Document › ClassDeclaration › Product
+   │     │          └─── Term · typeName     in Document › ClassDeclaration
+   │     └────────────── class · keyword     in Document › ClassDeclaration
+ 8 │   lib:name -> string
+   │   └──────┤ └┤ └────┴─ TypeName · typeName
+   │          │  └──────── "->" · operator
+   │          └─────────── Term · propertyName
+   │                       in Document › ClassDeclaration › Product › Component
+ 9 │   lib:profile -> uri
+   │   └─────────┤ └┤ └─┴─ TypeName · typeName
+   │             │  └───── "->" · operator
+   │             └──────── Term · propertyName
+   │                       in Document › ClassDeclaration › Product › Component
+10 │ }
+   │ └─ "}" · punctuation
+   │    in Document › ClassDeclaration › Product
+11 │
+12 │ type Edition [
+   │ └──┤ └─────┤ └─ "[" · punctuation     in Document › TypeDefinition › Coproduct
+   │    │       └─── TypeName · typeName   in Document › TypeDefinition
+   │    └─────────── type · keyword        in Document › TypeDefinition
+13 │   lib:print <- {
+   │   └───────┤ └┤ └─ "{" · punctuation     in Document › TypeDefinition › Coproduct › Option › Product
+   │           │  └─── "<-" · operator       in Document › TypeDefinition › Coproduct › Option
+   │           └────── Term · propertyName   in Document › TypeDefinition › Coproduct › Option
+14 │     lib:isbn -> string
+   │     └──────┤ └┤ └────┴─ TypeName · typeName
+   │            │  └──────── "->" · operator
+   │            └─────────── Term · propertyName
+   │                         in Document › TypeDefinition › Coproduct › Option › Product › Component
+15 │     lib:pages -> integer
+   │     └───────┤ └┤ └─────┴─ TypeName · typeName
+   │             │  └───────── "->" · operator
+   │             └──────────── Term · propertyName
+   │                           in Document › TypeDefinition › Coproduct › Option › Product › Component
+16 │   }
+   │   └─ "}" · punctuation
+   │      in Document › TypeDefinition › Coproduct › Option › Product
+17 │   lib:digital <- uri
+   │   └─────────┤ └┤ └─┴─ TypeName · typeName
+   │             │  └───── "<-" · operator
+   │             └──────── Term · propertyName
+   │                       in Document › TypeDefinition › Coproduct › Option
+18 │ ]
+   │ └─ "]" · punctuation
+   │    in Document › TypeDefinition › Coproduct
+19 │
+20 │ class lib:Book {
+   │ └───┤ └──────┤ └─ "{" · punctuation   in Document › ClassDeclaration › Product
+   │     │        └─── Term · typeName     in Document › ClassDeclaration
+   │     └──────────── class · keyword     in Document › ClassDeclaration
+21 │   lib:title -> string
+   │   └───────┤ └┤ └────┴─ TypeName · typeName
+   │           │  └──────── "->" · operator
+   │           └─────────── Term · propertyName
+   │                        in Document › ClassDeclaration › Product › Component
+22 │   lib:author -> * lib:Author
+   │   └────────┤ └┤ │ └────────┴─ Term · typeName       in Document › ClassDeclaration › Product › Component › Reference
+   │            │  │ └──────────── "*" · operator        in Document › ClassDeclaration › Product › Component › Reference
+   │            │  └────────────── "->" · operator       in Document › ClassDeclaration › Product › Component
+   │            └───────────────── Term · propertyName   in Document › ClassDeclaration › Product › Component
+23 │   lib:published -> Year
+   │   └───────────┤ └┤ └──┴─ TypeName · typeName
+   │               │  └────── "->" · operator
+   │               └───────── Term · propertyName
+   │                          in Document › ClassDeclaration › Product › Component
+24 │   lib:edition -> Edition
+   │   └─────────┤ └┤ └─────┴─ TypeName · typeName
+   │             │  └───────── "->" · operator
+   │             └──────────── Term · propertyName
+   │                           in Document › ClassDeclaration › Product › Component
+25 │   lib:sequel -> [
+   │   └────────┤ └┤ └─ "[" · punctuation     in Document › ClassDeclaration › Product › Component › Coproduct
+   │            │  └─── "->" · operator       in Document › ClassDeclaration › Product › Component
+   │            └────── Term · propertyName   in Document › ClassDeclaration › Product › Component
+26 │     lib:none
+   │     └──────┴─ Term · propertyName
+   │               in Document › ClassDeclaration › Product › Component › Coproduct › Option
+27 │     lib:next <- * lib:Book
+   │     └──────┤ └┤ │ └──────┴─ Term · typeName       in Document › ClassDeclaration › Product › Component › Coproduct › Option › Reference
+   │            │  │ └────────── "*" · operator        in Document › ClassDeclaration › Product › Component › Coproduct › Option › Reference
+   │            │  └──────────── "<-" · operator       in Document › ClassDeclaration › Product › Component › Coproduct › Option
+   │            └─────────────── Term · propertyName   in Document › ClassDeclaration › Product › Component › Coproduct › Option
+28 │   ]
+   │   └─ "]" · punctuation
+   │      in Document › ClassDeclaration › Product › Component › Coproduct
+29 │ }
+   │ └─ "}" · punctuation
+   │    in Document › ClassDeclaration › Product
