@@ -2,6 +2,7 @@
 export const
   Comment = 1,
   Expansion = 2,
+  betweenWords = 37,
   Script = 3,
   LineContinuation = 4,
   String = 7,

@@ -1,9 +1,10 @@
 @top Script { script<outer> }
 
-script<part> { gap? ((Command<part> | Comment)? separator gap?)* (Command<part> | Comment)? }
+script<part> { gap? ((statement<part> | Comment)? separator gap?)* (statement<part> | Comment)? }
+statement<part> { Command<part> gap? }
 separator { newline | Semicolon }
 gap { (space | LineContinuation)+ }
-Command<part> { CommandName<part> (gap Word<part>)* gap? }
+Command<part> { CommandName<part> (betweenWords gap Word<part>)* }
 CommandName<part> { word<part> }
 Word<part> { word<part> }
 word<part> { Expansion? (String | BracedWord | (part | substitution) (part | substitution | embedded)*) }
@@ -13,9 +14,9 @@ substitution { Variable | CommandSubstitution | Escape | dollar }
 CommandSubstitution { OpenBracket script<inner> CloseBracket }
 Variable { Scalar | "${" variableText? "}" | ArrayName (indexText | substitution | LineContinuation)* ")" }
 String { '"' (stringText | substitution | LineContinuation)* '"' }
-BracedWord { "{" (braceText | BracedWord | LineContinuation)* "}" }
+BracedWord { "{" (braceText | escapedCR | BracedWord | LineContinuation)* "}" }
 
-@external tokens prefixes from "./tokens.ts" { Comment, Expansion }
+@external tokens prefixes from "./tokens.ts" { Comment, Expansion, betweenWords }
 @external propSource tclHighlighting from "./highlight.ts"
 
 @tokens {
@@ -38,5 +39,6 @@ BracedWord { "{" (braceText | BracedWord | LineContinuation)* "}" }
   stringText { !["$\[\\]+ }
   braceText { (![{}\\] | "\\" ![\r\n])+ }
   @precedence { ArrayName, Scalar, "${", dollar }
-  @precedence { LineContinuation, Escape }
+  escapedCR { "\\" "\r" }
+  @precedence { LineContinuation, Escape, escapedCR }
 }
