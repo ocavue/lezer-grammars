@@ -1,0 +1,27 @@
+{namespace library}
+
+{template shelf}
+  {@param books: list<[title: string, url: uri]>}
+  {@param? heading: string}
+  <section>
+    <h2>{$heading ?? 'Reading list'}</h2>
+    {if $books.length}
+      <ol>
+        {for $book in $books}
+          <li>
+            {call link}
+              {param book: $book /}
+            {/call}
+          </li>
+        {/for}
+      </ol>
+    {else}
+      {msg desc="Empty shelf"}No books yet.{/msg}
+    {/if}
+  </section>
+{/template}
+
+{template link visibility="private"}
+  {@param book: [title: string, url: uri]}
+  <a href="{$book.url}">{$book.title}</a>
+{/template}

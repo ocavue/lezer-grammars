@@ -1,0 +1,155 @@
+ 1 │ {namespace library}
+   │ └────────┤ └─────┤└─ "}" · punctuation
+   │          │       └── Identifier · variableName
+   │          └────────── Command · keyword
+   │                      in Document › Namespace
+ 2 │
+ 3 │ {template shelf}
+   │ └───────┤ └───┤└─ "}" · punctuation
+   │         │     └── Identifier · variableName
+   │         └──────── Command · keyword
+   │                   in Document › Template
+ 4 │   {@param books: list<[title: string, url: uri]>}
+   │ └┤└─────┤ └───┤│ └──┤││└───┤│ └────┤│ └─┤│ └─┤││└─ "}" · punctuation           in Document › Template › Parameter
+   │  │      │     ││    │││    ││      ││   ││   ││└── ">" · operator              in Document › Template › Parameter
+   │  │      │     ││    │││    ││      ││   ││   │└─── "]" · punctuation           in Document › Template › Parameter › RecordType
+   │  │      │     ││    │││    ││      ││   ││   └──── TypeName · typeName         in Document › Template › Parameter › RecordType
+   │  │      │     ││    │││    ││      ││   │└──────── ":" · punctuation           in Document › Template › Parameter › RecordType
+   │  │      │     ││    │││    ││      ││   └───────── Property · propertyName     in Document › Template › Parameter › RecordType
+   │  │      │     ││    │││    ││      │└───────────── "," · punctuation           in Document › Template › Parameter › RecordType
+   │  │      │     ││    │││    ││      └────────────── TypeName · typeName         in Document › Template › Parameter › RecordType
+   │  │      │     ││    │││    │└───────────────────── ":" · punctuation           in Document › Template › Parameter › RecordType
+   │  │      │     ││    │││    └────────────────────── Property · propertyName     in Document › Template › Parameter › RecordType
+   │  │      │     ││    ││└─────────────────────────── "[" · punctuation           in Document › Template › Parameter › RecordType
+   │  │      │     ││    │└──────────────────────────── "<" · operator              in Document › Template › Parameter
+   │  │      │     ││    └───────────────────────────── TypeName · typeName         in Document › Template › Parameter
+   │  │      │     │└────────────────────────────────── ":" · punctuation           in Document › Template › Parameter
+   │  │      │     └─────────────────────────────────── Identifier · variableName   in Document › Template › Parameter
+   │  │      └───────────────────────────────────────── Command · keyword           in Document › Template › Parameter
+   │  └──────────────────────────────────────────────── Text                        in Document › Template
+ 5 │   {@param? heading: string}
+   │ └┤└─────┤│ └─────┤│ └────┤└─ "}" · punctuation           in Document › Template › Parameter
+   │  │      ││       ││      └── TypeName · typeName         in Document › Template › Parameter
+   │  │      ││       │└───────── ":" · punctuation           in Document › Template › Parameter
+   │  │      ││       └────────── Identifier · variableName   in Document › Template › Parameter
+   │  │      │└────────────────── "?" · operator              in Document › Template › Parameter
+   │  │      └─────────────────── Command · keyword           in Document › Template › Parameter
+   │  └────────────────────────── Text                        in Document › Template
+ 6 │   <section>
+   │ └─────────┴─ Text
+   │              in Document › Template
+ 7 │     <h2>{$heading ?? 'Reading list'}</h2>
+   │ └──────┤│└──────┤ └┤ └────────────┤│└───┴─ Text                          in Document › Template
+   │        ││       │  │              │└────── "}" · punctuation             in Document › Template › Print
+   │        ││       │  │              └─────── String · string               in Document › Template › Print › BinaryExpression
+   │        ││       │  └────────────────────── "??" · operator               in Document › Template › Print › BinaryExpression
+   │        ││       └───────────────────────── VariableName · variableName   in Document › Template › Print › BinaryExpression
+   │        │└───────────────────────────────── "{" · punctuation             in Document › Template › Print
+   │        └────────────────────────────────── Text                          in Document › Template
+ 8 │     {if $books.length}
+   │ └──┤└─┤ └────┤│└────┤└─ "}" · punctuation             in Document › Template › If
+   │    │  │      ││     └── Property · propertyName       in Document › Template › If › MemberExpression
+   │    │  │      │└──────── "." · operator                in Document › Template › If › MemberExpression
+   │    │  │      └───────── VariableName · variableName   in Document › Template › If › MemberExpression
+   │    │  └──────────────── Command · keyword             in Document › Template › If
+   │    └─────────────────── Text                          in Document › Template
+ 9 │       <ol>
+   │ └────────┴─ Text
+   │             in Document › Template › If
+10 │         {for $book in $books}
+   │ └──────┤└──┤ └───┤ └┤ └────┤└─ "}" · punctuation             in Document › Template › If › For
+   │        │   │     │  │      └── VariableName · variableName   in Document › Template › If › For
+   │        │   │     │  └───────── Keyword · keyword             in Document › Template › If › For
+   │        │   │     └──────────── VariableName · variableName   in Document › Template › If › For
+   │        │   └────────────────── Command · keyword             in Document › Template › If › For
+   │        └────────────────────── Text                          in Document › Template › If
+11 │           <li>
+   │ └────────────┴─ Text
+   │                 in Document › Template › If › For
+12 │             {call link}
+   │ └──────────┤└───┤ └──┤└─ "}" · punctuation           in Document › Template › If › For › Call
+   │            │    │    └── Identifier · variableName   in Document › Template › If › For › Call
+   │            │    └─────── Command · keyword           in Document › Template › If › For › Call
+   │            └──────────── Text                        in Document › Template › If › For
+13 │               {param book: $book /}
+   │ └────────────┤└────┤ └──┤│ └───┤ └┴─ "/}" · punctuation            in Document › Template › If › For › Call › Param
+   │              │     │    ││     └──── VariableName · variableName   in Document › Template › If › For › Call › Param
+   │              │     │    │└────────── ":" · punctuation             in Document › Template › If › For › Call › Param
+   │              │     │    └─────────── Identifier · variableName     in Document › Template › If › For › Call › Param
+   │              │     └──────────────── Command · keyword             in Document › Template › If › For › Call › Param
+   │              └────────────────────── Text                          in Document › Template › If › For › Call
+14 │             {/call}
+   │ └──────────┤└─────┴─ Command · keyword
+   │            └──────── Text
+   │                      in Document › Template › If › For › Call
+15 │           </li>
+   │ └─────────────┴─ Text
+   │                  in Document › Template › If › For
+16 │         {/for}
+   │ └──────┤└────┴─ Command · keyword
+   │        └─────── Text
+   │                 in Document › Template › If › For
+17 │       </ol>
+   │ └─────────┴─ Text
+   │              in Document › Template › If
+18 │     {else}
+   │ └──┤└────┴─ Command · keyword   in Document › Template › If › Else
+   │    └─────── Text                in Document › Template › If
+19 │       {msg desc="Empty shelf"}No books yet.{/msg}
+   │ └────┤└──┤ └──┤│└───────────┤│└───────────┤└────┴─ Command · keyword           in Document › Template › If › Else › Message
+   │      │   │    ││            ││            └─────── Text                        in Document › Template › If › Else › Message
+   │      │   │    ││            │└──────────────────── "}" · punctuation           in Document › Template › If › Else › Message
+   │      │   │    ││            └───────────────────── String · string             in Document › Template › If › Else › Message › Attribute
+   │      │   │    │└────────────────────────────────── "=" · operator              in Document › Template › If › Else › Message › Attribute
+   │      │   │    └─────────────────────────────────── Identifier · propertyName   in Document › Template › If › Else › Message › Attribute
+   │      │   └──────────────────────────────────────── Command · keyword           in Document › Template › If › Else › Message
+   │      └──────────────────────────────────────────── Text                        in Document › Template › If › Else
+20 │     {/if}
+   │ └──┤└───┴─ Command · keyword   in Document › Template › If
+   │    └────── Text                in Document › Template › If › Else
+21 │   </section>
+   │ └──────────┴─ Text
+   │               in Document › Template
+22 │ {/template}
+   │ └─────────┴─ Command · keyword
+   │              in Document › Template
+23 │
+24 │ {template link visibility="private"}
+   │ └───────┤ └──┤ └────────┤│└───────┤└─ "}" · punctuation           in Document › Template
+   │         │    │          ││        └── String · string             in Document › Template › Attribute
+   │         │    │          │└─────────── "=" · operator              in Document › Template › Attribute
+   │         │    │          └──────────── Identifier · propertyName   in Document › Template › Attribute
+   │         │    └─────────────────────── Identifier · variableName   in Document › Template
+   │         └──────────────────────────── Command · keyword           in Document › Template
+25 │   {@param book: [title: string, url: uri]}
+   │ └┤└─────┤ └──┤│ │└───┤│ └────┤│ └─┤│ └─┤│└─ "}" · punctuation           in Document › Template › Parameter
+   │  │      │    ││ │    ││      ││   ││   │└── "]" · punctuation           in Document › Template › Parameter › RecordType
+   │  │      │    ││ │    ││      ││   ││   └─── TypeName · typeName         in Document › Template › Parameter › RecordType
+   │  │      │    ││ │    ││      ││   │└─────── ":" · punctuation           in Document › Template › Parameter › RecordType
+   │  │      │    ││ │    ││      ││   └──────── Property · propertyName     in Document › Template › Parameter › RecordType
+   │  │      │    ││ │    ││      │└──────────── "," · punctuation           in Document › Template › Parameter › RecordType
+   │  │      │    ││ │    ││      └───────────── TypeName · typeName         in Document › Template › Parameter › RecordType
+   │  │      │    ││ │    │└──────────────────── ":" · punctuation           in Document › Template › Parameter › RecordType
+   │  │      │    ││ │    └───────────────────── Property · propertyName     in Document › Template › Parameter › RecordType
+   │  │      │    ││ └────────────────────────── "[" · punctuation           in Document › Template › Parameter › RecordType
+   │  │      │    │└──────────────────────────── ":" · punctuation           in Document › Template › Parameter
+   │  │      │    └───────────────────────────── Identifier · variableName   in Document › Template › Parameter
+   │  │      └────────────────────────────────── Command · keyword           in Document › Template › Parameter
+   │  └───────────────────────────────────────── Text                        in Document › Template
+26 │   <a href="{$book.url}">{$book.title}</a>
+   │ └─────────┤│└───┤│└─┤│└┤│└───┤│└───┤│└──┴─ Text                          in Document › Template
+   │           ││    ││  ││ ││    ││    │└───── "}" · punctuation             in Document › Template › Print
+   │           ││    ││  ││ ││    ││    └────── Property · propertyName       in Document › Template › Print › MemberExpression
+   │           ││    ││  ││ ││    │└─────────── "." · operator                in Document › Template › Print › MemberExpression
+   │           ││    ││  ││ ││    └──────────── VariableName · variableName   in Document › Template › Print › MemberExpression
+   │           ││    ││  ││ │└───────────────── "{" · punctuation             in Document › Template › Print
+   │           ││    ││  ││ └────────────────── Text                          in Document › Template
+   │           ││    ││  │└──────────────────── "}" · punctuation             in Document › Template › Print
+   │           ││    ││  └───────────────────── Property · propertyName       in Document › Template › Print › MemberExpression
+   │           ││    │└──────────────────────── "." · operator                in Document › Template › Print › MemberExpression
+   │           ││    └───────────────────────── VariableName · variableName   in Document › Template › Print › MemberExpression
+   │           │└────────────────────────────── "{" · punctuation             in Document › Template › Print
+   │           └─────────────────────────────── Text                          in Document › Template
+27 │ {/template}
+   │ └─────────┴─ Command · keyword
+   │              in Document › Template
