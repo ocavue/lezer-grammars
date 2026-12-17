@@ -1,0 +1,23 @@
+doctype html
+html(lang="en")
+  head
+    title= station.name
+    style.
+      .late { color: crimson }
+  body
+    header#board
+      h1 Departures from #{station.name}
+      p Updated #[time= updatedAt]
+    main
+      if trains.length
+        ul.trains
+          each train in trains
+            li(class={late: train.delayed})
+              a(href=train.url)= train.destination
+              if train.delayed
+                strong Delayed
+              else
+                span= train.time
+      else
+        p No departures today.
+    footer: a(href="/map") Route map
