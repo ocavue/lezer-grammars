@@ -36,8 +36,10 @@ GenericType { TypeName !attach TypeArguments }
 TypeArguments { openBracket item* closeBracket }
 ReturnType { OptionReturn | type | Parenthesized | ResultType | fnKeyword ParameterList ReturnType? }
 type {
-  (ArrayExpression | Operator)* ((VariableName | TypeName) ".")? TypeName TypeArguments? |
-  mapKeyword TypeArguments type
+  (ArrayExpression | Operator)* (
+    ((VariableName | TypeName) ".")? TypeName TypeArguments? |
+    mapKeyword TypeArguments type
+  )
 }
 mapKeyword[@name=Keyword] { @specialize<word, "map"> }
 OptionReturn[@name=OptionalType] { Question (type | Parenthesized)? }
@@ -49,17 +51,19 @@ CallExpression { VariableName (!attach Subscript)? !call ArgumentList }
 IndexExpression { VariableName !attach Subscript }
 Subscript { openBracket item* closeBracket }
 ArgumentList { !call openParen item* closeParen }
-MapType { mapKeyword !attach ArrayExpression (MapType | (ArrayExpression | Operator)* (VariableName dot)? TypeName) }
-MapLiteral { MapType !attach Block }
-ArrayType { ArrayExpression !attach TypeName }
+MapType { mapKeyword !attach ArrayExpression (MapType | (ArrayExpression | Operator)* (VariableName dot)? collectionValue) }
+collectionValue { TypeName (!call TypeArguments)? }
+MapLiteral { MapType !attach Block | InferredMap }
+InferredMap { blockStart (String | Number | Rune) !call colon statement* blockEnd }
+ArrayType { ArrayExpression !attach collectionValue }
 ArrayLiteral { ArrayType !attach Block }
 StructLiteral { TypeName !attach Block | GenericType !attach Block }
-MatchExpression { @specialize[@name=Keyword]<word, "match"> atom+ "{" MatchArm* "}" }
+MatchExpression { @specialize[@name=Keyword]<word, "match"> atom+ blockStart MatchArm* blockEnd }
 MatchArm { atom+ Block }
 statement { item }
 Block { blockStart statement* blockEnd }
 Parenthesized { openParen item* closeParen }
-ArrayExpression { openBracket item* closeBracket }
+ArrayExpression { openBracket item* arrayBreak? closeBracket }
 
 atom {
   VariableName !finish | TypeName !finish | mapKeyword !finish | Keyword | Boolean | None | Number | String | RawString |
@@ -96,6 +100,7 @@ Interpolation { interpolationStart item+ FormatSpec? interpolationEnd | SimpleIn
 
 @context nesting from "./tokens.ts"
 @external tokens comments from "./tokens.ts" { BlockComment }
+@external tokens arrayBoundary from "./tokens.ts" { arrayBreak }
 
 @tokens {
   semicolon[@name=";"] { ";" }
@@ -123,7 +128,8 @@ Interpolation { interpolationStart item+ FormatSpec? interpolationEnd | SimpleIn
   double[@name=Quote] { '"' }
   singleText[@name=StringContent] { !['\\$]+ | "$" }
   doubleText[@name=StringContent] { !["\\$]+ | "$" }
-  FormatSpec { ":" $[+0\- ]? @digit* ("." @digit+)? $[a-zA-Z]? }
+  formatSize { @digit+ | "(" ![(){}\n\r]+ ")" }
+  FormatSpec { ":" $[+0\- ]* formatSize? ("." formatSize)? $[a-zA-Z]? }
   Escape { "\\" _ }
   interpolationStart[@name=InterpolationStart] { "${" }
   interpolationEnd[@name=InterpolationEnd] { "}" }
