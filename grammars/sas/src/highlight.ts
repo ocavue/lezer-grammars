@@ -5,10 +5,10 @@ export const sasHighlighting: NodePropSource = styleTags({
   'Keyword DataKeyword ProcKeyword RunKeyword QuitKeyword LinesKeyword Lines4Keyword MacroKeyword MendKeyword MacroDirective':
     tags.keyword,
   'Comment BlockComment MacroComment': tags.blockComment,
-  'ProcedureName! MacroName! MacroNameRef': tags.function(tags.variableName),
+  'ProcedureName! MacroName! MacroNameRef QuoteFunction': tags.function(tags.variableName),
   Identifier: tags.variableName,
   MacroVariable: tags.special(tags.variableName),
-  'String DataText': tags.string,
+  'String DataText QuotedText': tags.string,
   'Number Missing': tags.number,
   'Star Operator': tags.operator,
   '( )': tags.paren,

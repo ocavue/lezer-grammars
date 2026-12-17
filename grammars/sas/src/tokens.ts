@@ -1,7 +1,21 @@
 import { ExternalTokenizer, type InputStream } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { SEMICOLON, STAR, SINGLE, DOUBLE, DOT, EQUAL, LF, CR } from './unicode.ts'
+import {
+  SEMICOLON,
+  STAR,
+  SLASH,
+  SINGLE,
+  DOUBLE,
+  DOT,
+  EQUAL,
+  PLUS,
+  PERCENT,
+  OPEN,
+  CLOSE,
+  LF,
+  CR,
+} from './unicode.ts'
 
 const keywords = new Set(
   `and array as attrib by call cards case class create delete descending do drop else end eq file format from ge goto group gt having if in infile informat input into keep label le length libname like link lt merge ne noprint not null ods options or order otherwise out output put rename retain return select set stop table tables then title to until update var when where while with`.split(
@@ -20,6 +34,7 @@ const directives = new Set(
 )
 export function macro(value: unknown, _stack: unknown): number {
   const name = String(value).toLowerCase()
+  if (name === '%str' || name === '%nrstr') return terms.QuoteFunction
   if (name === '%macro') return terms.MacroKeyword
   if (name === '%mend') return terms.MendKeyword
   return directives.has(name) ? terms.MacroDirective : -1
@@ -78,7 +93,7 @@ export const heads: ExternalTokenizer = new ExternalTokenizer(
     if (term === undefined || !stack.canShift(term)) return
     let offset = 0
     while (/\s/.test(char(input, offset))) offset++
-    if (input.peek(offset) === EQUAL) return
+    if (input.peek(offset) === EQUAL || input.peek(offset) === PLUS) return
     if (
       (term === terms.LinesKeyword || term === terms.Lines4Keyword) &&
       input.peek(offset) !== SEMICOLON
@@ -116,3 +131,21 @@ export const dataText4: ExternalTokenizer = new ExternalTokenizer(
   },
   { contextual: true },
 )
+
+export const quotedText: ExternalTokenizer = new ExternalTokenizer((input) => {
+  const start = input.pos
+  let quote = 0
+  while (input.next >= 0) {
+    const c = input.next
+    if (c === PERCENT && [PERCENT, SINGLE, DOUBLE, OPEN, CLOSE].includes(input.peek(1))) {
+      input.advance(2)
+      continue
+    }
+    if (quote) {
+      if (quote === c) quote = 0
+    } else if (c === SINGLE || c === DOUBLE) quote = c
+    else if (c === OPEN || c === CLOSE || (c === SLASH && input.peek(1) === STAR)) break
+    input.advance()
+  }
+  if (input.pos > start) input.acceptToken(terms.QuotedText)
+})

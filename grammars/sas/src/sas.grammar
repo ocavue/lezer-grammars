@@ -20,7 +20,7 @@ MacroName { word }
 statement { Statement | Comment | InlineData | MacroCall | semi }
 Statement { fragment semi }
 fragment { (word | atom | MacroDirective) part* }
-MacroCall { MacroNameRef (!call Arguments)? }
+MacroCall { MacroNameRef (!call Arguments)? | QuoteFunction quotedArguments }
 InlineData { LinesKeyword semi DataText? semi | Lines4Keyword semi DataText4? fourSemis }
 
 part { plain | MacroDirective }
@@ -30,10 +30,12 @@ atom {
   String | Missing | Number | MacroVariable | Operator | Parenthesized | Subscript |
   comma | dot | colon | dollar | at | hash
 }
+quotedArguments[@name=Arguments] { openParen (QuotedText | quotedArguments)* closeParen }
 Arguments { openParen (part | semi)* closeParen }
 Parenthesized { openParen plain* (MacroDirective (part | semi)*)? closeParen }
 Subscript { openSquare part* closeSquare | openBrace part* closeBrace }
 
+@external tokens quotedText from "./tokens.ts" { QuotedText }
 @external tokens dataText from "./tokens.ts" {
   DataText
 }
@@ -47,7 +49,7 @@ Subscript { openSquare part* closeSquare | openBrace part* closeBrace }
 }
 @external specialize { Identifier } specialize from "./tokens.ts" { Keyword }
 @external specialize { MacroNameRef } macro from "./tokens.ts" {
-  MacroKeyword, MendKeyword, MacroDirective
+  MacroKeyword, MendKeyword, MacroDirective, QuoteFunction
 }
 @tokens {
   hash[@name="#"] { "#" }
@@ -75,6 +77,7 @@ Subscript { openSquare part* closeSquare | openBrace part* closeBrace }
   MacroNameRef { "%" name }
   MacroVariable { "&"+ name "."? }
   Number {
+    @digit $[a-fA-F0-9]* $[xX] |
     (@digit+ ("." @digit*)? | "." @digit+) ($[Ee] $[+\-]? @digit+)?
   }
   Star { "*" | "**" }
