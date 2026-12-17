@@ -13,7 +13,7 @@ export const cadenceHighlighting: NodePropSource = styleTags({
   nil: tags.null,
   VariableName: tags.variableName,
   Definition: tags.definition(tags.variableName),
-  'Property Label': tags.propertyName,
+  'Property! Label': tags.propertyName,
   TypeName: tags.typeName,
   Integer: tags.integer,
   FixedPoint: tags.float,
