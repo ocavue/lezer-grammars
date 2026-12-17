@@ -10,6 +10,7 @@ export const
   ClockKey = 8,
   PropertyName = 9,
   DrawerMarker = 10,
+  indent = 66,
   Bullet = 11,
   Pipe = 12,
   TableRule = 13,

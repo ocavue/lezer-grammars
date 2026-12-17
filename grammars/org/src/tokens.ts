@@ -19,14 +19,16 @@ const blocks = [
   [terms.ExportBody, /^\s*#\+end_export\s*$/i],
 ] as const
 
+const missingEnds = new WeakMap<InputStream, Map<number, number>>()
+
 export const body: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     if (input.next !== LF && input.next !== CR) return
     for (const [term, end] of blocks) {
       if (!stack.canShift(term)) continue
-      const opening = input.pos
+      const missing = missingEnds.get(input) ?? new Map<number, number>()
+      if ((missing.get(term) ?? 0) > input.pos) return
       while (input.next >= 0) {
-        const before = input.pos
         if (input.next === CR && input.peek(1) === LF) input.advance()
         input.advance()
         const start = input.pos
@@ -35,12 +37,10 @@ export const body: ExternalTokenizer = new ExternalTokenizer(
           input.acceptToken(term, start - input.pos)
           return
         }
-        if (/^\*+\s/.test(line)) {
-          if (before > opening) input.acceptToken(term, before - input.pos)
-          return
-        }
+        if (/^\*+\s/.test(line)) break
       }
-      input.acceptToken(term)
+      missing.set(term, input.pos)
+      missingEnds.set(input, missing)
       return
     }
   },
@@ -71,7 +71,7 @@ const prefixes: [RegExp, number][] = [
 const objects: [RegExp, number][] = [
   [/\[\[(?:[^[\]\\]|\\.)+\](?:\[[^[\]]*\])?\]/g, terms.Link],
   [
-    /<(?:https?|ftp|mailto|file):[^<>]+>|\b(?:https?|ftp|mailto|file):[^\s<>]*[^\s<>.,;!?)]/gi,
+    /<(?:https?|ftp|mailto|file):[^<>]+>|\b(?:https?|ftp|mailto|file):[^\s<>]*[^\s<>.,;!?]/gi,
     terms.Link,
   ],
   [/<%%\([^<>]*\)>/g, terms.Timestamp],
@@ -81,8 +81,8 @@ const objects: [RegExp, number][] = [
   [/\[fn:[^[\]]+\]/gi, terms.FootnoteReference],
   [/\[cite[^:[\]]*:[^[\]]+\]/gi, terms.Citation],
   [/\[(?:\d*%|\d*\/\d*)\]/g, terms.StatisticsCookie],
-  [/\bsrc_[\w+-]+(?:\[[^[\]]*\])?\{[^{}]*\}/g, terms.InlineSrcBlock],
-  [/@@\w+:[^@]*@@/g, terms.ExportSnippet],
+
+  [/@@\w+:.*?@@/g, terms.ExportSnippet],
   [/\\[a-z]+(?:\{\})?/gi, terms.Entity],
   [/\\\\\s*$/g, terms.LineBreak],
 ]
@@ -95,7 +95,39 @@ const markup: [string, number][] = [
   ['~', terms.Code],
   ['=', terms.Verbatim],
 ]
-function emphasis(line: string, matches: [number, number, number][]) {
+
+type Match = [number, number, number]
+
+function inlineSources(line: string, matches: Match[]) {
+  if (!line.includes('src_')) return
+  const ends = new Map<number, number>()
+  const opens: number[] = []
+  for (const match of line.matchAll(/[{}]/g)) {
+    if (match[0] === '{') opens.push(match.index)
+    else {
+      const start = opens.pop()
+      if (start !== undefined) ends.set(start, match.index)
+    }
+  }
+  for (const match of line.matchAll(/\bsrc_[\w+-]+(?:\[[^[\]]*\])?\{/g)) {
+    const end = ends.get(match.index + match[0].length - 1)
+    if (end !== undefined) matches.push([match.index, end + 1 - match.index, terms.InlineSrcBlock])
+  }
+}
+
+function linkLength(text: string) {
+  let depth = 0
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '(') depth++
+    if (text[i] === ')') {
+      if (!depth) return i
+      depth--
+    }
+  }
+  return text.length
+}
+
+function emphasis(line: string, matches: Match[], base = 0) {
   for (const [marker, term] of markup) {
     let open = -1
     for (let at = line.indexOf(marker); at >= 0; at = line.indexOf(marker, at + 1)) {
@@ -108,7 +140,7 @@ function emphasis(line: string, matches: [number, number, number][]) {
         /\S/.test(before) &&
         (!after || /[\s.,:!?;)'"}\]-]/.test(after))
       ) {
-        matches.push([open, at - open + 1, term])
+        matches.push([base + open, at - open + 1, term])
         open = -1
       }
     }
@@ -136,7 +168,8 @@ function tokenize(line: string): Map<number, Token> {
     const match = pattern.exec(content)
     if (match) {
       prefix = term
-      emit(0, start + match[0].length, term)
+      if (start && term === terms.Bullet) emit(0, start, terms.indent)
+      emit(offset, start + match[0].length - offset, term)
       break
     }
   }
@@ -146,20 +179,40 @@ function tokenize(line: string): Map<number, Token> {
     rules.unshift(
       [/(?<=^\*+\s+)(?:TODO|DONE)(?=\s|$)/g, terms.TodoKeyword],
       [/(?<=^\*+\s+(?:(?:TODO|DONE)\s+)?)\[#[A-Z0-9]\]/g, terms.Priority],
-      [/(?<=\s):[\w@#%:]+:(?=\s*$)/g, terms.Tags],
+      [/(?<=\s):[\p{L}\p{N}_@#%:]+:(?=\s*$)/gu, terms.Tags],
     )
   } else if (prefix === terms.Bullet) {
-    rules.unshift([/\[@\w+\]/g, terms.Counter], [/\[[ X-]\]/g, terms.Checkbox])
+    const counter = /^\s+(\[@(?:\d+|[A-Z])\])(?=\s|$)/i.exec(line.slice(offset))
+    if (counter)
+      emit(offset + counter[0].length - counter[1].length, counter[1].length, terms.Counter)
+    const checkbox = /^\s+\[[ X-]\](?=\s|$)/.exec(line.slice(offset))
+    if (checkbox) emit(offset + checkbox[0].length - 3, 3, terms.Checkbox)
   } else if (prefix === terms.Pipe) {
     rules.unshift([/\|/g, terms.Pipe])
   } else if (prefix === terms.PlanningKey) {
     rules.unshift([/(?:SCHEDULED|DEADLINE|CLOSED):/gi, terms.PlanningLabel])
   }
-  const matches: [number, number, number][] = []
+  const matches: Match[] = []
   for (const [pattern, term] of rules) {
-    for (const match of line.matchAll(pattern)) matches.push([match.index, match[0].length, term])
+    for (const match of line.matchAll(pattern)) {
+      const text = match[0]
+      const length =
+        term === terms.Link && !text.startsWith('[') && !text.startsWith('<')
+          ? linkLength(text)
+          : text.length
+      matches.push([match.index, length, term])
+    }
   }
-  emphasis(line, matches)
+  inlineSources(line, matches)
+  if (prefix === terms.Pipe) {
+    let base = 0
+    for (const cell of line.split('|')) {
+      if (cell) emphasis(cell, matches, base)
+      base += cell.length + 1
+    }
+  } else {
+    emphasis(line, matches)
+  }
   matches.sort((a, b) => a[0] - b[0])
   for (const [at, length, term] of matches) {
     if (at >= offset) emit(at, length, term)

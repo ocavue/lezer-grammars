@@ -4,15 +4,15 @@ import {body, tokens} from "./tokens.ts"
 import {orgHighlighting} from "./highlight.ts"
 export const parser: LRParser = LRParser.deserialize({
   version: 14,
-  states: "&`QQOUOOOOOQ'#Dq'#DqOOOQ'#Dm'#DmO%gOUO'#DkO%qOUO'#D_O%{OUO'#D`O&VOUO'#DaO&aOUO'#DbO&kOUO'#DcO&uOUO'#DdO'POUO'#DeO'^OTO'#DfO'iOTO'#DgO'tOTO'#DhO(POTO'#DiO([OUO'#DjOOOO'#Dp'#DpOOOQ'#Dl'#DlQ(fOSO'#DlQQOUOOOOOQ-E7k-E7kO(kOUO,59yO(uOUO,59zO)POUO,59{O)ZOUO,59|O)eOUO,59}O)oOUO,5:OOOOQ'#Dn'#DnO)yOUO,5:PO*WOUO,5:QO*cOUO,5:RO*nOUO,5:SO*yOUO,5:TO+UOUO,5:UOOOQ,5:W,5:WOOOQ-E7j-E7jOOOQ-E7l-E7lOOOO1G/l1G/lOOOO1G/m1G/mOOOO1G/n1G/nOOOO1G/o1G/o",
-  stateData: "+`~OTSOUTOVUOWVOXWOY`OZXO[YO]`O^`O_`O``OaZOb[Oc]Od^Oe`Og_OhPOiPOjPOkPOlPOmPOnPOoPOpPOqPOrPOsPOtPOuPOvPOwPOxPOyPOzPO{PO|PO}PO!OPO!PPO!faO~OhPOiPOjPOkPOlPOmPOnPOoPOpPOqPOrPOsPOtPOuPOvPOwPOxPOyPOzPO{PO|PO}PO!OPO!PPO~O!c!_X!f!_X~P#yO!c!RX!f!RX~P#yO!c!SX!f!SX~P#yO!c!TX!f!TX~P#yO!c!UX!f!UX~P#yO!c!VX!f!VX~P#yO!c!WX!f!WX~P#yO[kO!c!XX!f!XX~P#yOPmO!c!YX!f!YX~OQnO!c!ZX!f!ZX~ORoO!c![X!f![X~OSpO!c!]X!f!]X~O!c!^X!f!^X~P#yO!frO~O!c!Ra!f!Ra~P#yO!c!Sa!f!Sa~P#yO!c!Ta!f!Ta~P#yO!c!Ua!f!Ua~P#yO!c!Va!f!Va~P#yO!c!Wa!f!Wa~P#yO[kO!c!Xa!f!Xa~P#yOfuO!c!Ya!f!Ya~OfvO!c!Za!f!Za~OfwO!c![a!f![a~OfxO!c!]a!f!]a~O!c!^a!f!^a~P#yO",
-  goto: "$X!fPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP!g!g!g!g!g!g!g!g!g!g!g!g!g!k!q#fP#l#pT`OcQcORscSROc`dRefghijqQeSQfTQgUQhVQiWQjXRq_QlYRtlTbOcrQORSTUVWX_cefghijqTkYl",
+  states: "&rQQOUOOOOOQ'#Dr'#DrOOOQ'#Dm'#DmO%jOUO'#DkO%tOUO'#D_O&OOUO'#D`O&YOUO'#DaO&dOUO'#DbO&nOUO'#DcO&xOUO'#DdO'SOQO'#DdO'XOUO'#DeO'fOTO'#DfO'qOTO'#DgO'|OTO'#DhO(XOTO'#DiO(dOUO'#DjOOOO'#Dq'#DqOOOQ'#Dl'#DlQ(nOSO'#DlQQOUOOOOOQ-E7k-E7kO(sOUO,59yO(}OUO,59zO)XOUO,59{O)cOUO,59|O)mOUO,59}O)wOUO,5:OO)wOUO,5:OOOOQ'#Dn'#DnO*ROUO,5:PO*`OQO,5:QO*eOQO,5:RO*jOQO,5:SO*oOQO,5:TO*tOUO,5:UOOOQ,5:W,5:WOOOQ-E7j-E7jO+OOUO1G/jOOOQ-E7l-E7lOOOO1G/l1G/lOOOO1G/m1G/mOOOO1G/n1G/nOOOO1G/o1G/o",
+  stateData: "+Y~OTSOUTOVUOWVOXWOYaOZXO[ZO]aO^aO_aO`aOa[Ob]Oc^Od_OeaOg`OhPOiPOjPOkPOlPOmPOnPOoPOpPOqPOrPOsPOtPOuPOvPOwPOxPOyPOzPO{PO|PO}PO!OPO!PPO!dYO!gbO~OhPOiPOjPOkPOlPOmPOnPOoPOpPOqPOrPOsPOtPOuPOvPOwPOxPOyPOzPO{PO|PO}PO!OPO!PPO~O!c!_X!g!_X~P#|O!c!RX!g!RX~P#|O!c!SX!g!SX~P#|O!c!TX!g!TX~P#|O!c!UX!g!UX~P#|O!c!VX!g!VX~P#|O!c!WX!g!WX~P#|OZlO~O[mO!c!XX!g!XX~P#|OPoO!c!YX!g!YX~OQpO!c!ZX!g!ZX~ORqO!c![X!g![X~OSrO!c!]X!g!]X~O!c!^X!g!^X~P#|O!gtO~O!c!Ra!g!Ra~P#|O!c!Sa!g!Sa~P#|O!c!Ta!g!Ta~P#|O!c!Ua!g!Ua~P#|O!c!Va!g!Va~P#|O!c!Wa!g!Wa~P#|O[mO!c!Xa!g!Xa~P#|OfxO~OfyO~OfzO~Of{O~O!c!^a!g!^a~P#|O!c!Wi!g!Wi~P#|O",
+  goto: "$`!gPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP!h!h!h!h!h!h!h!h!h!h!h!h!h!l!r#kPP#q#uTaOdQdORudSROdbeRfghijksvQfSQgTQhUQiVQjWQkXQs`RvlQnZRwnTcOdvQORSTUVWX`dfghijklsvTmZn",
   nodeNames: "⚠ SrcBody ExampleBody CommentBody ExportBody Stars Key PlanningKey ClockKey PropertyName DrawerMarker Bullet Pipe TableRule Comment FixedWidth HorizontalRule SrcBegin ExampleBegin CommentBegin ExportBegin BlockMarker BlockEnd FootnoteLabel Text TodoKeyword Priority Tags Checkbox Counter StatisticsCookie Timestamp Link Target Macro FootnoteReference Citation Bold Italic Underline StrikeThrough Code Verbatim Entity InlineSrcBlock ExportSnippet LineBreak PlanningLabel Document Headline Keyword Planning Clock NodeProperty Item TableRow SrcBlock ExampleBlock CommentBlock ExportBlock FootnoteDefinition Paragraph",
-  maxTerm: 68,
+  maxTerm: 69,
   propSources: [orgHighlighting],
   skippedNodes: [0],
   repeatNodeCount: 3,
-  tokenData: "f~RQYZX]^^~^O!f~~cP!f~YZX",
+  tokenData: "f~RQYZX]^^~^O!g~~cP!g~YZX",
   tokenizers: [body, tokens, 0],
   topRules: {"Document":[0,48]},
   tokenPrec: 0
