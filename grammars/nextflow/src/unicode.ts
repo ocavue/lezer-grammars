@@ -1,0 +1,12 @@
+export const LF = 10
+export const CR = 13
+export const TAB = 9
+export const SPACE = 32
+export const DOT = 46
+export const COLON = 58
+export const LOWER_A = 97
+export const LOWER_Z = 122
+export const PIPE = 124
+export const SLASH = 47
+export const STAR = 42
+export const EQUAL = 61

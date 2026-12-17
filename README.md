@@ -175,6 +175,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/mdx`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/mdx)
 - [`@lezer-grammars/mermaid`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/mermaid)
 - [`@lezer-grammars/narrat`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/narrat)
+- [`@lezer-grammars/nextflow`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nextflow)
 - [`@lezer-grammars/nginx`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nginx)
 - [`@lezer-grammars/nix`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nix)
 - [`@lezer-grammars/nsis`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/nsis)
