@@ -1,0 +1,14 @@
+my $text = 'key = value';
+say $text ~~ / ^ (\w+) \s* '=' \s* $<value>=[ \N* ] $ /;
+say $text ~~ m:i/ KEY | \d+ /, $text ~~ rx{ <[a..z]>+ % ',' };
+say $text.subst(/ \s+ /, '', :g), $text.comb(/\w/);
+say $text ~~ m/ <-[\s \]]> ** 2..3 <+alpha -[aeiou]> <:Lu> <!before '='> /;
+say $text ~~ / <ident> '.' .*? <.ws> <?{ $0 > 1 }> { say $/ } $$ /;
+say $text ~~ / :my $x = 5; <$text> || "q $x" && . <( \w )> <name=.ident> /;
+say $text ~~ / [ a || b ]+ %% \, <?after x \w> << \w+ >> <foo: $text, 1> /;
+$text ~~ s/ key /name $0 { 1 + 1 }/;
+$text ~~ s:g[ \s+ ] = '-';
+$text ~~ tr/a..z/A..Z/;
+say S:2nd/a/b/ given $text;
+say 10 / 2, (4) / 2, $text.chars / 2;
+say $text ~~ m:sigspace/\d+ years/;

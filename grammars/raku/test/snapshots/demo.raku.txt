@@ -1,0 +1,262 @@
+ 1 │ #!/usr/bin/env raku
+   │ └─────────────────┴─ Comment · comment
+   │                      in Program
+ 2 │ use v6.d;
+   │ └─┤ └──┤└─ ";" · punctuation   in Program
+   │   │    └── Version · number    in Program › Statement › UseStatement
+   │   └─────── Keyword · keyword   in Program › Statement › UseStatement
+ 3 │
+ 4 │ #| A parser for log lines such as `2026-12-18 WARN disk: 91% full`
+   │ └────────────────────────────────────────────────────────────────┴─ DocComment · comment
+   │                                                                     in Program
+ 5 │ grammar LogLine {
+   │ └─────┤ └─────┤ └─ "{" · punctuation           in Program › Statement › PackageDeclaration › Block
+   │       │       └─── TypeDefinition · typeName   in Program › Statement › PackageDeclaration
+   │       └─────────── Keyword · keyword           in Program › Statement › PackageDeclaration
+ 6 │     rule  TOP     { <date> <level> <source> ':' <message> }
+   │     └──┤  └─┤     │ │└──┤│ │└───┤│ │└────┤│ │││ │└─────┤│ └─ "}" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │        │    │     │ │   ││ │    ││ │     ││ │││ │      │└─── ">" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │    │     │ │   ││ │    ││ │     ││ │││ │      └──── AssertionName · variableName          in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │    │     │ │   ││ │    ││ │     ││ │││ └─────────── "<" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │    │     │ │   ││ │    ││ │     ││ ││└───────────── StringEnd · string                    in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │        │    │     │ │   ││ │    ││ │     ││ │└────────────── StringContent · string                in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │        │    │     │ │   ││ │    ││ │     ││ └─────────────── StringStart · string                  in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │        │    │     │ │   ││ │    ││ │     │└───────────────── ">" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │    │     │ │   ││ │    ││ │     └────────────────── AssertionName · variableName          in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │    │     │ │   ││ │    ││ └──────────────────────── "<" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │    │     │ │   ││ │    │└────────────────────────── ">" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │    │     │ │   ││ │    └─────────────────────────── AssertionName · variableName          in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │    │     │ │   ││ └──────────────────────────────── "<" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │    │     │ │   │└────────────────────────────────── ">" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │    │     │ │   └─────────────────────────────────── AssertionName · variableName          in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │    │     │ └─────────────────────────────────────── "<" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │        │    │     └───────────────────────────────────────── "{" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │        │    └─────────────────────────────────────────────── RegexName · variableName.definition   in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+   │        └──────────────────────────────────────────────────── Keyword · keyword                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+ 7 │     token date    { \d ** 4 '-' \d\d '-' \d\d }
+   │     └───┤ └──┤    │ └┤ └┤ │ │││ └┤└┤ │││ └┤└┤ └─ "}" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │    │    │  │  │ │ │││  │ │ │││  │ └─── Escape · string2                      in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │    │    │  │  │ │ │││  │ │ │││  └───── Escape · string2                      in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │    │    │  │  │ │ │││  │ │ ││└──────── StringEnd · string                    in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │    │    │  │  │ │ │││  │ │ │└───────── StringContent · string                in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │    │    │  │  │ │ │││  │ │ └────────── StringStart · string                  in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │    │    │  │  │ │ │││  │ └──────────── Escape · string2                      in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │    │    │  │  │ │ │││  └────────────── Escape · string2                      in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │    │    │  │  │ │ ││└───────────────── StringEnd · string                    in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │    │    │  │  │ │ │└────────────────── StringContent · string                in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │    │    │  │  │ │ └─────────────────── StringStart · string                  in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › String
+   │         │    │    │  │  │ └───────────────────── Number · number                       in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │    │    │  │  └─────────────────────── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │    │    │  └────────────────────────── Escape · string2                      in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │    │    └───────────────────────────── "{" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │    └────────────────────────────────── RegexName · variableName.definition   in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+   │         └─────────────────────────────────────── Keyword · keyword                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+ 8 │     token level   { INFO | WARN | ERROR }
+   │     └───┤ └───┤   │ └──┤ │ └──┤ │ └───┤ └─ "}" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │     │   │    │ │    │ │     └─── RegexText · string2                   in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │     │   │    │ │    │ └───────── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │     │   │    │ │    └─────────── RegexText · string2                   in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │     │   │    │ └──────────────── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │     │   │    └────────────────── RegexText · string2                   in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │     │   └─────────────────────── "{" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │     └─────────────────────────── RegexName · variableName.definition   in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+   │         └───────────────────────────────── Keyword · keyword                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+ 9 │     token source  { <[\w.-]>+ }
+   │     └───┤ └────┤  │ ││└┤└┤│││ └─ "}" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │      │  │ ││ │ │││└─── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │      │  │ ││ │ ││└──── ">" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │         │      │  │ ││ │ │└───── "]" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion › CharacterClass
+   │         │      │  │ ││ │ └────── ClassContent · string2                in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion › CharacterClass
+   │         │      │  │ ││ └──────── Escape · string2                      in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion › CharacterClass
+   │         │      │  │ │└────────── "[" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion › CharacterClass
+   │         │      │  │ └─────────── "<" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock › RegexAssertion
+   │         │      │  └───────────── "{" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │      └──────────────── RegexName · variableName.definition   in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+   │         └─────────────────────── Keyword · keyword                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+10 │     token message { \N+ }
+   │     └───┤ └─────┤ │ └┤│ └─ "}" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │       │ │  │└─── RegexOperator · operator              in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │       │ │  └──── Escape · string2                      in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │       │ └─────── "{" · punctuation                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration › RegexBlock
+   │         │       └───────── RegexName · variableName.definition   in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+   │         └───────────────── Keyword · keyword                     in Program › Statement › PackageDeclaration › Block › Statement › RegexDeclaration
+11 │ }
+   │ └─ "}" · punctuation
+   │    in Program › Statement › PackageDeclaration › Block
+12 │
+13 │ class Report {
+   │ └───┤ └────┤ └─ "{" · punctuation           in Program › Statement › PackageDeclaration › Block
+   │     │      └─── TypeDefinition · typeName   in Program › Statement › PackageDeclaration
+   │     └────────── Keyword · keyword           in Program › Statement › PackageDeclaration
+14 │     has Str $.title is required;
+   │     └─┤ └─┤ └─────┤ └┤ └──────┤└─ ";" · punctuation                 in Program › Statement › PackageDeclaration › Block
+   │       │   │       │  │        └── Identifier · variableName         in Program › Statement › PackageDeclaration › Block › Statement
+   │       │   │       │  └─────────── Keyword · keyword                 in Program › Statement › PackageDeclaration › Block › Statement
+   │       │   │       └────────────── InstanceVariable · propertyName   in Program › Statement › PackageDeclaration › Block › Statement
+   │       │   └────────────────────── TypeName · typeName               in Program › Statement › PackageDeclaration › Block › Statement
+   │       └────────────────────────── Keyword · keyword                 in Program › Statement › PackageDeclaration › Block › Statement
+15 │     has Int %!counts;
+   │     └─┤ └─┤ └──────┤└─ ";" · punctuation                 in Program › Statement › PackageDeclaration › Block
+   │       │   │        └── InstanceVariable · propertyName   in Program › Statement › PackageDeclaration › Block › Statement
+   │       │   └─────────── TypeName · typeName               in Program › Statement › PackageDeclaration › Block › Statement
+   │       └─────────────── Keyword · keyword                 in Program › Statement › PackageDeclaration › Block › Statement
+16 │
+17 │     method add(Str:D $line --> Report) {
+   │     └────┤ └─┤│└─┤└┤ └───┤ └─┤ └────┤│ └─ "{" · punctuation                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block
+   │          │   ││  │ │     │   │      │└─── ")" · punctuation                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature
+   │          │   ││  │ │     │   │      └──── TypeName · typeName                     in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature › Statement
+   │          │   ││  │ │     │   └─────────── Operator · operator                     in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature › Statement
+   │          │   ││  │ │     └─────────────── VariableName · variableName             in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature › Statement
+   │          │   ││  │ └───────────────────── TypeSmiley · typeName                   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature › Statement
+   │          │   ││  └─────────────────────── TypeName · typeName                     in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature › Statement
+   │          │   │└────────────────────────── "(" · punctuation                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature
+   │          │   └─────────────────────────── RoutineName · variableName.definition   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration
+   │          └─────────────────────────────── Keyword · keyword                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration
+18 │         with LogLine.parse($line) -> $match {
+   │         └──┤ └─────┤│└───┤│└───┤│ └┤ └────┤ └─ "{" · punctuation             in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement › PointyBlock › Block
+   │            │       ││    ││    ││  │      └─── VariableName · variableName   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement › PointyBlock
+   │            │       ││    ││    ││  └────────── Arrow · keyword               in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement › PointyBlock
+   │            │       ││    ││    │└───────────── ")" · punctuation             in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement › ArgList
+   │            │       ││    ││    └────────────── VariableName · variableName   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement › ArgList › Statement
+   │            │       ││    │└─────────────────── "(" · punctuation             in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement › ArgList
+   │            │       ││    └──────────────────── MethodName · propertyName     in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement
+   │            │       │└───────────────────────── "." · operator                in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement
+   │            │       └────────────────────────── TypeName · typeName           in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement
+   │            └────────────────────────────────── ControlKeyword · keyword      in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement
+19 │             %!counts{~$match<level>}++;
+   │             └──────┤││└────┤│└───┤││└┤└─ ";" · punctuation                 in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement › PointyBlock › Block
+   │                    │││     ││    │││ └── Operator · operator               in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement › PointyBlock › Block › Statement
+   │                    │││     ││    ││└──── "}" · punctuation                 in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement › PointyBlock › Block › Statement › Subscript
+   │                    │││     ││    │└───── StringEnd · string                in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement › PointyBlock › Block › Statement › Subscript › Statement › WordList
+   │                    │││     ││    └────── StringContent · string            in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement › PointyBlock › Block › Statement › Subscript › Statement › WordList
+   │                    │││     │└─────────── StringStart · string              in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement › PointyBlock › Block › Statement › Subscript › Statement › WordList
+   │                    │││     └──────────── VariableName · variableName       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement › PointyBlock › Block › Statement › Subscript › Statement
+   │                    ││└────────────────── Operator · operator               in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement › PointyBlock › Block › Statement › Subscript › Statement
+   │                    │└─────────────────── "{" · punctuation                 in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement › PointyBlock › Block › Statement › Subscript
+   │                    └──────────────────── InstanceVariable · propertyName   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement › PointyBlock › Block › Statement
+20 │         }
+   │         └─ "}" · punctuation
+   │            in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › IfStatement › PointyBlock › Block
+21 │         self
+   │         └──┴─ Self · keyword
+   │               in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+22 │     }
+   │     └─ "}" · punctuation
+   │        in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block
+23 │
+24 │     multi method gist(Report:D:) {
+   │     └───┤ └────┤ └──┤│└────┤└┤││ └─ "{" · punctuation                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block
+   │         │      │    ││     │ ││└─── ")" · punctuation                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature
+   │         │      │    ││     │ │└──── ":" · punctuation                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature › Statement
+   │         │      │    ││     │ └───── TypeSmiley · typeName                   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature › Statement
+   │         │      │    ││     └─────── TypeName · typeName                     in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature › Statement
+   │         │      │    │└───────────── "(" · punctuation                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Signature
+   │         │      │    └────────────── RoutineName · variableName.definition   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration
+   │         │      └─────────────────── Keyword · keyword                       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration
+   │         └────────────────────────── Keyword · keyword                       in Program › Statement › PackageDeclaration › Block › Statement
+25 │         my @rows = %!counts.sort(-*.value).map: {
+   │         └┤ └───┤ │ └──────┤│└──┤││││└───┤││└─┤│ └─ "{" · punctuation                 in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › Block
+   │          │     │ │        ││   │││││    │││  │└─── ":" · punctuation                 in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+   │          │     │ │        ││   │││││    │││  └──── MethodName · propertyName         in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+   │          │     │ │        ││   │││││    ││└─────── "." · operator                    in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+   │          │     │ │        ││   │││││    │└──────── ")" · punctuation                 in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › ArgList
+   │          │     │ │        ││   │││││    └───────── MethodName · propertyName         in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › ArgList › Statement
+   │          │     │ │        ││   ││││└────────────── "." · operator                    in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › ArgList › Statement
+   │          │     │ │        ││   │││└─────────────── Whatever · atom                   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › ArgList › Statement
+   │          │     │ │        ││   ││└──────────────── Operator · operator               in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › ArgList › Statement
+   │          │     │ │        ││   │└───────────────── "(" · punctuation                 in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › ArgList
+   │          │     │ │        ││   └────────────────── MethodName · propertyName         in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+   │          │     │ │        │└────────────────────── "." · operator                    in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+   │          │     │ │        └─────────────────────── InstanceVariable · propertyName   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+   │          │     │ └──────────────────────────────── Operator · operator               in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+   │          │     └────────────────────────────────── VariableName · variableName       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+   │          └──────────────────────────────────────── Keyword · keyword                 in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+26 │             sprintf '%-5s %3d', .key, .value
+   │             └─────┤ │└──────┤││ │└─┤│ │└───┴─ MethodName · propertyName     in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › Block › Statement
+   │                   │ │       │││ │  ││ └────── "." · operator                in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › Block › Statement
+   │                   │ │       │││ │  │└──────── "," · punctuation             in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › Block › Statement
+   │                   │ │       │││ │  └───────── MethodName · propertyName     in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › Block › Statement
+   │                   │ │       │││ └──────────── "." · operator                in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › Block › Statement
+   │                   │ │       ││└────────────── "," · punctuation             in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › Block › Statement
+   │                   │ │       │└─────────────── StringEnd · string            in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › Block › Statement › String
+   │                   │ │       └──────────────── StringContent · string        in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › Block › Statement › String
+   │                   │ └──────────────────────── StringStart · string          in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › Block › Statement › String
+   │                   └────────────────────────── FunctionName · variableName   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › Block › Statement
+27 │         };
+   │         │└─ ";" · punctuation   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block
+   │         └── "}" · punctuation   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement › Block
+28 │         qq:to/END/;
+   │         └────────┤└─ ";" · punctuation       in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block
+   │                  └── HeredocStart · string   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › Statement
+29 │             $.title: { [+] %!counts.values } lines
+   │ └──────────┤└─────┤└┤│ └─┤ └──────┤│└────┤ │└────┴─ StringContent · string            in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody
+   │            │      │ ││   │        ││     │ └─────── "}" · punctuation                 in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody › Interpolation
+   │            │      │ ││   │        ││     └───────── MethodName · propertyName         in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody › Interpolation › Statement
+   │            │      │ ││   │        │└─────────────── "." · operator                    in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody › Interpolation › Statement
+   │            │      │ ││   │        └──────────────── InstanceVariable · propertyName   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody › Interpolation › Statement
+   │            │      │ ││   └───────────────────────── Operator · operator               in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody › Interpolation › Statement
+   │            │      │ │└───────────────────────────── "{" · punctuation                 in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody › Interpolation
+   │            │      │ └────────────────────────────── StringContent · string            in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody
+   │            │      └──────────────────────────────── InstanceVariable · propertyName   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody
+   │            └─────────────────────────────────────── StringContent · string            in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody
+30 │             @rows.join("\n")
+   │ └──────────┤└───┤│└──┤││└┤│└─ ")" · punctuation             in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody › ArgList
+   │            │    ││   │││ │└── StringEnd · string            in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody › ArgList › Statement › String
+   │            │    ││   │││ └─── Escape · string2              in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody › ArgList › Statement › String
+   │            │    ││   ││└───── StringStart · string          in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody › ArgList › Statement › String
+   │            │    ││   │└────── "(" · punctuation             in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody › ArgList
+   │            │    ││   └─────── MethodName · propertyName     in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody
+   │            │    │└─────────── "." · operator                in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody
+   │            │    └──────────── VariableName · variableName   in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody
+   │            └───────────────── StringContent · string        in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody
+31 │             END
+   │ └─────────────┴─ HeredocEnd · string
+   │                  in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block › HeredocBody
+32 │     }
+   │     └─ "}" · punctuation
+   │        in Program › Statement › PackageDeclaration › Block › Statement › RoutineDeclaration › Block
+33 │ }
+   │ └─ "}" · punctuation
+   │    in Program › Statement › PackageDeclaration › Block
+34 │
+35 │ my @lines = «"2026-12-18 WARN disk: 91% full" "2026-12-18 INFO web: started"»;
+   │ └┤ └────┤ │ │└─────────────────────────────────────────────────────────────┤│└─ ";" · punctuation             in Program
+   │  │      │ │ │                                                              │└── StringEnd · string            in Program › Statement › WordList
+   │  │      │ │ │                                                              └─── StringContent · string        in Program › Statement › WordList
+   │  │      │ │ └────────────────────────────────────────────────────────────────── StringStart · string          in Program › Statement › WordList
+   │  │      │ └──────────────────────────────────────────────────────────────────── Operator · operator           in Program › Statement
+   │  │      └────────────────────────────────────────────────────────────────────── VariableName · variableName   in Program › Statement
+   │  └───────────────────────────────────────────────────────────────────────────── Keyword · keyword             in Program › Statement
+36 │ my $report = Report.new(title => 'Today');
+   │ └┤ └─────┤ │ └────┤│└─┤│└───┤ └┤ │└───┤││└─ ";" · punctuation             in Program
+   │  │       │ │      ││  ││    │  │ │    ││└── ")" · punctuation             in Program › Statement › ArgList
+   │  │       │ │      ││  ││    │  │ │    │└─── StringEnd · string            in Program › Statement › ArgList › Statement › String
+   │  │       │ │      ││  ││    │  │ │    └──── StringContent · string        in Program › Statement › ArgList › Statement › String
+   │  │       │ │      ││  ││    │  │ └───────── StringStart · string          in Program › Statement › ArgList › Statement › String
+   │  │       │ │      ││  ││    │  └─────────── Operator · operator           in Program › Statement › ArgList › Statement
+   │  │       │ │      ││  ││    └────────────── PropertyName · propertyName   in Program › Statement › ArgList › Statement
+   │  │       │ │      ││  │└─────────────────── "(" · punctuation             in Program › Statement › ArgList
+   │  │       │ │      ││  └──────────────────── MethodName · propertyName     in Program › Statement
+   │  │       │ │      │└─────────────────────── "." · operator                in Program › Statement
+   │  │       │ │      └──────────────────────── TypeName · typeName           in Program › Statement
+   │  │       │ └─────────────────────────────── Operator · operator           in Program › Statement
+   │  │       └───────────────────────────────── VariableName · variableName   in Program › Statement
+   │  └───────────────────────────────────────── Keyword · keyword             in Program › Statement
+37 │ $report.add($_) for @lines;
+   │ └─────┤│└─┤│└┤│ └─┤ └────┤└─ ";" · punctuation             in Program
+   │       ││  ││ ││   │      └── VariableName · variableName   in Program › Statement
+   │       ││  ││ ││   └───────── ControlKeyword · keyword      in Program › Statement
+   │       ││  ││ │└───────────── ")" · punctuation             in Program › Statement › ArgList
+   │       ││  ││ └────────────── VariableName · variableName   in Program › Statement › ArgList › Statement
+   │       ││  │└──────────────── "(" · punctuation             in Program › Statement › ArgList
+   │       ││  └───────────────── MethodName · propertyName     in Program › Statement
+   │       │└──────────────────── "." · operator                in Program › Statement
+   │       └───────────────────── VariableName · variableName   in Program › Statement
+38 │ say $report if @lines ≥ 1;
+   │ └─┤ └─────┤ └┤ └────┤ │ │└─ ";" · punctuation             in Program
+   │   │       │  │      │ │ └── Number · number               in Program › Statement
+   │   │       │  │      │ └──── Operator · operator           in Program › Statement
+   │   │       │  │      └────── VariableName · variableName   in Program › Statement
+   │   │       │  └───────────── ControlKeyword · keyword      in Program › Statement
+   │   │       └──────────────── VariableName · variableName   in Program › Statement
+   │   └──────────────────────── FunctionName · variableName   in Program › Statement
