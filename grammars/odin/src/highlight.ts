@@ -18,7 +18,7 @@ export const odinHighlighting: NodePropSource = styleTags({
   Boolean: tags.bool,
   Nil: tags.null,
   Number: tags.number,
-  'Operator Define AssignDefine "$"': tags.operator,
+  'Operator "?" Define AssignDefine "$"': tags.operator,
   '"," ";" ":" "."': tags.punctuation,
   '"(" ")"': tags.paren,
   '"[" "]"': tags.squareBracket,

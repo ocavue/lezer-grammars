@@ -1,7 +1,7 @@
 import { ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { SLASH, STAR, BACKTICK, QUOTE, BACKSLASH } from './unicode.ts'
+import { SLASH, STAR, BACKTICK, QUOTE, BACKSLASH, ZERO, NINE, DOT, UNDERSCORE } from './unicode.ts'
 
 const words = new Map<string, number>()
 
@@ -48,6 +48,12 @@ export function specialize(value: unknown, _stack: unknown): number {
 
 export const literals: ExternalTokenizer = new ExternalTokenizer((input) => {
   const delimiter = input.next
+  if (delimiter >= ZERO && delimiter <= NINE) {
+    let next = input.advance()
+    while ((next >= ZERO && next <= NINE) || next === UNDERSCORE) next = input.advance()
+    if (next === DOT && input.peek(1) === DOT) input.acceptToken(terms.rangeStart)
+    return
+  }
   if (delimiter === SLASH && input.peek(1) === STAR) {
     input.advance(2)
     let depth = 1

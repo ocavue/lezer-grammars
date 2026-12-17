@@ -13,17 +13,19 @@ Statement {
 }
 
 PackageDeclaration { PackageKeyword VariableName }
-ImportDeclaration { ImportKeyword VariableName? (String | Block) }
+ImportDeclaration { ImportKeyword VariableName? (String | RawString | multiline | Block) }
 ReturnStatement { ReturnKeyword part* }
 ControlStatement { ControlKeyword part* }
 expression { atom part* }
 
 part { Binding | ImportDeclaration | atom | ControlKeyword | ReturnKeyword }
-atom {
+atom { operand | ConditionalBranch | ":" }
+ConditionalBranch { "?" newline* (operand | ConditionalBranch)+ ":" }
+operand {
   CallExpression | VariableName | Selector | Procedure | Aggregate |
   Block | ParenthesizedExpression | Brackets | Attribute | Directive |
-  Number | multiline | String | Rune | RawString | Boolean | Nil | TypeName | Keyword |
-  Operator | "," | ":" | "." | "@" | "$"
+  Number | rangeStart | multiline | String | Rune | RawString | Boolean | Nil | TypeName | Keyword |
+  Operator | "," | "." | "@" | "$"
 }
 
 Declaration { Binding newline* (atom | ControlKeyword | ReturnKeyword) part* }
@@ -40,10 +42,10 @@ Block { "{" body "}" }
 ParameterList { "(" elements ")" }
 ArgumentList { "(" elements ")" }
 ParenthesizedExpression { "(" elements ")" }
-Brackets { "[" (atom | ControlKeyword | separator)* "]" }
+Brackets { "[" (operand | ":" | "?" | ControlKeyword | separator)* "]" }
 elements { (part | separator)* }
 
-@external tokens literals from "./tokens.ts" { BlockComment, RawString, multiline[@name=String] }
+@external tokens literals from "./tokens.ts" { rangeStart[@name=Number], BlockComment, RawString, multiline[@name=String] }
 @external specialize { identifier } specialize from "./tokens.ts" {
   PackageKeyword, ImportKeyword, ProcKeyword, AggregateKeyword, ControlKeyword,
   ReturnKeyword, Keyword, TypeName, Boolean, Nil
@@ -60,7 +62,7 @@ elements { (part | separator)* }
   exponent { $[eE] $[+\-]? digits }
   Number {
     ("0" $[xhz] $[0-9a-fA-F_]+ | "0b" $[01_]+ | "0o" $[0-7_]+ |
-     "0d" digits | (digits ("." digits)? | "." digits) exponent?) $[ijk]?
+     "0d" $[0-9_]+ | (digits ("." digits?)? | "." digits) exponent?) $[ijk]?
   }
   escape { "\\" ![\r\n] }
   String { '"' (!["\\\n\r] | escape)* '"' }
@@ -69,11 +71,11 @@ elements { (part | separator)* }
   AssignDefine { ":=" }
   Operator {
     ($[+\-*/%&|~!=<>] | "%%" | "&~" | "<<" | ">>" | "&&" | "||") "="? |
-    "->" | "---" | "^" | "?" | ".." $[=<]? | "\\"
+    ".?" | "->" | "---" | "^" | ".." $[=<]? | "\\"
   }
   @precedence { Comment, Operator, Number, "." }
   @precedence { Define, AssignDefine, ":" }
-  ":" "." "(" ")" "[" "]" "{" "}" "," ";" "@" "$"
+  "?" ":" "." "(" ")" "[" "]" "{" "}" "," ";" "@" "$"
 }
 
 @external propSource odinHighlighting from "./highlight.ts"

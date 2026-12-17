@@ -3,3 +3,7 @@ export const STAR = 42
 export const BACKTICK = 96
 export const QUOTE = 34
 export const BACKSLASH = 92
+export const ZERO = 48
+export const NINE = 57
+export const DOT = 46
+export const UNDERSCORE = 95

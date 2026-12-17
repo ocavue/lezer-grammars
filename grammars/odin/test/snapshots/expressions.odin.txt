@@ -1,0 +1,130 @@
+ 1 │ package expressions
+   │ └─────┤ └─────────┴─ VariableName · variableName
+   │       └───────────── PackageKeyword · keyword
+   │                      in SourceFile › Statement › PackageDeclaration
+ 2 │
+ 3 │ import `core:fmt`
+   │ └────┤ └────────┴─ RawString · string
+   │      └──────────── ImportKeyword · keyword
+   │                    in SourceFile › Statement › ImportDeclaration
+ 4 │ Unit :: 1.
+   │ └──┤ └┤ └┴─ Number · number                                in SourceFile › Statement › Declaration
+   │    │  └──── Define · operator                              in SourceFile › Statement › Declaration › Binding
+   │    └─────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+ 5 │ Scale :: 1.e3
+   │ └───┤ └┤ └──┴─ Number · number                                in SourceFile › Statement › Declaration
+   │     │  └────── Define · operator                              in SourceFile › Statement › Declaration › Binding
+   │     └───────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+ 6 │ Count :: 0d_123
+   │ └───┤ └┤ └────┴─ Number · number                                in SourceFile › Statement › Declaration
+   │     │  └──────── Define · operator                              in SourceFile › Statement › Declaration › Binding
+   │     └─────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+ 7 │
+ 8 │ choose :: proc(ok: bool, x, y: int) -> int {
+   │ └────┤ └┤ └──┤│└┤│ └──┤│ ││ ││ └─┤│ └┤ └─┤ └─ "{" · punctuation                              in SourceFile › Statement › Declaration › Block
+   │      │  │    ││ ││    ││ ││ ││   ││  │   └─── TypeName · typeName                            in SourceFile › Statement › Declaration
+   │      │  │    ││ ││    ││ ││ ││   ││  └─────── Operator · operator                            in SourceFile › Statement › Declaration
+   │      │  │    ││ ││    ││ ││ ││   │└────────── ")" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList
+   │      │  │    ││ ││    ││ ││ ││   └─────────── TypeName · typeName                            in SourceFile › Statement › Declaration › Procedure › ParameterList
+   │      │  │    ││ ││    ││ ││ │└─────────────── ":" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList › Binding
+   │      │  │    ││ ││    ││ ││ └──────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Procedure › ParameterList › Binding
+   │      │  │    ││ ││    ││ │└────────────────── "," · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList
+   │      │  │    ││ ││    ││ └─────────────────── VariableName · variableName                    in SourceFile › Statement › Declaration › Procedure › ParameterList
+   │      │  │    ││ ││    │└───────────────────── "," · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList
+   │      │  │    ││ ││    └────────────────────── TypeName · typeName                            in SourceFile › Statement › Declaration › Procedure › ParameterList
+   │      │  │    ││ │└─────────────────────────── ":" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList › Binding
+   │      │  │    ││ └──────────────────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Procedure › ParameterList › Binding
+   │      │  │    │└────────────────────────────── "(" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList
+   │      │  │    └─────────────────────────────── ProcKeyword · keyword                          in SourceFile › Statement › Declaration › Procedure
+   │      │  └──────────────────────────────────── Define · operator                              in SourceFile › Statement › Declaration › Binding
+   │      └─────────────────────────────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+ 9 │     return ok ? x : y
+   │     └────┤ └┤ │ │ │ └─ VariableName · variableName   in SourceFile › Statement › Declaration › Block › Statement › ReturnStatement
+   │          │  │ │ │ └─── ":" · punctuation             in SourceFile › Statement › Declaration › Block › Statement › ReturnStatement › ConditionalBranch
+   │          │  │ │ └───── VariableName · variableName   in SourceFile › Statement › Declaration › Block › Statement › ReturnStatement › ConditionalBranch
+   │          │  │ └─────── "?" · operator                in SourceFile › Statement › Declaration › Block › Statement › ReturnStatement › ConditionalBranch
+   │          │  └───────── VariableName · variableName   in SourceFile › Statement › Declaration › Block › Statement › ReturnStatement
+   │          └──────────── ReturnKeyword · keyword       in SourceFile › Statement › Declaration › Block › Statement › ReturnStatement
+10 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › Statement › Declaration › Block
+11 │
+12 │ show :: proc() {
+   │ └──┤ └┤ └──┤││ └─ "{" · punctuation                              in SourceFile › Statement › Declaration › Block
+   │    │  │    ││└─── ")" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList
+   │    │  │    │└──── "(" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList
+   │    │  │    └───── ProcKeyword · keyword                          in SourceFile › Statement › Declaration › Procedure
+   │    │  └────────── Define · operator                              in SourceFile › Statement › Declaration › Binding
+   │    └───────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+13 │     for i in 1..=3 {
+   │     └─┤ │ └┤ │└─┤│ └─ "{" · punctuation             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block
+   │       │ │  │ │  │└─── Number · number               in SourceFile › Statement › Declaration › Block › Statement › ControlStatement
+   │       │ │  │ │  └──── Operator · operator           in SourceFile › Statement › Declaration › Block › Statement › ControlStatement
+   │       │ │  │ └─────── Number · number               in SourceFile › Statement › Declaration › Block › Statement › ControlStatement
+   │       │ │  └───────── Keyword · keyword             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement
+   │       │ └──────────── VariableName · variableName   in SourceFile › Statement › Declaration › Block › Statement › ControlStatement
+   │       └────────────── ControlKeyword · keyword      in SourceFile › Statement › Declaration › Block › Statement › ControlStatement
+14 │         n := i > 1 ? Count : i
+   │         │ └┤ │ │ │ │ └───┤ │ └─ VariableName · variableName                    in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Declaration
+   │         │  │ │ │ │ │     │ └─── ":" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Declaration › ConditionalBranch
+   │         │  │ │ │ │ │     └───── VariableName · variableName                    in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Declaration › ConditionalBranch
+   │         │  │ │ │ │ └─────────── "?" · operator                                 in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Declaration › ConditionalBranch
+   │         │  │ │ │ └───────────── Number · number                                in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Declaration
+   │         │  │ │ └─────────────── Operator · operator                            in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Declaration
+   │         │  │ └───────────────── VariableName · variableName                    in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Declaration
+   │         │  └─────────────────── AssignDefine · operator                        in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Declaration › Binding
+   │         └────────────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Declaration › Binding
+15 │         fmt.println(choose(i == 2, n, i))
+   │         └─┤│└─────┤│└────┤││ └┤ ││ ││ ││└─ ")" · punctuation             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Selector › ArgumentList
+   │           ││      ││     │││  │ ││ ││ │└── ")" · punctuation             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Selector › ArgumentList › CallExpression › ArgumentList
+   │           ││      ││     │││  │ ││ ││ └─── VariableName · variableName   in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Selector › ArgumentList › CallExpression › ArgumentList
+   │           ││      ││     │││  │ ││ │└───── "," · punctuation             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Selector › ArgumentList › CallExpression › ArgumentList
+   │           ││      ││     │││  │ ││ └────── VariableName · variableName   in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Selector › ArgumentList › CallExpression › ArgumentList
+   │           ││      ││     │││  │ │└──────── "," · punctuation             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Selector › ArgumentList › CallExpression › ArgumentList
+   │           ││      ││     │││  │ └───────── Number · number               in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Selector › ArgumentList › CallExpression › ArgumentList
+   │           ││      ││     │││  └─────────── Operator · operator           in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Selector › ArgumentList › CallExpression › ArgumentList
+   │           ││      ││     ││└────────────── VariableName · variableName   in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Selector › ArgumentList › CallExpression › ArgumentList
+   │           ││      ││     │└─────────────── "(" · punctuation             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Selector › ArgumentList › CallExpression › ArgumentList
+   │           ││      ││     └──────────────── VariableName · variableName   in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Selector › ArgumentList › CallExpression
+   │           ││      │└────────────────────── "(" · punctuation             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Selector › ArgumentList
+   │           ││      └─────────────────────── PropertyName · propertyName   in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Selector
+   │           │└────────────────────────────── "." · punctuation             in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement › Selector
+   │           └─────────────────────────────── VariableName · variableName   in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block › Statement
+16 │     }
+   │     └─ "}" · punctuation
+   │        in SourceFile › Statement › Declaration › Block › Statement › ControlStatement › Block
+17 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › Statement › Declaration › Block
+18 │
+19 │ unwrap :: proc(value: union {int, string}) -> int {
+   │ └────┤ └┤ └──┤│└───┤│ └───┤ │└─┤│ └────┤││ └┤ └─┤ └─ "{" · punctuation                              in SourceFile › Statement › Declaration › Block
+   │      │  │    ││    ││     │ │  ││      │││  │   └─── TypeName · typeName                            in SourceFile › Statement › Declaration
+   │      │  │    ││    ││     │ │  ││      │││  └─────── Operator · operator                            in SourceFile › Statement › Declaration
+   │      │  │    ││    ││     │ │  ││      ││└────────── ")" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList
+   │      │  │    ││    ││     │ │  ││      │└─────────── "}" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList › Block
+   │      │  │    ││    ││     │ │  ││      └──────────── TypeName · typeName                            in SourceFile › Statement › Declaration › Procedure › ParameterList › Block › Statement
+   │      │  │    ││    ││     │ │  │└─────────────────── "," · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList › Block › Statement
+   │      │  │    ││    ││     │ │  └──────────────────── TypeName · typeName                            in SourceFile › Statement › Declaration › Procedure › ParameterList › Block › Statement
+   │      │  │    ││    ││     │ └─────────────────────── "{" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList › Block
+   │      │  │    ││    ││     └───────────────────────── AggregateKeyword · keyword                     in SourceFile › Statement › Declaration › Procedure › ParameterList › Aggregate
+   │      │  │    ││    │└─────────────────────────────── ":" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList › Binding
+   │      │  │    ││    └──────────────────────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Procedure › ParameterList › Binding
+   │      │  │    │└───────────────────────────────────── "(" · punctuation                              in SourceFile › Statement › Declaration › Procedure › ParameterList
+   │      │  │    └────────────────────────────────────── ProcKeyword · keyword                          in SourceFile › Statement › Declaration › Procedure
+   │      │  └─────────────────────────────────────────── Define · operator                              in SourceFile › Statement › Declaration › Binding
+   │      └────────────────────────────────────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Binding
+20 │     n: int = value.?
+   │     ││ └─┤ │ └───┤└┴─ Operator · operator                            in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │     ││   │ │     └─── VariableName · variableName                    in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │     ││   │ └───────── Operator · operator                            in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │     ││   └─────────── TypeName · typeName                            in SourceFile › Statement › Declaration › Block › Statement › Declaration
+   │     │└─────────────── ":" · punctuation                              in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+   │     └──────────────── VariableDefinition · variableName.definition   in SourceFile › Statement › Declaration › Block › Statement › Declaration › Binding
+21 │     return n
+   │     └────┤ └─ VariableName · variableName
+   │          └─── ReturnKeyword · keyword
+   │               in SourceFile › Statement › Declaration › Block › Statement › ReturnStatement
+22 │ }
+   │ └─ "}" · punctuation
+   │    in SourceFile › Statement › Declaration › Block
