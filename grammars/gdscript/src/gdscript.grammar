@@ -7,12 +7,16 @@
 
 statement {
   simple end | Annotation | FunctionDefinition | ClassDefinition | IfStatement |
-  WhileStatement | ForStatement | MatchStatement | PropertyDeclaration | LambdaDeclaration | lambdaReturn
+  WhileStatement | ForStatement | MatchStatement | PropertyDeclaration | lambdaStatementBlock
 }
 
 end { newline | ";" | eof }
 block { inlineBody | indentedBody }
-inlineBody[@name=Block] { FunctionDefinition | simple (";"+ simple)* ";"* (newline | eof) }
+inlineBody[@name=Block] {
+  FunctionDefinition | lambdaStatementBlock |
+  simple (";"+ simple)* (";"+ lambdaStatementBlock | ";"* (newline | eof))
+}
+lambdaStatementBlock { LambdaDeclaration | lambdaReturn }
 
 simple {
   VariableDeclaration | ConstantDeclaration | SignalDeclaration | EnumDeclaration |
