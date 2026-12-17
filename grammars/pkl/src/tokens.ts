@@ -51,7 +51,7 @@ function resume(state: Context) {
 
 export const context: ContextTracker<Context> = new ContextTracker<Context>({
   start: { frame: null, boundary: false },
-  hash: ({ frame, boundary }) => (frame?.hash ?? 0) * 2 + Number(boundary),
+  hash: ({ frame, boundary }) => ((frame?.hash ?? 0) * 2 + Number(boundary)) * 0x10000,
   shift(state, term, _stack, input) {
     const { frame } = state
     if (term === terms.StringStart) {

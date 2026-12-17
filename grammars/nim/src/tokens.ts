@@ -82,7 +82,7 @@ export const indentation: ContextTracker<Level> = new ContextTracker<Level>({
     const { width } = nextLine(input)
     return { width, parent: level, hash: Math.imul(level.hash, 31) + width }
   },
-  hash: (level) => level.hash,
+  hash: (level) => level.hash * 0x10000,
 })
 
 export const layout: ExternalTokenizer = new ExternalTokenizer(

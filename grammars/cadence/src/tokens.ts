@@ -20,7 +20,7 @@ export const nesting: ContextTracker<number> = new ContextTracker<number>({
         return depth
     }
   },
-  hash: (depth) => depth,
+  hash: (depth) => depth * 0x10000,
 })
 
 export const adjacentQuestions: ExternalTokenizer = new ExternalTokenizer(

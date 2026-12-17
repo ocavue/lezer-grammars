@@ -246,7 +246,7 @@ export const trackContext: ContextTracker<Context> = new ContextTracker<Context>
       for (const char of `${stripTabs ? '-' : ''}${name}\n`)
         hash = (hash * 31 + char.codePointAt(0)!) % 0x7fffffff
     }
-    return hash
+    return hash * 0x10000
   },
 })
 

@@ -198,7 +198,7 @@ export const indentation: ContextTracker<Layout> = new ContextTracker<Layout>({
       return { ...context, depth: context.depth - 1 }
     return context
   },
-  hash: ({ column, depth }) => column * 65537 + depth,
+  hash: ({ column, depth }) => (column * 65537 + depth) * 0x10000,
 })
 
 export const layout: ExternalTokenizer = new ExternalTokenizer(

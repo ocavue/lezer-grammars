@@ -89,7 +89,7 @@ export const recovery: ContextTracker<number> = new ContextTracker<number>({
     return previous < 0 ? -1 : stack.pos
   },
   hash(previous) {
-    return previous < 0 ? 1 : 0
+    return (previous < 0 ? 1 : 0) * 0x10000
   },
 })
 

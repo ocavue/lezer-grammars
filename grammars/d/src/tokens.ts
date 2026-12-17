@@ -248,5 +248,5 @@ export const depth: ContextTracker<number> = new ContextTracker<number>({
   reduce(value, term) {
     return term === terms.Block ? value - 1 : value
   },
-  hash: (value) => value,
+  hash: (value) => value * 0x10000,
 })

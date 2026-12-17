@@ -48,7 +48,7 @@ export const indentation: ContextTracker<Layout> = new ContextTracker<Layout>({
     return state
   },
   hash({ columns, depth }) {
-    return columns.reduce((hash, n) => Math.imul(hash, 31) + n, depth + 1)
+    return columns.reduce((hash, n) => Math.imul(hash, 31) + n, depth + 1) * 0x10000
   },
 })
 

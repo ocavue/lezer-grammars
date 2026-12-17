@@ -54,7 +54,7 @@ export const layout: ContextTracker<Level> = new ContextTracker<Level>({
     if (term === terms.dedent || term === terms.CloseBrace) return level.parent ?? level
     return level
   },
-  hash: (level) => level.hash,
+  hash: (level) => level.hash * 0x10000,
 })
 
 export const breaks: ExternalTokenizer = new ExternalTokenizer(

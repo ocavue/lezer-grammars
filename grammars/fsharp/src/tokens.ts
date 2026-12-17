@@ -84,7 +84,7 @@ interface Level {
 
 export const layout: ContextTracker<Level> = new ContextTracker<Level>({
   start: { column: 0, branch: false, parent: null, hash: 0 },
-  hash: (level) => level.hash,
+  hash: (level) => level.hash * 0x10000,
   shift(level, term, _stack, input) {
     if (term === t.dedent) return level.parent ?? level
     if ((term !== t.indent && term !== t.branchIndent) || !line(input.next)) return level

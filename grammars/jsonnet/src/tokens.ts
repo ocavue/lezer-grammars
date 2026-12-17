@@ -44,5 +44,5 @@ export const objectDepth: ContextTracker<number> = new ContextTracker<number>({
   reduce(depth, term) {
     return term === terms.Object ? depth - 1 : depth
   },
-  hash: (depth) => depth,
+  hash: (depth) => depth * 0x10000,
 })

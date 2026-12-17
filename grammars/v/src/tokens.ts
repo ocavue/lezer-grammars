@@ -32,7 +32,7 @@ export const nesting: ContextTracker<number> = new ContextTracker<number>({
       ? depth - 1
       : depth
   },
-  hash: (depth) => depth,
+  hash: (depth) => depth * 0x10000,
 })
 
 export const arrayBoundary: ExternalTokenizer = new ExternalTokenizer((input) => {

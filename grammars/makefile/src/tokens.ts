@@ -166,7 +166,7 @@ export const trackContext: ContextTracker<number> = new ContextTracker<number>({
     })
     return context
   },
-  hash: (context) => context,
+  hash: (context) => context * 0x10000,
 })
 
 function hasContext(stack: Stack, flag: number): boolean {
