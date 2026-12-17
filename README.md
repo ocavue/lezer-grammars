@@ -161,6 +161,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/pkl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/pkl)
 - [`@lezer-grammars/po`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/po)
 - [`@lezer-grammars/polar`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/polar)
+- [`@lezer-grammars/powerquery`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/powerquery)
 - [`@lezer-grammars/powershell`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/powershell)
 - [`@lezer-grammars/prisma`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/prisma)
 - [`@lezer-grammars/properties`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/properties)
