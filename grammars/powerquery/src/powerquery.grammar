@@ -77,10 +77,11 @@ unary { UnaryExpression | TypeExpression | primary }
 
 UnaryExpression { ("+" | "-" | kw<"not">) unary }
 
-primary {
+primary { atom | Record | List | FieldAccess | ItemAccess<primary> | CallExpression<primary> }
+
+atom {
   VariableName | InclusiveReference | SectionAccess | ParenthesizedExpression |
-  Number | String | Boolean | Null | Builtin | "..." | Record | List |
-  FieldAccess | ItemAccess | CallExpression
+  Number | String | Boolean | Null ~nullType | Builtin | "..."
 }
 
 InclusiveReference { "@" VariableName }
@@ -89,11 +90,11 @@ SectionAccess { VariableName "!" VariableName }
 
 ParenthesizedExpression { "(" expression ")" }
 
-CallExpression { primary ArgList }
+CallExpression<base> { base ArgList }
 
 ArgList { "(" commaSep<expression>? ")" }
 
-ItemAccess { primary "{" expression "}" "?"? }
+ItemAccess<base> { base "{" expression "}" "?"? }
 
 FieldAccess { primary? (FieldSelector | Projection) "?"? }
 
@@ -105,7 +106,7 @@ Record { "[" commaSep<Property>? "]" }
 
 Property { PropertyName "=" expression }
 
-PropertyName { quoted | fieldWord+ }
+PropertyName { quoted | fieldName }
 
 List { "{" commaSep<item>? "}" }
 
@@ -115,13 +116,23 @@ Range { expression ".." expression }
 
 TypeExpression { kw<"type"> primaryType }
 
-type { primaryType | ParenthesizedExpression }
+type { primaryType | typeValue }
+
+typeValue { atom | typeAccess | ItemAccess<typeValue> | CallExpression<typeValue> }
+
+typeAccess[@name=FieldAccess] { typeValue (FieldSelector | Projection) "?"? }
 
 primaryType { TypeName | NullableType | ListType | RecordType | TableType | FunctionType }
 
 PrimitiveType { soft<"nullable">? TypeName }
 
-TypeName { identifier | kw<"type"> | Null }
+TypeName[@dynamicPrecedence=1] {
+  @extend<identifier,
+    "any" | "anynonnull" | "binary" | "date" | "datetime" | "datetimezone" |
+    "duration" | "list" | "logical" | "none" | "number" |
+    "record" | "text" | "time"
+  > | soft<"table"> | soft<"function"> | kw<"type"> | Null ~nullType
+}
 
 NullableType { soft<"nullable"> type }
 
@@ -131,7 +142,9 @@ RecordType { "[" ("..." | FieldType ("," FieldType)* ("," "...")?)? "]" }
 
 FieldType { optionalField? PropertyName ("=" type)? }
 
-TableType { soft<"table"> RecordType }
+TableType { soft<"table"> tableRow }
+
+tableRow[@name=RecordType] { "[" commaSep<FieldType>? "]" }
 
 FunctionType { soft<"function"> "(" commaSep<ParameterType>? ")" kw<"as"> type }
 
@@ -151,20 +164,21 @@ kw<word> { @specialize[@name={word}]<identifier, word> }
 
 soft<word> { @extend[@name={word}]<identifier, word> }
 
-optionalField[@name=optional, @dynamicPrecedence=1] { @extend<fieldWord, "optional"> }
+@external tokens optionalMarker from "./tokens.ts" { optionalField[@name=optional] }
 
 commaSep<rule> { rule ("," rule)* }
 
 @skip { space | LineComment | BlockComment }
 
 @tokens {
-  space { $[ \t\n\r\u{b}\u{c}\u{a0}\u{feff}]+ }
-  LineComment { "//" ![\n\r]* }
+  space { $[ \t\n\r\u{b}\u{c}\u{85}\u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]+ }
+  LineComment { "//" ![\n\r\u{85}\u{2028}\u{2029}]* }
   BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
-  letter { @asciiLetter | "_" | $[\u{c0}-\u{feFE}\u{ff00}-\u{ffff}] }
+  letter { @asciiLetter | "_" | $[\u{c0}-\u{167f}\u{1681}-\u{1fff}\u{200b}-\u{2027}\u{202a}-\u{202e}\u{2030}-\u{205e}\u{2060}-\u{2fff}\u{3001}-\u{fefe}\u{ff00}-\u{ffff}] }
   word { letter (letter | @digit)* }
   identifier { word ("." word)* }
   fieldWord { @digit? word ("." word)* }
+  fieldName { fieldWord (" "+ fieldWord)* }
   String { '"' (!["] | '""')* '"' }
   quoted { "#" String }
   Number {

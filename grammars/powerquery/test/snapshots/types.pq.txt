@@ -46,12 +46,36 @@
   │        │        │ └───────────────────────────────────────────── "(" · punctuation                              in Document › List › TypeExpression › FunctionType
   │        │        └─────────────────────────────────────────────── function · typeName                            in Document › List › TypeExpression › FunctionType
   │        └──────────────────────────────────────────────────────── type · keyword                                 in Document › List › TypeExpression
-5 │     type {nullable text}
-  │     └──┤ │└──────┤ └──┤└─ "}" · punctuation     in Document › List › TypeExpression › ListType
-  │        │ │       │    └── TypeName · typeName   in Document › List › TypeExpression › ListType › NullableType
-  │        │ │       └─────── nullable · typeName   in Document › List › TypeExpression › ListType › NullableType
-  │        │ └─────────────── "{" · punctuation     in Document › List › TypeExpression › ListType
-  │        └───────────────── type · keyword        in Document › List › TypeExpression
-6 │ }
+5 │     type {nullable text},
+  │     └──┤ │└──────┤ └──┤│└─ "," · punctuation     in Document › List
+  │        │ │       │    │└── "}" · punctuation     in Document › List › TypeExpression › ListType
+  │        │ │       │    └─── TypeName · typeName   in Document › List › TypeExpression › ListType › NullableType
+  │        │ │       └──────── nullable · typeName   in Document › List › TypeExpression › ListType › NullableType
+  │        │ └──────────────── "{" · punctuation     in Document › List › TypeExpression › ListType
+  │        └────────────────── type · keyword        in Document › List › TypeExpression
+6 │     type {T[X]},
+  │     └──┤ ││││││└─ "," · punctuation             in Document › List
+  │        │ │││││└── "}" · punctuation             in Document › List › TypeExpression › ListType
+  │        │ ││││└─── "]" · punctuation             in Document › List › TypeExpression › ListType › FieldAccess › FieldSelector
+  │        │ │││└──── PropertyName · propertyName   in Document › List › TypeExpression › ListType › FieldAccess › FieldSelector
+  │        │ ││└───── "[" · punctuation             in Document › List › TypeExpression › ListType › FieldAccess › FieldSelector
+  │        │ │└────── VariableName · variableName   in Document › List › TypeExpression › ListType › FieldAccess
+  │        │ └─────── "{" · punctuation             in Document › List › TypeExpression › ListType
+  │        └───────── type · keyword                in Document › List › TypeExpression
+7 │     type {f(1)},
+  │     └──┤ ││││││└─ "," · punctuation             in Document › List
+  │        │ │││││└── "}" · punctuation             in Document › List › TypeExpression › ListType
+  │        │ ││││└─── ")" · punctuation             in Document › List › TypeExpression › ListType › CallExpression › ArgList
+  │        │ │││└──── Number · number               in Document › List › TypeExpression › ListType › CallExpression › ArgList
+  │        │ ││└───── "(" · punctuation             in Document › List › TypeExpression › ListType › CallExpression › ArgList
+  │        │ │└────── VariableName · variableName   in Document › List › TypeExpression › ListType › CallExpression
+  │        │ └─────── "{" · punctuation             in Document › List › TypeExpression › ListType
+  │        └───────── type · keyword                in Document › List › TypeExpression
+8 │     type {#"A B"}
+  │     └──┤ │└────┤└─ "}" · punctuation             in Document › List › TypeExpression › ListType
+  │        │ │     └── VariableName · variableName   in Document › List › TypeExpression › ListType
+  │        │ └──────── "{" · punctuation             in Document › List › TypeExpression › ListType
+  │        └────────── type · keyword                in Document › List › TypeExpression
+9 │ }
   │ └─ "}" · punctuation
   │    in Document › List
