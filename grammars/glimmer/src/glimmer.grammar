@@ -1,0 +1,18 @@
+@top Glimmer { (Script | TemplateTag)* }
+
+TemplateTag { OpenTag Body? CloseTag }
+
+OpenTag { StartTag TagName EndTag }
+
+CloseTag { StartCloseTag TagName EndTag }
+
+@external tokens script from "./tokens.ts" { Script StartTag }
+@external tokens body from "./tokens.ts" { Body }
+
+@tokens {
+  TagName { "template" }
+  StartCloseTag { "</" }
+  EndTag { ">" }
+}
+
+@external propSource highlighting from "./highlight.ts"
