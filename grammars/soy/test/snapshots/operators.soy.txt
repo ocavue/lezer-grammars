@@ -1,0 +1,120 @@
+ 1 │ {namespace flags}
+   │ └────────┤ └───┤└─ "}" · punctuation
+   │          │     └── Identifier · variableName
+   │          └──────── Command · keyword
+   │                    in Document › Namespace
+ 2 │ {template label}
+   │ └───────┤ └───┤└─ "}" · punctuation
+   │         │     └── Identifier · variableName
+   │         └──────── Command · keyword
+   │                   in Document › Template
+ 3 │   {@param masks: list<list<int>>}
+   │ └┤└─────┤ └───┤│ └──┤│└──┤│└─┤││└─ "}" · punctuation           in Document › Template › Parameter
+   │  │      │     ││    ││   ││  ││└── ">" · operator              in Document › Template › Parameter
+   │  │      │     ││    ││   ││  │└─── ">" · operator              in Document › Template › Parameter
+   │  │      │     ││    ││   ││  └──── TypeName · typeName         in Document › Template › Parameter
+   │  │      │     ││    ││   │└─────── "<" · operator              in Document › Template › Parameter
+   │  │      │     ││    ││   └──────── TypeName · typeName         in Document › Template › Parameter
+   │  │      │     ││    │└──────────── "<" · operator              in Document › Template › Parameter
+   │  │      │     ││    └───────────── TypeName · typeName         in Document › Template › Parameter
+   │  │      │     │└────────────────── ":" · punctuation           in Document › Template › Parameter
+   │  │      │     └─────────────────── Identifier · variableName   in Document › Template › Parameter
+   │  │      └───────────────────────── Command · keyword           in Document › Template › Parameter
+   │  └──────────────────────────────── Text                        in Document › Template
+ 4 │   {if ($flags & 1) == 1}yes{/if}
+   │ └┤└─┤ │└────┤ │ ││ └┤ ││└─┤└───┴─ Command · keyword             in Document › Template › If
+   │  │  │ │     │ │ ││  │ ││  └────── Text                          in Document › Template › If
+   │  │  │ │     │ │ ││  │ │└───────── "}" · punctuation             in Document › Template › If
+   │  │  │ │     │ │ ││  │ └────────── Number · number               in Document › Template › If › BinaryExpression
+   │  │  │ │     │ │ ││  └──────────── "==" · operator               in Document › Template › If › BinaryExpression
+   │  │  │ │     │ │ │└─────────────── ")" · punctuation             in Document › Template › If › BinaryExpression › ParenthesizedExpression
+   │  │  │ │     │ │ └──────────────── Number · number               in Document › Template › If › BinaryExpression › ParenthesizedExpression › BinaryExpression
+   │  │  │ │     │ └────────────────── "&" · operator                in Document › Template › If › BinaryExpression › ParenthesizedExpression › BinaryExpression
+   │  │  │ │     └──────────────────── VariableName · variableName   in Document › Template › If › BinaryExpression › ParenthesizedExpression › BinaryExpression
+   │  │  │ └────────────────────────── "(" · punctuation             in Document › Template › If › BinaryExpression › ParenthesizedExpression
+   │  │  └──────────────────────────── Command · keyword             in Document › Template › If
+   │  └─────────────────────────────── Text                          in Document › Template
+ 5 │   {let $x: 1 << 2 /}
+   │ └┤└──┤ └┤│ │ └┤ │ └┴─ "/}" · punctuation            in Document › Template › Let
+   │  │   │  ││ │  │ └──── Number · number               in Document › Template › Let › BinaryExpression
+   │  │   │  ││ │  └────── "<<" · operator               in Document › Template › Let › BinaryExpression
+   │  │   │  ││ └───────── Number · number               in Document › Template › Let › BinaryExpression
+   │  │   │  │└─────────── ":" · punctuation             in Document › Template › Let
+   │  │   │  └──────────── VariableName · variableName   in Document › Template › Let
+   │  │   └─────────────── Command · keyword             in Document › Template › Let
+   │  └─────────────────── Text                          in Document › Template
+ 6 │   {let $bits: $flags | 2 ^ 3 & 4 >> 1 /}
+   │ └┤└──┤ └───┤│ └────┤ │ │ │ │ │ │ └┤ │ └┴─ "/}" · punctuation            in Document › Template › Let
+   │  │   │     ││      │ │ │ │ │ │ │  │ └──── Number · number               in Document › Template › Let › BinaryExpression › BinaryExpression › BinaryExpression › BinaryExpression
+   │  │   │     ││      │ │ │ │ │ │ │  └────── ">>" · operator               in Document › Template › Let › BinaryExpression › BinaryExpression › BinaryExpression › BinaryExpression
+   │  │   │     ││      │ │ │ │ │ │ └───────── Number · number               in Document › Template › Let › BinaryExpression › BinaryExpression › BinaryExpression › BinaryExpression
+   │  │   │     ││      │ │ │ │ │ └─────────── "&" · operator                in Document › Template › Let › BinaryExpression › BinaryExpression › BinaryExpression
+   │  │   │     ││      │ │ │ │ └───────────── Number · number               in Document › Template › Let › BinaryExpression › BinaryExpression › BinaryExpression
+   │  │   │     ││      │ │ │ └─────────────── "^" · operator                in Document › Template › Let › BinaryExpression › BinaryExpression
+   │  │   │     ││      │ │ └───────────────── Number · number               in Document › Template › Let › BinaryExpression › BinaryExpression
+   │  │   │     ││      │ └─────────────────── "|" · operator                in Document › Template › Let › BinaryExpression
+   │  │   │     ││      └───────────────────── VariableName · variableName   in Document › Template › Let › BinaryExpression
+   │  │   │     │└──────────────────────────── ":" · punctuation             in Document › Template › Let
+   │  │   │     └───────────────────────────── VariableName · variableName   in Document › Template › Let
+   │  │   └─────────────────────────────────── Command · keyword             in Document › Template › Let
+   │  └─────────────────────────────────────── Text                          in Document › Template
+ 7 │   {$a ?? $b ?? $c}
+   │ └┤│└┤ └┤ └┤ └┤ └┤└─ "}" · punctuation             in Document › Template › Print
+   │  ││ │  │  │  │  └── VariableName · variableName   in Document › Template › Print › BinaryExpression
+   │  ││ │  │  │  └───── "??" · operator               in Document › Template › Print › BinaryExpression
+   │  ││ │  │  └──────── VariableName · variableName   in Document › Template › Print › BinaryExpression › BinaryExpression
+   │  ││ │  └─────────── "??" · operator               in Document › Template › Print › BinaryExpression › BinaryExpression
+   │  ││ └────────────── VariableName · variableName   in Document › Template › Print › BinaryExpression › BinaryExpression
+   │  │└──────────────── "{" · punctuation             in Document › Template › Print
+   │  └───────────────── Text                          in Document › Template
+ 8 │   {$a || $b ?? $c && $d}
+   │ └┤│└┤ └┤ └┤ └┤ └┤ └┤ └┤└─ "}" · punctuation             in Document › Template › Print
+   │  ││ │  │  │  │  │  │  └── VariableName · variableName   in Document › Template › Print › BinaryExpression › BinaryExpression
+   │  ││ │  │  │  │  │  └───── "&&" · operator               in Document › Template › Print › BinaryExpression › BinaryExpression
+   │  ││ │  │  │  │  └──────── VariableName · variableName   in Document › Template › Print › BinaryExpression › BinaryExpression
+   │  ││ │  │  │  └─────────── "??" · operator               in Document › Template › Print › BinaryExpression
+   │  ││ │  │  └────────────── VariableName · variableName   in Document › Template › Print › BinaryExpression › BinaryExpression
+   │  ││ │  └───────────────── "||" · operator               in Document › Template › Print › BinaryExpression › BinaryExpression
+   │  ││ └──────────────────── VariableName · variableName   in Document › Template › Print › BinaryExpression › BinaryExpression
+   │  │└────────────────────── "{" · punctuation             in Document › Template › Print
+   │  └─────────────────────── Text                          in Document › Template
+ 9 │   {msg desc="Label"}{$x |truncate:4 phname="LABEL"}{/msg}
+   │ └┤└──┤ └──┤│└─────┤││└┤ │└──────┤││ └────┤│└─────┤│└────┴─ Command · keyword             in Document › Template › Message
+   │  │   │    ││      │││ │ │       │││      ││      │└─────── "}" · punctuation             in Document › Template › Message › Print
+   │  │   │    ││      │││ │ │       │││      ││      └──────── String · string               in Document › Template › Message › Print › Attribute
+   │  │   │    ││      │││ │ │       │││      │└─────────────── "=" · operator                in Document › Template › Message › Print › Attribute
+   │  │   │    ││      │││ │ │       │││      └──────────────── Identifier · propertyName     in Document › Template › Message › Print › Attribute
+   │  │   │    ││      │││ │ │       ││└─────────────────────── Number · number               in Document › Template › Message › Print › Directive
+   │  │   │    ││      │││ │ │       │└──────────────────────── ":" · punctuation             in Document › Template › Message › Print › Directive
+   │  │   │    ││      │││ │ │       └───────────────────────── Identifier · variableName     in Document › Template › Message › Print › Directive
+   │  │   │    ││      │││ │ └───────────────────────────────── "|" · operator                in Document › Template › Message › Print › Directive
+   │  │   │    ││      │││ └─────────────────────────────────── VariableName · variableName   in Document › Template › Message › Print
+   │  │   │    ││      ││└───────────────────────────────────── "{" · punctuation             in Document › Template › Message › Print
+   │  │   │    ││      │└────────────────────────────────────── "}" · punctuation             in Document › Template › Message
+   │  │   │    ││      └─────────────────────────────────────── String · string               in Document › Template › Message › Attribute
+   │  │   │    │└────────────────────────────────────────────── "=" · operator                in Document › Template › Message › Attribute
+   │  │   │    └─────────────────────────────────────────────── Identifier · propertyName     in Document › Template › Message › Attribute
+   │  │   └──────────────────────────────────────────────────── Command · keyword             in Document › Template › Message
+   │  └──────────────────────────────────────────────────────── Text                          in Document › Template
+10 │   {($x | $y) |truncate:($x | 1) |escapeHtml}
+   │ └┤││└┤ │ └┤│ │└──────┤││└┤ │ ││ │└────────┤└─ "}" · punctuation             in Document › Template › Print
+   │  │││ │ │  ││ │       │││ │ │ ││ │         └── Identifier · variableName     in Document › Template › Print › Directive
+   │  │││ │ │  ││ │       │││ │ │ ││ └──────────── "|" · operator                in Document › Template › Print › Directive
+   │  │││ │ │  ││ │       │││ │ │ │└────────────── ")" · punctuation             in Document › Template › Print › Directive › ParenthesizedExpression
+   │  │││ │ │  ││ │       │││ │ │ └─────────────── Number · number               in Document › Template › Print › Directive › ParenthesizedExpression › BinaryExpression
+   │  │││ │ │  ││ │       │││ │ └───────────────── "|" · operator                in Document › Template › Print › Directive › ParenthesizedExpression › BinaryExpression
+   │  │││ │ │  ││ │       │││ └─────────────────── VariableName · variableName   in Document › Template › Print › Directive › ParenthesizedExpression › BinaryExpression
+   │  │││ │ │  ││ │       ││└───────────────────── "(" · punctuation             in Document › Template › Print › Directive › ParenthesizedExpression
+   │  │││ │ │  ││ │       │└────────────────────── ":" · punctuation             in Document › Template › Print › Directive
+   │  │││ │ │  ││ │       └─────────────────────── Identifier · variableName     in Document › Template › Print › Directive
+   │  │││ │ │  ││ └─────────────────────────────── "|" · operator                in Document › Template › Print › Directive
+   │  │││ │ │  │└───────────────────────────────── ")" · punctuation             in Document › Template › Print › ParenthesizedExpression
+   │  │││ │ │  └────────────────────────────────── VariableName · variableName   in Document › Template › Print › ParenthesizedExpression › BinaryExpression
+   │  │││ │ └───────────────────────────────────── "|" · operator                in Document › Template › Print › ParenthesizedExpression › BinaryExpression
+   │  │││ └─────────────────────────────────────── VariableName · variableName   in Document › Template › Print › ParenthesizedExpression › BinaryExpression
+   │  ││└───────────────────────────────────────── "(" · punctuation             in Document › Template › Print › ParenthesizedExpression
+   │  │└────────────────────────────────────────── "{" · punctuation             in Document › Template › Print
+   │  └─────────────────────────────────────────── Text                          in Document › Template
+11 │ {/template}
+   │ └─────────┴─ Command · keyword
+   │              in Document › Template

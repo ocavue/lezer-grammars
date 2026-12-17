@@ -27,8 +27,8 @@ atomType { "?" | TypeName ("." TypeName)* ("<" type ("," type)* ">")? | RecordTy
 RecordType { "[" field ("," field)* ","? "]" }
 field { Property "?"? ":" type }
 TypeName { word | Null }
-Print { ("{" | startPrint) expr Attribute* Directive* "}" }
-Directive { "|" Identifier (":" expr ("," expr)*)? }
+Print { ("{" | startPrint) expression<printBase> Directive* Attribute* "}" }
+Directive { directivePipe Identifier (":" expression<printBase> ("," expression<printBase>)*)? }
 If { startIf expr "}" item* ElseIf* Else? endIf }
 ElseIf { startElseif expr "}" item* }
 Else { startElse item* }
@@ -47,7 +47,7 @@ Call {
   startCall target ("/}" | "}" item* endCall) |
   startDelcall target ("/}" | "}" item* endDelcall)
 }
-target { (path | VariableName) Attribute* }
+target { (expr | "." Identifier ("." Property)*) Attribute* }
 Param { startParam Identifier (":" expr "/}" | Attribute* "}" item* endParam) }
 Message { startMsg Attribute* "}" item* Fallback? endMsg }
 Fallback { startFallbackmsg Attribute* "}" item* }
@@ -56,33 +56,59 @@ Select { startSelect expr "}" cases endSelect }
 Log { startLog item* endLog | startVelog expr Attribute* "}" item* endVelog }
 Debugger { startDebugger }
 
-@precedence { member @left, unary, mul @left, add @left, compare @left, equal @left, and @left, or @left, coalesce @right, conditional @right }
-expr {
-  VariableName | Identifier | String | Number | Boolean | Null | List | ParenthesizedExpression |
-  MemberExpression | CallExpression | UnaryExpression | BinaryExpression | ConditionalExpression
+expr { expression<valueBase> }
+expression<base> { logicalOr<base> | ConditionalExpression<base> }
+ConditionalExpression<base> { logicalOr<base> "?" expression<base> ":" expression<base> }
+
+BinaryExpression<left, op, right> { left op right }
+logicalOr<base> {
+  logicalAnd<base> |
+  BinaryExpression<logicalOr<base>, "||" | "??" | kw<"or">, logicalAnd<base>> |
+  BinaryExpression<logicalOr<base>, kw<"as">, type>
+}
+logicalAnd<base> { base | BinaryExpression<logicalAnd<base>, "&&" | kw<"and">, base> }
+printBase { bitXor<printBase> }
+valueBase { bitXor<valueBase> | BinaryExpression<valueBase, "|", bitXor<valueBase>> }
+bitXor<base> { bitAnd<base> | BinaryExpression<bitXor<base>, "^", bitAnd<base>> }
+bitAnd<base> { equality<base> | BinaryExpression<bitAnd<base>, "&", equality<base>> }
+equality<base> { comparison<base> | BinaryExpression<equality<base>, "==" | "!=" | "===" | "!==", comparison<base>> }
+comparison<base> {
+  shift<base> |
+  BinaryExpression<comparison<base>, "<" | "<=" | ">" | ">=" | kw<"instanceof">, shift<base>>
+}
+shift<base> { sum<base> | BinaryExpression<shift<base>, "<<" | rightShift, sum<base>> }
+sum<base> { product<base> | BinaryExpression<sum<base>, "+" | "-", product<base>> }
+product<base> { unary<base> | BinaryExpression<product<base>, "*" | "/" | "%", unary<base>> }
+unary<base> { postfix<base> | UnaryExpression<base> }
+UnaryExpression<base> { ("!" | "-" | "+" | kw<"not">) unary<base> }
+postfix<base> {
+  VariableName | Identifier | String | Number | Boolean | Null | List<base> |
+  ParenthesizedExpression | MemberExpression<base> | CallExpression<base>
 }
 ParenthesizedExpression { "(" expr ")" }
-List { "[" (expr (kw<"for"> VariableName kw<"in"> expr (kw<"if"> expr)? | ("," expr)* ","?))? "]" }
-MemberExpression { expr !member ("." | "?.") Property | expr !member ("[" | "?[") expr "]" | expr !member "!" }
-CallExpression { expr !member "(" (argument ("," argument)* ","?)? ")" }
-argument { expr (":" expr)? }
-UnaryExpression { !unary ("!" | "-" | "+" | kw<"not">) expr }
-BinaryExpression {
-  expr !mul ("*" | "/" | "%") expr |
-  expr !add ("+" | "-") expr |
-  expr !compare ("<" | "<=" | ">" | ">=" | kw<"instanceof"> | kw<"as">) expr |
-  expr !equal ("==" | "!=" | "===" | "!==") expr |
-  expr !and ("&&" | kw<"and">) expr |
-  expr !or ("||" | kw<"or">) expr |
-  expr !coalesce "??" expr
+List<base> {
+  "[" (listItem<base> (comprehension<base> | ("," listItem<base>)* ","?))? "]"
 }
-ConditionalExpression { expr !conditional "?" expr ":" expr }
+listItem<base> { expression<base> | SpreadExpression<base> }
+SpreadExpression<base> { "..." postfix<base> }
+comprehension<base> {
+  kw<"for"> VariableName ("," VariableName)? kw<"in"> expression<base> (kw<"if"> expression<base>)?
+}
+MemberExpression<base> {
+  postfix<base> ("." | "?.") Property |
+  postfix<base> ("[" | "?[") expression<base> "]" |
+  postfix<base> "!"
+}
+CallExpression<base> { postfix<base> "(" (argument<base> ("," argument<base>)* ","?)? ")" }
+argument<base> { expression<base> (":" expression<base>)? | SpreadExpression<base> }
 Identifier { word }
 Property { word }
 Boolean { @specialize<word, "true" | "false"> }
 Null { @specialize<word, "null" | "undefined"> }
 kw<name> { @specialize[@name=Keyword]<word, name> }
 
+@external tokens rightShiftToken from "./tokens.ts" { rightShift[@name=">>"] }
+@external tokens directive from "./tokens.ts" { directivePipe[@name="|"] }
 @external tokens content from "./tokens.ts" { Text, LiteralText }
 @external tokens command from "./tokens.ts" {
   startNamespace[@name=Command],
@@ -158,6 +184,7 @@ kw<name> { @specialize[@name=Keyword]<word, name> }
   String { "'" (!['\\\n\r] | "\\" ![\n\r])* "'" | '"' (!["\\\n\r] | "\\" ![\n\r])* '"' }
   Number { "0" $[xX] $[0-9a-fA-F]+ | @digit+ ("." @digit+)? ($[eE] $[+\-]? @digit+)? }
   "{" "}" "/}" "(" ")" "[" "]" "?[" "." "?." "," ";" ":" "|" "="
+  "..." "<<" "&" "^"
   "!" "-" "+" "*" "/" "%" "<" "<=" ">" ">=" "==" "!=" "===" "!==" "&&" "||" "??" "?"
   @precedence { LineComment, BlockComment, "/" }
 }

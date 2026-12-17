@@ -18,6 +18,6 @@ export const soyHighlighting: NodePropSource = styleTags({
   '"[" "]" "?["': tags.squareBracket,
   '"," ";" ":"': tags.separator,
   '"." "?."': tags.derefOperator,
-  '"=" "|" "!" "-" "+" "*" "/" "%" "<" "<=" ">" ">=" "==" "!=" "===" "!==" "&&" "||" "??" "?"':
+  '"..." "<<" ">>" "&" "^" "=" "|" "!" "-" "+" "*" "/" "%" "<" "<=" ">" ">=" "==" "!=" "===" "!==" "&&" "||" "??" "?"':
     tags.operator,
 })

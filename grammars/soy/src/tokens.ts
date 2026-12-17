@@ -1,7 +1,7 @@
 import { ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
-import { OPEN, CLOSE, SLASH, STAR, SPACE, END_LITERAL } from './unicode.ts'
+import { OPEN, GREATER, PIPE, CLOSE, SLASH, STAR, SPACE, END_LITERAL } from './unicode.ts'
 
 export const content: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
@@ -125,3 +125,27 @@ export const command: ExternalTokenizer = new ExternalTokenizer((input) => {
     key += String.fromCharCode(c)
   }
 })
+
+export const directive: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
+    if (
+      input.next === PIPE &&
+      stack.canShift(terms.directivePipe) &&
+      /[a-z_]/i.test(String.fromCharCode(input.peek(1)))
+    ) {
+      input.advance()
+      input.acceptToken(terms.directivePipe)
+    }
+  },
+  { contextual: true },
+)
+
+export const rightShiftToken: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
+    if (input.next === GREATER && input.peek(1) === GREATER && stack.canShift(terms.rightShift)) {
+      input.advance(2)
+      input.acceptToken(terms.rightShift)
+    }
+  },
+  { contextual: true },
+)
