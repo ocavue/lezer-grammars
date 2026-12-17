@@ -1,0 +1,131 @@
+@top Signature { UseDirective* declaration* }
+
+@skip { space | Comment }
+
+kw<term> { @specialize[@name={term}]<word, term> }
+list<x> { x ("," x)* ","? }
+
+UseDirective { kw<"use"> UseClause ("," UseClause)* }
+UseClause { Namespace "*" | TypeName (kw<"as"> TypeName)? }
+
+declaration {
+  Annotation* (ClassDeclaration | ModuleDeclaration | InterfaceDeclaration |
+    TypeAlias | ConstantDeclaration | GlobalDeclaration)
+}
+
+ClassDeclaration {
+  kw<"class"> TypeName ("=" TypeName | TypeParameters? ("<" NamedType)? member* kw<"end">)
+}
+ModuleDeclaration {
+  kw<"module"> TypeName ("=" TypeName | TypeParameters? (":" NamedType ("," NamedType)*)? member* kw<"end">)
+}
+InterfaceDeclaration { kw<"interface"> TypeName TypeParameters? member* kw<"end"> }
+TypeAlias { kw<"type"> TypeName TypeParameters? "=" type }
+ConstantDeclaration { Namespace? Constant ":" type }
+GlobalDeclaration { GlobalVariable ":" type }
+
+member {
+  declaration |
+  Annotation* (Visibility | MethodDefinition | Overload | Attribute | VariableDefinition | Mixin | Alias)
+}
+Visibility { kw<"public"> | kw<"private"> }
+MethodDefinition { kw<"def"> Receiver? MethodName ":" overload }
+Overload { "|" overload }
+overload { Annotation* (MethodType | "...") }
+MethodType { TypeParameters? Parameters? Block? "->" optional }
+Attribute {
+  (kw<"attr_reader"> | kw<"attr_writer"> | kw<"attr_accessor">)
+  Receiver? MethodName ("(" InstanceVariable? ")")? ":" type
+}
+VariableDefinition { (Receiver? InstanceVariable | ClassVariable) ":" type }
+Mixin { (kw<"include"> | kw<"extend"> | kw<"prepend">) NamedType }
+Alias { kw<"alias"> Receiver? MethodName Receiver? MethodName }
+
+TypeParameters { "[" list<TypeParameter> "]" }
+TypeParameter {
+  kw<"unchecked">? (kw<"in"> | kw<"out">)? TypeName
+  (("<" | ">") type)* ("=" type)?
+}
+
+type { intersection | UnionType }
+UnionType { intersection (!union "|" intersection)+ }
+intersection { optional | IntersectionType }
+IntersectionType { optional ("&" optional)+ }
+optional { atom | OptionalType }
+OptionalType { atom !suffix "?" }
+atom {
+  NamedType | SingletonType | BaseType | literal | TupleType | RecordType |
+  ProcType | ParenthesizedType
+}
+TypeName { Namespace? (Constant | word) }
+NamedType { TypeName TypeArguments? }
+TypeArguments { "[" list<type> "]" }
+SingletonType { kw<"singleton"> "(" TypeName ")" TypeArguments? }
+BaseType {
+  kw<"self"> | kw<"instance"> | kw<"class"> | kw<"bool"> | kw<"untyped"> |
+  kw<"nil"> | kw<"top"> | kw<"bot"> | kw<"void">
+}
+literal { String | Integer | Symbol | kw<"true"> | kw<"false"> }
+ParenthesizedType { "(" type ")" }
+TupleType { "[" list<type>? "]" }
+RecordType { "{" list<Property>? "}" }
+Property { "?"? (Label | literal "=>") type }
+ProcType { "^" Parameters? SelfBinding? Block? "->" optional }
+SelfBinding { "[" kw<"self"> ":" type "]" }
+Block { "?"? "{" Parameters? SelfBinding? "->" optional "}" }
+Parameters { "(" ("?" | list<Parameter>)? ")" }
+Parameter { ("?"? Label? | "*" | "**") type VariableName? }
+
+@precedence { suffix, union }
+
+@tokens {
+  "->"
+  "=>"
+  "="
+  "<"
+  ">"
+  "|"
+  "&"
+  "?"
+  "^"
+  "*"
+  "**"
+  "..."
+  ":"
+  ","
+  "("
+  ")"
+  "["
+  "]"
+  "{"
+  "}"
+
+  space { $[ \t\r\n\u{FEFF}]+ }
+  Comment { "#" ![\n\r]* }
+  Annotation { "%a" ("{" ![}]* "}" | "(" ![)]* ")" | "[" ![\]]* "]" | "|" ![|]* "|" | "<" ![>]* ">") }
+  nonAscii { $[\u{80}-\u{FEFE}\u{FF00}-\u{FFFC}\u{FFFE}-\u{10FFFF}] }
+  tail { ($[A-Za-z0-9_] | nonAscii)* }
+  id { ($[A-Za-z_] | nonAscii) tail }
+  word { $[a-z_] tail }
+  Constant { @asciiUppercase tail }
+  Namespace { "::"? (Constant "::")+ | "::" }
+  Receiver { "self" "?"? "." }
+  InstanceVariable { "@" id }
+  ClassVariable { "@@" id }
+  GlobalVariable { "$" globalName }
+  globalName { "-" $[a-zA-Z0-9] | id | @digit+ | ![ \t\r\n] }
+  VariableName { id | quoted }
+  quoted { "`" ![`\n]+ "`" }
+  op { "[]" "="? | $[+\-] "@"? | $[*/%&|^~!<>=]+ | "`" }
+  MethodName { id $[?!=]? | quoted | op }
+  Label { (id "?"? | quoted) ":" }
+  Integer { $[+\-]? @digit $[0-9_]* }
+  str { '"' (!["\\\n] | "\\" ![\n])* '"' | "'" (!['\\\n] | "\\" ![\n])* "'" }
+  String { str }
+  Symbol { ":" (id $[?!=]? | str | op | "@" "@"? id | "$" globalName) }
+  @precedence { Namespace, Label, Constant, word }
+  @precedence { Receiver, MethodName, word }
+  @precedence { "**", "*" }
+}
+
+@external propSource rbsHighlighting from "./highlight.ts"

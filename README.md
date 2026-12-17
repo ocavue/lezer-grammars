@@ -172,6 +172,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/qmldir`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/qmldir)
 - [`@lezer-grammars/qss`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/qss)
 - [`@lezer-grammars/r`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/r)
+- [`@lezer-grammars/rbs`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/rbs)
 - [`@lezer-grammars/reg`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/reg)
 - [`@lezer-grammars/regex`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/regex)
 - [`@lezer-grammars/ron`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ron)
