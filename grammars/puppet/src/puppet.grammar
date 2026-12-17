@@ -1,0 +1,116 @@
+@top Manifest { statement* }
+@skip { space | Comment | BlockComment }
+
+@precedence {
+  postfix @left, unary, membership @left, match @left, multiply @left,
+  add @left, shift @left, equality @left, compare @left, select @left,
+  conjunction @left, disjunction @left, assign @right
+}
+
+statement { (Declaration | NodeDefinition | TypeAlias | Command | chain) ";"? }
+Block { blockStart statement* "}" }
+Declaration { (Class | Define | Function | Plan) Name ParameterList? (Inherits Name | ">>" expr)? Block }
+NodeDefinition { Node expr ("," expr)* (Inherits expr)? Block }
+TypeAlias { Type TypeName "=" expr }
+ParameterList { "(" list<Parameter>? ")" }
+Parameter { typeRef? "*"? VariableName ("=" expr)? }
+typeRef { TypeName ("[" list<expr> "]")? }
+Command { CommandName expr ("," expr)* }
+
+chain { subject | Relationship }
+Relationship { subject (("->" | "~>" | "<-" | "<~") subject)+ }
+subject { ResourceDeclaration | ResourceOverride | Collector | expr }
+ResourceDeclaration { ("@" | "@@")? (Name | Class) !postfix "{" ResourceBody (";" ResourceBody)* ";"? "}" }
+ResourceBody { expr ":" list<Attribute>? }
+ResourceOverride { (TypeName | IndexExpression) !postfix Attributes }
+Attributes { "{" list<Attribute>? "}" }
+Attribute { (PropertyName | "*") ("=>" | "+>") expr }
+PropertyName { identifier | Type | Class | Node | Unless | If | Default }
+Collector { TypeName ("<|" expr? "|>" | "<<|" expr? "|>>") (!postfix Attributes)? }
+
+list<item> { item ("," item)* ","? }
+expr {
+  VariableName | Name | TypeName | Boolean | Undef | Default | Number | String | RegExp | Heredoc |
+  Array | Hash | ParenthesizedExpression | IfExpression | CaseExpression |
+  CallExpression | MemberExpression | IndexExpression | UnaryExpression | BinaryExpression |
+  Assignment | Selector
+}
+Array { "[" list<expr>? "]" }
+Hash { "{" list<Pair>? "}" }
+Pair { expr "=>" expr }
+ParenthesizedExpression { "(" expr ")" }
+IfExpression { (If | Unless) expr Block (Elsif expr Block)* (Else Block)? }
+CaseExpression { Case expr "{" CaseArm+ "}" }
+CaseArm { list<expr> ":" Block }
+Selector { expr !select "?" "{" list<Pair> "}" }
+CallExpression { expr !postfix (ArgumentList Lambda? | Lambda) }
+ArgumentList { "(" list<expr>? ")" }
+Lambda { "|" list<Parameter>? "|" (">>" typeRef)? Block }
+MemberExpression { expr !postfix "." PropertyName }
+IndexExpression { expr !postfix "[" list<expr> "]" }
+UnaryExpression { ("!" | "-" | "*") !unary expr }
+BinaryExpression {
+  expr !membership In expr |
+  expr !match ("=~" | "!~") expr |
+  expr !multiply ("*" | divide | "%") expr |
+  expr !add ("+" | "-") expr |
+  expr !shift ("<<" | ">>") expr |
+  expr !equality ("==" | "!=") expr |
+  expr !compare ("<" | ">" | "<=" | ">=") expr |
+  expr !conjunction And expr |
+  expr !disjunction Or expr
+}
+Assignment { expr !assign ("=" | "+=" | "-=") expr }
+Name { identifier }
+Boolean { @specialize<identifier, "true" | "false"> }
+Class { @specialize<identifier, "class"> }
+Define { @specialize<identifier, "define"> }
+Function { @specialize<identifier, "function"> }
+Plan { @specialize<identifier, "plan"> }
+Inherits { @specialize<identifier, "inherits"> }
+Node { @specialize<identifier, "node"> }
+Type { @specialize<identifier, "type"> }
+If { @specialize<identifier, "if"> }
+Unless { @specialize<identifier, "unless"> }
+Elsif { @specialize<identifier, "elsif"> }
+Else { @specialize<identifier, "else"> }
+Case { @specialize<identifier, "case"> }
+Default { @specialize<identifier, "default"> }
+Undef { @specialize<identifier, "undef"> }
+In { @specialize<identifier, "in"> }
+And { @specialize<identifier, "and"> }
+Or { @specialize<identifier, "or"> }
+
+Interpolation { "${" expr "}" }
+@skip {} {
+  String { single | '"' (text | Escape | VariableName | Interpolation | dollar)* '"' }
+}
+@context depth from "./tokens.ts"
+@external tokens division from "./tokens.ts" { divide[@name="/"] }
+@external tokens command from "./tokens.ts" { CommandName }
+@external tokens heredoc from "./tokens.ts" { Heredoc }
+@tokens {
+  blockStart[@name="{"] { "{" }
+  "${"
+  space { $[ \t\r\n\u{feff}]+ }
+  Comment { "#" ![\n\r]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  letter { $[a-zA-Z_] }
+  part { letter (letter | @digit)* }
+  identifier { "::"? $[a-z_] (letter | @digit)* ("::" part)* }
+  TypeName { "::"? $[A-Z] (letter | @digit)* ("::" part)* }
+  VariableName { "$" ("::"? part ("::" part)* | @digit+) }
+  Number { "0" $[xX] $[0-9A-Fa-f]+ | @digit+ ("." @digit+)? ($[eE] $[+\-]? @digit+)? }
+  single { "'" (!['\\] | "\\" _)* "'" }
+  Escape { "\\" _ }
+  text { !["$\\]+ }
+  dollar { "$" }
+  RegExp { "/" (![/\\\n*] | "\\" _) (![/\\\n] | "\\" _)* "/" }
+  @precedence { identifier, TypeName, ":" }
+  @precedence { BlockComment, RegExp }
+  @precedence { VariableName, "${", dollar }
+  "(" ")" "[" "]" "{" "}" "," ";" ":" "." "|" "?" "@" "@@" "->" "~>" "<-" "<~"
+  "=>" "+>" "<|" "|>" "<<|" "|>>" "=" "+=" "-=" "!" "-" "*" "=~" "!~" "%"
+  "+" "<<" ">>" "==" "!=" "<" ">" "<=" ">="
+}
+@external propSource puppetHighlighting from "./highlight.ts"

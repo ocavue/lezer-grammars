@@ -1,0 +1,116 @@
+ 1 │ # Manage a static web server.
+   │ └───────────────────────────┴─ Comment · comment
+   │                                in Manifest
+ 2 │ class profile::web (
+   │ └───┤ └──────────┤ └─ "(" · punctuation                in Manifest › Declaration › ParameterList
+   │     │            └─── Name · variableName.definition   in Manifest › Declaration
+   │     └──────────────── Class · keyword                  in Manifest › Declaration
+ 3 │   String $root = '/srv/www',
+   │   └────┤ └───┤ │ └────────┤└─ "," · punctuation             in Manifest › Declaration › ParameterList
+   │        │     │ │          └── String · string               in Manifest › Declaration › ParameterList › Parameter
+   │        │     │ └───────────── "=" · operator                in Manifest › Declaration › ParameterList › Parameter
+   │        │     └─────────────── VariableName · variableName   in Manifest › Declaration › ParameterList › Parameter
+   │        └───────────────────── TypeName · typeName           in Manifest › Declaration › ParameterList › Parameter
+ 4 │   Boolean $enabled = true,
+   │   └─────┤ └──────┤ │ └──┤└─ "," · punctuation             in Manifest › Declaration › ParameterList
+   │         │        │ │    └── Boolean · bool                in Manifest › Declaration › ParameterList › Parameter
+   │         │        │ └─────── "=" · operator                in Manifest › Declaration › ParameterList › Parameter
+   │         │        └───────── VariableName · variableName   in Manifest › Declaration › ParameterList › Parameter
+   │         └────────────────── TypeName · typeName           in Manifest › Declaration › ParameterList › Parameter
+ 5 │ ) {
+   │ │ └─ "{" · punctuation   in Manifest › Declaration › Block
+   │ └─── ")" · punctuation   in Manifest › Declaration › ParameterList
+ 6 │   $state = $enabled ? {
+   │   └────┤ │ └──────┤ │ └─ "{" · punctuation             in Manifest › Declaration › Block › Assignment › Selector
+   │        │ │        │ └─── "?" · operator                in Manifest › Declaration › Block › Assignment › Selector
+   │        │ │        └───── VariableName · variableName   in Manifest › Declaration › Block › Assignment › Selector
+   │        │ └────────────── "=" · operator                in Manifest › Declaration › Block › Assignment
+   │        └──────────────── VariableName · variableName   in Manifest › Declaration › Block › Assignment
+ 7 │     true    => running,
+   │     └──┤    └┤ └─────┤└─ "," · punctuation     in Manifest › Declaration › Block › Assignment › Selector
+   │        │     │       └── Name · variableName   in Manifest › Declaration › Block › Assignment › Selector › Pair
+   │        │     └────────── "=>" · operator       in Manifest › Declaration › Block › Assignment › Selector › Pair
+   │        └──────────────── Boolean · bool        in Manifest › Declaration › Block › Assignment › Selector › Pair
+ 8 │     default => stopped,
+   │     └─────┤ └┤ └─────┤└─ "," · punctuation     in Manifest › Declaration › Block › Assignment › Selector
+   │           │  │       └── Name · variableName   in Manifest › Declaration › Block › Assignment › Selector › Pair
+   │           │  └────────── "=>" · operator       in Manifest › Declaration › Block › Assignment › Selector › Pair
+   │           └───────────── Default · keyword     in Manifest › Declaration › Block › Assignment › Selector › Pair
+ 9 │   }
+   │   └─ "}" · punctuation
+   │      in Manifest › Declaration › Block › Assignment › Selector
+10 │
+11 │   package { 'nginx':
+   │   └─────┤ │ └─────┤└─ ":" · punctuation   in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody
+   │         │ │       └── String · string     in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody
+   │         │ └────────── "{" · punctuation   in Manifest › Declaration › Block › ResourceDeclaration
+   │         └──────────── Name · typeName     in Manifest › Declaration › Block › ResourceDeclaration
+12 │     ensure => installed,
+   │     └────┤ └┤ └───────┤└─ "," · punctuation             in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody
+   │          │  │         └── Name · variableName           in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute
+   │          │  └──────────── "=>" · operator               in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute
+   │          └─────────────── PropertyName · propertyName   in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute
+13 │   }
+   │   └─ "}" · punctuation
+   │      in Manifest › Declaration › Block › ResourceDeclaration
+14 │
+15 │   file { $root:
+   │   └──┤ │ └───┤└─ ":" · punctuation             in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody
+   │      │ │     └── VariableName · variableName   in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody
+   │      │ └──────── "{" · punctuation             in Manifest › Declaration › Block › ResourceDeclaration
+   │      └────────── Name · typeName               in Manifest › Declaration › Block › ResourceDeclaration
+16 │     ensure => directory,
+   │     └────┤ └┤ └───────┤└─ "," · punctuation             in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody
+   │          │  │         └── Name · variableName           in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute
+   │          │  └──────────── "=>" · operator               in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute
+   │          └─────────────── PropertyName · propertyName   in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute
+17 │     mode   => '0755',
+   │     └──┤   └┤ └────┤└─ "," · punctuation             in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody
+   │        │    │      └── String · string               in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute
+   │        │    └───────── "=>" · operator               in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute
+   │        └────────────── PropertyName · propertyName   in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute
+18 │   }
+   │   └─ "}" · punctuation
+   │      in Manifest › Declaration › Block › ResourceDeclaration
+19 │
+20 │   service { 'nginx':
+   │   └─────┤ │ └─────┤└─ ":" · punctuation   in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody
+   │         │ │       └── String · string     in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody
+   │         │ └────────── "{" · punctuation   in Manifest › Declaration › Block › ResourceDeclaration
+   │         └──────────── Name · typeName     in Manifest › Declaration › Block › ResourceDeclaration
+21 │     ensure  => $state,
+   │     └────┤  └┤ └────┤└─ "," · punctuation             in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody
+   │          │   │      └── VariableName · variableName   in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute
+   │          │   └───────── "=>" · operator               in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute
+   │          └───────────── PropertyName · propertyName   in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute
+22 │     enable  => $enabled,
+   │     └────┤  └┤ └──────┤└─ "," · punctuation             in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody
+   │          │   │        └── VariableName · variableName   in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute
+   │          │   └─────────── "=>" · operator               in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute
+   │          └─────────────── PropertyName · propertyName   in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute
+23 │     require => Package['nginx'],
+   │     └─────┤ └┤ └─────┤│└─────┤│└─ "," · punctuation             in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody
+   │           │  │       ││      │└── "]" · punctuation             in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute › IndexExpression
+   │           │  │       ││      └─── String · string               in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute › IndexExpression
+   │           │  │       │└────────── "[" · punctuation             in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute › IndexExpression
+   │           │  │       └─────────── TypeName · typeName           in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute › IndexExpression
+   │           │  └─────────────────── "=>" · operator               in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute
+   │           └────────────────────── PropertyName · propertyName   in Manifest › Declaration › Block › ResourceDeclaration › ResourceBody › Attribute
+24 │   }
+   │   └─ "}" · punctuation
+   │      in Manifest › Declaration › Block › ResourceDeclaration
+25 │ }
+   │ └─ "}" · punctuation
+   │    in Manifest › Declaration › Block
+26 │
+27 │ node 'web.example.org' {
+   │ └──┤ └───────────────┤ └─ "{" · punctuation   in Manifest › NodeDefinition › Block
+   │    │                 └─── String · string     in Manifest › NodeDefinition
+   │    └───────────────────── Node · keyword      in Manifest › NodeDefinition
+28 │   include profile::web
+   │   └─────┤ └──────────┴─ Name · variableName
+   │         └────────────── CommandName · keyword
+   │                         in Manifest › NodeDefinition › Block › Command
+29 │ }
+   │ └─ "}" · punctuation
+   │    in Manifest › NodeDefinition › Block
