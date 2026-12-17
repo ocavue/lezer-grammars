@@ -88,7 +88,7 @@ expression {
   VariableName ~config ~meta | Number | String | RegExp | Ktrue | Kfalse | Knull | Kthis | Ksuper |
   ParenthesizedExpression | ArrayExpression | ObjectExpression | FunctionExpression |
   NewExpression | MemberExpression | CallExpression | UnaryExpression | PostfixExpression |
-  BinaryExpression | ConditionalExpression | AssignmentExpression | XML | Attribute
+  BinaryExpression | ConditionalExpression | AssignmentExpression | XML | xmlMarkup | Attribute
 }
 VariableName { identifier }
 ParenthesizedExpression { "(" list<expression> ")" }
@@ -126,24 +126,26 @@ BinaryExpression {
 ConditionalExpression { expression !conditional "?" expression ":" expression }
 AssignmentExpression { expression !assign ("=" | AssignOp) expression }
 
+xmlMarkup { ProcessingInstruction | CData | XMLComment }
 XML {
-  "<" TagName? XMLAttribute* (
-    "/>" | ">" (XML | XMLText | CData | XMLComment | Interpolation)* "</" TagName? ">"
+  "<" (TagName XMLAttribute*)? (
+    emptyTagEnd | ">" (XML | XMLText | xmlMarkup | Interpolation)* "</" TagName? ">"
   )
 }
 TagName { xmlName | Interpolation }
-XMLAttribute { AttributeName "=" (String | Interpolation) }
-AttributeName { xmlName }
+XMLAttribute { AttributeName "=" (xmlString | Interpolation) | Interpolation }
+AttributeName { xmlName | Interpolation }
 Interpolation { "{" expression "}" }
 DefaultXML { ~caseEnd Kdefault Kxml }
 
 @skip {} {
+  emptyTagEnd[@name="/>"] { xmlSlash xmlEnd }
   String { doubleString '"' | singleString "'" }
 }
 
 @external tokens boundaries from "./tokens.ts" { typeClose[@name=">"], XMLText, restrictedEnd }
 @tokens {
-  "(" ")" "[" "]" "{" "}" "," ";" "." ".." "..." ".<" "::" ":" "?" "@" "</" "/>"
+  "(" ")" "[" "]" "{" "}" "," ";" "." ".." "..." ".<" "::" ":" "?" "@" "</"
   "=" "+" "-" "*" "/" "%" "++" "--" "!" "&&" "||" "^" "&" "|" "~" "<<" ">>" ">>>"
   "<" ">" "<=" ">=" "==" "!=" "===" "!=="
 
@@ -151,16 +153,26 @@ DefaultXML { ~caseEnd Kdefault Kxml }
   LineComment { "//" ![\n\r]* }
   BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
   identifier { $[a-zA-Z_$\u{80}-\u{9f}\u{a1}-\u{fefe}\u{ff00}-\u{ffff}] ( @digit | $[a-zA-Z_$\u{80}-\u{9f}\u{a1}-\u{fefe}\u{ff00}-\u{ffff}])* }
-  xmlName { $[a-zA-Z_:] $[a-zA-Z_0-9:.\-]* }
+  xmlSlash { "/" }
+  xmlEnd { ">" }
+  xmlString[@name=String] { '"' !["<]* '"' | "'" !['<]* "'" }
+  xmlStart {
+    $[a-zA-Z_:] | $[\u{C0}-\u{D6}\u{D8}-\u{F6}\u{F8}-\u{2FF}\u{370}-\u{37D}\u{37F}-\u{1FFF}] |
+    $[\u{200C}\u{200D}\u{2070}-\u{218F}\u{2C00}-\u{2FEF}\u{3001}-\u{D7FF}] |
+    $[\u{F900}-\u{FDCF}\u{FDF0}-\u{FEFE}\u{FF00}-\u{FFFD}] | $[\u{10000}-\u{EFFFF}]
+  }
+  xmlName { xmlStart (xmlStart | $[0-9.\-\u{B7}\u{300}-\u{36F}\u{203F}\u{2040}])* }
+  ProcessingInstruction { "<?" xmlName (![?] | "?"+ ![?>])* "?"+ ">" }
   CData { "<![CDATA[" (![\]] | "]" ![\]] | "]"+ ![\]>])* "]]>" }
   XMLComment { "<!--" (![-] | "-" ![-])* "-->" }
   Number { "0" $[xX] $[0-9a-fA-F]+ | (@digit+ ("." @digit*)? | "." @digit+) ($[eE] $[+\-]? @digit+)? }
-  doubleString { '"' (!["\\\n\r] | "\\" _)* }
-  singleString { "'" (!['\\\n\r] | "\\" _)* }
+  stringEscape { "\\" ("\r\n" | _) }
+  doubleString { '"' (!["\\\n\r] | stringEscape)* }
+  singleString { "'" (!['\\\n\r] | stringEscape)* }
   RegExp { "/" (![/\\\[\n\r] | "\\" ![\n\r] | "[" (![\]\\\n\r] | "\\" ![\n\r])* "]")+ "/" $[gimsx]* }
   AssignOp { ($[+\-*/%&|^] | "<<" | ">>" | ">>>" | "&&" | "||") "=" }
-  @precedence { LineComment, BlockComment, RegExp, "/" }
-  @precedence { CData, XMLComment, "</", "<" }
+  @precedence { LineComment, BlockComment, xmlSlash, RegExp, "/" }
+  @precedence { ProcessingInstruction, CData, XMLComment, "</", "<" }
   @precedence { "...", "..", ".<", Number, "." }
 }
 

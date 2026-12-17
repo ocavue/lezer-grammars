@@ -15,6 +15,7 @@ export const highlighting: NodePropSource = styleTags({
   'MetadataName!': t.meta,
   LineComment: t.lineComment,
   'BlockComment XMLComment': t.blockComment,
+  ProcessingInstruction: t.processingInstruction,
   TagName: t.tagName,
   AttributeName: t.attributeName,
   'String XMLText CData': t.string,
