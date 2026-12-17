@@ -25,8 +25,10 @@ foreign { String+ | MultilineString }
 TestDeclaration { testKeyword String? ParamList? Block }
 TypeDeclaration {
   (structKeyword | enumKeyword | suberrorKeyword | typeKeyword | extenumKeyword | enumviewKeyword)
-  TypeDefinition TypeParameters? (Block | Parens | "=" type)? (deriveKeyword Parens)?
+  TypeDefinition TypeParameters? typeBody? (deriveKeyword Parens)?
 }
+typeBody { Block | Parens | "=" (FunctionType | type) }
+FunctionType { asyncKeyword? Parens "->" type signature }
 TraitDeclaration { traitKeyword TypeDefinition (":" type ("+" type)*)? Block }
 ImplDeclaration { implKeyword TypeParameters? type (forKeyword type)? (withKeyword asyncKeyword? FunctionDeclaration)? }
 ExtendDeclaration { extendKeyword type withKeyword type "::" Block }
@@ -61,22 +63,23 @@ declarationWord {
   mutKeyword | pubKeyword | privKeyword | readonlyKeyword |
   traitKeyword | structKeyword | enumKeyword | typeKeyword | deriveKeyword | andKeyword | letrecKeyword |
   proofLetKeyword | proofAssertKeyword | noraiseKeyword | withKeyword |
-  declareKeyword | importKeyword
+  fnKeyword | declareKeyword | importKeyword
 }
 
 @precedence {
-  access @left, unary, mul @left, add @left, shift @left, range @left,
-  compare @left, bit @left, logic @left, pipe @left, assign @right, arrow @right
+  body @right, access @left, unary, mul @left, add @left, shift @left, range @left,
+  compare @left, bit @left, conjunction @left, disjunction @left, pipe @left, assign @right, arrow @right
 }
 
 expr {
   raiseKeyword | throwKeyword | returnKeyword | breakKeyword | continueKeyword |
-  nocancelKeyword | lexmatchKeyword | lexscanKeyword | asyncKeyword | fnKeyword |
+  nocancelKeyword | lexmatchKeyword | lexscanKeyword | asyncKeyword | FunctionExpression |
   ForExpression | TryExpression | WhileExpression |
   VariableName | TypeName | PackageName | "_" | Number | Boolean | Char | String |
   MultilineString | Parens | Brackets | Block | CallExpression | MemberExpression |
   IndexExpression | UnaryExpression | ArrowExpression | BinaryExpression | MatchExpression | IfExpression
 }
+FunctionExpression { fnKeyword !body ParamList signature Block }
 CallExpression { expr !access ArgList }
 IndexExpression { expr !access Index }
 MemberExpression { expr !access ("." | "::") (Block | Property | TypeName | Number | "_" | "..") }
@@ -89,13 +92,17 @@ BinaryExpression {
   expr !range (".." | "..=" | "..<" | "..<=" | ">.." | ">=..") expr |
   expr !compare ("==" | "!=" | "<" | ">" | "<=" | ">=" | isKeyword | asKeyword | "=~") expr |
   expr !bit ("&" | "|" | "^") expr |
-  expr !logic ("&&" | "||") expr |
+  expr !conjunction "&&" expr |
+  expr !disjunction "||" expr |
   expr !pipe ("|>" | "<|") expr |
   expr !assign ("+=" | "-=" | "*=" | "/=" | "%=") expr
 }
-ForExpression { forKeyword ((pattern ("," pattern)* inKeyword expr | bindings) (!access Block)? | ";" expr? ";" (!access Block)?) }
-bindings { binding (!access "," binding)* (!access ";" expr? ";" (!access update (!access "," update)*)?)? }
-update { VariableDefinition "=" expr }
+ForExpression {
+  forKeyword (pattern ("," pattern)* inKeyword expr | bindings | loopClauses) (!access Block)?
+}
+bindings { binding (!access "," binding)* (!access loopClauses)? }
+loopClauses { ";" expr? ";" (!body Update (!body "," Update)*)? }
+Update { VariableName "=" expr }
 binding { pattern "=" expr }
 WhileExpression { whileKeyword expr Block }
 TryExpression { tryKeyword ("!" | "?")? expr (!access catchKeyword Block (!access noraiseKeyword Block)?)? }
