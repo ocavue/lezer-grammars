@@ -15,12 +15,28 @@ import {
   CR,
   SPACE,
   TAB,
-  EQUALS,
-  PAREN,
-  COMMA,
+  REGEX_PREFIX,
+  DOT,
   BRACKET,
   BRACKET_CLOSE,
 } from './unicode.ts'
+
+const wordChar = /[$\p{ID_Continue}]/u
+const expressionKeywords = new Set([
+  'return',
+  'throw',
+  'case',
+  'delete',
+  'typeof',
+  'void',
+  'yield',
+  'await',
+  'default',
+  'instanceof',
+  'in',
+])
+
+const longestKeyword = Math.max(...Array.from(expressionKeywords, (keyword) => keyword.length))
 
 function space(c: number) {
   return c === SPACE || c === TAB || c === LF || c === CR
@@ -50,7 +66,8 @@ function quoted(input: InputStream, quote: number) {
 
 export const script: ExternalTokenizer = new ExternalTokenizer((input) => {
   const start = input.pos
-  let previous = EQUALS
+  let canStartRegex = start === 0
+  let afterDot = false
   while (input.next >= 0) {
     const c = input.next
     if (c === LESS && matches(input, OPEN)) {
@@ -68,16 +85,25 @@ export const script: ExternalTokenizer = new ExternalTokenizer((input) => {
       if (input.peek(0) >= 0) input.advance(2)
       continue
     }
-    if (
-      c === SINGLE ||
-      c === DOUBLE ||
-      c === BACKTICK ||
-      (c === SLASH &&
-        (previous === EQUALS || previous === PAREN || previous === COMMA || previous === BRACKET))
-    )
+    if (space(c)) {
+      input.advance()
+      continue
+    }
+    if (c === SINGLE || c === DOUBLE || c === BACKTICK || (c === SLASH && canStartRegex)) {
       quoted(input, c)
-    else input.advance()
-    if (!space(c)) previous = c
+      canStartRegex = false
+    } else if (wordChar.test(String.fromCharCode(c))) {
+      let name = ''
+      while (input.next >= 0 && wordChar.test(String.fromCharCode(input.next))) {
+        if (name.length <= longestKeyword) name += String.fromCharCode(input.next)
+        input.advance()
+      }
+      canStartRegex = !afterDot && expressionKeywords.has(name)
+    } else {
+      input.advance()
+      canStartRegex = REGEX_PREFIX.includes(String.fromCharCode(c))
+    }
+    afterDot = c === DOT
   }
   if (input.pos > start) input.acceptToken(terms.Script)
 })

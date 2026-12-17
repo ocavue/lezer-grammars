@@ -4,7 +4,7 @@ import { parser as javascript } from '@lezer/javascript'
 import type { LRParser } from '@lezer/lr'
 
 import { parser as glimmer } from './parser.gen.ts'
-import { COMPONENT_PREFIX, SPACE_TEXT } from './unicode.ts'
+import { CLOSE, COMPONENT_PREFIX, LINE_BREAK, SPACE_TEXT } from './unicode.ts'
 
 const typescript = javascript.configure({ dialect: 'ts' })
 
@@ -19,10 +19,16 @@ class ScriptParser extends Parser {
     const parts: string[] = [SPACE_TEXT.repeat(from)]
     let pos = from
     for (const range of ranges) {
-      parts.push(SPACE_TEXT.repeat(range.from - pos), input.read(range.from, range.to))
+      const gap = range.from - pos
+      if (gap > 0) {
+        const separator = gap >= CLOSE.length ? LINE_BREAK : SPACE_TEXT
+        parts.push(separator.padEnd(gap, SPACE_TEXT))
+      }
+      parts.push(input.read(range.from, range.to))
       pos = range.to
     }
-    return typescript.startParse(parts.join(''), fragments, [{ from, to }])
+    const prefix = fragments.filter((fragment) => fragment.from === from)
+    return typescript.startParse(parts.join(''), prefix, [{ from, to }])
   }
 }
 

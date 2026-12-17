@@ -12,9 +12,9 @@ export const CR = 13
 export const SPACE = 32
 export const TAB = 9
 export const SPACE_TEXT = ' '
-export const EQUALS = 61
-export const PAREN = 40
-export const COMMA = 44
 export const BRACKET = 91
 export const BRACKET_CLOSE = 93
 export const COMPONENT_PREFIX = '$1X'
+export const REGEX_PREFIX = '([{:;,=!?&|^~%*<>'
+export const LINE_BREAK = '\n'
+export const DOT = 46
