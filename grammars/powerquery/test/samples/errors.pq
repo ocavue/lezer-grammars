@@ -1,0 +1,13 @@
+section Tests;
+Missing = ;
+Good = 2;
+Bad = 1 + ;
+Later = "ok";
+Broken = [a/*b*/c=2];
+Next = [a c=2];
+Tab = [a	c=2];
+After = 3;
+Open = type table [x=number,...];
+Closed = type table [x=number];
+Wrong = type (x);
+Right = type [x=number,...];

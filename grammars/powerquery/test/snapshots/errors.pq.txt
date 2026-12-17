@@ -1,0 +1,107 @@
+ 1 │ section Tests;
+   │ └─────┤ └───┤└─ ";" · punctuation
+   │       │     └── VariableDefinition · variableName.definition
+   │       └──────── section · keyword
+   │                 in Document › Section
+ 2 │ Missing = ;
+   │ └─────┤ │ └─ ";" · punctuation                              in Document › Section
+   │       │ │ └─ ⚠                                              in Document › Section › SectionMember
+   │       │ └─── "=" · operator                                 in Document › Section › SectionMember
+   │       └───── VariableDefinition · variableName.definition   in Document › Section › SectionMember
+ 3 │ Good = 2;
+   │ └──┤ │ │└─ ";" · punctuation                              in Document › Section
+   │    │ │ └── Number · number                                in Document › Section › SectionMember
+   │    │ └──── "=" · operator                                 in Document › Section › SectionMember
+   │    └────── VariableDefinition · variableName.definition   in Document › Section › SectionMember
+ 4 │ Bad = 1 + ;
+   │ └─┤ │ │ │ └─ ";" · punctuation                              in Document › Section
+   │   │ │ │ │ └─ ⚠                                              in Document › Section › SectionMember › AdditiveExpression
+   │   │ │ │ └─── "+" · operator                                 in Document › Section › SectionMember › AdditiveExpression
+   │   │ │ └───── Number · number                                in Document › Section › SectionMember › AdditiveExpression
+   │   │ └─────── "=" · operator                                 in Document › Section › SectionMember
+   │   └───────── VariableDefinition · variableName.definition   in Document › Section › SectionMember
+ 5 │ Later = "ok";
+   │ └───┤ │ └──┤└─ ";" · punctuation                              in Document › Section
+   │     │ │    └── String · string                                in Document › Section › SectionMember
+   │     │ └─────── "=" · operator                                 in Document › Section › SectionMember
+   │     └───────── VariableDefinition · variableName.definition   in Document › Section › SectionMember
+ 6 │ Broken = [a/*b*/c=2];
+   │ └────┤ │ ││└───┤││││└─ ";" · punctuation                              in Document › Section
+   │      │ │ ││    ││││└── "]" · punctuation                              in Document › Section › SectionMember › Record
+   │      │ │ ││    │││└─── Number · number                                in Document › Section › SectionMember › Record › Property
+   │      │ │ ││    ││└──── "=" · operator                                 in Document › Section › SectionMember › Record › Property
+   │      │ │ ││    │└───── ⚠                                              in Document › Section › SectionMember › Record › Property
+   │      │ │ ││    └────── BlockComment · comment                         in Document › Section › SectionMember › Record › Property
+   │      │ │ │└─────────── PropertyName · propertyName                    in Document › Section › SectionMember › Record › Property
+   │      │ │ └──────────── "[" · punctuation                              in Document › Section › SectionMember › Record
+   │      │ └────────────── "=" · operator                                 in Document › Section › SectionMember
+   │      └──────────────── VariableDefinition · variableName.definition   in Document › Section › SectionMember
+ 7 │ Next = [a c=2];
+   │ └──┤ │ │└─┤│││└─ ";" · punctuation                              in Document › Section
+   │    │ │ │  │││└── "]" · punctuation                              in Document › Section › SectionMember › Record
+   │    │ │ │  ││└─── Number · number                                in Document › Section › SectionMember › Record › Property
+   │    │ │ │  │└──── "=" · operator                                 in Document › Section › SectionMember › Record › Property
+   │    │ │ │  └───── PropertyName · propertyName                    in Document › Section › SectionMember › Record › Property
+   │    │ │ └──────── "[" · punctuation                              in Document › Section › SectionMember › Record
+   │    │ └────────── "=" · operator                                 in Document › Section › SectionMember
+   │    └──────────── VariableDefinition · variableName.definition   in Document › Section › SectionMember
+ 8 │ Tab = [a→c=2];
+   │ └─┤ │ ││ ││││└─ ";" · punctuation                              in Document › Section
+   │   │ │ ││ │││└── "]" · punctuation                              in Document › Section › SectionMember › Record
+   │   │ │ ││ ││└─── Number · number                                in Document › Section › SectionMember › Record › Property
+   │   │ │ ││ │└──── "=" · operator                                 in Document › Section › SectionMember › Record › Property
+   │   │ │ ││ └───── ⚠                                              in Document › Section › SectionMember › Record › Property
+   │   │ │ │└─────── PropertyName · propertyName                    in Document › Section › SectionMember › Record › Property
+   │   │ │ └──────── "[" · punctuation                              in Document › Section › SectionMember › Record
+   │   │ └────────── "=" · operator                                 in Document › Section › SectionMember
+   │   └──────────── VariableDefinition · variableName.definition   in Document › Section › SectionMember
+ 9 │ After = 3;
+   │ └───┤ │ │└─ ";" · punctuation                              in Document › Section
+   │     │ │ └── Number · number                                in Document › Section › SectionMember
+   │     │ └──── "=" · operator                                 in Document › Section › SectionMember
+   │     └────── VariableDefinition · variableName.definition   in Document › Section › SectionMember
+10 │ Open = type table [x=number,...];
+   │ └──┤ │ └──┤ └───┤ │││└────┤│└─┤│└─ ";" · punctuation                              in Document › Section
+   │    │ │    │     │ │││     ││  │└── "]" · punctuation                              in Document › Section › SectionMember › TypeExpression › TableType › RecordType
+   │    │ │    │     │ │││     ││  └─── "..." · operator                               in Document › Section › SectionMember › TypeExpression › TableType › RecordType › ⚠
+   │    │ │    │     │ │││     │└────── "," · punctuation                              in Document › Section › SectionMember › TypeExpression › TableType › RecordType
+   │    │ │    │     │ │││     └─────── TypeName · typeName                            in Document › Section › SectionMember › TypeExpression › TableType › RecordType › FieldType
+   │    │ │    │     │ ││└───────────── "=" · operator                                 in Document › Section › SectionMember › TypeExpression › TableType › RecordType › FieldType
+   │    │ │    │     │ │└────────────── PropertyName · propertyName                    in Document › Section › SectionMember › TypeExpression › TableType › RecordType › FieldType
+   │    │ │    │     │ └─────────────── "[" · punctuation                              in Document › Section › SectionMember › TypeExpression › TableType › RecordType
+   │    │ │    │     └───────────────── table · typeName                               in Document › Section › SectionMember › TypeExpression › TableType
+   │    │ │    └─────────────────────── type · keyword                                 in Document › Section › SectionMember › TypeExpression
+   │    │ └──────────────────────────── "=" · operator                                 in Document › Section › SectionMember
+   │    └────────────────────────────── VariableDefinition · variableName.definition   in Document › Section › SectionMember
+11 │ Closed = type table [x=number];
+   │ └────┤ │ └──┤ └───┤ │││└────┤│└─ ";" · punctuation                              in Document › Section
+   │      │ │    │     │ │││     │└── "]" · punctuation                              in Document › Section › SectionMember › TypeExpression › TableType › RecordType
+   │      │ │    │     │ │││     └─── TypeName · typeName                            in Document › Section › SectionMember › TypeExpression › TableType › RecordType › FieldType
+   │      │ │    │     │ ││└───────── "=" · operator                                 in Document › Section › SectionMember › TypeExpression › TableType › RecordType › FieldType
+   │      │ │    │     │ │└────────── PropertyName · propertyName                    in Document › Section › SectionMember › TypeExpression › TableType › RecordType › FieldType
+   │      │ │    │     │ └─────────── "[" · punctuation                              in Document › Section › SectionMember › TypeExpression › TableType › RecordType
+   │      │ │    │     └───────────── table · typeName                               in Document › Section › SectionMember › TypeExpression › TableType
+   │      │ │    └─────────────────── type · keyword                                 in Document › Section › SectionMember › TypeExpression
+   │      │ └──────────────────────── "=" · operator                                 in Document › Section › SectionMember
+   │      └────────────────────────── VariableDefinition · variableName.definition   in Document › Section › SectionMember
+12 │ Wrong = type (x);
+   │ └───┤ │ └──┤ │││└─ ";" · punctuation                              in Document › Section
+   │     │ │    │ ││└── ")" · punctuation                              in Document › Section › SectionMember › TypeExpression › NullableType › ParenthesizedExpression
+   │     │ │    │ │└─── VariableName · variableName                    in Document › Section › SectionMember › TypeExpression › NullableType › ParenthesizedExpression
+   │     │ │    │ └──── "(" · punctuation                              in Document › Section › SectionMember › TypeExpression › NullableType › ParenthesizedExpression
+   │     │ │    │ └──── ⚠                                              in Document › Section › SectionMember › TypeExpression › NullableType
+   │     │ │    └────── type · keyword                                 in Document › Section › SectionMember › TypeExpression
+   │     │ └─────────── "=" · operator                                 in Document › Section › SectionMember
+   │     └───────────── VariableDefinition · variableName.definition   in Document › Section › SectionMember
+13 │ Right = type [x=number,...];
+   │ └───┤ │ └──┤ │││└────┤│└─┤│└─ ";" · punctuation                              in Document › Section
+   │     │ │    │ │││     ││  │└── "]" · punctuation                              in Document › Section › SectionMember › TypeExpression › RecordType
+   │     │ │    │ │││     ││  └─── "..." · operator                               in Document › Section › SectionMember › TypeExpression › RecordType
+   │     │ │    │ │││     │└────── "," · punctuation                              in Document › Section › SectionMember › TypeExpression › RecordType
+   │     │ │    │ │││     └─────── TypeName · typeName                            in Document › Section › SectionMember › TypeExpression › RecordType › FieldType
+   │     │ │    │ ││└───────────── "=" · operator                                 in Document › Section › SectionMember › TypeExpression › RecordType › FieldType
+   │     │ │    │ │└────────────── PropertyName · propertyName                    in Document › Section › SectionMember › TypeExpression › RecordType › FieldType
+   │     │ │    │ └─────────────── "[" · punctuation                              in Document › Section › SectionMember › TypeExpression › RecordType
+   │     │ │    └───────────────── type · keyword                                 in Document › Section › SectionMember › TypeExpression
+   │     │ └────────────────────── "=" · operator                                 in Document › Section › SectionMember
+   │     └──────────────────────── VariableDefinition · variableName.definition   in Document › Section › SectionMember
