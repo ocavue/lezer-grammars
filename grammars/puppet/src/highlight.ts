@@ -1,0 +1,32 @@
+import type { NodePropSource } from '@lezer/common'
+import { styleTags, tags } from '@lezer/highlight'
+
+export const puppetHighlighting: NodePropSource = styleTags({
+  Comment: tags.lineComment,
+  BlockComment: tags.blockComment,
+  'Class Define Function Plan Inherits Node Type': tags.definitionKeyword,
+  'If Unless Elsif Else Case Default': tags.controlKeyword,
+  'In And Or': tags.operatorKeyword,
+  CommandName: tags.keyword,
+  Name: tags.variableName,
+  'Declaration/Name': tags.definition(tags.variableName),
+  'ResourceDeclaration/Name TypeName': tags.typeName,
+  'CallExpression/Name': tags.function(tags.variableName),
+  PropertyName: tags.propertyName,
+  VariableName: tags.variableName,
+  Boolean: tags.bool,
+  Undef: tags.null,
+  Number: tags.number,
+  'String Heredoc': tags.string,
+  Escape: tags.escape,
+  RegExp: tags.regexp,
+  '"=" "+=" "-=" "=>" "+>"': tags.definitionOperator,
+  '"+" "-" "*" "/" "%" "<<" ">>"': tags.arithmeticOperator,
+  '"==" "!=" "<" ">" "<=" ">=" "=~" "!~"': tags.compareOperator,
+  '"!" "?" "@" "@@" "->" "~>" "<-" "<~" "<|" "|>" "<<|" "|>>" "|"': tags.operator,
+  '"."': tags.derefOperator,
+  '"," ";" ":"': tags.separator,
+  '( )': tags.paren,
+  '[ ]': tags.squareBracket,
+  '{ } "${"': tags.brace,
+})

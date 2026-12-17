@@ -1,0 +1,11 @@
+export const AT = 64
+export const OPEN_PAREN = 40
+export const CLOSE_PAREN = 41
+export const LF = 10
+export const SLASH = 47
+export const STAR = 42
+export const LOWER_A = 97
+export const LOWER_Z = 122
+export const SPACE = 32
+export const TAB = 9
+export const CR = 13
