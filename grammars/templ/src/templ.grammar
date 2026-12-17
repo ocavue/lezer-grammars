@@ -28,7 +28,7 @@ ChildBody { childOpen node* "}" }
 IfExpression { If header Body (Else (Body | IfExpression))? }
 ForExpression { For header? Body }
 SwitchExpression { Switch header? "{" CaseExpression* "}" }
-CaseExpression { (Case header | Default) ":" node* }
+CaseExpression { (Case (basic | Group)+ | Default) ":" node* }
 @precedence { literal }
 header { (operand | CompositeLiteral | Conversion) (operand | brackets)* }
 operand {
@@ -36,8 +36,8 @@ operand {
   (rangeKeyword | Operator | pointer | "," | Comment) !literal (CompositeLiteral | Conversion)
 }
 basic { atom | parens | brackets }
-CompositeLiteral { compositeType Group }
-Conversion { compositeType parens }
+CompositeLiteral { compositeType Comment* Group }
+Conversion { compositeType Comment* parens }
 compositeType { mapKeyword? !literal brackets elementType }
 elementType {
   (Comment | pointer)* (
