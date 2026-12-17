@@ -40,7 +40,7 @@ ReferenceExpression { kw<"夫"> access (value LogicOp)? kw<"者">? }
 ListExpression { (kw<"充"> | kw<"銜">) value (Order value)+ }
 ImportStatement { kw<"吾嘗觀"> String (kw<"中"> String)* kw<"之書"> (kw<"方悟"> VariableName+ kw<"之義">)? }
 MacroDefinition { kw<"或云"> String kw<"蓋謂"> String }
-Comment { (kw<"批曰"> | kw<"疏曰"> | kw<"注曰">) (String | rawComment) }
+Comment { (kw<"批曰"> | kw<"疏曰"> | kw<"注曰">) (String | CommentText) }
 PrintStatement { kw<"書之"> }
 ControlStatement { kw<"乃止"> | kw<"乃止是遍"> | kw<"噫"> }
 
@@ -49,15 +49,16 @@ value { Number | Boolean | VariableName | String | Answer | HostName }
 
 @external tokens quotes from "./tokens.ts" { String }
 
+@external tokens comments from "./tokens.ts" { CommentText }
+
 @tokens {
   space { $[ \n\r\t　]+ }
   Punctuation { $[。、，] }
-  digits { $[零〇一二三四五六七八九十百千萬億兆京垓秭穰溝澗正載極分釐毫絲忽微纖沙塵埃渺漠]+ }
-  numeral { $[·又]? digits ($[·又] digits)* "·"? }
-  Number { "負"? numeral ($[。、 \r\n\t]+ numeral)* }
-  VariableName { "「" ![「」\n\r]+ "」" }
+  gap { $[。、 \r\n\t]* }
+  digit { $[零〇一二三四五六七八九十百千萬億兆京垓秭穰溝澗正載極分釐毫絲忽微纖沙塵埃渺漠] }
+  Number { ("負" gap)? ($[·又] gap)? digit (gap ($[·又] gap)? digit)* (gap "·")? }
+  VariableName { "「" ![「」『』]+ "」" }
   HostName { $[a-zA-Z_$] $[a-zA-Z0-9_$.]* }
-  rawComment { @asciiLetter ![\r\n]* }
   Boolean { $[陰陽] }
   Answer { "其" }
   Type { $[數列言術爻物元] }
