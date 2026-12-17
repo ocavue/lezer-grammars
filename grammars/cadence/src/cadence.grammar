@@ -59,7 +59,7 @@ conditionBody { "{" ((EmitStatement | expression (":" expression)?) ";"?)* "}" }
 type {
   "@"? (Authorization? "&")?
   (NamedType | ArrayType | DictionaryType | IntersectionType | FunctionType | "(" type ")")
-  (!member ("?" | @extend[@name="??"]<coalesce, "??">))*
+  (!member (adjacentQuestion | adjacentDoubleQuestion))*
 }
 NamedType { QualifiedType (!member TypeArguments)? }
 Authorization { kw<"auth"> "(" Entitlements ")" }
@@ -106,11 +106,11 @@ BinaryExpression {
   expression !add ("+" | "-") expression |
   expression !shift ("<<" | ">" ">") expression |
   expression !band "&" expression | expression !xor "^" expression | expression !bor "|" expression |
-  expression !nil coalesce expression |
+  expression !nil ("??" | adjacentDoubleQuestion) expression |
   expression !compare ("==" | "!=" | "<" | "<=" | ">" | ">=") expression |
   expression !and "&&" expression | expression !or "||" expression
 }
-ConditionalExpression { expression !conditional "?" expression ":" expression }
+ConditionalExpression { expression !conditional ("?" | adjacentQuestion) expression ":" expression }
 CastExpression { expression !cast kw<"as"> ("?" | "!")? type }
 CallExpression[@dynamicPrecedence=1] { expression !member TypeArguments? Arguments }
 Arguments { "(" list<Argument> ")" }
@@ -126,8 +126,11 @@ Interpolation { InterpolationStart expression ")" }
   String { quote (stringText | Escape | Interpolation)* quote }
   BlockComment { "/*" (BlockComment | commentText | slash | star)* "*/" }
 }
+@external tokens adjacentQuestions from "./tokens.ts" {
+  adjacentQuestion[@name="?"], adjacentDoubleQuestion[@name="??"]
+}
+
 @tokens {
-  coalesce[@name="??"] { "??" }
   space { @whitespace+ }
   LineComment { "//" ![\n\r]* }
   slash { "/" }
@@ -143,7 +146,7 @@ Interpolation { InterpolationStart expression ")" }
   InterpolationStart { "\\(" }
   Escape { "\\" ![(\n\r] }
   stringText { !["\\\n\r]+ }
-  "(" ")" "[" "]" "{" "}" "," "." ":" ";" "?" "?." "!" "@" "=" "<-" "<-!" "<->" "->"
+  "(" ")" "[" "]" "{" "}" "," "." ":" ";" "?" "??" "?." "!" "@" "=" "<-" "<-!" "<->" "->"
   "+" "-" "*" "/" "%" "==" "!=" "<" ">" "<=" ">=" "<<" "&" "|" "^" "&&" "||"
   @precedence { FixedPoint, Integer }
   @precedence { LineComment, "/*", "/" }

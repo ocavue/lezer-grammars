@@ -1,4 +1,7 @@
-import { ContextTracker } from '@lezer/lr'
+import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
+
+import * as terms from './parser.gen.terms.ts'
+import { DOT, QUESTION, SLASH } from './unicode.ts'
 
 export const nesting: ContextTracker<number> = new ContextTracker<number>({
   start: 0,
@@ -19,3 +22,15 @@ export const nesting: ContextTracker<number> = new ContextTracker<number>({
   },
   hash: (depth) => depth,
 })
+
+export const adjacentQuestions: ExternalTokenizer = new ExternalTokenizer(
+  (input, stack) => {
+    if (input.next !== QUESTION || input.peek(1) === DOT) return
+    const previous = input.peek(-1)
+    if (previous === SLASH || /\s/.test(String.fromCharCode(previous))) return
+    const double = input.peek(1) === QUESTION
+    const term = double ? terms.adjacentDoubleQuestion : terms.adjacentQuestion
+    if (stack.canShift(term)) input.acceptToken(term, double ? 2 : 1)
+  },
+  { contextual: true },
+)
