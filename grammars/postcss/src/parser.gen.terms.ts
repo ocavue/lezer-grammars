@@ -62,5 +62,5 @@ export const
   FontFeatureStatement = 123,
   AtRule = 126,
   nest = 127,
-  Declaration = 135,
-  Important = 137
+  Important = 135,
+  Declaration = 136
