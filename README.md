@@ -69,6 +69,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/asm`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/asm)
 - [`@lezer-grammars/astro`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/astro)
 - [`@lezer-grammars/awk`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/awk)
+- [`@lezer-grammars/ballerina`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ballerina)
 - [`@lezer-grammars/bash`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/bash)
 - [`@lezer-grammars/batch`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/batch)
 - [`@lezer-grammars/beancount`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/beancount)
