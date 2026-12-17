@@ -1,0 +1,22 @@
+module deployment
+
+typealias Region = "east" | "west"
+
+class Service {
+  name: String
+  port: UInt16
+  replicas: Int(isPositive) = 2
+}
+
+region: Region = "east"
+
+services: Listing<Service> = new {
+  new { name = "search"; port = 8080 }
+  new { name = "web"; port = 8081; replicas = 3 }
+}
+
+routes: Mapping<String, String> = new {
+  for (service in services) {
+    [service.name] = "https://\(service.name).\(region):\(service.port)"
+  }
+}

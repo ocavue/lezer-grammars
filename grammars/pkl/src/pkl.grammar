@@ -1,0 +1,154 @@
+@top Module { (ModuleDeclaration | ImportDeclaration | declaration)* }
+
+@precedence {
+  postfix @left, unary, power @right, product @left, sum @left, compare @left,
+  cast @left, equal @left, and @left, or @left, pipe @left, fallback @right,
+  body @right
+}
+
+@skip { space | Comment | BlockComment | ";" }
+
+Modifier { (Kabstract | Kopen | Kexternal | Kfixed | Khidden | Klocal | Kconst) }
+header { Annotation+ Modifier* | Modifier+ }
+Annotation { "@" type ObjectBody? }
+ModuleDeclaration { header? (Kmodule qualified (!postfix inheritance)? | inheritance) }
+inheritance { (Kextends | Kamends) String }
+ImportDeclaration { Kimport "*"? String (Kas VariableDefinition)? }
+declaration { ClassDeclaration | TypeAlias | Method | Property }
+ClassDeclaration { header? Kclass TypeName TypeParameters? (!postfix Kextends type)? ClassBody? }
+ClassBody { "{" (classMethod | classProperty)* "}" }
+TypeAlias { header? Ktypealias TypeName TypeParameters? "=" type }
+Method { header? method }
+classMethod[@name=Method] { header? method }
+objectMethod[@name=Method] { Modifier* method }
+method { Kfunction VariableDefinition TypeParameters? Parameters TypeAnnotation? ("=" expr)? }
+Property { property }
+classProperty[@name=Property] { property }
+property { header? PropertyName (TypeAnnotation ("=" expr)? | value) }
+value { "=" expr | ObjectBody+ }
+PropertyName { id ~param }
+TypeName { id ~param }
+VariableName { id ~param }
+VariableDefinition { id ~param }
+qualified { TypeName (!postfix "." TypeName)* }
+list<item> { item ("," item)* ","? }
+Parameters { "(" list<Parameter>? ")" }
+Parameter { VariableDefinition TypeAnnotation? }
+TypeParameters { "<" list<TypeParameter> ">" }
+TypeParameter { (Kin | Kout)? TypeName }
+TypeAnnotation { ":" type }
+type { UnionType | simpleType }
+UnionType { simpleType (!postfix "|" simpleType)+ }
+simpleType { NamedType | String ~generic | (Kunknown | Knothing | Kmodule ~generic | Kthis ~generic) | FunctionType | ParenthesizedType | NullableType | ConstrainedType | DefaultType }
+NamedType { qualified (!postfix TypeArguments)? }
+TypeArguments { "<" list<type> ">" }
+FunctionType { "(" list<type>? ")" !postfix "->" !body type }
+ParenthesizedType { "(" list<type> ")" }
+NullableType { simpleType !postfix "?" }
+ConstrainedType { simpleType !postfix callArgs }
+DefaultType { "*" !unary simpleType }
+
+ObjectBody { "{" (list<Parameter> "->")? member* "}" }
+member { objectMethod | ObjectProperty | Entry | Predicate | Spread | ForGenerator | WhenGenerator | expr }
+ObjectProperty[@name=Property] { Modifier* PropertyName (TypeAnnotation? "=" expr | ObjectBody+) }
+Entry { "[" expr "]" value }
+Predicate { "[" "[" expr "]" "]" value }
+Spread { ("..." | "...?") expr }
+ForGenerator { Kfor "(" Parameter ("," Parameter)? Kin expr ")" ObjectBody }
+WhenGenerator { Kwhen "(" expr ")" ObjectBody (Kelse ObjectBody)? }
+
+expr {
+  VariableName ~generic | Number | String ~generic | Boolean | Null | Self |
+  NewExpression | IfExpression | LetExpression | FunctionExpression |
+  ParenthesizedExpression | CallExpression | MemberExpression ~generic | SubscriptExpression |
+  AmendExpression | UnaryExpression | BinaryExpression | TypeExpression | NonNullExpression | BuiltinCall
+}
+Boolean { (Ktrue | Kfalse) }
+Null { Knull }
+Self { (Kthis ~generic | Kouter | Ksuper | Kmodule ~generic) }
+NewExpression { Knew type? ObjectBody }
+IfExpression { Kif "(" expr ")" expr Kelse !body expr }
+LetExpression { Klet "(" Parameter "=" expr ")" !body expr }
+FunctionExpression { Parameters "->" !body expr }
+ParenthesizedExpression { "(" expr ")" }
+@external tokens continuation from "./tokens.ts" { subscript[@name="["], callOpen[@name="("], subtract[@name="-"] }
+callArgs[@name=Arguments] { callOpen list<expr>? ")" }
+GenericArguments[@name=TypeArguments,@dynamicPrecedence=1] { "<" ~generic list<type> ">" }
+Arguments { "(" list<expr>? ")" }
+BuiltinCall { (Kread ("*" | "?")? | Kimport "*"? | (Kthrow | Ktrace)) Arguments }
+CallExpression { (VariableName | MemberExpression) ~generic GenericArguments? callArgs }
+MemberExpression { expr !postfix ("." | "?.") PropertyName }
+SubscriptExpression { expr !postfix subscript expr "]" }
+AmendExpression { (ParenthesizedExpression | NewExpression | AmendExpression) !postfix ObjectBody }
+NonNullExpression { expr !postfix "!!" }
+UnaryExpression { ("!" | "-") !unary expr }
+TypeExpression { expr !cast (Kis | Kas) type }
+BinaryExpression {
+  expr !power "**" expr |
+  expr !product ("*" | "/" | "~/" | "%") expr |
+  expr !sum ("+" | subtract) expr |
+  expr !compare ("<" ~generic | ">" | "<=" | ">=") expr |
+  expr !equal ("==" | "!=") expr |
+  expr !and "&&" expr |
+  expr !or "||" expr |
+  expr !pipe "|>" expr |
+  expr !fallback "??" expr
+}
+
+@context strings from "./tokens.ts"
+@external tokens stringTokens from "./tokens.ts" { StringStart, StringEnd, StringContent, Escape, InterpolationStart }
+@skip {} {
+  String { StringStart (StringContent | Escape | Interpolation)* StringEnd }
+  Interpolation { InterpolationStart (space | Comment | BlockComment | ";")* embedded }
+}
+embedded { expr ")" }
+
+@tokens {
+  "!!" "!" "!=" "%" "&&" "(" ")" "*" "**" "+" "," "-" "->" "." "..." "...?" "/" ":" ";" "<" "<=" "=" "==" ">" ">=" "?" "?." "??" "@" "[" "]" "{" "|" "|>" "||" "}" "~/"
+
+  space { $[ \t\n\r\u{feff}]+ }
+  Comment { ("//" | "#!") ![\n\r]* }
+  BlockComment { "/*" (![*] | "*"+ ![*/])* "*"+ "/" }
+  id { ($[a-zA-Z_$\u{80}-\u{fefe}\u{ff00}-\u{ffff}] $[a-zA-Z0-9_$\u{80}-\u{fefe}\u{ff00}-\u{ffff}]* | "\u{60}" ![\u{60}\n\r]+ "\u{60}") }
+  digits { @digit $[0-9_]* }
+  Number { "0x" $[0-9a-fA-F_]+ | "0b" $[01_]+ | "0o" $[0-7_]+ | (digits ("." digits)? | "." digits) ($[eE] $[+\-]? digits)? }
+  @precedence { Comment, BlockComment, "/" }
+  @precedence { "...?", "...", Number, "." }
+}
+
+@external propSource pklHighlighting from "./highlight.ts"
+Kabstract[@name=abstract] { @specialize<id, "abstract"> }
+Kamends[@name=amends] { @specialize<id, "amends"> }
+Kas[@name=as] { @specialize<id, "as"> }
+Kclass[@name=class] { @specialize<id, "class"> }
+Kconst[@name=const] { @specialize<id, "const"> }
+Kelse[@name=else] { @specialize<id, "else"> }
+Kextends[@name=extends] { @specialize<id, "extends"> }
+Kexternal[@name=external] { @specialize<id, "external"> }
+Kfalse[@name=false] { @specialize<id, "false"> }
+Kfixed[@name=fixed] { @specialize<id, "fixed"> }
+Kfor[@name=for] { @specialize<id, "for"> }
+Kfunction[@name=function] { @specialize<id, "function"> }
+Khidden[@name=hidden] { @specialize<id, "hidden"> }
+Kif[@name=if] { @specialize<id, "if"> }
+Kimport[@name=import] { @specialize<id, "import"> }
+Kin[@name=in] { @specialize<id, "in"> }
+Kis[@name=is] { @specialize<id, "is"> }
+Klet[@name=let] { @specialize<id, "let"> }
+Klocal[@name=local] { @specialize<id, "local"> }
+Kmodule[@name=module] { @specialize<id, "module"> }
+Knew[@name=new] { @specialize<id, "new"> }
+Knothing[@name=nothing] { @specialize<id, "nothing"> }
+Knull[@name=null] { @specialize<id, "null"> }
+Kopen[@name=open] { @specialize<id, "open"> }
+Kout[@name=out] { @specialize<id, "out"> }
+Kouter[@name=outer] { @specialize<id, "outer"> }
+Kread[@name=read] { @specialize<id, "read"> }
+Ksuper[@name=super] { @specialize<id, "super"> }
+Kthis[@name=this] { @specialize<id, "this"> }
+Kthrow[@name=throw] { @specialize<id, "throw"> }
+Ktrace[@name=trace] { @specialize<id, "trace"> }
+Ktrue[@name=true] { @specialize<id, "true"> }
+Ktypealias[@name=typealias] { @specialize<id, "typealias"> }
+Kunknown[@name=unknown] { @specialize<id, "unknown"> }
+Kwhen[@name=when] { @specialize<id, "when"> }

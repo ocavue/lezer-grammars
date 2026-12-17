@@ -156,6 +156,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/ocaml`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/ocaml)
 - [`@lezer-grammars/perl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/perl)
 - [`@lezer-grammars/php`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/php)
+- [`@lezer-grammars/pkl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/pkl)
 - [`@lezer-grammars/po`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/po)
 - [`@lezer-grammars/polar`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/polar)
 - [`@lezer-grammars/powershell`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/powershell)
