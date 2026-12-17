@@ -1,0 +1,169 @@
+@top Program { topItem* }
+topItem { declaration | Directive | TopLevelIf | ";" }
+
+@precedence { otherwise }
+
+@skip { space | LineComment | BlockComment | DocComment }
+@context nesting from "./tokens.ts"
+@external tokens comments from "./tokens.ts" { BlockComment }
+
+declaration {
+  ModuleDeclaration | ImportDeclaration | FunctionDeclaration | MacroDeclaration |
+  StructDeclaration | InterfaceDeclaration | EnumDeclaration | AliasDeclaration | VariableDeclaration
+}
+statement {
+  VariableDeclaration | StructDeclaration | AliasDeclaration |
+  IfStatement | LoopStatement | SwitchStatement | ReturnStatement | DeferStatement |
+  CaseLabel | Directive | CompileTimeIf | ExpressionStatement | Block | ";"
+}
+
+ModuleDeclaration { kw<"module"> Path GenericParameters? Attribute* ";" }
+ImportDeclaration { kw<"import"> Path ("," Path)* Attribute* ";" }
+Path { Namespace* VariableName }
+GenericParameters { "<" names ">" | openBrace names closeBrace }
+names { (TypeName | Constant) ("," (TypeName | Constant))* }
+FunctionDeclaration { modifier* functionKeyword Type (Type ".")? FunctionName Parameters Attribute* body }
+MacroDeclaration { kw<"macro"> Type? (Type ".")? (MacroName | FunctionName) Parameters Attribute* body }
+FunctionName { identifier }
+Parameters { "(" (Parameter (("," | ";") Parameter)* ","? | ";" Parameter)? ")" }
+Parameter { (part | inlineKeyword | binding)+ ("=" part+)? }
+Attribute { MacroName Arguments? }
+body { Block | ";" | "=>" (ExpressionStatement | Initializer ";") }
+InterfaceDeclaration {
+  kw<"interface"> TypeName (":" InterfaceParents)? Attribute* InterfaceBody
+}
+InterfaceParents { TypeName ("," TypeName)* }
+InterfaceBody { openBrace FunctionDeclaration* closeBrace }
+InterfaceList { "(" (interfaceType ("," interfaceType)*)? ")" }
+interfaceType { Namespace* TypeName GenericArguments? }
+aggregate { kw<"struct" | "union"> }
+bits { kw<"bitstruct"> }
+nonGenericType[@name=Type] { Namespace* typeWord ("*" | Index)* }
+StructDeclaration {
+  (aggregate TypeName InterfaceList? | bits TypeName InterfaceList? ":" nonGenericType) Attribute* StructBody
+}
+StructBody { openBrace (VariableDeclaration | NestedMember)* closeBrace }
+NestedMember {
+  (aggregate VariableName? | bits VariableName? ":" nonGenericType) Attribute* StructBody
+}
+EnumDeclaration {
+  excuseKeyword (Initializer | (Constant | TypeName) (Initializer | ";")) |
+  (kw<"enum"> TypeName InterfaceList? | kw<"constset"> TypeName) EnumSpec? Attribute* EnumBody
+}
+EnumSpec {
+  ":" (inlineKeyword? nonGenericType EnumParameters? | constKeyword inlineKeyword? nonGenericType | EnumParameters)
+}
+EnumParameters { "(" EnumParameter ("," EnumParameter)* ")" }
+EnumParameter { inlineKeyword? Type VariableName Attribute* }
+EnumBody { openBrace (EnumConstant ("," EnumConstant)* ","?)? closeBrace }
+EnumConstant { Constant Attribute* (Initializer | "=" part+)? }
+AliasDeclaration {
+  kw<"typedef"> TypeName InterfaceList? Attribute* "=" inlineKeyword? Type ";" |
+  kw<"alias" | "def"> (name | TypeName | MacroName) Attribute* ("=" (functionKeyword | inlineKeyword)? (AliasType | expression))? ";"
+}
+AliasType[@dynamicPrecedence=1] { Type }
+modifier { kw<"static" | "extern" | "tlocal"> | inlineKeyword }
+inlineKeyword { kw<"inline"> }
+functionKeyword { kw<"fn"> }
+constKeyword { kw<"const"> }
+binding { constKeyword | kw<"var"> }
+jump { kw<"return" | "break" | "continue" | "nextcase"> }
+VariableDeclaration[@dynamicPrecedence=2] {
+  modifier* (Type name | binding Type? name) ("," name)* Attribute* (":" expression | "=" expression)? ";"
+}
+Type {
+  (Namespace ~path)* (typeWord ~typed | CompileTimeName ~typed) GenericArguments? ("*" | Index)* "?"?
+}
+GenericArguments { openBrace contents closeBrace }
+typeWord { TypeName | PrimitiveType }
+PrimitiveType {
+  @specialize<identifier, "void" | "bool" | "char" | "ichar" | "short" |
+    "ushort" | "int" | "uint" | "long" | "ulong" | "int128" | "uint128" | "float" | "double" |
+    "float16" | "float128" | "any" | "typeid" | "fault" | "anyfault" |
+    "iptr" | "uptr" | "isz" | "usz" | "sz">
+}
+
+Block { openBrace statement* closeBrace }
+IfStatement { kw<"if"> Condition statement (!otherwise kw<"else"> statement)? }
+LoopStatement {
+  (whileKeyword | kw<"for" | "foreach" | "foreach_r">) Condition statement |
+  kw<"do"> (Constant ":")? Block (whileKeyword doCondition)? ";"
+}
+whileKeyword { kw<"while"> }
+doCondition[@name=Condition] { "(" expression ")" }
+SwitchStatement { kw<"switch"> Condition? Block }
+Condition { (Constant ":")? "(" contents ")" }
+CaseLabel { kw<"case"> part+ ":" | kw<"default"> ":" }
+ReturnStatement { jump expression? ";" }
+DeferStatement { kw<"defer"> statement }
+TopLevelIf { ct<"$if"> part+ ":" topItem* (ct<"$else"> topItem*)? ct<"$endif"> }
+CompileTimeIf { ct<"$if"> part+ ":" statement* (ct<"$else"> statement*)? ct<"$endif"> }
+Directive {
+  ct<"$foreach"> CompileTimeName ("," CompileTimeName)? ":" part+ ":" statement* ct<"$endforeach"> |
+  ct<"$for"> (part | binding | "," | ";" | "=")+ ":" statement* ct<"$endfor"> |
+  ct<"$switch"> part* ":" statement* ct<"$endswitch"> |
+  ct<"$case"> part+ ":" | ct<"$default"> ":" |
+  (ct<"$assert"> | ct<"$echo"> | ct<"$include"> | ct<"$error"> | ct<"$exec">) expression ";"
+}
+ExpressionStatement { (ordinary | typeWord (Member | "::" | Arguments)) atom* (((":" | "," | "=") part+)* ";" | Block) }
+expression { part+ ((":" | "," | "=") part+)* }
+excuseKeyword { kw<"excuse" | "faultdef"> }
+contents {
+  (excuseKeyword | functionKeyword | inlineKeyword | binding | jump | part | ":" | "," | "=" | ";")*
+}
+part { atom | Initializer }
+atom { ordinary | typeWord ~typed }
+ordinary {
+  name | Namespace ~path | "::" | MacroName | Number | String | Character | Boolean | Null |
+  Operator | "*" | "?" | Arguments | Index | Member | kw<"try" | "catch" | "assert" | "asm">
+}
+Member { "." (name | MacroName) }
+Arguments { "(" contents ")" }
+Index { "[" contents "]" }
+Initializer { openBrace contents closeBrace }
+name { VariableName | Constant | CompileTimeName ~typed | HashName }
+VariableName { identifier }
+CompileTimeName { ctName }
+ct<word> { @specialize[@name=DirectiveKeyword]<ctName, word> }
+Boolean { @specialize<identifier, "true" | "false"> }
+Null { @specialize<identifier, "null"> }
+kw<word> { @specialize[@name=Keyword]<identifier, word> }
+
+@tokens {
+  space { @whitespace+ }
+  LineComment { "//" ![\n\r]* }
+  DocComment { "<*" (![*] | "*"+ ![*>])* "*"+ ">" }
+  identifier { $[a-z_] $[a-zA-Z0-9_]* }
+  Namespace { identifier "::" }
+  TypeName { "_"* $[A-Z] $[A-Z0-9_]* $[a-z] $[a-zA-Z0-9_]* }
+  Constant { $[A-Z] $[A-Z0-9_]* }
+  MacroName { "@" $[a-zA-Z_] $[a-zA-Z0-9_]* }
+  HashName { "#" identifier }
+  ctName { "$" "$"? $[a-zA-Z0-9_]+ }
+  digits { @digit $[0-9_]* }
+  hex { $[0-9A-Fa-f_]+ }
+  Number {
+    ("0" $[xX] hex ("." hex)? ($[pP] $[+\-]? digits)? |
+     "0" $[bB] $[01_]+ | "0" $[oO] $[0-7_]+ |
+     digits ("." digits)? ($[eE] $[+\-]? digits)?) $[uUlLfF]*
+  }
+  escape { "\\" ![\r\n] }
+  Character { "'" (escape | !['\\\r\n])+ "'" }
+  String {
+    ("x" | "b64")? '"' (escape | !["\\\r\n])* '"' |
+    "`" (![`] | "``")* "`" |
+    '"""' (!["] | '"' !["] | '""' !["])* '"""'
+  }
+  Operator {
+    $[+\-/%&|^~<>!] | "++" | "--" | "!!" | "??" | "&&" | "||" | "==" | "!=" |
+    "<=" | ">=" | "<<" | ">>" | "..." | ".." | $[+\-*/%&|^] "=" | "<<=" | ">>="
+  }
+  "(" ")" "[" "]"
+  openBrace[@name="{"] { "{" }
+  closeBrace[@name="}"] { "}" }
+  "." "," ":" ";" "::" "=" "=>" "<" ">" "*" "?"
+  @precedence { LineComment, DocComment, Operator, "*", "?" }
+  @precedence { String, Namespace, identifier }
+  @precedence { Namespace, TypeName, Constant, identifier }
+}
+@external propSource c3Highlighting from "./highlight.ts"
