@@ -75,6 +75,21 @@ function indentation(input: InputStream, end = 0) {
   return { end, code, column: code - start }
 }
 
+const LOOKAHEAD_MARGIN_CHARS = 26
+
+function peekNextCode(input: InputStream, offset: number) {
+  while (true) {
+    while (input.peek(offset) === SPACE || input.peek(offset) === TAB) offset++
+    const next = input.peek(offset)
+    if (next < 0) return
+    if (!line(next) && !(next === SLASH && input.peek(offset + 1) === SLASH)) break
+    while (input.peek(offset) >= 0 && !line(input.peek(offset))) offset++
+    if (input.peek(offset) < 0) return
+    offset++
+  }
+  input.peek(offset + LOOKAHEAD_MARGIN_CHARS)
+}
+
 interface Level {
   column: number
   branch: boolean
@@ -171,9 +186,10 @@ export const contextual: ExternalTokenizer = new ExternalTokenizer(
     if (
       (code > end && (line(next) || next < 0)) ||
       (next === SLASH && input.peek(code + 1) === SLASH)
-    )
+    ) {
+      peekNextCode(input, code)
       input.acceptToken(t.commentBreak, end)
-    else if (stack.canShift(t.innerBreak)) input.acceptToken(t.innerBreak, end)
+    } else if (stack.canShift(t.innerBreak)) input.acceptToken(t.innerBreak, end)
     else if (name === 'if' && stack.canShift(t.bodyIf)) input.acceptToken(t.bodyIf, end)
     else if (name === 'if' && stack.canShift(t.caseIf) && startsCases(input, end))
       input.acceptToken(t.caseIf, end)
@@ -301,9 +317,12 @@ export const literals: ExternalTokenizer = new ExternalTokenizer((input) => {
     }
   } else if (c === SLASH && input.peek(1) === SLASH) {
     while (input.peek(0) >= 0 && !line(input.peek(0))) input.advance()
+    peekNextCode(input, 0)
     input.acceptToken(t.Comment)
   } else if (blockStart(input, 0)) {
-    input.acceptToken(t.Comment, commentEnd(input, 0))
+    const end = commentEnd(input, 0)
+    peekNextCode(input, end)
+    input.acceptToken(t.Comment, end)
   } else if (c === APOSTROPHE) {
     const end = characterEnd(input, 0)
     if (end) input.acceptToken(t.Character, end)
