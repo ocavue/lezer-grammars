@@ -1,0 +1,123 @@
+@top Document { line? (newline line?)* }
+
+body { line (newline line?)* | (newline line?)+ }
+
+line {
+  Heading inline* |
+  ListItem |
+  HorizontalRule inline* |
+  Preformatted |
+  Table inline* |
+  Redirect |
+  inline+
+}
+
+Heading { HeadingMark inline* HeadingMark }
+
+ListItem { ListMark (Table inline* | inline* (DefinitionMark inline*)?) }
+
+Preformatted { PreMark inline* }
+
+Redirect { RedirectKeyword inline* }
+
+inline {
+  text | BoldText | ItalicText | BoldItalicText | QuoteMark |
+  element | ExternalLink | URL | Entity | Signature | BehaviorSwitch
+}
+
+element {
+  Template | ParserFunction | Argument | Wikilink | Comment |
+  Element | OpenTag | CloseTag | SelfClosingTag
+}
+
+Template {
+  TemplateOpen Modifier? TemplateName? templatePart* TemplateClose
+}
+
+ParserFunction {
+  TemplateOpen Modifier? FunctionName FunctionColon Parameter? templatePart* TemplateClose
+}
+
+templatePart { TemplatePipe Parameter? | namedPipe namedParameter }
+
+TemplateName { (nameText | MagicWord | element)+ }
+
+Parameter { body }
+
+namedParameter[@name=Parameter] { ParameterName? Equals body? }
+
+ParameterName { (nameText | element)+ }
+
+Argument { ArgumentOpen ArgumentName? (ArgumentPipe Parameter?)* ArgumentClose }
+
+ArgumentName { (nameText | element)+ }
+
+Wikilink { LinkOpen LinkTarget? (LinkPipe LinkText?)* LinkClose LinkTrail? }
+
+LinkTarget { (nameText | element)+ }
+
+LinkText { body }
+
+ExternalLink { ExtLinkOpen (linkUrl | element)+ (linkSpace ExternalLinkText?)? ExtLinkClose }
+
+ExternalLinkText[@name=LinkText] { inline+ }
+
+Element { ExtOpenTag (RawText | body)? ExtCloseTag }
+
+ExtOpenTag[@name=OpenTag] { extStart TagName attributes? EndTag }
+
+ExtCloseTag[@name=CloseTag] { extCloseStart TagName attributes? EndTag }
+
+OpenTag { StartTag TagName attributes? EndTag }
+
+SelfClosingTag { StartTag TagName attributes? SelfCloseEndTag }
+
+CloseTag { StartCloseTag TagName attributes? EndTag }
+
+attributes { (attrSpace | Attribute | element)+ }
+
+Attribute { AttributeName (Is AttributeValue | isBare)? }
+
+AttributeValue {
+  unquotedValue | element |
+  doubleQuote (doubleQuotedText | element)* doubleQuote |
+  singleQuote (singleQuotedText | element)* singleQuote
+}
+
+Table {
+  TableStart attributes? tableLines? (TableCaption | cell)* TableRow* TableEnd
+}
+
+tableLines { (newline line?)+ }
+
+TableRow { RowMark attributes? tableLines? (TableCaption | cell)* }
+
+cell { TableCell | HeaderCell }
+
+TableCell { CellMark cellContent | cellMarkAttrs attributes? CellAttrPipe cellContent }
+
+HeaderCell { HeaderMark cellContent | headerMarkAttrs attributes? CellAttrPipe cellContent }
+
+TableCaption { CaptionMark cellContent | captionMarkAttrs attributes? CellAttrPipe cellContent }
+
+cellContent { inline* (newline line?)* }
+
+@external tokens wiki from "./tokens.ts" {
+  newline, text, BoldText, ItalicText, BoldItalicText, QuoteMark,
+  TemplateOpen, TemplateClose, TemplatePipe, namedPipe[@name=TemplatePipe], Equals,
+  ArgumentOpen, ArgumentClose, ArgumentPipe,
+  nameText, Modifier, FunctionName, FunctionColon, MagicWord,
+  LinkOpen, LinkClose, LinkPipe, LinkTrail,
+  ExtLinkOpen, ExtLinkClose, linkUrl[@name=URL], linkSpace, URL,
+  Comment, Entity, Signature, BehaviorSwitch,
+  StartTag, extStart[@name=StartTag], StartCloseTag, extCloseStart[@name=StartCloseTag],
+  TagName, EndTag, SelfCloseEndTag, RawText,
+  attrSpace, AttributeName, Is, isBare[@name=Is], unquotedValue,
+  doubleQuote, doubleQuotedText, singleQuote, singleQuotedText,
+  HeadingMark, ListMark, DefinitionMark, HorizontalRule, PreMark, RedirectKeyword,
+  TableStart, TableEnd, RowMark, CaptionMark, captionMarkAttrs[@name=CaptionMark],
+  CellMark, cellMarkAttrs[@name=CellMark], HeaderMark, headerMarkAttrs[@name=HeaderMark],
+  CellAttrPipe
+}
+
+@external propSource wikitextHighlighting from "./highlight.ts"
