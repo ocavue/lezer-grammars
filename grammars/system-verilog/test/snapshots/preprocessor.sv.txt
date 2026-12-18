@@ -1,0 +1,307 @@
+ 1 │ `ifndef CORE_SVH
+   │ └──────────────┴─ Directive · meta
+   │                   in SourceFile
+ 2 │ `define CORE_SVH
+   │ └─────┤ └──────┴─ MacroName · macroName
+   │       └────────── define · meta
+   │                   in SourceFile › MacroDefinition
+ 3 │
+ 4 │ `include "defines.svh"
+   │ └────────────────────┴─ Directive · meta
+   │                         in SourceFile
+ 5 │ `include <uvm_macros.svh>
+   │ └───────────────────────┴─ Directive · meta
+   │                            in SourceFile
+ 6 │ `timescale 1ns/1ps
+   │ └────────────────┴─ Directive · meta
+   │                     in SourceFile
+ 7 │ `default_nettype none
+   │ └───────────────────┴─ Directive · meta
+   │                        in SourceFile
+ 8 │ `resetall
+   │ └───────┴─ Directive · meta
+   │            in SourceFile
+ 9 │
+10 │ `define WIDTH 32
+   │ └─────┤ └───┤ └┴─ Number · number
+   │       │     └──── MacroName · macroName
+   │       └────────── define · meta
+   │                   in SourceFile › MacroDefinition
+11 │ `define MAX(a, b) ((a) > (b) ? (a) : (b))
+   │ └─────┤ └─┤│││ ││ ││││ │ │││ │ │││ │ │││└─ ")" · punctuation             in SourceFile › MacroDefinition
+   │       │   ││││ ││ ││││ │ │││ │ │││ │ ││└── ")" · punctuation             in SourceFile › MacroDefinition
+   │       │   ││││ ││ ││││ │ │││ │ │││ │ │└─── VariableName · variableName   in SourceFile › MacroDefinition
+   │       │   ││││ ││ ││││ │ │││ │ │││ │ └──── "(" · punctuation             in SourceFile › MacroDefinition
+   │       │   ││││ ││ ││││ │ │││ │ │││ └────── ":" · punctuation             in SourceFile › MacroDefinition
+   │       │   ││││ ││ ││││ │ │││ │ ││└──────── ")" · punctuation             in SourceFile › MacroDefinition
+   │       │   ││││ ││ ││││ │ │││ │ │└───────── VariableName · variableName   in SourceFile › MacroDefinition
+   │       │   ││││ ││ ││││ │ │││ │ └────────── "(" · punctuation             in SourceFile › MacroDefinition
+   │       │   ││││ ││ ││││ │ │││ └──────────── Operator · operator           in SourceFile › MacroDefinition
+   │       │   ││││ ││ ││││ │ ││└────────────── ")" · punctuation             in SourceFile › MacroDefinition
+   │       │   ││││ ││ ││││ │ │└─────────────── VariableName · variableName   in SourceFile › MacroDefinition
+   │       │   ││││ ││ ││││ │ └──────────────── "(" · punctuation             in SourceFile › MacroDefinition
+   │       │   ││││ ││ ││││ └────────────────── Operator · operator           in SourceFile › MacroDefinition
+   │       │   ││││ ││ │││└──────────────────── ")" · punctuation             in SourceFile › MacroDefinition
+   │       │   ││││ ││ ││└───────────────────── VariableName · variableName   in SourceFile › MacroDefinition
+   │       │   ││││ ││ │└────────────────────── "(" · punctuation             in SourceFile › MacroDefinition
+   │       │   ││││ ││ └─────────────────────── "(" · punctuation             in SourceFile › MacroDefinition
+   │       │   ││││ │└───────────────────────── ")" · punctuation             in SourceFile › MacroDefinition › MacroParameters
+   │       │   ││││ └────────────────────────── VariableName · variableName   in SourceFile › MacroDefinition › MacroParameters
+   │       │   │││└──────────────────────────── "," · punctuation             in SourceFile › MacroDefinition › MacroParameters
+   │       │   ││└───────────────────────────── VariableName · variableName   in SourceFile › MacroDefinition › MacroParameters
+   │       │   │└────────────────────────────── "(" · punctuation             in SourceFile › MacroDefinition › MacroParameters
+   │       │   └─────────────────────────────── MacroName · macroName         in SourceFile › MacroDefinition
+   │       └─────────────────────────────────── define · meta                 in SourceFile › MacroDefinition
+12 │ `define MSG(name) `"Hello name, see http://example.com`"
+   │ └─────┤ └─┤│└──┤│ └────────────────────────────────────┴─ MacroString · string          in SourceFile › MacroDefinition
+   │       │   ││   │└──────────────────────────────────────── ")" · punctuation             in SourceFile › MacroDefinition › MacroParameters
+   │       │   ││   └───────────────────────────────────────── VariableName · variableName   in SourceFile › MacroDefinition › MacroParameters
+   │       │   │└───────────────────────────────────────────── "(" · punctuation             in SourceFile › MacroDefinition › MacroParameters
+   │       │   └────────────────────────────────────────────── MacroName · macroName         in SourceFile › MacroDefinition
+   │       └────────────────────────────────────────────────── define · meta                 in SourceFile › MacroDefinition
+13 │ `define CAT(a, b) a``_``b
+   │ └─────┤ └─┤│││ ││ │└┤│└┤└─ VariableName · variableName   in SourceFile › MacroDefinition
+   │       │   ││││ ││ │ ││ └── MacroPaste · string2          in SourceFile › MacroDefinition
+   │       │   ││││ ││ │ │└──── VariableName · variableName   in SourceFile › MacroDefinition
+   │       │   ││││ ││ │ └───── MacroPaste · string2          in SourceFile › MacroDefinition
+   │       │   ││││ ││ └─────── VariableName · variableName   in SourceFile › MacroDefinition
+   │       │   ││││ │└───────── ")" · punctuation             in SourceFile › MacroDefinition › MacroParameters
+   │       │   ││││ └────────── VariableName · variableName   in SourceFile › MacroDefinition › MacroParameters
+   │       │   │││└──────────── "," · punctuation             in SourceFile › MacroDefinition › MacroParameters
+   │       │   ││└───────────── VariableName · variableName   in SourceFile › MacroDefinition › MacroParameters
+   │       │   │└────────────── "(" · punctuation             in SourceFile › MacroDefinition › MacroParameters
+   │       │   └─────────────── MacroName · macroName         in SourceFile › MacroDefinition
+   │       └─────────────────── define · meta                 in SourceFile › MacroDefinition
+14 │ `define ESC `"a `\`"quoted`\`" text`"
+   │ └─────┤ └─┤ └───────────────────────┴─ MacroString · string
+   │       │   └─────────────────────────── MacroName · macroName
+   │       └─────────────────────────────── define · meta
+   │                                        in SourceFile › MacroDefinition
+15 │ `define REG(name, rst = 0) \
+   │ └─────┤ └─┤│└──┤│ └─┤ │ │└─ ")" · punctuation             in SourceFile › MacroDefinition › MacroParameters
+   │       │   ││   ││   │ │ └── Number · number               in SourceFile › MacroDefinition › MacroParameters
+   │       │   ││   ││   │ └──── Operator · operator           in SourceFile › MacroDefinition › MacroParameters
+   │       │   ││   ││   └────── VariableName · variableName   in SourceFile › MacroDefinition › MacroParameters
+   │       │   ││   │└────────── "," · punctuation             in SourceFile › MacroDefinition › MacroParameters
+   │       │   ││   └─────────── VariableName · variableName   in SourceFile › MacroDefinition › MacroParameters
+   │       │   │└─────────────── "(" · punctuation             in SourceFile › MacroDefinition › MacroParameters
+   │       │   └──────────────── MacroName · macroName         in SourceFile › MacroDefinition
+   │       └──────────────────── define · meta                 in SourceFile › MacroDefinition
+16 │   always_ff @(posedge clk) begin \
+   │   └───────┤ ││└─────┤ └─┤│ └───┴─ Keyword · keyword
+   │           │ ││      │   │└─────── ")" · punctuation
+   │           │ ││      │   └──────── VariableName · variableName
+   │           │ ││      └──────────── Keyword · keyword
+   │           │ │└─────────────────── "(" · punctuation
+   │           │ └──────────────────── "@" · operator
+   │           └────────────────────── Keyword · keyword
+   │                                   in SourceFile › MacroDefinition
+17 │     if (!rst_n) name <= rst; \
+   │     └┤ ││└───┤│ └──┤ └┤ └─┤└─ ";" · punctuation
+   │      │ ││    ││    │  │   └── VariableName · variableName
+   │      │ ││    ││    │  └────── Operator · operator
+   │      │ ││    ││    └───────── VariableName · variableName
+   │      │ ││    │└────────────── ")" · punctuation
+   │      │ ││    └─────────────── VariableName · variableName
+   │      │ │└──────────────────── Operator · operator
+   │      │ └───────────────────── "(" · punctuation
+   │      └─────────────────────── ControlKeyword · keyword
+   │                               in SourceFile › MacroDefinition
+18 │   end
+   │   └─┴─ end · keyword
+   │        in SourceFile › MacroDefinition
+19 │ `define EMPTY
+   │ └─────┤ └───┴─ MacroName · macroName
+   │       └─────── define · meta
+   │                in SourceFile › MacroDefinition
+20 │ `define WITH_COMMENT 1 // the value
+   │ └─────┤ └──────────┤ │ └──────────┴─ LineComment · comment   in SourceFile
+   │       │            │ └────────────── Number · number         in SourceFile › MacroDefinition
+   │       │            └──────────────── MacroName · macroName   in SourceFile › MacroDefinition
+   │       └───────────────────────────── define · meta           in SourceFile › MacroDefinition
+21 │
+22 │ module pre #(parameter int W = `WIDTH) (
+   │ └────┤ └─┤ ││└───────┤ └─┤ │ │ └────┤│ └─ "(" · punctuation                      in SourceFile › ModuleDeclaration › ParenthesizedExpression
+   │      │   │ ││        │   │ │ │      │└─── ")" · punctuation                      in SourceFile › ModuleDeclaration › ParenthesizedExpression
+   │      │   │ ││        │   │ │ │      └──── MacroRef · macroName                   in SourceFile › ModuleDeclaration › ParenthesizedExpression
+   │      │   │ ││        │   │ │ └─────────── Operator · operator                    in SourceFile › ModuleDeclaration › ParenthesizedExpression
+   │      │   │ ││        │   │ └───────────── VariableName · variableName            in SourceFile › ModuleDeclaration › ParenthesizedExpression
+   │      │   │ ││        │   └─────────────── PrimitiveType · typeName               in SourceFile › ModuleDeclaration › ParenthesizedExpression
+   │      │   │ ││        └─────────────────── Keyword · keyword                      in SourceFile › ModuleDeclaration › ParenthesizedExpression
+   │      │   │ │└──────────────────────────── "(" · punctuation                      in SourceFile › ModuleDeclaration › ParenthesizedExpression
+   │      │   │ └───────────────────────────── "#" · operator                         in SourceFile › ModuleDeclaration
+   │      │   └─────────────────────────────── Definition · variableName.definition   in SourceFile › ModuleDeclaration
+   │      └─────────────────────────────────── module · keyword                       in SourceFile › ModuleDeclaration
+23 │   input logic [`WIDTH-1:0] a,
+   │   └───┤ └───┤ │└────┤│││││ │└─ "," · punctuation             in SourceFile › ModuleDeclaration › ParenthesizedExpression
+   │       │     │ │     ││││││ └── VariableName · variableName   in SourceFile › ModuleDeclaration › ParenthesizedExpression
+   │       │     │ │     │││││└──── "]" · punctuation             in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │       │     │ │     ││││└───── Number · number               in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │       │     │ │     │││└────── ":" · punctuation             in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │       │     │ │     ││└─────── Number · number               in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │       │     │ │     │└──────── Operator · operator           in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │       │     │ │     └───────── MacroRef · macroName          in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │       │     │ └─────────────── "[" · punctuation             in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │       │     └───────────────── PrimitiveType · typeName      in SourceFile › ModuleDeclaration › ParenthesizedExpression
+   │       └─────────────────────── Keyword · keyword             in SourceFile › ModuleDeclaration › ParenthesizedExpression
+24 │ `ifdef HAS_B
+   │ └──────────┴─ Directive · meta
+   │               in SourceFile › ModuleDeclaration › ParenthesizedExpression
+25 │   input logic [`WIDTH-1:0] b,
+   │   └───┤ └───┤ │└────┤│││││ │└─ "," · punctuation             in SourceFile › ModuleDeclaration › ParenthesizedExpression
+   │       │     │ │     ││││││ └── VariableName · variableName   in SourceFile › ModuleDeclaration › ParenthesizedExpression
+   │       │     │ │     │││││└──── "]" · punctuation             in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │       │     │ │     ││││└───── Number · number               in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │       │     │ │     │││└────── ":" · punctuation             in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │       │     │ │     ││└─────── Number · number               in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │       │     │ │     │└──────── Operator · operator           in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │       │     │ │     └───────── MacroRef · macroName          in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │       │     │ └─────────────── "[" · punctuation             in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │       │     └───────────────── PrimitiveType · typeName      in SourceFile › ModuleDeclaration › ParenthesizedExpression
+   │       └─────────────────────── Keyword · keyword             in SourceFile › ModuleDeclaration › ParenthesizedExpression
+26 │ `elsif HAS_C
+   │ └──────────┴─ Directive · meta
+   │               in SourceFile › ModuleDeclaration › ParenthesizedExpression
+27 │   input logic c,
+   │   └───┤ └───┤ │└─ "," · punctuation
+   │       │     │ └── VariableName · variableName
+   │       │     └──── PrimitiveType · typeName
+   │       └────────── Keyword · keyword
+   │                   in SourceFile › ModuleDeclaration › ParenthesizedExpression
+28 │ `else
+   │ └───┴─ Directive · meta
+   │        in SourceFile › ModuleDeclaration › ParenthesizedExpression
+29 │   input logic d,
+   │   └───┤ └───┤ │└─ "," · punctuation
+   │       │     │ └── VariableName · variableName
+   │       │     └──── PrimitiveType · typeName
+   │       └────────── Keyword · keyword
+   │                   in SourceFile › ModuleDeclaration › ParenthesizedExpression
+30 │ `endif
+   │ └────┴─ Directive · meta
+   │         in SourceFile › ModuleDeclaration › ParenthesizedExpression
+31 │   output logic [`MAX(4, 8)-1:0] y
+   │   └────┤ └───┤ │└──┤│││ │││││││ └─ VariableName · variableName   in SourceFile › ModuleDeclaration › ParenthesizedExpression
+   │        │     │ │   ││││ ││││││└─── "]" · punctuation             in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │        │     │ │   ││││ │││││└──── Number · number               in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │        │     │ │   ││││ ││││└───── ":" · punctuation             in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │        │     │ │   ││││ │││└────── Number · number               in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │        │     │ │   ││││ ││└─────── Operator · operator           in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │        │     │ │   ││││ │└──────── ")" · punctuation             in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression › MacroCall › ArgList
+   │        │     │ │   ││││ └───────── Number · number               in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression › MacroCall › ArgList
+   │        │     │ │   │││└─────────── "," · punctuation             in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression › MacroCall › ArgList
+   │        │     │ │   ││└──────────── Number · number               in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression › MacroCall › ArgList
+   │        │     │ │   │└───────────── "(" · punctuation             in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression › MacroCall › ArgList
+   │        │     │ │   └────────────── MacroRef · macroName          in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression › MacroCall
+   │        │     │ └────────────────── "[" · punctuation             in SourceFile › ModuleDeclaration › ParenthesizedExpression › BracketExpression
+   │        │     └──────────────────── PrimitiveType · typeName      in SourceFile › ModuleDeclaration › ParenthesizedExpression
+   │        └────────────────────────── Keyword · keyword             in SourceFile › ModuleDeclaration › ParenthesizedExpression
+32 │ );
+   │ │└─ ";" · punctuation   in SourceFile › ModuleDeclaration
+   │ └── ")" · punctuation   in SourceFile › ModuleDeclaration › ParenthesizedExpression
+33 │   `REG(q, 1)
+   │   └──┤│││ │└─ ")" · punctuation             in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │      ││││ └── Number · number               in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │      │││└──── "," · punctuation             in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │      ││└───── VariableName · variableName   in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │      │└────── "(" · punctuation             in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │      └─────── MacroRef · macroName          in SourceFile › ModuleDeclaration › MacroCall
+34 │   assign y = `MAX(a, 4'h3) + `CAT(x, y);
+   │   └────┤ │ │ └──┤│││ └──┤│ │ └──┤│││ ││└─ ";" · punctuation             in SourceFile › ModuleDeclaration
+   │        │ │ │    ││││    ││ │    ││││ │└── ")" · punctuation             in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │        │ │ │    ││││    ││ │    ││││ └─── VariableName · variableName   in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │        │ │ │    ││││    ││ │    │││└───── "," · punctuation             in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │        │ │ │    ││││    ││ │    ││└────── VariableName · variableName   in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │        │ │ │    ││││    ││ │    │└─────── "(" · punctuation             in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │        │ │ │    ││││    ││ │    └──────── MacroRef · macroName          in SourceFile › ModuleDeclaration › MacroCall
+   │        │ │ │    ││││    ││ └───────────── Operator · operator           in SourceFile › ModuleDeclaration
+   │        │ │ │    ││││    │└─────────────── ")" · punctuation             in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │        │ │ │    ││││    └──────────────── Number · number               in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │        │ │ │    │││└───────────────────── "," · punctuation             in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │        │ │ │    ││└────────────────────── VariableName · variableName   in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │        │ │ │    │└─────────────────────── "(" · punctuation             in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │        │ │ │    └──────────────────────── MacroRef · macroName          in SourceFile › ModuleDeclaration › MacroCall
+   │        │ │ └───────────────────────────── Operator · operator           in SourceFile › ModuleDeclaration
+   │        │ └─────────────────────────────── VariableName · variableName   in SourceFile › ModuleDeclaration
+   │        └───────────────────────────────── Keyword · keyword             in SourceFile › ModuleDeclaration
+35 │   `ifdef DEBUG initial $display("debug"); `endif
+   │   └──────────┤ └─────┤ └──────┤│└─────┤││ └────┴─ Directive · meta             in SourceFile › ModuleDeclaration
+   │              │       │        ││      ││└──────── ";" · punctuation            in SourceFile › ModuleDeclaration
+   │              │       │        ││      │└───────── ")" · punctuation            in SourceFile › ModuleDeclaration › CallExpression › ArgList
+   │              │       │        ││      └────────── String · string              in SourceFile › ModuleDeclaration › CallExpression › ArgList
+   │              │       │        │└───────────────── "(" · punctuation            in SourceFile › ModuleDeclaration › CallExpression › ArgList
+   │              │       │        └────────────────── SystemName · variableName2   in SourceFile › ModuleDeclaration › CallExpression
+   │              │       └─────────────────────────── Keyword · keyword            in SourceFile › ModuleDeclaration
+   │              └─────────────────────────────────── Directive · meta             in SourceFile › ModuleDeclaration
+36 │   initial `uvm_info("PRE", $sformatf("w=%0d", `WIDTH), UVM_LOW)
+   │   └─────┤ └───────┤│└───┤│ └───────┤│└─────┤│ └────┤││ └─────┤└─ ")" · punctuation             in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │         │         ││    ││         ││      ││      │││       └── VariableName · variableName   in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │         │         ││    ││         ││      ││      ││└────────── "," · punctuation             in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │         │         ││    ││         ││      ││      │└─────────── ")" · punctuation             in SourceFile › ModuleDeclaration › MacroCall › ArgList › CallExpression › ArgList
+   │         │         ││    ││         ││      ││      └──────────── MacroRef · macroName          in SourceFile › ModuleDeclaration › MacroCall › ArgList › CallExpression › ArgList
+   │         │         ││    ││         ││      │└─────────────────── "," · punctuation             in SourceFile › ModuleDeclaration › MacroCall › ArgList › CallExpression › ArgList
+   │         │         ││    ││         ││      └──────────────────── String · string               in SourceFile › ModuleDeclaration › MacroCall › ArgList › CallExpression › ArgList
+   │         │         ││    ││         │└─────────────────────────── "(" · punctuation             in SourceFile › ModuleDeclaration › MacroCall › ArgList › CallExpression › ArgList
+   │         │         ││    ││         └──────────────────────────── SystemName · variableName2    in SourceFile › ModuleDeclaration › MacroCall › ArgList › CallExpression
+   │         │         ││    │└────────────────────────────────────── "," · punctuation             in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │         │         ││    └─────────────────────────────────────── String · string               in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │         │         │└──────────────────────────────────────────── "(" · punctuation             in SourceFile › ModuleDeclaration › MacroCall › ArgList
+   │         │         └───────────────────────────────────────────── MacroRef · macroName          in SourceFile › ModuleDeclaration › MacroCall
+   │         └─────────────────────────────────────────────────────── Keyword · keyword             in SourceFile › ModuleDeclaration
+37 │   localparam string FILE = `__FILE__;
+   │   └────────┤ └────┤ └──┤ │ └───────┤└─ ";" · punctuation
+   │            │      │    │ │         └── MacroRef · macroName
+   │            │      │    │ └──────────── Operator · operator
+   │            │      │    └────────────── VariableName · variableName
+   │            │      └─────────────────── PrimitiveType · typeName
+   │            └────────────────────────── Keyword · keyword
+   │                                        in SourceFile › ModuleDeclaration
+38 │   localparam int LINE = `__LINE__;
+   │   └────────┤ └─┤ └──┤ │ └───────┤└─ ";" · punctuation
+   │            │   │    │ │         └── MacroRef · macroName
+   │            │   │    │ └──────────── Operator · operator
+   │            │   │    └────────────── VariableName · variableName
+   │            │   └─────────────────── PrimitiveType · typeName
+   │            └─────────────────────── Keyword · keyword
+   │                                     in SourceFile › ModuleDeclaration
+39 │ endmodule
+   │ └───────┴─ endmodule · keyword
+   │            in SourceFile › ModuleDeclaration
+40 │
+41 │ `undef WIDTH
+   │ └──────────┴─ Directive · meta
+   │               in SourceFile
+42 │ `pragma protect begin
+   │ └───────────────────┴─ Directive · meta
+   │                        in SourceFile
+43 │ `celldefine
+   │ └─────────┴─ Directive · meta
+   │              in SourceFile
+44 │ module cell_lib; endmodule
+   │ └────┤ └──────┤│ └───────┴─ endmodule · keyword
+   │      │        │└─────────── ";" · punctuation
+   │      │        └──────────── Definition · variableName.definition
+   │      └───────────────────── module · keyword
+   │                             in SourceFile › ModuleDeclaration
+45 │ `endcelldefine
+   │ └────────────┴─ Directive · meta
+   │                 in SourceFile
+46 │ `begin_keywords "1800-2017"
+   │ └─────────────────────────┴─ Directive · meta
+   │                              in SourceFile
+47 │ `end_keywords
+   │ └───────────┴─ Directive · meta
+   │                in SourceFile
+48 │ `line 10 "file.sv" 0
+   │ └──────────────────┴─ Directive · meta
+   │                       in SourceFile
+49 │ `unconnected_drive pull1
+   │ └──────────────────────┴─ Directive · meta
+   │                           in SourceFile
+50 │ `nounconnected_drive
+   │ └──────────────────┴─ Directive · meta
+   │                       in SourceFile
+51 │ `endif // CORE_SVH
+   │ └────┤ └─────────┴─ LineComment · comment
+   │      └───────────── Directive · meta
+   │                     in SourceFile

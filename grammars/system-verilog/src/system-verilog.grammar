@@ -1,0 +1,192 @@
+@precedence { call, member }
+
+@top SourceFile { item* }
+
+@skip { space | LineComment | BlockComment | Directive | Attribute | lineContinuation }
+
+item {
+  ModuleDeclaration | InterfaceDeclaration | ProgramDeclaration | PackageDeclaration |
+  ClassDeclaration | CheckerDeclaration | ConfigDeclaration | PrimitiveDeclaration |
+  FunctionDeclaration | TaskDeclaration | CovergroupDeclaration | PropertyDeclaration |
+  SequenceDeclaration | ClockingDeclaration | Block | ForkBlock | CaseStatement |
+  GenerateRegion | SpecifyBlock | UdpTable | RandsequenceStatement |
+  Prototype | TypedefDeclaration | ImportDeclaration | ExportDeclaration | MacroDefinition |
+  keywordPair | atom | ";"
+}
+
+declarationName { Definition | MacroRef }
+lifetime { lifetimeKw }
+
+ModuleDeclaration {
+  (moduleKw | macromoduleKw) lifetime? declarationName item* endmoduleKw BlockLabel?
+}
+InterfaceDeclaration { interfaceKw lifetime? declarationName item* endinterfaceKw BlockLabel? }
+ProgramDeclaration { programKw lifetime? declarationName item* endprogramKw BlockLabel? }
+PackageDeclaration { packageKw lifetime? declarationName item* endpackageKw BlockLabel? }
+ClassDeclaration { interfaceKw? classKw declarationName item* endclassKw BlockLabel? }
+CheckerDeclaration { checkerKw declarationName item* endcheckerKw BlockLabel? }
+ConfigDeclaration { configKw declarationName item* endconfigKw BlockLabel? }
+PrimitiveDeclaration { primitiveKw declarationName item* endprimitiveKw BlockLabel? }
+CovergroupDeclaration { covergroupKw declarationName item* endgroupKw BlockLabel? }
+PropertyDeclaration { propertyKw declarationName item* endpropertyKw BlockLabel? }
+SequenceDeclaration { sequenceKw declarationName item* endsequenceKw BlockLabel? }
+FunctionDeclaration { functionKw item* endfunctionKw BlockLabel? }
+TaskDeclaration { taskKw item* endtaskKw BlockLabel? }
+ClockingDeclaration {
+  clockingKw Definition? ("@" item* endclockingKw BlockLabel? | ";")
+}
+Block { beginKw BlockLabel? item* endKw BlockLabel? }
+ForkBlock { forkKw BlockLabel? item* (joinKw | joinAnyKw | joinNoneKw) BlockLabel? }
+CaseStatement { (caseKw | casexKw | casezKw | randcaseKw) item* endcaseKw }
+GenerateRegion { generateKw item* endgenerateKw }
+SpecifyBlock { specifyKw item* endspecifyKw }
+UdpTable { tableKw item* endtableKw }
+RandsequenceStatement { randsequenceKw item* endsequenceKw }
+
+BlockLabel { labelColon LabelName }
+
+Prototype { (externKw | pureKw) anyAtom* ";" }
+TypedefDeclaration { typedefKw anyAtom* ";" }
+ImportDeclaration { importKw anyAtom* ";" }
+ExportDeclaration { exportKw anyAtom* ";" }
+
+keywordPair {
+  virtualKw plainInterface |
+  (waitKw | disableKw) plainFork |
+  withKw plainFunction |
+  assertionKw (plainProperty | plainSequence) |
+  randKw plainJoin
+}
+
+atom {
+  VariableName | CallExpression | MacroRef | MacroCall | SystemName | Member |
+  Number | String | keyword | Operator | forKw ForHeader |
+  "," | ":" | "::" | "#" | "@" | "'" | "$" |
+  ParenthesizedExpression | BracketExpression | BraceExpression
+}
+
+keyword {
+  Keyword | ControlKeyword | PrimitiveType | Null | Self | lifetimeKw |
+  virtualKw | waitKw | disableKw | withKw | assertionKw | randKw
+}
+
+anyAtom { atom | plainKeyword | closer | externKw | pureKw | typedefKw | importKw | exportKw }
+
+closer {
+  endmoduleKw | endinterfaceKw | endprogramKw | endpackageKw | endclassKw | endcheckerKw |
+  endconfigKw | endprimitiveKw | endgroupKw | endpropertyKw | endsequenceKw | endfunctionKw |
+  endtaskKw | endclockingKw | endKw | joinKw | joinAnyKw | joinNoneKw | endcaseKw |
+  endgenerateKw | endspecifyKw | endtableKw
+}
+
+CallExpression { (VariableName | SystemName) !call ArgList }
+MacroCall { MacroRef !call macroArguments }
+Member { "." !member PropertyName | "." }
+
+ArgList { "(" groupItem* ")" }
+macroArguments[@name=ArgList] { "(" (groupItem | ";")* ")" }
+ForHeader { "(" (groupItem | ";")* ")" }
+ParenthesizedExpression { "(" groupItem* ")" }
+BracketExpression { "[" groupItem* "]" }
+BraceExpression { "{" item* "}" }
+groupItem { anyAtom | MacroDefinition }
+
+MacroDefinition { defineKw MacroName MacroParameters? bodyToken* defineEnd }
+MacroParameters { parametersOpen parameterToken* ")" }
+parameterToken { flatToken | "(" parameterToken* ")" }
+bodyToken { flatToken | "(" | ")" }
+flatToken {
+  forKw | VariableName | MacroRef | SystemName | Number | String | keyword | plainKeyword | closer |
+  externKw | pureKw | typedefKw | importKw | exportKw |
+  Operator | "," | ":" | "::" | "." | "#" | "@" | "'" | "$" | ";" | "[" | "]" | "{" | "}" |
+  MacroString | MacroQuote | MacroPaste | defineKw
+}
+
+VariableName { identifier }
+PropertyName { identifier }
+Definition { identifier }
+LabelName { identifier | Keyword }
+
+@external tokens directives from "./tokens.ts" {
+  LineComment, Directive, Attribute, defineKw[@name=define], MacroName, MacroRef, MacroString, MacroQuote, MacroPaste,
+  defineEnd, parametersOpen[@name="("], labelColon[@name=":"]
+}
+
+@external specialize { identifier } specialize from "./tokens.ts" {
+  Keyword, ControlKeyword, PrimitiveType, Null, Self,
+  lifetimeKw[@name=Keyword], virtualKw[@name=Keyword], withKw[@name=Keyword],
+  forKw[@name=ControlKeyword], randKw[@name=Keyword], plainJoin[@name=Keyword], waitKw[@name=ControlKeyword], disableKw[@name=ControlKeyword], assertionKw[@name=Keyword],
+  externKw[@name=Keyword], pureKw[@name=Keyword], typedefKw[@name=Keyword],
+  importKw[@name=Keyword], exportKw[@name=Keyword],
+  plainKeyword[@name=Keyword], plainInterface[@name=Keyword], plainFork[@name=Keyword],
+  plainFunction[@name=Keyword], plainProperty[@name=Keyword], plainSequence[@name=Keyword],
+  moduleKw[@name=module], macromoduleKw[@name=macromodule], endmoduleKw[@name=endmodule],
+  interfaceKw[@name=interface], endinterfaceKw[@name=endinterface],
+  programKw[@name=program], endprogramKw[@name=endprogram],
+  packageKw[@name=package], endpackageKw[@name=endpackage],
+  classKw[@name=class], endclassKw[@name=endclass],
+  checkerKw[@name=checker], endcheckerKw[@name=endchecker],
+  configKw[@name=config], endconfigKw[@name=endconfig],
+  primitiveKw[@name=primitive], endprimitiveKw[@name=endprimitive],
+  covergroupKw[@name=covergroup], endgroupKw[@name=endgroup],
+  propertyKw[@name=property], endpropertyKw[@name=endproperty],
+  sequenceKw[@name=sequence], endsequenceKw[@name=endsequence],
+  functionKw[@name=function], endfunctionKw[@name=endfunction],
+  taskKw[@name=task], endtaskKw[@name=endtask],
+  clockingKw[@name=clocking], endclockingKw[@name=endclocking],
+  beginKw[@name=begin], endKw[@name=end],
+  forkKw[@name=fork], joinKw[@name=join], joinAnyKw[@name=join_any], joinNoneKw[@name=join_none],
+  caseKw[@name=case], casexKw[@name=casex], casezKw[@name=casez], randcaseKw[@name=randcase],
+  endcaseKw[@name=endcase],
+  generateKw[@name=generate], endgenerateKw[@name=endgenerate],
+  specifyKw[@name=specify], endspecifyKw[@name=endspecify],
+  tableKw[@name=table], endtableKw[@name=endtable],
+  randsequenceKw[@name=randsequence]
+}
+
+@tokens {
+  space { $[ \t\n\r\u{B}\u{C}\u{FEFF}]+ }
+  lineContinuation { "\\" $[ \t]* "\r"? "\n" }
+  BlockComment { "/*" blockCommentRest }
+  blockCommentRest { ![*] blockCommentRest | "*" blockCommentAfterStar }
+  blockCommentAfterStar { "/" | "*" blockCommentAfterStar | ![/*] blockCommentRest }
+
+  identifier {
+    $[a-zA-Z_] $[a-zA-Z0-9_$]* |
+    "\\" ![ \t\n\r\u{B}\u{C}]+
+  }
+  SystemName { "$" $[a-zA-Z0-9_$]+ }
+
+  decimal { @digit $[0-9_]* }
+  baseDigits { $[ \t]* $[0-9a-fA-FxXzZ?_]+ }
+  based { "'" $[sS]? $[bBoOdDhH] baseDigits }
+  timeUnit { "s" | "ms" | "us" | "ns" | "ps" | "fs" | "step" }
+  Number {
+    decimal based? |
+    decimal ("." decimal)? ($[eE] $[+\-]? decimal)? |
+    decimal ("." decimal)? timeUnit |
+    based |
+    "'" $[01xXzZ]
+  }
+
+  String { '"' (!["\\\n\r] | "\\" _)* '"' }
+
+  Operator {
+    "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "&=" | "|=" | "^=" | "<<=" | ">>=" | "<<<=" | ">>>=" |
+    ":=" | "+" | "-" | "*" | "/" | "%" | "**" | "++" | "--" |
+    "==" | "!=" | "===" | "!==" | "==?" | "!=?" | "<" | ">" | "<=" | ">=" |
+    "&&" | "||" | "!" | "->" | "->>" | "<->" | "&" | "|" | "^" | "~" | "~&" | "~|" | "~^" | "^~" |
+    "<<" | ">>" | "<<<" | ">>>" | "?" | "##" | "|->" | "|=>" | "#-#" | "#=#" | "=>" | "*>" |
+    "+:" | "-:" | "&&&" | ".*" | "+=>" | "-=>" | "@@"
+  }
+
+  "(" ")" "[" "]" "{" "}" "," ";" ":" "::" "." "#" "@" "'" "$"
+
+  @precedence { BlockComment, Operator, Number, SystemName, "::", ":", ".", "#", "'", "$", "@" }
+}
+
+@external propSource systemVerilogHighlighting from "./highlight.ts"
+
+@context nesting from "./nesting.ts"
+
+@detectDelim
