@@ -81,6 +81,7 @@ const MAX_HOLE_NESTING = 16
 const MAX_GROUP_NESTING = 32
 const GROUP_SCAN_LIMIT = 20_000
 const UNCLOSED_SCAN_LIMIT = 2000
+const MAX_FRAME_NESTING = 256
 const GROUP_UNCLOSED = -1
 const GROUP_TOO_LONG = -2
 const UNCLOSED = 'unclosed'
@@ -99,6 +100,7 @@ class Frame {
   readonly name: string
   readonly recovered: boolean
   readonly hash: number
+  readonly level: number
 
   constructor(
     kind: number,
@@ -115,6 +117,7 @@ class Frame {
     this.extra = extra
     this.depth = depth
     this.name = name
+    this.level = parent ? parent.level + 1 : 0
     let hash = parent ? parent.hash * 31 + kind * 131 + extra * 7 + depth * 13 : 0
     for (let i = 0; i < name.length; i++) hash = hash * 33 + name.charCodeAt(i)
     this.recovered = recovered || (parent?.recovered ?? false)
@@ -583,7 +586,19 @@ function tagNameEnd(input: InputStream, offset: number): number {
 
 function readTagName(input: InputStream): string {
   const start = input.peek(1) === SLASH ? 2 : 1
-  return readText(input, start, tagNameEnd(input, start))
+  return readText(input, start, tagNameEnd(input, start)).toLowerCase()
+}
+
+function isVoidElement(name: string): boolean {
+  const lower = name.toLowerCase()
+  return voidElements.has(lower) && (name === lower || name === name.toUpperCase())
+}
+
+function voidCloseEnd(input: InputStream, offset: number, name: string): number {
+  if (input.peek(offset) !== LESS || input.peek(offset + 1) !== SLASH) return offset
+  const nameEnd = tagNameEnd(input, offset + 2)
+  if (readText(input, offset + 2, nameEnd).toLowerCase() !== name.toLowerCase()) return offset
+  return input.peek(nameEnd) === GREATER ? nameEnd + 1 : offset
 }
 
 function isScriptClose(input: InputStream, offset: number): boolean {
@@ -792,7 +807,7 @@ export const razorContext: ContextTracker<Frame> = new ContextTracker<Frame>({
     }
     return unclosed ? recover(frame) : frame
   },
-  hash: (frame) => frame.hash * NODE_ID_LIMIT,
+  hash: (frame) => (frame.hash + 1) * NODE_ID_LIMIT,
 })
 
 function acceptComment(input: InputStream): void {
@@ -925,6 +940,17 @@ function statementToken(input: InputStream, stack: Stack, frame: Frame): void {
       return
     }
   }
+  if ((isSpace(char) || char === AT) && stack.canShift(terms.stmtComment)) {
+    const comment = commentBeforeContinuation(input)
+    if (comment === 0) {
+      input.acceptToken(terms.stmtComment, blockCommentEnd(input, 2, AT))
+      return
+    }
+    if (comment > 0) {
+      input.acceptToken(terms.stmtGap, comment)
+      return
+    }
+  }
   if (isSpace(char) || char === SLASH || (char >= LOWERCASE_A && char <= LOWERCASE_Z)) {
     const start = skipTrivia(input, 0)
     if (isLetter(input.peek(start))) {
@@ -940,6 +966,23 @@ function statementToken(input: InputStream, stack: Stack, frame: Frame): void {
     }
   }
   if (frame.parent) tokenize(input, stack, frame.parent)
+}
+
+function commentBeforeContinuation(input: InputStream): number {
+  let first = -1
+  let offset = 0
+  while (true) {
+    const start = skipTrivia(input, offset)
+    if (input.peek(start) === AT && input.peek(start + 1) === ASTERISK) {
+      const end = blockCommentEnd(input, start + 2, AT)
+      if (input.peek(end - 1) !== AT || end - start < 4) return -1
+      if (first < 0) first = start
+      offset = end
+    } else {
+      if (first < 0 || !isLetter(input.peek(start))) return -1
+      return statementContinuations.has(readWord(input, start)) ? first : -1
+    }
+  }
 }
 
 function isLineStart(input: InputStream, offset: number): boolean {
@@ -1157,6 +1200,8 @@ function blockToken(input: InputStream, frame: Frame): void {
   if (char < 0) return
   if (char === RIGHT_BRACE) {
     input.acceptToken(terms.blockClose, 1)
+  } else if (frame.level >= MAX_FRAME_NESTING) {
+    input.acceptToken(terms.Code, Math.max(blockCodeEnd(input), 1))
   } else if (char === LEFT_BRACE) {
     input.acceptToken(terms.blockOpen, 1)
   } else if (char === LESS && isLetter(input.peek(1))) {
@@ -1189,12 +1234,12 @@ function closeTagToken(input: InputStream, frame: Frame, name: string, end: numb
   const { kind } = frame
   if (kind === TEXT_BLOCK && name === 'text') {
     input.acceptToken(terms.TextTagClose, end)
-  } else if (kind === ELEMENT && frame.name === name) {
+  } else if (kind === ELEMENT && frame.name === name.toLowerCase()) {
     input.acceptToken(terms.CloseTag, end)
   } else if (kind === ELEMENT || kind === TEXT_BLOCK) {
     for (let outer = frame.parent; outer; outer = outer.parent) {
       if (outer.kind !== ELEMENT && outer.kind !== TEXT_BLOCK) break
-      if (outer.name === name) {
+      if (outer.name === (outer.kind === ELEMENT ? name.toLowerCase() : name)) {
         if (kind === ELEMENT) input.acceptToken(terms.missingClose, 0)
         else input.acceptToken(terms.StrayCloseTag, end)
         return
@@ -1218,14 +1263,12 @@ function tagToken(input: InputStream, frame: Frame, startsBlock: boolean): void 
     else closeTagToken(input, frame, name, closeEnd)
   } else if (tagStop === TAG_INTERRUPTED) {
     const term =
-      name === 'script'
-        ? terms.scriptStart
-        : voidElements.has(name)
-          ? terms.voidStart
-          : terms.tagStart
+      name === 'script' ? terms.scriptStart : isVoidElement(name) ? terms.voidStart : terms.tagStart
     input.acceptToken(term, end)
-  } else if (tagStop === TAG_SELF_END || voidElements.has(name)) {
+  } else if (tagStop === TAG_SELF_END) {
     input.acceptToken(terms.SelfClosingTagToken, end)
+  } else if (isVoidElement(name)) {
+    input.acceptToken(terms.SelfClosingTagToken, voidCloseEnd(input, end, name))
   } else if (startsBlock && isTextTag(input)) {
     input.acceptToken(terms.TextTagOpen, end)
   } else if (name === 'script' && tagStop === TAG_END && !isHtmlScript(input, end)) {
@@ -1307,13 +1350,14 @@ function markupToken(input: InputStream, frame: Frame): void {
       return
     }
   }
-  if (char === AT) {
+  const nests = frame.level < MAX_FRAME_NESTING
+  if (char === AT && nests) {
     const at = classifyAt(input, 0)
     if (at !== LITERAL) {
       acceptAt(input, at)
       return
     }
-  } else if (char === LESS) {
+  } else if (char === LESS && nests) {
     if (hasTags(kind) ? isTagStart(input, 0) : kind === SCRIPT && isScriptClose(input, 0)) {
       tagToken(input, frame, false)
       return

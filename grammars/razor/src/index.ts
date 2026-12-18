@@ -4,6 +4,7 @@ import {
   IterMode,
   MountedTree,
   NodeProp,
+  NodeType,
   Parser,
   Tree,
   TreeFragment,
@@ -363,6 +364,41 @@ function findCoverChanges(
   return merged
 }
 
+const markupStop = new NodeProp<number>({ perNode: true })
+const markupSource = new NodeProp<Tree>({ perNode: true })
+const CHUNK_SIZE = 32
+const chunkType = NodeType.define({ id: 0xffff, name: 'Chunk' })
+
+function chunkTree(tree: Tree): Tree {
+  let children: Tree[] = []
+  let positions: number[] = []
+  for (let child = tree.topNode.firstChild; child; child = child.nextSibling) {
+    children.push(child.toTree())
+    positions.push(child.from)
+  }
+  if (children.length <= CHUNK_SIZE) return tree
+  while (children.length > CHUNK_SIZE) {
+    const nextChildren: Tree[] = []
+    const nextPositions: number[] = []
+    for (let i = 0; i < children.length; i += CHUNK_SIZE) {
+      const from = positions[i]
+      const last = Math.min(i + CHUNK_SIZE, children.length) - 1
+      nextChildren.push(
+        new Tree(
+          chunkType,
+          children.slice(i, last + 1),
+          positions.slice(i, last + 1).map((pos) => pos - from),
+          positions[last] + children[last].length - from,
+        ),
+      )
+      nextPositions.push(from)
+    }
+    children = nextChildren
+    positions = nextPositions
+  }
+  return new Tree(tree.type, children, positions, tree.length, tree.propValues)
+}
+
 function findMarkupFragments(
   fragments: readonly TreeFragment[],
   ranges: readonly Range[],
@@ -371,12 +407,20 @@ function findMarkupFragments(
   for (const fragment of fragments) {
     const index = findBody(fragment.tree)
     if (index < 0) continue
-    const mount = (fragment.tree.children[index] as Tree).prop(NodeProp.mounted)
+    const body = fragment.tree.children[index] as Tree
+    const mount = body.prop(NodeProp.mounted)
     if (!mount?.overlay || mount.parser !== html) continue
+    const source = body.prop(markupSource) ?? mount.tree
     const pos = fragment.tree.positions[index] - fragment.offset
     const start = pos + mount.overlay[0].from
     const first = Math.max(fragment.from, start)
-    const last = Math.min(fragment.to, start + mount.tree.length)
+    const stop = body.prop(markupStop)
+    const markupEnd = start + source.length
+    const last = Math.min(
+      fragment.to,
+      markupEnd,
+      stop === undefined ? markupEnd : stop - fragment.offset,
+    )
     const from = Math.max(gapAt(ranges, first)?.to ?? first, ranges[0].from)
     const to = Math.min(gapAt(ranges, last)?.from ?? last, ranges.at(-1)!.to)
     const previous = mount.overlay.map((range) => ({ from: range.from + pos, to: range.to + pos }))
@@ -386,8 +430,8 @@ function findMarkupFragments(
       const end = i === changes.length ? to : changes[i].from
       if (end > piece) {
         const openStart = piece > first || fragment.from >= piece || fragment.openStart
-        const openEnd = end < last || fragment.to <= end || fragment.openEnd
-        result.push(new TreeFragment(piece, end, mount.tree, -start, openStart, openEnd))
+        const openEnd = end < last || fragment.to <= end || fragment.openEnd || stop !== undefined
+        result.push(new TreeFragment(piece, end, source, -start, openStart, openEnd))
       }
       if (i < changes.length) piece = changes[i].to
     }
@@ -395,7 +439,13 @@ function findMarkupFragments(
   return result
 }
 
-function mountMarkup(host: Tree, markup: Tree, ranges: readonly Range[], base: number): Tree {
+function mountMarkup(
+  host: Tree,
+  markup: Tree,
+  ranges: readonly Range[],
+  base: number,
+  stop: number | null,
+): Tree {
   let index = findBody(host)
   let children = host.children
   if (index < 0) {
@@ -409,7 +459,9 @@ function mountMarkup(host: Tree, markup: Tree, ranges: readonly Range[], base: n
   const overlay = ranges.map((range) => ({ from: range.from - start, to: range.to - start }))
   const mounted = new Tree(body.type, body.children, body.positions, body.length, [
     ...body.propValues.filter(([prop]) => prop !== NodeProp.mounted),
-    [NodeProp.mounted, new MountedTree(markup, overlay, html)],
+    [NodeProp.mounted, new MountedTree(chunkTree(markup), overlay, html)],
+    [markupSource, markup],
+    ...(stop === null ? [] : [[markupStop, stop] as [NodeProp<number>, number]]),
   ])
   return new Tree(
     host.type,
@@ -462,7 +514,7 @@ class MarkupParse implements PartialParse {
       return null
     }
     const markup = this.markup!.advance()
-    return markup && mountMarkup(this.host, markup, this.ranges, this.from)
+    return markup && mountMarkup(this.host, markup, this.ranges, this.from, this.stoppedAt)
   }
 
   stopAt(pos: number): void {
