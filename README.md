@@ -260,6 +260,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/v`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/v)
 - [`@lezer-grammars/vala`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vala)
 - [`@lezer-grammars/vb`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vb)
+- [`@lezer-grammars/vhdl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vhdl)
 - [`@lezer-grammars/vim`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vim)
 - [`@lezer-grammars/vue-vine`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vue-vine)
 - [`@lezer-grammars/vue`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/vue)
