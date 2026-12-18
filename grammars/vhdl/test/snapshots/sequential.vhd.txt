@@ -1,0 +1,457 @@
+ 1 │ architecture behavior of sequencer is
+   │ └──────────┤ └──────┤ └┤ └───────┤ └┴─ is · keyword
+   │            │        │  │         └──── VariableName · variableName
+   │            │        │  └────────────── Keyword · keyword
+   │            │        └───────────────── Definition · variableName.definition
+   │            └────────────────────────── architecture · keyword
+   │                                        in DesignFile › ArchitectureBody
+ 2 │   signal state, next_state : state_t;
+   │   └────┤ └───┤│ └────────┤ │ └─────┤└─ ";" · punctuation
+   │        │     ││          │ │       └── VariableName · variableName
+   │        │     ││          │ └────────── ":" · punctuation
+   │        │     ││          └──────────── Definition · variableName.definition
+   │        │     │└─────────────────────── "," · punctuation
+   │        │     └──────────────────────── Definition · variableName.definition
+   │        └────────────────────────────── Keyword · keyword
+   │                                        in DesignFile › ArchitectureBody › ObjectDeclaration
+ 3 │ begin
+   │ └───┴─ begin · keyword
+   │        in DesignFile › ArchitectureBody
+ 4 │   fsm : process (all)
+   │   └─┤ │ └─────┤ │└─┤└─ ")" · punctuation       in DesignFile › ArchitectureBody › ProcessStatement › ParenList
+   │     │ │       │ │  └── Keyword · keyword       in DesignFile › ArchitectureBody › ProcessStatement › ParenList
+   │     │ │       │ └───── "(" · punctuation       in DesignFile › ArchitectureBody › ProcessStatement › ParenList
+   │     │ │       └─────── process · keyword       in DesignFile › ArchitectureBody › ProcessStatement
+   │     │ └─────────────── ":" · punctuation       in DesignFile › ArchitectureBody › Label
+   │     └───────────────── LabelName · labelName   in DesignFile › ArchitectureBody › Label
+ 5 │     variable retries : natural range 0 to 7 := 0;
+   │     └──────┤ └─────┤ │ └─────┤ └───┤ │ └┤ │ └┤ │└─ ";" · punctuation
+   │            │       │ │       │     │ │  │ │  │ └── Number · number
+   │            │       │ │       │     │ │  │ │  └──── Operator · operator
+   │            │       │ │       │     │ │  │ └─────── Number · number
+   │            │       │ │       │     │ │  └───────── Keyword · keyword
+   │            │       │ │       │     │ └──────────── Number · number
+   │            │       │ │       │     └────────────── Keyword · keyword
+   │            │       │ │       └──────────────────── VariableName · variableName
+   │            │       │ └──────────────────────────── ":" · punctuation
+   │            │       └────────────────────────────── Definition · variableName.definition
+   │            └────────────────────────────────────── Keyword · keyword
+   │                                                    in DesignFile › ArchitectureBody › ProcessStatement › ObjectDeclaration
+ 6 │   begin
+   │   └───┴─ begin · keyword
+   │          in DesignFile › ArchitectureBody › ProcessStatement
+ 7 │     next_state <= state;
+   │     └────────┤ └┤ └───┤└─ ";" · punctuation
+   │              │  │     └── VariableName · variableName
+   │              │  └──────── Operator · operator
+   │              └─────────── VariableName · variableName
+   │                           in DesignFile › ArchitectureBody › ProcessStatement › Statement
+ 8 │     case state is
+   │     └──┤ └───┤ └┴─ is · keyword
+   │        │     └──── VariableName · variableName
+   │        └────────── case · keyword
+   │                    in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement
+ 9 │       when IDLE =>
+   │       └──┤ └──┤ └┴─ "=>" · punctuation
+   │          │    └──── VariableName · variableName
+   │          └───────── when · keyword
+   │                     in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › WhenClause
+10 │         if start = '1' then
+   │         └┤ └───┤ │ └─┤ └──┴─ then · keyword
+   │          │     │ │   └────── Character · string
+   │          │     │ └────────── Operator · operator
+   │          │     └──────────── VariableName · variableName
+   │          └────────────────── if · keyword
+   │                              in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › IfStatement
+11 │           next_state <= LOAD;
+   │           └────────┤ └┤ └──┤└─ ";" · punctuation
+   │                    │  │    └── VariableName · variableName
+   │                    │  └─────── Operator · operator
+   │                    └────────── VariableName · variableName
+   │                                in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › IfStatement › Statement
+12 │         end if;
+   │         └─┤ └┤└─ ";" · punctuation   in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › IfStatement
+   │           │  └── Keyword · keyword   in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › IfStatement › End
+   │           └───── end · keyword       in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › IfStatement › End
+13 │       when LOAD | RUN =>
+   │       └──┤ └──┤ │ └─┤ └┴─ "=>" · punctuation
+   │          │    │ │   └──── VariableName · variableName
+   │          │    │ └──────── Operator · operator
+   │          │    └────────── VariableName · variableName
+   │          └─────────────── when · keyword
+   │                           in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › WhenClause
+14 │         null;
+   │         └──┤└─ ";" · punctuation
+   │            └── Keyword · keyword
+   │                in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+15 │       when DONE =>
+   │       └──┤ └──┤ └┴─ "=>" · punctuation
+   │          │    └──── VariableName · variableName
+   │          └───────── when · keyword
+   │                     in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › WhenClause
+16 │         next_state <= IDLE;
+   │         └────────┤ └┤ └──┤└─ ";" · punctuation
+   │                  │  │    └── VariableName · variableName
+   │                  │  └─────── Operator · operator
+   │                  └────────── VariableName · variableName
+   │                              in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+17 │       when others =>
+   │       └──┤ └────┤ └┴─ "=>" · punctuation
+   │          │      └──── Keyword · keyword
+   │          └─────────── when · keyword
+   │                       in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › WhenClause
+18 │         report "unexpected state " & state_t'image(state) severity failure;
+   │         └────┤ └─────────────────┤ │ └─────┤│└───┤│└───┤│ └──────┤ └─────┤└─ ";" · punctuation              in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │              │                   │ │       ││    ││    ││        │       └── VariableName · variableName    in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │              │                   │ │       ││    ││    ││        └────────── Keyword · keyword              in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │              │                   │ │       ││    ││    │└─────────────────── ")" · punctuation              in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement › ParenList
+   │              │                   │ │       ││    ││    └──────────────────── VariableName · variableName    in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement › ParenList
+   │              │                   │ │       ││    │└───────────────────────── "(" · punctuation              in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement › ParenList
+   │              │                   │ │       ││    └────────────────────────── AttributeName · propertyName   in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement › Attribute
+   │              │                   │ │       │└─────────────────────────────── Tick · operator                in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement › Attribute
+   │              │                   │ │       └──────────────────────────────── VariableName · variableName    in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │              │                   │ └──────────────────────────────────────── Operator · operator            in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │              │                   └────────────────────────────────────────── String · string                in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │              └────────────────────────────────────────────────────────────── Keyword · keyword              in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+19 │     end case;
+   │     └─┤ └──┤└─ ";" · punctuation   in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement
+   │       │    └── Keyword · keyword   in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › End
+   │       └─────── end · keyword       in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › End
+20 │
+21 │     case? sel is
+   │     └──┤│ └─┤ └┴─ is · keyword
+   │        ││   └──── VariableName · variableName
+   │        │└──────── Operator · operator
+   │        └───────── case · keyword
+   │                   in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement
+22 │       when "1--" => grant <= "100";
+   │       └──┤ └───┤ └┤ └───┤ └┤ └───┤└─ ";" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │          │     │  │     │  │     └── String · string               in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │          │     │  │     │  └──────── Operator · operator           in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │          │     │  │     └─────────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │          │     │  └───────────────── "=>" · punctuation            in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › WhenClause
+   │          │     └──────────────────── String · string               in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › WhenClause
+   │          └────────────────────────── when · keyword                in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › WhenClause
+23 │       when "01-" => grant <= "010";
+   │       └──┤ └───┤ └┤ └───┤ └┤ └───┤└─ ";" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │          │     │  │     │  │     └── String · string               in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │          │     │  │     │  └──────── Operator · operator           in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │          │     │  │     └─────────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │          │     │  └───────────────── "=>" · punctuation            in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › WhenClause
+   │          │     └──────────────────── String · string               in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › WhenClause
+   │          └────────────────────────── when · keyword                in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › WhenClause
+24 │       when others => grant <= "000";
+   │       └──┤ └────┤ └┤ └───┤ └┤ └───┤└─ ";" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │          │      │  │     │  │     └── String · string               in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │          │      │  │     │  └──────── Operator · operator           in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │          │      │  │     └─────────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › Statement
+   │          │      │  └───────────────── "=>" · punctuation            in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › WhenClause
+   │          │      └──────────────────── Keyword · keyword             in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › WhenClause
+   │          └─────────────────────────── when · keyword                in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › WhenClause
+25 │     end case?;
+   │     └─┤ └──┤│└─ ";" · punctuation     in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement
+   │       │    │└── Operator · operator   in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › End
+   │       │    └─── Keyword · keyword     in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › End
+   │       └──────── end · keyword         in DesignFile › ArchitectureBody › ProcessStatement › CaseStatement › End
+26 │
+27 │     outer : for i in 0 to 7 loop
+   │     └───┤ │ └─┤ │ └┤ │ └┤ │ └──┴─ loop · keyword                in DesignFile › ArchitectureBody › ProcessStatement › ForStatement
+   │         │ │   │ │  │ │  │ └────── Number · number               in DesignFile › ArchitectureBody › ProcessStatement › ForStatement
+   │         │ │   │ │  │ │  └──────── Keyword · keyword             in DesignFile › ArchitectureBody › ProcessStatement › ForStatement
+   │         │ │   │ │  │ └─────────── Number · number               in DesignFile › ArchitectureBody › ProcessStatement › ForStatement
+   │         │ │   │ │  └───────────── Keyword · keyword             in DesignFile › ArchitectureBody › ProcessStatement › ForStatement
+   │         │ │   │ └──────────────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › ForStatement
+   │         │ │   └────────────────── for · keyword                 in DesignFile › ArchitectureBody › ProcessStatement › ForStatement
+   │         │ └────────────────────── ":" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › Label
+   │         └──────────────────────── LabelName · labelName         in DesignFile › ArchitectureBody › ProcessStatement › Label
+28 │       inner : for j in i downto 0 loop
+   │       └───┤ │ └─┤ │ └┤ │ └────┤ │ └──┴─ loop · keyword                in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement
+   │           │ │   │ │  │ │      │ └────── Number · number               in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement
+   │           │ │   │ │  │ │      └──────── Keyword · keyword             in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement
+   │           │ │   │ │  │ └─────────────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement
+   │           │ │   │ │  └───────────────── Keyword · keyword             in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement
+   │           │ │   │ └──────────────────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement
+   │           │ │   └────────────────────── for · keyword                 in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement
+   │           │ └────────────────────────── ":" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › Label
+   │           └──────────────────────────── LabelName · labelName         in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › Label
+29 │         next outer when matrix(i)(j) = '0';
+   │         └──┤ └───┤ └──┤ └────┤││││││ │ └─┤└─ ";" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement
+   │            │     │    │      │││││││ │   └── Character · string            in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement
+   │            │     │    │      │││││││ └────── Operator · operator           in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement
+   │            │     │    │      ││││││└──────── ")" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement › ParenList
+   │            │     │    │      │││││└───────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement › ParenList
+   │            │     │    │      ││││└────────── "(" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement › ParenList
+   │            │     │    │      │││└─────────── ")" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement › ParenList
+   │            │     │    │      ││└──────────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement › ParenList
+   │            │     │    │      │└───────────── "(" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement › ParenList
+   │            │     │    │      └────────────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement
+   │            │     │    └───────────────────── Keyword · keyword             in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement
+   │            │     └────────────────────────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement
+   │            └──────────────────────────────── Keyword · keyword             in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement
+30 │         exit inner when j = 3;
+   │         └──┤ └───┤ └──┤ │ │ │└─ ";" · punctuation
+   │            │     │    │ │ │ └── Number · number
+   │            │     │    │ │ └──── Operator · operator
+   │            │     │    │ └────── VariableName · variableName
+   │            │     │    └──────── Keyword · keyword
+   │            │     └───────────── VariableName · variableName
+   │            └─────────────────── Keyword · keyword
+   │                                 in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement
+31 │         acc := acc + matrix(i)(j);
+   │         └─┤ └┤ └─┤ │ └────┤││││││└─ ";" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement
+   │           │  │   │ │      ││││││└── ")" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement › ParenList
+   │           │  │   │ │      │││││└─── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement › ParenList
+   │           │  │   │ │      ││││└──── "(" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement › ParenList
+   │           │  │   │ │      │││└───── ")" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement › ParenList
+   │           │  │   │ │      ││└────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement › ParenList
+   │           │  │   │ │      │└─────── "(" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement › ParenList
+   │           │  │   │ │      └──────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement
+   │           │  │   │ └─────────────── Operator · operator           in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement
+   │           │  │   └───────────────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement
+   │           │  └───────────────────── Operator · operator           in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement
+   │           └──────────────────────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › Statement
+32 │       end loop inner;
+   │       └─┤ └──┤ └───┤└─ ";" · punctuation       in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement
+   │         │    │     └── LabelName · labelName   in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › End
+   │         │    └──────── Keyword · keyword       in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › End
+   │         └───────────── end · keyword           in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › ForStatement › End
+33 │     end loop outer;
+   │     └─┤ └──┤ └───┤└─ ";" · punctuation       in DesignFile › ArchitectureBody › ProcessStatement › ForStatement
+   │       │    │     └── LabelName · labelName   in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › End
+   │       │    └──────── Keyword · keyword       in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › End
+   │       └───────────── end · keyword           in DesignFile › ArchitectureBody › ProcessStatement › ForStatement › End
+34 │
+35 │     while retries < 7 loop
+   │     └───┤ └─────┤ │ │ └──┴─ loop · keyword
+   │         │       │ │ └────── Number · number
+   │         │       │ └──────── Operator · operator
+   │         │       └────────── VariableName · variableName
+   │         └────────────────── while · keyword
+   │                             in DesignFile › ArchitectureBody › ProcessStatement › LoopStatement
+36 │       retries := retries + 1;
+   │       └─────┤ └┤ └─────┤ │ │└─ ";" · punctuation
+   │             │  │       │ │ └── Number · number
+   │             │  │       │ └──── Operator · operator
+   │             │  │       └────── VariableName · variableName
+   │             │  └────────────── Operator · operator
+   │             └───────────────── VariableName · variableName
+   │                                in DesignFile › ArchitectureBody › ProcessStatement › LoopStatement › Statement
+37 │     end loop;
+   │     └─┤ └──┤└─ ";" · punctuation   in DesignFile › ArchitectureBody › ProcessStatement › LoopStatement
+   │       │    └── Keyword · keyword   in DesignFile › ArchitectureBody › ProcessStatement › LoopStatement › End
+   │       └─────── end · keyword       in DesignFile › ArchitectureBody › ProcessStatement › LoopStatement › End
+38 │
+39 │     loop
+   │     └──┴─ loop · keyword
+   │           in DesignFile › ArchitectureBody › ProcessStatement › LoopStatement
+40 │       wait until rising_edge(clk);
+   │       └──┤ └───┤ └─────────┤│└─┤│└─ ";" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › LoopStatement › Statement
+   │          │     │           ││  │└── ")" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › LoopStatement › Statement › ParenList
+   │          │     │           ││  └─── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › LoopStatement › Statement › ParenList
+   │          │     │           │└────── "(" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › LoopStatement › Statement › ParenList
+   │          │     │           └─────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › LoopStatement › Statement
+   │          │     └─────────────────── Keyword · keyword             in DesignFile › ArchitectureBody › ProcessStatement › LoopStatement › Statement
+   │          └───────────────────────── Keyword · keyword             in DesignFile › ArchitectureBody › ProcessStatement › LoopStatement › Statement
+41 │       exit when ready = '1';
+   │       └──┤ └──┤ └───┤ │ └─┤└─ ";" · punctuation
+   │          │    │     │ │   └── Character · string
+   │          │    │     │ └────── Operator · operator
+   │          │    │     └──────── VariableName · variableName
+   │          │    └────────────── Keyword · keyword
+   │          └─────────────────── Keyword · keyword
+   │                               in DesignFile › ArchitectureBody › ProcessStatement › LoopStatement › Statement
+42 │     end loop;
+   │     └─┤ └──┤└─ ";" · punctuation   in DesignFile › ArchitectureBody › ProcessStatement › LoopStatement
+   │       │    └── Keyword · keyword   in DesignFile › ArchitectureBody › ProcessStatement › LoopStatement › End
+   │       └─────── end · keyword       in DesignFile › ArchitectureBody › ProcessStatement › LoopStatement › End
+43 │
+44 │     wait for 10 ns;
+   │     └──┤ └─┤ └┤ └┤└─ ";" · punctuation
+   │        │   │  │  └── VariableName · variableName
+   │        │   │  └───── Number · number
+   │        │   └──────── Keyword · keyword
+   │        └──────────── Keyword · keyword
+   │                      in DesignFile › ArchitectureBody › ProcessStatement › Statement
+45 │     wait on a, b until c = '1' for 1 us;
+   │     └──┤ └┤ ││ │ └───┤ │ │ └─┤ └─┤ │ └┤└─ ";" · punctuation
+   │        │  │ ││ │     │ │ │   │   │ │  └── VariableName · variableName
+   │        │  │ ││ │     │ │ │   │   │ └───── Number · number
+   │        │  │ ││ │     │ │ │   │   └─────── Keyword · keyword
+   │        │  │ ││ │     │ │ │   └─────────── Character · string
+   │        │  │ ││ │     │ │ └─────────────── Operator · operator
+   │        │  │ ││ │     │ └───────────────── VariableName · variableName
+   │        │  │ ││ │     └─────────────────── Keyword · keyword
+   │        │  │ ││ └───────────────────────── VariableName · variableName
+   │        │  │ │└─────────────────────────── "," · punctuation
+   │        │  │ └──────────────────────────── VariableName · variableName
+   │        │  └────────────────────────────── Keyword · keyword
+   │        └───────────────────────────────── Keyword · keyword
+   │                                           in DesignFile › ArchitectureBody › ProcessStatement › Statement
+46 │     assert ready = '1' report "timeout" severity error;
+   │     └────┤ └───┤ │ └─┤ └────┤ └───────┤ └──────┤ └───┤└─ ";" · punctuation
+   │          │     │ │   │      │         │        │     └── VariableName · variableName
+   │          │     │ │   │      │         │        └──────── Keyword · keyword
+   │          │     │ │   │      │         └───────────────── String · string
+   │          │     │ │   │      └─────────────────────────── Keyword · keyword
+   │          │     │ │   └────────────────────────────────── Character · string
+   │          │     │ └────────────────────────────────────── Operator · operator
+   │          │     └──────────────────────────────────────── VariableName · variableName
+   │          └────────────────────────────────────────────── Keyword · keyword
+   │                                                          in DesignFile › ArchitectureBody › ProcessStatement › Statement
+47 │     data <= transport x after 5 ns;
+   │     └──┤ └┤ └───────┤ │ └───┤ │ └┤└─ ";" · punctuation
+   │        │  │         │ │     │ │  └── VariableName · variableName
+   │        │  │         │ │     │ └───── Number · number
+   │        │  │         │ │     └─────── Keyword · keyword
+   │        │  │         │ └───────────── VariableName · variableName
+   │        │  │         └─────────────── Keyword · keyword
+   │        │  └───────────────────────── Operator · operator
+   │        └──────────────────────────── VariableName · variableName
+   │                                      in DesignFile › ArchitectureBody › ProcessStatement › Statement
+48 │     data <= reject 2 ns inertial x after 5 ns;
+   │     └──┤ └┤ └────┤ │ └┤ └──────┤ │ └───┤ │ └┤└─ ";" · punctuation
+   │        │  │      │ │  │        │ │     │ │  └── VariableName · variableName
+   │        │  │      │ │  │        │ │     │ └───── Number · number
+   │        │  │      │ │  │        │ │     └─────── Keyword · keyword
+   │        │  │      │ │  │        │ └───────────── VariableName · variableName
+   │        │  │      │ │  │        └─────────────── Keyword · keyword
+   │        │  │      │ │  └──────────────────────── VariableName · variableName
+   │        │  │      │ └─────────────────────────── Number · number
+   │        │  │      └───────────────────────────── Keyword · keyword
+   │        │  └──────────────────────────────────── Operator · operator
+   │        └─────────────────────────────────────── VariableName · variableName
+   │                                                 in DesignFile › ArchitectureBody › ProcessStatement › Statement
+49 │     data <= '0', '1' after 10 ns, '0' after 20 ns;
+   │     └──┤ └┤ └─┤│ └─┤ └───┤ └┤ └┤│ └─┤ └───┤ └┤ └┤└─ ";" · punctuation
+   │        │  │   ││   │     │  │  ││   │     │  │  └── VariableName · variableName
+   │        │  │   ││   │     │  │  ││   │     │  └───── Number · number
+   │        │  │   ││   │     │  │  ││   │     └──────── Keyword · keyword
+   │        │  │   ││   │     │  │  ││   └────────────── Character · string
+   │        │  │   ││   │     │  │  │└────────────────── "," · punctuation
+   │        │  │   ││   │     │  │  └─────────────────── VariableName · variableName
+   │        │  │   ││   │     │  └────────────────────── Number · number
+   │        │  │   ││   │     └───────────────────────── Keyword · keyword
+   │        │  │   ││   └─────────────────────────────── Character · string
+   │        │  │   │└─────────────────────────────────── "," · punctuation
+   │        │  │   └──────────────────────────────────── Character · string
+   │        │  └──────────────────────────────────────── Operator · operator
+   │        └─────────────────────────────────────────── VariableName · variableName
+   │                                                     in DesignFile › ArchitectureBody › ProcessStatement › Statement
+50 │     result := a when sel = '1' else b;
+   │     └────┤ └┤ │ └──┤ └─┤ │ └─┤ └──┤ │└─ ";" · punctuation
+   │          │  │ │    │   │ │   │    │ └── VariableName · variableName
+   │          │  │ │    │   │ │   │    └──── Keyword · keyword
+   │          │  │ │    │   │ │   └───────── Character · string
+   │          │  │ │    │   │ └───────────── Operator · operator
+   │          │  │ │    │   └─────────────── VariableName · variableName
+   │          │  │ │    └─────────────────── Keyword · keyword
+   │          │  │ └──────────────────────── VariableName · variableName
+   │          │  └────────────────────────── Operator · operator
+   │          └───────────────────────────── VariableName · variableName
+   │                                         in DesignFile › ArchitectureBody › ProcessStatement › Statement
+51 │     (carry, sum) := ('0' & a) + b;
+   │     │└───┤│ └─┤│ └┤ │└─┤ │ ││ │ │└─ ";" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › Statement
+   │     │    ││   ││  │ │  │ │ ││ │ └── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › Statement
+   │     │    ││   ││  │ │  │ │ ││ └──── Operator · operator           in DesignFile › ArchitectureBody › ProcessStatement › Statement
+   │     │    ││   ││  │ │  │ │ │└────── ")" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › Statement › ParenList
+   │     │    ││   ││  │ │  │ │ └─────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › Statement › ParenList
+   │     │    ││   ││  │ │  │ └───────── Operator · operator           in DesignFile › ArchitectureBody › ProcessStatement › Statement › ParenList
+   │     │    ││   ││  │ │  └─────────── Character · string            in DesignFile › ArchitectureBody › ProcessStatement › Statement › ParenList
+   │     │    ││   ││  │ └────────────── "(" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › Statement › ParenList
+   │     │    ││   ││  └──────────────── Operator · operator           in DesignFile › ArchitectureBody › ProcessStatement › Statement
+   │     │    ││   │└─────────────────── ")" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › Statement › ParenList
+   │     │    ││   └──────────────────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › Statement › ParenList
+   │     │    │└──────────────────────── "," · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › Statement › ParenList
+   │     │    └───────────────────────── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › Statement › ParenList
+   │     └────────────────────────────── "(" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › Statement › ParenList
+52 │     return;
+   │     └────┤└─ ";" · punctuation
+   │          └── Keyword · keyword
+   │              in DesignFile › ArchitectureBody › ProcessStatement › Statement
+53 │   end process fsm;
+   │   └─┤ └─────┤ └─┤└─ ";" · punctuation       in DesignFile › ArchitectureBody › ProcessStatement
+   │     │       │   └── LabelName · labelName   in DesignFile › ArchitectureBody › ProcessStatement › End
+   │     │       └────── Keyword · keyword       in DesignFile › ArchitectureBody › ProcessStatement › End
+   │     └────────────── end · keyword           in DesignFile › ArchitectureBody › ProcessStatement › End
+54 │
+55 │   clocked : process
+   │   └─────┤ │ └─────┴─ process · keyword       in DesignFile › ArchitectureBody › ProcessStatement
+   │         │ └───────── ":" · punctuation       in DesignFile › ArchitectureBody › Label
+   │         └─────────── LabelName · labelName   in DesignFile › ArchitectureBody › Label
+56 │   begin
+   │   └───┴─ begin · keyword
+   │          in DesignFile › ArchitectureBody › ProcessStatement
+57 │     wait until clk = '1';
+   │     └──┤ └───┤ └─┤ │ └─┤└─ ";" · punctuation
+   │        │     │   │ │   └── Character · string
+   │        │     │   │ └────── Operator · operator
+   │        │     │   └──────── VariableName · variableName
+   │        │     └──────────── Keyword · keyword
+   │        └────────────────── Keyword · keyword
+   │                            in DesignFile › ArchitectureBody › ProcessStatement › Statement
+58 │     if rst then
+   │     └┤ └─┤ └──┴─ then · keyword
+   │      │   └────── VariableName · variableName
+   │      └────────── if · keyword
+   │                  in DesignFile › ArchitectureBody › ProcessStatement › IfStatement
+59 │       count <= 0;
+   │       └───┤ └┤ │└─ ";" · punctuation
+   │           │  │ └── Number · number
+   │           │  └──── Operator · operator
+   │           └─────── VariableName · variableName
+   │                    in DesignFile › ArchitectureBody › ProcessStatement › IfStatement › Statement
+60 │     elsif ?? enable then
+   │     └───┤ └┤ └────┤ └──┴─ then · keyword
+   │         │  │      └────── VariableName · variableName
+   │         │  └───────────── Operator · operator
+   │         └──────────────── elsif · keyword
+   │                           in DesignFile › ArchitectureBody › ProcessStatement › IfStatement › ElsifClause
+61 │       count <= count + 1;
+   │       └───┤ └┤ └───┤ │ │└─ ";" · punctuation
+   │           │  │     │ │ └── Number · number
+   │           │  │     │ └──── Operator · operator
+   │           │  │     └────── VariableName · variableName
+   │           │  └──────────── Operator · operator
+   │           └─────────────── VariableName · variableName
+   │                            in DesignFile › ArchitectureBody › ProcessStatement › IfStatement › Statement
+62 │     else
+   │     └──┴─ else · keyword
+   │           in DesignFile › ArchitectureBody › ProcessStatement › IfStatement › ElseClause
+63 │       null;
+   │       └──┤└─ ";" · punctuation
+   │          └── Keyword · keyword
+   │              in DesignFile › ArchitectureBody › ProcessStatement › IfStatement › Statement
+64 │     end if;
+   │     └─┤ └┤└─ ";" · punctuation   in DesignFile › ArchitectureBody › ProcessStatement › IfStatement
+   │       │  └── Keyword · keyword   in DesignFile › ArchitectureBody › ProcessStatement › IfStatement › End
+   │       └───── end · keyword       in DesignFile › ArchitectureBody › ProcessStatement › IfStatement › End
+65 │   end process;
+   │   └─┤ └─────┤└─ ";" · punctuation   in DesignFile › ArchitectureBody › ProcessStatement
+   │     │       └── Keyword · keyword   in DesignFile › ArchitectureBody › ProcessStatement › End
+   │     └────────── end · keyword       in DesignFile › ArchitectureBody › ProcessStatement › End
+66 │
+67 │   POSTPONED PROCESS (clk) IS
+   │   └───────┤ └─────┤ │└─┤│ └┴─ is · keyword                  in DesignFile › ArchitectureBody › ProcessStatement
+   │           │       │ │  │└──── ")" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › ParenList
+   │           │       │ │  └───── VariableName · variableName   in DesignFile › ArchitectureBody › ProcessStatement › ParenList
+   │           │       │ └──────── "(" · punctuation             in DesignFile › ArchitectureBody › ProcessStatement › ParenList
+   │           │       └────────── process · keyword             in DesignFile › ArchitectureBody › ProcessStatement
+   │           └────────────────── Keyword · keyword             in DesignFile › ArchitectureBody › ProcessStatement
+68 │   BEGIN
+   │   └───┴─ begin · keyword
+   │          in DesignFile › ArchitectureBody › ProcessStatement
+69 │     REPORT "edge";
+   │     └────┤ └────┤└─ ";" · punctuation
+   │          │      └── String · string
+   │          └───────── Keyword · keyword
+   │                     in DesignFile › ArchitectureBody › ProcessStatement › Statement
+70 │   END POSTPONED PROCESS;
+   │   └─┤ └───────┤ └─────┤└─ ";" · punctuation   in DesignFile › ArchitectureBody › ProcessStatement
+   │     │         │       └── Keyword · keyword   in DesignFile › ArchitectureBody › ProcessStatement › End
+   │     │         └────────── Keyword · keyword   in DesignFile › ArchitectureBody › ProcessStatement › End
+   │     └──────────────────── end · keyword       in DesignFile › ArchitectureBody › ProcessStatement › End
+71 │ end architecture behavior;
+   │ └─┤ └──────────┤ └──────┤└─ ";" · punctuation       in DesignFile › ArchitectureBody
+   │   │            │        └── LabelName · labelName   in DesignFile › ArchitectureBody › End
+   │   │            └─────────── Keyword · keyword       in DesignFile › ArchitectureBody › End
+   │   └──────────────────────── end · keyword           in DesignFile › ArchitectureBody › End

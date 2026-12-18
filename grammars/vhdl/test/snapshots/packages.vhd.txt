@@ -1,0 +1,727 @@
+  1 │ library ieee;
+    │ └─────┤ └──┤└─ ";" · punctuation
+    │       │    └── VariableName · variableName
+    │       └─────── Keyword · keyword
+    │                in DesignFile › Statement
+  2 │ use ieee.std_logic_1164.all;
+    │ └─┤ └──┤│└────────────┤│└─┤└─ ";" · punctuation             in DesignFile › UseClause
+    │   │    ││             ││  └── Keyword · keyword             in DesignFile › UseClause › Member
+    │   │    ││             │└───── "." · punctuation             in DesignFile › UseClause › Member
+    │   │    ││             └────── PropertyName · propertyName   in DesignFile › UseClause › Member
+    │   │    │└──────────────────── "." · punctuation             in DesignFile › UseClause › Member
+    │   │    └───────────────────── VariableName · variableName   in DesignFile › UseClause
+    │   └────────────────────────── Keyword · keyword             in DesignFile › UseClause
+  3 │
+  4 │ package util_pkg is
+    │ └─────┤ └──────┤ └┴─ is · keyword
+    │       │        └──── Definition · variableName.definition
+    │       └───────────── package · keyword
+    │                      in DesignFile › PackageDeclaration
+  5 │   constant BUS_WIDTH : natural := 32;
+    │   └──────┤ └───────┤ │ └─────┤ └┤ └┤└─ ";" · punctuation
+    │          │         │ │       │  │  └── Number · number
+    │          │         │ │       │  └───── Operator · operator
+    │          │         │ │       └──────── VariableName · variableName
+    │          │         │ └──────────────── ":" · punctuation
+    │          │         └────────────────── Definition · variableName.definition
+    │          └──────────────────────────── Keyword · keyword
+    │                                        in DesignFile › PackageDeclaration › ObjectDeclaration
+  6 │
+  7 │   type state_t is (IDLE, LOAD, RUN, DONE);
+    │   └──┤ └─────┤ └┤ │└──┤│ └──┤│ └─┤│ └──┤│└─ ";" · punctuation             in DesignFile › PackageDeclaration › TypeDeclaration
+    │      │       │  │ │   ││    ││   ││    │└── ")" · punctuation             in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │       │  │ │   ││    ││   ││    └─── VariableName · variableName   in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │       │  │ │   ││    ││   │└──────── "," · punctuation             in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │       │  │ │   ││    ││   └───────── VariableName · variableName   in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │       │  │ │   ││    │└───────────── "," · punctuation             in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │       │  │ │   ││    └────────────── VariableName · variableName   in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │       │  │ │   │└─────────────────── "," · punctuation             in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │       │  │ │   └──────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │       │  │ └──────────────────────── "(" · punctuation             in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │       │  └────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › TypeDeclaration
+    │      │       └───────────────────────────── Definition · typeName         in DesignFile › PackageDeclaration › TypeDeclaration
+    │      └───────────────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › TypeDeclaration
+  8 │   type word_array is array (natural range <>) of std_logic_vector(BUS_WIDTH - 1 downto 0);
+    │   └──┤ └────────┤ └┤ └───┤ │└─────┤ └───┤ └┤│ └┤ └──────────────┤│└───────┤ │ │ └────┤ ││└─ ";" · punctuation             in DesignFile › PackageDeclaration › TypeDeclaration
+    │      │          │  │     │ │      │     │  ││  │                ││        │ │ │      │ │└── ")" · punctuation             in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │          │  │     │ │      │     │  ││  │                ││        │ │ │      │ └─── Number · number               in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │          │  │     │ │      │     │  ││  │                ││        │ │ │      └───── Keyword · keyword             in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │          │  │     │ │      │     │  ││  │                ││        │ │ └──────────── Number · number               in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │          │  │     │ │      │     │  ││  │                ││        │ └────────────── Operator · operator           in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │          │  │     │ │      │     │  ││  │                ││        └──────────────── VariableName · variableName   in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │          │  │     │ │      │     │  ││  │                │└───────────────────────── "(" · punctuation             in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │          │  │     │ │      │     │  ││  │                └────────────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › TypeDeclaration
+    │      │          │  │     │ │      │     │  ││  └─────────────────────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › TypeDeclaration
+    │      │          │  │     │ │      │     │  │└────────────────────────────────────────────── ")" · punctuation             in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │          │  │     │ │      │     │  └─────────────────────────────────────────────── Operator · operator           in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │          │  │     │ │      │     └────────────────────────────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │          │  │     │ │      └──────────────────────────────────────────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │          │  │     │ └─────────────────────────────────────────────────────────────── "(" · punctuation             in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │          │  │     └───────────────────────────────────────────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › TypeDeclaration
+    │      │          │  └─────────────────────────────────────────────────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › TypeDeclaration
+    │      │          └────────────────────────────────────────────────────────────────────────── Definition · typeName         in DesignFile › PackageDeclaration › TypeDeclaration
+    │      └───────────────────────────────────────────────────────────────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › TypeDeclaration
+  9 │   subtype byte is std_logic_vector(7 downto 0);
+    │   └─────┤ └──┤ └┤ └──────────────┤││ └────┤ ││└─ ";" · punctuation             in DesignFile › PackageDeclaration › SubtypeDeclaration
+    │         │    │  │                │││      │ │└── ")" · punctuation             in DesignFile › PackageDeclaration › SubtypeDeclaration › ParenList
+    │         │    │  │                │││      │ └─── Number · number               in DesignFile › PackageDeclaration › SubtypeDeclaration › ParenList
+    │         │    │  │                │││      └───── Keyword · keyword             in DesignFile › PackageDeclaration › SubtypeDeclaration › ParenList
+    │         │    │  │                ││└──────────── Number · number               in DesignFile › PackageDeclaration › SubtypeDeclaration › ParenList
+    │         │    │  │                │└───────────── "(" · punctuation             in DesignFile › PackageDeclaration › SubtypeDeclaration › ParenList
+    │         │    │  │                └────────────── VariableName · variableName   in DesignFile › PackageDeclaration › SubtypeDeclaration
+    │         │    │  └─────────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › SubtypeDeclaration
+    │         │    └────────────────────────────────── Definition · typeName         in DesignFile › PackageDeclaration › SubtypeDeclaration
+    │         └─────────────────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › SubtypeDeclaration
+ 10 │
+ 11 │   type packet_t is record
+    │   └──┤ └──────┤ └┤ └────┴─ record · keyword        in DesignFile › PackageDeclaration › TypeDeclaration › RecordType
+    │      │        │  └──────── Keyword · keyword       in DesignFile › PackageDeclaration › TypeDeclaration
+    │      │        └─────────── Definition · typeName   in DesignFile › PackageDeclaration › TypeDeclaration
+    │      └──────────────────── Keyword · keyword       in DesignFile › PackageDeclaration › TypeDeclaration
+ 12 │     valid   : std_logic;
+    │     └───┤   │ └───────┤└─ ";" · punctuation
+    │         │   │         └── VariableName · variableName
+    │         │   └──────────── ":" · punctuation
+    │         └──────────────── Definition · variableName.definition
+    │                           in DesignFile › PackageDeclaration › TypeDeclaration › RecordType › RecordElement
+ 13 │     addr, len : natural;
+    │     └──┤│ └─┤ │ └─────┤└─ ";" · punctuation
+    │        ││   │ │       └── VariableName · variableName
+    │        ││   │ └────────── ":" · punctuation
+    │        ││   └──────────── Definition · variableName.definition
+    │        │└──────────────── "," · punctuation
+    │        └───────────────── Definition · variableName.definition
+    │                           in DesignFile › PackageDeclaration › TypeDeclaration › RecordType › RecordElement
+ 14 │     payload : word_array(0 to 15);
+    │     └─────┤ │ └────────┤││ └┤ └┤│└─ ";" · punctuation                      in DesignFile › PackageDeclaration › TypeDeclaration › RecordType › RecordElement
+    │           │ │          │││  │  │└── ")" · punctuation                      in DesignFile › PackageDeclaration › TypeDeclaration › RecordType › RecordElement › ParenList
+    │           │ │          │││  │  └─── Number · number                        in DesignFile › PackageDeclaration › TypeDeclaration › RecordType › RecordElement › ParenList
+    │           │ │          │││  └────── Keyword · keyword                      in DesignFile › PackageDeclaration › TypeDeclaration › RecordType › RecordElement › ParenList
+    │           │ │          ││└───────── Number · number                        in DesignFile › PackageDeclaration › TypeDeclaration › RecordType › RecordElement › ParenList
+    │           │ │          │└────────── "(" · punctuation                      in DesignFile › PackageDeclaration › TypeDeclaration › RecordType › RecordElement › ParenList
+    │           │ │          └─────────── VariableName · variableName            in DesignFile › PackageDeclaration › TypeDeclaration › RecordType › RecordElement
+    │           │ └────────────────────── ":" · punctuation                      in DesignFile › PackageDeclaration › TypeDeclaration › RecordType › RecordElement
+    │           └──────────────────────── Definition · variableName.definition   in DesignFile › PackageDeclaration › TypeDeclaration › RecordType › RecordElement
+ 15 │   end record packet_t;
+    │   └─┤ └────┤ └──────┤└─ ";" · punctuation       in DesignFile › PackageDeclaration › TypeDeclaration
+    │     │      │        └── LabelName · labelName   in DesignFile › PackageDeclaration › TypeDeclaration › RecordType › End
+    │     │      └─────────── Keyword · keyword       in DesignFile › PackageDeclaration › TypeDeclaration › RecordType › End
+    │     └────────────────── end · keyword           in DesignFile › PackageDeclaration › TypeDeclaration › RecordType › End
+ 16 │
+ 17 │   type resistance is range 0 to 1e9
+    │   └──┤ └────────┤ └┤ └───┤ │ └┤ └─┴─ Number · number
+    │      │          │  │     │ │  └───── Keyword · keyword
+    │      │          │  │     │ └──────── Number · number
+    │      │          │  │     └────────── Keyword · keyword
+    │      │          │  └──────────────── Keyword · keyword
+    │      │          └─────────────────── Definition · typeName
+    │      └────────────────────────────── Keyword · keyword
+    │                                      in DesignFile › PackageDeclaration › TypeDeclaration
+ 18 │     units
+    │     └───┴─ units · keyword
+    │            in DesignFile › PackageDeclaration › TypeDeclaration › PhysicalUnits
+ 19 │       ohm;
+    │       └─┤└─ ";" · punctuation
+    │         └── VariableName · variableName
+    │             in DesignFile › PackageDeclaration › TypeDeclaration › PhysicalUnits › Statement
+ 20 │       kohm = 1000 ohm;
+    │       └──┤ │ └──┤ └─┤└─ ";" · punctuation
+    │          │ │    │   └── VariableName · variableName
+    │          │ │    └────── Number · number
+    │          │ └─────────── Operator · operator
+    │          └───────────── VariableName · variableName
+    │                         in DesignFile › PackageDeclaration › TypeDeclaration › PhysicalUnits › Statement
+ 21 │       mohm = 1000 kohm;
+    │       └──┤ │ └──┤ └──┤└─ ";" · punctuation
+    │          │ │    │    └── VariableName · variableName
+    │          │ │    └─────── Number · number
+    │          │ └──────────── Operator · operator
+    │          └────────────── VariableName · variableName
+    │                          in DesignFile › PackageDeclaration › TypeDeclaration › PhysicalUnits › Statement
+ 22 │     end units resistance;
+    │     └─┤ └───┤ └────────┤└─ ";" · punctuation       in DesignFile › PackageDeclaration › TypeDeclaration
+    │       │     │          └── LabelName · labelName   in DesignFile › PackageDeclaration › TypeDeclaration › PhysicalUnits › End
+    │       │     └───────────── Keyword · keyword       in DesignFile › PackageDeclaration › TypeDeclaration › PhysicalUnits › End
+    │       └─────────────────── end · keyword           in DesignFile › PackageDeclaration › TypeDeclaration › PhysicalUnits › End
+ 23 │
+ 24 │   type counter_t is protected
+    │   └──┤ └───────┤ └┤ └───────┴─ protected · keyword     in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType
+    │      │         │  └─────────── Keyword · keyword       in DesignFile › PackageDeclaration › TypeDeclaration
+    │      │         └────────────── Definition · typeName   in DesignFile › PackageDeclaration › TypeDeclaration
+    │      └──────────────────────── Keyword · keyword       in DesignFile › PackageDeclaration › TypeDeclaration
+ 25 │     procedure increment (step : natural := 1);
+    │     └───────┤ └───────┤ │└──┤ │ └─────┤ └┤ ││└─ ";" · punctuation                      in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram
+    │             │         │ │   │ │       │  │ │└── ")" · punctuation                      in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › ParenList
+    │             │         │ │   │ │       │  │ └─── Number · number                        in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › ParenList
+    │             │         │ │   │ │       │  └───── Operator · operator                    in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › ParenList
+    │             │         │ │   │ │       └──────── VariableName · variableName            in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › ParenList
+    │             │         │ │   │ └──────────────── ":" · punctuation                      in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › ParenList
+    │             │         │ │   └────────────────── VariableName · variableName            in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › ParenList
+    │             │         │ └────────────────────── "(" · punctuation                      in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › ParenList
+    │             │         └──────────────────────── Definition · variableName.definition   in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram
+    │             └────────────────────────────────── procedure · keyword                    in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram
+ 26 │     impure function value return natural;
+    │     └────┤ └──────┤ └───┤ └────┤ └─────┤└─ ";" · punctuation
+    │          │        │     │      │       └── VariableName · variableName
+    │          │        │     │      └────────── Keyword · keyword
+    │          │        │     └───────────────── Definition · variableName.definition
+    │          │        └─────────────────────── function · keyword
+    │          └──────────────────────────────── Keyword · keyword
+    │                                            in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram
+ 27 │   end protected counter_t;
+    │   └─┤ └───────┤ └───────┤└─ ";" · punctuation       in DesignFile › PackageDeclaration › TypeDeclaration
+    │     │         │         └── LabelName · labelName   in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › End
+    │     │         └──────────── Keyword · keyword       in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › End
+    │     └────────────────────── end · keyword           in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › End
+ 28 │
+ 29 │   function log2 (n : positive) return natural;
+    │   └──────┤ └──┤ ││ │ └──────┤│ └────┤ └─────┤└─ ";" · punctuation                      in DesignFile › PackageDeclaration › Subprogram
+    │          │    │ ││ │        ││      │       └── VariableName · variableName            in DesignFile › PackageDeclaration › Subprogram
+    │          │    │ ││ │        ││      └────────── Keyword · keyword                      in DesignFile › PackageDeclaration › Subprogram
+    │          │    │ ││ │        │└───────────────── ")" · punctuation                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │    │ ││ │        └────────────────── VariableName · variableName            in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │    │ ││ └─────────────────────────── ":" · punctuation                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │    │ │└───────────────────────────── VariableName · variableName            in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │    │ └────────────────────────────── "(" · punctuation                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │    └──────────────────────────────── Definition · variableName.definition   in DesignFile › PackageDeclaration › Subprogram
+    │          └───────────────────────────────────── function · keyword                     in DesignFile › PackageDeclaration › Subprogram
+ 30 │   function "+" (l, r : packet_t) return packet_t;
+    │   └──────┤ └─┤ │││ │ │ └──────┤│ └────┤ └──────┤└─ ";" · punctuation             in DesignFile › PackageDeclaration › Subprogram
+    │          │   │ │││ │ │        ││      │        └── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram
+    │          │   │ │││ │ │        ││      └─────────── Keyword · keyword             in DesignFile › PackageDeclaration › Subprogram
+    │          │   │ │││ │ │        │└────────────────── ")" · punctuation             in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │   │ │││ │ │        └─────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │   │ │││ │ └──────────────────────────── ":" · punctuation             in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │   │ │││ └────────────────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │   │ ││└──────────────────────────────── "," · punctuation             in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │   │ │└───────────────────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │   │ └────────────────────────────────── "(" · punctuation             in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │   └──────────────────────────────────── String · string               in DesignFile › PackageDeclaration › Subprogram
+    │          └──────────────────────────────────────── function · keyword            in DesignFile › PackageDeclaration › Subprogram
+ 31 │   procedure reset (signal p : out packet_t);
+    │   └───────┤ └───┤ │└────┤ │ │ └─┤ └──────┤│└─ ";" · punctuation                      in DesignFile › PackageDeclaration › Subprogram
+    │           │     │ │     │ │ │   │        │└── ")" · punctuation                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │           │     │ │     │ │ │   │        └─── VariableName · variableName            in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │           │     │ │     │ │ │   └──────────── Keyword · keyword                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │           │     │ │     │ │ └──────────────── ":" · punctuation                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │           │     │ │     │ └────────────────── VariableName · variableName            in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │           │     │ │     └──────────────────── Keyword · keyword                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │           │     │ └────────────────────────── "(" · punctuation                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │           │     └──────────────────────────── Definition · variableName.definition   in DesignFile › PackageDeclaration › Subprogram
+    │           └────────────────────────────────── procedure · keyword                    in DesignFile › PackageDeclaration › Subprogram
+ 32 │
+ 33 │   alias word is std_logic_vector(BUS_WIDTH - 1 downto 0);
+    │   └───┤ └──┤ └┤ └──────────────┤│└───────┤ │ │ └────┤ ││└─ ";" · punctuation                      in DesignFile › PackageDeclaration › AliasDeclaration
+    │       │    │  │                ││        │ │ │      │ │└── ")" · punctuation                      in DesignFile › PackageDeclaration › AliasDeclaration › ParenList
+    │       │    │  │                ││        │ │ │      │ └─── Number · number                        in DesignFile › PackageDeclaration › AliasDeclaration › ParenList
+    │       │    │  │                ││        │ │ │      └───── Keyword · keyword                      in DesignFile › PackageDeclaration › AliasDeclaration › ParenList
+    │       │    │  │                ││        │ │ └──────────── Number · number                        in DesignFile › PackageDeclaration › AliasDeclaration › ParenList
+    │       │    │  │                ││        │ └────────────── Operator · operator                    in DesignFile › PackageDeclaration › AliasDeclaration › ParenList
+    │       │    │  │                ││        └──────────────── VariableName · variableName            in DesignFile › PackageDeclaration › AliasDeclaration › ParenList
+    │       │    │  │                │└───────────────────────── "(" · punctuation                      in DesignFile › PackageDeclaration › AliasDeclaration › ParenList
+    │       │    │  │                └────────────────────────── VariableName · variableName            in DesignFile › PackageDeclaration › AliasDeclaration
+    │       │    │  └─────────────────────────────────────────── Keyword · keyword                      in DesignFile › PackageDeclaration › AliasDeclaration
+    │       │    └────────────────────────────────────────────── Definition · variableName.definition   in DesignFile › PackageDeclaration › AliasDeclaration
+    │       └─────────────────────────────────────────────────── Keyword · keyword                      in DesignFile › PackageDeclaration › AliasDeclaration
+ 34 │   alias "and" is ieee.std_logic_1164."and" [std_logic, std_logic return std_logic];
+    │   └───┤ └───┤ └┤ └──┤│└────────────┤│└───┤ │└───────┤│ └───────┤ └────┤ └───────┤│└─ ";" · punctuation             in DesignFile › PackageDeclaration › AliasDeclaration
+    │       │     │  │    ││             ││    │ │        ││         │      │         │└── "]" · punctuation             in DesignFile › PackageDeclaration › AliasDeclaration › BracketList
+    │       │     │  │    ││             ││    │ │        ││         │      │         └─── VariableName · variableName   in DesignFile › PackageDeclaration › AliasDeclaration › BracketList
+    │       │     │  │    ││             ││    │ │        ││         │      └───────────── Keyword · keyword             in DesignFile › PackageDeclaration › AliasDeclaration › BracketList
+    │       │     │  │    ││             ││    │ │        ││         └──────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › AliasDeclaration › BracketList
+    │       │     │  │    ││             ││    │ │        │└────────────────────────────── "," · punctuation             in DesignFile › PackageDeclaration › AliasDeclaration › BracketList
+    │       │     │  │    ││             ││    │ │        └─────────────────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › AliasDeclaration › BracketList
+    │       │     │  │    ││             ││    │ └──────────────────────────────────────── "[" · punctuation             in DesignFile › PackageDeclaration › AliasDeclaration › BracketList
+    │       │     │  │    ││             ││    └────────────────────────────────────────── String · string               in DesignFile › PackageDeclaration › AliasDeclaration › Member
+    │       │     │  │    ││             │└─────────────────────────────────────────────── "." · punctuation             in DesignFile › PackageDeclaration › AliasDeclaration › Member
+    │       │     │  │    ││             └──────────────────────────────────────────────── PropertyName · propertyName   in DesignFile › PackageDeclaration › AliasDeclaration › Member
+    │       │     │  │    │└────────────────────────────────────────────────────────────── "." · punctuation             in DesignFile › PackageDeclaration › AliasDeclaration › Member
+    │       │     │  │    └─────────────────────────────────────────────────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › AliasDeclaration
+    │       │     │  └──────────────────────────────────────────────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › AliasDeclaration
+    │       │     └─────────────────────────────────────────────────────────────────────── String · string               in DesignFile › PackageDeclaration › AliasDeclaration
+    │       └───────────────────────────────────────────────────────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › AliasDeclaration
+ 35 │
+ 36 │   attribute keep : boolean;
+    │   └───────┤ └──┤ │ └─────┤└─ ";" · punctuation
+    │           │    │ │       └── VariableName · variableName
+    │           │    │ └────────── ":" · punctuation
+    │           │    └──────────── VariableName · variableName
+    │           └───────────────── Keyword · keyword
+    │                              in DesignFile › PackageDeclaration › Statement
+ 37 │   shared variable counter : counter_t;
+    │   └────┤ └──────┤ └─────┤ │ └───────┤└─ ";" · punctuation
+    │        │        │       │ │         └── VariableName · variableName
+    │        │        │       │ └──────────── ":" · punctuation
+    │        │        │       └────────────── Definition · variableName.definition
+    │        │        └────────────────────── Keyword · keyword
+    │        └─────────────────────────────── Keyword · keyword
+    │                                         in DesignFile › PackageDeclaration › ObjectDeclaration
+ 38 │   file log_file : text open write_mode is "out.log";
+    │   └──┤ └──────┤ │ └──┤ └──┤ └────────┤ └┤ └───────┤└─ ";" · punctuation
+    │      │        │ │    │    │          │  │         └── String · string
+    │      │        │ │    │    │          │  └──────────── Keyword · keyword
+    │      │        │ │    │    │          └─────────────── VariableName · variableName
+    │      │        │ │    │    └────────────────────────── Keyword · keyword
+    │      │        │ │    └─────────────────────────────── VariableName · variableName
+    │      │        │ └──────────────────────────────────── ":" · punctuation
+    │      │        └────────────────────────────────────── Definition · variableName.definition
+    │      └─────────────────────────────────────────────── Keyword · keyword
+    │                                                       in DesignFile › PackageDeclaration › ObjectDeclaration
+ 39 │ end package util_pkg;
+    │ └─┤ └─────┤ └──────┤└─ ";" · punctuation       in DesignFile › PackageDeclaration
+    │   │       │        └── LabelName · labelName   in DesignFile › PackageDeclaration › End
+    │   │       └─────────── Keyword · keyword       in DesignFile › PackageDeclaration › End
+    │   └─────────────────── end · keyword           in DesignFile › PackageDeclaration › End
+ 40 │
+ 41 │ package body util_pkg is
+    │ └─────┤ └──┤ └──────┤ └┴─ is · keyword
+    │       │    │        └──── Definition · variableName.definition
+    │       │    └───────────── Keyword · keyword
+    │       └────────────────── package · keyword
+    │                           in DesignFile › PackageDeclaration
+ 42 │   type counter_t is protected body
+    │   └──┤ └───────┤ └┤ └───────┤ └──┴─ Keyword · keyword       in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType
+    │      │         │  │         └────── protected · keyword     in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType
+    │      │         │  └──────────────── Keyword · keyword       in DesignFile › PackageDeclaration › TypeDeclaration
+    │      │         └─────────────────── Definition · typeName   in DesignFile › PackageDeclaration › TypeDeclaration
+    │      └───────────────────────────── Keyword · keyword       in DesignFile › PackageDeclaration › TypeDeclaration
+ 43 │     variable count : natural := 0;
+    │     └──────┤ └───┤ │ └─────┤ └┤ │└─ ";" · punctuation
+    │            │     │ │       │  │ └── Number · number
+    │            │     │ │       │  └──── Operator · operator
+    │            │     │ │       └─────── VariableName · variableName
+    │            │     │ └─────────────── ":" · punctuation
+    │            │     └───────────────── Definition · variableName.definition
+    │            └─────────────────────── Keyword · keyword
+    │                                     in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › ObjectDeclaration
+ 44 │
+ 45 │     procedure increment (step : natural := 1) is
+    │     └───────┤ └───────┤ │└──┤ │ └─────┤ └┤ ││ └┴─ is · keyword                           in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram
+    │             │         │ │   │ │       │  │ │└──── ")" · punctuation                      in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › ParenList
+    │             │         │ │   │ │       │  │ └───── Number · number                        in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › ParenList
+    │             │         │ │   │ │       │  └─────── Operator · operator                    in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › ParenList
+    │             │         │ │   │ │       └────────── VariableName · variableName            in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › ParenList
+    │             │         │ │   │ └────────────────── ":" · punctuation                      in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › ParenList
+    │             │         │ │   └──────────────────── VariableName · variableName            in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › ParenList
+    │             │         │ └──────────────────────── "(" · punctuation                      in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › ParenList
+    │             │         └────────────────────────── Definition · variableName.definition   in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram
+    │             └──────────────────────────────────── procedure · keyword                    in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram
+ 46 │     begin
+    │     └───┴─ begin · keyword
+    │            in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram
+ 47 │       count := count + step;
+    │       └───┤ └┤ └───┤ │ └──┤└─ ";" · punctuation
+    │           │  │     │ │    └── VariableName · variableName
+    │           │  │     │ └─────── Operator · operator
+    │           │  │     └───────── VariableName · variableName
+    │           │  └─────────────── Operator · operator
+    │           └────────────────── VariableName · variableName
+    │                               in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › Statement
+ 48 │     end procedure increment;
+    │     └─┤ └───────┤ └───────┤└─ ";" · punctuation       in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram
+    │       │         │         └── LabelName · labelName   in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › End
+    │       │         └──────────── Keyword · keyword       in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › End
+    │       └────────────────────── end · keyword           in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › End
+ 49 │
+ 50 │     impure function value return natural is
+    │     └────┤ └──────┤ └───┤ └────┤ └─────┤ └┴─ is · keyword
+    │          │        │     │      │       └──── VariableName · variableName
+    │          │        │     │      └──────────── Keyword · keyword
+    │          │        │     └─────────────────── Definition · variableName.definition
+    │          │        └───────────────────────── function · keyword
+    │          └────────────────────────────────── Keyword · keyword
+    │                                              in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram
+ 51 │     begin
+    │     └───┴─ begin · keyword
+    │            in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram
+ 52 │       return count;
+    │       └────┤ └───┤└─ ";" · punctuation
+    │            │     └── VariableName · variableName
+    │            └──────── Keyword · keyword
+    │                      in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › Statement
+ 53 │     end function value;
+    │     └─┤ └──────┤ └───┤└─ ";" · punctuation       in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram
+    │       │        │     └── LabelName · labelName   in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › End
+    │       │        └──────── Keyword · keyword       in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › End
+    │       └───────────────── end · keyword           in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › Subprogram › End
+ 54 │   end protected body counter_t;
+    │   └─┤ └───────┤ └──┤ └───────┤└─ ";" · punctuation       in DesignFile › PackageDeclaration › TypeDeclaration
+    │     │         │    │         └── LabelName · labelName   in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › End
+    │     │         │    └──────────── Keyword · keyword       in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › End
+    │     │         └───────────────── Keyword · keyword       in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › End
+    │     └─────────────────────────── end · keyword           in DesignFile › PackageDeclaration › TypeDeclaration › ProtectedType › End
+ 55 │
+ 56 │   function log2 (n : positive) return natural is
+    │   └──────┤ └──┤ ││ │ └──────┤│ └────┤ └─────┤ └┴─ is · keyword                           in DesignFile › PackageDeclaration › Subprogram
+    │          │    │ ││ │        ││      │       └──── VariableName · variableName            in DesignFile › PackageDeclaration › Subprogram
+    │          │    │ ││ │        ││      └──────────── Keyword · keyword                      in DesignFile › PackageDeclaration › Subprogram
+    │          │    │ ││ │        │└─────────────────── ")" · punctuation                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │    │ ││ │        └──────────────────── VariableName · variableName            in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │    │ ││ └───────────────────────────── ":" · punctuation                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │    │ │└─────────────────────────────── VariableName · variableName            in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │    │ └──────────────────────────────── "(" · punctuation                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │    └────────────────────────────────── Definition · variableName.definition   in DesignFile › PackageDeclaration › Subprogram
+    │          └─────────────────────────────────────── function · keyword                     in DesignFile › PackageDeclaration › Subprogram
+ 57 │     variable result : natural := 0;
+    │     └──────┤ └────┤ │ └─────┤ └┤ │└─ ";" · punctuation
+    │            │      │ │       │  │ └── Number · number
+    │            │      │ │       │  └──── Operator · operator
+    │            │      │ │       └─────── VariableName · variableName
+    │            │      │ └─────────────── ":" · punctuation
+    │            │      └───────────────── Definition · variableName.definition
+    │            └──────────────────────── Keyword · keyword
+    │                                      in DesignFile › PackageDeclaration › Subprogram › ObjectDeclaration
+ 58 │     variable rest   : natural := n - 1;
+    │     └──────┤ └──┤   │ └─────┤ └┤ │ │ │└─ ";" · punctuation
+    │            │    │   │       │  │ │ │ └── Number · number
+    │            │    │   │       │  │ │ └──── Operator · operator
+    │            │    │   │       │  │ └────── VariableName · variableName
+    │            │    │   │       │  └──────── Operator · operator
+    │            │    │   │       └─────────── VariableName · variableName
+    │            │    │   └─────────────────── ":" · punctuation
+    │            │    └─────────────────────── Definition · variableName.definition
+    │            └──────────────────────────── Keyword · keyword
+    │                                          in DesignFile › PackageDeclaration › Subprogram › ObjectDeclaration
+ 59 │   begin
+    │   └───┴─ begin · keyword
+    │          in DesignFile › PackageDeclaration › Subprogram
+ 60 │     while rest > 0 loop
+    │     └───┤ └──┤ │ │ └──┴─ loop · keyword
+    │         │    │ │ └────── Number · number
+    │         │    │ └──────── Operator · operator
+    │         │    └────────── VariableName · variableName
+    │         └─────────────── while · keyword
+    │                          in DesignFile › PackageDeclaration › Subprogram › LoopStatement
+ 61 │       rest   := rest / 2;
+    │       └──┤   └┤ └──┤ │ │└─ ";" · punctuation
+    │          │    │    │ │ └── Number · number
+    │          │    │    │ └──── Operator · operator
+    │          │    │    └────── VariableName · variableName
+    │          │    └─────────── Operator · operator
+    │          └──────────────── VariableName · variableName
+    │                            in DesignFile › PackageDeclaration › Subprogram › LoopStatement › Statement
+ 62 │       result := result + 1;
+    │       └────┤ └┤ └────┤ │ │└─ ";" · punctuation
+    │            │  │      │ │ └── Number · number
+    │            │  │      │ └──── Operator · operator
+    │            │  │      └────── VariableName · variableName
+    │            │  └───────────── Operator · operator
+    │            └──────────────── VariableName · variableName
+    │                              in DesignFile › PackageDeclaration › Subprogram › LoopStatement › Statement
+ 63 │     end loop;
+    │     └─┤ └──┤└─ ";" · punctuation   in DesignFile › PackageDeclaration › Subprogram › LoopStatement
+    │       │    └── Keyword · keyword   in DesignFile › PackageDeclaration › Subprogram › LoopStatement › End
+    │       └─────── end · keyword       in DesignFile › PackageDeclaration › Subprogram › LoopStatement › End
+ 64 │     return result;
+    │     └────┤ └────┤└─ ";" · punctuation
+    │          │      └── VariableName · variableName
+    │          └───────── Keyword · keyword
+    │                     in DesignFile › PackageDeclaration › Subprogram › Statement
+ 65 │   end function log2;
+    │   └─┤ └──────┤ └──┤└─ ";" · punctuation       in DesignFile › PackageDeclaration › Subprogram
+    │     │        │    └── LabelName · labelName   in DesignFile › PackageDeclaration › Subprogram › End
+    │     │        └─────── Keyword · keyword       in DesignFile › PackageDeclaration › Subprogram › End
+    │     └──────────────── end · keyword           in DesignFile › PackageDeclaration › Subprogram › End
+ 66 │
+ 67 │   function "+" (l, r : packet_t) return packet_t is
+    │   └──────┤ └─┤ │││ │ │ └──────┤│ └────┤ └──────┤ └┴─ is · keyword                  in DesignFile › PackageDeclaration › Subprogram
+    │          │   │ │││ │ │        ││      │        └──── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram
+    │          │   │ │││ │ │        ││      └───────────── Keyword · keyword             in DesignFile › PackageDeclaration › Subprogram
+    │          │   │ │││ │ │        │└──────────────────── ")" · punctuation             in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │   │ │││ │ │        └───────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │   │ │││ │ └────────────────────────────── ":" · punctuation             in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │   │ │││ └──────────────────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │   │ ││└────────────────────────────────── "," · punctuation             in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │   │ │└─────────────────────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │   │ └──────────────────────────────────── "(" · punctuation             in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │          │   └────────────────────────────────────── String · string               in DesignFile › PackageDeclaration › Subprogram
+    │          └────────────────────────────────────────── function · keyword            in DesignFile › PackageDeclaration › Subprogram
+ 68 │   begin
+    │   └───┴─ begin · keyword
+    │          in DesignFile › PackageDeclaration › Subprogram
+ 69 │     return (valid => l.valid or r.valid, addr => l.addr, len => l.len + r.len,
+    │     └────┤ │└───┤ └┤ ││└───┤ └┤ ││└───┤│ └──┤ └┤ ││└──┤│ └─┤ └┤ ││└─┤ │ ││└─┤└─ "," · punctuation             in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │    │  │ ││    │  │ ││    ││    │  │ ││   ││   │  │ ││  │ │ ││  └── PropertyName · propertyName   in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList › Member
+    │          │ │    │  │ ││    │  │ ││    ││    │  │ ││   ││   │  │ ││  │ │ │└───── "." · punctuation             in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList › Member
+    │          │ │    │  │ ││    │  │ ││    ││    │  │ ││   ││   │  │ ││  │ │ └────── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │    │  │ ││    │  │ ││    ││    │  │ ││   ││   │  │ ││  │ └──────── Operator · operator           in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │    │  │ ││    │  │ ││    ││    │  │ ││   ││   │  │ ││  └────────── PropertyName · propertyName   in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList › Member
+    │          │ │    │  │ ││    │  │ ││    ││    │  │ ││   ││   │  │ │└───────────── "." · punctuation             in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList › Member
+    │          │ │    │  │ ││    │  │ ││    ││    │  │ ││   ││   │  │ └────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │    │  │ ││    │  │ ││    ││    │  │ ││   ││   │  └──────────────── "=>" · punctuation            in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │    │  │ ││    │  │ ││    ││    │  │ ││   ││   └─────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │    │  │ ││    │  │ ││    ││    │  │ ││   │└─────────────────────── "," · punctuation             in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │    │  │ ││    │  │ ││    ││    │  │ ││   └──────────────────────── PropertyName · propertyName   in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList › Member
+    │          │ │    │  │ ││    │  │ ││    ││    │  │ │└──────────────────────────── "." · punctuation             in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList › Member
+    │          │ │    │  │ ││    │  │ ││    ││    │  │ └───────────────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │    │  │ ││    │  │ ││    ││    │  └─────────────────────────────── "=>" · punctuation            in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │    │  │ ││    │  │ ││    ││    └────────────────────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │    │  │ ││    │  │ ││    │└─────────────────────────────────────── "," · punctuation             in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │    │  │ ││    │  │ ││    └──────────────────────────────────────── PropertyName · propertyName   in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList › Member
+    │          │ │    │  │ ││    │  │ │└───────────────────────────────────────────── "." · punctuation             in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList › Member
+    │          │ │    │  │ ││    │  │ └────────────────────────────────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │    │  │ ││    │  └──────────────────────────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │    │  │ ││    └─────────────────────────────────────────────────── PropertyName · propertyName   in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList › Member
+    │          │ │    │  │ │└──────────────────────────────────────────────────────── "." · punctuation             in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList › Member
+    │          │ │    │  │ └───────────────────────────────────────────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │    │  └─────────────────────────────────────────────────────────── "=>" · punctuation            in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │    └────────────────────────────────────────────────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ └─────────────────────────────────────────────────────────────────── "(" · punctuation             in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          └───────────────────────────────────────────────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › Subprogram › Statement
+ 70 │             payload => l.payload);
+    │             └─────┤ └┤ ││└─────┤│└─ ";" · punctuation             in DesignFile › PackageDeclaration › Subprogram › Statement
+    │                   │  │ ││      │└── ")" · punctuation             in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │                   │  │ ││      └─── PropertyName · propertyName   in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList › Member
+    │                   │  │ │└────────── "." · punctuation             in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList › Member
+    │                   │  │ └─────────── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │                   │  └───────────── "=>" · punctuation            in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │                   └──────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+ 71 │   end function "+";
+    │   └─┤ └──────┤ └─┤└─ ";" · punctuation   in DesignFile › PackageDeclaration › Subprogram
+    │     │        │   └── String · string     in DesignFile › PackageDeclaration › Subprogram › End
+    │     │        └────── Keyword · keyword   in DesignFile › PackageDeclaration › Subprogram › End
+    │     └─────────────── end · keyword       in DesignFile › PackageDeclaration › Subprogram › End
+ 72 │
+ 73 │   pure function is_zero (v : std_logic_vector) return boolean is
+    │   └──┤ └──────┤ └─────┤ ││ │ └──────────────┤│ └────┤ └─────┤ └┴─ is · keyword                           in DesignFile › PackageDeclaration › Subprogram
+    │      │        │       │ ││ │                ││      │       └──── VariableName · variableName            in DesignFile › PackageDeclaration › Subprogram
+    │      │        │       │ ││ │                ││      └──────────── Keyword · keyword                      in DesignFile › PackageDeclaration › Subprogram
+    │      │        │       │ ││ │                │└─────────────────── ")" · punctuation                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │      │        │       │ ││ │                └──────────────────── VariableName · variableName            in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │      │        │       │ ││ └───────────────────────────────────── ":" · punctuation                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │      │        │       │ │└─────────────────────────────────────── VariableName · variableName            in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │      │        │       │ └──────────────────────────────────────── "(" · punctuation                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │      │        │       └────────────────────────────────────────── Definition · variableName.definition   in DesignFile › PackageDeclaration › Subprogram
+    │      │        └────────────────────────────────────────────────── function · keyword                     in DesignFile › PackageDeclaration › Subprogram
+    │      └─────────────────────────────────────────────────────────── Keyword · keyword                      in DesignFile › PackageDeclaration › Subprogram
+ 74 │   begin
+    │   └───┴─ begin · keyword
+    │          in DesignFile › PackageDeclaration › Subprogram
+ 75 │     return v = (v'range => '0');
+    │     └────┤ │ │ │││└───┤ └┤ └─┤│└─ ";" · punctuation              in DesignFile › PackageDeclaration › Subprogram › Statement
+    │          │ │ │ │││    │  │   │└── ")" · punctuation              in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │ │ │││    │  │   └─── Character · string             in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │ │ │││    │  └─────── "=>" · punctuation             in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │ │ │││    └────────── AttributeName · propertyName   in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList › Attribute
+    │          │ │ │ ││└─────────────── Tick · operator                in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList › Attribute
+    │          │ │ │ │└──────────────── VariableName · variableName    in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │ │ └───────────────── "(" · punctuation              in DesignFile › PackageDeclaration › Subprogram › Statement › ParenList
+    │          │ │ └─────────────────── Operator · operator            in DesignFile › PackageDeclaration › Subprogram › Statement
+    │          │ └───────────────────── VariableName · variableName    in DesignFile › PackageDeclaration › Subprogram › Statement
+    │          └─────────────────────── Keyword · keyword              in DesignFile › PackageDeclaration › Subprogram › Statement
+ 76 │   end;
+    │   └─┤└─ ";" · punctuation   in DesignFile › PackageDeclaration › Subprogram
+    │     └── end · keyword       in DesignFile › PackageDeclaration › Subprogram › End
+ 77 │
+ 78 │   procedure reset (signal p : out packet_t) is
+    │   └───────┤ └───┤ │└────┤ │ │ └─┤ └──────┤│ └┴─ is · keyword                           in DesignFile › PackageDeclaration › Subprogram
+    │           │     │ │     │ │ │   │        │└──── ")" · punctuation                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │           │     │ │     │ │ │   │        └───── VariableName · variableName            in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │           │     │ │     │ │ │   └────────────── Keyword · keyword                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │           │     │ │     │ │ └────────────────── ":" · punctuation                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │           │     │ │     │ └──────────────────── VariableName · variableName            in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │           │     │ │     └────────────────────── Keyword · keyword                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │           │     │ └──────────────────────────── "(" · punctuation                      in DesignFile › PackageDeclaration › Subprogram › ParenList
+    │           │     └────────────────────────────── Definition · variableName.definition   in DesignFile › PackageDeclaration › Subprogram
+    │           └──────────────────────────────────── procedure · keyword                    in DesignFile › PackageDeclaration › Subprogram
+ 79 │   begin
+    │   └───┴─ begin · keyword
+    │          in DesignFile › PackageDeclaration › Subprogram
+ 80 │     p.valid <= '0';
+    │     ││└───┤ └┤ └─┤└─ ";" · punctuation             in DesignFile › PackageDeclaration › Subprogram › Statement
+    │     ││    │  │   └── Character · string            in DesignFile › PackageDeclaration › Subprogram › Statement
+    │     ││    │  └────── Operator · operator           in DesignFile › PackageDeclaration › Subprogram › Statement
+    │     ││    └───────── PropertyName · propertyName   in DesignFile › PackageDeclaration › Subprogram › Statement › Member
+    │     │└────────────── "." · punctuation             in DesignFile › PackageDeclaration › Subprogram › Statement › Member
+    │     └─────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Subprogram › Statement
+ 81 │   end procedure;
+    │   └─┤ └───────┤└─ ";" · punctuation   in DesignFile › PackageDeclaration › Subprogram
+    │     │         └── Keyword · keyword   in DesignFile › PackageDeclaration › Subprogram › End
+    │     └──────────── end · keyword       in DesignFile › PackageDeclaration › Subprogram › End
+ 82 │ end package body util_pkg;
+    │ └─┤ └─────┤ └──┤ └──────┤└─ ";" · punctuation       in DesignFile › PackageDeclaration
+    │   │       │    │        └── LabelName · labelName   in DesignFile › PackageDeclaration › End
+    │   │       │    └─────────── Keyword · keyword       in DesignFile › PackageDeclaration › End
+    │   │       └──────────────── Keyword · keyword       in DesignFile › PackageDeclaration › End
+    │   └──────────────────────── end · keyword           in DesignFile › PackageDeclaration › End
+ 83 │
+ 84 │ package fifo_pkg is
+    │ └─────┤ └──────┤ └┴─ is · keyword
+    │       │        └──── Definition · variableName.definition
+    │       └───────────── package · keyword
+    │                      in DesignFile › PackageDeclaration
+ 85 │   generic (
+    │   └─────┤ └─ "(" · punctuation   in DesignFile › PackageDeclaration › Statement › ParenList
+    │         └─── Keyword · keyword   in DesignFile › PackageDeclaration › Statement
+ 86 │     type element_t;
+    │     └──┤ └───────┤└─ ";" · punctuation
+    │        │         └── VariableName · variableName
+    │        └──────────── Keyword · keyword
+    │                      in DesignFile › PackageDeclaration › Statement › ParenList
+ 87 │     DEPTH : positive;
+    │     └───┤ │ └──────┤└─ ";" · punctuation
+    │         │ │        └── VariableName · variableName
+    │         │ └─────────── ":" · punctuation
+    │         └───────────── VariableName · variableName
+    │                        in DesignFile › PackageDeclaration › Statement › ParenList
+ 88 │     function to_string (x : element_t) return string is <>
+    │     └──────┤ └───────┤ ││ │ └───────┤│ └────┤ └────┤ └┤ └┴─ Operator · operator           in DesignFile › PackageDeclaration › Statement › ParenList
+    │            │         │ ││ │         ││      │      │  └──── Keyword · keyword             in DesignFile › PackageDeclaration › Statement › ParenList
+    │            │         │ ││ │         ││      │      └─────── VariableName · variableName   in DesignFile › PackageDeclaration › Statement › ParenList
+    │            │         │ ││ │         ││      └────────────── Keyword · keyword             in DesignFile › PackageDeclaration › Statement › ParenList
+    │            │         │ ││ │         │└───────────────────── ")" · punctuation             in DesignFile › PackageDeclaration › Statement › ParenList › ParenList
+    │            │         │ ││ │         └────────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Statement › ParenList › ParenList
+    │            │         │ ││ └──────────────────────────────── ":" · punctuation             in DesignFile › PackageDeclaration › Statement › ParenList › ParenList
+    │            │         │ │└────────────────────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Statement › ParenList › ParenList
+    │            │         │ └─────────────────────────────────── "(" · punctuation             in DesignFile › PackageDeclaration › Statement › ParenList › ParenList
+    │            │         └───────────────────────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › Statement › ParenList
+    │            └─────────────────────────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › Statement › ParenList
+ 89 │   );
+    │   │└─ ";" · punctuation   in DesignFile › PackageDeclaration › Statement
+    │   └── ")" · punctuation   in DesignFile › PackageDeclaration › Statement › ParenList
+ 90 │   type storage_t is array (0 to DEPTH - 1) of element_t;
+    │   └──┤ └───────┤ └┤ └───┤ ││ └┤ └───┤ │ ││ └┤ └───────┤└─ ";" · punctuation             in DesignFile › PackageDeclaration › TypeDeclaration
+    │      │         │  │     │ ││  │     │ │ ││  │         └── VariableName · variableName   in DesignFile › PackageDeclaration › TypeDeclaration
+    │      │         │  │     │ ││  │     │ │ ││  └──────────── Keyword · keyword             in DesignFile › PackageDeclaration › TypeDeclaration
+    │      │         │  │     │ ││  │     │ │ │└─────────────── ")" · punctuation             in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │         │  │     │ ││  │     │ │ └──────────────── Number · number               in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │         │  │     │ ││  │     │ └────────────────── Operator · operator           in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │         │  │     │ ││  │     └──────────────────── VariableName · variableName   in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │         │  │     │ ││  └────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │         │  │     │ │└───────────────────────────── Number · number               in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │         │  │     │ └────────────────────────────── "(" · punctuation             in DesignFile › PackageDeclaration › TypeDeclaration › ParenList
+    │      │         │  │     └──────────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › TypeDeclaration
+    │      │         │  └────────────────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › TypeDeclaration
+    │      │         └───────────────────────────────────────── Definition · typeName         in DesignFile › PackageDeclaration › TypeDeclaration
+    │      └─────────────────────────────────────────────────── Keyword · keyword             in DesignFile › PackageDeclaration › TypeDeclaration
+ 91 │ end package;
+    │ └─┤ └─────┤└─ ";" · punctuation   in DesignFile › PackageDeclaration
+    │   │       └── Keyword · keyword   in DesignFile › PackageDeclaration › End
+    │   └────────── end · keyword       in DesignFile › PackageDeclaration › End
+ 92 │
+ 93 │ package int_fifo_pkg is new work.fifo_pkg
+    │ └─────┤ └──────────┤ └┤ └─┤ └──┤│└──────┴─ PropertyName · propertyName            in DesignFile › PackageDeclaration › Member
+    │       │            │  │   │    │└───────── "." · punctuation                      in DesignFile › PackageDeclaration › Member
+    │       │            │  │   │    └────────── VariableName · variableName            in DesignFile › PackageDeclaration
+    │       │            │  │   └─────────────── Keyword · keyword                      in DesignFile › PackageDeclaration
+    │       │            │  └─────────────────── is · keyword                           in DesignFile › PackageDeclaration
+    │       │            └────────────────────── Definition · variableName.definition   in DesignFile › PackageDeclaration
+    │       └─────────────────────────────────── package · keyword                      in DesignFile › PackageDeclaration
+ 94 │   generic map (element_t => integer, DEPTH => 16, to_string => integer'image);
+    │   └─────┤ └─┤ │└───────┤ └┤ └─────┤│ └───┤ └┤ └┤│ └───────┤ └┤ └─────┤│└───┤│└─ ";" · punctuation              in DesignFile › PackageDeclaration
+    │         │   │ │        │  │       ││     │  │  ││         │  │       ││    │└── ")" · punctuation              in DesignFile › PackageDeclaration › ParenList
+    │         │   │ │        │  │       ││     │  │  ││         │  │       ││    └─── AttributeName · propertyName   in DesignFile › PackageDeclaration › ParenList › Attribute
+    │         │   │ │        │  │       ││     │  │  ││         │  │       │└──────── Tick · operator                in DesignFile › PackageDeclaration › ParenList › Attribute
+    │         │   │ │        │  │       ││     │  │  ││         │  │       └───────── VariableName · variableName    in DesignFile › PackageDeclaration › ParenList
+    │         │   │ │        │  │       ││     │  │  ││         │  └───────────────── "=>" · punctuation             in DesignFile › PackageDeclaration › ParenList
+    │         │   │ │        │  │       ││     │  │  ││         └──────────────────── VariableName · variableName    in DesignFile › PackageDeclaration › ParenList
+    │         │   │ │        │  │       ││     │  │  │└────────────────────────────── "," · punctuation              in DesignFile › PackageDeclaration › ParenList
+    │         │   │ │        │  │       ││     │  │  └─────────────────────────────── Number · number                in DesignFile › PackageDeclaration › ParenList
+    │         │   │ │        │  │       ││     │  └────────────────────────────────── "=>" · punctuation             in DesignFile › PackageDeclaration › ParenList
+    │         │   │ │        │  │       ││     └───────────────────────────────────── VariableName · variableName    in DesignFile › PackageDeclaration › ParenList
+    │         │   │ │        │  │       │└─────────────────────────────────────────── "," · punctuation              in DesignFile › PackageDeclaration › ParenList
+    │         │   │ │        │  │       └──────────────────────────────────────────── VariableName · variableName    in DesignFile › PackageDeclaration › ParenList
+    │         │   │ │        │  └──────────────────────────────────────────────────── "=>" · punctuation             in DesignFile › PackageDeclaration › ParenList
+    │         │   │ │        └─────────────────────────────────────────────────────── VariableName · variableName    in DesignFile › PackageDeclaration › ParenList
+    │         │   │ └──────────────────────────────────────────────────────────────── "(" · punctuation              in DesignFile › PackageDeclaration › ParenList
+    │         │   └────────────────────────────────────────────────────────────────── Keyword · keyword              in DesignFile › PackageDeclaration
+    │         └────────────────────────────────────────────────────────────────────── Keyword · keyword              in DesignFile › PackageDeclaration
+ 95 │
+ 96 │ architecture generics of demo is
+    │ └──────────┤ └──────┤ └┤ └──┤ └┴─ is · keyword
+    │            │        │  │    └──── VariableName · variableName
+    │            │        │  └───────── Keyword · keyword
+    │            │        └──────────── Definition · variableName.definition
+    │            └───────────────────── architecture · keyword
+    │                                   in DesignFile › ArchitectureBody
+ 97 │   function generic_max
+    │   └──────┤ └─────────┴─ Definition · variableName.definition
+    │          └───────────── function · keyword
+    │                         in DesignFile › ArchitectureBody › Subprogram
+ 98 │     generic (type t; function ">" (a, b : t) return boolean is <>)
+    │     └─────┤ │└──┤ ││ └──────┤ └─┤ │││ │ │ ││ └────┤ └─────┤ └┤ └┤└─ ")" · punctuation             in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │           │ │   │ ││        │   │ │││ │ │ ││      │       │  │  └── Operator · operator           in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │           │ │   │ ││        │   │ │││ │ │ ││      │       │  └───── Keyword · keyword             in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │           │ │   │ ││        │   │ │││ │ │ ││      │       └──────── VariableName · variableName   in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │           │ │   │ ││        │   │ │││ │ │ ││      └──────────────── Keyword · keyword             in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │           │ │   │ ││        │   │ │││ │ │ │└─────────────────────── ")" · punctuation             in DesignFile › ArchitectureBody › Subprogram › ParenList › ParenList
+    │           │ │   │ ││        │   │ │││ │ │ └──────────────────────── VariableName · variableName   in DesignFile › ArchitectureBody › Subprogram › ParenList › ParenList
+    │           │ │   │ ││        │   │ │││ │ └────────────────────────── ":" · punctuation             in DesignFile › ArchitectureBody › Subprogram › ParenList › ParenList
+    │           │ │   │ ││        │   │ │││ └──────────────────────────── VariableName · variableName   in DesignFile › ArchitectureBody › Subprogram › ParenList › ParenList
+    │           │ │   │ ││        │   │ ││└────────────────────────────── "," · punctuation             in DesignFile › ArchitectureBody › Subprogram › ParenList › ParenList
+    │           │ │   │ ││        │   │ │└─────────────────────────────── VariableName · variableName   in DesignFile › ArchitectureBody › Subprogram › ParenList › ParenList
+    │           │ │   │ ││        │   │ └──────────────────────────────── "(" · punctuation             in DesignFile › ArchitectureBody › Subprogram › ParenList › ParenList
+    │           │ │   │ ││        │   └────────────────────────────────── String · string               in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │           │ │   │ ││        └────────────────────────────────────── Keyword · keyword             in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │           │ │   │ │└─────────────────────────────────────────────── ";" · punctuation             in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │           │ │   │ └──────────────────────────────────────────────── VariableName · variableName   in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │           │ │   └────────────────────────────────────────────────── Keyword · keyword             in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │           │ └────────────────────────────────────────────────────── "(" · punctuation             in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │           └──────────────────────────────────────────────────────── Keyword · keyword             in DesignFile › ArchitectureBody › Subprogram
+ 99 │     parameter (a, b : t) return t is
+    │     └───────┤ │││ │ │ ││ └────┤ │ └┴─ is · keyword                  in DesignFile › ArchitectureBody › Subprogram
+    │             │ │││ │ │ ││      │ └──── VariableName · variableName   in DesignFile › ArchitectureBody › Subprogram
+    │             │ │││ │ │ ││      └────── Keyword · keyword             in DesignFile › ArchitectureBody › Subprogram
+    │             │ │││ │ │ │└───────────── ")" · punctuation             in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │             │ │││ │ │ └────────────── VariableName · variableName   in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │             │ │││ │ └──────────────── ":" · punctuation             in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │             │ │││ └────────────────── VariableName · variableName   in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │             │ ││└──────────────────── "," · punctuation             in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │             │ │└───────────────────── VariableName · variableName   in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │             │ └────────────────────── "(" · punctuation             in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │             └──────────────────────── Keyword · keyword             in DesignFile › ArchitectureBody › Subprogram
+100 │   begin
+    │   └───┴─ begin · keyword
+    │          in DesignFile › ArchitectureBody › Subprogram
+101 │     if a > b then
+    │     └┤ │ │ │ └──┴─ then · keyword
+    │      │ │ │ └────── VariableName · variableName
+    │      │ │ └──────── Operator · operator
+    │      │ └────────── VariableName · variableName
+    │      └──────────── if · keyword
+    │                    in DesignFile › ArchitectureBody › Subprogram › IfStatement
+102 │       return a;
+    │       └────┤ │└─ ";" · punctuation
+    │            │ └── VariableName · variableName
+    │            └──── Keyword · keyword
+    │                  in DesignFile › ArchitectureBody › Subprogram › IfStatement › Statement
+103 │     else
+    │     └──┴─ else · keyword
+    │           in DesignFile › ArchitectureBody › Subprogram › IfStatement › ElseClause
+104 │       return b;
+    │       └────┤ │└─ ";" · punctuation
+    │            │ └── VariableName · variableName
+    │            └──── Keyword · keyword
+    │                  in DesignFile › ArchitectureBody › Subprogram › IfStatement › Statement
+105 │     end if;
+    │     └─┤ └┤└─ ";" · punctuation   in DesignFile › ArchitectureBody › Subprogram › IfStatement
+    │       │  └── Keyword · keyword   in DesignFile › ArchitectureBody › Subprogram › IfStatement › End
+    │       └───── end · keyword       in DesignFile › ArchitectureBody › Subprogram › IfStatement › End
+106 │   end function generic_max;
+    │   └─┤ └──────┤ └─────────┤└─ ";" · punctuation       in DesignFile › ArchitectureBody › Subprogram
+    │     │        │           └── LabelName · labelName   in DesignFile › ArchitectureBody › Subprogram › End
+    │     │        └────────────── Keyword · keyword       in DesignFile › ArchitectureBody › Subprogram › End
+    │     └─────────────────────── end · keyword           in DesignFile › ArchitectureBody › Subprogram › End
+107 │
+108 │   function int_max is new generic_max generic map (t => integer);
+    │   └──────┤ └─────┤ └┤ └─┤ └─────────┤ └─────┤ └─┤ ││ └┤ └─────┤│└─ ";" · punctuation                      in DesignFile › ArchitectureBody › Subprogram
+    │          │       │  │   │           │       │   │ ││  │       │└── ")" · punctuation                      in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │          │       │  │   │           │       │   │ ││  │       └─── VariableName · variableName            in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │          │       │  │   │           │       │   │ ││  └─────────── "=>" · punctuation                     in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │          │       │  │   │           │       │   │ │└────────────── VariableName · variableName            in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │          │       │  │   │           │       │   │ └─────────────── "(" · punctuation                      in DesignFile › ArchitectureBody › Subprogram › ParenList
+    │          │       │  │   │           │       │   └───────────────── Keyword · keyword                      in DesignFile › ArchitectureBody › Subprogram
+    │          │       │  │   │           │       └───────────────────── Keyword · keyword                      in DesignFile › ArchitectureBody › Subprogram
+    │          │       │  │   │           └───────────────────────────── VariableName · variableName            in DesignFile › ArchitectureBody › Subprogram
+    │          │       │  │   └───────────────────────────────────────── Keyword · keyword                      in DesignFile › ArchitectureBody › Subprogram
+    │          │       │  └───────────────────────────────────────────── is · keyword                           in DesignFile › ArchitectureBody › Subprogram
+    │          │       └──────────────────────────────────────────────── Definition · variableName.definition   in DesignFile › ArchitectureBody › Subprogram
+    │          └──────────────────────────────────────────────────────── function · keyword                     in DesignFile › ArchitectureBody › Subprogram
+109 │ begin
+    │ └───┴─ begin · keyword
+    │        in DesignFile › ArchitectureBody
+110 │ end architecture generics;
+    │ └─┤ └──────────┤ └──────┤└─ ";" · punctuation       in DesignFile › ArchitectureBody
+    │   │            │        └── LabelName · labelName   in DesignFile › ArchitectureBody › End
+    │   │            └─────────── Keyword · keyword       in DesignFile › ArchitectureBody › End
+    │   └──────────────────────── end · keyword           in DesignFile › ArchitectureBody › End

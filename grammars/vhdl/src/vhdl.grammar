@@ -1,0 +1,180 @@
+@precedence { sensitivity }
+
+@top DesignFile { item* }
+
+@skip { space | LineComment | BlockComment }
+
+item {
+  EntityDeclaration | ArchitectureBody | PackageDeclaration | ConfigurationDeclaration |
+  ContextDeclaration | ContextReference | Subprogram | ComponentDeclaration |
+  TypeDeclaration | SubtypeDeclaration | ObjectDeclaration | AliasDeclaration | UseClause |
+  ElsifClause | ElseClause | WhenClause | beginKw | EndFor | AlternativeEnd |
+  Label? labelled
+}
+
+labelled {
+  ProcessStatement | BlockStatement | IfStatement | CaseStatement | LoopStatement |
+  ForStatement | Statement
+}
+
+EntityDeclaration { entityKw Definition isKw item* End ";" }
+
+ArchitectureBody { architectureKw Definition atom* isKw item* End ";" }
+
+PackageDeclaration {
+  packageKw bodyKw? Definition isKw (newKw atom* ";" | item* End ";")
+}
+
+ConfigurationDeclaration {
+  configurationKw Definition atom* isKw (configurationItem | Statement)* End ";"
+}
+configurationItem { UseClause | BlockConfiguration }
+BlockConfiguration { forKw atom* ";"? configurationItem* EndFor }
+
+ContextDeclaration { contextKw Definition isKw item* End ";" }
+ContextReference { contextKw VariableName atom* ";" }
+
+Subprogram {
+  pureKw? (functionKw | procedureKw) (Definition | String) atom*
+  (";" | isKw (newKw atom* ";" | item* End ";"))
+}
+
+ProcessStatement { postponedKw? processKw (!sensitivity ParenList)? isKw? item* End ";" }
+
+BlockStatement { blockKw (!sensitivity ParenList)? isKw? item* End ";" }
+
+IfStatement { ifKw atom* (thenKw | generateKw) item* End ";" }
+ElsifClause { elsifKw atom* (thenKw | generateKw) }
+ElseClause { elseKw (alternativeLabel ":")? generateKw? }
+
+CaseStatement { caseKw atom* (isKw | generateKw) item* End ";" }
+WhenClause { whenKw atom* "=>" }
+
+LoopStatement { (whileKw atom*)? loopKw item* End ";" }
+
+ForStatement {
+  forKw atom* (loopKw item* End ";" | generateKw item* End ";" | useKw atom* ";" | ";")
+}
+
+ComponentDeclaration { componentKw Definition isKw? item* End ";" }
+
+TypeDeclaration { typeKw Definition atom* (RecordType | ProtectedType | PhysicalUnits)? ";" }
+RecordType { recordKw RecordElement* End }
+RecordElement { Definition ("," Definition)* ":" atom* ";" }
+ProtectedType { protectedKw bodyKw? item* End }
+PhysicalUnits { unitsKw item* End }
+
+SubtypeDeclaration { subtypeKw Definition atom* ";" }
+
+ObjectDeclaration { objectKw objectKw? Definition ("," Definition)* ":" atom* ";" }
+
+AliasDeclaration { aliasKw (Definition | String | Character) atom* ";" }
+
+UseClause { useKw atom* ";" }
+
+Label { labelName ":" }
+
+End { endKw Keyword* Operator? (endLabel | String)? }
+EndFor { endForKw Keyword endLabel? ";" }
+AlternativeEnd { alternativeEndKw endLabel? ";" }
+endLabel[@name=LabelName] { identifier }
+
+Statement { atom+ ";" }
+
+atom {
+  VariableName | Member | Attribute | ParenList | BracketList | Number | String | BitString |
+  Character | Keyword | Operator | BraceList | "," | ":"
+}
+
+VariableName { identifier }
+Definition { identifier }
+PropertyName { identifier }
+
+Member { "." (PropertyName | Keyword | String | Character) }
+Attribute { Tick (AttributeName | ParenList) }
+
+ParenList { "(" (atom | ";" | "=>")* ")" }
+BracketList { "[" (atom | ";")* "]" }
+BraceList { "{" (atom | ";")* "}" }
+
+@context nesting from "./nesting.ts"
+
+@external tokens words from "./tokens.ts" {
+  identifier,
+  labelName[@name=LabelName],
+  alternativeLabel[@name=LabelName],
+  AttributeName,
+  Keyword,
+  BitString,
+  Character,
+  Tick,
+  entityKw[@name=entity],
+  architectureKw[@name=architecture],
+  packageKw[@name=package],
+  bodyKw[@name=Keyword],
+  configurationKw[@name=configuration],
+  contextKw[@name=context],
+  functionKw[@name=function],
+  procedureKw[@name=procedure],
+  pureKw[@name=Keyword],
+  processKw[@name=process],
+  postponedKw[@name=Keyword],
+  blockKw[@name=block],
+  ifKw[@name=if],
+  thenKw[@name=then],
+  elsifKw[@name=elsif],
+  elseKw[@name=else],
+  caseKw[@name=case],
+  whenKw[@name=when],
+  loopKw[@name=loop],
+  whileKw[@name=while],
+  forKw[@name=for],
+  generateKw[@name=generate],
+  componentKw[@name=component],
+  recordKw[@name=record],
+  protectedKw[@name=protected],
+  unitsKw[@name=units],
+  beginKw[@name=begin],
+  endKw[@name=end],
+  endForKw[@name=end],
+  alternativeEndKw[@name=end],
+  isKw[@name=is],
+  newKw[@name=Keyword],
+  useKw[@name=Keyword],
+  typeKw[@name=Keyword],
+  subtypeKw[@name=Keyword],
+  objectKw[@name=Keyword],
+  aliasKw[@name=Keyword]
+}
+
+@tokens {
+  space { $[ \t\n\r\u{B}\u{C}\u{A0}\u{FEFF}]+ }
+  LineComment { "--" ![\n\r]* }
+  BlockComment { "/*" blockCommentRest }
+  blockCommentRest { ![*] blockCommentRest | "*" blockCommentAfterStar }
+  blockCommentAfterStar { "/" | "*" blockCommentAfterStar | ![/*] blockCommentRest }
+
+  digits { @digit ("_"? @digit)* }
+  basedDigits { $[0-9a-zA-Z] ("_"? $[0-9a-zA-Z])* }
+  exponent { $[eE] $[+\-]? digits }
+  Number {
+    digits ("." digits)? exponent? |
+    digits "#" basedDigits ("." basedDigits)? "#" exponent?
+  }
+
+  String { '"' (!["\n\r] | '""')* '"' }
+
+  Operator {
+    "**" | "*" | "/" | "+" | "-" | "&" | "=" | "/=" | "<" | "<=" | ">" | ">=" |
+    "?=" | "?/=" | "?<" | "?<=" | "?>" | "?>=" | "??" | ":=" | "<>" | "|" | "!" | "?" |
+    "@" | "^" | "<<" | ">>" | "->" | "|->" | "|=>" | "<->"
+  }
+
+  "(" ")" "[" "]" "{" "}" "," ";" ":" "." "=>"
+
+  @precedence { LineComment, BlockComment, "=>", Operator, ":" }
+}
+
+@external propSource vhdlHighlighting from "./highlight.ts"
+
+@detectDelim
