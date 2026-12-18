@@ -67,6 +67,14 @@ function countBack(text: string, at: number, chars: string, min: number): number
   return n
 }
 
+function hasOpenBracket(text: string, from: number, to: number): boolean {
+  for (let i = to - 1; i > from; i--) {
+    if (text[i] === '[') return true
+    if (text[i] === ']') return false
+  }
+  return false
+}
+
 export function preprocess(text: string): Doc {
   const events = new Map<number, Event>()
   const elementEnds = new Map<number, number>()
@@ -259,6 +267,15 @@ export function preprocess(text: string): Doc {
         const index = span(i, closeEnd, parent, wiki ? tagEnd + 1 : -1, wiki ? closeStart : -1)
         if (!wiki && closeStart > tagEnd + 1) event(tagEnd + 1, closeStart, terms.RawText)
         if (wiki) scan(tagEnd + 1, closeStart, index)
+        if (name === 'poem') {
+          for (
+            let at = text.indexOf('\n', tagEnd + 1);
+            at >= 0 && at < closeStart;
+            at = text.indexOf('\n', at + 1)
+          ) {
+            doc.noPre.add(at + 1)
+          }
+        }
         event(closeStart, closeStart + 2, terms.extCloseStart)
         event(closeStart + 2, closeStart + 2 + name.length, terms.TagName)
         event(closeStart + 2 + name.length, closeEnd, terms.EndTag)
@@ -287,6 +304,13 @@ export function preprocess(text: string): Doc {
           continue
         }
         const open = piece.start + piece.count - matching
+        if (
+          char === ']' &&
+          text[i + 2] === ']' &&
+          hasOpenBracket(text, piece.pipes.at(-1) ?? open + 1, i)
+        ) {
+          i++
+        }
         const end = i + matching
         piece.matched = true
         if (char === ']') {

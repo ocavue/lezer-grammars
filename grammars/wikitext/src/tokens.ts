@@ -2,7 +2,7 @@ import { ExternalTokenizer, type InputStream, type Stack } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import { KIND, preprocess, type Doc } from './preprocess.ts'
-import { NBSP } from './unicode.ts'
+import { NBSP, REPLACEMENT } from './unicode.ts'
 import { FUNCTIONS, HTML_TAGS, MODIFIERS, PROTOCOL, REDIRECT, VARIABLES } from './words.ts'
 
 interface Line {
@@ -20,40 +20,83 @@ interface State {
   lines: Map<number, Line>
   failFrom: number
   failTo: number
+  froms: number[] | null
+  starts: number[]
 }
 
 const states = new WeakMap<InputStream, State>()
 
-function read(input: InputStream): string {
-  const chunks: string[] = []
-  let codes: number[] = []
-  for (let offset = -input.pos; ; offset++) {
-    const code = input.peek(offset)
-    if (code < 0) break
-    codes.push(code)
-    if (codes.length === 4096) {
-      chunks.push(String.fromCharCode(...codes))
-      codes = []
-    }
-  }
-  chunks.push(String.fromCharCode(...codes))
-  return chunks.join('')
+interface Range {
+  from: number
+  to: number
+}
+
+interface RangedInput {
+  ranges: readonly Range[]
+  read: (from: number, to: number) => string
+}
+
+interface Output {
+  acceptTokenTo: (term: number, end: number) => void
 }
 
 function stateOf(input: InputStream): State {
   let state = states.get(input)
   if (!state) {
-    state = { doc: preprocess(read(input)), lines: new Map(), failFrom: -1, failTo: -1 }
+    const stream = input as unknown as RangedInput
+    const ranges = stream.ranges
+    const froms: number[] = []
+    const starts: number[] = []
+    let text = ''
+    for (const range of ranges) {
+      froms.push(range.from)
+      starts.push(text.length)
+      text += stream.read(range.from, range.to)
+    }
+    const shifted = ranges.length > 1 || ranges[0].from !== 0
+    state = {
+      doc: preprocess(text),
+      lines: new Map(),
+      failFrom: -1,
+      failTo: -1,
+      froms: shifted ? froms : null,
+      starts,
+    }
     states.set(input, state)
   }
   return state
+}
+
+function search(values: number[], value: number): number {
+  let low = 0
+  let high = values.length
+  while (low < high) {
+    const mid = (low + high) >> 1
+    if (values[mid] <= value) low = mid + 1
+    else high = mid
+  }
+  return Math.max(0, low - 1)
+}
+
+function toLocal(state: State, pos: number): number {
+  const froms = state.froms
+  if (!froms) return pos
+  const i = search(froms, pos)
+  return state.starts[i] + Math.max(0, pos - froms[i])
+}
+
+function toDocument(state: State, pos: number): number {
+  const froms = state.froms
+  if (!froms) return pos
+  const i = search(state.starts, pos)
+  return froms[i] + pos - state.starts[i]
 }
 
 const TEXT_TERMS = [terms.text, terms.BoldText, terms.ItalicText, terms.BoldItalicText]
 const SPACE = /[ \t]*/y
 const ENTITY = /&(?:[a-z][a-z\d]*|#\d+|#x[\da-f]+);/iy
 const SWITCH = /__[A-Z\p{Lo}][A-Z\p{Lo}\d_]*?__/uy
-const URL_CHARS = /[^\s[\]<>"\u{FFFD}]*/uy
+const URL_CHARS = new RegExp(`[^\\s[\\]<>"${REPLACEMENT}]*`, 'uy')
 const HTML_TAG = /<(\/?)([a-z][a-z\d]*)(?=[\s/>])/iy
 const NAME_WORD = /\s*(#[^\s:|{}<>[\]]+|[a-z][a-z\d]*)\s*(?=:)/iy
 const MODIFIER = /\s*([a-z]+)\s*:/iy
@@ -272,13 +315,7 @@ const CELL_TERMS = [
   [terms.HeaderMark, terms.headerMarkAttrs],
 ]
 
-function emitCell(
-  input: InputStream,
-  stack: Stack,
-  doc: Doc,
-  markEnd: number,
-  kind: number,
-): boolean {
+function emitCell(input: Output, stack: Stack, doc: Doc, markEnd: number, kind: number): boolean {
   const [plain, withAttrs] = CELL_TERMS[kind]
   if (!stack.canShift(plain)) return false
   const pipe = cellAttrPipe(doc, markEnd, kind === 2)
@@ -287,7 +324,7 @@ function emitCell(
   return true
 }
 
-function lineStartToken(input: InputStream, stack: Stack, doc: Doc, pos: number): boolean {
+function lineStartToken(input: Output, stack: Stack, doc: Doc, pos: number): boolean {
   const text = doc.text
   if (pos === 0) {
     REDIRECT.lastIndex = 0
@@ -428,7 +465,7 @@ function textEnd(doc: Doc, line: Line, pos: number): number {
   return end
 }
 
-function inline(input: InputStream, stack: Stack, state: State, pos: number): void {
+function inline(input: Output, stack: Stack, state: State, pos: number): void {
   const doc = state.doc
   const text = doc.text
   const char = text[pos]
@@ -502,7 +539,7 @@ function inline(input: InputStream, stack: Stack, state: State, pos: number): vo
   if (end > pos) input.acceptTokenTo(TEXT_TERMS[mark > 0 ? line.states[mark - 1] : 0], end)
 }
 
-function structural(input: InputStream, stack: Stack, state: State, pos: number): boolean {
+function structural(input: Output, stack: Stack, state: State, pos: number): boolean {
   const doc = state.doc
   const text = doc.text
   const char = text[pos]
@@ -531,6 +568,20 @@ function structural(input: InputStream, stack: Stack, state: State, pos: number)
       if (lineAt(state, pos).colon !== pos || !stack.canShift(terms.DefinitionMark)) return false
       input.acceptTokenTo(terms.DefinitionMark, pos + 1)
       return true
+    case ' ':
+    case '\t': {
+      let end = pos
+      while (text[end] === ' ' || text[end] === '\t') end++
+      if (
+        !text.startsWith('{|', end) ||
+        !/^:+$/.test(text.slice(text.lastIndexOf('\n', pos - 1) + 1, pos)) ||
+        !stack.canShift(terms.TableStart)
+      ) {
+        return false
+      }
+      input.acceptTokenTo(terms.TableStart, end + 2)
+      return true
+    }
     case '{':
       if (
         text[pos + 1] !== '|' ||
@@ -545,7 +596,7 @@ function structural(input: InputStream, stack: Stack, state: State, pos: number)
   return false
 }
 
-function name(input: InputStream, stack: Stack, doc: Doc, pos: number): void {
+function name(input: Output, stack: Stack, doc: Doc, pos: number): void {
   const text = doc.text
   const end = nextStop(doc, pos)
   if (doc.nameStarts.has(pos)) {
@@ -589,7 +640,7 @@ function name(input: InputStream, stack: Stack, doc: Doc, pos: number): void {
   input.acceptTokenTo(terms.nameText, end)
 }
 
-function url(input: InputStream, stack: Stack, doc: Doc, pos: number): void {
+function url(input: Output, stack: Stack, doc: Doc, pos: number): void {
   const text = doc.text
   const char = text[pos]
   if (char === ']' && stack.canShift(terms.ExtLinkClose)) {
@@ -629,7 +680,7 @@ const QUOTES = [
   ["'", terms.singleQuotedText, terms.singleQuote],
 ] as const
 
-function attribute(input: InputStream, stack: Stack, doc: Doc, pos: number): void {
+function attribute(input: Output, stack: Stack, doc: Doc, pos: number): void {
   const text = doc.text
   const char = text[pos]
   for (const [quote, inner, mark] of QUOTES) {
@@ -699,7 +750,10 @@ export const wiki: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     const state = stateOf(input)
     const doc = state.doc
-    const pos = input.pos
+    const pos = toLocal(state, input.pos)
+    const output: Output = state.froms
+      ? { acceptTokenTo: (term, end) => input.acceptTokenTo(term, toDocument(state, end)) }
+      : input
     if (pos >= doc.text.length) {
       if (stack.canShift(terms.TableEnd)) input.acceptToken(terms.TableEnd, 0)
       return
@@ -707,24 +761,24 @@ export const wiki: ExternalTokenizer = new ExternalTokenizer(
     const event = doc.events.get(pos)
     if (event) {
       if (stack.canShift(event.term)) {
-        input.acceptTokenTo(event.term, event.end)
+        output.acceptTokenTo(event.term, event.end)
         return
       }
       if (event.hard) {
         if (stack.canShift(terms.TableEnd)) input.acceptToken(terms.TableEnd, 0)
-        else input.acceptTokenTo(event.term, event.end)
+        else output.acceptTokenTo(event.term, event.end)
         return
       }
     }
-    if (structural(input, stack, state, pos)) return
-    if (stack.canShift(terms.text)) inline(input, stack, state, pos)
-    else if (stack.canShift(terms.nameText)) name(input, stack, doc, pos)
+    if (structural(output, stack, state, pos)) return
+    if (stack.canShift(terms.text)) inline(output, stack, state, pos)
+    else if (stack.canShift(terms.nameText)) name(output, stack, doc, pos)
     else if (stack.canShift(terms.TagName)) {
       let end = pos
       while (/[a-z\d]/i.test(doc.text[end] ?? '')) end++
-      if (end > pos) input.acceptTokenTo(terms.TagName, end)
-    } else if (stack.canShift(terms.linkUrl)) url(input, stack, doc, pos)
-    else attribute(input, stack, doc, pos)
+      if (end > pos) output.acceptTokenTo(terms.TagName, end)
+    } else if (stack.canShift(terms.linkUrl)) url(output, stack, doc, pos)
+    else attribute(output, stack, doc, pos)
   },
   { contextual: true },
 )
