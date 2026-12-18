@@ -394,7 +394,7 @@ function isFenceAt(input: InputStream, offset: number): boolean {
 export const frontmatterTokens: ExternalTokenizer = new ExternalTokenizer(
   (input, stack) => {
     if (stack.canShift(terms.frontmatterStart)) {
-      if (input.pos !== 0) return
+      if (input.peek(-1) >= 0) return
       let offset = 0
       while (isSpace(peek(input, offset))) offset++
       if (isFenceAt(input, offset)) input.acceptToken(terms.frontmatterStart, offset + 3)
