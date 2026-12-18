@@ -119,6 +119,10 @@ const header = /^(:{2,}|#)([a-z][\w-]*)(?:\[(.*?)\])?(?=\{|\s*$)/i
 const close = /^:{2,}\s*$/
 const divider = /^---\s*$/
 
+interface RangedContext {
+  ranges: readonly { from: number }[]
+}
+
 function metadata(cx: BlockContext, line: Line) {
   const from = cx.lineStart + line.pos
   const children = [cx.elt('MetaMark', from, from + 3)]
@@ -137,7 +141,11 @@ function metadata(cx: BlockContext, line: Line) {
 function block(cx: BlockContext, line: Line): boolean {
   const text = line.text.slice(line.pos)
   const from = cx.lineStart + line.pos
-  if (from === 0 && divider.test(text) && /^\s*[\w.-]+\s*:/.test(cx.peekLine())) {
+  if (
+    from === (cx as unknown as RangedContext).ranges[0].from &&
+    divider.test(text) &&
+    /^\s*[\w.-]+\s*:/.test(cx.peekLine())
+  ) {
     metadata(cx, line)
     return true
   }

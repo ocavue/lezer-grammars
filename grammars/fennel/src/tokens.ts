@@ -38,7 +38,7 @@ export const hashToken: ExternalTokenizer = new ExternalTokenizer((input) => {
   if (peek(input, 0) !== HASH) return
   const next = peek(input, 1)
   if (hashEnds.has(next)) return
-  if (next === BANG && input.pos === 0) return
+  if (next === BANG && input.peek(-1) < 0) return
   input.acceptToken(terms.hashPrefix, 1)
 })
 

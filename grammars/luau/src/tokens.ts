@@ -52,7 +52,7 @@ function readLine(input: InputStream): void {
 }
 
 export const comments: ExternalTokenizer = new ExternalTokenizer((input) => {
-  if (input.pos === 0 && peek(input, 0) === HASH) {
+  if (input.peek(-1) < 0 && peek(input, 0) === HASH) {
     readLine(input)
     input.acceptToken(terms.LineComment)
     return

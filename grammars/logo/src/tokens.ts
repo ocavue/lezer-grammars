@@ -103,7 +103,9 @@ export const words: ExternalTokenizer = new ExternalTokenizer(
     }
     if (
       first === SEMICOLON ||
-      (first === HASH && input.peek(1) === BANG && (input.pos === 0 || lineBreak(input.peek(-1))))
+      (first === HASH &&
+        input.peek(1) === BANG &&
+        (input.peek(-1) < 0 || lineBreak(input.peek(-1))))
     ) {
       let end = commentEnd(input, 0)
       if (input.peek(end - 1) === TILDE && lineBreak(input.peek(end))) end--

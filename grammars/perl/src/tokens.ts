@@ -215,7 +215,7 @@ export const perlTokens: ExternalTokenizer = new ExternalTokenizer(
     const c = ch(input),
       next = ch(input, 1)
     if (!c) return
-    const bol = input.pos === 0 || ch(input, -1) === LF
+    const bol = input.peek(-1) < 0 || ch(input, -1) === LF
     if (bol && pending.length > 0) return body(input, pending[0])
     if (bol && c === '=' && /[a-z]/i.test(next)) {
       let i = 0
