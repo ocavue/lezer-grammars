@@ -217,6 +217,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/r`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/r)
 - [`@lezer-grammars/racket`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/racket)
 - [`@lezer-grammars/raku`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/raku)
+- [`@lezer-grammars/razor`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/razor)
 - [`@lezer-grammars/rbs`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/rbs)
 - [`@lezer-grammars/reg`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/reg)
 - [`@lezer-grammars/regex`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/regex)

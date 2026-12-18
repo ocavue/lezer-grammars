@@ -1,0 +1,85 @@
+ 1 │ @{
+   │ │└─ "{" · punctuation   in Document › Body › CodeBlock › Block
+   │ └── "@" · meta          in Document › Body › CodeBlock
+ 2 │     var plain = "a \"quoted\" word and a brace } and @x";
+   │ └───────────────────────────────────────────────────────┴─ Code
+   │                                                            in Document › Body › CodeBlock › Block
+ 3 │     var verbatim = @"C:\dir\ and ""quotes"" and a brace }
+   │ └───────────────────────────────────────────────────────┴─ Code
+   │                                                            in Document › Body › CodeBlock › Block
+ 4 │         on two lines";
+   │ └────────────────────┴─ Code
+   │                         in Document › Body › CodeBlock › Block
+ 5 │     var interpolated = $"Hello {name}, {(ok ? "yes" : "no")} and {{braces}}";
+   │ └───────────────────────────────────────────────────────────────────────────┴─ Code
+   │                                                                                in Document › Body › CodeBlock › Block
+ 6 │     var both = $@"C:\{name}\ and ""quotes""";
+   │ └───────────────────────────────────────────┴─ Code
+   │                                                in Document › Body › CodeBlock › Block
+ 7 │     var other = @$"C:\{name}\";
+   │ └─────────────────────────────┴─ Code
+   │                                  in Document › Body › CodeBlock › Block
+ 8 │     var raw = """
+   │ └───────────────┴─ Code
+   │                    in Document › Body › CodeBlock › Block
+ 9 │         A raw string with "quotes", a brace } and a tag <p>
+   │ └─────────────────────────────────────────────────────────┴─ Code
+   │                                                              in Document › Body › CodeBlock › Block
+10 │         """;
+   │ └──────────┴─ Code
+   │               in Document › Body › CodeBlock › Block
+11 │     var rawInterpolated = $$"""
+   │ └─────────────────────────────┴─ Code
+   │                                  in Document › Body › CodeBlock › Block
+12 │         {{name}} and {single} braces
+   │ └──────────────────────────────────┴─ Code
+   │                                       in Document › Body › CodeBlock › Block
+13 │         """;
+   │ └──────────┴─ Code
+   │               in Document › Body › CodeBlock › Block
+14 │     var letter = '"';
+   │ └───────────────────┴─ Code
+   │                        in Document › Body › CodeBlock › Block
+15 │     var escaped = '\'';
+   │ └─────────────────────┴─ Code
+   │                          in Document › Body › CodeBlock › Block
+16 │     var unicode = '\u0041';
+   │ └─────────────────────────┴─ Code
+   │                              in Document › Body › CodeBlock › Block
+17 │     <p>@plain</p>
+   │ └──┤└─┤│└───┤└──┴─ CloseTag · punctuation        in Document › Body › CodeBlock › Block › Element
+   │    │  ││    └───── VariableName · variableName   in Document › Body › CodeBlock › Block › Element › ImplicitExpression › Program
+   │    │  │└────────── "@" · meta                    in Document › Body › CodeBlock › Block › Element › ImplicitExpression
+   │    │  └─────────── OpenTag · punctuation         in Document › Body › CodeBlock › Block › Element
+   │    └────────────── Code                          in Document › Body › CodeBlock › Block
+18 │ }
+   │ └─ "}" · punctuation
+   │    in Document › Body › CodeBlock › Block
+19 │ <p>@string.Format("{0} }", verbatim) @($"{raw.Length}") @(@"a)b")</p>
+   │ └─┤│└────┤│└────┤│└─────┤│ └──────┤││││└┤│└─┤│└────┤││││││└────┤│└──┴─ CloseTag · punctuation        in Document › Body
+   │   ││     ││     ││      ││        │││││ ││  ││     │││││││     │└───── ")" · punctuation             in Document › Body › ExplicitExpression › Program › ParenthesizedExpression
+   │   ││     ││     ││      ││        │││││ ││  ││     │││││││     └────── String · string               in Document › Body › ExplicitExpression › Program › ParenthesizedExpression
+   │   ││     ││     ││      ││        │││││ ││  ││     ││││││└──────────── "(" · punctuation             in Document › Body › ExplicitExpression › Program › ParenthesizedExpression
+   │   ││     ││     ││      ││        │││││ ││  ││     │││││└───────────── "@" · meta                    in Document › Body › ExplicitExpression
+   │   ││     ││     ││      ││        │││││ ││  ││     ││││└────────────── Text                          in Document › Body
+   │   ││     ││     ││      ││        │││││ ││  ││     │││└─────────────── ")" · punctuation             in Document › Body › ExplicitExpression › Program › ParenthesizedExpression
+   │   ││     ││     ││      ││        │││││ ││  ││     ││└──────────────── String · string               in Document › Body › ExplicitExpression › Program › ParenthesizedExpression
+   │   ││     ││     ││      ││        │││││ ││  ││     │└───────────────── "}" · punctuation             in Document › Body › ExplicitExpression › Program › ParenthesizedExpression › String › Interpolation
+   │   ││     ││     ││      ││        │││││ ││  ││     └────────────────── PropertyName · propertyName   in Document › Body › ExplicitExpression › Program › ParenthesizedExpression › String › Interpolation › MemberExpression
+   │   ││     ││     ││      ││        │││││ ││  │└──────────────────────── "." · operator                in Document › Body › ExplicitExpression › Program › ParenthesizedExpression › String › Interpolation › MemberExpression
+   │   ││     ││     ││      ││        │││││ ││  └───────────────────────── VariableName · variableName   in Document › Body › ExplicitExpression › Program › ParenthesizedExpression › String › Interpolation › MemberExpression
+   │   ││     ││     ││      ││        │││││ │└──────────────────────────── "{" · punctuation             in Document › Body › ExplicitExpression › Program › ParenthesizedExpression › String › Interpolation
+   │   ││     ││     ││      ││        │││││ └───────────────────────────── String · string               in Document › Body › ExplicitExpression › Program › ParenthesizedExpression
+   │   ││     ││     ││      ││        ││││└─────────────────────────────── "(" · punctuation             in Document › Body › ExplicitExpression › Program › ParenthesizedExpression
+   │   ││     ││     ││      ││        │││└──────────────────────────────── "@" · meta                    in Document › Body › ExplicitExpression
+   │   ││     ││     ││      ││        ││└───────────────────────────────── Text                          in Document › Body
+   │   ││     ││     ││      ││        │└────────────────────────────────── ")" · punctuation             in Document › Body › ImplicitExpression › Program › CallExpression › ArgumentList
+   │   ││     ││     ││      ││        └─────────────────────────────────── VariableName · variableName   in Document › Body › ImplicitExpression › Program › CallExpression › ArgumentList
+   │   ││     ││     ││      │└──────────────────────────────────────────── "," · punctuation             in Document › Body › ImplicitExpression › Program › CallExpression › ArgumentList
+   │   ││     ││     ││      └───────────────────────────────────────────── String · string               in Document › Body › ImplicitExpression › Program › CallExpression › ArgumentList
+   │   ││     ││     │└──────────────────────────────────────────────────── "(" · punctuation             in Document › Body › ImplicitExpression › Program › CallExpression › ArgumentList
+   │   ││     ││     └───────────────────────────────────────────────────── PropertyName · propertyName   in Document › Body › ImplicitExpression › Program › CallExpression › MemberExpression
+   │   ││     │└─────────────────────────────────────────────────────────── "." · operator                in Document › Body › ImplicitExpression › Program › CallExpression › MemberExpression
+   │   ││     └──────────────────────────────────────────────────────────── string · typeName             in Document › Body › ImplicitExpression › Program › CallExpression › MemberExpression › PredefinedType
+   │   │└────────────────────────────────────────────────────────────────── "@" · meta                    in Document › Body › ImplicitExpression
+   │   └─────────────────────────────────────────────────────────────────── OpenTag · punctuation         in Document › Body
