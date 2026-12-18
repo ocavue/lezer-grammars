@@ -247,6 +247,7 @@ To get every language from one package, install `lezer-grammars` and import from
 - [`@lezer-grammars/surrealql`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/surrealql)
 - [`@lezer-grammars/svelte`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/svelte)
 - [`@lezer-grammars/swift`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/swift)
+- [`@lezer-grammars/system-verilog`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/system-verilog)
 - [`@lezer-grammars/talonscript`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/talonscript)
 - [`@lezer-grammars/tasl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/tasl)
 - [`@lezer-grammars/tcl`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/tcl)
