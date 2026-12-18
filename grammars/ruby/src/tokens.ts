@@ -1,5 +1,6 @@
+import { trackNestingWith, type Nested } from '@lezer-grammars/nesting'
 import type { InputStream, Stack } from '@lezer/lr'
-import { ContextTracker, ExternalTokenizer } from '@lezer/lr'
+import { type ContextTracker, ExternalTokenizer } from '@lezer/lr'
 
 import * as terms from './parser.gen.terms.ts'
 import {
@@ -75,7 +76,7 @@ interface Context {
 const initialContext: Context = { frame: null, heredocs: [], inBody: false }
 
 function getContext(stack: Stack): Context {
-  return stack.context as Context
+  return (stack.context as Nested<Context>).value
 }
 
 function peek(input: InputStream, offset: number): number {
@@ -186,58 +187,69 @@ function dropHeredoc(context: Context): Context {
   return { ...context, heredocs: context.heredocs.slice(1), inBody: false }
 }
 
-export const trackContext: ContextTracker<Context> = new ContextTracker<Context>({
-  start: initialContext,
-  shift: (context, term, stack, input) => {
-    if (startTerms.has(term)) {
-      return { ...context, frame: frameFromStart(input, stack.pos, term, context.frame) }
-    }
-    if (endTerms.has(term)) return { ...context, frame: context.frame?.parent ?? null }
-    if (term === terms.HeredocMarker) {
-      let from = stack.pos - 1
-      while (
-        from > 0 &&
-        !(charAt(input, from) === LESS_THAN && charAt(input, from - 1) === LESS_THAN)
-      )
-        from--
-      const heredoc = readHeredocMarker(input, from - 1, stack.pos)
-      return { ...context, heredocs: [...context.heredocs, heredoc] }
-    }
-    if (term === terms.heredocBodyStart) return { ...context, inBody: true }
-    if (term === terms.HeredocEnd) return dropHeredoc(context)
-    return context
+export const trackContext: ContextTracker<Nested<Context>> = trackNestingWith<Context>(
+  {
+    openers: ['(', '[', '{', '#{'],
+    closers: [')', ']', '}'],
+    recovery: true,
+    emptyTokens: [terms.heredocBodyStart],
   },
-  reuse: (context, node, stack, input) => {
-    const start = stack.pos - node.length
-    node.iterate({
-      enter: ({ type, from, to }) => {
-        if (type.id === terms.HeredocMarker) {
-          context = {
-            ...context,
-            heredocs: [...context.heredocs, readHeredocMarker(input, start + from, start + to)],
-          }
-        } else if (type.id === terms.HeredocEnd) {
-          context = dropHeredoc(context)
-        }
-      },
-    })
-    return context
-  },
-  hash: ({ frame, heredocs, inBody }) => {
-    let hash = inBody ? 1 : 0
-    for (let current = frame; current; current = current.parent) {
-      hash =
-        (hash * 31 + current.close * 4 + (current.interpolate ? 2 : 0) + (current.regex ? 1 : 0)) %
-        0x7fffffff
-    }
-    for (const { name, indent, interpolate } of heredocs) {
-      for (const char of `${indent ? '~' : ''}${interpolate ? '"' : ''}${name}\n`) {
-        hash = (hash * 31 + char.codePointAt(0)!) % 0x7fffffff
+  {
+    start: initialContext,
+    shift: (context, term, stack, input) => {
+      if (startTerms.has(term)) {
+        return { ...context, frame: frameFromStart(input, stack.pos, term, context.frame) }
       }
-    }
-    return hash
+      if (endTerms.has(term)) return { ...context, frame: context.frame?.parent ?? null }
+      if (term === terms.HeredocMarker) {
+        let from = stack.pos - 1
+        while (
+          from > 0 &&
+          !(charAt(input, from) === LESS_THAN && charAt(input, from - 1) === LESS_THAN)
+        )
+          from--
+        const heredoc = readHeredocMarker(input, from - 1, stack.pos)
+        return { ...context, heredocs: [...context.heredocs, heredoc] }
+      }
+      if (term === terms.heredocBodyStart) return { ...context, inBody: true }
+      if (term === terms.HeredocEnd) return dropHeredoc(context)
+      return context
+    },
+    reuse: (context, node, stack, input) => {
+      const start = stack.pos - node.length
+      node.iterate({
+        enter: ({ type, from, to }) => {
+          if (type.id === terms.HeredocMarker) {
+            context = {
+              ...context,
+              heredocs: [...context.heredocs, readHeredocMarker(input, start + from, start + to)],
+            }
+          } else if (type.id === terms.HeredocEnd) {
+            context = dropHeredoc(context)
+          }
+        },
+      })
+      return context
+    },
+    hash: ({ frame, heredocs, inBody }) => {
+      let hash = inBody ? 1 : 0
+      for (let current = frame; current; current = current.parent) {
+        hash =
+          (hash * 31 +
+            current.close * 4 +
+            (current.interpolate ? 2 : 0) +
+            (current.regex ? 1 : 0)) %
+          0x7fffffff
+      }
+      for (const { name, indent, interpolate } of heredocs) {
+        for (const char of `${indent ? '~' : ''}${interpolate ? '"' : ''}${name}\n`) {
+          hash = (hash * 31 + char.codePointAt(0)!) % 0x7fffffff
+        }
+      }
+      return hash
+    },
   },
-})
+)
 
 const contextual = { contextual: true }
 
