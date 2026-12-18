@@ -1,0 +1,33 @@
+@page "/products/{id:int}"
+@model Shop.Pages.ProductModel
+@using System.Globalization
+@using static System.Math
+@using Json = System.Text.Json.JsonSerializer;
+@namespace Shop.Pages
+@inherits Shop.ViewBase<ProductModel>
+@inject IHtmlLocalizer<ProductModel> Localizer
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@removeTagHelper Shop.OldTagHelper, Shop
+@tagHelperPrefix th:
+@attribute [Authorize(Roles = "admin")]
+
+<h1>@Localizer["Title"]</h1>
+
+@section Scripts {
+    <script src="~/js/product.js"></script>
+    <script>
+        if (window.shop) { shop.init(@Model.Id); }
+    </script>
+}
+
+@section Sidebar
+{
+    <aside>{ @Model.Category }</aside>
+}
+
+@functions {
+    private string Price(decimal value)
+    {
+        return value.ToString("C", CultureInfo.CurrentCulture);
+    }
+}

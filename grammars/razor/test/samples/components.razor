@@ -1,0 +1,42 @@
+@typeparam TItem
+
+<CascadingValue Value="this" IsFixed="true">
+    <Grid TItem="Order" Items="@orders" OnSelect="@(order => selected = order)" Dense>
+        <Header>
+            <th>Id</th>
+        </Header>
+        <Row Context="order">
+            <td>@order.Id</td>
+            <td>@order.Total.ToString("C")</td>
+        </Row>
+        <Empty><em>No orders</em></Empty>
+    </Grid>
+</CascadingValue>
+
+<Shop.Widgets.Badge Count="3" />
+<ListView TItem="KeyValuePair<string, int>" Items="pairs" />
+<Virtualize Items="@items" Context="item">
+    <ItemContent><p>@item</p></ItemContent>
+    <Placeholder>...</Placeholder>
+</Virtualize>
+<EditForm Model="@model" OnValidSubmit="@Save">
+    <InputText @bind-Value="model.Name" />
+    <ValidationMessage For="@(() => model.Name)" />
+</EditForm>
+<ErrorBoundary @ref="boundary">
+    <ChildContent>@ChildContent</ChildContent>
+    <ErrorContent Context="error">@error.Message</ErrorContent>
+</ErrorBoundary>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment<TItem>? Row { get; set; }
+
+    private RenderFragment badge = @<span class="badge">new</span>;
+    private RenderFragment<Order> line = order => @<li>@order.Id</li>;
+
+    private RenderFragment Build() => builder =>
+    {
+        <p>From a method</p>
+    };
+}

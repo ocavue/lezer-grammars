@@ -1,0 +1,44 @@
+@page "/todo"
+@using System.Linq
+@inject ILogger<Todo> Logger
+@implements IDisposable
+
+<PageTitle>Todo (@items.Count(item => !item.IsDone))</PageTitle>
+
+@* A small list with a form. *@
+<h1 class="title @(items.Any() ? "busy" : "idle")">Todo</h1>
+
+@if (items.Count == 0)
+{
+    <p><em>Nothing to do. Write to todo@example.com for ideas.</em></p>
+}
+else
+{
+    <ul>
+        @foreach (var item in items)
+        {
+            <li @key="item.Id" class="@(item.IsDone ? "done" : null)">
+                <input type="checkbox" @bind="item.IsDone" />
+                <span>@item.Title</span>
+            </li>
+        }
+    </ul>
+}
+
+<input placeholder="Something to do" @bind="newTitle" @bind:event="oninput" />
+<button @onclick="Add" disabled="@string.IsNullOrWhiteSpace(newTitle)">Add</button>
+
+@code {
+    private readonly List<TodoItem> items = new();
+    private string? newTitle;
+
+    private void Add()
+    {
+        if (string.IsNullOrWhiteSpace(newTitle)) return;
+        items.Add(new TodoItem(items.Count + 1, newTitle));
+        Logger.LogInformation("Added {Title}", newTitle);
+        newTitle = null;
+    }
+
+    public void Dispose() => items.Clear();
+}

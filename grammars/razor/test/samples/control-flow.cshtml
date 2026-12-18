@@ -1,0 +1,89 @@
+@if (Model.Count > 10)
+{
+    <p>Many</p>
+}
+else if (Model.Count > 0) {
+    <p>Some</p>
+}
+else
+{
+    <p>None</p>
+}
+
+@for (var i = 0; i < 3; i++) { <b>@i</b> }
+
+@foreach (var (key, value) in Model.Pairs)
+{
+    <dt>@key</dt>
+    <dd>@value</dd>
+}
+
+@while (queue.Count > 0)
+{
+    var next = queue.Dequeue();
+    <span>@next</span>
+}
+
+@do
+{
+    count--;
+    <i>@count</i>
+} while (count > 0);
+
+@switch (Model.Kind)
+{
+    case Kind.First:
+        <p>First</p>
+        break;
+    case Kind.Second:
+    case Kind.Third:
+        <p>Other</p>
+        break;
+    default:
+        <p>Unknown</p>
+        break;
+}
+
+@using (Html.BeginForm("Save", "Home"))
+{
+    <button type="submit">Save</button>
+}
+
+@try
+{
+    <p>@Model.Load()</p>
+}
+catch (IOException ex) when (ex.Message.Length > 0)
+{
+    <p class="error">@ex.Message</p>
+}
+catch
+{
+    <p class="error">Failed</p>
+}
+finally
+{
+    Model.Close();
+}
+
+@lock (Model.Gate)
+{
+    Model.Count++;
+}
+
+@await foreach (var row in Model.Rows())
+{
+    <tr><td>@row</td></tr>
+}
+
+<p>@if (Model.Ok) { <text>ok</text> } else { <text>bad</text> } done</p>
+
+@if (Model.Ok)
+{
+    <p>ok</p>
+}
+@* the else continues the if *@
+else
+{
+    <p>bad</p>
+}

@@ -1,0 +1,22 @@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+
+<button @onclick="Increment">Count: @count</button>
+<button @onclick="() => count++" @onclick:preventDefault @onclick:stopPropagation="stop">+</button>
+<button @onclick="@(e => Add(e, 2))" @onclick='() => Log("click")'>+2</button>
+<button @onclick=Increment disabled=@disabled>Unquoted</button>
+<input @bind="name" @bind:event="oninput" @bind:after="Search" />
+<input @bind-value="name" @bind-value:format="yyyy-MM-dd" @bind:culture="culture" />
+<input @ref="input" @key="name" @attributes="extra" value="@name" />
+<div class="card @(active ? "active" : "") size-@size" style="width: @(width)px; color: @color">
+    <a href="/items/@item.Id?tab=@tab" title="@item.Title (@item.Count)">@item.Title</a>
+    <a href="mailto:user@example.com" data-at="@@handle">Mail</a>
+</div>
+<p @attributes="extra"
+   class="@Class"
+   @onmouseover="Enter">Many lines</p>
+<Dialog @bind-Visible="open" @bind-Visible:after="Closed" @rendermode="InteractiveServer" />
+
+@code {
+    private int count;
+    private void Increment() => count++;
+}

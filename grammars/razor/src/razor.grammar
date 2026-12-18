@@ -1,0 +1,203 @@
+@top Document { Body }
+
+Body { markupItem* }
+
+markupItem { Text | flatTag | razorItem }
+
+flatTag {
+  OpenTagToken | OpenTag | CloseTag | SelfClosingTagToken | SelfClosingTag | ScriptElement
+}
+
+ScriptElement[@name=Element] { scriptElement }
+
+scriptElement { (ScriptOpenToken | ScriptOpenTag) scriptItem* ScriptCloseTag }
+
+scriptItem { Text | razorItem }
+
+OpenTag { tagStart tagPieces tagEnd }
+
+ScriptOpenTag[@name=OpenTag] { scriptStart tagPieces tagEnd }
+
+SelfClosingTag {
+  tagStart tagPieces selfEnd |
+  voidStart tagPieces (tagEnd | selfEnd) |
+  scriptStart tagPieces selfEnd
+}
+
+tagPieces { tagPiece* }
+
+tagPiece { tagText | AttributeValue | DirectiveAttribute | razorItem }
+
+AttributeValue { quoteOpen attributeItem* quoteClose }
+
+attributeItem { Text | razorItem }
+
+DirectiveAttribute {
+  AttributeName
+  (Is (
+    dirQuoteOpen AttributeCode? dirQuoteClose |
+    AttributeValue |
+    AttributeCode |
+    ImplicitExpression |
+    ExplicitExpression
+  ))?
+}
+
+razorItem {
+  Comment | Escape | ImplicitExpression | ExplicitExpression | CodeBlock | Statement | Directive
+}
+
+Escape { escapeStart escapedAt }
+
+ImplicitExpression { At Expression }
+
+Expression { implicitCode (Parens | Brackets | implicitCode)* }
+
+ExplicitExpression { At Parens }
+
+Parens { (parenOpen | unclosedParenOpen) groupRest }
+
+BlockParens[@name=Parens] { blockParenOpen groupRest }
+
+Brackets { (bracketOpen | unclosedBracketOpen) groupRest }
+
+groupRest {
+  parenCode groupRest |
+  Template groupRest |
+  LineMarkup groupRest |
+  Comment groupRest |
+  parenClose |
+  bracketClose
+}
+
+CodeBlock { At Block }
+
+Block { blockOpen blockItem* blockClose }
+
+blockItem {
+  Code | Block | BlockParens | Element | Text | LineMarkup | Template | Comment |
+  ImplicitExpression | ExplicitExpression | CodeBlock | Statement
+}
+
+Element {
+  (OpenTagToken | OpenTag) elementItem* (CloseTag | missingClose) |
+  SelfClosingTagToken |
+  SelfClosingTag |
+  scriptElement |
+  TextTagOpen elementItem* TextTagClose
+}
+
+elementItem { Text | Element | StrayCloseTag | razorItem }
+
+Template { At Element }
+
+LineMarkup { LineAt lineItem* lineEnd }
+
+lineItem { Text | razorItem }
+
+Statement { At StatementBody }
+
+StatementBody {
+  stmtHead statementBlock ((stmtGap? stmtComment)* stmtMore statementBlock)* |
+  doHead Block doTail?
+}
+
+statementBlock { Block | ImplicitExpression | ExplicitExpression | stmtSimple }
+
+Directive {
+  At (
+    usingCode |
+    DirectiveName directiveArg* |
+    CodeDirectiveName directiveSpace? Block |
+    SectionDirectiveName directiveSpace SectionName directiveSpace? SectionBody
+  )
+}
+
+directiveArg {
+  typeCode | injectCode | typeParamCode | constraintCode | attributeCode | expressionCode |
+  String | Boolean | DirectiveText | directiveSpace | directiveEnd | DirectiveExpression
+}
+
+DirectiveExpression[@name=ExplicitExpression] { directiveAt Parens }
+
+SectionBody { sectionOpen sectionItem* sectionClose }
+
+sectionItem { markupItem | SectionBraces }
+
+SectionBraces { sectionTextOpen sectionItem* sectionTextClose }
+
+@context razorContext from "./tokens.ts"
+
+@external tokens razorTokenizer from "./tokens.ts" {
+  Text,
+  OpenTagToken[@name=OpenTag],
+  CloseTag,
+  StrayCloseTag[@name=CloseTag],
+  SelfClosingTagToken[@name=SelfClosingTag],
+  ScriptOpenToken[@name=OpenTag],
+  ScriptCloseTag[@name=CloseTag],
+  TextTagOpen[@name=TextTag],
+  TextTagClose[@name=TextTag],
+  tagStart[@name=Text],
+  voidStart[@name=Text],
+  scriptStart[@name=Text],
+  tagText[@name=Text],
+  tagEnd[@name=Text],
+  selfEnd[@name=Text],
+  quoteOpen[@name=Text],
+  quoteClose[@name=Text],
+  missingClose,
+  AttributeName,
+  Is,
+  dirQuoteOpen[@name=Quote],
+  dirQuoteClose[@name=Quote],
+  AttributeCode[@name=Code],
+  Comment,
+  escapeStart,
+  escapedAt[@name=Text],
+  At[@name="@"],
+  directiveAt[@name="@"],
+  LineAt[@name="@:"],
+  lineEnd[@name=Text],
+  implicitCode[@name=Code],
+  parenOpen[@name="("],
+  unclosedParenOpen[@name="("],
+  blockParenOpen[@name="("],
+  parenClose[@name=")"],
+  bracketOpen[@name="["],
+  unclosedBracketOpen[@name="["],
+  bracketClose[@name="]"],
+  parenCode[@name=Code],
+  blockOpen[@name="{"],
+  blockClose[@name="}"],
+  Code,
+  stmtHead[@name=Code],
+  stmtMore[@name=Code],
+  stmtGap[@name=Code],
+  stmtComment[@name=Comment],
+  stmtSimple[@name=Code],
+  doHead[@name=Code],
+  doTail[@name=Code],
+  DirectiveName,
+  CodeDirectiveName[@name=DirectiveName],
+  SectionDirectiveName[@name=DirectiveName],
+  usingCode[@name=Code],
+  typeCode[@name=Code],
+  injectCode[@name=Code],
+  typeParamCode[@name=Code],
+  constraintCode[@name=Code],
+  attributeCode[@name=Code],
+  expressionCode[@name=Code],
+  String,
+  Boolean,
+  DirectiveText,
+  SectionName,
+  directiveSpace,
+  directiveEnd[@name=";"],
+  sectionOpen[@name="{"],
+  sectionClose[@name="}"],
+  sectionTextOpen[@name=Text],
+  sectionTextClose[@name=Text]
+}
+
+@external propSource razorHighlighting from "./highlight.ts"
