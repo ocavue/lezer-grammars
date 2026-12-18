@@ -37,7 +37,7 @@ register(
   terms.Keyword,
   'accept_on alias always always_comb always_ff always_latch and assign before bind bins binsof ' +
     'buf bufif0 bufif1 cell cmos const constraint context coverpoint cross deassign default ' +
-    'defparam design dist edge enum eventually expect extends final first_match force forkjoin ' +
+    'defparam design dist edge enum eventually extends final first_match force forkjoin ' +
     'genvar global highz0 highz1 iff ifnone ignore_bins illegal_bins implements implies incdir ' +
     'include initial inout input inside instance intersect large let liblist library local ' +
     'localparam matches medium modport nand negedge nettype new nexttime nmos nor ' +
@@ -67,7 +67,7 @@ register(terms.virtualKw, 'virtual')
 register(terms.withKw, 'with')
 register(terms.waitKw, 'wait')
 register(terms.disableKw, 'disable')
-register(terms.assertionKw, 'assert assume cover restrict')
+register(terms.assertionKw, 'assert assume cover restrict expect')
 register(terms.externKw, 'extern')
 register(terms.pureKw, 'pure')
 register(terms.typedefKw, 'typedef')
