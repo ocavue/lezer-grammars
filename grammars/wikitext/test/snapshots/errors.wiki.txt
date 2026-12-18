@@ -1,0 +1,68 @@
+ 1 │ }} ]] |} }}} unmatched closers
+ 2 │ Text after the closers.
+ 3 │ {{a|b}}} [[c]]] {{{{d}}}}
+   │ └┤│││└┤  └┤│└┤   └─┤│└─┴─ ArgumentClose · punctuation    in Document › Argument
+   │  ││││ │   ││ │     │└──── ArgumentName · variableName2   in Document › Argument
+   │  ││││ │   ││ │     └───── ArgumentOpen · punctuation     in Document › Argument
+   │  ││││ │   ││ └─────────── LinkClose · punctuation        in Document › Wikilink
+   │  ││││ │   │└───────────── LinkTarget · link              in Document › Wikilink
+   │  ││││ │   └────────────── LinkOpen · punctuation         in Document › Wikilink
+   │  ││││ └────────────────── TemplateClose · punctuation    in Document › Template
+   │  │││└──────────────────── Parameter                      in Document › Template
+   │  ││└───────────────────── TemplatePipe · punctuation     in Document › Template
+   │  │└────────────────────── TemplateName · macroName       in Document › Template
+   │  └─────────────────────── TemplateOpen · punctuation     in Document › Template
+ 4 │ Text after extra brackets.
+ 5 │ <span title="unclosed quote>text</span>
+   │ │└──┤ └───┤│└───────┤ └───┤│    └┤└──┤└─ EndTag · punctuation           in Document › CloseTag
+   │ │   │     ││        │     ││     │   └── TagName · typeName             in Document › CloseTag
+   │ │   │     ││        │     ││     └────── StartCloseTag · punctuation    in Document › CloseTag
+   │ │   │     ││        │     │└──────────── EndTag · punctuation           in Document › OpenTag
+   │ │   │     ││        │     └───────────── AttributeName · propertyName   in Document › OpenTag › Attribute
+   │ │   │     ││        └─────────────────── AttributeValue · string        in Document › OpenTag › Attribute
+   │ │   │     │└──────────────────────────── Is · operator                  in Document › OpenTag › Attribute
+   │ │   │     └───────────────────────────── AttributeName · propertyName   in Document › OpenTag › Attribute
+   │ │   └─────────────────────────────────── TagName · typeName             in Document › OpenTag
+   │ └─────────────────────────────────────── StartTag · punctuation         in Document › OpenTag
+ 6 │ Text after the broken attribute.
+ 7 │ [https://example.org unclosed external link
+   │  └─────────────────┴─ URL · url
+   │                       in Document
+ 8 │ Text after the external link.
+ 9 │ == Heading without end
+10 │ Text after the broken heading.
+11 │ '''unbalanced bold
+   │ └─┤└─────────────┴─ BoldText · strong
+   │   └──────────────── QuoteMark · meta
+   │                     in Document
+12 │ Text after the bold line.
+13 │ <ref>unclosed ref
+14 │ Text after the unclosed ref.
+15 │ <b unclosed tag
+16 │ Text after the unclosed tag.
+17 │ {{unclosed template
+18 │ Text after the unclosed template, with {{a closed one}}.
+   │                                        └┤└──────────┤└┴─ TemplateClose · punctuation
+   │                                         │           └─── TemplateName · macroName
+   │                                         └─────────────── TemplateOpen · punctuation
+   │                                                          in Document › Template
+19 │ [[unclosed link
+20 │ Text after the unclosed link, with [[a closed one]].
+   │                                    └┤└──────────┤└┴─ LinkClose · punctuation
+   │                                     │           └─── LinkTarget · link
+   │                                     └─────────────── LinkOpen · punctuation
+   │                                                      in Document › Wikilink
+21 │ {{{unclosed argument
+22 │ Text after the unclosed argument.
+23 │ {| class="wikitable"
+   │ └┤ └───┤│└─────────┴─ AttributeValue · string        in Document › Table › Attribute
+   │  │     │└──────────── Is · operator                  in Document › Table › Attribute
+   │  │     └───────────── AttributeName · propertyName   in Document › Table › Attribute
+   │  └─────────────────── TableStart · punctuation       in Document › Table
+24 │ | cell of a table that is never closed
+   │ └─ CellMark · punctuation
+   │    in Document › Table › TableCell
+25 │ Text after the table.
+26 │ <!-- unclosed comment
+   │ └───────────────────┤└─ TableEnd            in Document › Table
+   │                     └── Comment · comment   in Document › Table › TableCell
