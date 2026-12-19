@@ -9,15 +9,17 @@ function run(command: string, ...args: string[]) {
   return x(command, args, { nodeOptions: { stdio: 'inherit' }, throwOnError: true })
 }
 
-function compareVersions(a: string, b: string): number {
-  const pa = a.split(/[.-]/)
-  const pb = b.split(/[.-]/)
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const sa = pa[i] ?? ''
-    const sb = pb[i] ?? ''
-    const na = Number(sa)
-    const nb = Number(sb)
-    const diff = Number.isNaN(na) || Number.isNaN(nb) ? sa.localeCompare(sb) : na - nb
+function compareVersions(versionA: string, versionB: string): number {
+  const partsA = versionA.split(/[.-]/)
+  const partsB = versionB.split(/[.-]/)
+  const length = Math.max(partsA.length, partsB.length)
+  for (let i = 0; i < length; i++) {
+    const partA = partsA[i] ?? ''
+    const partB = partsB[i] ?? ''
+    const numA = Number(partA)
+    const numB = Number(partB)
+    const isNumeric = Number.isFinite(numA) && Number.isFinite(numB)
+    const diff = isNumeric ? numA - numB : partA.localeCompare(partB)
     if (diff !== 0) {
       return diff
     }
