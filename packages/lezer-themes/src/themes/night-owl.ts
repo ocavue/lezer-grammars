@@ -28,6 +28,7 @@ export const theme: LezerTheme = {
     "escape": {"color": "#F78C6C"},
     "color": {"color": "#7fdbca"},
     "url": {"color": "#ff869a", "fontStyle": 4},
+    "controlKeyword": {"color": "#c792ea", "fontStyle": 1},
     "self": {"color": "#7fdbca"},
     "null": {"color": "#ff5874"},
     "atom": {"color": "#82AAFF"},
@@ -35,10 +36,15 @@ export const theme: LezerTheme = {
     "modifier": {"color": "#c792ea", "fontStyle": 1},
     "operatorKeyword": {"color": "#7fdbca"},
     "moduleKeyword": {"color": "#c792ea", "fontStyle": 1},
+    "function(operator)": {"color": "#c792ea"},
+    "arithmeticOperator": {"color": "#c792ea"},
+    "bitwiseOperator": {"color": "#c792ea"},
+    "compareOperator": {"color": "#c792ea"},
     "derefOperator": {"color": "#c792ea", "fontStyle": 1},
     "logicOperator": {"color": "#c792ea"},
     "updateOperator": {"color": "#c792ea"},
     "definitionOperator": {"color": "#c792ea"},
+    "function(punctuation)": {"color": "#c792ea"},
     "heading": {"color": "#82b1ff"},
     "list": {"color": "#d9f5dd"},
     "quote": {"color": "#697098", "fontStyle": 1},
@@ -58,7 +64,12 @@ export const theme: LezerTheme = {
     "function(variableName)": {"color": "#82AAFF", "fontStyle": 1},
     "special(propertyName)": {"color": "#80CBC4"},
     "function(propertyName)": {"color": "#82AAFF", "fontStyle": 1},
+    "constant(className)": {"color": "#c5e478", "fontStyle": 1},
     "special(brace)": {"color": "#d3423e"},
-    "standard(function(variableName))": {"color": "#c5e478"}
+    "constant(definition(variableName))": {"color": "#82AAFF"},
+    "function(definition(variableName))": {"color": "#82AAFF", "fontStyle": 1},
+    "local(definition(variableName))": {"color": "#c5e478"},
+    "standard(function(variableName))": {"color": "#c5e478"},
+    "special(definition(propertyName))": {"color": "#c5e478"}
   }
 }

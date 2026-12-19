@@ -29,6 +29,8 @@ export const theme: LezerTheme = {
     "self": {"color": "#286983", "fontStyle": 1},
     "null": {"color": "#d7827e"},
     "atom": {"color": "#d7827e"},
+    "function(punctuation)": {"color": "#286983"},
+    "bracket": {"color": "#575279"},
     "heading": {"color": "#56949f", "fontStyle": 2},
     "contentSeparator": {"color": "#797593"},
     "list": {"color": "#797593"},
@@ -43,6 +45,14 @@ export const theme: LezerTheme = {
     "function(variableName)": {"color": "#d7827e", "fontStyle": 1},
     "special(propertyName)": {"color": "#56949f"},
     "function(propertyName)": {"color": "#d7827e", "fontStyle": 1},
-    "standard(function(variableName))": {"color": "#b4637a", "fontStyle": 1}
+    "definition(className)": {"color": "#56949f"},
+    "constant(className)": {"color": "#907aa9", "fontStyle": 1},
+    "special(brace)": {"color": "#797593"},
+    "constant(definition(variableName))": {"color": "#575279", "fontStyle": 1},
+    "function(definition(variableName))": {"color": "#d7827e"},
+    "local(definition(variableName))": {"color": "#575279", "fontStyle": 1},
+    "standard(function(variableName))": {"color": "#b4637a", "fontStyle": 1},
+    "function(definition(propertyName))": {"color": "#d7827e"},
+    "special(definition(propertyName))": {"color": "#d7827e", "fontStyle": 1}
   }
 }

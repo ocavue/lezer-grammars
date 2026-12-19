@@ -29,6 +29,8 @@ export const theme: LezerTheme = {
     "null": {"color": "#ee5d43"},
     "atom": {"color": "#ee5d43"},
     "operatorKeyword": {"color": "#ee5d43"},
+    "function(operator)": {"color": "#c74ded"},
+    "function(punctuation)": {"color": "#c74ded"},
     "heading": {"color": "#ff00aa"},
     "list": {"color": "#FFE66D"},
     "emphasis": {"color": "#c74ded"},
@@ -43,6 +45,9 @@ export const theme: LezerTheme = {
     "standard(typeName)": {"color": "#c74ded"},
     "special(propertyName)": {"color": "#c74ded"},
     "function(propertyName)": {"color": "#FFE66D"},
-    "special(brace)": {"color": "#f92672"}
+    "definition(className)": {"color": "#FFE66D"},
+    "constant(className)": {"color": "#FFE66D"},
+    "special(brace)": {"color": "#f92672"},
+    "special(definition(propertyName))": {"color": "#00e8c6"}
   }
 }

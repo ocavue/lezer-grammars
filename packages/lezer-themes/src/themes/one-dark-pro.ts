@@ -28,9 +28,14 @@ export const theme: LezerTheme = {
     "null": {"color": "#d19a66"},
     "atom": {"color": "#d19a66"},
     "unit": {"color": "#e06c75"},
+    "function(operator)": {"color": "#c678dd"},
+    "arithmeticOperator": {"color": "#56b6c2"},
+    "bitwiseOperator": {"color": "#56b6c2"},
+    "compareOperator": {"color": "#56b6c2"},
     "logicOperator": {"color": "#56b6c2"},
     "updateOperator": {"color": "#56b6c2"},
     "definitionOperator": {"color": "#56b6c2"},
+    "function(punctuation)": {"color": "#c678dd"},
     "heading": {"color": "#e06c75"},
     "emphasis": {"color": "#c678dd"},
     "strong": {"color": "#d19a66"},
@@ -47,7 +52,12 @@ export const theme: LezerTheme = {
     "function(variableName)": {"color": "#61afef"},
     "special(propertyName)": {"color": "#abb2bf"},
     "function(propertyName)": {"color": "#61afef"},
+    "constant(className)": {"color": "#56b6c2"},
     "special(brace)": {"color": "#c678dd"},
-    "standard(function(variableName))": {"color": "#56b6c2"}
+    "constant(definition(variableName))": {"color": "#e5c07b"},
+    "function(definition(variableName))": {"color": "#61afef"},
+    "local(definition(variableName))": {"color": "#e06c75"},
+    "standard(function(variableName))": {"color": "#56b6c2"},
+    "special(definition(propertyName))": {"color": "#e06c75"}
   }
 }

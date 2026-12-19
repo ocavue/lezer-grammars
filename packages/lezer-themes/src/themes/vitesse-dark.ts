@@ -54,7 +54,12 @@ export const theme: LezerTheme = {
     "definition(propertyName)": {"color": "#b8a965"},
     "special(propertyName)": {"color": "#b8a965"},
     "function(propertyName)": {"color": "#80a665"},
+    "definition(className)": {"color": "#5DA994"},
+    "constant(className)": {"color": "#bd976a"},
+    "special(attributeName)": {"color": "#bd976a"},
     "special(brace)": {"color": "#4d9375"},
-    "standard(function(variableName))": {"color": "#b8a965"}
+    "standard(function(variableName))": {"color": "#b8a965"},
+    "function(definition(propertyName))": {"color": "#80a665"},
+    "special(definition(propertyName))": {"color": "#bd976a"}
   }
 }

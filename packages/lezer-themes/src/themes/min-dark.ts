@@ -23,6 +23,7 @@ export const theme: LezerTheme = {
     "atom": {"color": "#79b8ff"},
     "unit": {"color": "#f8f8f8"},
     "derefOperator": {"color": "#b392f0"},
+    "function(punctuation)": {"color": "#f97583"},
     "separator": {"color": "#bbbbbb"},
     "emphasis": {"fontStyle": 1},
     "strong": {"color": "#FF7A84", "fontStyle": 2},
