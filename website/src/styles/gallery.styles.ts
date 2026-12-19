@@ -93,6 +93,10 @@ export const galleryStyles = stylex.create({
     display: { default: 'flex', ':is([hidden])': 'none' },
   },
   teaser: {
+    marginBlockStart: `calc(${space.md} * -1)`,
+    marginInline: `calc(${space.page} * -1)`,
+    paddingBlockStart: space.md,
+    paddingInline: space.page,
     maskImage: `linear-gradient(#000 calc(100% - ${TEASER_FADE}), transparent calc(100% - ${space.xl}))`,
   },
   secondColumn: {
