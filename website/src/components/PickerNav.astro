@@ -2,7 +2,8 @@
 import * as stylex from '@stylexjs/stylex'
 
 import { scrollFadeStyles } from '../styles/scroll-fade.ts'
-import { controls, focus, layout, search } from '../styles/shared.ts'
+import { controls, focus, layout } from '../styles/shared.ts'
+import FilterBox from './FilterBox.astro'
 import Icon from './Icon.astro'
 import { pickerNavStyles as styles } from './PickerNav.styles.ts'
 
@@ -30,18 +31,10 @@ const lowerLabel = label.toLowerCase()
 <lg-list-filter {...stylex.props(layout.contents)}>
   <nav id={id} popover aria-label={label} {...stylex.props(styles.nav)}>
     <div {...stylex.props(styles.head)}>
-      <label {...stylex.props(search.box, styles.searchBox, focus.within)}>
-        <Icon name="search" size="sm" />
-        <input
-          type="search"
-          aria-label={`Filter ${lowerLabel}`}
-          placeholder={`Filter ${items.length} ${lowerLabel}`}
-          autocomplete="off"
-          spellcheck="false"
-          data-filter-input
-          {...stylex.props(search.input, styles.searchInput)}
-        />
-      </label>
+      <FilterBox
+        label={`Filter ${lowerLabel}`}
+        placeholder={`Filter ${items.length} ${lowerLabel}`}
+      />
       <button
         type="button"
         popovertarget={id}
@@ -85,7 +78,3 @@ const lowerLabel = label.toLowerCase()
     <slot />
   </nav>
 </lg-list-filter>
-
-<script>
-  import '../client/list-filter.ts'
-</script>

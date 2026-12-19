@@ -1,0 +1,39 @@
+---
+import * as stylex from '@stylexjs/stylex'
+
+import { focus } from '../styles/shared.ts'
+import { filterBoxStyles as styles } from './FilterBox.styles.ts'
+import Icon from './Icon.astro'
+
+interface Props {
+  label: string
+  placeholder?: string
+  shortcut?: boolean
+  xstyle?: stylex.StyleXStyles
+}
+
+const { label, placeholder = label, shortcut = false, xstyle } = Astro.props
+---
+
+<label {...stylex.props(styles.box, focus.within, xstyle)}>
+  <Icon name="search" size="sm" />
+  <input
+    type="search"
+    aria-label={label}
+    placeholder={placeholder}
+    autocomplete="off"
+    spellcheck="false"
+    data-filter-input
+    data-filter-shortcut={shortcut}
+    {...stylex.props(styles.input)}
+  />
+  {shortcut && (
+    <kbd {...stylex.props(styles.kbd)} aria-hidden="true">
+      /
+    </kbd>
+  )}
+</label>
+
+<script>
+  import '../client/list-filter.ts'
+</script>

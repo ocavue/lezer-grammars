@@ -70,18 +70,11 @@ export const galleryStyles = stylex.create({
     fontSize: fontSizes.sm,
     fontWeight: fontWeights.semibold,
   },
-  searchBox: {
-    flexGrow: {
-      default: 1,
-      [media.md]: 0,
-    },
-    width: {
-      default: 'auto',
+  filter: {
+    maxWidth: {
+      default: 'none',
       [media.md]: sizes.card,
     },
-    minWidth: 0,
-    height: sizes.controlLarge,
-    borderRadius: radii.full,
   },
   grid: {
     display: 'grid',

@@ -129,17 +129,6 @@ export const pickerNavStyles = stylex.create({
     alignItems: 'center',
     gap: space.sm,
   },
-  searchBox: {
-    flexGrow: 1,
-    height: sizes.control,
-    borderRadius: radii.md,
-  },
-  searchInput: {
-    fontSize: {
-      default: fontSizes.md,
-      [media.sidebar]: fontSizes.sm,
-    },
-  },
   close: {
     display: {
       default: 'inline-grid',
