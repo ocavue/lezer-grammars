@@ -4,7 +4,7 @@ import type { LezerTheme } from '../types.ts'
 
 const fg = '#d5ced9'
 const bg = '#23262e'
-const grayAlpha = '#a0a1a7cc'
+const gray = '#a0a1a7cc'
 const purple = '#c74ded'
 const red = '#ee5d43'
 const cyan = '#00e8c6'
@@ -22,7 +22,7 @@ export const theme: LezerTheme = {
   fg,
   bg,
   rules: [
-    { tag: t.comment, color: grayAlpha },
+    { tag: t.comment, color: gray },
     {
       tag: [
         t.keyword,

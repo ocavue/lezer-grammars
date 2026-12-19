@@ -4,10 +4,10 @@ import type { LezerTheme } from '../types.ts'
 
 const fg = '#b392f0'
 const bg = '#1f1f1f'
-const darkGray = '#6b737c'
+const gray = '#6b737c'
 const red = '#f97583'
 const blue = '#79b8ff'
-const gray = '#f8f8f8'
+const white = '#f8f8f8'
 const orange = '#ffab70'
 const lightRed = '#ff7a84'
 const darkBlue = '#9db1c5'
@@ -19,7 +19,7 @@ export const theme: LezerTheme = {
   fg,
   bg,
   rules: [
-    { tag: t.comment, color: darkGray },
+    { tag: t.comment, color: gray },
     {
       tag: [
         t.keyword,
@@ -42,7 +42,7 @@ export const theme: LezerTheme = {
       ],
       color: blue,
     },
-    { tag: [t.unit, t.number], color: gray },
+    { tag: [t.unit, t.number], color: white },
     { tag: [t.string, t.regexp, t.url, t.tagName, t.link], color: orange },
     { tag: [t.heading, t.strong], color: lightRed, fontWeight: 'bold' },
     { tag: t.emphasis, fontStyle: 'italic' },

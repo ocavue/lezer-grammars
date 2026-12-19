@@ -1,14 +1,16 @@
+import { createGithubPrimerRules } from '../families/github-primer.ts'
 import type { LezerTheme } from '../types.ts'
 
-import { createGithubPrimerTheme } from './_families/github-primer.ts'
+const fg = '#0e1116'
 
-export const theme: LezerTheme = /* @__PURE__ */ createGithubPrimerTheme(
-  'github-light-high-contrast',
-  'GitHub Light High Contrast',
-  'light',
-  {
-    fg: '#0e1116',
-    bg: '#ffffff',
+export const theme: LezerTheme = {
+  name: 'github-light-high-contrast',
+  displayName: 'GitHub Light High Contrast',
+  type: 'light',
+  fg,
+  bg: '#ffffff',
+  rules: /* @__PURE__ */ createGithubPrimerRules({
+    fg,
     gray: '#66707b',
     red: '#a0111f',
     blue: '#023b95',
@@ -17,5 +19,5 @@ export const theme: LezerTheme = /* @__PURE__ */ createGithubPrimerTheme(
     purple: '#622cbc',
     green: '#024c1a',
     lightRed: '#6e011a',
-  },
-)
+  }),
+}

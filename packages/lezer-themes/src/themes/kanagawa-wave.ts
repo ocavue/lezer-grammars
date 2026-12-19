@@ -1,30 +1,32 @@
+import { createKanagawaRules } from '../families/kanagawa.ts'
 import type { LezerTheme } from '../types.ts'
 
-import { createKanagawaTheme } from './_families/kanagawa.ts'
+const fg = '#dcd7ba'
 
-export const theme: LezerTheme = /* @__PURE__ */ createKanagawaTheme(
-  'kanagawa-wave',
-  'Kanagawa Wave',
-  'dark',
-  {
-    fg: '#dcd7ba',
-    bg: '#1f1f28',
+export const theme: LezerTheme = {
+  name: 'kanagawa-wave',
+  displayName: 'Kanagawa Wave',
+  type: 'dark',
+  fg,
+  bg: '#1f1f28',
+  rules: /* @__PURE__ */ createKanagawaRules({
+    fg,
     gray: '#727169',
     purple: '#957fb8',
-    orange: '#ffa066',
+    moduleKeyword: '#ffa066',
     yellow: '#e6c384',
-    lightestOrange: '#ff5d62',
-    blue: '#9cabca',
+    self: '#ff5d62',
+    punctuation: '#9cabca',
     green: '#98bb6c',
-    lightOrange: '#c0a36e',
-    lightBlue: '#7fb4ca',
+    regexp: '#c0a36e',
+    escape: '#7fb4ca',
     pink: '#d27e99',
-    darkBlue: '#7e9cd8',
+    func: '#7e9cd8',
     cyan: '#7aa89f',
-    red: '#e46876',
+    macro: '#e46876',
     lightGreen: '#76946a',
-    lighterRed: '#c34043',
-    lighterOrange: '#dca561',
-    lightRed: '#e82424',
-  },
-)
+    deleted: '#c34043',
+    changed: '#dca561',
+    invalid: '#e82424',
+  }),
+}

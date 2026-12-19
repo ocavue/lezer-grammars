@@ -1,30 +1,32 @@
+import { createAyuRules } from '../families/ayu.ts'
 import type { LezerTheme } from '../types.ts'
 
-import { createAyuTheme } from './_families/ayu.ts'
+const fg = '#cccac2'
 
-export const theme: LezerTheme = /* @__PURE__ */ createAyuTheme(
-  'ayu-mirage',
-  'Ayu Mirage',
-  'dark',
-  {
-    fg: '#cccac2',
-    bg: '#1f2430',
+export const theme: LezerTheme = {
+  name: 'ayu-mirage',
+  displayName: 'Ayu Mirage',
+  type: 'dark',
+  fg,
+  bg: '#1f2430',
+  rules: /* @__PURE__ */ createAyuRules({
+    fg,
     gray: '#6e7c8f',
-    orange: '#ffa659',
-    lighterOrange: '#f29e74',
-    blue: '#5ccfe6',
+    keyword: '#ffa659',
+    operator: '#f29e74',
+    tag: '#5ccfe6',
     purple: '#dfbfff',
-    lightGrayAlpha: '#cccac2b3',
-    lightBlueAlpha: '#5ccfe680',
+    lightGray: '#cccac2b3',
+    angleBracket: '#5ccfe680',
     green: '#d5ff80',
     cyan: '#95e6cb',
-    lightOrange: '#ffcd66',
-    red: '#f28779',
-    lighterBlue: '#73d0ff',
-    lightestOrange: '#d9be98',
+    func: '#ffcd66',
+    builtin: '#f28779',
+    typeBlue: '#73d0ff',
+    annotation: '#d9be98',
     darkGreen: '#87d96c',
-    darkRed: '#f27983',
-    lightestBlue: '#80bfff',
-    darkerRed: '#ff6666',
-  },
-)
+    deleted: '#f27983',
+    changed: '#80bfff',
+    invalid: '#ff6666',
+  }),
+}

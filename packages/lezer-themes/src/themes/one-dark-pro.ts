@@ -12,7 +12,7 @@ const red = '#e06c75'
 const cyan = '#56b6c2'
 const green = '#98c379'
 const blue = '#61afef'
-const lightGray = '#ffffff'
+const white = '#ffffff'
 
 export const theme: LezerTheme = {
   name: 'one-dark-pro',
@@ -90,6 +90,6 @@ export const theme: LezerTheme = {
       ],
       color: blue,
     },
-    { tag: t.invalid, color: lightGray },
+    { tag: t.invalid, color: white },
   ],
 }

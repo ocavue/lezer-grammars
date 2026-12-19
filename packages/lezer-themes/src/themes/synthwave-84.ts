@@ -8,14 +8,14 @@ const blue = '#848bbd'
 const yellow = '#fede5d'
 const red = '#fe4450'
 const lightRed = '#f97e72'
-const grayAlpha = '#ffffffee'
+const white = '#ffffffee'
 const cyan = '#36f9f6'
 const lightOrange = '#ff8b39'
 const green = '#72f1b8'
 const pink = '#ff7edb'
 const orange = '#dd5500'
 const darkCyan = '#2ee2fa'
-const darkGrayAlpha = '#b6b1b1cc'
+const gray = '#b6b1b1cc'
 
 export const theme: LezerTheme = {
   name: 'synthwave-84',
@@ -39,7 +39,7 @@ export const theme: LezerTheme = {
     { tag: [t.self, t.special(t.variableName)], color: red, fontWeight: 'bold' },
     { tag: [t.null, t.atom, t.unit, t.literal], color: lightRed },
     { tag: t.derefOperator, color: fg },
-    { tag: [t.updateOperator, t.definitionOperator], color: grayAlpha },
+    { tag: [t.updateOperator, t.definitionOperator], color: white },
     {
       tag: [
         t.angleBracket,
@@ -69,6 +69,6 @@ export const theme: LezerTheme = {
     { tag: [t.constant(t.className), t.link], color: orange },
     { tag: t.tagName, color: green },
     { tag: t.strong, color: darkCyan, fontWeight: 'bold' },
-    { tag: t.quote, color: darkGrayAlpha, fontStyle: 'italic' },
+    { tag: t.quote, color: gray, fontStyle: 'italic' },
   ],
 }

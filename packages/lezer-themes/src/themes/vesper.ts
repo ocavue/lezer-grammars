@@ -4,11 +4,11 @@ import type { LezerTheme } from '../types.ts'
 
 const fg = '#ffffff'
 const bg = '#101010'
-const darkGrayAlpha = '#8b8b8b94'
-const gray = '#a0a0a0'
+const comment = '#8b8b8b94'
+const keyword = '#a0a0a0'
 const orange = '#ffc799'
 const cyan = '#99ffe4'
-const darkerGray = '#65737e'
+const contentSeparator = '#65737e'
 const red = '#ff8080'
 
 export const theme: LezerTheme = {
@@ -18,7 +18,7 @@ export const theme: LezerTheme = {
   fg,
   bg,
   rules: [
-    { tag: t.comment, color: darkGrayAlpha },
+    { tag: t.comment, color: comment },
     {
       tag: [
         t.keyword,
@@ -34,7 +34,7 @@ export const theme: LezerTheme = {
         t.processingInstruction,
         t.changed,
       ],
-      color: gray,
+      color: keyword,
     },
     { tag: [t.null, t.derefOperator], color: fg },
     {
@@ -61,7 +61,7 @@ export const theme: LezerTheme = {
     { tag: [t.url, t.link], color: orange, textDecoration: 'underline' },
     { tag: t.emphasis, fontStyle: 'italic' },
     { tag: t.strong, fontWeight: 'bold' },
-    { tag: t.contentSeparator, color: darkerGray, fontWeight: 'bold' },
+    { tag: t.contentSeparator, color: contentSeparator, fontWeight: 'bold' },
     { tag: [t.deleted, t.invalid], color: red },
   ],
 }

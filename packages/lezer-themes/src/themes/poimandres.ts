@@ -4,16 +4,16 @@ import type { LezerTheme } from '../types.ts'
 
 const fg = '#a6accd'
 const bg = '#1b1e28'
-const darkerBlueAlpha = '#767c9db0'
-const blue = '#91b4d5'
+const comment = '#767c9db0'
+const className = '#91b4d5'
 const cyan = '#5de4c7'
 const pink = '#d0679d'
-const lightestBlue = '#e4f0fb'
+const variable = '#e4f0fb'
 const darkCyan = '#5fb3a1'
-const darkBlue = '#7390aa'
-const lighterBlue = '#add7ff'
-const lightBlueAlpha = '#a6accdc0'
-const darkestBlue = '#506477'
+const link = '#7390aa'
+const func = '#add7ff'
+const typeBlue = '#a6accdc0'
+const deleted = '#506477'
 
 export const theme: LezerTheme = {
   name: 'poimandres',
@@ -22,7 +22,7 @@ export const theme: LezerTheme = {
   fg,
   bg,
   rules: [
-    { tag: t.comment, color: darkerBlueAlpha, fontStyle: 'italic' },
+    { tag: t.comment, color: comment, fontStyle: 'italic' },
     {
       tag: [
         t.definitionKeyword,
@@ -35,7 +35,7 @@ export const theme: LezerTheme = {
         t.annotation,
         t.changed,
       ],
-      color: blue,
+      color: className,
     },
     {
       tag: [
@@ -54,9 +54,9 @@ export const theme: LezerTheme = {
     { tag: t.self, color: cyan, fontStyle: 'italic' },
     { tag: [t.null, t.invalid], color: pink },
     { tag: [t.derefOperator, t.standard(t.variableName), t.processingInstruction], color: fg },
-    { tag: [t.angleBracket, t.variableName, t.propertyName, t.meta], color: lightestBlue },
+    { tag: [t.angleBracket, t.variableName, t.propertyName, t.meta], color: variable },
     { tag: [t.regexp, t.escape], color: darkCyan },
-    { tag: [t.url, t.link], color: darkBlue, textDecoration: 'underline' },
+    { tag: [t.url, t.link], color: link, textDecoration: 'underline' },
     {
       tag: [
         t.color,
@@ -65,16 +65,16 @@ export const theme: LezerTheme = {
         t.macroName,
         t.inserted,
       ],
-      color: lighterBlue,
+      color: func,
     },
-    { tag: t.special(t.variableName), color: lighterBlue, fontStyle: 'italic' },
+    { tag: t.special(t.variableName), color: func, fontStyle: 'italic' },
     { tag: t.attributeName, color: darkCyan, fontStyle: 'italic' },
-    { tag: t.typeName, color: lightBlueAlpha },
-    { tag: t.constant(t.className), color: blue, fontStyle: 'italic' },
-    { tag: t.heading, color: lightestBlue, fontWeight: 'bold' },
-    { tag: t.emphasis, color: darkBlue, fontStyle: 'italic' },
-    { tag: [t.strong, t.contentSeparator], color: darkBlue, fontWeight: 'bold' },
+    { tag: t.typeName, color: typeBlue },
+    { tag: t.constant(t.className), color: className, fontStyle: 'italic' },
+    { tag: t.heading, color: variable, fontWeight: 'bold' },
+    { tag: t.emphasis, color: link, fontStyle: 'italic' },
+    { tag: [t.strong, t.contentSeparator], color: link, fontWeight: 'bold' },
     { tag: t.quote, fontStyle: 'italic' },
-    { tag: t.deleted, color: darkestBlue },
+    { tag: t.deleted, color: deleted },
   ],
 }

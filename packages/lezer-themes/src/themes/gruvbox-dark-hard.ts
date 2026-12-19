@@ -1,14 +1,13 @@
+import { createGruvboxRules } from '../families/gruvbox.ts'
 import type { LezerTheme } from '../types.ts'
 
-import { createGruvboxTheme } from './_families/gruvbox.ts'
-
-export const theme: LezerTheme = /* @__PURE__ */ createGruvboxTheme(
-  'gruvbox-dark-hard',
-  'Gruvbox Dark Hard',
-  'dark',
-  {
-    fg: '#ebdbb2',
-    bg: '#1d2021',
+export const theme: LezerTheme = {
+  name: 'gruvbox-dark-hard',
+  displayName: 'Gruvbox Dark Hard',
+  type: 'dark',
+  fg: '#ebdbb2',
+  bg: '#1d2021',
+  rules: /* @__PURE__ */ createGruvboxRules({
     gray: '#928374',
     red: '#fb4934',
     orange: '#fe8019',
@@ -16,9 +15,9 @@ export const theme: LezerTheme = /* @__PURE__ */ createGruvboxTheme(
     blue: '#83a598',
     purple: '#d3869b',
     green: '#b8bb26',
-    orange2: '#a89984',
+    orangeOrange: '#a89984',
     yellow: '#fabd2f',
     darkOrange: '#d65d0e',
-    red2: '#cc241d',
-  },
-)
+    redRed: '#cc241d',
+  }),
+}

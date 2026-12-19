@@ -4,20 +4,20 @@ import type { LezerTheme } from '../types.ts'
 
 const fg = '#403f53'
 const bg = '#fbfbfb'
-const lighterBlue = '#989fb1'
+const comment = '#989fb1'
 const purple = '#994cc3'
 const cyan = '#0c969b'
-const red = '#bc5454'
-const blue = '#4876d6'
+const nullRed = '#bc5454'
+const variable = '#4876d6'
 const pink = '#aa0982'
-const lightRed = '#d3423e'
-const lighterRed = '#c96765'
-const lightBlue = '#5ca7e4'
-const lightRed3 = '#ff869a'
-const gray = '#111111'
-const darkBlue = '#697098'
-const lightestRedAlpha = '#ef535090'
-const lightestBlue = '#a2bffc'
+const special = '#d3423e'
+const string = '#c96765'
+const regexp = '#5ca7e4'
+const url = '#ff869a'
+const black = '#111111'
+const quote = '#697098'
+const deleted = '#ef535090'
+const changed = '#a2bffc'
 
 export const theme: LezerTheme = {
   name: 'night-owl-light',
@@ -26,7 +26,7 @@ export const theme: LezerTheme = {
   fg,
   bg,
   rules: [
-    { tag: t.comment, color: lighterBlue, fontStyle: 'italic' },
+    { tag: t.comment, color: comment, fontStyle: 'italic' },
     {
       tag: [
         t.keyword,
@@ -69,7 +69,7 @@ export const theme: LezerTheme = {
       ],
       color: cyan,
     },
-    { tag: [t.null, t.bool], color: red },
+    { tag: [t.null, t.bool], color: nullRed },
     {
       tag: [
         t.atom,
@@ -83,13 +83,13 @@ export const theme: LezerTheme = {
         t.heading,
         t.monospace,
       ],
-      color: blue,
+      color: variable,
     },
     { tag: [t.unit, t.escape, t.number], color: pink },
-    { tag: t.special(t.brace), color: lightRed },
-    { tag: [t.string, t.invalid], color: lighterRed },
-    { tag: t.regexp, color: lightBlue },
-    { tag: t.url, color: lightRed3 },
+    { tag: t.special(t.brace), color: special },
+    { tag: [t.string, t.invalid], color: string },
+    { tag: t.regexp, color: regexp },
+    { tag: t.url, color: url },
     { tag: t.definition(t.variableName), color: fg },
     {
       tag: [
@@ -101,13 +101,13 @@ export const theme: LezerTheme = {
         t.macroName,
         t.inserted,
       ],
-      color: blue,
+      color: variable,
       fontStyle: 'italic',
     },
-    { tag: [t.className, t.list], color: gray },
-    { tag: t.strong, color: blue, fontWeight: 'bold' },
-    { tag: t.quote, color: darkBlue, fontStyle: 'italic' },
-    { tag: t.deleted, color: lightestRedAlpha, fontStyle: 'italic' },
-    { tag: t.changed, color: lightestBlue, fontStyle: 'italic' },
+    { tag: [t.className, t.list], color: black },
+    { tag: t.strong, color: variable, fontWeight: 'bold' },
+    { tag: t.quote, color: quote, fontStyle: 'italic' },
+    { tag: t.deleted, color: deleted, fontStyle: 'italic' },
+    { tag: t.changed, color: changed, fontStyle: 'italic' },
   ],
 }

@@ -5,15 +5,15 @@ import type { LezerTheme } from '../types.ts'
 const fg = '#d4d4d4'
 const bg = '#1e1e1e'
 const darkGreen = '#6a9955'
-const blue = '#569cd6'
+const keyword = '#569cd6'
 const pink = '#c586c0'
 const green = '#b5cea8'
 const gray = '#808080'
 const orange = '#ce9178'
 const red = '#d16969'
 const lightOrange = '#d7ba7d'
-const lighterBlue = '#9cdcfe'
-const lightBlue = '#4fc1ff'
+const variable = '#9cdcfe'
+const constant = '#4fc1ff'
 const yellow = '#dcdcaa'
 const cyan = '#4ec9b0'
 const lightGray = '#c8c8c8'
@@ -39,7 +39,7 @@ export const theme: LezerTheme = {
         t.meta,
         t.changed,
       ],
-      color: blue,
+      color: keyword,
     },
     { tag: [t.controlKeyword, t.moduleKeyword], color: pink },
     { tag: t.operatorKeyword, color: fg },
@@ -49,12 +49,12 @@ export const theme: LezerTheme = {
     { tag: t.regexp, color: red },
     { tag: t.escape, color: lightOrange },
     { tag: t.url, textDecoration: 'underline' },
-    { tag: [t.variableName, t.propertyName, t.constant(t.className)], color: lighterBlue },
-    { tag: t.constant(t.variableName), color: lightBlue },
+    { tag: [t.variableName, t.propertyName, t.constant(t.className)], color: variable },
+    { tag: t.constant(t.variableName), color: constant },
     { tag: [t.function(t.variableName), t.function(t.propertyName), t.macroName], color: yellow },
     { tag: [t.typeName, t.className, t.namespace], color: cyan },
     { tag: t.labelName, color: lightGray },
-    { tag: [t.heading, t.strong], color: blue, fontWeight: 'bold' },
+    { tag: [t.heading, t.strong], color: keyword, fontWeight: 'bold' },
     { tag: t.emphasis, fontStyle: 'italic' },
     { tag: t.strikethrough, textDecoration: 'line-through' },
     { tag: t.invalid, color: lightRed },

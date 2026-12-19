@@ -1,22 +1,24 @@
+import { createMaterialThemeRules } from '../families/material-theme.ts'
 import type { LezerTheme } from '../types.ts'
 
-import { createMaterialThemeTheme } from './_families/material-theme.ts'
+const fg = '#babed8'
 
-export const theme: LezerTheme = /* @__PURE__ */ createMaterialThemeTheme(
-  'material-theme-ocean',
-  'Material Theme Ocean',
-  'dark',
-  {
-    fg: '#babed8',
-    bg: '#0f111a',
+export const theme: LezerTheme = {
+  name: 'material-theme-ocean',
+  displayName: 'Material Theme Ocean',
+  type: 'dark',
+  fg,
+  bg: '#0f111a',
+  rules: /* @__PURE__ */ createMaterialThemeRules({
+    fg,
     gray: '#464b5d',
     blue: '#89ddff',
     purple: '#c792ea',
-    lightRed: '#f78c6c',
+    number: '#f78c6c',
     green: '#c3e88d',
-    lighterRed: '#ff9cac',
-    red: '#f07178',
+    bool: '#ff9cac',
+    tag: '#f07178',
     darkBlue: '#82aaff',
     orange: '#ffcb6b',
-  },
-)
+  }),
+}

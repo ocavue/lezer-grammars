@@ -4,13 +4,13 @@ import type { LezerTheme } from '../types.ts'
 
 const fg = '#eef0f9'
 const bg = '#17191e'
-const lighterBlueAlpha = '#eef0f98f'
-const blue = '#54b9ff'
-const lightBlue = '#acafff'
+const comment = '#eef0f98f'
+const keyword = '#54b9ff'
+const typeBlue = '#acafff'
 const orange = '#ffd493'
 const cyan = '#4bf3c8'
 const darkCyan = '#00daef'
-const gray = '#ffffff'
+const white = '#ffffff'
 
 export const theme: LezerTheme = {
   name: 'houston',
@@ -19,7 +19,7 @@ export const theme: LezerTheme = {
   fg,
   bg,
   rules: [
-    { tag: t.comment, color: lighterBlueAlpha, fontStyle: 'italic' },
+    { tag: t.comment, color: comment, fontStyle: 'italic' },
     {
       tag: [
         t.keyword,
@@ -34,7 +34,7 @@ export const theme: LezerTheme = {
         t.processingInstruction,
         t.emphasis,
       ],
-      color: blue,
+      color: keyword,
     },
     {
       tag: [
@@ -58,7 +58,7 @@ export const theme: LezerTheme = {
         t.className,
         t.namespace,
       ],
-      color: lightBlue,
+      color: typeBlue,
     },
     { tag: [t.null, t.atom, t.literal, t.strong, t.monospace, t.inserted], color: orange },
     {
@@ -85,6 +85,6 @@ export const theme: LezerTheme = {
       ],
       color: darkCyan,
     },
-    { tag: t.invalid, color: gray },
+    { tag: t.invalid, color: white },
   ],
 }

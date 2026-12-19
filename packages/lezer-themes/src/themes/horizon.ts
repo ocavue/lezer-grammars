@@ -1,17 +1,24 @@
+import { createHorizonRules } from '../families/horizon.ts'
 import type { LezerTheme } from '../types.ts'
 
-import { createHorizonTheme } from './_families/horizon.ts'
+const fg = '#bbbbbb'
 
-export const theme: LezerTheme = /* @__PURE__ */ createHorizonTheme('horizon', 'Horizon', 'dark', {
-  fg: '#bbbbbb',
+export const theme: LezerTheme = {
+  name: 'horizon',
+  displayName: 'Horizon',
+  type: 'dark',
+  fg,
   bg: '#1c1e26',
-  grayAlpha: '#bbbbbb4d',
-  purple: '#b877dbe6',
-  orange: '#fac29ae6',
-  red: '#f09483e6',
-  darkRedAlpha: '#e95678b3',
-  darkOrange: '#fab795e6',
-  cyan: '#25b0bce6',
-  darkerRed: '#e95678e6',
-  darkerOrangeAlpha: '#fab795b3',
-})
+  rules: /* @__PURE__ */ createHorizonRules({
+    fg,
+    gray: '#bbbbbb4d',
+    purple: '#b877dbe6',
+    typeOrange: '#fac29ae6',
+    attribute: '#f09483e6',
+    angleBracket: '#e95678b3',
+    string: '#fab795e6',
+    cyan: '#25b0bce6',
+    variable: '#e95678e6',
+    quote: '#fab795b3',
+  }),
+}

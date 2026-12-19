@@ -8,15 +8,15 @@ const blue = '#adb1c2'
 const pink = '#f767bb'
 const cyan = '#13bbb7'
 const green = '#2dae58'
-const lightRedAlpha = '#ff5c57cc'
+const unit = '#ff5c57cc'
 const yellow = '#cf9c00'
 const lightYellow = '#f5b900'
-const lighterRed = '#ff5c57'
+const number = '#ff5c57'
 const darkBlue = '#09a1ed'
-const lightestRed = '#ff8380'
+const attribute = '#ff8380'
 const darkPink = '#c25193'
 const gray = '#777985'
-const red = '#ff5c56'
+const deleted = '#ff5c56'
 const lightGray = '#888888'
 
 export const theme: LezerTheme = {
@@ -41,10 +41,10 @@ export const theme: LezerTheme = {
       ],
       color: green,
     },
-    { tag: t.unit, color: lightRedAlpha },
+    { tag: t.unit, color: unit },
     { tag: t.string, color: yellow },
     { tag: t.escape, color: lightYellow },
-    { tag: t.number, color: lighterRed },
+    { tag: t.number, color: number },
     { tag: [t.url, t.link], color: yellow, textDecoration: 'underline' },
     {
       tag: [
@@ -55,13 +55,13 @@ export const theme: LezerTheme = {
       ],
       color: darkBlue,
     },
-    { tag: t.attributeName, color: lightestRed },
+    { tag: t.attributeName, color: attribute },
     { tag: t.definition(t.typeName), color: fg },
     { tag: t.annotation, color: darkPink },
     { tag: t.emphasis, color: cyan, fontStyle: 'italic' },
     { tag: t.strong, color: cyan, fontWeight: 'bold' },
     { tag: t.quote, color: gray },
-    { tag: [t.deleted, t.invalid], color: red },
+    { tag: [t.deleted, t.invalid], color: deleted },
     { tag: t.changed, color: lightGray },
   ],
 }

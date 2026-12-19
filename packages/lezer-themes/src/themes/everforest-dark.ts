@@ -1,14 +1,16 @@
+import { createEverforestRules } from '../families/everforest.ts'
 import type { LezerTheme } from '../types.ts'
 
-import { createEverforestTheme } from './_families/everforest.ts'
+const fg = '#d3c6aa'
 
-export const theme: LezerTheme = /* @__PURE__ */ createEverforestTheme(
-  'everforest-dark',
-  'Everforest Dark',
-  'dark',
-  {
-    fg: '#d3c6aa',
-    bg: '#2d353b',
+export const theme: LezerTheme = {
+  name: 'everforest-dark',
+  displayName: 'Everforest Dark',
+  type: 'dark',
+  fg,
+  bg: '#2d353b',
+  rules: /* @__PURE__ */ createEverforestRules({
+    fg,
     gray: '#859289',
     red: '#e67e80',
     cyan: '#7fbbb3',
@@ -17,5 +19,5 @@ export const theme: LezerTheme = /* @__PURE__ */ createEverforestTheme(
     pink: '#d699b6',
     green: '#a7c080',
     darkOrange: '#dbbc7f',
-  },
-)
+  }),
+}

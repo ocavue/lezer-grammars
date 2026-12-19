@@ -1,14 +1,16 @@
+import { createRosePineRules } from '../families/rose-pine.ts'
 import type { LezerTheme } from '../types.ts'
 
-import { createRosePineTheme } from './_families/rose-pine.ts'
+const fg = '#e0def4'
 
-export const theme: LezerTheme = /* @__PURE__ */ createRosePineTheme(
-  'rose-pine',
-  'Rosé Pine',
-  'dark',
-  {
-    fg: '#e0def4',
-    bg: '#191724',
+export const theme: LezerTheme = {
+  name: 'rose-pine',
+  displayName: 'Rosé Pine',
+  type: 'dark',
+  fg,
+  bg: '#191724',
+  rules: /* @__PURE__ */ createRosePineRules({
+    fg,
     muted: '#6e6a86',
     pine: '#31748f',
     rose: '#ebbcba',
@@ -17,5 +19,5 @@ export const theme: LezerTheme = /* @__PURE__ */ createRosePineTheme(
     iris: '#c4a7e7',
     foam: '#9ccfd8',
     love: '#eb6f92',
-  },
-)
+  }),
+}

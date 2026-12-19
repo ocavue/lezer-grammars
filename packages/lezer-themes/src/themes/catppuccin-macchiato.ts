@@ -1,14 +1,16 @@
+import { createCatppuccinRules } from '../families/catppuccin.ts'
 import type { LezerTheme } from '../types.ts'
 
-import { createCatppuccinTheme } from './_families/catppuccin.ts'
+const fg = '#cad3f5'
 
-export const theme: LezerTheme = /* @__PURE__ */ createCatppuccinTheme(
-  'catppuccin-macchiato',
-  'Catppuccin Macchiato',
-  'dark',
-  {
-    fg: '#cad3f5',
-    bg: '#24273a',
+export const theme: LezerTheme = {
+  name: 'catppuccin-macchiato',
+  displayName: 'Catppuccin Macchiato',
+  type: 'dark',
+  fg,
+  bg: '#24273a',
+  rules: /* @__PURE__ */ createCatppuccinRules({
+    fg,
     overlay2: '#939ab7',
     mauve: '#c6a0f6',
     red: '#ed8796',
@@ -19,5 +21,5 @@ export const theme: LezerTheme = /* @__PURE__ */ createCatppuccinTheme(
     blue: '#8aadf4',
     yellow: '#eed49f',
     subtext0: '#a5adcb',
-  },
-)
+  }),
+}

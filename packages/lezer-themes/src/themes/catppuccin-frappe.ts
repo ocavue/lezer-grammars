@@ -1,14 +1,16 @@
+import { createCatppuccinRules } from '../families/catppuccin.ts'
 import type { LezerTheme } from '../types.ts'
 
-import { createCatppuccinTheme } from './_families/catppuccin.ts'
+const fg = '#c6d0f5'
 
-export const theme: LezerTheme = /* @__PURE__ */ createCatppuccinTheme(
-  'catppuccin-frappe',
-  'Catppuccin Frappé',
-  'dark',
-  {
-    fg: '#c6d0f5',
-    bg: '#303446',
+export const theme: LezerTheme = {
+  name: 'catppuccin-frappe',
+  displayName: 'Catppuccin Frappé',
+  type: 'dark',
+  fg,
+  bg: '#303446',
+  rules: /* @__PURE__ */ createCatppuccinRules({
+    fg,
     overlay2: '#949cbb',
     mauve: '#ca9ee6',
     red: '#e78284',
@@ -19,5 +21,5 @@ export const theme: LezerTheme = /* @__PURE__ */ createCatppuccinTheme(
     blue: '#8caaee',
     yellow: '#e5c890',
     subtext0: '#a5adce',
-  },
-)
+  }),
+}
