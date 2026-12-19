@@ -71,7 +71,7 @@ function generateThemeModules(
       type: rawTheme.type ?? meta.type,
     })
 
-    writeFileSync(join(outDir, `${meta.name}.ts`), formatThemeModule(theme), 'utf8')
+    writeFileSync(join(outDir, `${meta.name}.gen.ts`), formatThemeModule(theme), 'utf8')
     entries.push({
       id: theme.name,
       displayName: theme.displayName ?? meta.displayName,
@@ -136,12 +136,12 @@ function updatePackageJsonExports(entries: readonly ThemeMetaEntry[], pkgJsonPat
   }
 
   const devSubpaths: Array<[string, string]> = entries
-    .map((entry): [string, string] => [`./${entry.id}`, `./src/themes/${entry.id}.ts`])
+    .map((entry): [string, string] => [`./${entry.id}`, `./src/themes/${entry.id}.gen.ts`])
     .toSorted(([a], [b]) => a.localeCompare(b))
   pkgJson.exports = Object.fromEntries([['.', './src/index.ts'], ...devSubpaths])
 
   const publishSubpaths: Array<[string, string]> = entries
-    .map((entry): [string, string] => [`./${entry.id}`, `./dist/themes/${entry.id}.js`])
+    .map((entry): [string, string] => [`./${entry.id}`, `./dist/themes/${entry.id}.gen.js`])
     .toSorted(([a], [b]) => a.localeCompare(b))
   pkgJson.publishConfig = {
     access: 'public',
