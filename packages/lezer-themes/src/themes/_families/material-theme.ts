@@ -11,8 +11,8 @@ interface MaterialThemePalette {
   lightRed: string
   green: string
   lighterRed: string
-  darkBlue: string
   red: string
+  darkBlue: string
   orange: string
 }
 
@@ -22,7 +22,7 @@ export function createMaterialThemeTheme(
   type: 'light' | 'dark',
   palette: MaterialThemePalette,
 ): LezerTheme {
-  const { fg, bg, gray, blue, purple, lightRed, green, lighterRed, darkBlue, red, orange } = palette
+  const { fg, bg, gray, blue, purple, lightRed, green, lighterRed, red, darkBlue, orange } = palette
   return {
     name,
     displayName,
@@ -30,7 +30,7 @@ export function createMaterialThemeTheme(
     fg,
     bg,
     rules: [
-      { tag: [t.comment, t.docString], color: gray, fontStyle: 'italic' },
+      { tag: t.comment, color: gray, fontStyle: 'italic' },
       { tag: [t.keyword, t.processingInstruction, t.quote], color: blue, fontStyle: 'italic' },
       {
         tag: [
@@ -47,40 +47,28 @@ export function createMaterialThemeTheme(
       {
         tag: [
           t.operatorKeyword,
-          t.self,
           t.null,
           t.atom,
           t.operator,
           t.punctuation,
           t.meta,
-          t.heading,
           t.list,
           t.contentSeparator,
         ],
         color: blue,
       },
+      { tag: t.self, color: fg },
       { tag: [t.unit, t.number], color: lightRed },
-      { tag: [t.string, t.regexp, t.inserted], color: green },
+      { tag: [t.string, t.regexp, t.link, t.monospace, t.inserted], color: green },
       { tag: t.bool, color: lighterRed },
-      { tag: [t.url, t.link], color: green, textDecoration: 'underline' },
-      { tag: t.definition(t.variableName), fontStyle: 'italic' },
+      { tag: t.url, color: red, textDecoration: 'underline' },
       {
-        tag: [t.local(t.definition(t.variableName)), t.constant(t.definition(t.variableName))],
-        color: fg,
-      },
-      {
-        tag: [
-          t.function(t.variableName),
-          t.function(t.definition(t.variableName)),
-          t.function(t.propertyName),
-          t.function(t.definition(t.propertyName)),
-          t.macroName,
-        ],
+        tag: [t.function(t.variableName), t.function(t.propertyName), t.macroName],
         color: darkBlue,
       },
-      { tag: [t.definition(t.propertyName), t.tagName, t.deleted], color: red },
-      { tag: [t.special(t.propertyName), t.typeName, t.className, t.labelName], color: orange },
+      { tag: [t.typeName, t.className, t.labelName, t.heading], color: orange },
       { tag: t.namespace, color: orange, fontStyle: 'italic' },
+      { tag: [t.tagName, t.deleted], color: red },
       { tag: t.emphasis, color: red, fontStyle: 'italic' },
       { tag: t.strong, color: red, fontWeight: 'bold' },
     ],

@@ -15,8 +15,8 @@ export const theme: LezerTheme = /* @__PURE__ */ createMaterialThemeTheme(
     lightRed: '#f78c6c',
     green: '#c3e88d',
     lighterRed: '#ff9cac',
-    darkBlue: '#82aaff',
     red: '#f07178',
+    darkBlue: '#82aaff',
     orange: '#ffcb6b',
   },
 )

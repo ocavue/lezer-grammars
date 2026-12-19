@@ -8,15 +8,14 @@ interface GruvboxPalette {
   gray: string
   red: string
   orange: string
-  lightGreen: string
+  aqua: string
+  blue: string
+  purple: string
   green: string
-  pink: string
+  orange2: string
   yellow: string
-  lighterOrange: string
-  lightOrange: string
-  darkGreen: string
   darkOrange: string
-  darkRed: string
+  red2: string
 }
 
 export function createGruvboxTheme(
@@ -31,15 +30,14 @@ export function createGruvboxTheme(
     gray,
     red,
     orange,
-    lightGreen,
+    aqua,
+    blue,
+    purple,
     green,
-    pink,
+    orange2,
     yellow,
-    lighterOrange,
-    lightOrange,
-    darkGreen,
     darkOrange,
-    darkRed,
+    red2,
   } = palette
   return {
     name,
@@ -62,22 +60,12 @@ export function createGruvboxTheme(
         ],
         color: orange,
       },
-      { tag: [t.operatorKeyword, t.operator, t.tagName, t.monospace], color: lightGreen },
-      {
-        tag: [
-          t.self,
-          t.angleBracket,
-          t.variableName,
-          t.propertyName,
-          t.special(t.definition(t.propertyName)),
-        ],
-        color: green,
-      },
-      { tag: [t.null, t.atom, t.literal, t.standard(t.variableName)], color: pink },
-      { tag: [t.unit, t.string, t.inserted], color: yellow },
-      { tag: [t.derefOperator, t.punctuation, t.list, t.contentSeparator], color: lighterOrange },
-      { tag: t.docString, color: yellow, fontStyle: 'italic' },
-      { tag: [t.url, t.link], color: pink, textDecoration: 'underline' },
+      { tag: [t.operatorKeyword, t.operator, t.monospace], color: aqua },
+      { tag: [t.self, t.angleBracket, t.variableName, t.propertyName], color: blue },
+      { tag: [t.null, t.atom, t.literal, t.standard(t.variableName)], color: purple },
+      { tag: [t.unit, t.string, t.inserted], color: green },
+      { tag: [t.derefOperator, t.punctuation, t.list, t.contentSeparator], color: orange2 },
+      { tag: [t.url, t.link], color: purple, textDecoration: 'underline' },
       {
         tag: [
           t.function(t.variableName),
@@ -89,14 +77,14 @@ export function createGruvboxTheme(
           t.macroName,
           t.labelName,
         ],
-        color: lightOrange,
+        color: yellow,
       },
-      { tag: t.special(t.propertyName), color: darkGreen },
-      { tag: t.annotation, color: green, fontWeight: 'bold' },
+      { tag: t.tagName, color: aqua, fontWeight: 'bold' },
+      { tag: t.annotation, color: blue, fontWeight: 'bold' },
       { tag: [t.heading, t.strong], color: orange, fontWeight: 'bold' },
       { tag: t.emphasis, fontStyle: 'italic' },
       { tag: t.deleted, color: darkOrange },
-      { tag: t.invalid, color: darkRed },
+      { tag: t.invalid, color: red2 },
     ],
   }
 }
