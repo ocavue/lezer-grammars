@@ -130,7 +130,7 @@ function updatePackageJsonExports(entries: readonly ThemeMetaEntry[], pkgJsonPat
     exports?: Record<string, string>
     publishConfig?: {
       access?: string
-      exports?: Record<string, { types: string; default: string }>
+      exports?: Record<string, string>
     }
     [key: string]: unknown
   }
@@ -140,18 +140,12 @@ function updatePackageJsonExports(entries: readonly ThemeMetaEntry[], pkgJsonPat
     .toSorted(([a], [b]) => a.localeCompare(b))
   pkgJson.exports = Object.fromEntries([['.', './src/index.ts'], ...devSubpaths])
 
-  const publishSubpaths: Array<[string, { types: string; default: string }]> = entries
-    .map((entry): [string, { types: string; default: string }] => [
-      `./${entry.id}`,
-      { types: `./dist/themes/${entry.id}.d.mts`, default: `./dist/themes/${entry.id}.mjs` },
-    ])
+  const publishSubpaths: Array<[string, string]> = entries
+    .map((entry): [string, string] => [`./${entry.id}`, `./dist/themes/${entry.id}.js`])
     .toSorted(([a], [b]) => a.localeCompare(b))
   pkgJson.publishConfig = {
     access: 'public',
-    exports: Object.fromEntries([
-      ['.', { types: './dist/index.d.mts', default: './dist/index.mjs' }],
-      ...publishSubpaths,
-    ]),
+    exports: Object.fromEntries([['.', './dist/index.js'], ...publishSubpaths]),
   }
 
   writeFileSync(pkgJsonPath, `${JSON.stringify(pkgJson, null, 2)}\n`, 'utf8')
