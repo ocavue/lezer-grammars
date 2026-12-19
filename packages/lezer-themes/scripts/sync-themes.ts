@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import stringify from 'json-stringify-pretty-compact'
 import { themes as allTmThemes, type ThemeInfo } from 'tm-themes'
 
 import type { LezerTheme } from '../src/types.ts'
@@ -45,11 +46,9 @@ function selectThemes(themes: readonly ThemeInfo[]): ThemeInfo[] {
 
 function formatThemeModule(theme: LezerTheme): string {
   return [
-    '// Auto generated',
-    '',
     `import type { LezerTheme } from '../types.ts'`,
     '',
-    `export const theme: LezerTheme = ${JSON.stringify(theme, null, 2)}`,
+    `export const theme: LezerTheme = ${stringify(theme, { maxLength: 80, indent: 2 })}`,
     '',
   ].join('\n')
 }
@@ -98,7 +97,7 @@ function generateThemesMetaFile(entries: readonly ThemeMetaEntry[], outPath: str
     '',
     `export type BundledThemeName = (typeof themeNames)[number]`,
     '',
-    `export const bundledThemesInfo: readonly BundledThemeInfo<BundledThemeName>[] = ${JSON.stringify(entries, null, 2)}`,
+    `export const bundledThemesInfo: readonly BundledThemeInfo<BundledThemeName>[] = ${stringify(entries, { maxLength: 80, indent: 2 })}`,
     '',
   ].join('\n')
 
