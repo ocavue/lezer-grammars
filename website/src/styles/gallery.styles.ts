@@ -20,7 +20,7 @@ import {
 const MAX_COLUMNS = 3
 const TEASER_FADE =
   '#000 calc(100% - 15rem), rgb(0 0 0 / 0.5) calc(100% - 11rem), rgb(0 0 0 / 0.28) calc(100% - 8rem), rgb(0 0 0 / 0.18) calc(100% - 3rem), transparent'
-const TEASER_OVERLAP = '10rem'
+const TEASER_OVERLAP = '7rem'
 
 export const galleryStyles = stylex.create({
   section: {
