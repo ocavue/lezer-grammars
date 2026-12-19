@@ -5,6 +5,8 @@ export const media = stylex.defineConsts({
   lg: '@media (min-width: 64rem)',
   sidebar: '@media (min-width: 90rem)',
   wide: '@container (min-width: 52rem)',
+  twoCards: '@container (min-width: 35rem)',
+  threeCards: '@container (min-width: 53rem)',
   hover: '@media (hover: hover)',
   coarse: '@media (pointer: coarse)',
   reducedMotion: '@media (prefers-reduced-motion: reduce)',

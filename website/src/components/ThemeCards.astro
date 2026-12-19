@@ -9,7 +9,10 @@ import { focus } from '../styles/shared.ts'
 
 interface Props {
   themes: LezerTheme[]
+  teaser?: boolean
 }
+
+const { teaser = false } = Astro.props
 
 const PREVIEW_LINES = 9
 
@@ -18,9 +21,15 @@ const text = language.samples[0].text.split('\n', PREVIEW_LINES).join('\n')
 const tree = language.parser.parse(text)
 ---
 
-<ul {...stylex.props(styles.grid)}>
-  {Astro.props.themes.map((theme) => (
-    <li {...stylex.props(styles.cardItem)}>
+<ul {...stylex.props(styles.grid, teaser && styles.teaser)}>
+  {Astro.props.themes.map((theme, index) => (
+    <li
+      {...stylex.props(
+        styles.cardItem,
+        teaser && index >= 4 && styles.secondColumn,
+        teaser && index >= 8 && styles.thirdColumn,
+      )}
+    >
       <a
         href={`/playground/?lang=${language.id}&theme=${theme.name}`}
         {...stylex.props(styles.card, focus.outer)}

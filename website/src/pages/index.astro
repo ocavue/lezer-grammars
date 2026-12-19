@@ -23,7 +23,6 @@ const heroTree = heroLanguage.parser.parse(HERO_SAMPLE)
 
 const FEATURED_LANGUAGES = [
   'typescript',
-  'javascript',
   'python',
   'rust',
   'go',
@@ -31,6 +30,10 @@ const FEATURED_LANGUAGES = [
   'css',
   'json',
   'markdown',
+  'javascript',
+  'java',
+  'sql',
+  'yaml',
 ]
 const FEATURED_THEMES = [
   'github-light',
@@ -39,10 +42,18 @@ const FEATURED_THEMES = [
   'nord',
   'tokyo-night',
   'solarized-light',
+  'catppuccin-mocha',
+  'one-dark-pro',
+  'rose-pine-dawn',
+  'vitesse-dark',
+  'gruvbox-dark-medium',
+  'ayu-light',
 ]
 
-const featuredLanguages = languages.filter((language) => FEATURED_LANGUAGES.includes(language.id))
-const featuredThemes = themes.filter((theme) => FEATURED_THEMES.includes(theme.name))
+const featuredLanguages = FEATURED_LANGUAGES.flatMap((id) => findLanguage(id) ?? [])
+const featuredThemes = FEATURED_THEMES.flatMap(
+  (name) => themes.find((theme) => theme.name === name) ?? [],
+)
 ---
 
 <Layout
@@ -101,7 +112,7 @@ const featuredThemes = themes.filter((theme) => FEATURED_THEMES.includes(theme.n
           Languages <span {...stylex.props(gallery.count)}>{languages.length}</span>
         </h2>
       </div>
-      <LanguageCards languages={featuredLanguages} />
+      <LanguageCards languages={featuredLanguages} teaser />
       <a href="/languages/" {...stylex.props(gallery.more, focus.outer)}>
         All {languages.length} languages
         <Icon name="arrow" size="sm" />
@@ -114,7 +125,7 @@ const featuredThemes = themes.filter((theme) => FEATURED_THEMES.includes(theme.n
           Themes <span {...stylex.props(gallery.count)}>{themes.length}</span>
         </h2>
       </div>
-      <ThemeCards themes={featuredThemes} />
+      <ThemeCards themes={featuredThemes} teaser />
       <a href="/themes/" {...stylex.props(gallery.more, focus.outer)}>
         All {themes.length} themes
         <Icon name="arrow" size="sm" />

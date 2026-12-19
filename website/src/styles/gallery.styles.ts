@@ -18,9 +18,11 @@ import {
 } from './tokens.stylex.ts'
 
 const MAX_COLUMNS = 3
+const TEASER_FADE = '15rem'
 
 export const galleryStyles = stylex.create({
   section: {
+    containerType: 'inline-size',
     width: '100%',
     maxWidth: sizes.content,
     marginInline: 'auto',
@@ -89,6 +91,15 @@ export const galleryStyles = stylex.create({
   },
   cardItem: {
     display: 'flex',
+  },
+  teaser: {
+    maskImage: `linear-gradient(#000 calc(100% - ${TEASER_FADE}), transparent calc(100% - ${space.xl}))`,
+  },
+  secondColumn: {
+    display: { default: 'none', [media.twoCards]: 'flex' },
+  },
+  thirdColumn: {
+    display: { default: 'none', [media.threeCards]: 'flex' },
   },
   card: {
     display: 'flex',
@@ -183,6 +194,8 @@ export const galleryStyles = stylex.create({
     paddingBlockEnd: space.huge,
   },
   more: {
+    position: 'relative',
+    marginBlockStart: `calc(${TEASER_FADE} / -2 - ${space.xl})`,
     display: 'inline-flex',
     alignItems: 'center',
     alignSelf: 'center',
@@ -201,7 +214,7 @@ export const galleryStyles = stylex.create({
     fontSize: fontSizes.sm,
     fontWeight: fontWeights.semibold,
     textDecorationLine: 'none',
-    boxShadow: shadows.sm,
+    boxShadow: shadows.md,
     transitionProperty: 'border-color',
     transitionDuration: motion.fast,
   },
