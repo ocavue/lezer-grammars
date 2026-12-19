@@ -42,12 +42,12 @@ export const pickerNavStyles = stylex.create({
     },
     insetInlineStart: {
       default: 0,
-      [media.md]: 'auto',
+      [media.popover]: 'anchor(left)',
+      [media.sidebar]: 'auto',
     },
     insetInlineEnd: {
       default: 0,
-      [media.popover]: 'anchor(right)',
-      [media.sidebar]: 'auto',
+      [media.md]: 'auto',
     },
     width: {
       default: '100%',

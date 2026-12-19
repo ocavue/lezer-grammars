@@ -17,7 +17,7 @@ export const playgroundPageStyles = stylex.create({
     display: 'grid',
     gridTemplateColumns: {
       default: 'minmax(0, 1fr)',
-      [media.sidebar]: `${sizes.sidebar} minmax(0, 1fr) ${sizes.sidebar}`,
+      [media.sidebar]: `${sizes.sidebar} ${sizes.sidebar} minmax(0, 1fr)`,
     },
     alignItems: 'start',
     gap: {
