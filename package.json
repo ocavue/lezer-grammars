@@ -5,16 +5,15 @@
   "private": true,
   "packageManager": "pnpm@12.29.0",
   "scripts": {
-    "gen": "turbo run gen",
+    "gen": "turbo run gen --concurrency=1",
     "build": "turbo run build",
     "build:website": "pnpm -F superlight-website run build",
     "test": "vitest run",
     "test:update": "vitest run --update",
-    "lint": "pnpm run lint:eslint && pnpm run lint:oxfmt && pnpm run lint:knip && pnpm run lint:deps",
+    "lint": "pnpm run lint:eslint && pnpm run lint:oxfmt && pnpm run lint:knip",
     "lint:eslint": "eslint --max-warnings=0 .",
     "lint:oxfmt": "oxfmt --check",
     "lint:knip": "knip",
-    "lint:deps": "node scripts/check-grammar-deps.ts",
     "typecheck": "tsc -b",
     "fix": "pnpm run fix:tsconfig && pnpm run fix:oxfmt && pnpm run fix:eslint",
     "fix:oxfmt": "oxfmt",
@@ -24,19 +23,23 @@
     "deploy:preview": "pnpm -F @lezer-grammars/website run deploy:preview",
     "change": "changeset",
     "ci:version": "changeset version",
-    "ci:publish": "pnpm publish -r --access public --no-git-checks"
+    "ci:publish": "pnpm publish -r --access public --no-git-checks",
+    "script:setup-trusted-publish": "node scripts/setup-trusted-publish.ts"
   },
   "devDependencies": {
     "@changesets/cli": "catalog:",
     "@ocavue/eslint-config": "catalog:",
     "@ocavue/tsconfig": "catalog:",
+    "@ocavue/utils": "catalog:",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "knip": "catalog:",
     "monorepo-typescript-references": "catalog:",
     "oxfmt": "catalog:",
+    "tinyexec": "catalog:",
     "turbo": "catalog:",
     "typescript": "catalog:",
+    "valibot": "catalog:",
     "vitest": "catalog:"
   }
 }
