@@ -1,3 +1,5 @@
+// Bitmask values match `FontStyle` in `vscode-textmate`:
+// https://github.com/microsoft/vscode-textmate/blob/v9.4.0/src/theme.ts#L356
 export const FontStyle = {
   NotSet: -1,
   None: 0,
