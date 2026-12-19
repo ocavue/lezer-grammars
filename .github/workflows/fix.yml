@@ -4,7 +4,13 @@ name: autofix.ci
 
 on:
   pull_request:
-    # FIXME: ONLY TRIGGER THIS WORKFLOW ON PRs THAT MODIFY GRAMMAR FILES OR *.gen.* FILES.
+    paths:
+      - '**/*.grammar'
+      - '**/*.gen.*'
+      - 'packages/generator/**'
+      - '**/package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
 
 permissions:
   contents: read
@@ -24,7 +30,7 @@ jobs:
       - name: Gen
         run: pnpm run gen
 
-      - name: Gen
+      - name: Fix
         run: pnpm run fix
 
       - uses: autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a # v1.3.4
