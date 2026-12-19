@@ -11,6 +11,7 @@ import {
 import { countLines, getColumn, renderLineNumbers } from '../lib/editor.ts'
 import { renderHighlight, widenError } from '../lib/highlight.ts'
 import { siteRules } from '../lib/site-theme.ts'
+import { EDITOR_BG_PROPERTY, EDITOR_FG_PROPERTY } from '../styles/editor.ts'
 
 import { query } from './query.ts'
 import { playgroundContext } from './store.ts'
@@ -153,20 +154,9 @@ function setupEditor(host: HostElement): void {
 
   useEffect(host, () => {
     const theme = getStore()?.theme.get()
-    const faint = theme ? `color-mix(in srgb, ${theme.fg} 60%, transparent)` : ''
     host.style.colorScheme = theme?.type ?? ''
-    host.style.backgroundColor = theme?.bg ?? ''
-    highlight.style.color = theme?.fg ?? ''
-    input.style.caretColor = theme?.fg ?? ''
-    if (gutter) {
-      gutter.style.backgroundColor = theme?.bg ?? ''
-      gutter.style.color = faint
-    }
-    if (activeLine) {
-      activeLine.style.backgroundColor = theme
-        ? `color-mix(in srgb, ${theme.fg} 8%, transparent)`
-        : ''
-    }
+    host.style.setProperty(EDITOR_BG_PROPERTY, theme?.bg ?? null)
+    host.style.setProperty(EDITOR_FG_PROPERTY, theme?.fg ?? null)
   })
 
   let revealed = false

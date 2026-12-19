@@ -25,7 +25,11 @@ function setupThemeToggle(host: HostElement): void {
     const { style } = document.documentElement
     style.setProperty('--reveal-x', `${rect.left + rect.width / 2}px`)
     style.setProperty('--reveal-y', `${rect.top + rect.height / 2}px`)
-    document.startViewTransition(toggleTheme)
+    if (document.startViewTransition) {
+      document.startViewTransition(toggleTheme)
+    } else {
+      toggleTheme()
+    }
   })
 }
 

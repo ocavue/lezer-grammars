@@ -3,7 +3,7 @@ import * as stylex from '@stylexjs/stylex'
 
 import { renderHighlight } from '../lib/highlight.ts'
 import { siteRules } from '../lib/site-theme.ts'
-import type { Language } from '../lib/languages.ts'
+import { PREVIEW_LINES, type Language } from '../lib/languages.ts'
 import { galleryStyles as styles } from '../styles/gallery.styles.ts'
 import { focus } from '../styles/shared.ts'
 
@@ -13,8 +13,6 @@ interface Props {
 }
 
 const { teaser = false } = Astro.props
-
-const PREVIEW_LINES = 9
 
 const cards = Astro.props.languages.map((language) => {
   const sample = language.samples[0].text
@@ -28,7 +26,7 @@ const cards = Astro.props.languages.map((language) => {
   {cards.map(({ language, html }, index) => (
     <li
       data-filter-item
-      data-filter-text={`${language.name} ${language.id} ${language.packageName} ${language.extension}`.toLowerCase()}
+      data-filter-text={language.filterText}
       {...stylex.props(
         styles.cardItem,
         teaser && index >= 4 && styles.secondColumn,

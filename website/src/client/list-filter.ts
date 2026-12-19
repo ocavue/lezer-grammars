@@ -87,18 +87,14 @@ function isEditable(target: EventTarget | null): boolean {
 }
 
 function focusFirstFilter(): void {
-  for (const input of document.querySelectorAll<HTMLInputElement>('[data-filter-input]')) {
-    const popover = input.closest<HTMLElement>('[popover]')
-    if (input.checkVisibility()) {
-      input.focus()
-      return
-    }
-    if (popover) {
-      document.querySelector<HTMLElement>(`[popovertarget="${CSS.escape(popover.id)}"]`)?.click()
-      input.focus()
-      return
-    }
+  const input = document.querySelector<HTMLInputElement>('[data-filter-input]')
+  if (!input?.checkVisibility()) {
+    const id = input?.closest('[popover]')?.id ?? ''
+    document
+      .querySelector<HTMLElement>(`[popovertarget="${CSS.escape(id)}"]:not([popovertargetaction])`)
+      ?.click()
   }
+  input?.focus()
 }
 
 document.addEventListener('keydown', (event) => {

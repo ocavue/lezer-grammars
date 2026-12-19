@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex'
 
 import {
   colors,
+  editor,
   fonts,
   fontSizes,
   layers,
@@ -17,6 +18,7 @@ export const editorStyles = stylex.create({
     overflowX: 'auto',
     overflowY: 'hidden',
     cursor: 'text',
+    backgroundColor: editor.bg,
     fontFamily: fonts.mono,
     fontSize: fontSizes.code,
     lineHeight: lineHeights.code,
@@ -29,8 +31,8 @@ export const editorStyles = stylex.create({
     paddingBlock: space.lg,
     paddingInlineStart: space.lg,
     paddingInlineEnd: `calc(${space.md} + ${space.sm})`,
-    backgroundColor: colors.surface,
-    color: colors.textFaint,
+    backgroundColor: editor.bg,
+    color: `color-mix(in srgb, ${editor.fg} 60%, transparent)`,
     textAlign: 'end',
     whiteSpace: 'pre',
     userSelect: 'none',
@@ -41,7 +43,7 @@ export const editorStyles = stylex.create({
     alignSelf: 'start',
     height: '1lh',
     marginBlockStart: space.lg,
-    backgroundColor: colors.highlight,
+    backgroundColor: `color-mix(in srgb, ${editor.fg} 8%, transparent)`,
   },
   caret: {
     gridArea: '1 / 2',
@@ -69,7 +71,7 @@ export const editorStyles = stylex.create({
     wordBreak: 'normal',
   },
   highlight: {
-    color: colors.text,
+    color: editor.fg,
     pointerEvents: 'none',
     '::highlight(syntax-error)': {
       textDecorationLine: 'underline',
@@ -87,7 +89,7 @@ export const editorStyles = stylex.create({
     borderWidth: 0,
     backgroundColor: 'transparent',
     color: 'transparent',
-    caretColor: colors.text,
+    caretColor: editor.fg,
     outlineStyle: 'none',
     '::selection': { backgroundColor: colors.selection, color: 'transparent' },
   },

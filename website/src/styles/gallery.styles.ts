@@ -90,7 +90,7 @@ export const galleryStyles = stylex.create({
     listStyle: 'none',
   },
   cardItem: {
-    display: 'flex',
+    display: { default: 'flex', ':is([hidden])': 'none' },
   },
   teaser: {
     maskImage: `linear-gradient(#000 calc(100% - ${TEASER_FADE}), transparent calc(100% - ${space.xl}))`,

@@ -54,16 +54,12 @@ export const pickerNavStyles = stylex.create({
       [media.md]: POPOVER_WIDTH,
       [media.sidebar]: sizes.sidebar,
     },
-    maxWidth: {
-      default: SHEET_MAX_WIDTH,
-      [media.md]: 'none',
-    },
+    maxWidth: SHEET_MAX_WIDTH,
     height: {
       default: `min(${sizes.sheetMax}, ${SHEET_MAX_HEIGHT})`,
       [media.md]: `min(60dvh, ${SHEET_MAX_HEIGHT})`,
       [media.sidebar]: `calc(100dvh - ${sizes.header} - ${space.xxl})`,
     },
-    maxHeight: 'none',
     margin: {
       default: '0 auto',
       [media.md]: 0,
@@ -107,7 +103,10 @@ export const pickerNavStyles = stylex.create({
       ':popover-open': '0 0',
       [media.sidebar]: 'none',
     },
-    transitionProperty: 'opacity, translate, display, overlay',
+    transitionProperty: {
+      default: 'opacity, translate, display, overlay',
+      [media.sidebar]: 'none',
+    },
     transitionDuration: 'var(--reveal-out)',
     transitionTimingFunction: 'var(--reveal-ease)',
     transitionBehavior: 'allow-discrete',

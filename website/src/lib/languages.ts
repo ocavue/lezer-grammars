@@ -11,6 +11,8 @@ interface PackageJSON {
   description: string
 }
 
+export const PREVIEW_LINES = 9
+
 export interface Sample {
   file: string
   text: string
@@ -24,6 +26,7 @@ export interface Language {
   packageName: string
   version: string
   extension: string
+  filterText: string
   samples: Sample[]
   parser: Parser
 }
@@ -105,6 +108,7 @@ function loadLanguage(packagePath: string, pkg: PackageJSON): Language {
   if (!name) {
     throw new Error(`grammars/${id}/package.json: description must be "<Name> grammar for Lezer"`)
   }
+  const extension = extname(languageSamples[0].file)
   return {
     id,
     href: `/playground/?lang=${id}`,
@@ -112,7 +116,8 @@ function loadLanguage(packagePath: string, pkg: PackageJSON): Language {
     name,
     packageName: pkg.name,
     version: pkg.version,
-    extension: extname(languageSamples[0].file),
+    extension,
+    filterText: `${name} ${id} ${pkg.name} ${extension}`.toLowerCase(),
     samples: languageSamples,
     parser,
   }

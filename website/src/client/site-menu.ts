@@ -6,6 +6,8 @@ import {
   type HostElement,
 } from '@aria-ui/core'
 
+import { mdQuery } from './media.ts'
+
 function setupSiteMenu(host: HostElement): void {
   onMount(host, () => {
     const menu = host.querySelector('dialog')
@@ -28,7 +30,7 @@ function setupSiteMenu(host: HostElement): void {
       },
       options,
     )
-    matchMedia('(min-width: 48rem)').addEventListener('change', () => menu.close(), options)
+    mdQuery.addEventListener('change', () => menu.close(), options)
     return () => controller.abort()
   })
 }

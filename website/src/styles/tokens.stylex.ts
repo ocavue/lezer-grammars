@@ -127,6 +127,11 @@ export const layers = stylex.defineVars({
   header: '10',
 })
 
+export const editor = stylex.defineVars({
+  bg: colors.surface,
+  fg: colors.text,
+})
+
 export const split = stylex.defineVars({
   inspectorWidth: '22rem',
 })

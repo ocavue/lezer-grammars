@@ -15,18 +15,16 @@ import {
   space,
 } from '../styles/tokens.stylex.ts'
 
-const MENU_ORIGIN = `calc(100% - ${space.page} - ${sizes.control} / 2) calc(${sizes.header} / 2)`
-const MENU_CLOSED = `circle(calc(${sizes.control} / 2) at ${MENU_ORIGIN})`
-const MENU_OPEN = `circle(hypot(100vw, 100dvh) at ${MENU_ORIGIN})`
-
-const reveal = stylex.keyframes({
-  from: { clipPath: MENU_CLOSED },
-  to: { clipPath: MENU_OPEN },
-})
+const REVEAL_FULL = 'circle(hypot(100vw, 100dvh) at var(--reveal-x) var(--reveal-y))'
+const REVEAL_SEED = 'circle(1rem at var(--reveal-x) var(--reveal-y))'
 
 const conceal = stylex.keyframes({
-  from: { clipPath: MENU_OPEN },
-  to: { clipPath: MENU_CLOSED, opacity: 0 },
+  from: { clipPath: REVEAL_FULL },
+  to: { clipPath: REVEAL_SEED, opacity: 0 },
+})
+
+const rise = stylex.keyframes({
+  from: { opacity: 0, translate: `0 ${space.xl}`, filter: 'blur(8px)' },
 })
 
 export const headerStyles = stylex.create({
@@ -125,6 +123,7 @@ export const headerStyles = stylex.create({
     display: {
       default: 'none',
       ':is([open])': 'flex',
+      [media.md]: 'none',
     },
     flexDirection: 'column',
     justifyContent: 'safe center',
@@ -140,9 +139,11 @@ export const headerStyles = stylex.create({
     backgroundColor: colors.canvas,
     backgroundImage: effects.glow,
     color: colors.text,
+    '--reveal-x': `calc(100% - ${space.page} - ${sizes.control} / 2)`,
+    '--reveal-y': `calc(${sizes.header} / 2)`,
     animationName: {
       default: conceal,
-      ':is([open])': reveal,
+      ':is([open])': 'reveal',
     },
     animationDuration: {
       default: 'var(--reveal-out)',
@@ -153,7 +154,7 @@ export const headerStyles = stylex.create({
       default: 'forwards',
       ':is([open])': 'backwards',
     },
-    transitionProperty: 'display, overlay',
+    transitionProperty: { default: 'display, overlay', [media.md]: 'none' },
     transitionDuration: 'var(--reveal-out)',
     transitionBehavior: 'allow-discrete',
   },
@@ -171,34 +172,11 @@ export const headerStyles = stylex.create({
     listStyle: 'none',
   },
   menuItem: {
-    opacity: {
-      default: 0,
-      [stylex.when.ancestor(':is([open])')]: 1,
-    },
-    translate: {
-      default: `0 ${space.xl}`,
-      [stylex.when.ancestor(':is([open])')]: '0 0',
-    },
-    filter: {
-      default: 'blur(8px)',
-      [stylex.when.ancestor(':is([open])')]: 'blur(0)',
-    },
-    transitionProperty: 'opacity, translate, filter',
-    transitionDuration: {
-      default: motion.fast,
-      [stylex.when.ancestor(':is([open])')]: 'var(--reveal-in)',
-    },
-    transitionDelay: {
-      default: '0ms',
-      [stylex.when.ancestor(':is([open])')]:
-        'calc(var(--reveal-in) * 0.4 + var(--reveal-stagger) * var(--index))',
-    },
-    transitionTimingFunction: motion.ease,
-    '@starting-style': {
-      opacity: 0,
-      translate: `0 ${space.xl}`,
-      filter: 'blur(8px)',
-    },
+    animationName: rise,
+    animationDuration: 'var(--reveal-in)',
+    animationDelay: 'calc(var(--reveal-in) * 0.4 + var(--reveal-stagger) * var(--index))',
+    animationTimingFunction: 'var(--reveal-ease)',
+    animationFillMode: 'backwards',
   },
   menuLink: {
     display: 'flex',
@@ -218,5 +196,3 @@ export const headerStyles = stylex.create({
     textDecorationLine: 'none',
   },
 })
-
-export const menuRoot = [headerStyles.menu, stylex.defaultMarker()] as const
