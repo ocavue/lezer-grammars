@@ -2,7 +2,7 @@
 
 [![NPM version](https://img.shields.io/npm/v/@lezer-grammars/markdown)](https://www.npmjs.com/package/@lezer-grammars/markdown)
 
-A [Markdown](https://commonmark.org/) grammar for [Lezer](https://lezer.codemirror.net/), with the [GFM](https://github.github.com/gfm/) extensions.
+A [Markdown](https://commonmark.org/) grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
 

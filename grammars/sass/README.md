@@ -2,7 +2,7 @@
 
 [![NPM version](https://img.shields.io/npm/v/@lezer-grammars/sass)](https://www.npmjs.com/package/@lezer-grammars/sass)
 
-A [Sass](https://sass-lang.com/documentation/syntax/#the-indented-syntax) grammar for [Lezer](https://lezer.codemirror.net/). It parses the indented syntax. For SCSS, use [`@lezer-grammars/scss`](https://www.npmjs.com/package/@lezer-grammars/scss).
+A [Sass](https://sass-lang.com/documentation/syntax/#the-indented-syntax) grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
 

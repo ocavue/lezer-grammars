@@ -18,8 +18,6 @@ import { parser } from '@lezer-grammars/csv'
 const tree = parser.parse('name,age\nAda,36')
 ```
 
-For TSV, use [`@lezer-grammars/tsv`](https://www.npmjs.com/package/@lezer-grammars/tsv).
-
 With [CodeMirror 6](https://codemirror.net/):
 
 ```ts
