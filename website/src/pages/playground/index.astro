@@ -10,7 +10,7 @@ import { languages } from '../../lib/languages.ts'
 import { REQUEST_URL } from '../../lib/links.ts'
 import { collectAccents, themes } from '../../lib/themes.ts'
 import { playgroundPageStyles as styles } from '../../styles/pages/playground.styles.ts'
-import { focus, layout } from '../../styles/shared.ts'
+import { a11y, focus, layout } from '../../styles/shared.ts'
 
 const languageItems = languages.map((language) => ({
   key: language.id,
@@ -54,49 +54,27 @@ const themeItems = themes.map((theme) => ({
           </a>
         </PickerNav>
         <main id="main" {...stylex.props(styles.main)}>
-          <header {...stylex.props(styles.pageHead)}>
-            <div {...stylex.props(styles.titleGroup)}>
-              <h1 data-language-name aria-live="polite" {...stylex.props(styles.title)}>
-                JavaScript
-              </h1>
-              <p data-language-meta hidden {...stylex.props(styles.meta)}>
-                <a
-                  data-language-package
-                  href={REQUEST_URL}
-                  target="_blank"
-                  rel="noopener"
-                  {...stylex.props(styles.packageLink, focus.outer)}
-                >
-                  <span data-language-package-name>@lezer-grammars</span>
-                  <Icon name="external" size="sm" />
-                </a>
-                <span data-language-version {...stylex.props(styles.version)}></span>
-                <a href="/quick-start/" {...stylex.props(styles.packageLink, focus.outer)}>
-                  Quick start
-                </a>
-              </p>
-            </div>
-            <div {...stylex.props(styles.pickers)}>
-              <button
-                type="button"
-                popovertarget="language-picker"
-                {...stylex.props(styles.pickerButton, focus.outer)}
-              >
-                <Icon name="list" size="sm" />
-                <span {...stylex.props(styles.pickerLabel)}>Language</span>
-                <span data-current-language>JavaScript</span>
-              </button>
-              <button
-                type="button"
-                popovertarget="theme-picker"
-                {...stylex.props(styles.pickerButton, focus.outer)}
-              >
-                <Icon name="palette" size="sm" />
-                <span {...stylex.props(styles.pickerLabel)}>Theme</span>
-                <span data-current-theme>Vitesse</span>
-              </button>
-            </div>
-          </header>
+          <h1 {...stylex.props(a11y.visuallyHidden)}>Playground</h1>
+          <div {...stylex.props(styles.pickers)}>
+            <button
+              type="button"
+              popovertarget="language-picker"
+              {...stylex.props(styles.pickerButton, focus.outer)}
+            >
+              <Icon name="list" size="sm" />
+              <span {...stylex.props(styles.pickerLabel)}>Language</span>
+              <span data-current-language>JavaScript</span>
+            </button>
+            <button
+              type="button"
+              popovertarget="theme-picker"
+              {...stylex.props(styles.pickerButton, focus.outer)}
+            >
+              <Icon name="palette" size="sm" />
+              <span {...stylex.props(styles.pickerLabel)}>Theme</span>
+              <span data-current-theme>Vitesse</span>
+            </button>
+          </div>
 
           <Playground />
         </main>

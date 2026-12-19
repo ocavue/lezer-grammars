@@ -7,6 +7,6 @@ export const getStaticPaths: GetStaticPaths = () => {
 }
 
 export const GET: APIRoute<{ language: Language }> = ({ props }) => {
-  const { name, packageName, version, sourceURL, samples } = props.language
-  return Response.json({ name, packageName, version, sourceURL, samples })
+  const { name, samples } = props.language
+  return Response.json({ name, samples })
 }

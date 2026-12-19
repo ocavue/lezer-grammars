@@ -3,8 +3,6 @@ import { extname, join, resolve } from 'node:path'
 
 import type { Parser } from '@lezer/common'
 
-import { REPO_URL } from './links.ts'
-
 interface PackageJSON {
   name: string
   version: string
@@ -21,10 +19,8 @@ export interface Sample {
 export interface Language {
   id: string
   href: string
-  sourceURL: string
   name: string
   packageName: string
-  version: string
   extension: string
   filterText: string
   samples: Sample[]
@@ -112,10 +108,8 @@ function loadLanguage(packagePath: string, pkg: PackageJSON): Language {
   return {
     id,
     href: `/playground/?lang=${id}`,
-    sourceURL: `${REPO_URL}/tree/master/grammars/${id}`,
     name,
     packageName: pkg.name,
-    version: pkg.version,
     extension,
     filterText: `${name} ${id} ${pkg.name} ${extension}`.toLowerCase(),
     samples: languageSamples,
