@@ -13,63 +13,63 @@ import {
   space,
 } from '../styles/tokens.stylex.ts'
 
-export const languageNavStyles = stylex.create({
+export const pickerNavStyles = stylex.create({
   nav: {
     display: {
       default: 'none',
       ':popover-open': 'flex',
-      [media.lg]: 'flex',
+      [media.sidebar]: 'flex',
     },
     flexDirection: 'column',
     gap: space.sm,
     overflow: 'visible',
     position: {
       default: 'fixed',
-      [media.lg]: 'sticky',
+      [media.sidebar]: 'sticky',
     },
     inset: {
       default: 'auto 0 0 0',
-      [media.lg]: 'auto',
+      [media.sidebar]: 'auto',
     },
     top: {
       default: 'auto',
-      [media.lg]: `calc(${sizes.header} + ${space.lg})`,
+      [media.sidebar]: `calc(${sizes.header} + ${space.lg})`,
     },
     width: {
       default: '100%',
-      [media.lg]: sizes.sidebar,
+      [media.sidebar]: sizes.sidebar,
     },
     height: {
       default: 'auto',
-      [media.lg]: `calc(100dvh - ${sizes.header} - ${space.xxl})`,
+      [media.sidebar]: `calc(100dvh - ${sizes.header} - ${space.xxl})`,
     },
     maxHeight: {
       default: sizes.sheetMax,
-      [media.lg]: 'none',
+      [media.sidebar]: 'none',
     },
     margin: 0,
     padding: {
       default: space.lg,
-      [media.lg]: 0,
+      [media.sidebar]: 0,
     },
     borderWidth: {
       default: sizes.hairline,
-      [media.lg]: 0,
+      [media.sidebar]: 0,
     },
     borderStyle: 'solid',
     borderColor: colors.border,
     borderRadius: {
       default: `${radii.xl} ${radii.xl} 0 0`,
-      [media.lg]: 0,
+      [media.sidebar]: 0,
     },
     backgroundColor: {
       default: colors.surface,
-      [media.lg]: 'transparent',
+      [media.sidebar]: 'transparent',
     },
     color: colors.text,
     boxShadow: {
       default: shadows.lg,
-      [media.lg]: 'none',
+      [media.sidebar]: 'none',
     },
     '::backdrop': {
       backgroundColor: colors.overlay,
@@ -88,19 +88,19 @@ export const languageNavStyles = stylex.create({
   searchInput: {
     fontSize: {
       default: fontSizes.md,
-      [media.lg]: fontSizes.sm,
+      [media.sidebar]: fontSizes.sm,
     },
   },
   kbd: {
     display: {
       default: 'none',
-      [media.lg]: 'inline-grid',
+      [media.sidebar]: 'inline-grid',
     },
   },
   close: {
     display: {
       default: 'inline-grid',
-      [media.lg]: 'none',
+      [media.sidebar]: 'none',
     },
   },
   list: {
@@ -114,7 +114,7 @@ export const languageNavStyles = stylex.create({
     overflowY: 'auto',
     overscrollBehavior: {
       default: 'contain',
-      [media.lg]: 'auto',
+      [media.sidebar]: 'auto',
     },
     scrollbarGutter: 'stable',
     scrollbarWidth: 'thin',
@@ -124,21 +124,22 @@ export const languageNavStyles = stylex.create({
   item: {
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: space.sm,
     minHeight: {
       default: sizes.controlLarge,
-      [media.lg]: sizes.control,
+      [media.sidebar]: sizes.control,
     },
     paddingInline: space.md,
     borderRadius: radii.md,
     color: {
       default: colors.textMuted,
-      ':hover': colors.text,
+      ':hover:not([aria-current])': colors.text,
+      ':is([aria-current])': colors.accent,
     },
     backgroundColor: {
       default: 'transparent',
-      ':hover': colors.surfaceHover,
+      ':hover:not([aria-current])': colors.surfaceHover,
+      ':is([aria-current])': colors.accentSoft,
     },
     fontSize: fontSizes.sm,
     fontWeight: fontWeights.medium,
@@ -146,17 +147,32 @@ export const languageNavStyles = stylex.create({
     transitionProperty: 'color, background-color',
     transitionDuration: motion.fast,
   },
-  itemCurrent: {
-    color: {
-      default: colors.accent,
-      ':hover': colors.accent,
-    },
-    backgroundColor: {
-      default: colors.accentSoft,
-      ':hover': colors.accentSoft,
-    },
+  swatch: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+    gap: space.xxs,
+    width: space.xxl,
+    height: space.lg,
+    borderWidth: sizes.hairline,
+    borderStyle: 'solid',
+    borderColor: colors.border,
+    borderRadius: radii.sm,
   },
-  ext: {
+  dot: {
+    width: space.xs,
+    height: space.xs,
+    borderRadius: radii.full,
+  },
+  name: {
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
+  hint: {
+    marginInlineStart: 'auto',
+    flexShrink: 0,
     fontFamily: fonts.mono,
     fontSize: fontSizes.xs,
     fontWeight: fontWeights.normal,
@@ -167,22 +183,5 @@ export const languageNavStyles = stylex.create({
     paddingInline: space.md,
     color: colors.textMuted,
     fontSize: fontSizes.sm,
-  },
-  request: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: space.sm,
-    flexShrink: 0,
-    minHeight: sizes.control,
-    paddingInline: space.md,
-    borderTopWidth: sizes.hairline,
-    borderTopStyle: 'solid',
-    borderTopColor: colors.border,
-    color: {
-      default: colors.textMuted,
-      ':hover': colors.accent,
-    },
-    fontSize: fontSizes.sm,
-    textDecorationLine: 'none',
   },
 })

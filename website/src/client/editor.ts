@@ -10,6 +10,7 @@ import {
 
 import { countLines, getColumn, renderLineNumbers } from '../lib/editor.ts'
 import { collectTokens } from '../lib/highlight.ts'
+import { renderThemed } from '../lib/theme-render.ts'
 import { syntaxStyles, type TokenName } from '../styles/syntax.styles.ts'
 
 import { query } from './query.ts'
@@ -24,18 +25,34 @@ for (const [name, highlight] of Object.entries(HIGHLIGHTS)) {
 const TREE_HOVER = new Highlight()
 CSS.highlights.set('tree-hover', TREE_HOVER)
 
-function createRange(node: Node, from: number, to: number): StaticRange {
-  return new StaticRange({
-    startContainer: node,
-    startOffset: from,
-    endContainer: node,
-    endOffset: to,
-  })
+function createRange(root: Node, from: number, to: number): StaticRange {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  let startContainer = root
+  let startOffset = 0
+  let endContainer = root
+  let endOffset = 0
+  let pos = 0
+  let found = false
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const end = pos + (node.nodeValue?.length ?? 0)
+    if (!found && from <= end) {
+      found = true
+      startContainer = node
+      startOffset = from - pos
+    }
+    if (to <= end) {
+      endContainer = node
+      endOffset = to - pos
+      break
+    }
+    pos = end
+  }
+  return new StaticRange({ startContainer, startOffset, endContainer, endOffset })
 }
 
 function setupEditor(host: HostElement): void {
   const getStore = playgroundContext.consume(host)
-  const textNode = createSignal<Node | null>(null)
+  const rendered = createSignal(0)
   let input: HTMLTextAreaElement
   let highlight: HTMLElement
   let caret: HTMLElement
@@ -112,21 +129,25 @@ function setupEditor(host: HostElement): void {
     if (!result) {
       return
     }
+    const theme = getStore()?.theme.get()
     input.readOnly = false
-    highlight.textContent = result.text
+    if (theme) {
+      highlight.innerHTML = renderThemed(result.text, result.tree, theme)
+    } else {
+      highlight.textContent = result.text
+    }
     for (const [set, range] of painted) {
       set.delete(range)
     }
     painted = []
-    const node = highlight.firstChild
-    if (node) {
-      for (const token of collectTokens(result.text, result.tree, result.errors)) {
-        const range = createRange(node, token.from, token.to)
+    for (const token of collectTokens(result.text, result.tree, result.errors)) {
+      if (!theme || token.name === 'error') {
+        const range = createRange(highlight, token.from, token.to)
         HIGHLIGHTS[token.name].add(range)
         painted.push([HIGHLIGHTS[token.name], range])
       }
     }
-    textNode.set(node)
+    rendered.set(rendered.get() + 1)
     if (gutter) {
       gutter.textContent = renderLineNumbers(countLines(result.text, result.text.length))
     }
@@ -134,13 +155,30 @@ function setupEditor(host: HostElement): void {
 
   useEffect(host, () => {
     const range = getStore()?.hover.get()
-    const node = textNode.get()
+    rendered.get()
     if (hovered) {
       TREE_HOVER.delete(hovered)
     }
-    hovered = range && node ? createRange(node, range.from, range.to) : undefined
+    hovered = range ? createRange(highlight, range.from, range.to) : undefined
     if (hovered) {
       TREE_HOVER.add(hovered)
+    }
+  })
+
+  useEffect(host, () => {
+    const theme = getStore()?.theme.get()
+    const faint = theme ? `color-mix(in srgb, ${theme.fg} 45%, transparent)` : ''
+    host.style.backgroundColor = theme?.bg ?? ''
+    highlight.style.color = theme?.fg ?? ''
+    input.style.caretColor = theme?.fg ?? ''
+    if (gutter) {
+      gutter.style.backgroundColor = theme?.bg ?? ''
+      gutter.style.color = faint
+    }
+    if (activeLine) {
+      activeLine.style.backgroundColor = theme
+        ? `color-mix(in srgb, ${theme.fg} 8%, transparent)`
+        : ''
     }
   })
 

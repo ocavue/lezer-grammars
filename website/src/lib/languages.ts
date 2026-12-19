@@ -107,7 +107,7 @@ function loadLanguage(packagePath: string, pkg: PackageJSON): Language {
   }
   return {
     id,
-    href: `/langs/${id}/`,
+    href: `/playground/?lang=${id}`,
     sourceURL: `${REPO_URL}/tree/master/grammars/${id}`,
     name,
     packageName: pkg.name,

@@ -299,6 +299,9 @@ export const homeStyles = stylex.create({
     tabSize: sizes.tab,
     maskImage: effects.fade,
   },
+  themeCode: {
+    flexGrow: 1,
+  },
   empty: {
     margin: 0,
     color: colors.textMuted,

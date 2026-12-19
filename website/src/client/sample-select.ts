@@ -13,12 +13,18 @@ function setupSampleSelect(host: HostElement): void {
   const getSelect = () => host.querySelector('select')
 
   host.addEventListener('change', () => {
-    getStore()?.load(getSelect()?.selectedOptions[0]?.dataset.text ?? '')
+    const store = getStore()
+    const sample = store?.samples.get()[getSelect()?.selectedIndex ?? 0]
+    if (sample) {
+      store?.load(sample.text)
+    }
   })
 
   useEffect(host, () => {
     const select = getSelect()
-    if (select && getStore()?.result.get()) {
+    const samples = getStore()?.samples.get() ?? []
+    if (select && samples.length > 0) {
+      select.replaceChildren(...samples.map((sample) => new Option(sample.file)))
       select.disabled = false
     }
   })

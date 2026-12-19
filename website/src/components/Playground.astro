@@ -1,55 +1,39 @@
 ---
+import { Tree } from '@lezer/common'
 import * as stylex from '@stylexjs/stylex'
 
-import { collectErrors } from '../lib/highlight.ts'
-import type { Language, Sample } from '../lib/languages.ts'
 import { focus } from '../styles/shared.ts'
 import Editor from './Editor.astro'
 import ErrorButton from './ErrorButton.astro'
 import Icon from './Icon.astro'
 import ParseInfo from './ParseInfo.astro'
-import PlaygroundRoot from './PlaygroundRoot.astro'
 import { playgroundStyles as styles } from './Playground.styles.ts'
 import ResetButton from './ResetButton.astro'
 import SampleSelect from './SampleSelect.astro'
 import SplitHandle from './SplitHandle.astro'
 import SyntaxTree from './SyntaxTree.astro'
 import TreePath from './TreePath.astro'
-
-interface Props {
-  language: Language
-  samples?: Sample[]
-}
-
-const { language, samples = language.samples } = Astro.props
-const text = samples[0].text
-const tree = language.parser.parse(text)
 ---
 
-<PlaygroundRoot language={language.id}>
-  <section aria-label={`${language.name} playground`} {...stylex.props(styles.workbench)}>
-    <div {...stylex.props(styles.pane, focus.within)}>
-      <div {...stylex.props(styles.bar)}>
-        <SampleSelect samples={samples} />
-        <ErrorButton count={collectErrors(tree).length} />
-        <ParseInfo />
-        <ResetButton />
-      </div>
-      <Editor text={text} tree={tree} label={`${language.name} code`} />
+<section aria-label="Playground" {...stylex.props(styles.workbench)}>
+  <div {...stylex.props(styles.pane, focus.within)}>
+    <div {...stylex.props(styles.bar)}>
+      <SampleSelect />
+      <ErrorButton count={0} />
+      <ParseInfo />
+      <ResetButton />
     </div>
+    <Editor text="" tree={Tree.empty} label="Code" />
+  </div>
 
-    <SplitHandle label="Resize syntax tree" />
+  <SplitHandle label="Resize syntax tree" />
 
-    <aside
-      aria-labelledby={`${language.id}-tree-heading`}
-      {...stylex.props(styles.pane, styles.inspector)}
-    >
-      <h2 id={`${language.id}-tree-heading`} {...stylex.props(styles.bar, styles.heading)}>
-        <Icon name="tree" size="sm" />
-        Syntax tree
-      </h2>
-      <TreePath tree={tree} />
-      <SyntaxTree text={text} tree={tree} xstyle={styles.tree} />
-    </aside>
-  </section>
-</PlaygroundRoot>
+  <aside aria-labelledby="tree-heading" {...stylex.props(styles.pane, styles.inspector)}>
+    <h2 id="tree-heading" {...stylex.props(styles.bar, styles.heading)}>
+      <Icon name="tree" size="sm" />
+      Syntax tree
+    </h2>
+    <TreePath tree={Tree.empty} />
+    <SyntaxTree text="" tree={Tree.empty} xstyle={styles.tree} />
+  </aside>
+</section>

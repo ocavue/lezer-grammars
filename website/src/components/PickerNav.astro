@@ -1,81 +1,91 @@
 ---
 import * as stylex from '@stylexjs/stylex'
 
-import { languages } from '../lib/languages.ts'
-import { REQUEST_URL } from '../lib/links.ts'
 import { scrollFadeStyles } from '../styles/scroll-fade.ts'
 import { controls, focus, layout, search } from '../styles/shared.ts'
 import Icon from './Icon.astro'
-import { languageNavStyles as styles } from './LanguageNav.styles.ts'
+import { pickerNavStyles as styles } from './PickerNav.styles.ts'
 
-interface Props {
-  current: string
+interface Item {
+  key: string
+  name: string
+  hint: string
+  text: string
+  surface?: string
+  accents?: string[]
 }
 
-const { current } = Astro.props
+interface Props {
+  id: string
+  param: 'lang' | 'theme'
+  label: string
+  items: Item[]
+}
+
+const { id, param, label, items } = Astro.props
+const lowerLabel = label.toLowerCase()
 ---
 
 <lg-language-filter {...stylex.props(layout.contents)}>
-  <nav id="language-picker" popover aria-label="Languages" {...stylex.props(styles.nav)}>
+  <nav id={id} popover aria-label={label} {...stylex.props(styles.nav)}>
     <div {...stylex.props(styles.head)}>
       <label {...stylex.props(search.box, styles.searchBox, focus.within)}>
         <Icon name="search" size="sm" />
         <input
           type="search"
-          aria-label="Filter languages"
-          placeholder={`Filter ${languages.length} languages`}
+          aria-label={`Filter ${lowerLabel}`}
+          placeholder={`Filter ${items.length} ${lowerLabel}`}
           autocomplete="off"
           spellcheck="false"
           data-filter-input
           {...stylex.props(search.input, styles.searchInput)}
         />
-        <kbd {...stylex.props(search.kbd, styles.kbd)} aria-hidden="true">
-          /
-        </kbd>
+        {param === 'lang' && (
+          <kbd {...stylex.props(search.kbd, styles.kbd)} aria-hidden="true">
+            /
+          </kbd>
+        )}
       </label>
       <button
         type="button"
-        popovertarget="language-picker"
+        popovertarget={id}
         popovertargetaction="hide"
-        aria-label="Close languages"
+        aria-label={`Close ${lowerLabel}`}
         {...stylex.props(controls.iconButton, styles.close, focus.inset)}
       >
         <Icon name="close" />
       </button>
     </div>
     <ul {...stylex.props(styles.list, scrollFadeStyles.block)}>
-      {languages.map((language) => (
-        <li
-          data-filter-item
-          data-filter-text={`${language.name} ${language.id} ${language.packageName} ${language.extension}`.toLowerCase()}
-        >
+      {items.map((item) => (
+        <li data-filter-item data-filter-text={item.text}>
           <a
-            href={language.href}
-            aria-current={language.id === current ? 'page' : undefined}
-            {...stylex.props(
-              styles.item,
-              language.id === current && styles.itemCurrent,
-              focus.inset,
-            )}
+            href={`/playground/?${param}=${item.key}`}
+            data-pick={param}
+            data-key={item.key}
+            {...stylex.props(styles.item, focus.inset)}
           >
-            <span>{language.name}</span>
-            <span {...stylex.props(styles.ext)}>{language.extension}</span>
+            {item.surface && (
+              <span
+                aria-hidden="true"
+                {...stylex.props(styles.swatch)}
+                style={`background:${item.surface}`}
+              >
+                {item.accents?.map((color) => (
+                  <span {...stylex.props(styles.dot)} style={`background:${color}`} />
+                ))}
+              </span>
+            )}
+            <span {...stylex.props(styles.name)}>{item.name}</span>
+            <span {...stylex.props(styles.hint)}>{item.hint}</span>
           </a>
         </li>
       ))}
     </ul>
     <p data-filter-empty hidden {...stylex.props(styles.empty)}>
-      No languages match.
+      No {lowerLabel} match.
     </p>
-    <a
-      href={REQUEST_URL}
-      target="_blank"
-      rel="noopener"
-      {...stylex.props(styles.request, focus.inset)}
-    >
-      <Icon name="plus" size="sm" />
-      Request a grammar
-    </a>
+    <slot />
   </nav>
 </lg-language-filter>
 

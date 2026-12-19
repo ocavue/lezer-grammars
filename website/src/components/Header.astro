@@ -4,7 +4,7 @@ import * as stylex from '@stylexjs/stylex'
 import { LEZER_URL, REPO_URL } from '../lib/links.ts'
 import { controls, focus, layout } from '../styles/shared.ts'
 import { themeStyles } from '../styles/theme.ts'
-import { headerStyles as styles } from './Header.styles.ts'
+import { headerStyles as styles, menuRoot } from './Header.styles.ts'
 import Icon from './Icon.astro'
 import Logo from './Logo.astro'
 
@@ -13,6 +13,14 @@ interface Props {
 }
 
 const { wide = false } = Astro.props
+
+const LINKS = [
+  { href: '/quick-start/', label: 'Quick start' },
+  { href: '/#languages', label: 'Languages' },
+  { href: '/#themes', label: 'Themes' },
+  { href: '/playground/', label: 'Playground' },
+  { href: LEZER_URL, label: 'Lezer' },
+]
 ---
 
 <header {...stylex.props(styles.header)}>
@@ -22,24 +30,11 @@ const { wide = false } = Astro.props
       <span {...stylex.props(styles.brandText)}>superlight</span>
     </a>
     <nav aria-label="Site" {...stylex.props(styles.nav)}>
-      <a href="/quick-start/" {...stylex.props(styles.link, focus.inset)}>
-        Quick start
-      </a>
-      <a href="/langs/javascript/" {...stylex.props(styles.link, styles.hideSmall, focus.inset)}>
-        Languages
-      </a>
-      <a href="/themes/" {...stylex.props(styles.link, styles.hideSmall, focus.inset)}>
-        Themes
-      </a>
-      <a
-        href={LEZER_URL}
-        target="_blank"
-        rel="noopener"
-        {...stylex.props(styles.link, styles.hideSmall, focus.inset)}
-      >
-        Lezer
-        <Icon name="external" size="sm" />
-      </a>
+      {LINKS.map((link) => (
+        <a href={link.href} {...stylex.props(styles.link, styles.hideSmall, focus.inset)}>
+          {link.label}
+        </a>
+      ))}
       <lg-theme-toggle {...stylex.props(layout.contents)}>
         <button
           type="button"
@@ -58,15 +53,50 @@ const { wide = false } = Astro.props
         href={REPO_URL}
         target="_blank"
         rel="noopener"
-        {...stylex.props(controls.iconButton, focus.inset)}
+        {...stylex.props(controls.iconButton, styles.hideSmallGrid, focus.inset)}
         aria-label="GitHub repository"
       >
         <Icon name="github" />
       </a>
+      <button
+        type="button"
+        popovertarget="site-menu"
+        aria-label="Open menu"
+        {...stylex.props(controls.iconButton, styles.menuButton, focus.inset)}
+      >
+        <Icon name="menu" />
+      </button>
     </nav>
   </div>
 </header>
 
+<lg-site-menu {...stylex.props(layout.contents)}>
+  <nav id="site-menu" popover aria-label="Menu" {...stylex.props(...menuRoot)}>
+    <button
+      type="button"
+      popovertarget="site-menu"
+      popovertargetaction="hide"
+      aria-label="Close menu"
+      {...stylex.props(controls.iconButton, styles.menuClose, focus.inset)}
+    >
+      <Icon name="close" />
+    </button>
+    <ol {...stylex.props(styles.menuList)}>
+      {[...LINKS, { href: REPO_URL, label: 'GitHub' }].map((link, index) => (
+        <li {...stylex.props(styles.menuItem)} style={`transition-delay:${80 + index * 45}ms`}>
+          <a href={link.href} {...stylex.props(styles.menuLink, focus.inset)}>
+            <span aria-hidden="true" {...stylex.props(styles.menuIndex)}>
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+</lg-site-menu>
+
 <script>
   import '../client/theme-toggle.ts'
+  import '../client/site-menu.ts'
 </script>

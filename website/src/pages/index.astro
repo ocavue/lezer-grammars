@@ -11,6 +11,8 @@ import Layout from '../layouts/Layout.astro'
 import { renderHighlight } from '../lib/highlight.ts'
 import { findLanguage, languages } from '../lib/languages.ts'
 import { REQUEST_URL } from '../lib/links.ts'
+import { renderThemed } from '../lib/theme-render.ts'
+import { themes } from '../lib/themes.ts'
 import { homeStyles as styles } from '../styles/pages/home.styles.ts'
 import { focus, layout, search } from '../styles/shared.ts'
 
@@ -19,7 +21,6 @@ const HERO_SAMPLE = '[server]\nhost = "127.0.0.1"\nport = 8080\n'
 
 const heroLanguage = findLanguage('toml') ?? languages[0]!
 const heroTree = heroLanguage.parser.parse(HERO_SAMPLE)
-const firstLanguage = findLanguage('javascript') ?? languages[0]!
 
 const cards = languages.map((language) => {
   const sample = language.samples[0].text
@@ -27,6 +28,14 @@ const cards = languages.map((language) => {
   const preview = sample.split('\n', PREVIEW_LINES).join('\n')
   return { language, html: renderHighlight(preview, tree) }
 })
+
+const themeLanguage = findLanguage('typescript') ?? languages[0]!
+const themeSample = themeLanguage.samples[0].text.split('\n', PREVIEW_LINES).join('\n')
+const themeTree = themeLanguage.parser.parse(themeSample)
+const themeCards = themes.map((theme) => ({
+  theme,
+  html: renderThemed(themeSample, themeTree, theme),
+}))
 ---
 
 <Layout
@@ -49,7 +58,7 @@ const cards = languages.map((language) => {
             per language, ready for CodeMirror, ProseMirror, or your own editor.
           </p>
           <div {...stylex.props(styles.actions)}>
-            <a href={firstLanguage.href} {...stylex.props(styles.primary, focus.outer)}>
+            <a href="/playground/" {...stylex.props(styles.primary, focus.outer)}>
               Open the playground
               <Icon name="arrow" size="sm" />
             </a>
@@ -144,6 +153,34 @@ const cards = languages.map((language) => {
         </p>
       </section>
     </lg-language-filter>
+
+    <section id="themes" aria-labelledby="themes-heading" {...stylex.props(styles.languages)}>
+      <div {...stylex.props(styles.languagesHead)}>
+        <h2 id="themes-heading" {...stylex.props(styles.sectionTitle)}>
+          Themes <span {...stylex.props(styles.count)}>{themes.length}</span>
+        </h2>
+      </div>
+      <ul {...stylex.props(styles.grid)}>
+        {themeCards.map(({ theme, html }) => (
+          <li {...stylex.props(styles.cardItem)}>
+            <a
+              href={`/playground/?lang=${themeLanguage.id}&theme=${theme.name}`}
+              {...stylex.props(styles.card, focus.outer)}
+            >
+              <span {...stylex.props(styles.cardHead)}>
+                <span {...stylex.props(styles.cardName)}>{theme.displayName}</span>
+                <span {...stylex.props(styles.cardExtension)}>{theme.type}</span>
+              </span>
+              <pre
+                {...stylex.props(styles.cardCode, styles.themeCode)}
+                style={`background:${theme.bg};color:${theme.fg}`}
+                aria-hidden="true"
+              ><code set:html={html} /></pre>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   </main>
 </Layout>
 

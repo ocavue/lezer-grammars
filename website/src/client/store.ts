@@ -1,8 +1,10 @@
 import { createContext, createSignal, type Context } from '@aria-ui/core'
 import { TreeFragment, type Parser, type Tree } from '@lezer/common'
+import type { LezerTheme } from 'lezer-themes'
 
 import { diff } from '../lib/editor.ts'
 import { collectErrors, type TextRange } from '../lib/highlight.ts'
+import type { Sample } from '../lib/languages.ts'
 import { flattenTree, type TreeRow } from '../lib/tree.ts'
 
 export interface ParseResult {
@@ -18,6 +20,8 @@ export class PlaygroundStore {
   readonly initial = createSignal('')
   readonly selection = createSignal<TextRange>({ from: 0, to: 0 })
   readonly hover = createSignal<TextRange | undefined>(undefined)
+  readonly samples = createSignal<Sample[]>([])
+  readonly theme = createSignal<LezerTheme | undefined>(undefined)
 
   private parser: Parser | undefined
   private input: HTMLTextAreaElement | undefined
@@ -27,6 +31,14 @@ export class PlaygroundStore {
   setParser(parser: Parser): void {
     this.parser = parser
     this.parse()
+  }
+
+  open(parser: Parser, samples: Sample[]): void {
+    this.parser = parser
+    this.fragments = []
+    this.text = ''
+    this.samples.set(samples)
+    this.load(samples[0].text)
   }
 
   setInput(input: HTMLTextAreaElement): void {

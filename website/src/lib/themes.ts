@@ -1,9 +1,5 @@
-import type { Tree } from '@lezer/common'
-import { highlightTree, tagHighlighter } from '@lezer/highlight'
-import type { LezerTheme, LezerThemeRule } from 'lezer-themes'
-
-import { escapeHTML } from './highlight.ts'
-import { findLanguage } from './languages.ts'
+import { tagHighlighter, tags as t } from '@lezer/highlight'
+import type { LezerTheme } from 'lezer-themes'
 
 const modules = import.meta.glob<LezerTheme>('../../../packages/lezer-themes/src/themes/*.ts', {
   eager: true,
@@ -14,108 +10,11 @@ export const themes: LezerTheme[] = Object.values(modules).toSorted((a, b) => {
   return a.name.localeCompare(b.name)
 })
 
-const GALLERY_LANGUAGE_IDS = [
-  'javascript',
-  'typescript',
-  'python',
-  'rust',
-  'go',
-  'html',
-  'css',
-  'json',
-  'yaml',
-  'toml',
-  'markdown',
-  'bash',
-  'sql',
-  'diff',
-]
+const ACCENT_TAGS = [t.keyword, t.string, t.function(t.variableName)]
 
-const SAMPLE_LINES = 40
-
-export function createSample(id: string, lines: number) {
-  const language = findLanguage(id)
-  if (!language) {
-    throw new Error(`The theme gallery needs grammars/${id}`)
-  }
-  const text = language.samples[0].text.split('\n', lines).join('\n')
-  return { language, text, tree: language.parser.parse(text) }
-}
-
-export const gallerySamples = GALLERY_LANGUAGE_IDS.map((id) => createSample(id, SAMPLE_LINES))
-
-function toCSS(rule: LezerThemeRule): string {
-  let css = ''
-  if (rule.color) {
-    css += `color:${rule.color};`
-  }
-  if (rule.fontStyle) {
-    css += `font-style:${rule.fontStyle};`
-  }
-  if (rule.fontWeight) {
-    css += `font-weight:${rule.fontWeight};`
-  }
-  if (rule.textDecoration) {
-    css += `text-decoration:${rule.textDecoration};`
-  }
-  return css
-}
-
-export function renderThemed(text: string, tree: Tree, theme: LezerTheme): string {
+export function collectAccents(theme: LezerTheme): string[] {
   const highlighter = tagHighlighter(
-    theme.rules.map((rule) => ({ tag: rule.tag, class: toCSS(rule) })),
+    theme.rules.map((rule) => ({ tag: rule.tag, class: rule.color ?? theme.fg })),
   )
-  let html = ''
-  let position = 0
-  highlightTree(tree, highlighter, (from, to, css) => {
-    html += escapeHTML(text.slice(position, from))
-    html += `<span style="${css}">${escapeHTML(text.slice(from, to))}</span>`
-    position = to
-  })
-  return html + escapeHTML(text.slice(position))
-}
-
-function parseChannels(color: string): number[] {
-  return [1, 3, 5, 7].map((start) => {
-    const hex = color.slice(start, start + 2)
-    return hex ? Number.parseInt(hex, 16) / 255 : 1
-  })
-}
-
-function getRelativeLuminance(channels: number[]): number {
-  const [r, g, b] = channels.map((value) => {
-    return value <= 0.039_28 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
-  })
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-function getContrast(color: string, background: string): number {
-  const back = parseChannels(background)
-  const [r, g, b, alpha] = parseChannels(color)
-  const blended = [r, g, b].map((value, index) => value * alpha + back[index] * (1 - alpha))
-  const front = getRelativeLuminance(blended)
-  const behind = getRelativeLuminance(back)
-  return (Math.max(front, behind) + 0.05) / (Math.min(front, behind) + 0.05)
-}
-
-export interface Swatch {
-  color: string
-  contrast: string
-  tags: string
-}
-
-export function collectSwatches(theme: LezerTheme): Swatch[] {
-  const tagsByColor = new Map<string, string[]>([[theme.fg, ['fg']]])
-  for (const rule of theme.rules) {
-    if (!rule.color) {
-      continue
-    }
-    const names = [rule.tag].flat().map(String)
-    tagsByColor.set(rule.color, [...(tagsByColor.get(rule.color) ?? []), ...names])
-  }
-  return [...tagsByColor].map(([color, names]) => ({
-    color,
-    contrast: getContrast(color, theme.bg).toFixed(1),
-    tags: names.join(', '),
-  }))
+  return ACCENT_TAGS.map((tag) => highlighter.style([tag])?.split(' ')[0] ?? theme.fg)
 }
