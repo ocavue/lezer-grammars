@@ -18,7 +18,9 @@ import {
 } from './tokens.stylex.ts'
 
 const MAX_COLUMNS = 3
-const TEASER_FADE = '15rem'
+const TEASER_FADE_START = '15rem'
+const TEASER_FADE_END = '4rem'
+const TEASER_OVERLAP = '10rem'
 
 export const galleryStyles = stylex.create({
   section: {
@@ -97,7 +99,7 @@ export const galleryStyles = stylex.create({
     marginInline: `calc(${space.page} * -1)`,
     paddingBlockStart: space.md,
     paddingInline: space.page,
-    maskImage: `linear-gradient(#000 calc(100% - ${TEASER_FADE}), transparent calc(100% - ${space.xl}))`,
+    maskImage: `linear-gradient(#000 calc(100% - ${TEASER_FADE_START}), transparent calc(100% - ${TEASER_FADE_END}))`,
   },
   secondColumn: {
     display: { default: 'none', [media.twoCards]: 'flex' },
@@ -199,7 +201,7 @@ export const galleryStyles = stylex.create({
   },
   more: {
     position: 'relative',
-    marginBlockStart: `calc(${TEASER_FADE} / -2 - ${space.xl})`,
+    marginBlockStart: `calc(${TEASER_OVERLAP} * -1 - ${space.xl})`,
     display: 'inline-flex',
     alignItems: 'center',
     alignSelf: 'center',
