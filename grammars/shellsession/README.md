@@ -2,7 +2,7 @@
 
 [![NPM version](https://img.shields.io/npm/v/@lezer-grammars/shellsession)](https://www.npmjs.com/package/@lezer-grammars/shellsession)
 
-A grammar for shell session transcripts (prompts, commands, and their output) for [Lezer](https://lezer.codemirror.net/). Commands are parsed with [`@lezer-grammars/bash`](https://github.com/prosekit/lezer-grammars/tree/master/grammars/bash).
+A grammar for shell session transcripts (prompts, commands, and their output) for [Lezer](https://lezer.codemirror.net/). Commands are parsed with [`@lezer-grammars/bash`](https://github.com/ocavue/superlight/tree/master/grammars/bash).
 
 ## Install
 

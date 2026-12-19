@@ -54,7 +54,7 @@ const highlightPlugin = createHighlightPlugin({
 
 ## Credits
 
-Adapted the expression, statement, preprocessor, and highlighting rules from [GLSL](https://github.com/prosekit/lezer-grammars/tree/master/grammars/glsl). MIT, © ocavue.
+Adapted the expression, statement, preprocessor, and highlighting rules from [GLSL](https://github.com/ocavue/superlight/tree/master/grammars/glsl). MIT, © ocavue.
 
 ## License
 
