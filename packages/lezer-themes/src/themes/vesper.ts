@@ -2,7 +2,7 @@ import { tags as t } from '@lezer/highlight'
 
 import type { LezerTheme } from '../types.ts'
 
-const fg = '#fff'
+const fg = '#ffffff'
 const bg = '#101010'
 const darkGrayAlpha = '#8b8b8b94'
 const gray = '#a0a0a0'

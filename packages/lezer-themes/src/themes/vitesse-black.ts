@@ -8,7 +8,7 @@ export const theme: LezerTheme = /* @__PURE__ */ createVitesseTheme(
   'dark',
   {
     fg: '#dbd7cacc',
-    bg: '#000',
+    bg: '#000000',
     lightGrayAlpha: '#758575dd',
     green: '#4d9375',
     red: '#cb7676',

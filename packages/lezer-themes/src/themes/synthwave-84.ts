@@ -10,8 +10,8 @@ const red = '#fe4450'
 const lightRed = '#f97e72'
 const grayAlpha = '#ffffffee'
 const cyan = '#36f9f6'
-const orange = '#ff8b39'
-const undefined = '#d50'
+const lightOrange = '#ff8b39'
+const orange = '#dd5500'
 const pink = '#ff7edb'
 const green = '#72f1b8'
 const darkGrayAlpha = '#b6b1b1cc'
@@ -50,9 +50,9 @@ export const theme: LezerTheme = {
       ],
       color: cyan,
     },
-    { tag: t.string, color: orange },
-    { tag: t.docString, color: orange, fontStyle: 'italic' },
-    { tag: [t.url, t.constant(t.className), t.link], color: undefined },
+    { tag: t.string, color: lightOrange },
+    { tag: t.docString, color: lightOrange, fontStyle: 'italic' },
+    { tag: [t.url, t.constant(t.className), t.link], color: orange },
     { tag: [t.color, t.typeName, t.className, t.namespace, t.labelName], color: red },
     {
       tag: [

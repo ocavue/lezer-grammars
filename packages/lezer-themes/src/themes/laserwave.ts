@@ -12,7 +12,6 @@ const yellow = '#ffe261'
 const darkPurple = '#7b6995'
 const lightCyan = '#b4dce7'
 const lightPurple = '#b381c5'
-const red = '#fff'
 const pink = '#eb64b9'
 
 export const theme: LezerTheme = {
@@ -51,7 +50,6 @@ export const theme: LezerTheme = {
     { tag: [t.derefOperator, t.punctuation, t.list, t.contentSeparator], color: darkPurple },
     { tag: [t.string, t.regexp, t.url, t.link], color: lightCyan },
     { tag: t.number, color: lightPurple },
-    { tag: t.variableName, color: red },
     {
       tag: [
         t.function(t.variableName),
