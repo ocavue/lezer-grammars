@@ -9,13 +9,13 @@ export const theme: LezerTheme = /* @__PURE__ */ createDraculaTheme(
   {
     fg: '#f8f8f2',
     bg: '#282a36',
-    gray: '#6272a4',
+    comment: '#6272a4',
     pink: '#ff79c6',
     purple: '#bd93f9',
     yellow: '#f1fa8c',
     cyan: '#8be9fd',
-    orange: '#ffb86c',
     green: '#50fa7b',
+    orange: '#ffb86c',
     red: '#ff5555',
   },
 )

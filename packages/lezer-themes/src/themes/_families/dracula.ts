@@ -5,13 +5,13 @@ import type { LezerTheme } from '../../types.ts'
 interface DraculaPalette {
   fg: string
   bg: string
-  gray: string
+  comment: string
   pink: string
   purple: string
   yellow: string
   cyan: string
-  orange: string
   green: string
+  orange: string
   red: string
 }
 
@@ -21,7 +21,7 @@ export function createDraculaTheme(
   type: 'light' | 'dark',
   palette: DraculaPalette,
 ): LezerTheme {
-  const { fg, bg, gray, pink, purple, yellow, cyan, orange, green, red } = palette
+  const { fg, bg, comment, pink, purple, yellow, cyan, green, orange, red } = palette
   return {
     name,
     displayName,
@@ -29,43 +29,33 @@ export function createDraculaTheme(
     fg,
     bg,
     rules: [
-      { tag: t.comment, color: gray },
+      { tag: t.comment, color: comment },
       {
         tag: [
           t.keyword,
           t.operator,
+          t.special(t.brace),
           t.function(t.punctuation),
           t.escape,
           t.labelName,
           t.tagName,
           t.annotation,
           t.processingInstruction,
+          t.link,
         ],
         color: pink,
       },
       { tag: [t.self, t.special(t.variableName)], color: purple, fontStyle: 'italic' },
       {
-        tag: [
-          t.null,
-          t.atom,
-          t.literal,
-          t.constant(t.variableName),
-          t.constant(t.definition(t.variableName)),
-          t.standard(t.variableName),
-        ],
+        tag: [t.null, t.atom, t.literal, t.constant(t.variableName), t.standard(t.variableName)],
         color: purple,
       },
+      { tag: t.derefOperator, color: fg },
       { tag: [t.string, t.regexp], color: yellow },
-      { tag: [t.url, t.link], color: cyan, textDecoration: 'underline' },
-      { tag: t.definition(t.variableName), color: orange, fontStyle: 'italic' },
-      {
-        tag: [t.local(t.definition(t.variableName)), t.special(t.definition(t.propertyName))],
-        color: fg,
-      },
+      { tag: t.url, color: cyan, textDecoration: 'underline' },
       {
         tag: [
           t.function(t.variableName),
-          t.function(t.definition(t.variableName)),
           t.function(t.propertyName),
           t.macroName,
           t.monospace,
@@ -73,10 +63,7 @@ export function createDraculaTheme(
         ],
         color: green,
       },
-      {
-        tag: [t.standard(t.function(t.variableName)), t.special(t.propertyName), t.className],
-        color: cyan,
-      },
+      { tag: [t.standard(t.function(t.variableName)), t.className], color: cyan },
       { tag: [t.attributeName, t.constant(t.className)], color: green, fontStyle: 'italic' },
       { tag: [t.typeName, t.namespace], color: cyan, fontStyle: 'italic' },
       { tag: t.heading, color: purple, fontWeight: 'bold' },

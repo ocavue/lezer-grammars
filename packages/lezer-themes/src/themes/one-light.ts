@@ -10,8 +10,8 @@ const red = '#e45649'
 const orange = '#986801'
 const lightPink = '#ca1243'
 const green = '#50a14f'
-const blue = '#0184bc'
-const lightBlue = '#4078f2'
+const darkBlue = '#0184bc'
+const blue = '#4078f2'
 const lightOrange = '#c18401'
 
 export const theme: LezerTheme = {
@@ -27,29 +27,24 @@ export const theme: LezerTheme = {
         t.keyword,
         t.function(t.operator),
         t.function(t.punctuation),
+        t.url,
         t.annotation,
         t.processingInstruction,
         t.changed,
       ],
       color: pink,
     },
-    {
-      tag: [t.operatorKeyword, t.definition(t.variableName), t.special(t.propertyName)],
-      color: fg,
-    },
+    { tag: [t.operatorKeyword, t.definition(t.variableName)], color: fg },
     {
       tag: [
         t.self,
-        t.url,
         t.variableName,
         t.local(t.definition(t.variableName)),
         t.constant(t.definition(t.variableName)),
         t.propertyName,
-        t.special(t.definition(t.propertyName)),
         t.labelName,
         t.tagName,
         t.heading,
-        t.link,
         t.deleted,
       ],
       color: red,
@@ -60,10 +55,9 @@ export const theme: LezerTheme = {
     },
     { tag: t.special(t.brace), color: lightPink },
     { tag: [t.string, t.monospace, t.inserted, t.invalid], color: green },
-    { tag: t.docString, color: green, fontStyle: 'italic' },
     {
       tag: [t.regexp, t.escape, t.standard(t.function(t.variableName)), t.standard(t.typeName)],
-      color: blue,
+      color: darkBlue,
     },
     {
       tag: [
@@ -71,8 +65,9 @@ export const theme: LezerTheme = {
         t.function(t.definition(t.variableName)),
         t.function(t.propertyName),
         t.macroName,
+        t.link,
       ],
-      color: lightBlue,
+      color: blue,
     },
     { tag: [t.typeName, t.className, t.namespace], color: lightOrange },
     { tag: t.emphasis, color: pink, fontStyle: 'italic' },
