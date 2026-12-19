@@ -1,0 +1,33 @@
+---
+import * as stylex from '@stylexjs/stylex'
+
+import { galleryStyles as styles } from '../styles/gallery.styles.ts'
+import { focus, search } from '../styles/shared.ts'
+import Icon from './Icon.astro'
+
+interface Props {
+  label: string
+}
+
+const { label } = Astro.props
+---
+
+<label {...stylex.props(search.box, styles.searchBox, focus.within)}>
+  <Icon name="search" size="sm" />
+  <input
+    type="search"
+    aria-label={label}
+    placeholder={label}
+    autocomplete="off"
+    spellcheck="false"
+    data-filter-input
+    {...stylex.props(search.input)}
+  />
+  <kbd {...stylex.props(search.kbd)} aria-hidden="true">
+    /
+  </kbd>
+</label>
+
+<script>
+  import '../client/list-filter.ts'
+</script>

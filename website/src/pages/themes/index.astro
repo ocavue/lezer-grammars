@@ -1,10 +1,12 @@
 ---
 import * as stylex from '@stylexjs/stylex'
 
+import GalleryFilter from '../../components/GalleryFilter.astro'
 import ThemeCards from '../../components/ThemeCards.astro'
 import Layout from '../../layouts/Layout.astro'
 import { themes } from '../../lib/themes.ts'
 import { galleryStyles as styles } from '../../styles/gallery.styles.ts'
+import { layout } from '../../styles/shared.ts'
 ---
 
 <Layout
@@ -12,13 +14,19 @@ import { galleryStyles as styles } from '../../styles/gallery.styles.ts'
   description={`${themes.length} syntax highlighting themes for Lezer.`}
 >
   <main id="main">
-    <section {...stylex.props(styles.section, styles.page)}>
-      <div {...stylex.props(styles.head)}>
-        <h1 {...stylex.props(styles.title)}>
-          Themes <span {...stylex.props(styles.count)}>{themes.length}</span>
-        </h1>
-      </div>
-      <ThemeCards themes={themes} />
-    </section>
+    <lg-list-filter {...stylex.props(layout.contents)}>
+      <section {...stylex.props(styles.section, styles.page)}>
+        <div {...stylex.props(styles.head)}>
+          <h1 {...stylex.props(styles.title)}>
+            Themes <span {...stylex.props(styles.count)}>{themes.length}</span>
+          </h1>
+          <GalleryFilter label="Filter themes" />
+        </div>
+        <ThemeCards themes={themes} />
+        <p data-filter-empty hidden {...stylex.props(styles.empty)}>
+          No themes match.
+        </p>
+      </section>
+    </lg-list-filter>
   </main>
 </Layout>
