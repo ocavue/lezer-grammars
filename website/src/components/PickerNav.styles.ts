@@ -39,15 +39,34 @@ export const pickerNavStyles = stylex.create({
       default: '100%',
       [media.sidebar]: sizes.sidebar,
     },
+    maxWidth: {
+      default: '36rem',
+      [media.sidebar]: 'none',
+    },
+    marginInline: 'auto',
+    translate: {
+      default: '0 100%',
+      ':popover-open': '0 0',
+      [media.sidebar]: 'none',
+    },
+    transitionProperty: 'translate, display, overlay',
+    transitionDuration: motion.normal,
+    transitionTimingFunction: motion.ease,
+    transitionBehavior: 'allow-discrete',
+    '@starting-style': {
+      translate: {
+        default: null,
+        ':popover-open': '0 100%',
+      },
+    },
     height: {
-      default: 'auto',
+      default: `min(${sizes.sheetMax}, 40rem)`,
       [media.sidebar]: `calc(100dvh - ${sizes.header} - ${space.xxl})`,
     },
     maxHeight: {
       default: sizes.sheetMax,
       [media.sidebar]: 'none',
     },
-    margin: 0,
     padding: {
       default: space.lg,
       [media.sidebar]: 0,
@@ -153,16 +172,16 @@ export const pickerNavStyles = stylex.create({
     justifyContent: 'center',
     flexShrink: 0,
     gap: space.xxs,
-    width: space.xxl,
-    height: space.lg,
+    width: `calc(${space.xxl} + ${space.xs})`,
+    height: `calc(${space.lg} + ${space.xs})`,
     borderWidth: sizes.hairline,
     borderStyle: 'solid',
     borderColor: colors.border,
     borderRadius: radii.sm,
   },
   dot: {
-    width: space.xs,
-    height: space.xs,
+    width: space.sm,
+    height: space.sm,
     borderRadius: radii.full,
   },
   name: {

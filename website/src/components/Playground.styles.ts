@@ -42,6 +42,9 @@ export const playgroundStyles = stylex.create({
     transitionProperty: 'border-color',
     transitionDuration: motion.normal,
   },
+  editorPane: {
+    minHeight: '60dvh',
+  },
   inspector: {
     borderColor: colors.border,
     boxShadow: shadows.sm,

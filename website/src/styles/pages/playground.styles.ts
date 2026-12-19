@@ -63,7 +63,7 @@ export const playgroundPageStyles = stylex.create({
     lineHeight: lineHeights.tight,
   },
   meta: {
-    display: 'flex',
+    display: { default: 'flex', ':is([hidden])': 'none' },
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: space.sm,
@@ -97,6 +97,10 @@ export const playgroundPageStyles = stylex.create({
     },
     flexWrap: 'wrap',
     gap: space.sm,
+  },
+  pickerLabel: {
+    color: colors.textMuted,
+    fontWeight: fontWeights.normal,
   },
   pickerButton: {
     display: 'inline-flex',

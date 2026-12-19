@@ -39,7 +39,7 @@ export const headerStyles = stylex.create({
     paddingInline: space.page,
   },
   wide: {
-    maxWidth: `calc(${sizes.content} + ${sizes.sidebar})`,
+    maxWidth: `calc(${sizes.content} + ${sizes.sidebar} * 2)`,
   },
   brand: {
     display: 'flex',
@@ -112,7 +112,9 @@ export const headerStyles = stylex.create({
       ':popover-open': 'flex',
     },
     flexDirection: 'column',
-    justifyContent: 'center',
+    justifyContent: 'safe center',
+    overflowY: 'auto',
+    overscrollBehavior: 'contain',
     width: '100%',
     height: '100%',
     maxWidth: 'none',
@@ -120,17 +122,22 @@ export const headerStyles = stylex.create({
     margin: 0,
     padding: space.page,
     borderWidth: 0,
-    backgroundColor: colors.headerBg,
+    backgroundColor: colors.canvas,
     backgroundImage: effects.glow,
-    backdropFilter: 'saturate(1.6) blur(28px)',
     color: colors.text,
     clipPath: {
       default: `circle(0 at calc(100% - ${space.page} - ${sizes.control} / 2) calc(${sizes.header} / 2))`,
-      ':popover-open': `circle(150vmax at calc(100% - ${space.page} - ${sizes.control} / 2) calc(${sizes.header} / 2))`,
+      ':popover-open': `circle(hypot(100vw, 100dvh) at calc(100% - ${space.page} - ${sizes.control} / 2) calc(${sizes.header} / 2))`,
     },
     transitionProperty: 'clip-path, display, overlay',
-    transitionDuration: { default: '520ms', [media.reducedMotion]: '0ms' },
-    transitionTimingFunction: motion.ease,
+    transitionDuration: {
+      default: motion.menuClose,
+      ':popover-open': motion.menuOpen,
+    },
+    transitionTimingFunction: {
+      default: 'ease-in',
+      ':popover-open': motion.easeInOut,
+    },
     transitionBehavior: 'allow-discrete',
     '@starting-style': {
       clipPath: {
@@ -166,7 +173,14 @@ export const headerStyles = stylex.create({
       [stylex.when.ancestor(':popover-open')]: 'blur(0)',
     },
     transitionProperty: 'opacity, translate, filter',
-    transitionDuration: { default: '420ms', [media.reducedMotion]: '0ms' },
+    transitionDuration: {
+      default: motion.fast,
+      [stylex.when.ancestor(':popover-open')]: motion.menuItem,
+    },
+    transitionDelay: {
+      default: '0ms',
+      [stylex.when.ancestor(':popover-open')]: `calc(${motion.menuStagger} * (var(--index) + 3))`,
+    },
     transitionTimingFunction: motion.ease,
     '@starting-style': {
       opacity: 0,
@@ -184,7 +198,7 @@ export const headerStyles = stylex.create({
       default: colors.text,
       ':hover': colors.accent,
     },
-    fontSize: 'clamp(2rem, 11vw, 3.5rem)',
+    fontSize: 'clamp(1.75rem, min(11vw, 9dvh), 3.5rem)',
     fontWeight: fontWeights.bold,
     letterSpacing: letterSpacings.tight,
     lineHeight: 1.1,

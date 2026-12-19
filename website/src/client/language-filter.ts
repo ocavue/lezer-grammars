@@ -37,7 +37,13 @@ function setupLanguageFilter(host: HostElement): void {
           return
         }
         if (event.key === 'Enter' && event.target === input) {
-          getVisibleLinks()[0]?.click()
+          const value = input.value.trim().toLowerCase()
+          const visible = items.filter((item) => !item.hidden)
+          const best =
+            visible.find((item) => item.dataset.filterText?.split(' ').includes(value)) ??
+            visible.find((item) => item.dataset.filterText?.startsWith(value)) ??
+            visible[0]
+          best?.querySelector('a')?.click()
           return
         }
         if (event.key !== 'ArrowDown' && (event.key !== 'ArrowUp' || event.target === input)) {

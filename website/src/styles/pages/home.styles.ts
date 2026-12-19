@@ -301,6 +301,7 @@ export const homeStyles = stylex.create({
   },
   themeCode: {
     flexGrow: 1,
+    maskImage: 'none',
   },
   empty: {
     margin: 0,

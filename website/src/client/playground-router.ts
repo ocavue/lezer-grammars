@@ -31,6 +31,7 @@ function setupPlaygroundRouter(host: HostElement): void {
     const packageLink = query<HTMLAnchorElement>(host, 'language-package')
     const packageName = query(host, 'language-package-name')
     const version = query(host, 'language-version')
+    const meta = query(host, 'language-meta')
     const currentLanguage = query(host, 'current-language')
     const currentTheme = query(host, 'current-theme')
     let language: string | undefined
@@ -41,6 +42,9 @@ function setupPlaygroundRouter(host: HostElement): void {
         parsers[`../../../grammars/${id}/src/index.ts`](),
         fetch(`/playground/${id}.json`),
       ])
+      if (!response.ok) {
+        return
+      }
       const data = (await response.json()) as LanguageData
       if (language !== id) {
         return
@@ -50,6 +54,7 @@ function setupPlaygroundRouter(host: HostElement): void {
       packageLink.href = data.sourceURL
       packageName.textContent = data.packageName
       version.textContent = `v${data.version}`
+      meta.hidden = false
       currentLanguage.textContent = data.name
       document.title = `${data.name} · superlight`
     }
@@ -76,7 +81,7 @@ function setupPlaygroundRouter(host: HostElement): void {
         }
         link.href = `/playground/?${params}`
         if (key === (isLanguage ? language : theme)) {
-          link.setAttribute('aria-current', 'true')
+          link.setAttribute('aria-current', 'page')
           if (scroll) {
             const list = link.closest('ul')
             if (list) {
@@ -112,6 +117,13 @@ function setupPlaygroundRouter(host: HostElement): void {
         void openTheme(nextTheme)
       }
       markLinks(scroll)
+      if (lang !== nextLanguage || themeParam !== nextTheme) {
+        const canonical = new URLSearchParams({ lang: nextLanguage })
+        if (nextTheme) {
+          canonical.set('theme', nextTheme)
+        }
+        history.replaceState(null, '', `/playground/?${canonical}`)
+      }
     }
 
     const controller = new AbortController()
@@ -137,6 +149,15 @@ function setupPlaygroundRouter(host: HostElement): void {
       { signal: controller.signal },
     )
     window.addEventListener('popstate', () => sync(true), { signal: controller.signal })
+    host.addEventListener(
+      'toggle',
+      (event) => {
+        if (event.newState === 'open') {
+          markLinks(true)
+        }
+      },
+      { signal: controller.signal, capture: true },
+    )
     sync(true)
     return () => controller.abort()
   })

@@ -19,10 +19,12 @@ interface Props {
   id: string
   param: 'lang' | 'theme'
   label: string
+  current: string
   items: Item[]
 }
 
-const { id, param, label, items } = Astro.props
+const { id, param, label, current, items } = Astro.props
+const count = items.filter((item) => item.key).length
 const lowerLabel = label.toLowerCase()
 ---
 
@@ -34,7 +36,7 @@ const lowerLabel = label.toLowerCase()
         <input
           type="search"
           aria-label={`Filter ${lowerLabel}`}
-          placeholder={`Filter ${items.length} ${lowerLabel}`}
+          placeholder={`Filter ${count} ${lowerLabel}`}
           autocomplete="off"
           spellcheck="false"
           data-filter-input
@@ -63,6 +65,7 @@ const lowerLabel = label.toLowerCase()
             href={`/playground/?${param}=${item.key}`}
             data-pick={param}
             data-key={item.key}
+            aria-current={item.key === current ? 'page' : undefined}
             {...stylex.props(styles.item, focus.inset)}
           >
             {item.surface && (

@@ -167,7 +167,8 @@ function setupEditor(host: HostElement): void {
 
   useEffect(host, () => {
     const theme = getStore()?.theme.get()
-    const faint = theme ? `color-mix(in srgb, ${theme.fg} 45%, transparent)` : ''
+    const faint = theme ? `color-mix(in srgb, ${theme.fg} 60%, transparent)` : ''
+    host.style.colorScheme = theme?.type ?? ''
     host.style.backgroundColor = theme?.bg ?? ''
     highlight.style.color = theme?.fg ?? ''
     input.style.caretColor = theme?.fg ?? ''

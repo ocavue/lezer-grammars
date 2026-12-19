@@ -40,7 +40,13 @@ const themeItems = [
   <PlaygroundRoot>
     <lg-playground-router {...stylex.props(layout.contents)}>
       <div {...stylex.props(styles.shell)}>
-        <PickerNav id="language-picker" param="lang" label="Languages" items={languageItems}>
+        <PickerNav
+          id="language-picker"
+          param="lang"
+          label="Languages"
+          current="typescript"
+          items={languageItems}
+        >
           <a
             href={REQUEST_URL}
             target="_blank"
@@ -54,10 +60,10 @@ const themeItems = [
         <main id="main" {...stylex.props(styles.main)}>
           <header {...stylex.props(styles.pageHead)}>
             <div {...stylex.props(styles.titleGroup)}>
-              <h1 data-language-name {...stylex.props(styles.title)}>
+              <h1 data-language-name aria-live="polite" {...stylex.props(styles.title)}>
                 Playground
               </h1>
-              <p {...stylex.props(styles.meta)}>
+              <p data-language-meta hidden {...stylex.props(styles.meta)}>
                 <a
                   data-language-package
                   href={REQUEST_URL}
@@ -81,7 +87,8 @@ const themeItems = [
                 {...stylex.props(styles.pickerButton, focus.outer)}
               >
                 <Icon name="list" size="sm" />
-                <span data-current-language>Languages</span>
+                <span {...stylex.props(styles.pickerLabel)}>Language</span>
+                <span data-current-language>TypeScript</span>
               </button>
               <button
                 type="button"
@@ -89,6 +96,7 @@ const themeItems = [
                 {...stylex.props(styles.pickerButton, focus.outer)}
               >
                 <Icon name="palette" size="sm" />
+                <span {...stylex.props(styles.pickerLabel)}>Theme</span>
                 <span data-current-theme>Default</span>
               </button>
             </div>
@@ -96,7 +104,7 @@ const themeItems = [
 
           <Playground />
         </main>
-        <PickerNav id="theme-picker" param="theme" label="Themes" items={themeItems} />
+        <PickerNav id="theme-picker" param="theme" label="Themes" current="" items={themeItems} />
       </div>
     </lg-playground-router>
   </PlaygroundRoot>

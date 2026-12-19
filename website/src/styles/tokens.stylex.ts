@@ -131,6 +131,11 @@ export const motion = stylex.defineVars({
   fast: { default: '120ms', [media.reducedMotion]: '0ms' },
   normal: { default: '200ms', [media.reducedMotion]: '0ms' },
   ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+  easeInOut: 'cubic-bezier(0.65, 0, 0.35, 1)',
+  menuOpen: { default: '600ms', [media.reducedMotion]: '0ms' },
+  menuClose: { default: '280ms', [media.reducedMotion]: '0ms' },
+  menuItem: { default: '420ms', [media.reducedMotion]: '0ms' },
+  menuStagger: { default: '45ms', [media.reducedMotion]: '0ms' },
 })
 
 export const effects = stylex.defineVars({
