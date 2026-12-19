@@ -7,7 +7,7 @@ const gray = '#a0a1a7'
 const purple = '#a626a4'
 const red = '#e45649'
 const yellow = '#986801'
-const lightPink = '#ca1243'
+const crimson = '#ca1243'
 const green = '#50a14f'
 const cyan = '#0184bc'
 const blue = '#4078f2'
@@ -52,7 +52,7 @@ export const theme: LezerTheme = {
       tag: [t.null, t.atom, t.unit, t.literal, t.attributeName, t.constant(t.className), t.quote],
       color: yellow,
     },
-    { tag: t.special(t.brace), color: lightPink },
+    { tag: t.special(t.brace), color: crimson },
     { tag: [t.string, t.monospace, t.inserted, t.invalid], color: green },
     {
       tag: [t.regexp, t.escape, t.standard(t.function(t.variableName)), t.standard(t.typeName)],

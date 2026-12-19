@@ -48,7 +48,7 @@ export function createGruvboxRules({
     { tag: [t.self, t.angleBracket, t.variableName, t.propertyName], color: blue },
     { tag: [t.null, t.atom, t.literal, t.standard(t.variableName)], color: purple },
     { tag: [t.unit, t.string, t.inserted], color: green },
-    { tag: [t.derefOperator, t.punctuation, t.list, t.contentSeparator], color: fg4 },
+    { tag: [t.derefOperator, t.punctuation, t.contentSeparator], color: fg4 },
     { tag: [t.url, t.link], color: purple, textDecoration: 'underline' },
     {
       tag: [

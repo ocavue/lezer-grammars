@@ -51,7 +51,7 @@ export function createRosePineRules({
       ],
       color: rose,
     },
-    { tag: [t.punctuation, t.special(t.brace), t.list, t.contentSeparator], color: subtle },
+    { tag: [t.punctuation, t.special(t.brace), t.contentSeparator], color: subtle },
     { tag: [t.bracket, t.url], color: fg },
     { tag: t.angleBracket, color: muted },
     { tag: [t.string, t.regexp, t.color, t.link], color: gold },

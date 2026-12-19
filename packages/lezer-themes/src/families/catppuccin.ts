@@ -38,7 +38,7 @@ export function createCatppuccinRules({
     { tag: [t.self, t.null, t.deleted], color: red },
     { tag: [t.atom, t.definition(t.propertyName), t.special(t.propertyName)], color: fg },
     { tag: [t.operator, t.angleBracket], color: teal },
-    { tag: [t.punctuation, t.list, t.contentSeparator], color: overlay2 },
+    { tag: [t.punctuation, t.contentSeparator], color: overlay2 },
     { tag: [t.string, t.regexp, t.monospace, t.inserted], color: green },
     { tag: [t.escape, t.quote], color: pink },
     {

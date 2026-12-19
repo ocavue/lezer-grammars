@@ -70,7 +70,7 @@ export function createKanagawaRules({
       color: yellow,
     },
     { tag: [t.self, t.standard(t.variableName), t.special(t.variableName)], color: self },
-    { tag: [t.derefOperator, t.punctuation, t.list], color: punctuation },
+    { tag: [t.derefOperator, t.punctuation], color: punctuation },
     { tag: [t.string, t.monospace], color: green },
     { tag: t.regexp, color: regexp },
     { tag: t.escape, color: escape },

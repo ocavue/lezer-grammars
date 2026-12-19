@@ -22,7 +22,6 @@ const lightOrange = '#ffcb8b'
 const tag = '#caece6'
 const heading = '#82b1ff'
 const quote = '#697098'
-const lightGreen = '#d9f5dd'
 const deleted = '#ef535090'
 const changed = '#a2bffc'
 const pureWhite = '#ffffff'
@@ -119,7 +118,6 @@ export const theme: LezerTheme = {
     { tag: t.heading, color: heading },
     { tag: t.strong, color: green, fontWeight: 'bold' },
     { tag: t.quote, color: quote, fontStyle: 'italic' },
-    { tag: t.list, color: lightGreen },
     { tag: t.strikethrough, textDecoration: 'line-through' },
     { tag: t.deleted, color: deleted, fontStyle: 'italic' },
     { tag: t.changed, color: changed, fontStyle: 'italic' },

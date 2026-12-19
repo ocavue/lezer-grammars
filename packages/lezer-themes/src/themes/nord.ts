@@ -38,7 +38,7 @@ export const theme: LezerTheme = {
       ],
       color: nord9,
     },
-    { tag: [t.derefOperator, t.punctuation, t.list, t.contentSeparator], color: nord6 },
+    { tag: [t.derefOperator, t.punctuation, t.contentSeparator], color: nord6 },
     { tag: [t.string, t.inserted], color: nord14 },
     { tag: [t.regexp, t.escape, t.changed], color: nord13 },
     { tag: t.number, color: nord15 },

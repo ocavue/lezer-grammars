@@ -6,7 +6,7 @@ const fg = '#ffffff'
 const gray = '#91889b'
 const keyword = '#40b4c4'
 const typePurple = '#a96bc0'
-const tag = '#74dfc4'
+const mint = '#74dfc4'
 const yellow = '#ffe261'
 const punctuation = '#7b6995'
 const string = '#b4dce7'
@@ -44,10 +44,10 @@ export const theme: LezerTheme = {
         t.annotation,
         t.inserted,
       ],
-      color: tag,
+      color: mint,
     },
     { tag: [t.self, t.null, t.bool], color: yellow },
-    { tag: [t.derefOperator, t.punctuation, t.list, t.contentSeparator], color: punctuation },
+    { tag: [t.derefOperator, t.punctuation, t.contentSeparator], color: punctuation },
     { tag: [t.string, t.regexp, t.link], color: string },
     { tag: t.number, color: number },
     {

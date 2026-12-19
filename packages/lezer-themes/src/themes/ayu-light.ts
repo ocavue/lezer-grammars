@@ -14,7 +14,7 @@ export const theme: LezerTheme = {
     gray: '#adaeb1',
     keyword: '#fa8532',
     operator: '#f2a191',
-    tag: '#55b4d4',
+    blue: '#55b4d4',
     purple: '#a37acc',
     lightGray: '#5c6166b3',
     angleBracket: '#55b4d480',

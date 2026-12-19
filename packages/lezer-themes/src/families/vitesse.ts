@@ -57,7 +57,7 @@ export function createVitesseRules({
     },
     { tag: [t.self, t.literal, t.special(t.variableName)], color: literal },
     {
-      tag: [t.derefOperator, t.updateOperator, t.definitionOperator, t.punctuation, t.list],
+      tag: [t.derefOperator, t.updateOperator, t.definitionOperator, t.punctuation],
       color: punctuation,
     },
     { tag: [t.string, t.link], color: string },

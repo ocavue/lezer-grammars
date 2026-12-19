@@ -49,7 +49,7 @@ export const theme: LezerTheme = {
     },
     { tag: [t.moduleKeyword, t.special(t.brace), t.propertyName], color: cyan },
     { tag: t.modifier, color: darkPurple, fontStyle: 'italic' },
-    { tag: [t.operatorKeyword, t.operator, t.punctuation, t.escape, t.list], color: operator },
+    { tag: [t.operatorKeyword, t.operator, t.punctuation, t.escape], color: operator },
     { tag: [t.self, t.unit, t.special(t.variableName), t.tagName], color: red },
     {
       tag: [

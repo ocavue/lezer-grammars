@@ -103,7 +103,7 @@ export const theme: LezerTheme = {
       color: variable,
       fontStyle: 'italic',
     },
-    { tag: [t.className, t.list], color: black },
+    { tag: t.className, color: black },
     { tag: t.strong, color: variable, fontWeight: 'bold' },
     { tag: t.quote, color: quote, fontStyle: 'italic' },
     { tag: t.strikethrough, textDecoration: 'line-through' },

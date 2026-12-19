@@ -50,7 +50,6 @@ export function createMaterialThemeRules({
         t.operator,
         t.punctuation,
         t.meta,
-        t.list,
         t.contentSeparator,
       ],
       color: cyan,

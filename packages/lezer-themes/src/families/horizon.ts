@@ -44,7 +44,7 @@ export function createHorizonRules({
     { tag: t.operatorKeyword, color: fg },
     { tag: [t.self, t.special(t.variableName)], color: typeOrange, fontStyle: 'italic' },
     {
-      tag: [t.null, t.atom, t.unit, t.literal, t.attributeName, t.link, t.monospace, t.list],
+      tag: [t.null, t.atom, t.unit, t.literal, t.attributeName, t.link, t.monospace],
       color: attribute,
     },
     { tag: t.angleBracket, color: angleBracket },

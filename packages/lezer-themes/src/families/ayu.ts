@@ -7,7 +7,7 @@ interface AyuPalette {
   gray: string
   keyword: string
   operator: string
-  tag: string
+  blue: string
   purple: string
   lightGray: string
   angleBracket: string
@@ -28,7 +28,7 @@ export function createAyuRules({
   gray,
   keyword,
   operator,
-  tag,
+  blue,
   purple,
   lightGray,
   angleBracket,
@@ -58,7 +58,7 @@ export function createAyuRules({
     { tag: [t.operatorKeyword, t.operator], color: operator },
     {
       tag: [t.self, t.standard(t.variableName), t.special(t.variableName)],
-      color: tag,
+      color: blue,
       fontStyle: 'italic',
     },
     { tag: [t.null, t.number, t.bool], color: purple },
@@ -67,7 +67,7 @@ export function createAyuRules({
     { tag: t.angleBracket, color: angleBracket },
     { tag: t.string, color: green },
     { tag: [t.regexp, t.escape, t.constant(t.className)], color: cyan },
-    { tag: t.url, color: tag, textDecoration: 'underline' },
+    { tag: t.url, color: blue, textDecoration: 'underline' },
     { tag: t.color, color: operator, fontStyle: 'italic' },
     { tag: t.constant(t.variableName), fontStyle: 'italic' },
     { tag: t.constant(t.definition(t.variableName)), color: fg },
@@ -77,7 +77,7 @@ export function createAyuRules({
     },
     { tag: t.standard(t.function(t.variableName)), color: builtin },
     { tag: [t.typeName, t.className, t.namespace, t.labelName], color: typeBlue },
-    { tag: [t.standard(t.typeName), t.tagName, t.documentMeta, t.link], color: tag },
+    { tag: [t.standard(t.typeName), t.tagName, t.documentMeta, t.link], color: blue },
     { tag: t.annotation, color: annotation },
     { tag: t.heading, color: green, fontWeight: 'bold' },
     { tag: t.emphasis, color: builtin, fontStyle: 'italic' },
