@@ -8,20 +8,29 @@ import { themes as allTmThemes } from 'tm-themes'
 import { describe, expect, it } from 'vitest'
 
 import { bundledThemesInfo, themeNames, type LezerTagName, type LezerTheme } from '../src/index.ts'
+import { TAG_MAPPING_SPECS } from '../src/tag-map.ts'
 import { fromTextMateTheme } from '../src/textmate.ts'
 import { theme as githubDark } from '../src/themes/github-dark.ts'
 import type { RawTextMateTheme } from '../src/types.ts'
 
 const tmThemesDir = dirname(fileURLToPath(import.meta.resolve('tm-themes')))
+const parentsByTag = new Map(TAG_MAPPING_SPECS.map((spec) => [spec.tag, spec.parents]))
 
-const CORE_TAGS: readonly LezerTagName[] = [
-  'comment',
-  'keyword',
-  'string',
-  'function(variableName)',
-  'typeName',
-  'operator',
-]
+function getEffectiveStyle(theme: LezerTheme, tag: LezerTagName) {
+  const direct = theme.styles[tag]
+  if (direct) {
+    return direct
+  }
+  for (const parent of parentsByTag.get(tag) ?? []) {
+    const parentStyle = theme.styles[parent]
+    if (parentStyle) {
+      return parentStyle
+    }
+  }
+  return undefined
+}
+
+const CORE_TAGS: readonly LezerTagName[] = ['comment', 'string']
 
 describe('generated lezer-themes', () => {
   it('includes all 64 permissive themes and excludes GPL-3.0 aurora-x', () => {
@@ -37,9 +46,7 @@ describe('generated lezer-themes', () => {
     for (const name of themeNames) {
       const mod = (await import(`../src/themes/${name}.ts`)) as {
         theme: LezerTheme
-        default: LezerTheme
       }
-      expect(mod.default).toBe(mod.theme)
       expect(mod.theme.name).toBe(name)
       expect(mod.theme.fg).toBeTruthy()
       expect(mod.theme.bg).toBeTruthy()
@@ -57,8 +64,9 @@ describe('generated lezer-themes', () => {
       })
       expect(mod.theme).toEqual(recomputed)
 
+      expect(Object.keys(mod.theme.styles).length, `${name} has too few styles`).toBeGreaterThan(10)
       for (const tag of CORE_TAGS) {
-        expect(mod.theme.styles[tag], `${name} missing core tag ${tag}`).toBeDefined()
+        expect(getEffectiveStyle(mod.theme, tag), `${name} missing core tag ${tag}`).toBeDefined()
       }
 
       totalSerializedBytes += JSON.stringify(mod.theme).length

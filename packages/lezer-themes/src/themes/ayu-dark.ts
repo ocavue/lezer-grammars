@@ -165,5 +165,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Ayu Dark',
 }
-
-export default theme

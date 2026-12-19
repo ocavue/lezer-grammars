@@ -123,5 +123,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Slack Ochin',
 }
-
-export default theme

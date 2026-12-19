@@ -136,5 +136,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Dark Plus',
 }
-
-export default theme

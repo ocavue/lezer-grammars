@@ -133,5 +133,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Snazzy Light',
 }
-
-export default theme

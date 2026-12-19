@@ -150,5 +150,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Monokai',
 }
-
-export default theme

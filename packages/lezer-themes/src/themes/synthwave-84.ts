@@ -124,5 +124,3 @@ export const theme: LezerTheme = {
   },
   displayName: "Synthwave '84",
 }
-
-export default theme

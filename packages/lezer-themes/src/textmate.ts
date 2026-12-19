@@ -190,8 +190,9 @@ export function fromTextMateTheme(rawTheme: RawTextMateTheme): LezerTheme {
 
     let inherited: LezerTokenStyle | undefined
     for (const parent of spec.parents) {
-      if (styles[parent]) {
-        inherited = styles[parent]
+      const parentStyle = styles[parent]
+      if (parentStyle !== undefined) {
+        inherited = parentStyle
         break
       }
     }

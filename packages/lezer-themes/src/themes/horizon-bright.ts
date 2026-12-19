@@ -135,5 +135,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Horizon Bright',
 }
-
-export default theme

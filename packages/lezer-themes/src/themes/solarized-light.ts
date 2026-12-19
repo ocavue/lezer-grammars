@@ -143,5 +143,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Solarized Light',
 }
-
-export default theme

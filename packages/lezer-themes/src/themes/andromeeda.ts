@@ -124,5 +124,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Andromeeda',
 }
-
-export default theme

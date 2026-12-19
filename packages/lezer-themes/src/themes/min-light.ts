@@ -115,5 +115,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Min Light',
 }
-
-export default theme

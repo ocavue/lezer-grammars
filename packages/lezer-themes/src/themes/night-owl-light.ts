@@ -182,5 +182,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Night Owl Light',
 }
-
-export default theme

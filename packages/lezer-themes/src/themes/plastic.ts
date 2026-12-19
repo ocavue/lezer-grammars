@@ -107,5 +107,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Plastic',
 }
-
-export default theme

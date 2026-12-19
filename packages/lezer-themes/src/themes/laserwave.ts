@@ -57,6 +57,9 @@ export const theme: LezerTheme = {
     url: {
       color: '#b4dce7',
     },
+    keyword: {
+      color: '#40b4c4',
+    },
     self: {
       color: '#ffe261',
     },
@@ -66,20 +69,11 @@ export const theme: LezerTheme = {
     atom: {
       color: '#ffe261',
     },
-    unit: {
-      color: '#40b4c4',
-    },
     operatorKeyword: {
       color: '#74dfc4',
     },
-    controlKeyword: {
-      color: '#40b4c4',
-    },
     definitionKeyword: {
       color: '#a96bc0',
-    },
-    moduleKeyword: {
-      color: '#40b4c4',
     },
     operator: {
       color: '#74dfc4',
@@ -126,5 +120,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'LaserWave',
 }
-
-export default theme

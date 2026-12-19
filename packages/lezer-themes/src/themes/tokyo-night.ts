@@ -187,5 +187,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Tokyo Night',
 }
-
-export default theme

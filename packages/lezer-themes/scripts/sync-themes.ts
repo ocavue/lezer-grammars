@@ -9,7 +9,7 @@ import type { LezerTheme, RawTextMateTheme } from '../src/types.ts'
 
 const ALLOWED_LICENSES = new Set(['MIT', 'Apache-2.0'])
 
-const scriptDir = dirname(fileURLToPath(import.meta.url))
+const scriptDir = import.meta.dirname
 const pkgDir = resolve(scriptDir, '..')
 const tmThemesPkgDir = dirname(fileURLToPath(import.meta.resolve('tm-themes')))
 const themesOutDir = join(pkgDir, 'src', 'themes')
@@ -32,8 +32,6 @@ function formatThemeModule(theme: LezerTheme): string {
     `import type { LezerTheme } from '../types.ts'`,
     '',
     `export const theme: LezerTheme = ${JSON.stringify(theme, null, 2)}`,
-    '',
-    'export default theme',
     '',
   ].join('\n')
 }
@@ -92,7 +90,7 @@ const noticeHeader = noticeParts[0].replaceAll('tm-themes', 'lezer-themes')
 const allowedNames = new Set(included.map((item) => item.name))
 const keptSections = noticeParts.slice(1).filter((section) => {
   const firstLine = section.split('\n', 1)[0] ?? ''
-  const match = /^Files:\s+(.+)\.json\s*$/.exec(firstLine)
+  const match = /^Files:\s+(\S+)\.json\s*$/.exec(firstLine)
   if (!match) {
     return false
   }
@@ -106,14 +104,16 @@ const pkgJson = JSON.parse(readFileSync(pkgJsonPath, 'utf8')) as {
   exports: Record<string, string>
   [key: string]: unknown
 }
-const nextExports: Record<string, string> = {
-  '.': './dist/index.js',
-  './textmate': './dist/textmate.js',
-}
-for (const entry of infoEntries) {
-  nextExports[`./${entry.id}`] = `./dist/themes/${entry.id}.js`
-}
-pkgJson.exports = nextExports
+const exportEntries: Array<[string, string]> = [
+  ['./textmate', './dist/textmate.js'],
+  ...infoEntries.map((entry): [string, string] => [
+    `./${entry.id}`,
+    `./dist/themes/${entry.id}.js`,
+  ]),
+]
+exportEntries.sort(([a], [b]) => a.localeCompare(b))
+
+pkgJson.exports = Object.fromEntries([['.', './dist/index.js'], ...exportEntries])
 writeFileSync(pkgJsonPath, `${JSON.stringify(pkgJson, null, 2)}\n`, 'utf8')
 
 console.log(`Generated ${infoEntries.length} themes in packages/lezer-themes`)

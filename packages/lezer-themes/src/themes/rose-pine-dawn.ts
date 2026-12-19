@@ -162,5 +162,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Rosé Pine Dawn',
 }
-
-export default theme

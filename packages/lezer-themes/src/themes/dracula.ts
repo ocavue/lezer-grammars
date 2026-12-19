@@ -136,5 +136,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Dracula Theme',
 }
-
-export default theme

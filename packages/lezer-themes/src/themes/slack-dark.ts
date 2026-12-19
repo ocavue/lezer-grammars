@@ -130,5 +130,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Slack Dark',
 }
-
-export default theme

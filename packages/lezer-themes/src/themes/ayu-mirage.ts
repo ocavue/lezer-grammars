@@ -165,5 +165,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Ayu Mirage',
 }
-
-export default theme

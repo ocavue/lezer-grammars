@@ -125,5 +125,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Vesper',
 }
-
-export default theme

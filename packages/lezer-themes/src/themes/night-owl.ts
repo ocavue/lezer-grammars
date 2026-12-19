@@ -200,5 +200,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Night Owl',
 }
-
-export default theme

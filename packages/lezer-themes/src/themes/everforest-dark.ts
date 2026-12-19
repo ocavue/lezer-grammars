@@ -119,5 +119,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Everforest Dark',
 }
-
-export default theme

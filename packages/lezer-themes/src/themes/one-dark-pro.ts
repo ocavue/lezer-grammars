@@ -152,5 +152,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'One Dark Pro',
 }
-
-export default theme

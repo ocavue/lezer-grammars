@@ -127,5 +127,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Nord',
 }
-
-export default theme

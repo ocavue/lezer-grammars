@@ -145,5 +145,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Kanagawa Lotus',
 }
-
-export default theme

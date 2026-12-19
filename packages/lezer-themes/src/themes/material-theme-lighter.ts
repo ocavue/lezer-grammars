@@ -70,6 +70,16 @@ export const theme: LezerTheme = {
     },
     keyword: {
       color: '#39ADB5',
+      fontStyle: 1,
+    },
+    self: {
+      color: '#39ADB5',
+    },
+    null: {
+      color: '#39ADB5',
+    },
+    atom: {
+      color: '#39ADB5',
     },
     unit: {
       color: '#F76D47',
@@ -77,16 +87,11 @@ export const theme: LezerTheme = {
     modifier: {
       color: '#9C3EDA',
     },
-    controlKeyword: {
+    operatorKeyword: {
       color: '#39ADB5',
-      fontStyle: 1,
     },
     definitionKeyword: {
       color: '#9C3EDA',
-    },
-    moduleKeyword: {
-      color: '#39ADB5',
-      fontStyle: 1,
     },
     operator: {
       color: '#39ADB5',
@@ -138,5 +143,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Material Theme Lighter',
 }
-
-export default theme

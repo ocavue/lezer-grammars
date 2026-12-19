@@ -7,7 +7,7 @@ export interface TagMappingSpec {
 }
 
 export const TAG_MAPPING_SPECS: readonly TagMappingSpec[] = [
-  { tag: 'comment', parents: [], scopes: ['comment'] },
+  { tag: 'comment', parents: [], scopes: ['comment', 'comment.line', 'comment.block'] },
   { tag: 'lineComment', parents: ['comment'], scopes: ['comment.line', 'comment'] },
   { tag: 'blockComment', parents: ['comment'], scopes: ['comment.block', 'comment'] },
   {
@@ -214,7 +214,7 @@ export const TAG_MAPPING_SPECS: readonly TagMappingSpec[] = [
     scopes: ['markup.underline.link', 'string.other.link', 'string'],
   },
 
-  { tag: 'keyword', parents: [], scopes: ['keyword'] },
+  { tag: 'keyword', parents: [], scopes: ['keyword', 'keyword.control', 'keyword.other'] },
   {
     tag: 'self',
     parents: ['keyword'],

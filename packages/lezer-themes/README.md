@@ -15,7 +15,7 @@ npm install lezer-themes
 Import a single theme by subpath:
 
 ```ts
-import theme from 'lezer-themes/github-dark'
+import { theme } from 'lezer-themes/github-dark'
 
 console.log(theme.bg, theme.fg, theme.styles.keyword)
 ```

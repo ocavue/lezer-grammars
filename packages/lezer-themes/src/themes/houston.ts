@@ -120,5 +120,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Houston',
 }
-
-export default theme

@@ -164,5 +164,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Poimandres',
 }
-
-export default theme

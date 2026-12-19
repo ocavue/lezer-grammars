@@ -135,5 +135,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Catppuccin Frappé',
 }
-
-export default theme

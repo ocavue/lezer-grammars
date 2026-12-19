@@ -136,5 +136,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'GitHub Light',
 }
-
-export default theme

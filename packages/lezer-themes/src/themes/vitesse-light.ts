@@ -164,5 +164,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Vitesse Light',
 }
-
-export default theme

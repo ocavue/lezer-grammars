@@ -165,5 +165,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Red',
 }
-
-export default theme

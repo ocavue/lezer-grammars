@@ -136,5 +136,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'One Light',
 }
-
-export default theme

@@ -151,5 +151,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Gruvbox Dark Medium',
 }
-
-export default theme

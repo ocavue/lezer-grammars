@@ -145,5 +145,3 @@ export const theme: LezerTheme = {
   },
   displayName: 'Kanagawa Wave',
 }
-
-export default theme
