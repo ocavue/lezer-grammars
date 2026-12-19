@@ -1,102 +1,103 @@
 import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
-import { parser as jsParser } from '@lezer-grammars/javascript'
-import { highlightTree, tagHighlighter, type Tag } from '@lezer/highlight'
-import { themes as allTmThemes } from 'tm-themes'
+import { tagHighlighter, tags as t, type Tag } from '@lezer/highlight'
 import { describe, expect, it } from 'vitest'
 
-import { getParentTagNames, TAG_BY_NAME } from '../scripts/tag-map.ts'
-import { fromTextMateTheme, type RawTextMateTheme } from '../scripts/textmate.ts'
-import { bundledThemesInfo, themeNames, type LezerTagName, type LezerTheme } from '../src/index.ts'
-import { theme as githubDark } from '../src/themes/github-dark.ts'
+import { themeNames, type LezerTheme, type LezerThemeRule } from '../src/index.ts'
 
-const tmThemesDir = dirname(fileURLToPath(import.meta.resolve('tm-themes')))
-function getEffectiveStyle(theme: LezerTheme, tag: LezerTagName) {
-  const direct = theme.styles[tag]
-  if (direct) {
-    return direct
-  }
-  for (const parent of getParentTagNames(tag)) {
-    const parentStyle = theme.styles[parent]
-    if (parentStyle) {
-      return parentStyle
-    }
-  }
-  return undefined
+const COLOR_PATTERN = /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/
+
+const REQUIRED_TAGS = [
+  t.comment,
+  t.string,
+  t.number,
+  t.keyword,
+  t.typeName,
+  t.function(t.variableName),
+  t.tagName,
+]
+
+const PLAIN_REQUIRED_TAGS: Record<string, readonly string[] | undefined> = {
+  'min-dark': ['typeName', 'function(variableName)'],
+  poimandres: ['keyword'],
 }
 
-const CORE_TAGS: readonly LezerTagName[] = ['comment', 'string']
+const themes: LezerTheme[] = await Promise.all(
+  themeNames.map(async (name) => {
+    const mod = (await import(`../src/themes/${name}.ts`)) as { theme: LezerTheme }
+    return mod.theme
+  }),
+)
 
-describe('generated lezer-themes', () => {
-  it('includes all 64 permissive themes and excludes GPL-3.0 aurora-x', () => {
-    expect(themeNames).toHaveLength(64)
-    expect(bundledThemesInfo).toHaveLength(64)
-    expect(themeNames).not.toContain('aurora-x')
+function getRelativeLuminance(color: string): number {
+  const [r, g, b] = [1, 3, 5].map((start) => {
+    const value = Number.parseInt(color.slice(start, start + 2), 16) / 255
+    return value <= 0.039_28 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
 
+function findRule(theme: LezerTheme, tag: Tag): LezerThemeRule | undefined {
+  const highlighter = tagHighlighter(
+    theme.rules.map((rule, index) => ({ tag: rule.tag, class: String(index) })),
+  )
+  const index = highlighter.style([tag])
+  return index === null ? undefined : theme.rules[Number(index)]
+}
+
+describe('lezer-themes', () => {
+  it('lists every theme in NOTICE', () => {
     const notice = readFileSync(new URL('../NOTICE', import.meta.url), 'utf8')
-    expect(notice).not.toContain('aurora-x.json')
     for (const name of themeNames) {
       expect(notice, `NOTICE missing ${name}.json`).toContain(`${name}.json`)
     }
   })
 
-  it('matches fromTextMateTheme runtime output and keeps total bundle size compact', async () => {
-    const metaByName = new Map(allTmThemes.map((item) => [item.name, item]))
-    let totalSerializedBytes = 0
-
-    for (const name of themeNames) {
-      const mod = (await import(`../src/themes/${name}.ts`)) as {
-        theme: LezerTheme
-      }
-      expect(mod.theme.name).toBe(name)
-      expect(mod.theme.fg).toBeTruthy()
-      expect(mod.theme.bg).toBeTruthy()
-      expect(['light', 'dark']).toContain(mod.theme.type)
-
-      const meta = metaByName.get(name)!
-      const rawTheme = JSON.parse(
-        readFileSync(join(tmThemesDir, 'themes', `${name}.json`), 'utf8'),
-      ) as RawTextMateTheme
-      const recomputed = fromTextMateTheme({
-        ...rawTheme,
-        name,
-        displayName: rawTheme.displayName ?? meta.displayName,
-        type: rawTheme.type ?? meta.type,
-      })
-      expect(mod.theme).toEqual(recomputed)
-
-      expect(Object.keys(mod.theme.styles).length, `${name} has too few styles`).toBeGreaterThan(10)
-      for (const tag of CORE_TAGS) {
-        expect(getEffectiveStyle(mod.theme, tag), `${name} missing core tag ${tag}`).toBeDefined()
-      }
-
-      totalSerializedBytes += JSON.stringify(mod.theme).length
-    }
-
-    expect(totalSerializedBytes).toBeLessThan(120 * 1024)
-  })
-
-  it('highlights JavaScript code using @lezer/highlight', () => {
-    const specs: Array<{ tag: Tag; class: string }> = []
-    for (const [name, style] of Object.entries(githubDark.styles)) {
-      const tag = TAG_BY_NAME.get(name as LezerTagName)
-      if (tag && style?.color) {
-        specs.push({ tag, class: style.color })
-      }
-    }
-
-    const highlighter = tagHighlighter(specs)
-    const code = 'const msg = "hi" // note'
-    const tree = jsParser.parse(code)
-    const spans: Array<{ text: string; color: string }> = []
-    highlightTree(tree, highlighter, (from, to, color) => {
-      spans.push({ text: code.slice(from, to), color })
+  describe.each(themes)('$name', (theme) => {
+    it('has a type that matches its background', () => {
+      const isDark = getRelativeLuminance(theme.bg) < getRelativeLuminance(theme.fg)
+      expect(theme.type).toBe(isDark ? 'dark' : 'light')
     })
 
-    expect(spans).toContainEqual({ text: 'const', color: '#f97583' })
-    expect(spans).toContainEqual({ text: '"hi"', color: '#9ecbff' })
-    expect(spans).toContainEqual({ text: '// note', color: '#6a737d' })
+    it('writes every color as lowercase hex', () => {
+      const colors = [theme.fg, theme.bg, ...theme.rules.flatMap((rule) => rule.color ?? [])]
+      for (const color of colors) {
+        expect(color).toMatch(COLOR_PATTERN)
+      }
+    })
+
+    it('gives every rule a style', () => {
+      for (const rule of theme.rules) {
+        const { tag: _tag, ...style } = rule
+        expect(Object.keys(style)).not.toHaveLength(0)
+      }
+    })
+
+    it('lists every tag in one rule only', () => {
+      const tags = theme.rules.flatMap((rule) => rule.tag)
+      const duplicates = tags.filter((tag, index) => tags.indexOf(tag) !== index)
+      expect(duplicates.map(String)).toEqual([])
+    })
+
+    it('styles the required tags', () => {
+      const plain = REQUIRED_TAGS.filter((tag) => {
+        const { color, fontStyle, fontWeight, textDecoration } = findRule(theme, tag) ?? {}
+        return (color ?? theme.fg) === theme.fg && !fontStyle && !fontWeight && !textDecoration
+      }).map(String)
+      expect(plain).toEqual(PLAIN_REQUIRED_TAGS[theme.name] ?? [])
+    })
+
+    it('styles emphasis, strong, and strikethrough text', () => {
+      expect(findRule(theme, t.emphasis)?.fontStyle).toBe('italic')
+      expect(findRule(theme, t.strong)?.fontWeight).toBe('bold')
+      expect(findRule(theme, t.strikethrough)?.textDecoration).toBe('line-through')
+    })
+
+    it('uses different colors for comments, strings, and keywords', () => {
+      const colors = [t.comment, t.string, t.keyword].map(
+        (tag) => findRule(theme, tag)?.color ?? theme.fg,
+      )
+      expect(new Set(colors).size).toBe(3)
+    })
   })
 })

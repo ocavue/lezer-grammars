@@ -1,0 +1,66 @@
+---
+import * as stylex from '@stylexjs/stylex'
+
+import Icon from '../../components/Icon.astro'
+import LanguageCards from '../../components/LanguageCards.astro'
+import Layout from '../../layouts/Layout.astro'
+import { languages } from '../../lib/languages.ts'
+import { REQUEST_URL } from '../../lib/links.ts'
+import { galleryStyles as styles } from '../../styles/gallery.styles.ts'
+import { focus, layout, search } from '../../styles/shared.ts'
+---
+
+<Layout
+  title="Languages · superlight"
+  description={`Lezer grammars for ${languages.length} languages.`}
+>
+  <main id="main">
+    <lg-list-filter {...stylex.props(layout.contents)}>
+      <section {...stylex.props(styles.section, styles.page)}>
+        <div {...stylex.props(styles.head)}>
+          <h1 {...stylex.props(styles.title)}>
+            Languages <span {...stylex.props(styles.count)}>{languages.length}</span>
+          </h1>
+          <label {...stylex.props(search.box, styles.searchBox, focus.within)}>
+            <Icon name="search" size="sm" />
+            <input
+              type="search"
+              aria-label="Filter languages"
+              placeholder="Filter languages"
+              autocomplete="off"
+              spellcheck="false"
+              data-filter-input
+              {...stylex.props(search.input)}
+            />
+            <kbd {...stylex.props(search.kbd)} aria-hidden="true">
+              /
+            </kbd>
+          </label>
+        </div>
+        <LanguageCards languages={languages}>
+          <li {...stylex.props(styles.cardItem)}>
+            <a
+              href={REQUEST_URL}
+              target="_blank"
+              rel="noopener"
+              {...stylex.props(styles.card, styles.requestCard, focus.outer)}
+            >
+              <span {...stylex.props(styles.requestIcon)} aria-hidden="true">
+                <Icon name="plus" />
+              </span>
+              <span {...stylex.props(styles.cardName)}>Request a grammar</span>
+              <span {...stylex.props(styles.requestText)}>Missing a language? Let us know.</span>
+            </a>
+          </li>
+        </LanguageCards>
+        <p data-filter-empty hidden {...stylex.props(styles.empty)}>
+          No languages match.
+        </p>
+      </section>
+    </lg-list-filter>
+  </main>
+</Layout>
+
+<script>
+  import '../../client/list-filter.ts'
+</script>

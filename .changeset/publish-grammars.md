@@ -156,6 +156,7 @@
 '@lezer-grammars/zenscript': patch
 '@lezer-grammars/zig': patch
 'lezer-grammars': patch
+'lezer-themes': patch
 ---
 
 Initial release.

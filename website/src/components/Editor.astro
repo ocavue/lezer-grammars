@@ -3,8 +3,8 @@ import type { Tree } from '@lezer/common'
 import * as stylex from '@stylexjs/stylex'
 
 import { renderLineNumbers } from '../lib/editor.ts'
-import { collectErrors, renderHighlight } from '../lib/highlight.ts'
-import { highlightStyles } from '../styles/syntax.styles.ts'
+import { renderHighlight } from '../lib/highlight.ts'
+import { siteRules } from '../lib/site-theme.ts'
 import { editorStyles as styles } from './Editor.styles.ts'
 
 interface Props {
@@ -33,8 +33,8 @@ const layer = [styles.layer, bare && styles.bareLayer]
   <pre
     aria-hidden="true"
     data-highlight
-    {...stylex.props(layer, styles.highlight, highlightStyles.editor)}
-    set:html={renderHighlight(text, tree, collectErrors(tree))}
+    {...stylex.props(layer, styles.highlight)}
+    set:html={renderHighlight(text, tree, siteRules)}
   />
   <textarea
     data-input

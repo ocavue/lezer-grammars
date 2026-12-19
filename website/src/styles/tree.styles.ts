@@ -10,7 +10,6 @@ import {
   radii,
   sizes,
   space,
-  syntax,
 } from './tokens.stylex.ts'
 
 export const treeStyles = stylex.create({
@@ -64,7 +63,7 @@ export const treeStyles = stylex.create({
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
-    color: syntax.property,
+    color: colors.accent,
     paddingInlineEnd: space.sm,
   },
   errorName: {
@@ -76,7 +75,7 @@ export const treeStyles = stylex.create({
     minWidth: 0,
     overflow: 'hidden',
     textOverflow: 'ellipsis',
-    color: syntax.string,
+    color: colors.textMuted,
     paddingInlineEnd: space.sm,
     whiteSpace: 'pre',
   },
@@ -97,7 +96,7 @@ export const treeStyles = stylex.create({
     display: 'inline-flex',
     alignItems: 'center',
     gap: space.xxs,
-    color: syntax.property,
+    color: colors.accent,
   },
   pathSeparator: {
     color: colors.textFaint,

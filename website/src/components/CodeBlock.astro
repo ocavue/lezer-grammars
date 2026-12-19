@@ -3,6 +3,7 @@ import * as stylex from '@stylexjs/stylex'
 
 import { parser } from '../../../grammars/javascript/src/index.ts'
 import { renderHighlight } from '../lib/highlight.ts'
+import { siteRules } from '../lib/site-theme.ts'
 import { focus } from '../styles/shared.ts'
 import { codeBlockStyles as styles } from './CodeBlock.styles.ts'
 import CopyIconButton from './CopyIconButton.astro'
@@ -13,7 +14,7 @@ interface Props {
 
 const { code } = Astro.props
 const tsParser = parser.configure({ dialect: 'ts' })
-const html = renderHighlight(code, tsParser.parse(code))
+const html = renderHighlight(code, tsParser.parse(code), siteRules)
 ---
 
 <div {...stylex.props(styles.block)}>

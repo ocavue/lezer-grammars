@@ -19,28 +19,8 @@ export const colors = stylex.defineVars({
   danger: 'light-dark(#c4261b, #ff7a6b)',
   dangerSoft: 'light-dark(#fbe3df, #3a1714)',
   selection: 'light-dark(rgb(11 115 85 / 0.2), rgb(90 209 166 / 0.28))',
-  highlight: 'light-dark(rgb(11 115 85 / 0.1), rgb(90 209 166 / 0.12))',
   headerBg: 'light-dark(rgb(247 246 242 / 0.82), rgb(13 15 17 / 0.82))',
   overlay: 'light-dark(rgb(28 26 21 / 0.32), rgb(0 0 0 / 0.6))',
-})
-
-export const syntax = stylex.defineVars({
-  comment: 'light-dark(#676d74, #8b949e)',
-  keyword: 'light-dark(#c4213a, #ff7b8a)',
-  string: 'light-dark(#0a7240, #7ee2a0)',
-  number: 'light-dark(#0a6884, #5fd3e6)',
-  atom: 'light-dark(#7a3fd6, #cfa6ff)',
-  property: 'light-dark(#0550ae, #7cbcff)',
-  func: 'light-dark(#8f3a00, #ffaa6b)',
-  type: 'light-dark(#a8197c, #f78bc8)',
-  tag: 'light-dark(#116329, #8ddb8c)',
-  meta: 'light-dark(#875f00, #e6bf55)',
-  escape: 'light-dark(#a4133a, #ffa0b0)',
-  link: 'light-dark(#0a5bd1, #6cb1ff)',
-  operator: 'light-dark(#4f5660, #b4bcc6)',
-  punctuation: 'light-dark(#676d74, #8b949e)',
-  heading: 'light-dark(#0550ae, #7cbcff)',
-  invalid: 'light-dark(#c4261b, #ff7a6b)',
 })
 
 export const fonts = stylex.defineVars({

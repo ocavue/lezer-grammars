@@ -9,40 +9,52 @@ import {
 } from '@aria-ui/core'
 
 import { countLines, getColumn, renderLineNumbers } from '../lib/editor.ts'
-import { collectTokens } from '../lib/highlight.ts'
-import { syntaxStyles, type TokenName } from '../styles/syntax.styles.ts'
+import { renderHighlight, widenError } from '../lib/highlight.ts'
+import { siteRules } from '../lib/site-theme.ts'
+import { editor } from '../styles/editor.stylex.ts'
 
 import { query } from './query.ts'
 import { playgroundContext } from './store.ts'
 
-const HIGHLIGHTS = Object.fromEntries(
-  Object.keys(syntaxStyles).map((name) => [name, new Highlight()]),
-) as Record<TokenName, Highlight>
-for (const [name, highlight] of Object.entries(HIGHLIGHTS)) {
-  CSS.highlights.set(`syntax-${name}`, highlight)
-}
+const SYNTAX_ERROR = new Highlight()
+CSS.highlights.set('syntax-error', SYNTAX_ERROR)
 const TREE_HOVER = new Highlight()
 CSS.highlights.set('tree-hover', TREE_HOVER)
 
-function createRange(node: Node, from: number, to: number): StaticRange {
-  return new StaticRange({
-    startContainer: node,
-    startOffset: from,
-    endContainer: node,
-    endOffset: to,
-  })
+function createRange(root: Node, from: number, to: number): StaticRange {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  let startContainer = root
+  let startOffset = 0
+  let endContainer = root
+  let endOffset = 0
+  let pos = 0
+  let found = false
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const end = pos + (node.nodeValue?.length ?? 0)
+    if (!found && from <= end) {
+      found = true
+      startContainer = node
+      startOffset = from - pos
+    }
+    if (to <= end) {
+      endContainer = node
+      endOffset = to - pos
+      break
+    }
+    pos = end
+  }
+  return new StaticRange({ startContainer, startOffset, endContainer, endOffset })
 }
 
 function setupEditor(host: HostElement): void {
   const getStore = playgroundContext.consume(host)
-  const textNode = createSignal<Node | null>(null)
+  const rendered = createSignal(0)
   let input: HTMLTextAreaElement
   let highlight: HTMLElement
   let caret: HTMLElement
   let gutter: HTMLElement | null
   let activeLine: HTMLElement | null
   let tabSize: number
-  let painted: Array<[Highlight, StaticRange]> = []
   let hovered: StaticRange | undefined
 
   onMount(host, () => {
@@ -112,21 +124,17 @@ function setupEditor(host: HostElement): void {
     if (!result) {
       return
     }
+    const theme = getStore()?.theme.get()
     input.readOnly = false
-    highlight.textContent = result.text
-    for (const [set, range] of painted) {
-      set.delete(range)
-    }
-    painted = []
-    const node = highlight.firstChild
-    if (node) {
-      for (const token of collectTokens(result.text, result.tree, result.errors)) {
-        const range = createRange(node, token.from, token.to)
-        HIGHLIGHTS[token.name].add(range)
-        painted.push([HIGHLIGHTS[token.name], range])
+    highlight.innerHTML = renderHighlight(result.text, result.tree, theme?.rules ?? siteRules)
+    SYNTAX_ERROR.clear()
+    for (const error of result.errors) {
+      const range = widenError(result.text, error)
+      if (range) {
+        SYNTAX_ERROR.add(createRange(highlight, range.from, range.to))
       }
     }
-    textNode.set(node)
+    rendered.set(rendered.get() + 1)
     if (gutter) {
       gutter.textContent = renderLineNumbers(countLines(result.text, result.text.length))
     }
@@ -134,14 +142,21 @@ function setupEditor(host: HostElement): void {
 
   useEffect(host, () => {
     const range = getStore()?.hover.get()
-    const node = textNode.get()
+    rendered.get()
     if (hovered) {
       TREE_HOVER.delete(hovered)
     }
-    hovered = range && node ? createRange(node, range.from, range.to) : undefined
+    hovered = range ? createRange(highlight, range.from, range.to) : undefined
     if (hovered) {
       TREE_HOVER.add(hovered)
     }
+  })
+
+  useEffect(host, () => {
+    const theme = getStore()?.theme.get()
+    host.style.colorScheme = theme?.type ?? ''
+    host.style.setProperty(editor.bg.slice(4, -1), theme?.bg ?? null)
+    host.style.setProperty(editor.fg.slice(4, -1), theme?.fg ?? null)
   })
 
   let revealed = false

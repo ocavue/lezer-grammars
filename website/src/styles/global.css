@@ -10,3 +10,63 @@
     letter-spacing: inherit;
   }
 }
+
+:root {
+  --reveal-in: 560ms;
+  --reveal-out: 280ms;
+  --reveal-stagger: 55ms;
+  --reveal-ease: cubic-bezier(0.4, 0, 0.15, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --reveal-in: 0ms;
+    --reveal-out: 0ms;
+    --reveal-stagger: 0ms;
+  }
+}
+
+@keyframes reveal {
+  from {
+    clip-path: circle(1rem at var(--reveal-x) var(--reveal-y));
+  }
+
+  to {
+    clip-path: circle(hypot(100vw, 100dvh) at var(--reveal-x) var(--reveal-y));
+  }
+}
+
+@keyframes conceal {
+  from {
+    clip-path: circle(hypot(100vw, 100dvh) at var(--reveal-x) var(--reveal-y));
+  }
+
+  to {
+    clip-path: circle(1rem at var(--reveal-x) var(--reveal-y));
+    opacity: 0;
+  }
+}
+
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: reveal var(--reveal-in) var(--reveal-ease);
+}
+
+::backdrop {
+  opacity: 0;
+  transition:
+    opacity var(--reveal-out) var(--reveal-ease),
+    display var(--reveal-out) allow-discrete,
+    overlay var(--reveal-out) allow-discrete;
+}
+
+:is(:popover-open, [open])::backdrop {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+}

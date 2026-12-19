@@ -6,9 +6,10 @@ import {
   type HostElement,
 } from '@aria-ui/core'
 
+import { finePointerQuery } from './media.ts'
 import { query } from './query.ts'
 
-function setupLanguageFilter(host: HostElement): void {
+function setupListFilter(host: HostElement): void {
   onMount(host, () => {
     const input = query<HTMLInputElement>(host, 'filter-input')
     const items = [...host.querySelectorAll<HTMLElement>('[data-filter-item]')]
@@ -37,7 +38,13 @@ function setupLanguageFilter(host: HostElement): void {
           return
         }
         if (event.key === 'Enter' && event.target === input) {
-          getVisibleLinks()[0]?.click()
+          const value = input.value.trim().toLowerCase()
+          const visible = items.filter((item) => !item.hidden)
+          const best =
+            visible.find((item) => item.dataset.filterText?.split(' ').includes(value)) ??
+            visible.find((item) => item.dataset.filterText?.startsWith(value)) ??
+            visible[0]
+          best?.querySelector('a')?.click()
           return
         }
         if (event.key !== 'ArrowDown' && (event.key !== 'ArrowUp' || event.target === input)) {
@@ -53,6 +60,18 @@ function setupLanguageFilter(host: HostElement): void {
       },
       { signal: controller.signal },
     )
+    host.addEventListener(
+      'toggle',
+      (event) => {
+        if (event.newState === 'closed') {
+          input.value = ''
+          update()
+        } else if (finePointerQuery.matches) {
+          input.focus()
+        }
+      },
+      { signal: controller.signal, capture: true },
+    )
     update()
     return () => controller.abort()
   })
@@ -67,18 +86,14 @@ function isEditable(target: EventTarget | null): boolean {
 }
 
 function focusFirstFilter(): void {
-  for (const input of document.querySelectorAll<HTMLInputElement>('[data-filter-input]')) {
-    const popover = input.closest<HTMLElement>('[popover]')
-    if (input.checkVisibility()) {
-      input.focus()
-      return
-    }
-    if (popover) {
-      popover.showPopover()
-      input.focus()
-      return
-    }
+  const input = document.querySelector<HTMLInputElement>('[data-filter-input]')
+  if (!input?.checkVisibility()) {
+    const id = input?.closest('[popover]')?.id ?? ''
+    document
+      .querySelector<HTMLElement>(`[popovertarget="${CSS.escape(id)}"]:not([popovertargetaction])`)
+      ?.click()
   }
+  input?.focus()
 }
 
 document.addEventListener('keydown', (event) => {
@@ -94,6 +109,6 @@ document.addEventListener('keydown', (event) => {
   }
 })
 
-class LanguageFilterElement extends defineCustomElement(setupLanguageFilter, defineProps({})) {}
+class ListFilterElement extends defineCustomElement(setupListFilter, defineProps({})) {}
 
-registerCustomElement('lg-language-filter', LanguageFilterElement)
+registerCustomElement('lg-list-filter', ListFilterElement)

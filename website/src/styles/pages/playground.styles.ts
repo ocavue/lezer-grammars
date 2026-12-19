@@ -8,31 +8,30 @@ import {
   fontWeights,
   letterSpacings,
   lineHeights,
-  motion,
   radii,
   shadows,
   sizes,
   space,
 } from '../tokens.stylex.ts'
 
-export const languagePageStyles = stylex.create({
+export const playgroundPageStyles = stylex.create({
   shell: {
     display: 'grid',
     gridTemplateColumns: {
       default: 'minmax(0, 1fr)',
-      [media.lg]: `${sizes.sidebar} minmax(0, 1fr)`,
+      [media.sidebar]: `${sizes.sidebar} minmax(0, 1fr) ${sizes.sidebar}`,
     },
     alignItems: 'start',
     gap: {
       default: 0,
-      [media.lg]: space.xxl,
+      [media.sidebar]: space.xl,
     },
     width: '100%',
-    maxWidth: `calc(${sizes.content} + ${sizes.sidebar})`,
+    maxWidth: `calc(${sizes.content} + ${sizes.sidebar} * 2)`,
     marginInline: 'auto',
     paddingBlock: {
       default: space.xl,
-      [media.lg]: space.lg,
+      [media.sidebar]: space.lg,
     },
     paddingInline: space.page,
   },
@@ -65,6 +64,7 @@ export const languagePageStyles = stylex.create({
   },
   meta: {
     display: 'flex',
+    visibility: { default: 'visible', ':is([hidden])': 'hidden' },
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: space.sm,
@@ -91,11 +91,23 @@ export const languagePageStyles = stylex.create({
     fontSize: fontSizes.xs,
     fontWeight: fontWeights.medium,
   },
-  pickerButton: {
+  pickers: {
     display: {
-      default: 'inline-flex',
-      [media.lg]: 'none',
+      default: 'flex',
+      [media.sidebar]: 'none',
     },
+    flexWrap: 'wrap',
+    gap: space.sm,
+    width: { default: '100%', [media.md]: 'auto' },
+  },
+  pickerLabel: {
+    color: colors.textMuted,
+    fontWeight: fontWeights.normal,
+  },
+  pickerButton: {
+    display: 'inline-flex',
+    flexGrow: 1,
+    minWidth: 0,
     alignItems: 'center',
     gap: space.sm,
     height: sizes.controlLarge,
@@ -115,36 +127,21 @@ export const languagePageStyles = stylex.create({
     boxShadow: shadows.sm,
     cursor: 'pointer',
   },
-  pager: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: space.lg,
-    paddingBlockStart: space.xl,
+  request: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: space.sm,
+    flexShrink: 0,
+    minHeight: sizes.control,
+    paddingInline: space.md,
     borderTopWidth: sizes.hairline,
     borderTopStyle: 'solid',
     borderTopColor: colors.border,
-  },
-  pagerLink: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: space.xs,
-    paddingBlock: space.md,
-    paddingInline: space.lg,
-    borderWidth: sizes.hairline,
-    borderStyle: 'solid',
-    borderColor: {
-      default: colors.border,
+    color: {
+      default: colors.textMuted,
       ':hover': colors.accent,
     },
-    borderRadius: radii.lg,
-    color: colors.text,
-    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.sm,
     textDecorationLine: 'none',
-    transitionProperty: 'border-color',
-    transitionDuration: motion.fast,
-  },
-  pagerNext: {
-    justifyContent: 'flex-end',
-    textAlign: 'end',
   },
 })

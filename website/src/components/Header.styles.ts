@@ -15,6 +15,10 @@ import {
   space,
 } from '../styles/tokens.stylex.ts'
 
+const rise = stylex.keyframes({
+  from: { opacity: 0, translate: `0 ${space.xl}`, filter: 'blur(8px)' },
+})
+
 export const headerStyles = stylex.create({
   header: {
     position: 'sticky',
@@ -39,7 +43,7 @@ export const headerStyles = stylex.create({
     paddingInline: space.page,
   },
   wide: {
-    maxWidth: `calc(${sizes.content} + ${sizes.sidebar})`,
+    maxWidth: `calc(${sizes.content} + ${sizes.sidebar} * 2)`,
   },
   brand: {
     display: 'flex',
@@ -74,6 +78,7 @@ export const headerStyles = stylex.create({
     color: {
       default: colors.textMuted,
       ':hover': colors.text,
+      ':is([aria-current])': colors.text,
     },
     backgroundColor: {
       default: 'transparent',
@@ -91,5 +96,95 @@ export const headerStyles = stylex.create({
       default: 'none',
       [media.md]: 'inline-flex',
     },
+  },
+  hideSmallGrid: {
+    display: {
+      default: 'none',
+      [media.md]: 'inline-grid',
+    },
+  },
+  menuButton: {
+    display: {
+      default: 'inline-grid',
+      [media.md]: 'none',
+    },
+  },
+  menu: {
+    position: 'fixed',
+    inset: 0,
+    display: {
+      default: 'none',
+      ':is([open])': 'flex',
+      [media.md]: 'none',
+    },
+    flexDirection: 'column',
+    justifyContent: 'safe center',
+    overflowY: 'auto',
+    overscrollBehavior: 'contain',
+    width: '100%',
+    height: '100%',
+    maxWidth: 'none',
+    maxHeight: 'none',
+    margin: 0,
+    padding: space.page,
+    borderWidth: 0,
+    backgroundColor: colors.canvas,
+    backgroundImage: effects.glow,
+    color: colors.text,
+    '--reveal-x': `calc(100% - ${space.page} - ${sizes.control} / 2)`,
+    '--reveal-y': `calc(${sizes.header} / 2)`,
+    animationName: {
+      default: 'conceal',
+      ':is([open])': 'reveal',
+    },
+    animationDuration: {
+      default: 'var(--reveal-out)',
+      ':is([open])': 'var(--reveal-in)',
+    },
+    animationTimingFunction: 'var(--reveal-ease)',
+    animationFillMode: {
+      default: 'forwards',
+      ':is([open])': 'backwards',
+    },
+    transitionProperty: 'display, overlay',
+    transitionDuration: 'var(--reveal-out)',
+    transitionBehavior: 'allow-discrete',
+  },
+  menuClose: {
+    position: 'fixed',
+    top: `calc((${sizes.header} - ${sizes.control}) / 2)`,
+    insetInlineEnd: space.page,
+  },
+  menuList: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: space.xs,
+    margin: 0,
+    padding: 0,
+    listStyle: 'none',
+  },
+  menuItem: {
+    animationName: rise,
+    animationDuration: 'var(--reveal-in)',
+    animationDelay: 'calc(var(--reveal-in) * 0.4 + var(--reveal-stagger) * var(--index))',
+    animationTimingFunction: 'var(--reveal-ease)',
+    animationFillMode: 'backwards',
+  },
+  menuLink: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: space.md,
+    paddingBlock: space.sm,
+    borderRadius: radii.md,
+    color: {
+      default: colors.text,
+      ':hover': colors.accent,
+      ':is([aria-current])': colors.accent,
+    },
+    fontSize: 'clamp(1.75rem, min(11vw, 9dvh), 3.5rem)',
+    fontWeight: fontWeights.bold,
+    letterSpacing: letterSpacings.tight,
+    lineHeight: 1.1,
+    textDecorationLine: 'none',
   },
 })

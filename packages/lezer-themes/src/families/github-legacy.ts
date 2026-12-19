@@ -1,0 +1,89 @@
+import { tags as t } from '@lezer/highlight'
+
+import type { LezerThemeRule } from '../types.ts'
+
+interface GithubLegacyPalette {
+  fg: string
+  gray: string
+  red: string
+  literal: string
+  string: string
+  paleBlue: string
+  orange: string
+  purple: string
+  green: string
+  pink: string
+}
+
+export function createGithubLegacyRules({
+  fg,
+  gray,
+  red,
+  literal,
+  string,
+  paleBlue,
+  orange,
+  purple,
+  green,
+  pink,
+}: GithubLegacyPalette): LezerThemeRule[] {
+  return [
+    { tag: t.comment, color: gray },
+    {
+      tag: [
+        t.keyword,
+        t.operator,
+        t.function(t.punctuation),
+        t.annotation,
+        t.processingInstruction,
+      ],
+      color: red,
+    },
+    {
+      tag: [
+        t.self,
+        t.null,
+        t.atom,
+        t.literal,
+        t.constant(t.variableName),
+        t.constant(t.definition(t.variableName)),
+        t.standard(t.variableName),
+        t.special(t.variableName),
+        t.standard(t.function(t.variableName)),
+        t.standard(t.typeName),
+        t.monospace,
+      ],
+      color: literal,
+    },
+    { tag: [t.derefOperator, t.local(t.definition(t.variableName))], color: fg },
+    { tag: [t.special(t.brace), t.string], color: string },
+    { tag: t.regexp, color: paleBlue },
+    { tag: t.url, textDecoration: 'underline' },
+    {
+      tag: [t.definition(t.variableName), t.special(t.definition(t.propertyName)), t.changed],
+      color: orange,
+    },
+    {
+      tag: [
+        t.function(t.variableName),
+        t.function(t.definition(t.variableName)),
+        t.function(t.propertyName),
+        t.attributeName,
+        t.typeName,
+        t.className,
+        t.namespace,
+        t.macroName,
+        t.labelName,
+      ],
+      color: purple,
+    },
+    { tag: [t.tagName, t.quote, t.inserted], color: green },
+    { tag: [t.heading, t.contentSeparator], color: literal, fontWeight: 'bold' },
+    { tag: t.emphasis, fontStyle: 'italic' },
+    { tag: t.strong, fontWeight: 'bold' },
+    { tag: t.link, color: paleBlue, textDecoration: 'underline' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
+    { tag: t.deleted, color: pink },
+    { tag: t.invalid, color: pink, fontStyle: 'italic' },
+  ]
+}

@@ -13,57 +13,99 @@ interface Props {
 }
 
 const { wide = false } = Astro.props
+
+const LINKS = [
+  { href: '/quick-start/', label: 'Quick start' },
+  { href: '/languages/', label: 'Languages' },
+  { href: '/themes/', label: 'Themes' },
+  { href: '/playground/', label: 'Playground' },
+  { href: LEZER_URL, label: 'Lezer', external: true },
+]
+
+const pathname = Astro.url.pathname
 ---
 
-<header {...stylex.props(styles.header)}>
-  <div {...stylex.props(styles.inner, wide && styles.wide)}>
-    <a href="/" {...stylex.props(styles.brand, focus.outer)}>
-      <Logo />
-      <span {...stylex.props(styles.brandText)}>superlight</span>
-    </a>
-    <nav aria-label="Site" {...stylex.props(styles.nav)}>
-      <a href="/quick-start/" {...stylex.props(styles.link, focus.inset)}>
-        Quick start
+<lg-site-menu {...stylex.props(layout.contents)}>
+  <header {...stylex.props(styles.header)}>
+    <div {...stylex.props(styles.inner, wide && styles.wide)}>
+      <a href="/" {...stylex.props(styles.brand, focus.outer)}>
+        <Logo />
+        <span {...stylex.props(styles.brandText)}>superlight</span>
       </a>
-      <a href="/langs/javascript/" {...stylex.props(styles.link, styles.hideSmall, focus.inset)}>
-        Languages
-      </a>
-      <a
-        href={LEZER_URL}
-        target="_blank"
-        rel="noopener"
-        {...stylex.props(styles.link, styles.hideSmall, focus.inset)}
-      >
-        Lezer
-        <Icon name="external" size="sm" />
-      </a>
-      <lg-theme-toggle {...stylex.props(layout.contents)}>
+      <nav aria-label="Site" {...stylex.props(styles.nav)}>
+        {LINKS.map((link) => (
+          <a
+            href={link.href}
+            aria-current={link.href === pathname ? 'page' : undefined}
+            {...stylex.props(styles.link, styles.hideSmall, focus.inset)}
+          >
+            {link.label}
+          </a>
+        ))}
+        <lg-theme-toggle {...stylex.props(layout.contents)}>
+          <button
+            type="button"
+            {...stylex.props(controls.iconButton, focus.inset)}
+            aria-label="Toggle dark theme"
+          >
+            <span {...stylex.props(themeStyles.lightIcon)}>
+              <Icon name="moon" />
+            </span>
+            <span {...stylex.props(themeStyles.darkIcon)}>
+              <Icon name="sun" />
+            </span>
+          </button>
+        </lg-theme-toggle>
+        <a
+          href={REPO_URL}
+          target="_blank"
+          rel="noopener"
+          {...stylex.props(controls.iconButton, styles.hideSmallGrid, focus.inset)}
+          aria-label="GitHub repository"
+        >
+          <Icon name="github" />
+        </a>
         <button
           type="button"
-          {...stylex.props(controls.iconButton, focus.inset)}
-          aria-label="Toggle dark theme"
+          data-menu-open
+          aria-label="Open menu"
+          {...stylex.props(controls.iconButton, styles.menuButton, focus.inset)}
         >
-          <span {...stylex.props(themeStyles.lightIcon)}>
-            <Icon name="moon" />
-          </span>
-          <span {...stylex.props(themeStyles.darkIcon)}>
-            <Icon name="sun" />
-          </span>
+          <Icon name="menu" />
         </button>
-      </lg-theme-toggle>
-      <a
-        href={REPO_URL}
-        target="_blank"
-        rel="noopener"
-        {...stylex.props(controls.iconButton, focus.inset)}
-        aria-label="GitHub repository"
-      >
-        <Icon name="github" />
-      </a>
-    </nav>
-  </div>
-</header>
+      </nav>
+    </div>
+  </header>
+
+  <dialog aria-label="Menu" {...stylex.props(styles.menu)}>
+    <button
+      type="button"
+      aria-label="Close menu"
+      autofocus
+      {...stylex.props(controls.iconButton, styles.menuClose, focus.inset)}
+    >
+      <Icon name="close" />
+    </button>
+    <ol {...stylex.props(styles.menuList)}>
+      {[...LINKS, { href: REPO_URL, label: 'GitHub', external: true }].map((link, index) => (
+        <li {...stylex.props(styles.menuItem)} style={`--index:${index}`}>
+          <a
+            href={link.href}
+            aria-current={link.href === pathname ? 'page' : undefined}
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener' : undefined}
+            {...stylex.props(styles.menuLink, focus.inset)}
+          >
+            {link.label}
+            {link.external && <Icon name="external" />}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </dialog>
+</lg-site-menu>
 
 <script>
   import '../client/theme-toggle.ts'
+  import '../client/site-menu.ts'
 </script>

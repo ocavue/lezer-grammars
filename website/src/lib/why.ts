@@ -7,6 +7,7 @@ import { rolldown } from 'rolldown'
 import { diff } from './editor.ts'
 import { renderHighlight } from './highlight.ts'
 import type { Language } from './languages.ts'
+import { siteRules } from './site-theme.ts'
 
 export interface ReuseDemo {
   length: number
@@ -75,7 +76,7 @@ export function renderRecovery(language: Language, text: string): RecoveryRow[] 
   for (let node = tree.topNode.firstChild; node; node = node.nextSibling) {
     const to = text.endsWith('\n', node.to) ? node.to - 1 : node.to
     rows.push({
-      html: renderHighlight(text, tree, [], node.from, to),
+      html: renderHighlight(text, tree, siteRules, node.from, to),
       node: node.name,
       isError: containsError(node),
     })

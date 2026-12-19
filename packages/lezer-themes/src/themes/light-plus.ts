@@ -1,49 +1,64 @@
+import { tags as t } from '@lezer/highlight'
+
 import type { LezerTheme } from '../types.ts'
 
+const fg = '#000000'
+const darkGreen = '#008000'
+const keyword = '#0000ff'
+const purple = '#af00db'
+const green = '#098658'
+const tag = '#800000'
+const string = '#a31515'
+const pink = '#811f3f'
+const escape = '#ee0000'
+const color = '#0451a5'
+const variable = '#001080'
+const constant = '#0070c1'
+const orange = '#795e26'
+const attribute = '#e50000'
+const cyan = '#267f99'
+const strong = '#000080'
+const invalid = '#cd3131'
+
 export const theme: LezerTheme = {
-  "name": "light-plus",
-  "displayName": "Light Plus",
-  "type": "light",
-  "fg": "#000000",
-  "bg": "#FFFFFF",
-  "styles": {
-    "comment": {"color": "#008000"},
-    "keyword": {"color": "#0000ff"},
-    "inserted": {"color": "#098658"},
-    "deleted": {"color": "#a31515"},
-    "changed": {"color": "#0451a5"},
-    "invalid": {"color": "#cd3131"},
-    "meta": {"color": "#0000ff"},
-    "variableName": {"color": "#001080"},
-    "typeName": {"color": "#267f99"},
-    "propertyName": {"color": "#001080"},
-    "className": {"color": "#267f99"},
-    "namespace": {"color": "#267f99"},
-    "macroName": {"color": "#795E26"},
-    "string": {"color": "#a31515"},
-    "number": {"color": "#098658"},
-    "bool": {"color": "#0000ff"},
-    "regexp": {"color": "#811f3f"},
-    "escape": {"color": "#EE0000"},
-    "color": {"color": "#0451a5"},
-    "url": {"color": "#a31515", "fontStyle": 4},
-    "unit": {"color": "#098658"},
-    "operatorKeyword": {"color": "#000000"},
-    "moduleKeyword": {"color": "#AF00DB"},
-    "heading": {"color": "#800000", "fontStyle": 2},
-    "emphasis": {"fontStyle": 1},
-    "strong": {"color": "#000080", "fontStyle": 2},
-    "link": {"color": "#a31515", "fontStyle": 4},
-    "monospace": {"color": "#800000"},
-    "strikethrough": {"fontStyle": 8},
-    "tagName": {"color": "#800000"},
-    "attributeName": {"color": "#e50000"},
-    "angleBracket": {"color": "#800000"},
-    "constant(variableName)": {"color": "#0070C1"},
-    "special(variableName)": {"color": "#0000ff"},
-    "function(variableName)": {"color": "#795E26"},
-    "special(propertyName)": {"color": "#e50000"},
-    "function(propertyName)": {"color": "#795E26"},
-    "special(brace)": {"color": "#0000ff"}
-  }
+  name: 'light-plus',
+  displayName: 'Light Plus',
+  type: 'light',
+  fg,
+  bg: '#ffffff',
+  rules: [
+    { tag: t.comment, color: darkGreen },
+    {
+      tag: [
+        t.keyword,
+        t.function(t.operator),
+        t.special(t.brace),
+        t.function(t.punctuation),
+        t.attributeValue,
+        t.bool,
+        t.special(t.variableName),
+        t.meta,
+      ],
+      color: keyword,
+    },
+    { tag: [t.controlKeyword, t.moduleKeyword], color: purple },
+    { tag: t.operatorKeyword, color: fg },
+    { tag: [t.unit, t.number, t.inserted], color: green },
+    { tag: [t.angleBracket, t.tagName, t.monospace], color: tag },
+    { tag: [t.string, t.link, t.deleted], color: string },
+    { tag: t.regexp, color: pink },
+    { tag: t.escape, color: escape },
+    { tag: t.url, textDecoration: 'underline' },
+    { tag: [t.color, t.changed], color: color },
+    { tag: [t.variableName, t.propertyName], color: variable },
+    { tag: t.constant(t.variableName), color: constant },
+    { tag: [t.function(t.variableName), t.function(t.propertyName), t.macroName], color: orange },
+    { tag: [t.attributeName, t.constant(t.className)], color: attribute },
+    { tag: [t.typeName, t.className, t.namespace], color: cyan },
+    { tag: t.heading, color: tag, fontWeight: 'bold' },
+    { tag: t.emphasis, fontStyle: 'italic' },
+    { tag: t.strong, color: strong, fontWeight: 'bold' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
+    { tag: t.invalid, color: invalid },
+  ],
 }

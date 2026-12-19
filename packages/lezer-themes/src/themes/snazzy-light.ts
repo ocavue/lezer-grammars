@@ -1,51 +1,67 @@
+import { tags as t } from '@lezer/highlight'
+
 import type { LezerTheme } from '../types.ts'
 
+const fg = '#565869'
+const gray = '#adb1c2'
+const pink = '#f767bb'
+const cyan = '#13bbb7'
+const green = '#2dae58'
+const redAlpha = '#ff5c57cc'
+const yellow = '#cf9c00'
+const lightYellow = '#f5b900'
+const red = '#ff5c57'
+const blue = '#09a1ed'
+const attribute = '#ff8380'
+const darkPink = '#c25193'
+const slate = '#777985'
+const lightRed = '#ff5c56'
+const darkGray = '#888888'
+
 export const theme: LezerTheme = {
-  "name": "snazzy-light",
-  "displayName": "Snazzy Light",
-  "type": "light",
-  "fg": "#565869",
-  "bg": "#FAFBFC",
-  "styles": {
-    "comment": {"color": "#ADB1C2"},
-    "literal": {"color": "#2DAE58"},
-    "keyword": {"color": "#F767BB"},
-    "operator": {"color": "#ADB1C2"},
-    "punctuation": {"color": "#ADB1C2"},
-    "inserted": {"color": "#888888"},
-    "deleted": {"color": "#888888"},
-    "changed": {"color": "#888888"},
-    "invalid": {"color": "#FF5C56"},
-    "meta": {"color": "#ADB1C2"},
-    "typeName": {"color": "#2DAE58"},
-    "className": {"color": "#13BBB7"},
-    "labelName": {"color": "#13BBB7"},
-    "macroName": {"color": "#09A1ED"},
-    "string": {"color": "#CF9C00"},
-    "number": {"color": "#FF5C57"},
-    "regexp": {"color": "#13BBB7"},
-    "escape": {"color": "#F5B900"},
-    "url": {"color": "#CF9C00", "fontStyle": 4},
-    "self": {"color": "#13BBB7"},
-    "null": {"color": "#2DAE58"},
-    "atom": {"color": "#2DAE58"},
-    "unit": {"color": "#FF5C57CC"},
-    "operatorKeyword": {"color": "#ADB1C2"},
-    "heading": {"color": "#2DAE58"},
-    "contentSeparator": {"color": "#09A1ED"},
-    "list": {"color": "#ADB1C2"},
-    "quote": {"color": "#777985"},
-    "emphasis": {"color": "#13BBB7", "fontStyle": 1},
-    "strong": {"color": "#13BBB7", "fontStyle": 2},
-    "link": {"color": "#CF9C00", "fontStyle": 4},
-    "monospace": {"color": "#F767BB"},
-    "annotation": {"color": "#C25193"},
-    "processingInstruction": {"color": "#F767BB"},
-    "tagName": {"color": "#13BBB7"},
-    "special(variableName)": {"color": "#2DAE58"},
-    "function(variableName)": {"color": "#09A1ED"},
-    "definition(propertyName)": {"color": "#11658F"},
-    "special(propertyName)": {"color": "#11658F"},
-    "function(propertyName)": {"color": "#09A1ED"}
-  }
+  name: 'snazzy-light',
+  displayName: 'Snazzy Light',
+  type: 'light',
+  fg,
+  bg: '#fafbfc',
+  rules: [
+    { tag: [t.comment, t.operatorKeyword, t.operator, t.punctuation, t.meta], color: gray },
+    { tag: [t.keyword, t.function(t.operator), t.processingInstruction, t.monospace], color: pink },
+    { tag: [t.self, t.regexp, t.className, t.labelName, t.tagName], color: cyan },
+    {
+      tag: [
+        t.null,
+        t.atom,
+        t.literal,
+        t.special(t.variableName),
+        t.typeName,
+        t.heading,
+        t.inserted,
+      ],
+      color: green,
+    },
+    { tag: t.unit, color: redAlpha },
+    { tag: t.string, color: yellow },
+    { tag: t.escape, color: lightYellow },
+    { tag: t.number, color: red },
+    { tag: [t.url, t.link], color: yellow, textDecoration: 'underline' },
+    {
+      tag: [
+        t.function(t.variableName),
+        t.function(t.propertyName),
+        t.macroName,
+        t.contentSeparator,
+      ],
+      color: blue,
+    },
+    { tag: t.attributeName, color: attribute },
+    { tag: t.definition(t.typeName), color: fg },
+    { tag: t.annotation, color: darkPink },
+    { tag: t.emphasis, color: cyan, fontStyle: 'italic' },
+    { tag: t.strong, color: cyan, fontWeight: 'bold' },
+    { tag: t.quote, color: slate },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
+    { tag: [t.deleted, t.invalid], color: lightRed },
+    { tag: t.changed, color: darkGray },
+  ],
 }

@@ -1,51 +1,61 @@
+import { tags as t } from '@lezer/highlight'
+
 import type { LezerTheme } from '../types.ts'
 
+const fg = '#d4d4d4'
+const darkGreen = '#6a9955'
+const keyword = '#569cd6'
+const pink = '#c586c0'
+const green = '#b5cea8'
+const gray = '#808080'
+const orange = '#ce9178'
+const red = '#d16969'
+const lightOrange = '#d7ba7d'
+const variable = '#9cdcfe'
+const constant = '#4fc1ff'
+const yellow = '#dcdcaa'
+const cyan = '#4ec9b0'
+const lightGray = '#c8c8c8'
+const lightRed = '#f44747'
+
 export const theme: LezerTheme = {
-  "name": "dark-plus",
-  "displayName": "Dark Plus",
-  "type": "dark",
-  "fg": "#D4D4D4",
-  "bg": "#1E1E1E",
-  "styles": {
-    "comment": {"color": "#6A9955"},
-    "keyword": {"color": "#569cd6"},
-    "operator": {"color": "#d4d4d4"},
-    "inserted": {"color": "#b5cea8"},
-    "deleted": {"color": "#ce9178"},
-    "changed": {"color": "#569cd6"},
-    "invalid": {"color": "#f44747"},
-    "meta": {"color": "#569cd6"},
-    "variableName": {"color": "#9CDCFE"},
-    "typeName": {"color": "#4EC9B0"},
-    "propertyName": {"color": "#9CDCFE"},
-    "className": {"color": "#4EC9B0"},
-    "labelName": {"color": "#C8C8C8"},
-    "namespace": {"color": "#4EC9B0"},
-    "macroName": {"color": "#DCDCAA"},
-    "string": {"color": "#ce9178"},
-    "number": {"color": "#b5cea8"},
-    "bool": {"color": "#569cd6"},
-    "regexp": {"color": "#d16969"},
-    "escape": {"color": "#d7ba7d"},
-    "color": {"color": "#CE9178"},
-    "url": {"color": "#ce9178", "fontStyle": 4},
-    "unit": {"color": "#b5cea8"},
-    "operatorKeyword": {"color": "#d4d4d4"},
-    "moduleKeyword": {"color": "#C586C0"},
-    "heading": {"color": "#569cd6", "fontStyle": 2},
-    "emphasis": {"fontStyle": 1},
-    "strong": {"color": "#569cd6", "fontStyle": 2},
-    "link": {"color": "#ce9178", "fontStyle": 4},
-    "monospace": {"color": "#ce9178"},
-    "strikethrough": {"fontStyle": 8},
-    "tagName": {"color": "#569cd6"},
-    "attributeName": {"color": "#9cdcfe"},
-    "angleBracket": {"color": "#808080"},
-    "constant(variableName)": {"color": "#4FC1FF"},
-    "special(variableName)": {"color": "#569cd6"},
-    "function(variableName)": {"color": "#DCDCAA"},
-    "special(propertyName)": {"color": "#9cdcfe"},
-    "function(propertyName)": {"color": "#DCDCAA"},
-    "special(brace)": {"color": "#569cd6"}
-  }
+  name: 'dark-plus',
+  displayName: 'Dark Plus',
+  type: 'dark',
+  fg,
+  bg: '#1e1e1e',
+  rules: [
+    { tag: t.comment, color: darkGreen },
+    {
+      tag: [
+        t.keyword,
+        t.function(t.operator),
+        t.special(t.brace),
+        t.function(t.punctuation),
+        t.bool,
+        t.special(t.variableName),
+        t.tagName,
+        t.meta,
+        t.changed,
+      ],
+      color: keyword,
+    },
+    { tag: [t.controlKeyword, t.moduleKeyword], color: pink },
+    { tag: t.operatorKeyword, color: fg },
+    { tag: [t.unit, t.number, t.inserted], color: green },
+    { tag: t.angleBracket, color: gray },
+    { tag: [t.string, t.color, t.link, t.monospace, t.deleted], color: orange },
+    { tag: t.regexp, color: red },
+    { tag: t.escape, color: lightOrange },
+    { tag: t.url, textDecoration: 'underline' },
+    { tag: [t.variableName, t.propertyName, t.constant(t.className)], color: variable },
+    { tag: t.constant(t.variableName), color: constant },
+    { tag: [t.function(t.variableName), t.function(t.propertyName), t.macroName], color: yellow },
+    { tag: [t.typeName, t.className, t.namespace], color: cyan },
+    { tag: t.labelName, color: lightGray },
+    { tag: [t.heading, t.strong], color: keyword, fontWeight: 'bold' },
+    { tag: t.emphasis, fontStyle: 'italic' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
+    { tag: t.invalid, color: lightRed },
+  ],
 }

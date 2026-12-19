@@ -1,0 +1,96 @@
+---
+import * as stylex from '@stylexjs/stylex'
+
+import { scrollFadeStyles } from '../styles/scroll-fade.ts'
+import { controls, focus, layout, search } from '../styles/shared.ts'
+import Icon from './Icon.astro'
+import { pickerNavStyles as styles } from './PickerNav.styles.ts'
+
+interface Item {
+  key: string
+  name: string
+  hint: string
+  text: string
+  surface?: string
+  accents?: string[]
+}
+
+interface Props {
+  id: string
+  param: 'lang' | 'theme'
+  label: string
+  current?: string
+  items: Item[]
+}
+
+const { id, param, label, current, items } = Astro.props
+const lowerLabel = label.toLowerCase()
+---
+
+<lg-list-filter {...stylex.props(layout.contents)}>
+  <nav id={id} popover aria-label={label} {...stylex.props(styles.nav)}>
+    <div {...stylex.props(styles.head)}>
+      <label {...stylex.props(search.box, styles.searchBox, focus.within)}>
+        <Icon name="search" size="sm" />
+        <input
+          type="search"
+          aria-label={`Filter ${lowerLabel}`}
+          placeholder={`Filter ${items.length} ${lowerLabel}`}
+          autocomplete="off"
+          spellcheck="false"
+          data-filter-input
+          {...stylex.props(search.input, styles.searchInput)}
+        />
+        {param === 'lang' && (
+          <kbd {...stylex.props(search.kbd, styles.kbd)} aria-hidden="true">
+            /
+          </kbd>
+        )}
+      </label>
+      <button
+        type="button"
+        popovertarget={id}
+        popovertargetaction="hide"
+        aria-label={`Close ${lowerLabel}`}
+        {...stylex.props(controls.iconButton, styles.close, focus.inset)}
+      >
+        <Icon name="close" />
+      </button>
+    </div>
+    <ul {...stylex.props(styles.list, scrollFadeStyles.block)}>
+      {items.map((item) => (
+        <li data-filter-item data-filter-text={item.text}>
+          <a
+            href={`/playground/?${param}=${item.key}`}
+            data-pick={param}
+            data-key={item.key}
+            aria-current={item.key === current ? 'page' : undefined}
+            {...stylex.props(styles.item, focus.inset)}
+          >
+            {item.surface && (
+              <span
+                aria-hidden="true"
+                {...stylex.props(styles.swatch)}
+                style={`background:${item.surface}`}
+              >
+                {item.accents?.map((color) => (
+                  <span {...stylex.props(styles.dot)} style={`background:${color}`} />
+                ))}
+              </span>
+            )}
+            <span {...stylex.props(styles.name)}>{item.name}</span>
+            <span {...stylex.props(styles.hint)}>{item.hint}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p data-filter-empty hidden {...stylex.props(styles.empty)}>
+      No {lowerLabel} match.
+    </p>
+    <slot />
+  </nav>
+</lg-list-filter>
+
+<script>
+  import '../client/list-filter.ts'
+</script>
