@@ -88,6 +88,7 @@ export const headerStyles = stylex.create({
     color: {
       default: colors.textMuted,
       ':hover': colors.text,
+      ':is([aria-current])': colors.text,
     },
     backgroundColor: {
       default: 'transparent',
@@ -123,7 +124,7 @@ export const headerStyles = stylex.create({
     inset: 0,
     display: {
       default: 'none',
-      ':popover-open': { default: 'flex', [media.md]: 'none' },
+      ':is([open])': 'flex',
     },
     flexDirection: 'column',
     justifyContent: 'safe center',
@@ -141,16 +142,16 @@ export const headerStyles = stylex.create({
     color: colors.text,
     animationName: {
       default: conceal,
-      ':popover-open': reveal,
+      ':is([open])': reveal,
     },
     animationDuration: {
       default: 'var(--reveal-out)',
-      ':popover-open': 'var(--reveal-in)',
+      ':is([open])': 'var(--reveal-in)',
     },
     animationTimingFunction: 'var(--reveal-ease)',
     animationFillMode: {
       default: 'forwards',
-      ':popover-open': 'backwards',
+      ':is([open])': 'backwards',
     },
     transitionProperty: 'display, overlay',
     transitionDuration: 'var(--reveal-out)',
@@ -172,24 +173,24 @@ export const headerStyles = stylex.create({
   menuItem: {
     opacity: {
       default: 0,
-      [stylex.when.ancestor(':popover-open')]: 1,
+      [stylex.when.ancestor(':is([open])')]: 1,
     },
     translate: {
       default: `0 ${space.xl}`,
-      [stylex.when.ancestor(':popover-open')]: '0 0',
+      [stylex.when.ancestor(':is([open])')]: '0 0',
     },
     filter: {
       default: 'blur(8px)',
-      [stylex.when.ancestor(':popover-open')]: 'blur(0)',
+      [stylex.when.ancestor(':is([open])')]: 'blur(0)',
     },
     transitionProperty: 'opacity, translate, filter',
     transitionDuration: {
       default: motion.fast,
-      [stylex.when.ancestor(':popover-open')]: 'var(--reveal-in)',
+      [stylex.when.ancestor(':is([open])')]: 'var(--reveal-in)',
     },
     transitionDelay: {
       default: '0ms',
-      [stylex.when.ancestor(':popover-open')]:
+      [stylex.when.ancestor(':is([open])')]:
         'calc(var(--reveal-in) * 0.4 + var(--reveal-stagger) * var(--index))',
     },
     transitionTimingFunction: motion.ease,
@@ -208,6 +209,7 @@ export const headerStyles = stylex.create({
     color: {
       default: colors.text,
       ':hover': colors.accent,
+      ':is([aria-current])': colors.accent,
     },
     fontSize: 'clamp(1.75rem, min(11vw, 9dvh), 3.5rem)',
     fontWeight: fontWeights.bold,

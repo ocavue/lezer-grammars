@@ -21,61 +21,65 @@ const LINKS = [
   { href: '/playground/', label: 'Playground' },
   { href: LEZER_URL, label: 'Lezer', external: true },
 ]
+
+const pathname = Astro.url.pathname
 ---
 
-<header {...stylex.props(styles.header)}>
-  <div {...stylex.props(styles.inner, wide && styles.wide)}>
-    <a href="/" {...stylex.props(styles.brand, focus.outer)}>
-      <Logo />
-      <span {...stylex.props(styles.brandText)}>superlight</span>
-    </a>
-    <nav aria-label="Site" {...stylex.props(styles.nav)}>
-      {LINKS.map((link) => (
-        <a href={link.href} {...stylex.props(styles.link, styles.hideSmall, focus.inset)}>
-          {link.label}
+<lg-site-menu {...stylex.props(layout.contents)}>
+  <header {...stylex.props(styles.header)}>
+    <div {...stylex.props(styles.inner, wide && styles.wide)}>
+      <a href="/" {...stylex.props(styles.brand, focus.outer)}>
+        <Logo />
+        <span {...stylex.props(styles.brandText)}>superlight</span>
+      </a>
+      <nav aria-label="Site" {...stylex.props(styles.nav)}>
+        {LINKS.map((link) => (
+          <a
+            href={link.href}
+            aria-current={link.href === pathname ? 'page' : undefined}
+            {...stylex.props(styles.link, styles.hideSmall, focus.inset)}
+          >
+            {link.label}
+          </a>
+        ))}
+        <lg-theme-toggle {...stylex.props(layout.contents)}>
+          <button
+            type="button"
+            {...stylex.props(controls.iconButton, focus.inset)}
+            aria-label="Toggle dark theme"
+          >
+            <span {...stylex.props(themeStyles.lightIcon)}>
+              <Icon name="moon" />
+            </span>
+            <span {...stylex.props(themeStyles.darkIcon)}>
+              <Icon name="sun" />
+            </span>
+          </button>
+        </lg-theme-toggle>
+        <a
+          href={REPO_URL}
+          target="_blank"
+          rel="noopener"
+          {...stylex.props(controls.iconButton, styles.hideSmallGrid, focus.inset)}
+          aria-label="GitHub repository"
+        >
+          <Icon name="github" />
         </a>
-      ))}
-      <lg-theme-toggle {...stylex.props(layout.contents)}>
         <button
           type="button"
-          {...stylex.props(controls.iconButton, focus.inset)}
-          aria-label="Toggle dark theme"
+          data-menu-open
+          aria-label="Open menu"
+          {...stylex.props(controls.iconButton, styles.menuButton, focus.inset)}
         >
-          <span {...stylex.props(themeStyles.lightIcon)}>
-            <Icon name="moon" />
-          </span>
-          <span {...stylex.props(themeStyles.darkIcon)}>
-            <Icon name="sun" />
-          </span>
+          <Icon name="menu" />
         </button>
-      </lg-theme-toggle>
-      <a
-        href={REPO_URL}
-        target="_blank"
-        rel="noopener"
-        {...stylex.props(controls.iconButton, styles.hideSmallGrid, focus.inset)}
-        aria-label="GitHub repository"
-      >
-        <Icon name="github" />
-      </a>
-      <button
-        type="button"
-        popovertarget="site-menu"
-        aria-label="Open menu"
-        {...stylex.props(controls.iconButton, styles.menuButton, focus.inset)}
-      >
-        <Icon name="menu" />
-      </button>
-    </nav>
-  </div>
-</header>
+      </nav>
+    </div>
+  </header>
 
-<lg-site-menu {...stylex.props(layout.contents)}>
-  <nav id="site-menu" popover aria-label="Menu" {...stylex.props(...menuRoot)}>
+  <dialog aria-label="Menu" {...stylex.props(...menuRoot)}>
     <button
       type="button"
-      popovertarget="site-menu"
-      popovertargetaction="hide"
       aria-label="Close menu"
       autofocus
       {...stylex.props(controls.iconButton, styles.menuClose, focus.inset)}
@@ -87,6 +91,7 @@ const LINKS = [
         <li {...stylex.props(styles.menuItem)} style={`--index:${index}`}>
           <a
             href={link.href}
+            aria-current={link.href === pathname ? 'page' : undefined}
             target={link.external ? '_blank' : undefined}
             rel={link.external ? 'noopener' : undefined}
             {...stylex.props(styles.menuLink, focus.inset)}
@@ -97,7 +102,7 @@ const LINKS = [
         </li>
       ))}
     </ol>
-  </nav>
+  </dialog>
 </lg-site-menu>
 
 <script>

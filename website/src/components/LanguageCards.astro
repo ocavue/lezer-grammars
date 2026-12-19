@@ -2,6 +2,7 @@
 import * as stylex from '@stylexjs/stylex'
 
 import { renderHighlight } from '../lib/highlight.ts'
+import { siteRules } from '../lib/site-theme.ts'
 import type { Language } from '../lib/languages.ts'
 import { galleryStyles as styles } from '../styles/gallery.styles.ts'
 import { focus } from '../styles/shared.ts'
@@ -19,7 +20,7 @@ const cards = Astro.props.languages.map((language) => {
   const sample = language.samples[0].text
   const tree = language.parser.parse(sample)
   const preview = sample.split('\n', PREVIEW_LINES).join('\n')
-  return { language, html: renderHighlight(preview, tree) }
+  return { language, html: renderHighlight(preview, tree, siteRules) }
 })
 ---
 

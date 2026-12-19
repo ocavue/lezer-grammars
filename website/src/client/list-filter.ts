@@ -8,7 +8,9 @@ import {
 
 import { query } from './query.ts'
 
-function setupLanguageFilter(host: HostElement): void {
+const finePointer = matchMedia('(pointer: fine)')
+
+function setupListFilter(host: HostElement): void {
   onMount(host, () => {
     const input = query<HTMLInputElement>(host, 'filter-input')
     const items = [...host.querySelectorAll<HTMLElement>('[data-filter-item]')]
@@ -65,6 +67,8 @@ function setupLanguageFilter(host: HostElement): void {
         if (event.newState === 'closed') {
           input.value = ''
           update()
+        } else if (finePointer.matches) {
+          input.focus()
         }
       },
       { signal: controller.signal, capture: true },
@@ -90,7 +94,7 @@ function focusFirstFilter(): void {
       return
     }
     if (popover) {
-      popover.showPopover()
+      document.querySelector<HTMLElement>(`[popovertarget="${CSS.escape(popover.id)}"]`)?.click()
       input.focus()
       return
     }
@@ -110,6 +114,6 @@ document.addEventListener('keydown', (event) => {
   }
 })
 
-class LanguageFilterElement extends defineCustomElement(setupLanguageFilter, defineProps({})) {}
+class ListFilterElement extends defineCustomElement(setupListFilter, defineProps({})) {}
 
-registerCustomElement('lg-language-filter', LanguageFilterElement)
+registerCustomElement('lg-list-filter', ListFilterElement)

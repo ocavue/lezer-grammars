@@ -13,6 +13,10 @@ import {
   space,
 } from '../styles/tokens.stylex.ts'
 
+const POPOVER_WIDTH = '22rem'
+const SHEET_MAX_WIDTH = '36rem'
+const SHEET_MAX_HEIGHT = '40rem'
+
 export const pickerNavStyles = stylex.create({
   nav: {
     display: {
@@ -22,54 +26,51 @@ export const pickerNavStyles = stylex.create({
     },
     flexDirection: 'column',
     gap: space.sm,
-    overflow: 'visible',
     position: {
       default: 'fixed',
       [media.sidebar]: 'sticky',
     },
-    inset: {
-      default: 'auto 0 0 0',
-      [media.sidebar]: 'auto',
-    },
+    positionAnchor: 'auto',
     top: {
       default: 'auto',
+      [media.md]: `calc(anchor(bottom) + ${space.sm})`,
       [media.sidebar]: `calc(${sizes.header} + ${space.lg})`,
+    },
+    bottom: {
+      default: 0,
+      [media.md]: 'auto',
+    },
+    insetInlineStart: {
+      default: 0,
+      [media.md]: 'auto',
+    },
+    insetInlineEnd: {
+      default: 0,
+      [media.md]: 'anchor(right)',
+      [media.sidebar]: 'auto',
     },
     width: {
       default: '100%',
+      [media.md]: POPOVER_WIDTH,
       [media.sidebar]: sizes.sidebar,
     },
     maxWidth: {
-      default: '36rem',
-      [media.sidebar]: 'none',
-    },
-    marginBlock: 0,
-    marginInline: 'auto',
-    translate: {
-      default: '0 100%',
-      ':popover-open': '0 0',
-      [media.sidebar]: 'none',
-    },
-    transitionProperty: 'translate, display, overlay',
-    transitionDuration: motion.normal,
-    transitionTimingFunction: motion.ease,
-    transitionBehavior: 'allow-discrete',
-    '@starting-style': {
-      translate: {
-        default: null,
-        ':popover-open': '0 100%',
-      },
+      default: SHEET_MAX_WIDTH,
+      [media.md]: 'none',
     },
     height: {
-      default: `min(${sizes.sheetMax}, 40rem)`,
+      default: `min(${sizes.sheetMax}, ${SHEET_MAX_HEIGHT})`,
+      [media.md]: `min(60dvh, ${SHEET_MAX_HEIGHT})`,
       [media.sidebar]: `calc(100dvh - ${sizes.header} - ${space.xxl})`,
     },
-    maxHeight: {
-      default: sizes.sheetMax,
-      [media.sidebar]: 'none',
+    maxHeight: 'none',
+    margin: {
+      default: '0 auto',
+      [media.md]: 0,
     },
     padding: {
       default: space.lg,
+      [media.md]: space.md,
       [media.sidebar]: 0,
     },
     borderWidth: {
@@ -80,6 +81,7 @@ export const pickerNavStyles = stylex.create({
     borderColor: colors.border,
     borderRadius: {
       default: `${radii.xl} ${radii.xl} 0 0`,
+      [media.md]: radii.xl,
       [media.sidebar]: 0,
     },
     backgroundColor: {
@@ -91,8 +93,36 @@ export const pickerNavStyles = stylex.create({
       default: shadows.lg,
       [media.sidebar]: 'none',
     },
+    '--picker-shift': {
+      default: '100%',
+      [media.md]: `calc(${space.sm} * -1)`,
+    },
+    opacity: {
+      default: 0,
+      ':popover-open': 1,
+      [media.sidebar]: 1,
+    },
+    translate: {
+      default: '0 var(--picker-shift)',
+      ':popover-open': '0 0',
+      [media.sidebar]: 'none',
+    },
+    transitionProperty: 'opacity, translate, display, overlay',
+    transitionDuration: 'var(--reveal-out)',
+    transitionTimingFunction: 'var(--reveal-ease)',
+    transitionBehavior: 'allow-discrete',
+    '@starting-style': {
+      opacity: {
+        default: null,
+        ':popover-open': 0,
+      },
+      translate: {
+        default: null,
+        ':popover-open': '0 var(--picker-shift)',
+      },
+    },
     '::backdrop': {
-      backgroundColor: colors.overlay,
+      backgroundColor: { default: colors.overlay, [media.md]: 'transparent' },
     },
   },
   head: {
@@ -120,7 +150,7 @@ export const pickerNavStyles = stylex.create({
   close: {
     display: {
       default: 'inline-grid',
-      [media.sidebar]: 'none',
+      [media.md]: 'none',
     },
   },
   list: {

@@ -1,70 +1,76 @@
 import type { SyntaxNodeRef, Tree } from '@lezer/common'
-import { getStyleTags, highlightTree, tagHighlighter, tags } from '@lezer/highlight'
+import { getStyleTags, highlightTree, tagHighlighter, type Highlighter } from '@lezer/highlight'
+import type { LezerThemeRule } from 'lezer-themes'
 
-import { getClassName } from '../styles/shared.ts'
-import { syntaxStyles as styles, type TokenName } from '../styles/syntax.styles.ts'
+function toCSS(rule: LezerThemeRule): string {
+  let css = ''
+  if (rule.color) {
+    css += `color:${rule.color};`
+  }
+  if (rule.fontStyle) {
+    css += `font-style:${rule.fontStyle};`
+  }
+  if (rule.fontWeight) {
+    css += `font-weight:${rule.fontWeight};`
+  }
+  if (rule.textDecoration) {
+    css += `text-decoration:${rule.textDecoration};`
+  }
+  return css
+}
 
-const highlighter = tagHighlighter([
-  { tag: tags.comment, class: 'comment' },
-  { tag: [tags.keyword, tags.self, tags.null], class: 'keyword' },
-  {
-    tag: [tags.string, tags.docString, tags.character, tags.attributeValue],
-    class: 'string',
-  },
-  {
-    tag: [tags.regexp, tags.escape, tags.special(tags.string)],
-    class: 'escape',
-  },
-  { tag: [tags.number, tags.unit], class: 'number' },
-  {
-    tag: [tags.bool, tags.atom, tags.literal, tags.color, tags.constant(tags.variableName)],
-    class: 'atom',
-  },
-  { tag: [tags.propertyName, tags.attributeName], class: 'property' },
-  {
-    tag: [
-      tags.function(tags.variableName),
-      tags.function(tags.propertyName),
-      tags.function(tags.definition(tags.variableName)),
-      tags.macroName,
-    ],
-    class: 'func',
-  },
-  { tag: [tags.typeName, tags.className, tags.namespace], class: 'type' },
-  { tag: [tags.tagName, tags.labelName], class: 'tag' },
-  {
-    tag: [
-      tags.meta,
-      tags.annotation,
-      tags.modifier,
-      tags.documentMeta,
-      tags.processingInstruction,
-      tags.special(tags.variableName),
-    ],
-    class: 'meta',
-  },
-  { tag: [tags.link, tags.url], class: 'link' },
-  { tag: tags.operator, class: 'operator' },
-  {
-    tag: [tags.punctuation, tags.contentSeparator, tags.quote],
-    class: 'punctuation',
-  },
-  { tag: tags.heading, class: 'heading' },
-  { tag: tags.strikethrough, class: 'strikethrough' },
-  { tag: tags.monospace, class: 'string' },
-  { tag: tags.invalid, class: 'invalid' },
-])
+const highlighters = new WeakMap<readonly LezerThemeRule[], Highlighter>()
 
-export function getTokenNames(node: SyntaxNodeRef): TokenName[] {
-  const rule = getStyleTags(node)
-  const names = rule ? highlighter.style(rule.tags) : null
-  return names ? (names.split(' ') as TokenName[]) : []
+function getHighlighter(rules: readonly LezerThemeRule[]): Highlighter {
+  let highlighter = highlighters.get(rules)
+  if (!highlighter) {
+    highlighter = tagHighlighter(rules.map((rule) => ({ tag: rule.tag, class: toCSS(rule) })))
+    highlighters.set(rules, highlighter)
+  }
+  return highlighter
 }
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
 
 export function escapeHTML(text: string): string {
   return text.replaceAll(/[&<>"]/g, (char) => ESCAPES[char])
+}
+
+export function renderHighlight(
+  text: string,
+  tree: Tree,
+  rules: readonly LezerThemeRule[],
+  start = 0,
+  end = text.length,
+): string {
+  let html = ''
+  let position = start
+  highlightTree(
+    tree,
+    getHighlighter(rules),
+    (from, to, css) => {
+      html += escapeHTML(text.slice(position, from))
+      html += `<span style="${css}">${escapeHTML(text.slice(from, to))}</span>`
+      position = to
+    },
+    start,
+    end,
+  )
+  return html + escapeHTML(text.slice(position, end))
+}
+
+export interface TagStyle {
+  name: string
+  css: string
+}
+
+export function collectTagStyles(
+  node: SyntaxNodeRef,
+  rules: readonly LezerThemeRule[],
+): TagStyle[] {
+  const highlighter = getHighlighter(rules)
+  const tags = getStyleTags(node)?.tags ?? []
+  return tags.map((tag) => ({ name: String(tag), css: highlighter.style([tag]) ?? '' }))
 }
 
 export interface TextRange {
@@ -84,13 +90,7 @@ export function collectErrors(tree: Tree): TextRange[] {
   return errors
 }
 
-export interface Token {
-  from: number
-  to: number
-  name: TokenName
-}
-
-function widenError(text: string, error: TextRange): TextRange | undefined {
+export function widenError(text: string, error: TextRange): TextRange | undefined {
   if (error.from < error.to) {
     return error
   }
@@ -101,64 +101,4 @@ function widenError(text: string, error: TextRange): TextRange | undefined {
     return { from: error.from - 1, to: error.from }
   }
   return undefined
-}
-
-export function collectTokens(text: string, tree: Tree, errors: TextRange[] = []): Token[] {
-  const tokens: Token[] = []
-  highlightTree(
-    tree,
-    highlighter,
-    (from, to, names) => {
-      for (const name of names.split(' ') as TokenName[]) {
-        tokens.push({ from, to, name })
-      }
-    },
-    0,
-    text.length,
-  )
-  for (const error of errors) {
-    const range = widenError(text, error)
-    if (range && range.to <= text.length) {
-      tokens.push({ ...range, name: 'error' })
-    }
-  }
-  return tokens
-}
-
-export const TOKEN_CLASSES = Object.fromEntries(
-  Object.entries(styles).map(([name, style]) => [name, getClassName(style)]),
-) as Record<TokenName, string>
-
-export function renderHighlight(
-  text: string,
-  tree: Tree,
-  errors: TextRange[] = [],
-  start = 0,
-  end = text.length,
-): string {
-  const tokens = collectTokens(text, tree, errors)
-    .filter((token) => token.to > start && token.from < end)
-    .map((token) => ({ ...token, from: Math.max(token.from, start), to: Math.min(token.to, end) }))
-  const cuts = new Set([start, end])
-  const opened = new Map<number, Token[]>()
-  for (const token of tokens) {
-    cuts.add(token.from)
-    cuts.add(token.to)
-    opened.set(token.from, [...(opened.get(token.from) ?? []), token])
-  }
-  const points = [...cuts].sort((a, b) => a - b)
-
-  let html = ''
-  let active: Token[] = []
-  for (let i = 0; i < points.length - 1; i++) {
-    const from = points[i]
-    const to = points[i + 1]
-    active = [...active.filter((token) => token.to > from), ...(opened.get(from) ?? [])]
-    const content = escapeHTML(text.slice(from, to))
-    html +=
-      active.length > 0
-        ? `<span class="${active.map((token) => TOKEN_CLASSES[token.name]).join(' ')}">${content}</span>`
-        : content
-  }
-  return html
 }

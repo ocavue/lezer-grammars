@@ -5,13 +5,12 @@ import {
   type HostElement,
 } from '@aria-ui/core'
 
-const darkQuery = matchMedia('(prefers-color-scheme: dark)')
+import { getColorScheme, getSystemScheme } from './color-scheme.ts'
 
 function toggleTheme(): void {
   const root = document.documentElement
-  const system = darkQuery.matches ? 'dark' : 'light'
-  const next = (root.dataset.theme ?? system) === 'dark' ? 'light' : 'dark'
-  if (next === system) {
+  const next = getColorScheme() === 'dark' ? 'light' : 'dark'
+  if (next === getSystemScheme()) {
     delete root.dataset.theme
     localStorage.removeItem('theme')
   } else {
@@ -20,36 +19,14 @@ function toggleTheme(): void {
   }
 }
 
-async function revealTheme(host: HostElement): Promise<void> {
-  const root = document.documentElement
-  const style = getComputedStyle(root)
-  const duration = Number.parseFloat(style.getPropertyValue('--reveal-in'))
-  if (!duration) {
-    toggleTheme()
-    return
-  }
-  const rect = (host.firstElementChild ?? host).getBoundingClientRect()
-  const x = rect.left + rect.width / 2
-  const y = rect.top + rect.height / 2
-  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
-  await document.startViewTransition(toggleTheme).ready
-  root.animate(
-    {
-      clipPath: [
-        `circle(${rect.width / 2}px at ${x}px ${y}px)`,
-        `circle(${radius}px at ${x}px ${y}px)`,
-      ],
-    },
-    {
-      duration,
-      easing: style.getPropertyValue('--reveal-ease'),
-      pseudoElement: '::view-transition-new(root)',
-    },
-  )
-}
-
 function setupThemeToggle(host: HostElement): void {
-  host.addEventListener('click', () => void revealTheme(host))
+  host.addEventListener('click', () => {
+    const rect = (host.firstElementChild ?? host).getBoundingClientRect()
+    const { style } = document.documentElement
+    style.setProperty('--reveal-x', `${rect.left + rect.width / 2}px`)
+    style.setProperty('--reveal-y', `${rect.top + rect.height / 2}px`)
+    document.startViewTransition(toggleTheme)
+  })
 }
 
 class ThemeToggleElement extends defineCustomElement(setupThemeToggle, defineProps({})) {}

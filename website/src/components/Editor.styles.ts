@@ -71,6 +71,13 @@ export const editorStyles = stylex.create({
   highlight: {
     color: colors.text,
     pointerEvents: 'none',
+    '::highlight(syntax-error)': {
+      textDecorationLine: 'underline',
+      textDecorationStyle: 'wavy',
+      textDecorationColor: colors.danger,
+      textDecorationSkipInk: 'none',
+    },
+    '::highlight(tree-hover)': { backgroundColor: colors.accentSoft },
   },
   input: {
     width: '100%',

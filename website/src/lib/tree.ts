@@ -2,10 +2,10 @@ import type { SyntaxNode, Tree } from '@lezer/common'
 import * as stylex from '@stylexjs/stylex'
 
 import { focus, getClassName } from '../styles/shared.ts'
-import type { TokenName } from '../styles/syntax.styles.ts'
 import { treeStyles as styles } from '../styles/tree.styles.ts'
 
-import { escapeHTML, getTokenNames, TOKEN_CLASSES } from './highlight.ts'
+import { collectTagStyles, escapeHTML, type TagStyle } from './highlight.ts'
+import { siteRules } from './site-theme.ts'
 
 export interface TreeRow {
   name: string
@@ -14,7 +14,7 @@ export interface TreeRow {
   depth: number
   isError: boolean
   isLeaf: boolean
-  tokens: TokenName[]
+  tags: TagStyle[]
 }
 
 const VISIBLE_NAME = /^[\p{L}⚠]/u
@@ -54,7 +54,7 @@ export function flattenTree(tree: Tree): TreeRow[] {
         depth: depth++,
         isError: node.type.isError,
         isLeaf: true,
-        tokens: getTokenNames(node),
+        tags: collectTagStyles(node, siteRules),
       })
     },
     leave(node) {
@@ -115,8 +115,8 @@ export function renderTreeRows(rows: TreeRow[], text: string, current: number): 
     const quoted = value
       ? `<span class="${getClassName(styles.text)}">${escapeHTML(value)}</span>`
       : ''
-    const badges = row.tokens
-      .map((token) => `<span class="${BADGE_CLASS} ${TOKEN_CLASSES[token]}">${token}</span>`)
+    const badges = row.tags
+      .map((tag) => `<span class="${BADGE_CLASS}" style="${tag.css}">${tag.name}</span>`)
       .join('')
     const range = `<span class="${getClassName(styles.range)}">${row.from}–${row.to}</span>`
     html += `<li><button type="button" class="${ROW_CLASS}" tabindex="${tabIndex}" data-index="${index}"${state}><span class="${MAIN_CLASS}">${renderIndent(row.depth)}${name}${badges}${quoted}</span>${range}</button></li>`

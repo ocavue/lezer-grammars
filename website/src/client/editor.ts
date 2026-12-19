@@ -9,19 +9,14 @@ import {
 } from '@aria-ui/core'
 
 import { countLines, getColumn, renderLineNumbers } from '../lib/editor.ts'
-import { collectTokens } from '../lib/highlight.ts'
-import { renderThemed } from '../lib/theme-render.ts'
-import { syntaxStyles, type TokenName } from '../styles/syntax.styles.ts'
+import { renderHighlight, widenError } from '../lib/highlight.ts'
+import { siteRules } from '../lib/site-theme.ts'
 
 import { query } from './query.ts'
 import { playgroundContext } from './store.ts'
 
-const HIGHLIGHTS = Object.fromEntries(
-  Object.keys(syntaxStyles).map((name) => [name, new Highlight()]),
-) as Record<TokenName, Highlight>
-for (const [name, highlight] of Object.entries(HIGHLIGHTS)) {
-  CSS.highlights.set(`syntax-${name}`, highlight)
-}
+const SYNTAX_ERROR = new Highlight()
+CSS.highlights.set('syntax-error', SYNTAX_ERROR)
 const TREE_HOVER = new Highlight()
 CSS.highlights.set('tree-hover', TREE_HOVER)
 
@@ -59,7 +54,6 @@ function setupEditor(host: HostElement): void {
   let gutter: HTMLElement | null
   let activeLine: HTMLElement | null
   let tabSize: number
-  let painted: Array<[Highlight, StaticRange]> = []
   let hovered: StaticRange | undefined
 
   onMount(host, () => {
@@ -131,20 +125,12 @@ function setupEditor(host: HostElement): void {
     }
     const theme = getStore()?.theme.get()
     input.readOnly = false
-    if (theme) {
-      highlight.innerHTML = renderThemed(result.text, result.tree, theme)
-    } else {
-      highlight.textContent = result.text
-    }
-    for (const [set, range] of painted) {
-      set.delete(range)
-    }
-    painted = []
-    for (const token of collectTokens(result.text, result.tree, result.errors)) {
-      if (!theme || token.name === 'error') {
-        const range = createRange(highlight, token.from, token.to)
-        HIGHLIGHTS[token.name].add(range)
-        painted.push([HIGHLIGHTS[token.name], range])
+    highlight.innerHTML = renderHighlight(result.text, result.tree, theme?.rules ?? siteRules)
+    SYNTAX_ERROR.clear()
+    for (const error of result.errors) {
+      const range = widenError(result.text, error)
+      if (range) {
+        SYNTAX_ERROR.add(createRange(highlight, range.from, range.to))
       }
     }
     rendered.set(rendered.get() + 1)

@@ -24,25 +24,6 @@ export const colors = stylex.defineVars({
   overlay: 'light-dark(rgb(28 26 21 / 0.32), rgb(0 0 0 / 0.6))',
 })
 
-export const syntax = stylex.defineVars({
-  comment: 'light-dark(#a0ada0, #758575dd)',
-  keyword: 'light-dark(#1e754f, #4d9375)',
-  string: 'light-dark(#b56959, #c98a7d)',
-  number: 'light-dark(#2f798a, #4c9a91)',
-  atom: 'light-dark(#a65e2b, #c99076)',
-  property: 'light-dark(#b07d48, #bd976a)',
-  func: 'light-dark(#59873a, #80a665)',
-  type: 'light-dark(#2e8f82, #5da994)',
-  tag: 'light-dark(#1e754f, #4d9375)',
-  meta: 'light-dark(#ab5959, #cb7676)',
-  escape: 'light-dark(#ab5e3f, #c4704f)',
-  link: 'light-dark(#b56959, #c98a7d)',
-  operator: 'light-dark(#ab5959, #cb7676)',
-  punctuation: 'light-dark(#999999, #666666)',
-  heading: 'light-dark(#1c6b48, #4d9375)',
-  invalid: 'light-dark(#b31d28, #fdaeb7)',
-})
-
 export const fonts = stylex.defineVars({
   sans: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
   mono: 'ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace',

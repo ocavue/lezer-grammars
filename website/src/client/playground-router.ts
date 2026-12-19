@@ -10,6 +10,7 @@ import type { LezerTheme } from 'lezer-themes'
 
 import type { Language } from '../lib/languages.ts'
 
+import { darkQuery, getColorScheme } from './color-scheme.ts'
 import { query } from './query.ts'
 import { playgroundContext } from './store.ts'
 
@@ -18,7 +19,6 @@ type LanguageData = Pick<Language, 'name' | 'packageName' | 'version' | 'sourceU
 const DEFAULT_LANGUAGE = 'typescript'
 const DEFAULT_THEMES = { light: 'vitesse-light', dark: 'vitesse-dark' }
 
-const darkQuery = matchMedia('(prefers-color-scheme: dark)')
 const parsers = import.meta.glob<Parser>('../../../grammars/*/src/index.ts', { import: 'parser' })
 const themes = import.meta.glob<LezerTheme>('../../../packages/lezer-themes/src/themes/*.ts', {
   import: 'theme',
@@ -110,10 +110,7 @@ function setupPlaygroundRouter(host: HostElement): void {
         ? languageParam
         : DEFAULT_LANGUAGE
       pinnedTheme = Object.hasOwn(themes, getThemePath(themeParam)) ? themeParam : ''
-      const isDark = (document.documentElement.dataset.theme ?? '') === 'dark'
-      const isLight = document.documentElement.dataset.theme === 'light'
-      const scheme = isDark || (!isLight && darkQuery.matches) ? 'dark' : 'light'
-      const nextTheme = pinnedTheme || DEFAULT_THEMES[scheme]
+      const nextTheme = pinnedTheme || DEFAULT_THEMES[getColorScheme()]
       if (nextLanguage !== language) {
         language = nextLanguage
         void openLanguage(nextLanguage)

@@ -26,8 +26,36 @@
   }
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
+@keyframes reveal {
+  from {
+    clip-path: circle(1rem at var(--reveal-x) var(--reveal-y));
+  }
+
+  to {
+    clip-path: circle(hypot(100vw, 100vh) at var(--reveal-x) var(--reveal-y));
+  }
+}
+
+::view-transition-old(root) {
   animation: none;
-  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: reveal var(--reveal-in) var(--reveal-ease);
+}
+
+::backdrop {
+  opacity: 0;
+  transition:
+    opacity var(--reveal-out),
+    display var(--reveal-out) allow-discrete,
+    overlay var(--reveal-out) allow-discrete;
+}
+
+:is(:popover-open, [open])::backdrop {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
 }

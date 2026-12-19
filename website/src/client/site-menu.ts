@@ -8,18 +8,27 @@ import {
 
 function setupSiteMenu(host: HostElement): void {
   onMount(host, () => {
+    const menu = host.querySelector('dialog')
+    if (!menu) {
+      return
+    }
     const controller = new AbortController()
-    const hide = () => host.querySelector<HTMLElement>('[popover]')?.hidePopover()
+    const options = { signal: controller.signal }
     host.addEventListener(
       'click',
       (event) => {
-        if (event.target instanceof Element && event.target.closest('a')) {
-          hide()
+        if (!(event.target instanceof Element)) {
+          return
+        }
+        if (event.target.closest('[data-menu-open]')) {
+          menu.showModal()
+        } else if (event.target.closest('dialog :is(a, button)')) {
+          menu.close()
         }
       },
-      { signal: controller.signal },
+      options,
     )
-    matchMedia('(min-width: 48rem)').addEventListener('change', hide, { signal: controller.signal })
+    matchMedia('(min-width: 48rem)').addEventListener('change', () => menu.close(), options)
     return () => controller.abort()
   })
 }
