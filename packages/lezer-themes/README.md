@@ -20,7 +20,7 @@ import { theme } from 'lezer-themes/github-dark'
 console.log(theme.bg, theme.fg, theme.rules)
 ```
 
-A theme is a list of rules. Each rule gives a style to one or more [highlighting tags](https://lezer.codemirror.net/docs/ref/#highlight.tags), in the input shape of [`tagHighlighter`](https://lezer.codemirror.net/docs/ref/#highlight.tagHighlighter). The rules also work as a CodeMirror highlight style:
+A theme is a list of rules. Each rule gives a `color`, `fontStyle`, `fontWeight`, or `textDecoration` to one or more [highlighting tags](https://lezer.codemirror.net/docs/ref/#highlight.tags). The rules work as a CodeMirror highlight style:
 
 ```ts
 import { HighlightStyle } from '@codemirror/language'

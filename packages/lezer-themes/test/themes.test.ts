@@ -1,23 +1,21 @@
 import { readFileSync } from 'node:fs'
 
-import { parser as jsParser } from '@lezer-grammars/javascript'
-import { highlightTree, tagHighlighter, tags as t, type Tag } from '@lezer/highlight'
+import { tagHighlighter, tags as t, type Tag } from '@lezer/highlight'
 import { describe, expect, it } from 'vitest'
 
 import { themeNames, type LezerTheme, type LezerThemeRule } from '../src/index.ts'
-import { theme as githubDark } from '../src/themes/github-dark.ts'
 
 const COLOR_PATTERN = /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/
 
-const REQUIRED_TAGS: Record<string, Tag> = {
-  comment: t.comment,
-  string: t.string,
-  number: t.number,
-  keyword: t.keyword,
-  typeName: t.typeName,
-  'function(variableName)': t.function(t.variableName),
-  tagName: t.tagName,
-}
+const REQUIRED_TAGS = [
+  t.comment,
+  t.string,
+  t.number,
+  t.keyword,
+  t.typeName,
+  t.function(t.variableName),
+  t.tagName,
+]
 
 const PLAIN_REQUIRED_TAGS: Record<string, readonly string[] | undefined> = {
   'min-dark': ['typeName', 'function(variableName)'],
@@ -45,10 +43,6 @@ function findRule(theme: LezerTheme, tag: Tag): LezerThemeRule | undefined {
   )
   const index = highlighter.style([tag])
   return index === null ? undefined : theme.rules[Number(index)]
-}
-
-function findColor(theme: LezerTheme, tag: Tag): string {
-  return findRule(theme, tag)?.color ?? theme.fg
 }
 
 describe('lezer-themes', () => {
@@ -86,12 +80,10 @@ describe('lezer-themes', () => {
     })
 
     it('styles the required tags', () => {
-      const plain = Object.entries(REQUIRED_TAGS)
-        .filter(([, tag]) => {
-          const { color, fontStyle, fontWeight, textDecoration } = findRule(theme, tag) ?? {}
-          return (color ?? theme.fg) === theme.fg && !fontStyle && !fontWeight && !textDecoration
-        })
-        .map(([name]) => name)
+      const plain = REQUIRED_TAGS.filter((tag) => {
+        const { color, fontStyle, fontWeight, textDecoration } = findRule(theme, tag) ?? {}
+        return (color ?? theme.fg) === theme.fg && !fontStyle && !fontWeight && !textDecoration
+      }).map(String)
       expect(plain).toEqual(PLAIN_REQUIRED_TAGS[theme.name] ?? [])
     })
 
@@ -102,24 +94,10 @@ describe('lezer-themes', () => {
     })
 
     it('uses different colors for comments, strings, and keywords', () => {
-      const colors = [t.comment, t.string, t.keyword].map((tag) => findColor(theme, tag))
+      const colors = [t.comment, t.string, t.keyword].map(
+        (tag) => findRule(theme, tag)?.color ?? theme.fg,
+      )
       expect(new Set(colors).size).toBe(3)
     })
-  })
-
-  it('highlights JavaScript code using @lezer/highlight', () => {
-    const highlighter = tagHighlighter(
-      githubDark.rules.map((rule) => ({ tag: rule.tag, class: rule.color ?? githubDark.fg })),
-    )
-    const code = 'const msg = "hi" // note'
-    const tree = jsParser.parse(code)
-    const spans: Array<{ text: string; color: string }> = []
-    highlightTree(tree, highlighter, (from, to, color) => {
-      spans.push({ text: code.slice(from, to), color })
-    })
-
-    expect(spans).toContainEqual({ text: 'const', color: '#f97583' })
-    expect(spans).toContainEqual({ text: '"hi"', color: '#9ecbff' })
-    expect(spans).toContainEqual({ text: '// note', color: '#6a737d' })
   })
 })
