@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "github-dark-high-contrast",
+  "displayName": "GitHub Dark High Contrast",
   "type": "dark",
   "fg": "#f0f3f6",
   "bg": "#0a0c10",
@@ -48,6 +49,5 @@ export const theme: LezerTheme = {
     "function(propertyName)": {"color": "#dbb7ff"},
     "special(brace)": {"color": "#ff9492"},
     "standard(function(variableName))": {"color": "#91cbff"}
-  },
-  "displayName": "GitHub Dark High Contrast"
+  }
 }

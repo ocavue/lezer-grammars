@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "gruvbox-dark-soft",
+  "displayName": "Gruvbox Dark Soft",
   "type": "dark",
   "fg": "#ebdbb2",
   "bg": "#32302f",
@@ -51,6 +52,5 @@ export const theme: LezerTheme = {
     "function(variableName)": {"color": "#fabd2f"},
     "special(propertyName)": {"color": "#689d6a"},
     "function(propertyName)": {"color": "#fabd2f"}
-  },
-  "displayName": "Gruvbox Dark Soft"
+  }
 }

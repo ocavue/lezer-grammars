@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "github-light-default",
+  "displayName": "GitHub Light Default",
   "type": "light",
   "fg": "#1f2328",
   "bg": "#ffffff",
@@ -48,6 +49,5 @@ export const theme: LezerTheme = {
     "function(propertyName)": {"color": "#8250df"},
     "special(brace)": {"color": "#cf222e"},
     "standard(function(variableName))": {"color": "#0550ae"}
-  },
-  "displayName": "GitHub Light Default"
+  }
 }

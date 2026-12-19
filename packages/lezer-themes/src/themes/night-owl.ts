@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "night-owl",
+  "displayName": "Night Owl",
   "type": "dark",
   "fg": "#d6deeb",
   "bg": "#011627",
@@ -59,6 +60,5 @@ export const theme: LezerTheme = {
     "function(propertyName)": {"color": "#82AAFF", "fontStyle": 1},
     "special(brace)": {"color": "#d3423e"},
     "standard(function(variableName))": {"color": "#c5e478"}
-  },
-  "displayName": "Night Owl"
+  }
 }

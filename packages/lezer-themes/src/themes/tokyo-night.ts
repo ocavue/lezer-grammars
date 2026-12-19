@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "tokyo-night",
+  "displayName": "Tokyo Night",
   "type": "dark",
   "fg": "#a9b1d6",
   "bg": "#1a1b26",
@@ -59,6 +60,5 @@ export const theme: LezerTheme = {
     "function(propertyName)": {"color": "#7aa2f7"},
     "special(brace)": {"color": "#7dcfff"},
     "standard(function(variableName))": {"color": "#0db9d7"}
-  },
-  "displayName": "Tokyo Night"
+  }
 }

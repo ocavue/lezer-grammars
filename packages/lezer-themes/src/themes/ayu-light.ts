@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "ayu-light",
+  "displayName": "Ayu Light",
   "type": "light",
   "fg": "#5c6166",
   "bg": "#f8f9fa",
@@ -53,6 +54,5 @@ export const theme: LezerTheme = {
     "function(propertyName)": {"color": "#eba400"},
     "special(brace)": {"color": "#fa8532"},
     "standard(function(variableName))": {"color": "#f07171"}
-  },
-  "displayName": "Ayu Light"
+  }
 }

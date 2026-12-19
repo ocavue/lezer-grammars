@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "slack-ochin",
+  "displayName": "Slack Ochin",
   "type": "light",
   "fg": "#002339",
   "bg": "#FFF",
@@ -42,6 +43,5 @@ export const theme: LezerTheme = {
     "special(propertyName)": {"color": "#dc3eb7"},
     "function(propertyName)": {"color": "#7eb233"},
     "standard(function(variableName))": {"color": "#1ab394"}
-  },
-  "displayName": "Slack Ochin"
+  }
 }

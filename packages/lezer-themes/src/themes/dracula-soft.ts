@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "dracula-soft",
+  "displayName": "Dracula Theme Soft",
   "type": "dark",
   "fg": "#f6f6f4",
   "bg": "#282A36",
@@ -44,6 +45,5 @@ export const theme: LezerTheme = {
     "special(propertyName)": {"color": "#97e1f1"},
     "function(propertyName)": {"color": "#62e884"},
     "standard(function(variableName))": {"color": "#97e1f1"}
-  },
-  "displayName": "Dracula Theme Soft"
+  }
 }

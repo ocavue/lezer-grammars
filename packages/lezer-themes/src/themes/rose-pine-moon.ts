@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "rose-pine-moon",
+  "displayName": "Rosé Pine Moon",
   "type": "dark",
   "fg": "#e0def4",
   "bg": "#232136",
@@ -43,6 +44,5 @@ export const theme: LezerTheme = {
     "special(propertyName)": {"color": "#9ccfd8"},
     "function(propertyName)": {"color": "#ea9a97", "fontStyle": 1},
     "standard(function(variableName))": {"color": "#eb6f92", "fontStyle": 1}
-  },
-  "displayName": "Rosé Pine Moon"
+  }
 }

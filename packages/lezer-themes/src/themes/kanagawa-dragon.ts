@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "kanagawa-dragon",
+  "displayName": "Kanagawa Dragon",
   "type": "dark",
   "fg": "#C5C9C5",
   "bg": "#181616",
@@ -50,6 +51,5 @@ export const theme: LezerTheme = {
     "function(variableName)": {"color": "#8BA4B0"},
     "special(propertyName)": {"color": "#8EA4A2"},
     "function(propertyName)": {"color": "#8BA4B0"}
-  },
-  "displayName": "Kanagawa Dragon"
+  }
 }

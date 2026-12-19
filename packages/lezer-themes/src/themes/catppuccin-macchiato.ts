@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "catppuccin-macchiato",
+  "displayName": "Catppuccin Macchiato",
   "type": "dark",
   "fg": "#cad3f5",
   "bg": "#24273a",
@@ -43,6 +44,5 @@ export const theme: LezerTheme = {
     "function(variableName)": {"color": "#8aadf4", "fontStyle": 1},
     "standard(typeName)": {"color": "#c6a0f6", "fontStyle": 0},
     "function(propertyName)": {"color": "#8aadf4", "fontStyle": 1}
-  },
-  "displayName": "Catppuccin Macchiato"
+  }
 }

@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "everforest-dark",
+  "displayName": "Everforest Dark",
   "type": "dark",
   "fg": "#d3c6aa",
   "bg": "#2d353b",
@@ -42,6 +43,5 @@ export const theme: LezerTheme = {
     "special(propertyName)": {"color": "#7fbbb3"},
     "function(propertyName)": {"color": "#a7c080"},
     "special(brace)": {"color": "#a7c080"}
-  },
-  "displayName": "Everforest Dark"
+  }
 }

@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "laserwave",
+  "displayName": "LaserWave",
   "type": "dark",
   "fg": "#ffffff",
   "bg": "#27212e",
@@ -43,6 +44,5 @@ export const theme: LezerTheme = {
     "attributeName": {"color": "#EB64B9"},
     "function(variableName)": {"color": "#EB64B9"},
     "function(propertyName)": {"color": "#EB64B9"}
-  },
-  "displayName": "LaserWave"
+  }
 }

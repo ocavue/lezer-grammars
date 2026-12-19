@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "vitesse-light",
+  "displayName": "Vitesse Light",
   "type": "light",
   "fg": "#393a34",
   "bg": "#ffffff",
@@ -55,6 +56,5 @@ export const theme: LezerTheme = {
     "function(propertyName)": {"color": "#59873a"},
     "special(brace)": {"color": "#1e754f"},
     "standard(function(variableName))": {"color": "#998418"}
-  },
-  "displayName": "Vitesse Light"
+  }
 }

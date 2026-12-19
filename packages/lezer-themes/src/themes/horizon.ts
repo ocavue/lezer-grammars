@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "horizon",
+  "displayName": "Horizon",
   "type": "dark",
   "fg": "#bbbbbb",
   "bg": "#1C1E26",
@@ -47,6 +48,5 @@ export const theme: LezerTheme = {
     "function(variableName)": {"color": "#25B0BCE6"},
     "function(propertyName)": {"color": "#25B0BCE6"},
     "special(brace)": {"color": "#B877DBE6"}
-  },
-  "displayName": "Horizon"
+  }
 }

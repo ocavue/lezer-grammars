@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "solarized-dark",
+  "displayName": "Solarized Dark",
   "type": "dark",
   "fg": "#839496",
   "bg": "#002B36",
@@ -48,6 +49,5 @@ export const theme: LezerTheme = {
     "angleBracket": {"color": "#586E75"},
     "standard(typeName)": {"color": "#859900"},
     "special(propertyName)": {"color": "#859900"}
-  },
-  "displayName": "Solarized Dark"
+  }
 }

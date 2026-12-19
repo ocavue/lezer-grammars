@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "material-theme-lighter",
+  "displayName": "Material Theme Lighter",
   "type": "light",
   "fg": "#90A4AE",
   "bg": "#FAFAFA",
@@ -47,6 +48,5 @@ export const theme: LezerTheme = {
     "definition(propertyName)": {"color": "#E53935"},
     "special(propertyName)": {"color": "#E2931D"},
     "function(propertyName)": {"color": "#6182B8"}
-  },
-  "displayName": "Material Theme Lighter"
+  }
 }

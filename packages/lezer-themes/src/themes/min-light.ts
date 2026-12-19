@@ -2,6 +2,7 @@ import type { LezerTheme } from '../types.ts'
 
 export const theme: LezerTheme = {
   "name": "min-light",
+  "displayName": "Min Light",
   "type": "light",
   "fg": "#24292eff",
   "bg": "#ffffff",
@@ -41,6 +42,5 @@ export const theme: LezerTheme = {
     "standard(typeName)": {"color": "#1976D2"},
     "function(propertyName)": {"color": "#6f42c1"},
     "special(brace)": {"color": "#D32F2F"}
-  },
-  "displayName": "Min Light"
+  }
 }
