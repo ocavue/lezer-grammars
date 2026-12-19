@@ -15,6 +15,7 @@ export const themes: LezerTheme[] = Object.values(modules).toSorted((a, b) => { 
 
 const GALLERY_LANGUAGE_IDS = [
   'javascript',
+  'typescript',
   'python',
   'rust',
   'go',
