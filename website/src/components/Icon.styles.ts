@@ -13,4 +13,8 @@ export const iconStyles = stylex.create({
     width: space.lg,
     height: space.lg,
   },
+  text: {
+    width: '1em',
+    height: '1em',
+  },
 })

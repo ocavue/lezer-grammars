@@ -173,7 +173,7 @@ export const headerStyles = stylex.create({
   menuLink: {
     display: 'flex',
     alignItems: 'center',
-    gap: space.md,
+    gap: space.xs,
     paddingBlock: space.sm,
     borderRadius: radii.md,
     color: {

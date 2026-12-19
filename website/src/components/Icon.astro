@@ -49,11 +49,15 @@ const LUCIDE = {
 
 interface Props {
   name: keyof typeof LUCIDE | 'github'
-  size?: 'sm' | 'md'
+  size?: 'sm' | 'md' | 'text'
 }
 
 const { name, size = 'md' } = Astro.props
-const { className } = stylex.props(styles.icon, size === 'sm' && styles.small)
+const { className } = stylex.props(
+  styles.icon,
+  size === 'sm' && styles.small,
+  size === 'text' && styles.text,
+)
 const Lucide = name === 'github' ? undefined : LUCIDE[name]
 ---
 
