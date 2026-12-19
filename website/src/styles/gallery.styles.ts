@@ -19,7 +19,7 @@ import {
 
 const MAX_COLUMNS = 3
 const TEASER_FADE_START = '15rem'
-const TEASER_FADE_END = '4rem'
+const TEASER_FADE_END = '7rem'
 const TEASER_OVERLAP = '10rem'
 
 export const galleryStyles = stylex.create({
