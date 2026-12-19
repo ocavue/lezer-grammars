@@ -5,7 +5,6 @@ import type { Parser } from '@lezer/common'
 
 interface PackageJSON {
   name: string
-  version: string
   description: string
 }
 
