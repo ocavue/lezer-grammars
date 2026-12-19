@@ -7,35 +7,42 @@ import Editor from '../components/Editor.astro'
 import PlaygroundRoot from '../components/PlaygroundRoot.astro'
 import SyntaxTree from '../components/SyntaxTree.astro'
 import WhyLezer from '../components/WhyLezer.astro'
+import LanguageCards from '../components/LanguageCards.astro'
+import ThemeCards from '../components/ThemeCards.astro'
 import Layout from '../layouts/Layout.astro'
-import { renderHighlight } from '../lib/highlight.ts'
 import { findLanguage, languages } from '../lib/languages.ts'
-import { REQUEST_URL } from '../lib/links.ts'
-import { renderThemed } from '../lib/theme-render.ts'
 import { themes } from '../lib/themes.ts'
+import { galleryStyles as gallery } from '../styles/gallery.styles.ts'
 import { homeStyles as styles } from '../styles/pages/home.styles.ts'
-import { focus, layout, search } from '../styles/shared.ts'
+import { focus } from '../styles/shared.ts'
 
-const PREVIEW_LINES = 9
 const HERO_SAMPLE = '[server]\nhost = "127.0.0.1"\nport = 8080\n'
 
 const heroLanguage = findLanguage('toml') ?? languages[0]!
 const heroTree = heroLanguage.parser.parse(HERO_SAMPLE)
 
-const cards = languages.map((language) => {
-  const sample = language.samples[0].text
-  const tree = language.parser.parse(sample)
-  const preview = sample.split('\n', PREVIEW_LINES).join('\n')
-  return { language, html: renderHighlight(preview, tree) }
-})
+const FEATURED_LANGUAGES = [
+  'typescript',
+  'javascript',
+  'python',
+  'rust',
+  'go',
+  'html',
+  'css',
+  'json',
+  'markdown',
+]
+const FEATURED_THEMES = [
+  'github-light',
+  'github-dark',
+  'dracula',
+  'nord',
+  'tokyo-night',
+  'solarized-light',
+]
 
-const themeLanguage = findLanguage('typescript') ?? languages[0]!
-const themeSample = themeLanguage.samples[0].text.split('\n', PREVIEW_LINES).join('\n')
-const themeTree = themeLanguage.parser.parse(themeSample)
-const themeCards = themes.map((theme) => ({
-  theme,
-  html: renderThemed(themeSample, themeTree, theme),
-}))
+const featuredLanguages = languages.filter((language) => FEATURED_LANGUAGES.includes(language.id))
+const featuredThemes = themes.filter((theme) => FEATURED_THEMES.includes(theme.name))
 ---
 
 <Layout
@@ -88,102 +95,30 @@ const themeCards = themes.map((theme) => ({
 
     <WhyLezer />
 
-    <lg-language-filter {...stylex.props(layout.contents)}>
-      <section
-        id="languages"
-        aria-labelledby="languages-heading"
-        {...stylex.props(styles.languages)}
-      >
-        <div {...stylex.props(styles.languagesHead)}>
-          <h2 id="languages-heading" {...stylex.props(styles.sectionTitle)}>
-            Languages <span {...stylex.props(styles.count)}>{languages.length}</span>
-          </h2>
-          <label {...stylex.props(search.box, styles.searchBox, focus.within)}>
-            <Icon name="search" size="sm" />
-            <input
-              type="search"
-              aria-label="Filter languages"
-              placeholder="Filter languages"
-              autocomplete="off"
-              spellcheck="false"
-              data-filter-input
-              {...stylex.props(search.input)}
-            />
-            <kbd {...stylex.props(search.kbd)} aria-hidden="true">
-              /
-            </kbd>
-          </label>
-        </div>
-        <ul {...stylex.props(styles.grid)}>
-          {cards.map(({ language, html }) => (
-            <li
-              data-filter-item
-              data-filter-text={`${language.name} ${language.id} ${language.packageName} ${language.extension}`.toLowerCase()}
-              {...stylex.props(styles.cardItem)}
-            >
-              <a href={language.href} {...stylex.props(styles.card, focus.outer)}>
-                <span {...stylex.props(styles.cardHead)}>
-                  <span {...stylex.props(styles.cardName)}>{language.name}</span>
-                  <span {...stylex.props(styles.cardExtension)}>{language.extension}</span>
-                </span>
-                <pre
-                  {...stylex.props(styles.cardCode)}
-                  aria-hidden="true"
-                ><code set:html={html} /></pre>
-              </a>
-            </li>
-          ))}
-          <li {...stylex.props(styles.cardItem)}>
-            <a
-              href={REQUEST_URL}
-              target="_blank"
-              rel="noopener"
-              {...stylex.props(styles.card, styles.requestCard, focus.outer)}
-            >
-              <span {...stylex.props(styles.requestIcon)} aria-hidden="true">
-                <Icon name="plus" />
-              </span>
-              <span {...stylex.props(styles.cardName)}>Request a grammar</span>
-              <span {...stylex.props(styles.requestText)}>Missing a language? Let us know.</span>
-            </a>
-          </li>
-        </ul>
-        <p data-filter-empty hidden {...stylex.props(styles.empty)}>
-          No languages match.
-        </p>
-      </section>
-    </lg-language-filter>
-
-    <section id="themes" aria-labelledby="themes-heading" {...stylex.props(styles.languages)}>
-      <div {...stylex.props(styles.languagesHead)}>
-        <h2 id="themes-heading" {...stylex.props(styles.sectionTitle)}>
-          Themes <span {...stylex.props(styles.count)}>{themes.length}</span>
+    <section aria-labelledby="languages-heading" {...stylex.props(gallery.section)}>
+      <div {...stylex.props(gallery.head)}>
+        <h2 id="languages-heading" {...stylex.props(gallery.title)}>
+          Languages <span {...stylex.props(gallery.count)}>{languages.length}</span>
         </h2>
       </div>
-      <ul {...stylex.props(styles.grid)}>
-        {themeCards.map(({ theme, html }) => (
-          <li {...stylex.props(styles.cardItem)}>
-            <a
-              href={`/playground/?lang=${themeLanguage.id}&theme=${theme.name}`}
-              {...stylex.props(styles.card, focus.outer)}
-            >
-              <span {...stylex.props(styles.cardHead)}>
-                <span {...stylex.props(styles.cardName)}>{theme.displayName}</span>
-                <span {...stylex.props(styles.cardExtension)}>{theme.type}</span>
-              </span>
-              <pre
-                {...stylex.props(styles.cardCode, styles.themeCode)}
-                style={`background:${theme.bg};color:${theme.fg}`}
-                aria-hidden="true"
-              ><code set:html={html} /></pre>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <LanguageCards languages={featuredLanguages} />
+      <a href="/languages/" {...stylex.props(gallery.more, focus.outer)}>
+        All {languages.length} languages
+        <Icon name="arrow" size="sm" />
+      </a>
+    </section>
+
+    <section aria-labelledby="themes-heading" {...stylex.props(gallery.section, gallery.page)}>
+      <div {...stylex.props(gallery.head)}>
+        <h2 id="themes-heading" {...stylex.props(gallery.title)}>
+          Themes <span {...stylex.props(gallery.count)}>{themes.length}</span>
+        </h2>
+      </div>
+      <ThemeCards themes={featuredThemes} />
+      <a href="/themes/" {...stylex.props(gallery.more, focus.outer)}>
+        All {themes.length} themes
+        <Icon name="arrow" size="sm" />
+      </a>
     </section>
   </main>
 </Layout>
-
-<script>
-  import '../client/language-filter.ts'
-</script>

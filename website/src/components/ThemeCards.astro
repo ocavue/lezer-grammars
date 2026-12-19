@@ -1,0 +1,41 @@
+---
+import * as stylex from '@stylexjs/stylex'
+import type { LezerTheme } from 'lezer-themes'
+
+import { findLanguage, languages } from '../lib/languages.ts'
+import { renderThemed } from '../lib/theme-render.ts'
+import { galleryStyles as styles } from '../styles/gallery.styles.ts'
+import { focus } from '../styles/shared.ts'
+
+interface Props {
+  themes: LezerTheme[]
+}
+
+const PREVIEW_LINES = 9
+
+const language = findLanguage('typescript') ?? languages[0]!
+const text = language.samples[0].text.split('\n', PREVIEW_LINES).join('\n')
+const tree = language.parser.parse(text)
+---
+
+<ul {...stylex.props(styles.grid)}>
+  {Astro.props.themes.map((theme) => (
+    <li {...stylex.props(styles.cardItem)}>
+      <a
+        href={`/playground/?lang=${language.id}&theme=${theme.name}`}
+        {...stylex.props(styles.card, focus.outer)}
+        style={`color-scheme:${theme.type};background:${theme.bg}`}
+      >
+        <span {...stylex.props(styles.cardHead)}>
+          <span {...stylex.props(styles.cardName)}>{theme.displayName}</span>
+          <span {...stylex.props(styles.cardExtension)}>{theme.type}</span>
+        </span>
+        <pre
+          {...stylex.props(styles.cardCode, styles.themeCode)}
+          style={`color:${theme.fg}`}
+          aria-hidden="true"
+        ><code set:html={renderThemed(text, tree, theme)} /></pre>
+      </a>
+    </li>
+  ))}
+</ul>

@@ -190,7 +190,7 @@ export const headerStyles = stylex.create({
   },
   menuLink: {
     display: 'flex',
-    alignItems: 'baseline',
+    alignItems: 'center',
     gap: space.md,
     paddingBlock: space.sm,
     borderRadius: radii.md,
@@ -203,13 +203,6 @@ export const headerStyles = stylex.create({
     letterSpacing: letterSpacings.tight,
     lineHeight: 1.1,
     textDecorationLine: 'none',
-  },
-  menuIndex: {
-    color: colors.accent,
-    fontFamily: fonts.mono,
-    fontSize: fontSizes.sm,
-    fontWeight: fontWeights.medium,
-    letterSpacing: 'normal',
   },
 })
 

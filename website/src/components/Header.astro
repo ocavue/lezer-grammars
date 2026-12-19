@@ -16,8 +16,8 @@ const { wide = false } = Astro.props
 
 const LINKS = [
   { href: '/quick-start/', label: 'Quick start' },
-  { href: '/#languages', label: 'Languages' },
-  { href: '/#themes', label: 'Themes' },
+  { href: '/languages/', label: 'Languages' },
+  { href: '/themes/', label: 'Themes' },
   { href: '/playground/', label: 'Playground' },
   { href: LEZER_URL, label: 'Lezer' },
 ]
@@ -85,11 +85,14 @@ const LINKS = [
     <ol {...stylex.props(styles.menuList)}>
       {[...LINKS, { href: REPO_URL, label: 'GitHub' }].map((link, index) => (
         <li {...stylex.props(styles.menuItem)} style={`--index:${index}`}>
-          <a href={link.href} {...stylex.props(styles.menuLink, focus.inset)}>
-            <span aria-hidden="true" {...stylex.props(styles.menuIndex)}>
-              {String(index + 1).padStart(2, '0')}
-            </span>
+          <a
+            href={link.href}
+            target={link.href.startsWith('https://') ? '_blank' : undefined}
+            rel={link.href.startsWith('https://') ? 'noopener' : undefined}
+            {...stylex.props(styles.menuLink, focus.inset)}
+          >
             {link.label}
+            {link.href.startsWith('https://') && <Icon name="external" />}
           </a>
         </li>
       ))}

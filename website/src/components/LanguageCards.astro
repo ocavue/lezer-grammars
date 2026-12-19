@@ -1,0 +1,40 @@
+---
+import * as stylex from '@stylexjs/stylex'
+
+import { renderHighlight } from '../lib/highlight.ts'
+import type { Language } from '../lib/languages.ts'
+import { galleryStyles as styles } from '../styles/gallery.styles.ts'
+import { focus } from '../styles/shared.ts'
+
+interface Props {
+  languages: Language[]
+}
+
+const PREVIEW_LINES = 9
+
+const cards = Astro.props.languages.map((language) => {
+  const sample = language.samples[0].text
+  const tree = language.parser.parse(sample)
+  const preview = sample.split('\n', PREVIEW_LINES).join('\n')
+  return { language, html: renderHighlight(preview, tree) }
+})
+---
+
+<ul {...stylex.props(styles.grid)}>
+  {cards.map(({ language, html }) => (
+    <li
+      data-filter-item
+      data-filter-text={`${language.name} ${language.id} ${language.packageName} ${language.extension}`.toLowerCase()}
+      {...stylex.props(styles.cardItem)}
+    >
+      <a href={language.href} {...stylex.props(styles.card, focus.outer)}>
+        <span {...stylex.props(styles.cardHead)}>
+          <span {...stylex.props(styles.cardName)}>{language.name}</span>
+          <span {...stylex.props(styles.cardExtension)}>{language.extension}</span>
+        </span>
+        <pre {...stylex.props(styles.cardCode)} aria-hidden="true"><code set:html={html} /></pre>
+      </a>
+    </li>
+  ))}
+  <slot />
+</ul>
