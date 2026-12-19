@@ -28,6 +28,4 @@ import { bundledThemesInfo, themeNames } from 'lezer-themes'
 
 ## License
 
-MIT.
-
-The bundled themes are derived from permissive (MIT and Apache-2.0) upstream themes listed in [NOTICE](./NOTICE). `aurora-x` (GPL-3.0 in `tm-themes`) is excluded from the bundled set.
+MIT. See [NOTICE](./NOTICE) for third-party theme licenses.
