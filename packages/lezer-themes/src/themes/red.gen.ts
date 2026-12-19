@@ -22,9 +22,6 @@ export const theme: LezerTheme = {
       "color": "#fec758ff",
       "fontStyle": 0
     },
-    "function(definition(variableName))": {
-      "color": "#fec758ff"
-    },
     "standard(function(variableName))": {
       "color": "#ffb454ff"
     },
@@ -46,15 +43,9 @@ export const theme: LezerTheme = {
       "color": "#fec758ff",
       "fontStyle": 0
     },
-    "function(definition(propertyName))": {
-      "color": "#fec758ff"
-    },
     "attributeName": {
       "color": "#fec758ff",
       "fontStyle": 0
-    },
-    "special(attributeName)": {
-      "color": "#fec758ff"
     },
     "className": {
       "color": "#fec758ff"

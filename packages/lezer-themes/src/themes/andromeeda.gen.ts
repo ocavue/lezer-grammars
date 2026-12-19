@@ -40,9 +40,6 @@ export const theme: LezerTheme = {
       "color": "#FFE66D",
       "fontStyle": 4
     },
-    "definition(className)": {
-      "color": "#FFE66D"
-    },
     "labelName": {
       "color": "#f92672"
     },

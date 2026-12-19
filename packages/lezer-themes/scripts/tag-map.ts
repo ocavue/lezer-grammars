@@ -4,14 +4,9 @@ import type { LezerTagName } from '../src/types.ts'
 
 export const TAG_SCOPES: Record<LezerTagName, readonly string[]> = {
   comment: ['comment', 'comment.line', 'comment.block'],
-  lineComment: ['comment.line', 'comment'],
-  blockComment: ['comment.block', 'comment'],
-  docComment: ['comment.block.documentation', 'comment.documentation', 'comment'],
 
-  name: [],
   variableName: ['variable.other', 'variable'],
   'definition(variableName)': ['variable.parameter', 'variable.other', 'variable'],
-  'local(variableName)': ['variable.other.local', 'variable.other', 'variable'],
   'constant(variableName)': [
     'variable.other.constant',
     'constant.other',
@@ -21,11 +16,9 @@ export const TAG_SCOPES: Record<LezerTagName, readonly string[]> = {
   'standard(variableName)': ['support.variable', 'variable.language', 'variable.other', 'variable'],
   'special(variableName)': ['variable.language', 'support.variable', 'variable.other', 'variable'],
   'function(variableName)': ['entity.name.function', 'support.function'],
-  'function(definition(variableName))': ['entity.name.function', 'support.function'],
   'standard(function(variableName))': ['support.function', 'entity.name.function'],
 
   typeName: ['entity.name.type', 'support.type', 'storage.type'],
-  'definition(typeName)': ['entity.name.type', 'support.type'],
   'standard(typeName)': [
     'support.type.primitive',
     'support.type.builtin',
@@ -52,13 +45,7 @@ export const TAG_SCOPES: Record<LezerTagName, readonly string[]> = {
     'entity.name.function',
     'support.function',
   ],
-  'function(definition(propertyName))': [
-    'entity.name.function.member',
-    'entity.name.function',
-    'support.function',
-  ],
   attributeName: ['entity.other.attribute-name'],
-  'special(attributeName)': ['entity.other.attribute-name'],
 
   className: [
     'entity.name.class',
@@ -67,7 +54,6 @@ export const TAG_SCOPES: Record<LezerTagName, readonly string[]> = {
     'support.class',
     'entity.name.type',
   ],
-  'definition(className)': ['entity.name.class', 'entity.name.type.class', 'entity.name.type'],
   labelName: ['entity.name.label', 'entity.name.tag'],
   namespace: ['entity.name.namespace', 'entity.name.module', 'entity.name.type', 'support.module'],
   macroName: [
@@ -80,12 +66,7 @@ export const TAG_SCOPES: Record<LezerTagName, readonly string[]> = {
   literal: ['constant'],
   string: ['string.quoted.double', 'string'],
   docString: ['string.quoted.docstring', 'comment.block.documentation', 'string'],
-  character: ['string.quoted.single', 'constant.character', 'string'],
-  attributeValue: ['string.quoted.double', 'string'],
-  'special(string)': ['string.template', 'string.interpolated', 'string.other', 'string'],
   number: ['constant.numeric'],
-  integer: ['constant.numeric.integer', 'constant.numeric'],
-  float: ['constant.numeric.float', 'constant.numeric'],
   bool: ['constant.language.boolean', 'constant.language'],
   regexp: ['string.regexp', 'constant.regexp'],
   escape: ['constant.character.escape'],
@@ -104,46 +85,25 @@ export const TAG_SCOPES: Record<LezerTagName, readonly string[]> = {
     'keyword.operator',
     'keyword',
   ],
-  controlKeyword: ['keyword.control', 'keyword'],
   definitionKeyword: ['storage.type', 'keyword.declaration', 'keyword'],
   moduleKeyword: ['keyword.control.import', 'keyword.control.from', 'keyword.control', 'keyword'],
 
   operator: ['keyword.operator', 'operator'],
   derefOperator: ['punctuation.accessor', 'keyword.operator.accessor', 'keyword.operator'],
-  arithmeticOperator: ['keyword.operator.arithmetic', 'keyword.operator'],
   logicOperator: ['keyword.operator.logical', 'keyword.operator'],
-  bitwiseOperator: ['keyword.operator.bitwise', 'keyword.operator'],
-  compareOperator: [
-    'keyword.operator.comparison',
-    'keyword.operator.relational',
-    'keyword.operator',
-  ],
   updateOperator: ['keyword.operator.assignment', 'keyword.operator'],
   definitionOperator: ['keyword.operator.assignment', 'keyword.operator'],
-  typeOperator: ['keyword.operator.type', 'keyword.operator'],
-  controlOperator: ['keyword.operator.ternary', 'keyword.operator'],
 
   punctuation: ['punctuation'],
   separator: ['punctuation.separator', 'punctuation.terminator', 'punctuation'],
-  bracket: ['meta.brace', 'punctuation.section', 'punctuation'],
   angleBracket: ['punctuation.definition.tag', 'punctuation.section.angle', 'punctuation'],
-  squareBracket: ['meta.brace.square', 'punctuation.section.brackets', 'punctuation'],
-  paren: ['meta.brace.round', 'punctuation.section.parens', 'punctuation'],
-  brace: ['meta.brace.curly', 'punctuation.section.braces', 'punctuation'],
   'special(brace)': [
     'punctuation.definition.template-expression',
     'punctuation.section.embedded',
     'punctuation',
   ],
 
-  content: [],
   heading: ['markup.heading', 'entity.name.section'],
-  heading1: ['markup.heading.1', 'markup.heading'],
-  heading2: ['markup.heading.2', 'markup.heading'],
-  heading3: ['markup.heading.3', 'markup.heading'],
-  heading4: ['markup.heading.4', 'markup.heading'],
-  heading5: ['markup.heading.5', 'markup.heading'],
-  heading6: ['markup.heading.6', 'markup.heading'],
   contentSeparator: ['meta.separator', 'punctuation.definition.thematic-break'],
   list: ['markup.list', 'punctuation.definition.list'],
   quote: ['markup.quote'],

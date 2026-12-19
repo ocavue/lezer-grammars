@@ -24,9 +24,6 @@ export const theme: LezerTheme = {
     "function(variableName)": {
       "color": "#622cbc"
     },
-    "function(definition(variableName))": {
-      "color": "#622cbc"
-    },
     "standard(function(variableName))": {
       "color": "#023b95"
     },

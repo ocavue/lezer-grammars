@@ -25,9 +25,6 @@ export const theme: LezerTheme = {
     "function(variableName)": {
       "color": "#7aa2f7"
     },
-    "function(definition(variableName))": {
-      "color": "#7aa2f7"
-    },
     "standard(function(variableName))": {
       "color": "#0db9d7"
     },
@@ -50,9 +47,6 @@ export const theme: LezerTheme = {
       "color": "#0db9d7"
     },
     "function(propertyName)": {
-      "color": "#7aa2f7"
-    },
-    "function(definition(propertyName))": {
       "color": "#7aa2f7"
     },
     "attributeName": {
@@ -123,20 +117,8 @@ export const theme: LezerTheme = {
     "logicOperator": {
       "color": "#bb9af7"
     },
-    "bitwiseOperator": {
-      "color": "#bb9af7"
-    },
-    "compareOperator": {
-      "color": "#bb9af7"
-    },
-    "controlOperator": {
-      "color": "#bb9af7"
-    },
     "punctuation": {
       "color": "#89ddff"
-    },
-    "bracket": {
-      "color": "#9abdf5"
     },
     "angleBracket": {
       "color": "#ba3c97"

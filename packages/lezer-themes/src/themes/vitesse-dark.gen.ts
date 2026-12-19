@@ -42,12 +42,6 @@ export const theme: LezerTheme = {
     "function(propertyName)": {
       "color": "#80a665"
     },
-    "function(definition(propertyName))": {
-      "color": "#80a665"
-    },
-    "special(attributeName)": {
-      "color": "#bd976a"
-    },
     "className": {
       "color": "#80a665"
     },
@@ -109,9 +103,6 @@ export const theme: LezerTheme = {
       "color": "#666666"
     },
     "definitionOperator": {
-      "color": "#666666"
-    },
-    "typeOperator": {
       "color": "#666666"
     },
     "punctuation": {

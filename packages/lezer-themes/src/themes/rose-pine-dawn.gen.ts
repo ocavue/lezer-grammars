@@ -26,10 +26,6 @@ export const theme: LezerTheme = {
       "color": "#d7827e",
       "fontStyle": 1
     },
-    "function(definition(variableName))": {
-      "color": "#d7827e",
-      "fontStyle": 1
-    },
     "standard(function(variableName))": {
       "color": "#b4637a",
       "fontStyle": 1
@@ -56,9 +52,6 @@ export const theme: LezerTheme = {
     "className": {
       "color": "#d7827e",
       "fontStyle": 1
-    },
-    "definition(className)": {
-      "color": "#d7827e"
     },
     "labelName": {
       "color": "#d7827e"
@@ -114,35 +107,11 @@ export const theme: LezerTheme = {
     "punctuation": {
       "color": "#797593"
     },
-    "bracket": {
-      "color": "#575279"
-    },
     "angleBracket": {
       "color": "#9893a5"
     },
-    "special(brace)": {
-      "color": "#797593"
-    },
     "heading": {
       "color": "#56949f",
-      "fontStyle": 2
-    },
-    "heading1": {
-      "fontStyle": 2
-    },
-    "heading2": {
-      "fontStyle": 2
-    },
-    "heading3": {
-      "fontStyle": 2
-    },
-    "heading4": {
-      "fontStyle": 2
-    },
-    "heading5": {
-      "fontStyle": 2
-    },
-    "heading6": {
       "fontStyle": 2
     },
     "contentSeparator": {

@@ -79,9 +79,6 @@ export const theme: LezerTheme = {
     "operatorKeyword": {
       "color": "#d4d4d4"
     },
-    "controlKeyword": {
-      "color": "#C586C0"
-    },
     "moduleKeyword": {
       "color": "#C586C0"
     },

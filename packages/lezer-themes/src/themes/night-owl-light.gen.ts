@@ -26,10 +26,6 @@ export const theme: LezerTheme = {
       "color": "#4876d6",
       "fontStyle": 1
     },
-    "function(definition(variableName))": {
-      "color": "#4876d6",
-      "fontStyle": 1
-    },
     "typeName": {
       "color": "#4876d6"
     },
@@ -59,9 +55,6 @@ export const theme: LezerTheme = {
     },
     "string": {
       "color": "#c96765"
-    },
-    "special(string)": {
-      "color": "#4876d6"
     },
     "number": {
       "color": "#aa0982"
@@ -103,10 +96,6 @@ export const theme: LezerTheme = {
     "operatorKeyword": {
       "color": "#0c969b"
     },
-    "controlKeyword": {
-      "color": "#994cc3",
-      "fontStyle": 1
-    },
     "moduleKeyword": {
       "color": "#994cc3",
       "fontStyle": 1
@@ -118,25 +107,13 @@ export const theme: LezerTheme = {
       "color": "#994cc3",
       "fontStyle": 1
     },
-    "arithmeticOperator": {
-      "color": "#994cc3"
-    },
     "logicOperator": {
-      "color": "#994cc3"
-    },
-    "bitwiseOperator": {
-      "color": "#994cc3"
-    },
-    "compareOperator": {
       "color": "#994cc3"
     },
     "updateOperator": {
       "color": "#994cc3"
     },
     "definitionOperator": {
-      "color": "#994cc3"
-    },
-    "controlOperator": {
       "color": "#994cc3"
     },
     "angleBracket": {

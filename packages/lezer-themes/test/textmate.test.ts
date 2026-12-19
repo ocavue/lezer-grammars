@@ -14,13 +14,13 @@ describe('fromTextMateTheme', () => {
       },
       tokenColors: [
         { scope: 'keyword', settings: { foreground: '#ff0000' } },
-        { scope: 'keyword.control', settings: { foreground: '#00ff00' } },
-        { scope: 'keyword.control', settings: { foreground: '#0000ff' } },
+        { scope: 'keyword.declaration', settings: { foreground: '#00ff00' } },
+        { scope: 'keyword.declaration', settings: { foreground: '#0000ff' } },
       ],
     })
 
     expect(theme.styles.keyword).toEqual({ color: '#ff0000' })
-    expect(theme.styles.controlKeyword).toEqual({ color: '#0000ff' })
+    expect(theme.styles.definitionKeyword).toEqual({ color: '#0000ff' })
   })
 
   it('handles comma-separated strings, arrays, exclusions, and contextual selectors', () => {
@@ -56,18 +56,18 @@ describe('fromTextMateTheme', () => {
         'editor.background': '#000000',
       },
       tokenColors: [
-        { scope: 'comment', settings: { foreground: '#888888', fontStyle: ' italic bold ' } },
-        { scope: 'comment.block.documentation', settings: { fontStyle: '' } },
+        { scope: 'keyword', settings: { foreground: '#ff7b72', fontStyle: ' italic bold ' } },
+        { scope: 'storage.modifier', settings: { fontStyle: '' } },
         { scope: 'markup.strikethrough', settings: { fontStyle: 'underline strikethrough' } },
       ],
     })
 
-    expect(theme.styles.comment).toEqual({
-      color: '#888888',
+    expect(theme.styles.keyword).toEqual({
+      color: '#ff7b72',
       fontStyle: FontStyle.Italic | FontStyle.Bold,
     })
-    expect(theme.styles.docComment).toEqual({
-      color: '#888888',
+    expect(theme.styles.modifier).toEqual({
+      color: '#ff7b72',
       fontStyle: FontStyle.None,
     })
     expect(theme.styles.strikethrough).toEqual({
@@ -127,14 +127,14 @@ describe('fromTextMateTheme', () => {
         'editor.background': '#111111',
       },
       tokenColors: [
-        { scope: 'comment', settings: { foreground: '#6a737d' } },
-        { scope: 'comment.block.documentation', settings: { foreground: '#8b949e' } },
+        { scope: 'keyword', settings: { foreground: '#ff7b72' } },
+        { scope: 'storage.modifier', settings: { foreground: '#d2a8ff' } },
       ],
     })
 
-    expect(theme.styles.comment).toEqual({ color: '#6a737d' })
-    expect(theme.styles.lineComment).toBeUndefined()
-    expect(theme.styles.blockComment).toBeUndefined()
-    expect(theme.styles.docComment).toEqual({ color: '#8b949e' })
+    expect(theme.styles.keyword).toEqual({ color: '#ff7b72' })
+    expect(theme.styles.definitionKeyword).toBeUndefined()
+    expect(theme.styles.moduleKeyword).toBeUndefined()
+    expect(theme.styles.modifier).toEqual({ color: '#d2a8ff' })
   })
 })
