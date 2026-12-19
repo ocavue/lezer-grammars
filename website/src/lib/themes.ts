@@ -10,8 +10,9 @@ const modules = import.meta.glob<LezerTheme>('../../../packages/lezer-themes/src
   import: 'theme',
 })
 
-export const themes: LezerTheme[] = Object.values(modules).toSorted((a, b) => { return a.name.localeCompare(b.name) },
-)
+export const themes: LezerTheme[] = Object.values(modules).toSorted((a, b) => {
+  return a.name.localeCompare(b.name)
+})
 
 const GALLERY_LANGUAGE_IDS = [
   'javascript',
