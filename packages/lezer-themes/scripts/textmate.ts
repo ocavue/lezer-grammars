@@ -220,13 +220,11 @@ export function fromTextMateTheme(rawTheme: RawTextMateTheme): LezerTheme {
 
   const theme: LezerTheme = {
     name: rawTheme.name ?? 'unnamed',
+    displayName: rawTheme.displayName ,
     type,
     fg,
     bg,
     styles,
-  }
-  if (rawTheme.displayName) {
-    theme.displayName = rawTheme.displayName
   }
   return theme
 }

@@ -20,7 +20,7 @@ export interface LezerTokenStyle {
 
 export interface LezerTheme {
   name: string
-  displayName?: string
+  displayName?: string | undefined
   type: 'light' | 'dark'
   fg: string
   bg: string
