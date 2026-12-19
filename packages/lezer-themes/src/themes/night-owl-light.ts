@@ -13,9 +13,10 @@ const pink = '#aa0982'
 const lightRed = '#d3423e'
 const lighterRed = '#c96765'
 const lightBlue = '#5ca7e4'
-const lightestRed = '#ff869a'
+const lightRed3 = '#ff869a'
 const gray = '#111111'
 const darkBlue = '#697098'
+const lightestRedAlpha = '#ef535090'
 const lightestBlue = '#a2bffc'
 
 export const theme: LezerTheme = {
@@ -65,7 +66,6 @@ export const theme: LezerTheme = {
         t.standard(t.variableName),
         t.special(t.variableName),
         t.propertyName,
-        t.monospace,
       ],
       color: cyan,
     },
@@ -81,6 +81,7 @@ export const theme: LezerTheme = {
         t.special(t.definition(t.propertyName)),
         t.typeName,
         t.heading,
+        t.monospace,
       ],
       color: blue,
     },
@@ -88,7 +89,7 @@ export const theme: LezerTheme = {
     { tag: t.special(t.brace), color: lightRed },
     { tag: [t.string, t.invalid], color: lighterRed },
     { tag: t.regexp, color: lightBlue },
-    { tag: [t.url, t.link], color: lightestRed },
+    { tag: t.url, color: lightRed3 },
     { tag: t.definition(t.variableName), color: fg },
     {
       tag: [
@@ -98,6 +99,7 @@ export const theme: LezerTheme = {
         t.attributeName,
         t.constant(t.className),
         t.macroName,
+        t.inserted,
       ],
       color: blue,
       fontStyle: 'italic',
@@ -105,6 +107,7 @@ export const theme: LezerTheme = {
     { tag: [t.className, t.list], color: gray },
     { tag: t.strong, color: blue, fontWeight: 'bold' },
     { tag: t.quote, color: darkBlue, fontStyle: 'italic' },
+    { tag: t.deleted, color: lightestRedAlpha, fontStyle: 'italic' },
     { tag: t.changed, color: lightestBlue, fontStyle: 'italic' },
   ],
 }

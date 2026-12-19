@@ -12,12 +12,13 @@ interface VitessePalette {
   gray: string
   lightRed: string
   darkOrange: string
-  darkCyan: string
+  cyan: string
+  lighterGrayAlpha: string
   orange: string
   yellow: string
   lightGreen: string
-  cyan: string
   lightCyan: string
+  lighterCyan: string
   blue: string
   lighterGreen: string
   lighterRed: string
@@ -40,12 +41,13 @@ export function createVitesseTheme(
     gray,
     lightRed,
     darkOrange,
-    darkCyan,
+    cyan,
+    lighterGrayAlpha,
     orange,
     yellow,
     lightGreen,
-    cyan,
     lightCyan,
+    lighterCyan,
     blue,
     lighterGreen,
     lighterRed,
@@ -71,15 +73,7 @@ export function createVitesseTheme(
         color: green,
       },
       {
-        tag: [
-          t.definitionKeyword,
-          t.modifier,
-          t.operatorKeyword,
-          t.null,
-          t.unit,
-          t.operator,
-          t.annotation,
-        ],
+        tag: [t.definitionKeyword, t.modifier, t.operatorKeyword, t.unit, t.operator, t.annotation],
         color: red,
       },
       { tag: [t.self, t.literal, t.special(t.variableName)], color: lightOrange },
@@ -87,15 +81,15 @@ export function createVitesseTheme(
         tag: [t.derefOperator, t.updateOperator, t.definitionOperator, t.punctuation, t.list],
         color: gray,
       },
-      { tag: [t.string, t.url, t.link], color: lightRed },
+      { tag: [t.string, t.link], color: lightRed },
       { tag: t.regexp, color: darkOrange },
-      { tag: t.number, color: darkCyan },
+      { tag: t.number, color: cyan },
+      { tag: t.url, color: lighterGrayAlpha, textDecoration: 'underline' },
       {
         tag: [
           t.variableName,
           t.propertyName,
           t.special(t.definition(t.propertyName)),
-          t.special(t.attributeName),
           t.constant(t.className),
         ],
         color: orange,
@@ -105,7 +99,6 @@ export function createVitesseTheme(
           t.standard(t.variableName),
           t.standard(t.function(t.variableName)),
           t.definition(t.propertyName),
-          t.special(t.propertyName),
         ],
         color: yellow,
       },
@@ -121,11 +114,11 @@ export function createVitesseTheme(
         ],
         color: lightGreen,
       },
-      { tag: [t.typeName, t.definition(t.className)], color: cyan },
+      { tag: t.typeName, color: lightCyan },
       { tag: t.heading, color: green, fontWeight: 'bold' },
       { tag: t.emphasis, fontStyle: 'italic' },
       { tag: t.strong, fontWeight: 'bold' },
-      { tag: t.quote, color: lightCyan },
+      { tag: t.quote, color: lighterCyan },
       { tag: t.contentSeparator, color: blue, fontWeight: 'bold' },
       { tag: t.inserted, color: lighterGreen },
       { tag: t.deleted, color: lighterRed },

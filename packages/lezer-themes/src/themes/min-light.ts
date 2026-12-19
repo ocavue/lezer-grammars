@@ -2,12 +2,11 @@ import { tags as t } from '@lezer/highlight'
 
 import type { LezerTheme } from '../types.ts'
 
-const fg = '#24292eff'
+const fg = '#24292e'
 const bg = '#ffffff'
 const gray = '#c2c3c5'
 const red = '#d32f2f'
 const blue = '#1976d2'
-const darkGray = '#212121'
 const green = '#22863a'
 const purple = '#6f42c1'
 const darkBlue = '#2b5581'
@@ -34,6 +33,15 @@ export const theme: LezerTheme = {
     {
       tag: [
         t.self,
+        t.derefOperator,
+        t.definition(t.propertyName),
+        t.special(t.propertyName),
+        t.definition(t.className),
+      ],
+      color: fg,
+    },
+    {
+      tag: [
         t.null,
         t.atom,
         t.number,
@@ -47,8 +55,6 @@ export const theme: LezerTheme = {
       ],
       color: blue,
     },
-    { tag: t.derefOperator, color: fg },
-    { tag: t.separator, color: darkGray },
     { tag: [t.string, t.regexp, t.url, t.labelName, t.tagName, t.link], color: green },
     {
       tag: [
@@ -62,8 +68,8 @@ export const theme: LezerTheme = {
       ],
       color: purple,
     },
+    { tag: [t.heading, t.strong], color: purple, fontWeight: 'bold' },
     { tag: t.emphasis, fontStyle: 'italic' },
-    { tag: t.strong, color: purple, fontWeight: 'bold' },
     { tag: t.monospace, color: darkBlue },
   ],
 }

@@ -68,11 +68,12 @@ export const theme: LezerTheme = {
     { tag: t.angleBracket, color: pink },
     { tag: t.string, color: green },
     { tag: t.regexp, color: lightCyan },
-    { tag: [t.url, t.link], color: cyan, textDecoration: 'underline' },
+    { tag: t.url, color: cyan, textDecoration: 'underline' },
     {
       tag: [
         t.variableName,
         t.local(t.definition(t.variableName)),
+        t.special(t.propertyName),
         t.special(t.definition(t.propertyName)),
         t.typeName,
         t.className,
@@ -93,15 +94,10 @@ export const theme: LezerTheme = {
       color: darkBlue3,
     },
     {
-      tag: [
-        t.standard(t.function(t.variableName)),
-        t.special(t.propertyName),
-        t.standard(t.typeName),
-        t.namespace,
-      ],
+      tag: [t.standard(t.function(t.variableName)), t.standard(t.typeName), t.namespace],
       color: darkerCyan,
     },
-    { tag: [t.definition(t.propertyName), t.meta], color: cyan },
+    { tag: [t.definition(t.propertyName), t.meta, t.link], color: cyan },
     { tag: t.documentMeta, color: darkerRed },
     { tag: t.emphasis, color: blue, fontStyle: 'italic' },
     { tag: t.strong, color: blue, fontWeight: 'bold' },

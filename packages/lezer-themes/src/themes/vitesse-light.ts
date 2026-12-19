@@ -11,13 +11,14 @@ const darkestOrange = '#a65e2b'
 const gray = '#999999'
 const lightRed = '#b56959'
 const darkerOrange = '#ab5e3f'
-const darkCyan = '#2f798a'
+const cyan = '#2f798a'
+const darkGrayAlpha = '#393a3490'
 const orange = '#b07d48'
 const yellow = '#998418'
 const green = '#59873a'
-const cyan = '#2e8f82'
+const lightCyan = '#2e8f82'
 const darkestGreen = '#1c6b48'
-const lightCyan = '#2e808f'
+const lighterCyan = '#2e808f'
 const blue = '#005cc5'
 const darkGreen = '#22863a'
 const darkRed = '#b31d28'
@@ -36,15 +37,7 @@ export const theme: LezerTheme = {
       color: darkerGreen,
     },
     {
-      tag: [
-        t.definitionKeyword,
-        t.modifier,
-        t.operatorKeyword,
-        t.null,
-        t.unit,
-        t.operator,
-        t.annotation,
-      ],
+      tag: [t.definitionKeyword, t.modifier, t.operatorKeyword, t.unit, t.operator, t.annotation],
       color: red,
     },
     { tag: [t.self, t.literal, t.special(t.variableName)], color: darkestOrange },
@@ -52,15 +45,15 @@ export const theme: LezerTheme = {
       tag: [t.derefOperator, t.updateOperator, t.definitionOperator, t.punctuation, t.list],
       color: gray,
     },
-    { tag: [t.string, t.url, t.link], color: lightRed },
+    { tag: [t.string, t.link], color: lightRed },
     { tag: t.regexp, color: darkerOrange },
-    { tag: t.number, color: darkCyan },
+    { tag: t.number, color: cyan },
+    { tag: t.url, color: darkGrayAlpha, textDecoration: 'underline' },
     {
       tag: [
         t.variableName,
         t.propertyName,
         t.special(t.definition(t.propertyName)),
-        t.special(t.attributeName),
         t.constant(t.className),
       ],
       color: orange,
@@ -70,7 +63,6 @@ export const theme: LezerTheme = {
         t.standard(t.variableName),
         t.standard(t.function(t.variableName)),
         t.definition(t.propertyName),
-        t.special(t.propertyName),
       ],
       color: yellow,
     },
@@ -86,11 +78,11 @@ export const theme: LezerTheme = {
       ],
       color: green,
     },
-    { tag: [t.typeName, t.definition(t.className)], color: cyan },
+    { tag: t.typeName, color: lightCyan },
     { tag: t.heading, color: darkestGreen, fontWeight: 'bold' },
     { tag: t.emphasis, fontStyle: 'italic' },
     { tag: t.strong, fontWeight: 'bold' },
-    { tag: t.quote, color: lightCyan },
+    { tag: t.quote, color: lighterCyan },
     { tag: t.monospace, color: darkestGreen },
     { tag: t.contentSeparator, color: blue, fontWeight: 'bold' },
     { tag: t.inserted, color: darkGreen },

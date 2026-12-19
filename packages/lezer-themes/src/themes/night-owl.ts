@@ -10,7 +10,7 @@ const cyan = '#7fdbca'
 const red = '#ff5874'
 const blue = '#82aaff'
 const yellow = '#ffeb95'
-const darkRed = '#d3423e'
+const darkerRed = '#d3423e'
 const orange = '#ecc48d'
 const darkBlue = '#5ca7e4'
 const lightRed = '#f78c6c'
@@ -24,8 +24,7 @@ const lighterCyan = '#caece6'
 const lightBlue = '#82b1ff'
 const darkerBlue = '#697098'
 const lightGreen = '#d9f5dd'
-const darkGreen = '#036a07'
-const darkerRed = '#ff0000'
+const darkRedAlpha = '#ef535090'
 const lighterBlue = '#a2bffc'
 const lighterGray = '#ffffff'
 
@@ -83,11 +82,11 @@ export const theme: LezerTheme = {
       color: blue,
     },
     { tag: t.unit, color: yellow },
-    { tag: t.special(t.brace), color: darkRed },
+    { tag: t.special(t.brace), color: darkerRed },
     { tag: t.string, color: orange },
     { tag: t.regexp, color: darkBlue },
     { tag: [t.escape, t.number], color: lightRed },
-    { tag: [t.url, t.link], color: lighterRed, textDecoration: 'underline' },
+    { tag: t.url, color: lighterRed, textDecoration: 'underline' },
     {
       tag: [
         t.variableName,
@@ -111,15 +110,18 @@ export const theme: LezerTheme = {
     },
     { tag: t.propertyName, color: lightCyan },
     { tag: [t.special(t.propertyName), t.monospace], color: darkCyan },
-    { tag: [t.attributeName, t.constant(t.className)], color: green, fontStyle: 'italic' },
+    {
+      tag: [t.attributeName, t.constant(t.className), t.inserted],
+      color: green,
+      fontStyle: 'italic',
+    },
     { tag: t.className, color: lightOrange },
     { tag: [t.labelName, t.tagName], color: lighterCyan },
     { tag: t.heading, color: lightBlue },
     { tag: t.strong, color: green, fontWeight: 'bold' },
     { tag: t.quote, color: darkerBlue, fontStyle: 'italic' },
     { tag: t.list, color: lightGreen },
-    { tag: t.inserted, color: darkGreen },
-    { tag: t.deleted, color: darkerRed },
+    { tag: t.deleted, color: darkRedAlpha, fontStyle: 'italic' },
     { tag: t.changed, color: lighterBlue, fontStyle: 'italic' },
     { tag: t.invalid, color: lighterGray },
   ],
