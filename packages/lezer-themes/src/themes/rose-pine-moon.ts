@@ -1,0 +1,138 @@
+// Auto generated
+
+import type { LezerTheme } from '../types.ts'
+
+export const theme: LezerTheme = {
+  "name": "rose-pine-moon",
+  "type": "dark",
+  "fg": "#e0def4",
+  "bg": "#232136",
+  "styles": {
+    "comment": {
+      "color": "#6e6a86",
+      "fontStyle": 1
+    },
+    "literal": {
+      "color": "#3e8fb0"
+    },
+    "keyword": {
+      "color": "#3e8fb0"
+    },
+    "operator": {
+      "color": "#3e8fb0"
+    },
+    "punctuation": {
+      "color": "#908caa"
+    },
+    "invalid": {
+      "color": "#eb6f92"
+    },
+    "variableName": {
+      "color": "#e0def4",
+      "fontStyle": 1
+    },
+    "typeName": {
+      "color": "#9ccfd8"
+    },
+    "propertyName": {
+      "color": "#e0def4",
+      "fontStyle": 1
+    },
+    "className": {
+      "color": "#ea9a97",
+      "fontStyle": 1
+    },
+    "labelName": {
+      "color": "#ea9a97"
+    },
+    "namespace": {
+      "color": "#9ccfd8"
+    },
+    "macroName": {
+      "color": "#ea9a97",
+      "fontStyle": 1
+    },
+    "string": {
+      "color": "#f6c177"
+    },
+    "number": {
+      "color": "#ea9a97"
+    },
+    "bool": {
+      "color": "#ea9a97"
+    },
+    "regexp": {
+      "color": "#f6c177"
+    },
+    "color": {
+      "color": "#f6c177"
+    },
+    "url": {
+      "color": "#f6c177"
+    },
+    "self": {
+      "color": "#3e8fb0",
+      "fontStyle": 1
+    },
+    "null": {
+      "color": "#ea9a97"
+    },
+    "atom": {
+      "color": "#ea9a97"
+    },
+    "heading": {
+      "color": "#9ccfd8",
+      "fontStyle": 2
+    },
+    "contentSeparator": {
+      "color": "#908caa"
+    },
+    "list": {
+      "color": "#908caa"
+    },
+    "link": {
+      "color": "#f6c177"
+    },
+    "annotation": {
+      "color": "#3e8fb0"
+    },
+    "processingInstruction": {
+      "color": "#3e8fb0"
+    },
+    "attributeName": {
+      "color": "#c4a7e7",
+      "fontStyle": 1
+    },
+    "docString": {
+      "color": "#f6c177",
+      "fontStyle": 1
+    },
+    "angleBracket": {
+      "color": "#6e6a86"
+    },
+    "definition(variableName)": {
+      "color": "#c4a7e7",
+      "fontStyle": 1
+    },
+    "standard(variableName)": {
+      "color": "#9ccfd8",
+      "fontStyle": 1
+    },
+    "function(variableName)": {
+      "color": "#ea9a97",
+      "fontStyle": 1
+    },
+    "special(propertyName)": {
+      "color": "#9ccfd8"
+    },
+    "function(propertyName)": {
+      "color": "#ea9a97",
+      "fontStyle": 1
+    },
+    "standard(function(variableName))": {
+      "color": "#eb6f92",
+      "fontStyle": 1
+    }
+  },
+  "displayName": "Rosé Pine Moon"
+}

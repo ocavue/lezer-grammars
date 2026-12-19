@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 import { getParentTagNames, TAG_BY_NAME } from '../scripts/tag-map.ts'
 import { fromTextMateTheme, type RawTextMateTheme } from '../scripts/textmate.ts'
 import { bundledThemesInfo, themeNames, type LezerTagName, type LezerTheme } from '../src/index.ts'
-import { theme as githubDark } from '../src/themes/github-dark.gen.ts'
+import { theme as githubDark } from '../src/themes/github-dark.ts'
 
 const tmThemesDir = dirname(fileURLToPath(import.meta.resolve('tm-themes')))
 function getEffectiveStyle(theme: LezerTheme, tag: LezerTagName) {
@@ -47,7 +47,7 @@ describe('generated lezer-themes', () => {
     let totalSerializedBytes = 0
 
     for (const name of themeNames) {
-      const mod = (await import(`../src/themes/${name}.gen.ts`)) as {
+      const mod = (await import(`../src/themes/${name}.ts`)) as {
         theme: LezerTheme
       }
       expect(mod.theme.name).toBe(name)
