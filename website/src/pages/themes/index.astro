@@ -1,0 +1,45 @@
+---
+import * as stylex from '@stylexjs/stylex'
+
+import Layout from '../../layouts/Layout.astro'
+import { findLanguage } from '../../lib/languages.ts'
+import { getThemeHref, renderThemed, themes } from '../../lib/themes.ts'
+import { themesStyles as styles } from '../../styles/pages/themes.styles.ts'
+import { focus } from '../../styles/shared.ts'
+
+const PREVIEW_LINES = 12
+
+const language = findLanguage('javascript')!
+const preview = language.samples[0].text.split('\n', PREVIEW_LINES).join('\n')
+const tree = language.parser.parse(preview)
+
+const cards = themes.map((theme) => ({ theme, html: renderThemed(preview, tree, theme) }))
+---
+
+<Layout
+  title="Themes · superlight"
+  description={`${themes.length} syntax highlighting themes for Lezer.`}
+>
+  <main id="main" {...stylex.props(styles.page)}>
+    <header {...stylex.props(styles.head)}>
+      <h1 {...stylex.props(styles.title)}>Themes</h1>
+      <p {...stylex.props(styles.text)}>{themes.length} themes from lezer-themes</p>
+    </header>
+    <ul {...stylex.props(styles.grid)}>
+      {cards.map(({ theme, html }) => (
+        <li>
+          <a href={getThemeHref(theme)} {...stylex.props(styles.card, focus.outer)}>
+            <span {...stylex.props(styles.cardHead)}>
+              <span {...stylex.props(styles.cardName)}>{theme.displayName}</span>
+              <span {...stylex.props(styles.cardType)}>{theme.type}</span>
+            </span>
+            <pre
+              {...stylex.props(styles.code, styles.preview)}
+              style={`background:${theme.bg};color:${theme.fg}`}
+            ><code set:html={html} /></pre>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Layout>
