@@ -3,7 +3,6 @@ import { tags as t } from '@lezer/highlight'
 import type { LezerTheme } from '../types.ts'
 
 const fg = '#d8dee9'
-const bg = '#2e3440'
 const comment = '#616e88'
 const nord9 = '#81a1c1'
 const nord6 = '#eceff4'
@@ -20,7 +19,7 @@ export const theme: LezerTheme = {
   displayName: 'Nord',
   type: 'dark',
   fg,
-  bg,
+  bg: '#2e3440',
   rules: [
     { tag: t.comment, color: comment },
     {
@@ -48,14 +47,11 @@ export const theme: LezerTheme = {
       tag: [t.function(t.variableName), t.function(t.propertyName), t.macroName, t.heading, t.link],
       color: nord8,
     },
-    {
-      tag: [t.attributeName, t.typeName, t.definition(t.className), t.constant(t.className)],
-      color: nord7,
-    },
-    { tag: t.className, color: nord7, fontWeight: 'bold' },
+    { tag: [t.attributeName, t.typeName, t.className], color: nord7 },
     { tag: t.meta, color: nord10 },
     { tag: t.emphasis, fontStyle: 'italic' },
     { tag: t.strong, fontWeight: 'bold' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
     { tag: t.deleted, color: nord11 },
   ],
 }

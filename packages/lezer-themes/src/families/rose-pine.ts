@@ -14,8 +14,17 @@ interface RosePinePalette {
   love: string
 }
 
-export function createRosePineRules(palette: RosePinePalette): LezerThemeRule[] {
-  const { fg, muted, pine, rose, subtle, gold, iris, foam, love } = palette
+export function createRosePineRules({
+  fg,
+  muted,
+  pine,
+  rose,
+  subtle,
+  gold,
+  iris,
+  foam,
+  love,
+}: RosePinePalette): LezerThemeRule[] {
   return [
     { tag: t.comment, color: muted, fontStyle: 'italic' },
     {
@@ -52,6 +61,7 @@ export function createRosePineRules(palette: RosePinePalette): LezerThemeRule[] 
         t.local(t.definition(t.variableName)),
         t.constant(t.definition(t.variableName)),
         t.propertyName,
+        t.emphasis,
       ],
       fontStyle: 'italic',
     },
@@ -76,6 +86,7 @@ export function createRosePineRules(palette: RosePinePalette): LezerThemeRule[] 
     { tag: [t.typeName, t.definition(t.className), t.namespace, t.inserted], color: foam },
     { tag: t.heading, color: foam, fontWeight: 'bold' },
     { tag: t.strong, fontWeight: 'bold' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
     { tag: [t.deleted, t.invalid], color: love },
   ]
 }

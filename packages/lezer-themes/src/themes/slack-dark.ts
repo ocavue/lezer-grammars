@@ -3,13 +3,12 @@ import { tags as t } from '@lezer/highlight'
 import type { LezerTheme } from '../types.ts'
 
 const fg = '#e6e6e6'
-const bg = '#222222'
 const darkGreen = '#6a9955'
 const blue = '#569cd6'
 const pink = '#c586c0'
-const gray = '#d4d4d4'
+const lightGray = '#d4d4d4'
 const green = '#b5cea8'
-const darkGray = '#808080'
+const gray = '#808080'
 const orange = '#ce9178'
 const red = '#d16969'
 const lightOrange = '#d7ba7d'
@@ -23,7 +22,7 @@ export const theme: LezerTheme = {
   displayName: 'Slack Dark',
   type: 'dark',
   fg,
-  bg,
+  bg: '#222222',
   rules: [
     { tag: t.comment, color: darkGreen },
     {
@@ -42,10 +41,10 @@ export const theme: LezerTheme = {
       color: blue,
     },
     { tag: [t.controlKeyword, t.moduleKeyword], color: pink },
-    { tag: [t.operatorKeyword, t.operator], color: gray },
+    { tag: [t.operatorKeyword, t.operator], color: lightGray },
     { tag: [t.unit, t.number, t.inserted], color: green },
     { tag: t.derefOperator, color: fg },
-    { tag: t.angleBracket, color: darkGray },
+    { tag: t.angleBracket, color: gray },
     { tag: [t.string, t.color, t.link, t.monospace, t.deleted], color: orange },
     { tag: t.regexp, color: red },
     { tag: t.escape, color: lightOrange },
@@ -55,6 +54,7 @@ export const theme: LezerTheme = {
     { tag: [t.typeName, t.className, t.namespace], color: cyan },
     { tag: [t.heading, t.strong], color: blue, fontWeight: 'bold' },
     { tag: t.emphasis, fontStyle: 'italic' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
     { tag: t.invalid, color: lightRed },
   ],
 }

@@ -3,23 +3,22 @@ import { tags as t } from '@lezer/highlight'
 import type { LezerTheme } from '../types.ts'
 
 const fg = '#383a42'
-const bg = '#fafafa'
 const gray = '#a0a1a7'
-const pink = '#a626a4'
+const purple = '#a626a4'
 const red = '#e45649'
-const orange = '#986801'
+const yellow = '#986801'
 const lightPink = '#ca1243'
 const green = '#50a14f'
-const darkBlue = '#0184bc'
+const cyan = '#0184bc'
 const blue = '#4078f2'
-const lightOrange = '#c18401'
+const lightYellow = '#c18401'
 
 export const theme: LezerTheme = {
   name: 'one-light',
   displayName: 'One Light',
   type: 'light',
   fg,
-  bg,
+  bg: '#fafafa',
   rules: [
     { tag: t.comment, color: gray, fontStyle: 'italic' },
     {
@@ -32,7 +31,7 @@ export const theme: LezerTheme = {
         t.processingInstruction,
         t.changed,
       ],
-      color: pink,
+      color: purple,
     },
     { tag: [t.operatorKeyword, t.definition(t.variableName)], color: fg },
     {
@@ -51,13 +50,13 @@ export const theme: LezerTheme = {
     },
     {
       tag: [t.null, t.atom, t.unit, t.literal, t.attributeName, t.constant(t.className), t.quote],
-      color: orange,
+      color: yellow,
     },
     { tag: t.special(t.brace), color: lightPink },
     { tag: [t.string, t.monospace, t.inserted, t.invalid], color: green },
     {
       tag: [t.regexp, t.escape, t.standard(t.function(t.variableName)), t.standard(t.typeName)],
-      color: darkBlue,
+      color: cyan,
     },
     {
       tag: [
@@ -69,8 +68,9 @@ export const theme: LezerTheme = {
       ],
       color: blue,
     },
-    { tag: [t.typeName, t.className, t.namespace], color: lightOrange },
-    { tag: t.emphasis, color: pink, fontStyle: 'italic' },
-    { tag: t.strong, color: orange, fontWeight: 'bold' },
+    { tag: [t.typeName, t.className, t.namespace], color: lightYellow },
+    { tag: t.emphasis, color: purple, fontStyle: 'italic' },
+    { tag: t.strong, color: yellow, fontWeight: 'bold' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
   ],
 }

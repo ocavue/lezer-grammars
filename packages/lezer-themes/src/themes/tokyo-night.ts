@@ -3,21 +3,20 @@ import { tags as t } from '@lezer/highlight'
 import type { LezerTheme } from '../types.ts'
 
 const fg = '#a9b1d6'
-const bg = '#1a1b26'
 const comment = '#51597d'
 const purple = '#bb9af7'
-const property = '#7dcfff'
+const cyan = '#7dcfff'
 const darkPurple = '#9d7cd8'
 const operator = '#89ddff'
-const tag = '#f7768e'
+const red = '#f7768e'
 const orange = '#ff9e64'
 const bracket = '#9abdf5'
-const pink = '#ba3c97'
+const magenta = '#ba3c97'
 const green = '#9ece6a'
 const regexp = '#b4f9f8'
-const link = '#73daca'
-const variable = '#c0caf5'
-const darkOrange = '#e0af68'
+const teal = '#73daca'
+const white = '#c0caf5'
+const yellow = '#e0af68'
 const func = '#7aa2f7'
 const builtin = '#0db9d7'
 const documentMeta = '#de5971'
@@ -31,7 +30,7 @@ export const theme: LezerTheme = {
   displayName: 'Tokyo Night',
   type: 'dark',
   fg,
-  bg,
+  bg: '#1a1b26',
   rules: [
     { tag: t.comment, color: comment, fontStyle: 'italic' },
     {
@@ -48,10 +47,10 @@ export const theme: LezerTheme = {
       ],
       color: purple,
     },
-    { tag: [t.moduleKeyword, t.special(t.brace), t.propertyName], color: property },
+    { tag: [t.moduleKeyword, t.special(t.brace), t.propertyName], color: cyan },
     { tag: t.modifier, color: darkPurple, fontStyle: 'italic' },
     { tag: [t.operatorKeyword, t.operator, t.punctuation, t.escape, t.list], color: operator },
-    { tag: [t.self, t.unit, t.special(t.variableName), t.tagName], color: tag },
+    { tag: [t.self, t.unit, t.special(t.variableName), t.tagName], color: red },
     {
       tag: [
         t.null,
@@ -65,10 +64,10 @@ export const theme: LezerTheme = {
       color: orange,
     },
     { tag: t.bracket, color: bracket },
-    { tag: t.angleBracket, color: pink },
+    { tag: t.angleBracket, color: magenta },
     { tag: t.string, color: green },
     { tag: t.regexp, color: regexp },
-    { tag: t.url, color: link, textDecoration: 'underline' },
+    { tag: t.url, color: teal, textDecoration: 'underline' },
     {
       tag: [
         t.variableName,
@@ -80,9 +79,9 @@ export const theme: LezerTheme = {
         t.labelName,
         t.heading,
       ],
-      color: variable,
+      color: white,
     },
-    { tag: t.definition(t.variableName), color: darkOrange },
+    { tag: t.definition(t.variableName), color: yellow },
     {
       tag: [
         t.function(t.variableName),
@@ -97,11 +96,12 @@ export const theme: LezerTheme = {
       tag: [t.standard(t.function(t.variableName)), t.standard(t.typeName), t.namespace],
       color: builtin,
     },
-    { tag: [t.definition(t.propertyName), t.meta, t.link], color: link },
+    { tag: [t.definition(t.propertyName), t.meta, t.link], color: teal },
     { tag: t.documentMeta, color: documentMeta },
-    { tag: t.emphasis, color: variable, fontStyle: 'italic' },
-    { tag: t.strong, color: variable, fontWeight: 'bold' },
+    { tag: t.emphasis, color: white, fontStyle: 'italic' },
+    { tag: t.strong, color: white, fontWeight: 'bold' },
     { tag: t.quote, fontStyle: 'italic' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
     { tag: t.contentSeparator, color: comment, fontWeight: 'bold' },
     { tag: t.inserted, color: inserted },
     { tag: t.deleted, color: deleted },

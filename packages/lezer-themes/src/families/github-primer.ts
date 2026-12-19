@@ -6,16 +6,25 @@ interface GithubPrimerPalette {
   fg: string
   gray: string
   red: string
-  blue: string
-  lightBlue: string
+  literal: string
+  string: string
   orange: string
   purple: string
   green: string
-  lightRed: string
+  deleted: string
 }
 
-export function createGithubPrimerRules(palette: GithubPrimerPalette): LezerThemeRule[] {
-  const { fg, gray, red, blue, lightBlue, orange, purple, green, lightRed } = palette
+export function createGithubPrimerRules({
+  fg,
+  gray,
+  red,
+  literal,
+  string,
+  orange,
+  purple,
+  green,
+  deleted,
+}: GithubPrimerPalette): LezerThemeRule[] {
   return [
     { tag: t.comment, color: gray },
     {
@@ -46,10 +55,10 @@ export function createGithubPrimerRules(palette: GithubPrimerPalette): LezerThem
         t.constant(t.className),
         t.monospace,
       ],
-      color: blue,
+      color: literal,
     },
     { tag: [t.derefOperator, t.local(t.definition(t.variableName))], color: fg },
-    { tag: [t.string, t.regexp, t.link], color: lightBlue },
+    { tag: [t.string, t.regexp, t.link], color: string },
     { tag: t.url, textDecoration: 'underline' },
     {
       tag: [
@@ -73,11 +82,11 @@ export function createGithubPrimerRules(palette: GithubPrimerPalette): LezerThem
       color: purple,
     },
     { tag: [t.tagName, t.quote, t.inserted], color: green },
-    { tag: [t.heading, t.contentSeparator], color: blue, fontWeight: 'bold' },
+    { tag: [t.heading, t.contentSeparator], color: literal, fontWeight: 'bold' },
     { tag: t.emphasis, fontStyle: 'italic' },
     { tag: t.strong, fontWeight: 'bold' },
     { tag: t.strikethrough, textDecoration: 'line-through' },
-    { tag: t.deleted, color: lightRed },
-    { tag: t.invalid, color: lightRed, fontStyle: 'italic' },
+    { tag: t.deleted, color: deleted },
+    { tag: t.invalid, color: deleted, fontStyle: 'italic' },
   ]
 }

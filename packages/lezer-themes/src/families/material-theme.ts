@@ -5,21 +5,31 @@ import type { LezerThemeRule } from '../types.ts'
 interface MaterialThemePalette {
   fg: string
   gray: string
-  blue: string
+  cyan: string
   purple: string
-  number: string
-  green: string
-  bool: string
-  tag: string
-  darkBlue: string
   orange: string
+  green: string
+  pink: string
+  red: string
+  blue: string
+  yellow: string
 }
 
-export function createMaterialThemeRules(palette: MaterialThemePalette): LezerThemeRule[] {
-  const { fg, gray, blue, purple, number, green, bool, tag, darkBlue, orange } = palette
+export function createMaterialThemeRules({
+  fg,
+  gray,
+  cyan,
+  purple,
+  orange,
+  green,
+  pink,
+  red,
+  blue,
+  yellow,
+}: MaterialThemePalette): LezerThemeRule[] {
   return [
     { tag: t.comment, color: gray, fontStyle: 'italic' },
-    { tag: [t.keyword, t.processingInstruction, t.quote], color: blue, fontStyle: 'italic' },
+    { tag: [t.keyword, t.processingInstruction, t.quote], color: cyan, fontStyle: 'italic' },
     {
       tag: [
         t.definitionKeyword,
@@ -43,18 +53,19 @@ export function createMaterialThemeRules(palette: MaterialThemePalette): LezerTh
         t.list,
         t.contentSeparator,
       ],
-      color: blue,
+      color: cyan,
     },
     { tag: t.self, color: fg },
-    { tag: [t.unit, t.number], color: number },
+    { tag: [t.unit, t.number], color: orange },
     { tag: [t.string, t.regexp, t.link, t.monospace, t.inserted], color: green },
-    { tag: t.bool, color: bool },
-    { tag: t.url, color: tag, textDecoration: 'underline' },
-    { tag: [t.function(t.variableName), t.function(t.propertyName), t.macroName], color: darkBlue },
-    { tag: [t.typeName, t.className, t.labelName, t.heading], color: orange },
-    { tag: t.namespace, color: orange, fontStyle: 'italic' },
-    { tag: [t.tagName, t.deleted], color: tag },
-    { tag: t.emphasis, color: tag, fontStyle: 'italic' },
-    { tag: t.strong, color: tag, fontWeight: 'bold' },
+    { tag: t.bool, color: pink },
+    { tag: t.url, color: red, textDecoration: 'underline' },
+    { tag: [t.function(t.variableName), t.function(t.propertyName), t.macroName], color: blue },
+    { tag: [t.typeName, t.className, t.labelName, t.heading], color: yellow },
+    { tag: t.namespace, color: yellow, fontStyle: 'italic' },
+    { tag: [t.tagName, t.deleted], color: red },
+    { tag: t.emphasis, color: red, fontStyle: 'italic' },
+    { tag: t.strong, color: red, fontWeight: 'bold' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
   ]
 }

@@ -3,7 +3,6 @@ import { tags as t } from '@lezer/highlight'
 import type { LezerTheme } from '../types.ts'
 
 const fg = '#ffffff'
-const bg = '#27212e'
 const gray = '#91889b'
 const keyword = '#40b4c4'
 const typePurple = '#a96bc0'
@@ -19,7 +18,7 @@ export const theme: LezerTheme = {
   displayName: 'LaserWave',
   type: 'dark',
   fg,
-  bg,
+  bg: '#27212e',
   rules: [
     { tag: t.comment, color: gray },
     { tag: [t.keyword, t.propertyName, t.processingInstruction, t.heading], color: keyword },
@@ -34,7 +33,7 @@ export const theme: LezerTheme = {
       ],
       color: typePurple,
     },
-    { tag: [t.modifier, t.atom, t.special(t.propertyName), t.definition(t.className)], color: fg },
+    { tag: [t.modifier, t.atom, t.special(t.propertyName)], color: fg },
     {
       tag: [
         t.operatorKeyword,
@@ -58,11 +57,12 @@ export const theme: LezerTheme = {
         t.attributeName,
         t.constant(t.className),
         t.macroName,
-        t.emphasis,
-        t.strong,
         t.deleted,
       ],
       color: pink,
     },
+    { tag: t.emphasis, color: pink, fontStyle: 'italic' },
+    { tag: t.strong, color: pink, fontWeight: 'bold' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
   ],
 }

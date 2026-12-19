@@ -14,8 +14,17 @@ interface DraculaPalette {
   red: string
 }
 
-export function createDraculaRules(palette: DraculaPalette): LezerThemeRule[] {
-  const { fg, comment, pink, purple, yellow, cyan, green, orange, red } = palette
+export function createDraculaRules({
+  fg,
+  comment,
+  pink,
+  purple,
+  yellow,
+  cyan,
+  green,
+  orange,
+  red,
+}: DraculaPalette): LezerThemeRule[] {
   return [
     { tag: t.comment, color: comment },
     {
@@ -57,6 +66,7 @@ export function createDraculaRules(palette: DraculaPalette): LezerThemeRule[] {
     { tag: t.heading, color: purple, fontWeight: 'bold' },
     { tag: [t.emphasis, t.quote], color: yellow, fontStyle: 'italic' },
     { tag: t.strong, color: orange, fontWeight: 'bold' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
     { tag: t.deleted, color: red },
     { tag: t.changed, color: orange },
     { tag: t.invalid, color: red, fontStyle: 'italic', textDecoration: 'underline' },

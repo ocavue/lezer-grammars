@@ -12,11 +12,21 @@ interface GithubLegacyPalette {
   orange: string
   purple: string
   green: string
-  lightRed: string
+  deleted: string
 }
 
-export function createGithubLegacyRules(palette: GithubLegacyPalette): LezerThemeRule[] {
-  const { fg, gray, red, literal, string, regexp, orange, purple, green, lightRed } = palette
+export function createGithubLegacyRules({
+  fg,
+  gray,
+  red,
+  literal,
+  string,
+  regexp,
+  orange,
+  purple,
+  green,
+  deleted,
+}: GithubLegacyPalette): LezerThemeRule[] {
   return [
     { tag: t.comment, color: gray },
     {
@@ -73,7 +83,7 @@ export function createGithubLegacyRules(palette: GithubLegacyPalette): LezerThem
     { tag: t.strong, fontWeight: 'bold' },
     { tag: t.link, color: regexp, textDecoration: 'underline' },
     { tag: t.strikethrough, textDecoration: 'line-through' },
-    { tag: t.deleted, color: lightRed },
-    { tag: t.invalid, color: lightRed, fontStyle: 'italic' },
+    { tag: t.deleted, color: deleted },
+    { tag: t.invalid, color: deleted, fontStyle: 'italic' },
   ]
 }

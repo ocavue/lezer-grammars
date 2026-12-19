@@ -10,15 +10,25 @@ interface GruvboxPalette {
   blue: string
   purple: string
   green: string
-  orangeOrange: string
+  fg4: string
   yellow: string
-  darkOrange: string
-  redRed: string
+  neutralOrange: string
+  neutralRed: string
 }
 
-export function createGruvboxRules(palette: GruvboxPalette): LezerThemeRule[] {
-  const { gray, red, orange, aqua, blue, purple, green, orangeOrange, yellow, darkOrange, redRed } =
-    palette
+export function createGruvboxRules({
+  gray,
+  red,
+  orange,
+  aqua,
+  blue,
+  purple,
+  green,
+  fg4,
+  yellow,
+  neutralOrange,
+  neutralRed,
+}: GruvboxPalette): LezerThemeRule[] {
   return [
     { tag: t.comment, color: gray, fontStyle: 'italic' },
     { tag: [t.keyword, t.logicOperator], color: red },
@@ -38,7 +48,7 @@ export function createGruvboxRules(palette: GruvboxPalette): LezerThemeRule[] {
     { tag: [t.self, t.angleBracket, t.variableName, t.propertyName], color: blue },
     { tag: [t.null, t.atom, t.literal, t.standard(t.variableName)], color: purple },
     { tag: [t.unit, t.string, t.inserted], color: green },
-    { tag: [t.derefOperator, t.punctuation, t.list, t.contentSeparator], color: orangeOrange },
+    { tag: [t.derefOperator, t.punctuation, t.list, t.contentSeparator], color: fg4 },
     { tag: [t.url, t.link], color: purple, textDecoration: 'underline' },
     {
       tag: [
@@ -57,7 +67,8 @@ export function createGruvboxRules(palette: GruvboxPalette): LezerThemeRule[] {
     { tag: t.annotation, color: blue, fontWeight: 'bold' },
     { tag: [t.heading, t.strong], color: orange, fontWeight: 'bold' },
     { tag: t.emphasis, fontStyle: 'italic' },
-    { tag: t.deleted, color: darkOrange },
-    { tag: t.invalid, color: redRed },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
+    { tag: t.deleted, color: neutralOrange },
+    { tag: t.invalid, color: neutralRed },
   ]
 }

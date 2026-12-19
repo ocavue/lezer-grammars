@@ -24,7 +24,7 @@ export const theme: LezerTheme = {
     func: '#8ba4b0',
     cyan: '#8ea4a2',
     macro: '#c4746e',
-    lightGreen: '#76946a',
+    inserted: '#76946a',
     deleted: '#c34043',
     changed: '#dca561',
     invalid: '#e82424',

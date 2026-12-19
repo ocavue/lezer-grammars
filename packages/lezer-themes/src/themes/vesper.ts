@@ -3,7 +3,6 @@ import { tags as t } from '@lezer/highlight'
 import type { LezerTheme } from '../types.ts'
 
 const fg = '#ffffff'
-const bg = '#101010'
 const comment = '#8b8b8b94'
 const keyword = '#a0a0a0'
 const orange = '#ffc799'
@@ -16,7 +15,7 @@ export const theme: LezerTheme = {
   displayName: 'Vesper',
   type: 'dark',
   fg,
-  bg,
+  bg: '#101010',
   rules: [
     { tag: t.comment, color: comment },
     {
@@ -61,6 +60,7 @@ export const theme: LezerTheme = {
     { tag: [t.url, t.link], color: orange, textDecoration: 'underline' },
     { tag: t.emphasis, fontStyle: 'italic' },
     { tag: t.strong, fontWeight: 'bold' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
     { tag: t.contentSeparator, color: contentSeparator, fontWeight: 'bold' },
     { tag: [t.deleted, t.invalid], color: red },
   ],

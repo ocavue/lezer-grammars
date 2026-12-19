@@ -3,7 +3,6 @@ import { tags as t } from '@lezer/highlight'
 import type { LezerTheme } from '../types.ts'
 
 const fg = '#24292e'
-const bg = '#ffffff'
 const gray = '#c2c3c5'
 const red = '#d32f2f'
 const blue = '#1976d2'
@@ -16,7 +15,7 @@ export const theme: LezerTheme = {
   displayName: 'Min Light',
   type: 'light',
   fg,
-  bg,
+  bg: '#ffffff',
   rules: [
     { tag: t.comment, color: gray },
     {
@@ -71,5 +70,6 @@ export const theme: LezerTheme = {
     { tag: [t.heading, t.strong], color: purple, fontWeight: 'bold' },
     { tag: t.emphasis, fontStyle: 'italic' },
     { tag: t.monospace, color: darkBlue },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
   ],
 }

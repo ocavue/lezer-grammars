@@ -23,7 +23,7 @@ export const theme: LezerTheme = {
     typeCyan: '#5da994',
     heading: '#4d9375',
     quote: '#5d99a9',
-    blue: '#79b8ff',
+    separator: '#79b8ff',
     inserted: '#85e89d',
     deleted: '#fdaeb7',
     changed: '#ffab70',

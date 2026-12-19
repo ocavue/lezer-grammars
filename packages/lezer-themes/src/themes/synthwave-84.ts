@@ -3,7 +3,6 @@ import { tags as t } from '@lezer/highlight'
 import type { LezerTheme } from '../types.ts'
 
 const fg = '#bbbbbb'
-const bg = '#262335'
 const blue = '#848bbd'
 const yellow = '#fede5d'
 const red = '#fe4450'
@@ -22,7 +21,7 @@ export const theme: LezerTheme = {
   displayName: "Synthwave '84",
   type: 'dark',
   fg,
-  bg,
+  bg: '#262335',
   rules: [
     { tag: t.comment, color: blue, fontStyle: 'italic' },
     {
@@ -68,7 +67,9 @@ export const theme: LezerTheme = {
     { tag: t.attributeName, color: yellow, fontStyle: 'italic' },
     { tag: [t.constant(t.className), t.link], color: orange },
     { tag: t.tagName, color: green },
+    { tag: t.emphasis, color: darkCyan, fontStyle: 'italic' },
     { tag: t.strong, color: darkCyan, fontWeight: 'bold' },
     { tag: t.quote, color: gray, fontStyle: 'italic' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
   ],
 }

@@ -3,21 +3,20 @@ import { tags as t } from '@lezer/highlight'
 import type { LezerTheme } from '../types.ts'
 
 const fg = '#b392f0'
-const bg = '#1f1f1f'
 const gray = '#6b737c'
 const red = '#f97583'
 const blue = '#79b8ff'
 const white = '#f8f8f8'
 const orange = '#ffab70'
 const lightRed = '#ff7a84'
-const darkBlue = '#9db1c5'
+const grayBlue = '#9db1c5'
 
 export const theme: LezerTheme = {
   name: 'min-dark',
   displayName: 'Min Dark',
   type: 'dark',
   fg,
-  bg,
+  bg: '#1f1f1f',
   rules: [
     { tag: t.comment, color: gray },
     {
@@ -46,6 +45,7 @@ export const theme: LezerTheme = {
     { tag: [t.string, t.regexp, t.url, t.tagName, t.link], color: orange },
     { tag: [t.heading, t.strong], color: lightRed, fontWeight: 'bold' },
     { tag: t.emphasis, fontStyle: 'italic' },
-    { tag: t.monospace, color: darkBlue },
+    { tag: t.monospace, color: grayBlue },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
   ],
 }

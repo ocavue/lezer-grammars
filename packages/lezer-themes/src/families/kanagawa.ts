@@ -17,33 +17,32 @@ interface KanagawaPalette {
   func: string
   cyan: string
   macro: string
-  lightGreen: string
+  inserted: string
   deleted: string
   changed: string
   invalid: string
 }
 
-export function createKanagawaRules(palette: KanagawaPalette): LezerThemeRule[] {
-  const {
-    fg,
-    gray,
-    purple,
-    moduleKeyword,
-    yellow,
-    self,
-    punctuation,
-    green,
-    regexp,
-    escape,
-    pink,
-    func,
-    cyan,
-    macro,
-    lightGreen,
-    deleted,
-    changed,
-    invalid,
-  } = palette
+export function createKanagawaRules({
+  fg,
+  gray,
+  purple,
+  moduleKeyword,
+  yellow,
+  self,
+  punctuation,
+  green,
+  regexp,
+  escape,
+  pink,
+  func,
+  cyan,
+  macro,
+  inserted,
+  deleted,
+  changed,
+  invalid,
+}: KanagawaPalette): LezerThemeRule[] {
   return [
     { tag: t.comment, color: gray },
     {
@@ -84,8 +83,9 @@ export function createKanagawaRules(palette: KanagawaPalette): LezerThemeRule[] 
     { tag: t.emphasis, color: macro, fontStyle: 'italic' },
     { tag: t.strong, fontWeight: 'bold' },
     { tag: t.quote, fontStyle: 'italic' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
     { tag: t.contentSeparator, color: punctuation, fontWeight: 'bold' },
-    { tag: t.inserted, color: lightGreen },
+    { tag: t.inserted, color: inserted },
     { tag: t.deleted, color: deleted },
     { tag: t.changed, color: changed },
     { tag: t.invalid, color: invalid },

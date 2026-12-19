@@ -16,8 +16,19 @@ interface CatppuccinPalette {
   subtext0: string
 }
 
-export function createCatppuccinRules(palette: CatppuccinPalette): LezerThemeRule[] {
-  const { fg, overlay2, mauve, red, teal, green, pink, peach, blue, yellow, subtext0 } = palette
+export function createCatppuccinRules({
+  fg,
+  overlay2,
+  mauve,
+  red,
+  teal,
+  green,
+  pink,
+  peach,
+  blue,
+  yellow,
+  subtext0,
+}: CatppuccinPalette): LezerThemeRule[] {
   return [
     { tag: t.comment, color: overlay2, fontStyle: 'italic' },
     {

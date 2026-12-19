@@ -15,9 +15,18 @@ interface HorizonPalette {
   quote: string
 }
 
-export function createHorizonRules(palette: HorizonPalette): LezerThemeRule[] {
-  const { fg, gray, purple, typeOrange, attribute, angleBracket, string, cyan, variable, quote } =
-    palette
+export function createHorizonRules({
+  fg,
+  gray,
+  purple,
+  typeOrange,
+  attribute,
+  angleBracket,
+  string,
+  cyan,
+  variable,
+  quote,
+}: HorizonPalette): LezerThemeRule[] {
   return [
     { tag: t.comment, color: gray, fontStyle: 'italic' },
     {
@@ -70,5 +79,6 @@ export function createHorizonRules(palette: HorizonPalette): LezerThemeRule[] {
     { tag: t.emphasis, color: cyan, fontStyle: 'italic' },
     { tag: t.strong, color: purple, fontWeight: 'bold' },
     { tag: t.quote, color: quote, fontStyle: 'italic' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
   ]
 }

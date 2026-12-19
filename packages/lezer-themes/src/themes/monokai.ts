@@ -3,7 +3,6 @@ import { tags as t } from '@lezer/highlight'
 import type { LezerTheme } from '../types.ts'
 
 const fg = '#f8f8f2'
-const bg = '#272822'
 const gray = '#88846f'
 const pink = '#f92672'
 const orange = '#fd971f'
@@ -18,7 +17,7 @@ export const theme: LezerTheme = {
   displayName: 'Monokai',
   type: 'dark',
   fg,
-  bg,
+  bg: '#272822',
   rules: [
     { tag: t.comment, color: gray },
     {
@@ -46,12 +45,13 @@ export const theme: LezerTheme = {
         t.function(t.punctuation),
         t.standard(t.typeName),
         t.annotation,
+        t.emphasis,
       ],
       color: cyan,
       fontStyle: 'italic',
     },
     { tag: [t.string, t.regexp, t.url, t.list, t.changed], color: yellow },
-    { tag: [t.color, t.standard(t.function(t.variableName)), t.emphasis], color: cyan },
+    { tag: [t.color, t.standard(t.function(t.variableName))], color: cyan },
     {
       tag: [
         t.function(t.variableName),

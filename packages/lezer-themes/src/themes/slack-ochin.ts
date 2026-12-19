@@ -3,7 +3,6 @@ import { tags as t } from '@lezer/highlight'
 import type { LezerTheme } from '../types.ts'
 
 const fg = '#002339'
-const bg = '#ffffff'
 const darkGreen = '#357b42'
 const purple = '#7b30d0'
 const cyan = '#0991b6'
@@ -30,7 +29,7 @@ export const theme: LezerTheme = {
   displayName: 'Slack Ochin',
   type: 'light',
   fg,
-  bg,
+  bg: '#ffffff',
   rules: [
     { tag: t.comment, color: darkGreen, fontStyle: 'italic' },
     { tag: [t.keyword, t.operator, t.processingInstruction], color: purple },
@@ -76,6 +75,7 @@ export const theme: LezerTheme = {
     { tag: t.strong, color: strong, fontWeight: 'bold' },
     { tag: t.quote, color: darkPurple },
     { tag: t.list, color: list },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
     {
       tag: t.invalid,
       color: list,

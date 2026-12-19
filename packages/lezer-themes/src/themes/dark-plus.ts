@@ -3,7 +3,6 @@ import { tags as t } from '@lezer/highlight'
 import type { LezerTheme } from '../types.ts'
 
 const fg = '#d4d4d4'
-const bg = '#1e1e1e'
 const darkGreen = '#6a9955'
 const keyword = '#569cd6'
 const pink = '#c586c0'
@@ -24,7 +23,7 @@ export const theme: LezerTheme = {
   displayName: 'Dark Plus',
   type: 'dark',
   fg,
-  bg,
+  bg: '#1e1e1e',
   rules: [
     { tag: t.comment, color: darkGreen },
     {

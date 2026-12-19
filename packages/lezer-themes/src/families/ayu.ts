@@ -17,33 +17,32 @@ interface AyuPalette {
   builtin: string
   typeBlue: string
   annotation: string
-  darkGreen: string
+  inserted: string
   deleted: string
   changed: string
   invalid: string
 }
 
-export function createAyuRules(palette: AyuPalette): LezerThemeRule[] {
-  const {
-    fg,
-    gray,
-    keyword,
-    operator,
-    tag,
-    purple,
-    lightGray,
-    angleBracket,
-    green,
-    cyan,
-    func,
-    builtin,
-    typeBlue,
-    annotation,
-    darkGreen,
-    deleted,
-    changed,
-    invalid,
-  } = palette
+export function createAyuRules({
+  fg,
+  gray,
+  keyword,
+  operator,
+  tag,
+  purple,
+  lightGray,
+  angleBracket,
+  green,
+  cyan,
+  func,
+  builtin,
+  typeBlue,
+  annotation,
+  inserted,
+  deleted,
+  changed,
+  invalid,
+}: AyuPalette): LezerThemeRule[] {
   return [
     { tag: t.comment, color: gray, fontStyle: 'italic' },
     {
@@ -84,8 +83,9 @@ export function createAyuRules(palette: AyuPalette): LezerThemeRule[] {
     { tag: t.emphasis, color: builtin, fontStyle: 'italic' },
     { tag: t.strong, color: builtin, fontWeight: 'bold' },
     { tag: t.quote, color: cyan, fontStyle: 'italic' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
     { tag: t.contentSeparator, color: gray, fontWeight: 'bold' },
-    { tag: t.inserted, color: darkGreen },
+    { tag: t.inserted, color: inserted },
     { tag: t.deleted, color: deleted },
     { tag: t.changed, color: changed },
     { tag: t.invalid, color: invalid },

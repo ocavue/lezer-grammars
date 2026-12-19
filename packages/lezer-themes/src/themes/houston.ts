@@ -3,7 +3,6 @@ import { tags as t } from '@lezer/highlight'
 import type { LezerTheme } from '../types.ts'
 
 const fg = '#eef0f9'
-const bg = '#17191e'
 const comment = '#eef0f98f'
 const keyword = '#54b9ff'
 const typeBlue = '#acafff'
@@ -17,7 +16,7 @@ export const theme: LezerTheme = {
   displayName: 'Houston',
   type: 'dark',
   fg,
-  bg,
+  bg: '#17191e',
   rules: [
     { tag: t.comment, color: comment, fontStyle: 'italic' },
     {
@@ -32,7 +31,6 @@ export const theme: LezerTheme = {
         t.tagName,
         t.annotation,
         t.processingInstruction,
-        t.emphasis,
       ],
       color: keyword,
     },
@@ -60,7 +58,7 @@ export const theme: LezerTheme = {
       ],
       color: typeBlue,
     },
-    { tag: [t.null, t.atom, t.literal, t.strong, t.monospace, t.inserted], color: orange },
+    { tag: [t.null, t.atom, t.literal, t.monospace, t.inserted], color: orange },
     {
       tag: [
         t.unit,
@@ -85,6 +83,9 @@ export const theme: LezerTheme = {
       ],
       color: darkCyan,
     },
+    { tag: t.emphasis, color: keyword, fontStyle: 'italic' },
+    { tag: t.strong, color: orange, fontWeight: 'bold' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
     { tag: t.invalid, color: white },
   ],
 }

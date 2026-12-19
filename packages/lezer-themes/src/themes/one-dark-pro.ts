@@ -3,11 +3,10 @@ import { tags as t } from '@lezer/highlight'
 import type { LezerTheme } from '../types.ts'
 
 const fg = '#abb2bf'
-const bg = '#282c34'
 const gray = '#7f848e'
 const purple = '#c678dd'
-const orange = '#e5c07b'
-const darkOrange = '#d19a66'
+const yellow = '#e5c07b'
+const orange = '#d19a66'
 const red = '#e06c75'
 const cyan = '#56b6c2'
 const green = '#98c379'
@@ -19,7 +18,7 @@ export const theme: LezerTheme = {
   displayName: 'One Dark Pro',
   type: 'dark',
   fg,
-  bg,
+  bg: '#282c34',
   rules: [
     { tag: t.comment, color: gray, fontStyle: 'italic' },
     {
@@ -31,7 +30,6 @@ export const theme: LezerTheme = {
         t.standard(t.typeName),
         t.annotation,
         t.processingInstruction,
-        t.emphasis,
       ],
       color: purple,
     },
@@ -46,9 +44,9 @@ export const theme: LezerTheme = {
         t.className,
         t.namespace,
       ],
-      color: orange,
+      color: yellow,
     },
-    { tag: [t.null, t.atom, t.literal, t.attributeName, t.strong], color: darkOrange },
+    { tag: [t.null, t.atom, t.literal, t.attributeName], color: orange },
     {
       tag: [
         t.unit,
@@ -90,6 +88,9 @@ export const theme: LezerTheme = {
       ],
       color: blue,
     },
+    { tag: t.emphasis, color: purple, fontStyle: 'italic' },
+    { tag: t.strong, color: orange, fontWeight: 'bold' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
     { tag: t.invalid, color: white },
   ],
 }

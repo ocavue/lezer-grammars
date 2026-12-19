@@ -3,7 +3,6 @@ import { tags as t } from '@lezer/highlight'
 import type { LezerTheme } from '../types.ts'
 
 const fg = '#403f53'
-const bg = '#fbfbfb'
 const comment = '#989fb1'
 const purple = '#994cc3'
 const cyan = '#0c969b'
@@ -24,7 +23,7 @@ export const theme: LezerTheme = {
   displayName: 'Night Owl Light',
   type: 'light',
   fg,
-  bg,
+  bg: '#fbfbfb',
   rules: [
     { tag: t.comment, color: comment, fontStyle: 'italic' },
     {
@@ -107,6 +106,7 @@ export const theme: LezerTheme = {
     { tag: [t.className, t.list], color: black },
     { tag: t.strong, color: variable, fontWeight: 'bold' },
     { tag: t.quote, color: quote, fontStyle: 'italic' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
     { tag: t.deleted, color: deleted, fontStyle: 'italic' },
     { tag: t.changed, color: changed, fontStyle: 'italic' },
   ],

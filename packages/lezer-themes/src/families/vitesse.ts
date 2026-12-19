@@ -18,34 +18,33 @@ interface VitessePalette {
   typeCyan: string
   heading: string
   quote: string
-  blue: string
+  separator: string
   inserted: string
   deleted: string
   changed: string
 }
 
-export function createVitesseRules(palette: VitessePalette): LezerThemeRule[] {
-  const {
-    comment,
-    keyword,
-    operator,
-    literal,
-    punctuation,
-    string,
-    regexp,
-    number,
-    url,
-    variable,
-    yellow,
-    func,
-    typeCyan,
-    heading,
-    quote,
-    blue,
-    inserted,
-    deleted,
-    changed,
-  } = palette
+export function createVitesseRules({
+  comment,
+  keyword,
+  operator,
+  literal,
+  punctuation,
+  string,
+  regexp,
+  number,
+  url,
+  variable,
+  yellow,
+  func,
+  typeCyan,
+  heading,
+  quote,
+  separator,
+  inserted,
+  deleted,
+  changed,
+}: VitessePalette): LezerThemeRule[] {
   return [
     { tag: t.comment, color: comment },
     {
@@ -100,7 +99,8 @@ export function createVitesseRules(palette: VitessePalette): LezerThemeRule[] {
     { tag: t.strong, fontWeight: 'bold' },
     { tag: t.quote, color: quote },
     { tag: t.monospace, color: heading },
-    { tag: t.contentSeparator, color: blue, fontWeight: 'bold' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
+    { tag: t.contentSeparator, color: separator, fontWeight: 'bold' },
     { tag: t.inserted, color: inserted },
     { tag: t.deleted, color: deleted },
     { tag: t.changed, color: changed },

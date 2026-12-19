@@ -6,26 +6,35 @@ interface EverforestPalette {
   fg: string
   gray: string
   red: string
-  cyan: string
-  lightGreen: string
+  blue: string
+  aqua: string
   orange: string
-  pink: string
+  purple: string
   green: string
-  darkOrange: string
+  yellow: string
 }
 
-export function createEverforestRules(palette: EverforestPalette): LezerThemeRule[] {
-  const { fg, gray, red, cyan, lightGreen, orange, pink, green, darkOrange } = palette
+export function createEverforestRules({
+  fg,
+  gray,
+  red,
+  blue,
+  aqua,
+  orange,
+  purple,
+  green,
+  yellow,
+}: EverforestPalette): LezerThemeRule[] {
   return [
     { tag: t.comment, color: gray, fontStyle: 'italic' },
     { tag: [t.keyword, t.function(t.operator), t.function(t.punctuation), t.deleted], color: red },
-    { tag: [t.definitionKeyword, t.typeName, t.definition(t.className)], color: cyan },
+    { tag: [t.definitionKeyword, t.typeName, t.definition(t.className)], color: blue },
     {
       tag: [t.moduleKeyword, t.namespace, t.labelName, t.annotation, t.processingInstruction],
-      color: lightGreen,
+      color: aqua,
     },
     { tag: [t.modifier, t.operatorKeyword, t.unit, t.operator, t.tagName], color: orange },
-    { tag: [t.self, t.null, t.atom, t.number, t.bool, t.color, t.link], color: pink },
+    { tag: [t.self, t.null, t.atom, t.number, t.bool, t.color, t.link], color: purple },
     { tag: t.derefOperator, color: fg },
     {
       tag: [
@@ -39,9 +48,10 @@ export function createEverforestRules(palette: EverforestPalette): LezerThemeRul
       ],
       color: green,
     },
-    { tag: [t.string, t.regexp, t.attributeName, t.className], color: darkOrange },
+    { tag: [t.string, t.regexp, t.attributeName, t.className], color: yellow },
     { tag: t.url, color: green, textDecoration: 'underline' },
     { tag: t.emphasis, fontStyle: 'italic' },
     { tag: t.strong, fontWeight: 'bold' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
   ]
 }

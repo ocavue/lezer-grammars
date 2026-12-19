@@ -24,7 +24,7 @@ export const theme: LezerTheme = {
     builtin: '#f07171',
     typeBlue: '#22a4e6',
     annotation: '#e59645',
-    darkGreen: '#6cbf43',
+    inserted: '#6cbf43',
     deleted: '#ff7383',
     changed: '#478acc',
     invalid: '#e65050',

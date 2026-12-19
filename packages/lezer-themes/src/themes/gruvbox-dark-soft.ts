@@ -15,9 +15,9 @@ export const theme: LezerTheme = {
     blue: '#83a598',
     purple: '#d3869b',
     green: '#b8bb26',
-    orangeOrange: '#a89984',
+    fg4: '#a89984',
     yellow: '#fabd2f',
-    darkOrange: '#d65d0e',
-    redRed: '#cc241d',
+    neutralOrange: '#d65d0e',
+    neutralRed: '#cc241d',
   }),
 }

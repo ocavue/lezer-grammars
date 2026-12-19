@@ -3,7 +3,6 @@ import { tags as t } from '@lezer/highlight'
 import type { LezerTheme } from '../types.ts'
 
 const fg = '#d5ced9'
-const bg = '#23262e'
 const gray = '#a0a1a7cc'
 const purple = '#c74ded'
 const red = '#ee5d43'
@@ -20,7 +19,7 @@ export const theme: LezerTheme = {
   displayName: 'Andromeeda',
   type: 'dark',
   fg,
-  bg,
+  bg: '#23262e',
   rules: [
     { tag: t.comment, color: gray },
     {
@@ -32,7 +31,6 @@ export const theme: LezerTheme = {
         t.standard(t.typeName),
         t.annotation,
         t.processingInstruction,
-        t.emphasis,
       ],
       color: purple,
     },
@@ -41,25 +39,27 @@ export const theme: LezerTheme = {
       color: red,
     },
     { tag: [t.self, t.variableName, t.propertyName], color: cyan },
-    { tag: [t.derefOperator, t.definition(t.className)], color: fg },
+    { tag: t.derefOperator, color: fg },
     { tag: [t.special(t.brace), t.labelName, t.tagName], color: pink },
     { tag: [t.string, t.monospace, t.inserted], color: green },
     { tag: [t.regexp, t.changed], color: blue },
-    { tag: [t.number, t.strong], color: orange },
+    { tag: t.number, color: orange },
     {
       tag: [
         t.function(t.variableName),
         t.function(t.propertyName),
         t.attributeName,
         t.typeName,
-        t.constant(t.className),
+        t.className,
         t.namespace,
         t.macroName,
         t.list,
       ],
       color: yellow,
     },
-    { tag: t.className, color: yellow, textDecoration: 'underline' },
     { tag: t.heading, color: darkPink },
+    { tag: t.emphasis, color: purple, fontStyle: 'italic' },
+    { tag: t.strong, color: orange, fontWeight: 'bold' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
   ],
 }

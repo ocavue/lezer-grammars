@@ -95,6 +95,12 @@ describe('lezer-themes', () => {
       expect(plain).toEqual(PLAIN_REQUIRED_TAGS[theme.name] ?? [])
     })
 
+    it('styles emphasis, strong, and strikethrough text', () => {
+      expect(findRule(theme, t.emphasis)?.fontStyle).toBe('italic')
+      expect(findRule(theme, t.strong)?.fontWeight).toBe('bold')
+      expect(findRule(theme, t.strikethrough)?.textDecoration).toBe('line-through')
+    })
+
     it('uses different colors for comments, strings, and keywords', () => {
       const colors = [t.comment, t.string, t.keyword].map((tag) => findColor(theme, tag))
       expect(new Set(colors).size).toBe(3)
