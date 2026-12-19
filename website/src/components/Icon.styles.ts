@@ -13,8 +13,9 @@ export const iconStyles = stylex.create({
     width: space.lg,
     height: space.lg,
   },
-  text: {
+  superscript: {
     width: '0.7em',
     height: '0.7em',
+    translate: '0 -0.2em',
   },
 })
