@@ -2,6 +2,7 @@
 import * as stylex from '@stylexjs/stylex'
 
 import type { LezerTheme } from 'lezer-themes'
+import TextLink from '../../components/TextLink.astro'
 import Layout from '../../layouts/Layout.astro'
 import { collectSwatches, gallerySamples, renderThemed, themes } from '../../lib/themes.ts'
 import { themesStyles as styles } from '../../styles/pages/themes.styles.ts'
@@ -41,15 +42,9 @@ const samples = gallerySamples.map(({ language, text, tree }) => ({
     <header {...stylex.props(styles.head)}>
       <h1 {...stylex.props(styles.title)}>{theme.displayName}</h1>
       <nav aria-label="Themes" {...stylex.props(styles.pager)}>
-        <a href={`/themes/${previous.name}/`} {...stylex.props(styles.link, focus.outer)}>
-          ← {previous.displayName}
-        </a>
-        <a href="/themes/" {...stylex.props(styles.link, focus.outer)}>
-          All themes
-        </a>
-        <a href={`/themes/${next.name}/`} {...stylex.props(styles.link, focus.outer)}>
-          {next.displayName} →
-        </a>
+        <TextLink href={`/themes/${previous.name}/`}>← {previous.displayName}</TextLink>
+        <TextLink href="/themes/">All themes</TextLink>
+        <TextLink href={`/themes/${next.name}/`}>{next.displayName} →</TextLink>
       </nav>
     </header>
     <p {...stylex.props(styles.text)}>

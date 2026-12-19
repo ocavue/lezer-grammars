@@ -2,18 +2,15 @@
 import * as stylex from '@stylexjs/stylex'
 
 import Layout from '../../layouts/Layout.astro'
-import { findLanguage } from '../../lib/languages.ts'
-import { renderThemed, themes } from '../../lib/themes.ts'
+import { createSample, renderThemed, themes } from '../../lib/themes.ts'
 import { themesStyles as styles } from '../../styles/pages/themes.styles.ts'
 import { focus } from '../../styles/shared.ts'
 
 const PREVIEW_LINES = 12
 
-const language = findLanguage('javascript')!
-const preview = language.samples[0].text.split('\n', PREVIEW_LINES).join('\n')
-const tree = language.parser.parse(preview)
+const { text, tree } = createSample('javascript', PREVIEW_LINES)
 
-const cards = themes.map((theme) => ({ theme, html: renderThemed(preview, tree, theme) }))
+const cards = themes.map((theme) => ({ theme, html: renderThemed(text, tree, theme) }))
 ---
 
 <Layout

@@ -31,32 +31,34 @@ const GALLERY_LANGUAGE_IDS = [
   'diff',
 ]
 
-const SAMPLE_LINES = 40
-
-export const gallerySamples = GALLERY_LANGUAGE_IDS.map((id) => {
+export function createSample(id: string, lines: number) {
   const language = findLanguage(id)
   if (!language) {
     throw new Error(`The theme gallery needs grammars/${id}`)
   }
-  const text = language.samples[0].text.split('\n', SAMPLE_LINES).join('\n')
+  const text = language.samples[0].text.split('\n', lines).join('\n')
   return { language, text, tree: language.parser.parse(text) }
-})
+}
+
+const SAMPLE_LINES = 40
+
+export const gallerySamples = GALLERY_LANGUAGE_IDS.map((id) => createSample(id, SAMPLE_LINES))
 
 function toCSS(rule: LezerThemeRule): string {
-  const declarations: string[] = []
+  let css = ''
   if (rule.color) {
-    declarations.push(`color:${rule.color}`)
+    css += `color:${rule.color};`
   }
   if (rule.fontStyle) {
-    declarations.push(`font-style:${rule.fontStyle}`)
+    css += `font-style:${rule.fontStyle};`
   }
   if (rule.fontWeight) {
-    declarations.push(`font-weight:${rule.fontWeight}`)
+    css += `font-weight:${rule.fontWeight};`
   }
   if (rule.textDecoration) {
-    declarations.push(`text-decoration:${rule.textDecoration}`)
+    css += `text-decoration:${rule.textDecoration};`
   }
-  return declarations.join(';')
+  return css
 }
 
 export function renderThemed(text: string, tree: Tree, theme: LezerTheme): string {
@@ -67,7 +69,7 @@ export function renderThemed(text: string, tree: Tree, theme: LezerTheme): strin
   let position = 0
   highlightTree(tree, highlighter, (from, to, css) => {
     html += escapeHTML(text.slice(position, from))
-    html += `<span style="${css.replaceAll(' ', ';')}">${escapeHTML(text.slice(from, to))}</span>`
+    html += `<span style="${css}">${escapeHTML(text.slice(from, to))}</span>`
     position = to
   })
   return html + escapeHTML(text.slice(position))

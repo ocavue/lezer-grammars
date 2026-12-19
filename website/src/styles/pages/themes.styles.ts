@@ -47,13 +47,6 @@ export const themesStyles = stylex.create({
     flexWrap: 'wrap',
     gap: space.lg,
   },
-  link: {
-    color: colors.accent,
-    textDecorationLine: {
-      default: 'none',
-      ':hover': 'underline',
-    },
-  },
   grid: {
     display: 'grid',
     gridTemplateColumns: CARD_COLUMNS,
@@ -131,7 +124,7 @@ export const themesStyles = stylex.create({
   },
   samples: {
     display: 'grid',
-    gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, 34rem), 1fr))`,
+    gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 34rem), 1fr))',
     gap: space.lg,
   },
   sample: {
