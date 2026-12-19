@@ -31,6 +31,8 @@ const GALLERY_LANGUAGE_IDS = [
   'diff',
 ]
 
+const SAMPLE_LINES = 40
+
 export function createSample(id: string, lines: number) {
   const language = findLanguage(id)
   if (!language) {
@@ -39,8 +41,6 @@ export function createSample(id: string, lines: number) {
   const text = language.samples[0].text.split('\n', lines).join('\n')
   return { language, text, tree: language.parser.parse(text) }
 }
-
-const SAMPLE_LINES = 40
 
 export const gallerySamples = GALLERY_LANGUAGE_IDS.map((id) => createSample(id, SAMPLE_LINES))
 
@@ -93,9 +93,9 @@ function getContrast(color: string, background: string): number {
   const back = parseChannels(background)
   const [r, g, b, alpha] = parseChannels(color)
   const blended = [r, g, b].map((value, index) => value * alpha + back[index] * (1 - alpha))
-  const lighter = Math.max(getRelativeLuminance(blended), getRelativeLuminance(back))
-  const darker = Math.min(getRelativeLuminance(blended), getRelativeLuminance(back))
-  return (lighter + 0.05) / (darker + 0.05)
+  const front = getRelativeLuminance(blended)
+  const behind = getRelativeLuminance(back)
+  return (Math.max(front, behind) + 0.05) / (Math.min(front, behind) + 0.05)
 }
 
 export interface Swatch {

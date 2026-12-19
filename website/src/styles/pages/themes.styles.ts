@@ -116,12 +116,6 @@ export const themesStyles = stylex.create({
   swatchColor: {
     fontWeight: fontWeights.semibold,
   },
-  swatchTags: {
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    opacity: 0.7,
-  },
   samples: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 34rem), 1fr))',
