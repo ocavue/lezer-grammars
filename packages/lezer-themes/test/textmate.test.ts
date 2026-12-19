@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { fromTextMateTheme } from '../src/textmate.ts'
+import { fromTextMateTheme } from '../scripts/textmate.ts'
 import { FontStyle } from '../src/types.ts'
 
 describe('fromTextMateTheme', () => {

@@ -6,7 +6,4 @@ export {
   type LezerTagName,
   type LezerTheme,
   type LezerTokenStyle,
-  type RawTextMateTheme,
-  type RawTextMateTokenColor,
-  type RawTextMateTokenSetting,
 } from './types.ts'

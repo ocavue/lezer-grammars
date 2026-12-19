@@ -4,8 +4,9 @@ import { fileURLToPath } from 'node:url'
 
 import { themes as allTmThemes, type ThemeInfo } from 'tm-themes'
 
-import { fromTextMateTheme } from '../src/textmate.ts'
-import type { LezerTheme, RawTextMateTheme } from '../src/types.ts'
+import type { LezerTheme } from '../src/types.ts'
+
+import { fromTextMateTheme, type RawTextMateTheme } from './textmate.ts'
 
 const ALLOWED_LICENSES = new Set(['MIT', 'Apache-2.0'])
 const EXCLUDED_THEMES = new Set(['aurora-x'])
@@ -134,21 +135,17 @@ function updatePackageJsonExports(entries: readonly ThemeMetaEntry[], pkgJsonPat
     [key: string]: unknown
   }
 
-  const devSubpaths: Array<[string, string]> = [
-    ['./textmate', './src/textmate.ts'],
-    ...entries.map((entry): [string, string] => [`./${entry.id}`, `./src/themes/${entry.id}.ts`]),
-  ]
-  devSubpaths.sort(([a], [b]) => a.localeCompare(b))
+  const devSubpaths: Array<[string, string]> = entries
+    .map((entry): [string, string] => [`./${entry.id}`, `./src/themes/${entry.id}.ts`])
+    .toSorted(([a], [b]) => a.localeCompare(b))
   pkgJson.exports = Object.fromEntries([['.', './src/index.ts'], ...devSubpaths])
 
-  const publishSubpaths: Array<[string, { types: string; default: string }]> = [
-    ['./textmate', { types: './dist/textmate.d.mts', default: './dist/textmate.mjs' }],
-    ...entries.map((entry): [string, { types: string; default: string }] => [
+  const publishSubpaths: Array<[string, { types: string; default: string }]> = entries
+    .map((entry): [string, { types: string; default: string }] => [
       `./${entry.id}`,
       { types: `./dist/themes/${entry.id}.d.mts`, default: `./dist/themes/${entry.id}.mjs` },
-    ]),
-  ]
-  publishSubpaths.sort(([a], [b]) => a.localeCompare(b))
+    ])
+    .toSorted(([a], [b]) => a.localeCompare(b))
   pkgJson.publishConfig = {
     access: 'public',
     exports: Object.fromEntries([

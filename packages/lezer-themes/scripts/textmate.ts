@@ -1,13 +1,35 @@
-import { TAG_MAPPING_SPECS } from './tag-map.ts'
 import {
   FontStyle,
   type FontStyleValue,
   type LezerTagName,
   type LezerTheme,
   type LezerTokenStyle,
-  type RawTextMateTheme,
-  type RawTextMateTokenColor,
-} from './types.ts'
+} from '../src/types.ts'
+
+import { TAG_MAPPING_SPECS } from './tag-map.ts'
+
+interface RawTextMateTokenSetting {
+  foreground?: string
+  background?: string
+  fontStyle?: string
+}
+
+interface RawTextMateTokenColor {
+  name?: string
+  scope?: string | readonly string[]
+  settings?: RawTextMateTokenSetting
+}
+
+export interface RawTextMateTheme {
+  name?: string
+  displayName?: string
+  type?: string
+  fg?: string
+  bg?: string
+  colors?: Record<string, string | undefined>
+  tokenColors?: readonly RawTextMateTokenColor[]
+  settings?: readonly RawTextMateTokenColor[]
+}
 
 const VSCODE_FALLBACK_EDITOR_FG = { light: '#333333', dark: '#bbbbbb' } as const
 const VSCODE_FALLBACK_EDITOR_BG = { light: '#fffffe', dark: '#1e1e1e' } as const

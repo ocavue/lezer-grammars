@@ -126,26 +126,3 @@ export interface BundledThemeInfo<Name extends string = string> {
   displayName: string
   type: 'light' | 'dark'
 }
-
-export interface RawTextMateTokenSetting {
-  foreground?: string
-  background?: string
-  fontStyle?: string
-}
-
-export interface RawTextMateTokenColor {
-  name?: string
-  scope?: string | readonly string[]
-  settings?: RawTextMateTokenSetting
-}
-
-export interface RawTextMateTheme {
-  name?: string
-  displayName?: string
-  type?: string
-  fg?: string
-  bg?: string
-  colors?: Record<string, string | undefined>
-  tokenColors?: readonly RawTextMateTokenColor[]
-  settings?: readonly RawTextMateTokenColor[]
-}

@@ -1,4 +1,4 @@
-import type { LezerTagName } from './types.ts'
+import type { LezerTagName } from '../src/types.ts'
 
 export interface TagMappingSpec {
   tag: LezerTagName
