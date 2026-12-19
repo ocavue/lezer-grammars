@@ -54,7 +54,7 @@ const highlightPlugin = createHighlightPlugin({
 
 ## Credits
 
-A re-export of [`@lezer/markdown`](https://www.npmjs.com/package/@lezer/markdown). MIT, © Marijn Haverbeke and others.
+The parser of [`@lezer/markdown`](https://www.npmjs.com/package/@lezer/markdown) with its `GFM` extension. MIT, © Marijn Haverbeke and others.
 
 ## License
 
