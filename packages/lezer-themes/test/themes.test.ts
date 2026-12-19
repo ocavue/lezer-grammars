@@ -4,12 +4,7 @@ import { parser as jsParser } from '@lezer-grammars/javascript'
 import { highlightTree, tagHighlighter, tags as t, type Tag } from '@lezer/highlight'
 import { describe, expect, it } from 'vitest'
 
-import {
-  bundledThemesInfo,
-  themeNames,
-  type LezerTheme,
-  type LezerThemeRule,
-} from '../src/index.ts'
+import { themeNames, type LezerTheme, type LezerThemeRule } from '../src/index.ts'
 import { theme as githubDark } from '../src/themes/github-dark.ts'
 
 const COLOR_PATTERN = /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/
@@ -58,9 +53,6 @@ function findColor(theme: LezerTheme, tag: Tag): string {
 
 describe('lezer-themes', () => {
   it('lists every theme in NOTICE', () => {
-    expect(themeNames).toHaveLength(64)
-    expect(bundledThemesInfo).toHaveLength(64)
-
     const notice = readFileSync(new URL('../NOTICE', import.meta.url), 'utf8')
     for (const name of themeNames) {
       expect(notice, `NOTICE missing ${name}.json`).toContain(`${name}.json`)

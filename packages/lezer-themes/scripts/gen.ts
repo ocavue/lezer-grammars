@@ -5,15 +5,17 @@ import { pathToFileURL } from 'node:url'
 import type { BundledThemeInfo, LezerTheme } from '../src/types.ts'
 
 async function loadThemes(themesDir: string): Promise<BundledThemeInfo[]> {
-  const files = readdirSync(themesDir)
+  const ids = readdirSync(themesDir)
     .filter((file) => file.endsWith('.ts'))
+    .map((file) => file.slice(0, -'.ts'.length))
     .toSorted()
   const entries: BundledThemeInfo[] = []
-  for (const file of files) {
-    const id = file.slice(0, -'.ts'.length)
-    const mod = (await import(pathToFileURL(join(themesDir, file)).href)) as { theme: LezerTheme }
+  for (const id of ids) {
+    const mod = (await import(pathToFileURL(join(themesDir, `${id}.ts`)).href)) as {
+      theme: LezerTheme
+    }
     if (mod.theme.name !== id) {
-      throw new Error(`Theme in ${file} is named "${mod.theme.name}". Expected "${id}".`)
+      throw new Error(`Theme in ${id}.ts is named "${mod.theme.name}". Expected "${id}".`)
     }
     entries.push({ id, displayName: mod.theme.displayName, type: mod.theme.type })
   }
@@ -42,14 +44,7 @@ function generateThemesMetaFile(entries: readonly BundledThemeInfo[], outPath: s
 }
 
 function updatePackageJsonExports(entries: readonly BundledThemeInfo[], pkgJsonPath: string): void {
-  const pkgJson = JSON.parse(readFileSync(pkgJsonPath, 'utf8')) as {
-    exports?: Record<string, string>
-    publishConfig?: {
-      access?: string
-      exports?: Record<string, string>
-    }
-    [key: string]: unknown
-  }
+  const pkgJson = JSON.parse(readFileSync(pkgJsonPath, 'utf8')) as Record<string, unknown>
 
   const devSubpaths = entries.map((entry): [string, string] => [
     `./${entry.id}`,
