@@ -20,6 +20,7 @@ export const layoutStyles = stylex.create({
     textSizeAdjust: '100%',
     WebkitFontSmoothing: 'antialiased',
     scrollPaddingTop: `calc(${sizes.header} + ${space.lg})`,
+    overflowY: 'scroll',
     accentColor: colors.accent,
   },
   body: {
