@@ -37,6 +37,12 @@ describe('generated lezer-themes', () => {
     expect(themeNames).toHaveLength(64)
     expect(bundledThemesInfo).toHaveLength(64)
     expect(themeNames).not.toContain('aurora-x')
+
+    const notice = readFileSync(new URL('../NOTICE', import.meta.url), 'utf8')
+    expect(notice).not.toContain('aurora-x.json')
+    for (const name of themeNames) {
+      expect(notice, `NOTICE missing ${name}.json`).toContain(`${name}.json`)
+    }
   })
 
   it('matches fromTextMateTheme runtime output and keeps total bundle size compact', async () => {

@@ -90,11 +90,15 @@ const noticeHeader = noticeParts[0].replaceAll('tm-themes', 'lezer-themes')
 const allowedNames = new Set(included.map((item) => item.name))
 const keptSections = noticeParts.slice(1).filter((section) => {
   const firstLine = section.split('\n', 1)[0] ?? ''
-  const match = /^Files:\s+(\S+)\.json\s*$/.exec(firstLine)
-  if (!match) {
+  if (!firstLine.startsWith('Files:')) {
     return false
   }
-  return allowedNames.has(match[1])
+  const files = firstLine
+    .slice('Files:'.length)
+    .split(',')
+    .map((item) => item.trim().replace(/\.json$/, ''))
+    .filter(Boolean)
+  return files.length > 0 && files.every((name) => allowedNames.has(name))
 })
 const filteredNotice = [noticeHeader, ...keptSections].join(`\n${noticeSeparator}\n`)
 writeFileSync(join(pkgDir, 'NOTICE'), filteredNotice, 'utf8')
