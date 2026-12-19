@@ -9,32 +9,14 @@ export const theme: LezerTheme = {
     "comment": {
       "color": "#6b737c"
     },
-    "constant(variableName)": {
-      "color": "#79b8ff"
+    "keyword": {
+      "color": "#f97583"
     },
-    "standard(variableName)": {
-      "color": "#79b8ff"
-    },
-    "special(variableName)": {
-      "color": "#79b8ff"
-    },
-    "standard(function(variableName))": {
-      "color": "#b392f0"
-    },
-    "standard(typeName)": {
-      "color": "#79b8ff"
-    },
-    "tagName": {
-      "color": "#ffab70"
+    "operator": {
+      "color": "#f97583"
     },
     "propertyName": {
       "color": "#79b8ff"
-    },
-    "function(propertyName)": {
-      "color": "#b392f0"
-    },
-    "attributeName": {
-      "color": "#b392f0"
     },
     "labelName": {
       "color": "#ffab70"
@@ -57,9 +39,6 @@ export const theme: LezerTheme = {
     "url": {
       "color": "#ffab70"
     },
-    "keyword": {
-      "color": "#f97583"
-    },
     "self": {
       "color": "#79b8ff"
     },
@@ -72,17 +51,11 @@ export const theme: LezerTheme = {
     "unit": {
       "color": "#f8f8f8"
     },
-    "operator": {
-      "color": "#f97583"
-    },
     "derefOperator": {
       "color": "#b392f0"
     },
     "separator": {
       "color": "#bbbbbb"
-    },
-    "special(brace)": {
-      "color": "#f97583"
     },
     "emphasis": {
       "fontStyle": 1
@@ -102,6 +75,33 @@ export const theme: LezerTheme = {
     },
     "processingInstruction": {
       "color": "#f97583"
+    },
+    "tagName": {
+      "color": "#ffab70"
+    },
+    "attributeName": {
+      "color": "#b392f0"
+    },
+    "constant(variableName)": {
+      "color": "#79b8ff"
+    },
+    "standard(variableName)": {
+      "color": "#79b8ff"
+    },
+    "special(variableName)": {
+      "color": "#79b8ff"
+    },
+    "standard(typeName)": {
+      "color": "#79b8ff"
+    },
+    "function(propertyName)": {
+      "color": "#b392f0"
+    },
+    "special(brace)": {
+      "color": "#f97583"
+    },
+    "standard(function(variableName))": {
+      "color": "#b392f0"
     }
   },
   "displayName": "Min Dark"

@@ -9,26 +9,26 @@ export const theme: LezerTheme = {
     "comment": {
       "color": "#8b8b8b94"
     },
-    "standard(variableName)": {
+    "keyword": {
       "color": "#A0A0A0"
     },
-    "special(variableName)": {
+    "operator": {
       "color": "#A0A0A0"
     },
-    "function(variableName)": {
-      "color": "#FFC799"
+    "inserted": {
+      "color": "#99FFE4"
+    },
+    "deleted": {
+      "color": "#FF8080"
+    },
+    "changed": {
+      "color": "#A0A0A0"
+    },
+    "invalid": {
+      "color": "#FF8080"
     },
     "typeName": {
       "color": "#FFC799"
-    },
-    "special(propertyName)": {
-      "color": "#FFC799"
-    },
-    "function(propertyName)": {
-      "color": "#FFC799"
-    },
-    "attributeName": {
-      "color": "#A0A0A0"
     },
     "className": {
       "color": "#FFC799"
@@ -64,23 +64,11 @@ export const theme: LezerTheme = {
       "color": "#FFC799",
       "fontStyle": 4
     },
-    "keyword": {
-      "color": "#A0A0A0"
-    },
     "atom": {
       "color": "#FFC799"
     },
     "unit": {
       "color": "#FFC799"
-    },
-    "operator": {
-      "color": "#A0A0A0"
-    },
-    "angleBracket": {
-      "color": "#A0A0A0"
-    },
-    "special(brace)": {
-      "color": "#A0A0A0"
     },
     "heading": {
       "color": "#FFC799"
@@ -101,18 +89,6 @@ export const theme: LezerTheme = {
       "color": "#FFC799",
       "fontStyle": 4
     },
-    "inserted": {
-      "color": "#99FFE4"
-    },
-    "deleted": {
-      "color": "#FF8080"
-    },
-    "changed": {
-      "color": "#A0A0A0"
-    },
-    "invalid": {
-      "color": "#FF8080"
-    },
     "documentMeta": {
       "color": "#FFC799"
     },
@@ -120,6 +96,30 @@ export const theme: LezerTheme = {
       "color": "#A0A0A0"
     },
     "processingInstruction": {
+      "color": "#A0A0A0"
+    },
+    "attributeName": {
+      "color": "#A0A0A0"
+    },
+    "angleBracket": {
+      "color": "#A0A0A0"
+    },
+    "standard(variableName)": {
+      "color": "#A0A0A0"
+    },
+    "special(variableName)": {
+      "color": "#A0A0A0"
+    },
+    "function(variableName)": {
+      "color": "#FFC799"
+    },
+    "special(propertyName)": {
+      "color": "#FFC799"
+    },
+    "function(propertyName)": {
+      "color": "#FFC799"
+    },
+    "special(brace)": {
       "color": "#A0A0A0"
     }
   },

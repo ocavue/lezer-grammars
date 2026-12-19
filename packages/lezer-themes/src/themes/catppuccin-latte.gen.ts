@@ -10,39 +10,22 @@ export const theme: LezerTheme = {
       "color": "#7c7f93",
       "fontStyle": 1
     },
-    "definition(variableName)": {
-      "color": "#e64553",
-      "fontStyle": 1
+    "keyword": {
+      "color": "#8839ef"
     },
-    "constant(variableName)": {
-      "color": "#fe640b"
+    "operator": {
+      "color": "#179299"
     },
-    "function(variableName)": {
-      "color": "#1e66f5",
-      "fontStyle": 1
+    "punctuation": {
+      "color": "#7c7f93"
     },
     "typeName": {
       "color": "#df8e1d",
       "fontStyle": 1
     },
-    "standard(typeName)": {
-      "color": "#8839ef",
-      "fontStyle": 0
-    },
-    "tagName": {
-      "color": "#1e66f5",
-      "fontStyle": 0
-    },
     "propertyName": {
       "color": "#df8e1d",
       "fontStyle": 1
-    },
-    "function(propertyName)": {
-      "color": "#1e66f5",
-      "fontStyle": 1
-    },
-    "attributeName": {
-      "color": "#df8e1d"
     },
     "className": {
       "color": "#df8e1d",
@@ -62,10 +45,6 @@ export const theme: LezerTheme = {
     "string": {
       "color": "#40a02b"
     },
-    "docString": {
-      "color": "#40a02b",
-      "fontStyle": 1
-    },
     "number": {
       "color": "#fe640b"
     },
@@ -81,9 +60,6 @@ export const theme: LezerTheme = {
     "url": {
       "color": "#1e66f5"
     },
-    "keyword": {
-      "color": "#8839ef"
-    },
     "self": {
       "color": "#d20f39"
     },
@@ -92,15 +68,6 @@ export const theme: LezerTheme = {
     },
     "atom": {
       "color": "#d20f39"
-    },
-    "operator": {
-      "color": "#179299"
-    },
-    "punctuation": {
-      "color": "#7c7f93"
-    },
-    "angleBracket": {
-      "color": "#179299"
     },
     "contentSeparator": {
       "color": "#7c7f93"
@@ -131,6 +98,39 @@ export const theme: LezerTheme = {
     },
     "processingInstruction": {
       "color": "#df8e1d"
+    },
+    "tagName": {
+      "color": "#1e66f5",
+      "fontStyle": 0
+    },
+    "attributeName": {
+      "color": "#df8e1d"
+    },
+    "docString": {
+      "color": "#40a02b",
+      "fontStyle": 1
+    },
+    "angleBracket": {
+      "color": "#179299"
+    },
+    "definition(variableName)": {
+      "color": "#e64553",
+      "fontStyle": 1
+    },
+    "constant(variableName)": {
+      "color": "#fe640b"
+    },
+    "function(variableName)": {
+      "color": "#1e66f5",
+      "fontStyle": 1
+    },
+    "standard(typeName)": {
+      "color": "#8839ef",
+      "fontStyle": 0
+    },
+    "function(propertyName)": {
+      "color": "#1e66f5",
+      "fontStyle": 1
     }
   },
   "displayName": "Catppuccin Latte"

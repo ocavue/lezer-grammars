@@ -10,23 +10,14 @@ export const theme: LezerTheme = {
       "color": "#859289",
       "fontStyle": 1
     },
-    "function(variableName)": {
-      "color": "#a7c080"
+    "keyword": {
+      "color": "#e67e80"
+    },
+    "operator": {
+      "color": "#e69875"
     },
     "typeName": {
       "color": "#7fbbb3"
-    },
-    "tagName": {
-      "color": "#e69875"
-    },
-    "special(propertyName)": {
-      "color": "#7fbbb3"
-    },
-    "function(propertyName)": {
-      "color": "#a7c080"
-    },
-    "attributeName": {
-      "color": "#dbbc7f"
     },
     "className": {
       "color": "#dbbc7f"
@@ -42,10 +33,6 @@ export const theme: LezerTheme = {
     },
     "string": {
       "color": "#dbbc7f"
-    },
-    "docString": {
-      "color": "#dbbc7f",
-      "fontStyle": 1
     },
     "number": {
       "color": "#d699b6"
@@ -64,9 +51,6 @@ export const theme: LezerTheme = {
     },
     "url": {
       "color": "#dbbc7f"
-    },
-    "keyword": {
-      "color": "#e67e80"
     },
     "self": {
       "color": "#d699b6"
@@ -92,14 +76,8 @@ export const theme: LezerTheme = {
     "moduleKeyword": {
       "color": "#83c092"
     },
-    "operator": {
-      "color": "#e69875"
-    },
     "derefOperator": {
       "color": "#d3c6aa"
-    },
-    "special(brace)": {
-      "color": "#a7c080"
     },
     "emphasis": {
       "fontStyle": 1
@@ -115,6 +93,28 @@ export const theme: LezerTheme = {
     },
     "processingInstruction": {
       "color": "#83c092"
+    },
+    "tagName": {
+      "color": "#e69875"
+    },
+    "attributeName": {
+      "color": "#dbbc7f"
+    },
+    "docString": {
+      "color": "#dbbc7f",
+      "fontStyle": 1
+    },
+    "function(variableName)": {
+      "color": "#a7c080"
+    },
+    "special(propertyName)": {
+      "color": "#7fbbb3"
+    },
+    "function(propertyName)": {
+      "color": "#a7c080"
+    },
+    "special(brace)": {
+      "color": "#a7c080"
     }
   },
   "displayName": "Everforest Dark"

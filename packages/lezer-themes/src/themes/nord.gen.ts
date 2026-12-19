@@ -9,35 +9,38 @@ export const theme: LezerTheme = {
     "comment": {
       "color": "#616E88"
     },
-    "variableName": {
+    "keyword": {
+      "color": "#81A1C1"
+    },
+    "operator": {
+      "color": "#81A1C1"
+    },
+    "punctuation": {
+      "color": "#ECEFF4"
+    },
+    "inserted": {
+      "color": "#A3BE8C"
+    },
+    "deleted": {
+      "color": "#BF616A"
+    },
+    "changed": {
+      "color": "#EBCB8B"
+    },
+    "invalid": {
       "color": "#D8DEE9"
     },
-    "standard(variableName)": {
-      "color": "#81A1C1"
+    "meta": {
+      "color": "#5E81AC"
     },
-    "special(variableName)": {
-      "color": "#81A1C1"
-    },
-    "function(variableName)": {
-      "color": "#88C0D0"
+    "variableName": {
+      "color": "#D8DEE9"
     },
     "typeName": {
       "color": "#8FBCBB"
     },
-    "tagName": {
-      "color": "#81A1C1"
-    },
     "propertyName": {
       "color": "#D8DEE9"
-    },
-    "special(propertyName)": {
-      "color": "#8FBCBB"
-    },
-    "function(propertyName)": {
-      "color": "#88C0D0"
-    },
-    "attributeName": {
-      "color": "#8FBCBB"
     },
     "className": {
       "color": "#8FBCBB",
@@ -70,20 +73,8 @@ export const theme: LezerTheme = {
     "url": {
       "color": "#A3BE8C"
     },
-    "keyword": {
-      "color": "#81A1C1"
-    },
-    "operator": {
-      "color": "#81A1C1"
-    },
     "derefOperator": {
       "color": "#ECEFF4"
-    },
-    "punctuation": {
-      "color": "#ECEFF4"
-    },
-    "angleBracket": {
-      "color": "#81A1C1"
     },
     "heading": {
       "color": "#88C0D0"
@@ -103,23 +94,32 @@ export const theme: LezerTheme = {
     "link": {
       "color": "#A3BE8C"
     },
-    "inserted": {
-      "color": "#A3BE8C"
-    },
-    "deleted": {
-      "color": "#BF616A"
-    },
-    "changed": {
-      "color": "#EBCB8B"
-    },
-    "invalid": {
-      "color": "#D8DEE9"
-    },
-    "meta": {
-      "color": "#5E81AC"
-    },
     "annotation": {
       "color": "#81A1C1"
+    },
+    "tagName": {
+      "color": "#81A1C1"
+    },
+    "attributeName": {
+      "color": "#8FBCBB"
+    },
+    "angleBracket": {
+      "color": "#81A1C1"
+    },
+    "standard(variableName)": {
+      "color": "#81A1C1"
+    },
+    "special(variableName)": {
+      "color": "#81A1C1"
+    },
+    "function(variableName)": {
+      "color": "#88C0D0"
+    },
+    "special(propertyName)": {
+      "color": "#8FBCBB"
+    },
+    "function(propertyName)": {
+      "color": "#88C0D0"
     }
   },
   "displayName": "Nord"

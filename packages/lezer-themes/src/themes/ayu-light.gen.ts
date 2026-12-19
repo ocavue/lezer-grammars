@@ -10,44 +10,26 @@ export const theme: LezerTheme = {
       "color": "#adaeb1",
       "fontStyle": 1
     },
-    "definition(variableName)": {
-      "color": "#a37acc"
+    "keyword": {
+      "color": "#fa8532"
     },
-    "constant(variableName)": {
-      "color": "#5c6166",
-      "fontStyle": 1
+    "operator": {
+      "color": "#f2a191"
     },
-    "standard(variableName)": {
-      "color": "#55b4d4",
-      "fontStyle": 1
+    "inserted": {
+      "color": "#6cbf43"
     },
-    "special(variableName)": {
-      "color": "#55b4d4",
-      "fontStyle": 1
+    "deleted": {
+      "color": "#ff7383"
     },
-    "function(variableName)": {
-      "color": "#eba400"
+    "changed": {
+      "color": "#478acc"
     },
-    "standard(function(variableName))": {
-      "color": "#f07171"
+    "invalid": {
+      "color": "#e65050"
     },
     "typeName": {
       "color": "#22a4e6"
-    },
-    "standard(typeName)": {
-      "color": "#55b4d4"
-    },
-    "tagName": {
-      "color": "#55b4d4"
-    },
-    "special(propertyName)": {
-      "color": "#55b4d4"
-    },
-    "function(propertyName)": {
-      "color": "#eba400"
-    },
-    "attributeName": {
-      "color": "#eba400"
     },
     "className": {
       "color": "#22a4e6"
@@ -63,10 +45,6 @@ export const theme: LezerTheme = {
     },
     "string": {
       "color": "#86b300"
-    },
-    "docString": {
-      "color": "#86b300",
-      "fontStyle": 1
     },
     "number": {
       "color": "#a37acc"
@@ -88,9 +66,6 @@ export const theme: LezerTheme = {
       "color": "#55b4d4",
       "fontStyle": 4
     },
-    "keyword": {
-      "color": "#fa8532"
-    },
     "self": {
       "color": "#55b4d4",
       "fontStyle": 1
@@ -105,17 +80,8 @@ export const theme: LezerTheme = {
     "operatorKeyword": {
       "color": "#f2a191"
     },
-    "operator": {
-      "color": "#f2a191"
-    },
     "separator": {
       "color": "#5c6166b3"
-    },
-    "angleBracket": {
-      "color": "#55b4d480"
-    },
-    "special(brace)": {
-      "color": "#fa8532"
     },
     "heading": {
       "color": "#86b300",
@@ -141,18 +107,6 @@ export const theme: LezerTheme = {
       "color": "#55b4d4",
       "fontStyle": 4
     },
-    "inserted": {
-      "color": "#6cbf43"
-    },
-    "deleted": {
-      "color": "#ff7383"
-    },
-    "changed": {
-      "color": "#478acc"
-    },
-    "invalid": {
-      "color": "#e65050"
-    },
     "documentMeta": {
       "color": "#55b4d4"
     },
@@ -161,6 +115,52 @@ export const theme: LezerTheme = {
     },
     "processingInstruction": {
       "color": "#fa8532"
+    },
+    "tagName": {
+      "color": "#55b4d4"
+    },
+    "attributeName": {
+      "color": "#eba400"
+    },
+    "docString": {
+      "color": "#86b300",
+      "fontStyle": 1
+    },
+    "angleBracket": {
+      "color": "#55b4d480"
+    },
+    "definition(variableName)": {
+      "color": "#a37acc"
+    },
+    "constant(variableName)": {
+      "color": "#5c6166",
+      "fontStyle": 1
+    },
+    "standard(variableName)": {
+      "color": "#55b4d4",
+      "fontStyle": 1
+    },
+    "special(variableName)": {
+      "color": "#55b4d4",
+      "fontStyle": 1
+    },
+    "function(variableName)": {
+      "color": "#eba400"
+    },
+    "standard(typeName)": {
+      "color": "#55b4d4"
+    },
+    "special(propertyName)": {
+      "color": "#55b4d4"
+    },
+    "function(propertyName)": {
+      "color": "#eba400"
+    },
+    "special(brace)": {
+      "color": "#fa8532"
+    },
+    "standard(function(variableName))": {
+      "color": "#f07171"
     }
   },
   "displayName": "Ayu Light"

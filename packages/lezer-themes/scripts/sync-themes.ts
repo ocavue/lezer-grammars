@@ -6,6 +6,7 @@ import { themes as allTmThemes, type ThemeInfo } from 'tm-themes'
 
 import type { LezerTheme } from '../src/types.ts'
 
+import { TAG_SCOPES } from './tag-map.ts'
 import { fromTextMateTheme, type RawTextMateTheme } from './textmate.ts'
 
 const ALLOWED_LICENSES = new Set(['MIT', 'Apache-2.0'])
@@ -86,6 +87,9 @@ function generateThemesMetaFile(entries: readonly ThemeMetaEntry[], outPath: str
   const source = [
     `import type { BundledThemeInfo } from './types.ts'`,
     '',
+    `export type LezerTagName =`,
+    ...Object.keys(TAG_SCOPES).map((tag) => `  | '${tag}'`),
+    '',
     `export const themeNames = [`,
     ...entries.map((entry) => `  '${entry.id}',`),
     `] as const`,
@@ -135,14 +139,16 @@ function updatePackageJsonExports(entries: readonly ThemeMetaEntry[], pkgJsonPat
     [key: string]: unknown
   }
 
-  const devSubpaths: Array<[string, string]> = entries
-    .map((entry): [string, string] => [`./${entry.id}`, `./src/themes/${entry.id}.gen.ts`])
-    .toSorted(([a], [b]) => a.localeCompare(b))
+  const devSubpaths = entries.map((entry): [string, string] => [
+    `./${entry.id}`,
+    `./src/themes/${entry.id}.gen.ts`,
+  ])
   pkgJson.exports = Object.fromEntries([['.', './src/index.ts'], ...devSubpaths])
 
-  const publishSubpaths: Array<[string, string]> = entries
-    .map((entry): [string, string] => [`./${entry.id}`, `./dist/themes/${entry.id}.gen.js`])
-    .toSorted(([a], [b]) => a.localeCompare(b))
+  const publishSubpaths = entries.map((entry): [string, string] => [
+    `./${entry.id}`,
+    `./dist/themes/${entry.id}.gen.js`,
+  ])
   pkgJson.publishConfig = {
     access: 'public',
     exports: Object.fromEntries([['.', './dist/index.js'], ...publishSubpaths]),

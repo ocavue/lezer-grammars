@@ -10,32 +10,41 @@ export const theme: LezerTheme = {
       "color": "#928374",
       "fontStyle": 1
     },
-    "variableName": {
-      "color": "#076678"
-    },
-    "standard(variableName)": {
+    "literal": {
       "color": "#8f3f71"
     },
-    "function(variableName)": {
-      "color": "#b57614"
+    "keyword": {
+      "color": "#9d0006"
+    },
+    "operator": {
+      "color": "#427b58"
+    },
+    "punctuation": {
+      "color": "#7c6f64"
+    },
+    "inserted": {
+      "color": "#79740e"
+    },
+    "deleted": {
+      "color": "#d65d0e"
+    },
+    "changed": {
+      "color": "#af3a03"
+    },
+    "invalid": {
+      "color": "#cc241d"
+    },
+    "meta": {
+      "color": "#af3a03"
+    },
+    "variableName": {
+      "color": "#076678"
     },
     "typeName": {
       "color": "#b57614"
     },
-    "tagName": {
-      "color": "#427b58"
-    },
     "propertyName": {
       "color": "#076678"
-    },
-    "special(propertyName)": {
-      "color": "#689d6a"
-    },
-    "function(propertyName)": {
-      "color": "#b57614"
-    },
-    "attributeName": {
-      "color": "#b57614"
     },
     "className": {
       "color": "#b57614"
@@ -49,15 +58,8 @@ export const theme: LezerTheme = {
     "macroName": {
       "color": "#b57614"
     },
-    "literal": {
-      "color": "#8f3f71"
-    },
     "string": {
       "color": "#79740e"
-    },
-    "docString": {
-      "color": "#79740e",
-      "fontStyle": 1
     },
     "regexp": {
       "color": "#af3a03"
@@ -65,9 +67,6 @@ export const theme: LezerTheme = {
     "url": {
       "color": "#8f3f71",
       "fontStyle": 4
-    },
-    "keyword": {
-      "color": "#9d0006"
     },
     "self": {
       "color": "#076678"
@@ -90,20 +89,11 @@ export const theme: LezerTheme = {
     "definitionKeyword": {
       "color": "#af3a03"
     },
-    "operator": {
-      "color": "#427b58"
-    },
     "derefOperator": {
       "color": "#7c6f64"
     },
     "logicOperator": {
       "color": "#9d0006"
-    },
-    "punctuation": {
-      "color": "#7c6f64"
-    },
-    "angleBracket": {
-      "color": "#076678"
     },
     "heading": {
       "color": "#af3a03",
@@ -129,24 +119,34 @@ export const theme: LezerTheme = {
     "monospace": {
       "color": "#427b58"
     },
-    "inserted": {
-      "color": "#79740e"
-    },
-    "deleted": {
-      "color": "#d65d0e"
-    },
-    "changed": {
-      "color": "#af3a03"
-    },
-    "invalid": {
-      "color": "#cc241d"
-    },
-    "meta": {
-      "color": "#af3a03"
-    },
     "annotation": {
       "color": "#076678",
       "fontStyle": 2
+    },
+    "tagName": {
+      "color": "#427b58"
+    },
+    "attributeName": {
+      "color": "#b57614"
+    },
+    "docString": {
+      "color": "#79740e",
+      "fontStyle": 1
+    },
+    "angleBracket": {
+      "color": "#076678"
+    },
+    "standard(variableName)": {
+      "color": "#8f3f71"
+    },
+    "function(variableName)": {
+      "color": "#b57614"
+    },
+    "special(propertyName)": {
+      "color": "#689d6a"
+    },
+    "function(propertyName)": {
+      "color": "#b57614"
     }
   },
   "displayName": "Gruvbox Light Hard"

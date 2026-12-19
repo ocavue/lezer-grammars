@@ -10,30 +10,27 @@ export const theme: LezerTheme = {
       "color": "#90A4AE",
       "fontStyle": 1
     },
-    "definition(variableName)": {
-      "color": "#90A4AE",
+    "keyword": {
+      "color": "#39ADB5",
       "fontStyle": 1
     },
-    "function(variableName)": {
-      "color": "#6182B8"
+    "operator": {
+      "color": "#39ADB5"
+    },
+    "punctuation": {
+      "color": "#39ADB5"
+    },
+    "inserted": {
+      "color": "#91B859"
+    },
+    "deleted": {
+      "color": "#E53935"
+    },
+    "meta": {
+      "color": "#39ADB5"
     },
     "typeName": {
       "color": "#E2931D"
-    },
-    "tagName": {
-      "color": "#E53935"
-    },
-    "definition(propertyName)": {
-      "color": "#E53935"
-    },
-    "special(propertyName)": {
-      "color": "#E2931D"
-    },
-    "function(propertyName)": {
-      "color": "#6182B8"
-    },
-    "attributeName": {
-      "color": "#9C3EDA"
     },
     "className": {
       "color": "#E2931D"
@@ -51,10 +48,6 @@ export const theme: LezerTheme = {
     "string": {
       "color": "#91B859"
     },
-    "docString": {
-      "color": "#90A4AE",
-      "fontStyle": 1
-    },
     "number": {
       "color": "#F76D47"
     },
@@ -67,10 +60,6 @@ export const theme: LezerTheme = {
     "url": {
       "color": "#91B859",
       "fontStyle": 4
-    },
-    "keyword": {
-      "color": "#39ADB5",
-      "fontStyle": 1
     },
     "self": {
       "color": "#39ADB5"
@@ -92,12 +81,6 @@ export const theme: LezerTheme = {
     },
     "definitionKeyword": {
       "color": "#9C3EDA"
-    },
-    "operator": {
-      "color": "#39ADB5"
-    },
-    "punctuation": {
-      "color": "#39ADB5"
     },
     "heading": {
       "color": "#39ADB5"
@@ -124,21 +107,38 @@ export const theme: LezerTheme = {
       "color": "#91B859",
       "fontStyle": 4
     },
-    "inserted": {
-      "color": "#91B859"
-    },
-    "deleted": {
-      "color": "#E53935"
-    },
-    "meta": {
-      "color": "#39ADB5"
-    },
     "annotation": {
       "color": "#9C3EDA"
     },
     "processingInstruction": {
       "color": "#39ADB5",
       "fontStyle": 1
+    },
+    "tagName": {
+      "color": "#E53935"
+    },
+    "attributeName": {
+      "color": "#9C3EDA"
+    },
+    "docString": {
+      "color": "#90A4AE",
+      "fontStyle": 1
+    },
+    "definition(variableName)": {
+      "color": "#90A4AE",
+      "fontStyle": 1
+    },
+    "function(variableName)": {
+      "color": "#6182B8"
+    },
+    "definition(propertyName)": {
+      "color": "#E53935"
+    },
+    "special(propertyName)": {
+      "color": "#E2931D"
+    },
+    "function(propertyName)": {
+      "color": "#6182B8"
     }
   },
   "displayName": "Material Theme Lighter"

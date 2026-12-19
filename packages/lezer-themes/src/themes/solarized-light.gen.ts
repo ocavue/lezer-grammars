@@ -10,26 +10,35 @@ export const theme: LezerTheme = {
       "color": "#93A1A1",
       "fontStyle": 1
     },
+    "keyword": {
+      "color": "#859900"
+    },
+    "operator": {
+      "color": "#859900"
+    },
+    "inserted": {
+      "color": "#859900"
+    },
+    "deleted": {
+      "color": "#DC322F"
+    },
+    "changed": {
+      "color": "#CB4B16"
+    },
+    "invalid": {
+      "color": "#DC322F"
+    },
+    "meta": {
+      "color": "#B58900"
+    },
     "variableName": {
       "color": "#268BD2"
     },
     "typeName": {
       "color": "#CB4B16"
     },
-    "standard(typeName)": {
-      "color": "#859900"
-    },
-    "tagName": {
-      "color": "#268BD2"
-    },
     "propertyName": {
       "color": "#268BD2"
-    },
-    "special(propertyName)": {
-      "color": "#859900"
-    },
-    "attributeName": {
-      "color": "#93A1A1"
     },
     "className": {
       "color": "#CB4B16"
@@ -45,10 +54,6 @@ export const theme: LezerTheme = {
     },
     "string": {
       "color": "#2AA198"
-    },
-    "docString": {
-      "color": "#2AA198",
-      "fontStyle": 1
     },
     "number": {
       "color": "#D33682"
@@ -68,9 +73,6 @@ export const theme: LezerTheme = {
     "url": {
       "color": "#2AA198"
     },
-    "keyword": {
-      "color": "#859900"
-    },
     "self": {
       "color": "#268BD2"
     },
@@ -87,12 +89,6 @@ export const theme: LezerTheme = {
     "definitionKeyword": {
       "color": "#586E75",
       "fontStyle": 2
-    },
-    "operator": {
-      "color": "#859900"
-    },
-    "angleBracket": {
-      "color": "#93A1A1"
     },
     "heading": {
       "color": "#268BD2",
@@ -121,24 +117,28 @@ export const theme: LezerTheme = {
     "strikethrough": {
       "fontStyle": 8
     },
-    "inserted": {
-      "color": "#859900"
-    },
-    "deleted": {
-      "color": "#DC322F"
-    },
-    "changed": {
-      "color": "#CB4B16"
-    },
-    "invalid": {
-      "color": "#DC322F"
-    },
-    "meta": {
-      "color": "#B58900"
-    },
     "annotation": {
       "color": "#586E75",
       "fontStyle": 2
+    },
+    "tagName": {
+      "color": "#268BD2"
+    },
+    "attributeName": {
+      "color": "#93A1A1"
+    },
+    "docString": {
+      "color": "#2AA198",
+      "fontStyle": 1
+    },
+    "angleBracket": {
+      "color": "#93A1A1"
+    },
+    "standard(typeName)": {
+      "color": "#859900"
+    },
+    "special(propertyName)": {
+      "color": "#859900"
     }
   },
   "displayName": "Solarized Light"

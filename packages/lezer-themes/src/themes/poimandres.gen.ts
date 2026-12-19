@@ -10,38 +10,32 @@ export const theme: LezerTheme = {
       "color": "#767c9dB0",
       "fontStyle": 1
     },
-    "variableName": {
+    "operator": {
+      "color": "#91B4D5"
+    },
+    "inserted": {
+      "color": "#ADD7FF"
+    },
+    "deleted": {
+      "color": "#506477"
+    },
+    "changed": {
+      "color": "#91B4D5"
+    },
+    "invalid": {
+      "color": "#d0679d"
+    },
+    "meta": {
       "color": "#e4f0fb"
     },
-    "standard(variableName)": {
-      "color": "#ADD7FF",
-      "fontStyle": 1
-    },
-    "special(variableName)": {
-      "color": "#ADD7FF",
-      "fontStyle": 1
-    },
-    "function(variableName)": {
-      "color": "#ADD7FF"
+    "variableName": {
+      "color": "#e4f0fb"
     },
     "typeName": {
       "color": "#a6accdC0"
     },
-    "tagName": {
-      "color": "#5DE4c7"
-    },
     "propertyName": {
       "color": "#e4f0fb"
-    },
-    "special(propertyName)": {
-      "color": "#a6accdC0"
-    },
-    "function(propertyName)": {
-      "color": "#ADD7FF"
-    },
-    "attributeName": {
-      "color": "#91B4D5",
-      "fontStyle": 1
     },
     "className": {
       "color": "#91B4D5"
@@ -57,10 +51,6 @@ export const theme: LezerTheme = {
     },
     "string": {
       "color": "#5DE4c7"
-    },
-    "docString": {
-      "color": "#5DE4c7",
-      "fontStyle": 1
     },
     "number": {
       "color": "#5DE4c7"
@@ -106,14 +96,8 @@ export const theme: LezerTheme = {
     "moduleKeyword": {
       "color": "#5DE4c7"
     },
-    "operator": {
-      "color": "#91B4D5"
-    },
     "derefOperator": {
       "color": "#a6accd"
-    },
-    "angleBracket": {
-      "color": "#e4f0fb"
     },
     "heading": {
       "color": "#5DE4c7"
@@ -137,21 +121,6 @@ export const theme: LezerTheme = {
       "color": "#7390AA",
       "fontStyle": 4
     },
-    "inserted": {
-      "color": "#ADD7FF"
-    },
-    "deleted": {
-      "color": "#506477"
-    },
-    "changed": {
-      "color": "#91B4D5"
-    },
-    "invalid": {
-      "color": "#d0679d"
-    },
-    "meta": {
-      "color": "#e4f0fb"
-    },
     "documentMeta": {
       "color": "#5DE4c7"
     },
@@ -160,6 +129,37 @@ export const theme: LezerTheme = {
     },
     "processingInstruction": {
       "color": "#a6accd"
+    },
+    "tagName": {
+      "color": "#5DE4c7"
+    },
+    "attributeName": {
+      "color": "#91B4D5",
+      "fontStyle": 1
+    },
+    "docString": {
+      "color": "#5DE4c7",
+      "fontStyle": 1
+    },
+    "angleBracket": {
+      "color": "#e4f0fb"
+    },
+    "standard(variableName)": {
+      "color": "#ADD7FF",
+      "fontStyle": 1
+    },
+    "special(variableName)": {
+      "color": "#ADD7FF",
+      "fontStyle": 1
+    },
+    "function(variableName)": {
+      "color": "#ADD7FF"
+    },
+    "special(propertyName)": {
+      "color": "#a6accdC0"
+    },
+    "function(propertyName)": {
+      "color": "#ADD7FF"
     }
   },
   "displayName": "Poimandres"

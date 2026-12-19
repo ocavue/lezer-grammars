@@ -1,30 +1,25 @@
 import { tags, type Tag } from '@lezer/highlight'
 
-import type { LezerTagName } from '../src/types.ts'
+import type { LezerTagName } from '../src/themes.gen.ts'
 
 export const TAG_SCOPES: Record<LezerTagName, readonly string[]> = {
   comment: ['comment', 'comment.line', 'comment.block'],
 
   variableName: ['variable.other', 'variable'],
-  'definition(variableName)': ['variable.parameter', 'variable.other', 'variable'],
+  'definition(variableName)': ['variable.parameter'],
   'constant(variableName)': [
     'variable.other.constant',
     'constant.other',
     'support.constant',
     'constant',
   ],
-  'standard(variableName)': ['support.variable', 'variable.language', 'variable.other', 'variable'],
-  'special(variableName)': ['variable.language', 'support.variable', 'variable.other', 'variable'],
+  'standard(variableName)': ['support.variable', 'variable.language'],
+  'special(variableName)': ['variable.language', 'support.variable'],
   'function(variableName)': ['entity.name.function', 'support.function'],
-  'standard(function(variableName))': ['support.function', 'entity.name.function'],
+  'standard(function(variableName))': ['support.function'],
 
   typeName: ['entity.name.type', 'support.type', 'storage.type'],
-  'standard(typeName)': [
-    'support.type.primitive',
-    'support.type.builtin',
-    'support.type',
-    'entity.name.type',
-  ],
+  'standard(typeName)': ['support.type.primitive', 'support.type.builtin', 'support.type'],
   tagName: ['entity.name.tag'],
 
   propertyName: [
@@ -34,12 +29,8 @@ export const TAG_SCOPES: Record<LezerTagName, readonly string[]> = {
     'entity.name.tag.json',
     'variable.other.object.property',
   ],
-  'definition(propertyName)': [
-    'meta.object-literal.key',
-    'variable.other.property',
-    'support.type.property-name',
-  ],
-  'special(propertyName)': ['support.type.property-name', 'variable.other.property'],
+  'definition(propertyName)': ['meta.object-literal.key'],
+  'special(propertyName)': ['support.type.property-name'],
   'function(propertyName)': [
     'entity.name.function.member',
     'entity.name.function',
@@ -65,43 +56,34 @@ export const TAG_SCOPES: Record<LezerTagName, readonly string[]> = {
 
   literal: ['constant'],
   string: ['string.quoted.double', 'string'],
-  docString: ['string.quoted.docstring', 'comment.block.documentation', 'string'],
+  docString: ['string.quoted.docstring', 'comment.block.documentation'],
   number: ['constant.numeric'],
   bool: ['constant.language.boolean', 'constant.language'],
   regexp: ['string.regexp', 'constant.regexp'],
   escape: ['constant.character.escape'],
-  color: ['support.constant.color', 'constant.other.color', 'constant'],
+  color: ['support.constant.color', 'constant.other.color'],
   url: ['markup.underline.link', 'string.other.link', 'string'],
 
   keyword: ['keyword', 'keyword.control', 'keyword.other'],
-  self: ['variable.language.this', 'variable.language.self', 'variable.language', 'keyword'],
+  self: ['variable.language.this', 'variable.language.self', 'variable.language'],
   null: ['constant.language.null', 'constant.language.undefined', 'constant.language'],
   atom: ['constant.language', 'support.constant', 'constant'],
   unit: ['keyword.other.unit', 'constant.numeric'],
-  modifier: ['storage.modifier', 'keyword'],
-  operatorKeyword: [
-    'keyword.operator.word',
-    'keyword.operator.expression',
-    'keyword.operator',
-    'keyword',
-  ],
-  definitionKeyword: ['storage.type', 'keyword.declaration', 'keyword'],
-  moduleKeyword: ['keyword.control.import', 'keyword.control.from', 'keyword.control', 'keyword'],
+  modifier: ['storage.modifier'],
+  operatorKeyword: ['keyword.operator.word', 'keyword.operator.expression', 'keyword.operator'],
+  definitionKeyword: ['storage.type', 'keyword.declaration'],
+  moduleKeyword: ['keyword.control.import', 'keyword.control.from', 'keyword.control'],
 
   operator: ['keyword.operator', 'operator'],
-  derefOperator: ['punctuation.accessor', 'keyword.operator.accessor', 'keyword.operator'],
-  logicOperator: ['keyword.operator.logical', 'keyword.operator'],
-  updateOperator: ['keyword.operator.assignment', 'keyword.operator'],
-  definitionOperator: ['keyword.operator.assignment', 'keyword.operator'],
+  derefOperator: ['punctuation.accessor', 'keyword.operator.accessor'],
+  logicOperator: ['keyword.operator.logical'],
+  updateOperator: ['keyword.operator.assignment'],
+  definitionOperator: ['keyword.operator.assignment'],
 
   punctuation: ['punctuation'],
-  separator: ['punctuation.separator', 'punctuation.terminator', 'punctuation'],
-  angleBracket: ['punctuation.definition.tag', 'punctuation.section.angle', 'punctuation'],
-  'special(brace)': [
-    'punctuation.definition.template-expression',
-    'punctuation.section.embedded',
-    'punctuation',
-  ],
+  separator: ['punctuation.separator', 'punctuation.terminator'],
+  angleBracket: ['punctuation.definition.tag', 'punctuation.section.angle'],
+  'special(brace)': ['punctuation.definition.template-expression', 'punctuation.section.embedded'],
 
   heading: ['markup.heading', 'entity.name.section'],
   contentSeparator: ['meta.separator', 'punctuation.definition.thematic-break'],
@@ -119,7 +101,7 @@ export const TAG_SCOPES: Record<LezerTagName, readonly string[]> = {
   invalid: ['invalid.illegal', 'invalid'],
 
   meta: ['meta.preprocessor', 'meta.tag', 'meta'],
-  documentMeta: ['meta.tag.sgml', 'meta.preprocessor', 'meta'],
+  documentMeta: ['meta.tag.sgml', 'meta.preprocessor'],
   annotation: [
     'meta.decorator',
     'storage.type.annotation',
@@ -131,7 +113,6 @@ export const TAG_SCOPES: Record<LezerTagName, readonly string[]> = {
     'meta.preprocessor',
     'keyword.control.directive',
     'punctuation.definition.directive',
-    'meta',
   ],
 }
 
@@ -160,27 +141,24 @@ function parseTag(name: string): Tag {
   return value as Tag
 }
 
-const tagByName = new Map<LezerTagName, Tag>()
-const nameByTag = new Map<Tag, LezerTagName>()
+export const TAG_BY_NAME: ReadonlyMap<LezerTagName, Tag> = new Map(
+  (Object.keys(TAG_SCOPES) as LezerTagName[]).map((name) => [name, parseTag(name)]),
+)
 
-for (const name of Object.keys(TAG_SCOPES) as LezerTagName[]) {
-  const tag = parseTag(name)
-  tagByName.set(name, tag)
-  nameByTag.set(tag, name)
-}
+const NAME_BY_TAG = new Map<Tag, LezerTagName>([...TAG_BY_NAME].map(([name, tag]) => [tag, name]))
 
 export const ORDERED_TAG_NAMES: readonly LezerTagName[] = (
   Object.keys(TAG_SCOPES) as LezerTagName[]
-).toSorted((a, b) => tagByName.get(a)!.set.length - tagByName.get(b)!.set.length)
+).toSorted((a, b) => TAG_BY_NAME.get(a)!.set.length - TAG_BY_NAME.get(b)!.set.length)
 
 export function getParentTagNames(name: LezerTagName): LezerTagName[] {
-  const tag = tagByName.get(name)
+  const tag = TAG_BY_NAME.get(name)
   if (!tag) {
     return []
   }
   const parents: LezerTagName[] = []
   for (const ancestor of tag.set.slice(1)) {
-    const ancestorName = nameByTag.get(ancestor)
+    const ancestorName = NAME_BY_TAG.get(ancestor)
     if (ancestorName) {
       parents.push(ancestorName)
     }

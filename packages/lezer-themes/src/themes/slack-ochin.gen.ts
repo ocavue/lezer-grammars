@@ -10,36 +10,27 @@ export const theme: LezerTheme = {
       "color": "#357b42",
       "fontStyle": 1
     },
+    "literal": {
+      "color": "#174781"
+    },
+    "keyword": {
+      "color": "#7b30d0"
+    },
+    "operator": {
+      "color": "#7b30d0"
+    },
+    "invalid": {
+      "color": "#207bb8",
+      "fontStyle": 7
+    },
     "variableName": {
       "color": "#2f86d2"
-    },
-    "definition(variableName)": {
-      "color": "#b1108e"
-    },
-    "function(variableName)": {
-      "color": "#7eb233"
-    },
-    "standard(function(variableName))": {
-      "color": "#1ab394"
     },
     "typeName": {
       "color": "#0444ac"
     },
-    "standard(typeName)": {
-      "color": "#dc3eb7"
-    },
     "propertyName": {
       "color": "#2f86d2"
-    },
-    "special(propertyName)": {
-      "color": "#dc3eb7"
-    },
-    "function(propertyName)": {
-      "color": "#7eb233"
-    },
-    "attributeName": {
-      "color": "#df8618",
-      "fontStyle": 1
     },
     "className": {
       "color": "#1172c7"
@@ -53,24 +44,14 @@ export const theme: LezerTheme = {
     "macroName": {
       "color": "#7eb233"
     },
-    "literal": {
-      "color": "#174781"
-    },
     "string": {
       "color": "#a44185"
-    },
-    "docString": {
-      "color": "#a44185",
-      "fontStyle": 1
     },
     "regexp": {
       "color": "#a44185"
     },
     "url": {
       "color": "#a44185"
-    },
-    "keyword": {
-      "color": "#7b30d0"
     },
     "self": {
       "color": "#000000"
@@ -86,9 +67,6 @@ export const theme: LezerTheme = {
     },
     "definitionKeyword": {
       "color": "#0991b6"
-    },
-    "operator": {
-      "color": "#7b30d0"
     },
     "heading": {
       "color": "#4FB4D8"
@@ -110,15 +88,37 @@ export const theme: LezerTheme = {
     "link": {
       "color": "#a44185"
     },
-    "invalid": {
-      "color": "#207bb8",
-      "fontStyle": 7
-    },
     "annotation": {
       "color": "#0991b6"
     },
     "processingInstruction": {
       "color": "#7b30d0"
+    },
+    "attributeName": {
+      "color": "#df8618",
+      "fontStyle": 1
+    },
+    "docString": {
+      "color": "#a44185",
+      "fontStyle": 1
+    },
+    "definition(variableName)": {
+      "color": "#b1108e"
+    },
+    "function(variableName)": {
+      "color": "#7eb233"
+    },
+    "standard(typeName)": {
+      "color": "#dc3eb7"
+    },
+    "special(propertyName)": {
+      "color": "#dc3eb7"
+    },
+    "function(propertyName)": {
+      "color": "#7eb233"
+    },
+    "standard(function(variableName))": {
+      "color": "#1ab394"
     }
   },
   "displayName": "Slack Ochin"

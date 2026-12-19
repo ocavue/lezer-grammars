@@ -10,26 +10,29 @@ export const theme: LezerTheme = {
       "color": "#5F6672",
       "fontStyle": 1
     },
-    "variableName": {
-      "color": "#C6CCD7"
+    "literal": {
+      "color": "#56B6C2"
     },
-    "special(variableName)": {
+    "keyword": {
       "color": "#E06C75"
     },
-    "function(variableName)": {
-      "color": "#B57EDC"
+    "operator": {
+      "color": "#E06C75"
+    },
+    "inserted": {
+      "color": "#98C379"
+    },
+    "deleted": {
+      "color": "#E06C75"
+    },
+    "variableName": {
+      "color": "#C6CCD7"
     },
     "typeName": {
       "color": "#E5C07B"
     },
     "propertyName": {
       "color": "#C6CCD7"
-    },
-    "function(propertyName)": {
-      "color": "#B57EDC"
-    },
-    "attributeName": {
-      "color": "#D19A66"
     },
     "className": {
       "color": "#E5C07B"
@@ -43,24 +46,14 @@ export const theme: LezerTheme = {
     "macroName": {
       "color": "#B57EDC"
     },
-    "literal": {
-      "color": "#56B6C2"
-    },
     "string": {
       "color": "#98C379"
-    },
-    "docString": {
-      "color": "#98C379",
-      "fontStyle": 1
     },
     "regexp": {
       "color": "#98C379"
     },
     "url": {
       "color": "#98C379"
-    },
-    "keyword": {
-      "color": "#E06C75"
     },
     "null": {
       "color": "#56B6C2"
@@ -73,9 +66,6 @@ export const theme: LezerTheme = {
     },
     "definitionKeyword": {
       "color": "#61AFEF"
-    },
-    "operator": {
-      "color": "#E06C75"
     },
     "derefOperator": {
       "color": "#A9B2C3"
@@ -92,17 +82,27 @@ export const theme: LezerTheme = {
     "link": {
       "color": "#98C379"
     },
-    "inserted": {
-      "color": "#98C379"
-    },
-    "deleted": {
-      "color": "#E06C75"
-    },
     "annotation": {
       "color": "#61AFEF"
     },
     "processingInstruction": {
       "color": "#E06C75"
+    },
+    "attributeName": {
+      "color": "#D19A66"
+    },
+    "docString": {
+      "color": "#98C379",
+      "fontStyle": 1
+    },
+    "special(variableName)": {
+      "color": "#E06C75"
+    },
+    "function(variableName)": {
+      "color": "#B57EDC"
+    },
+    "function(propertyName)": {
+      "color": "#B57EDC"
     }
   },
   "displayName": "Plastic"

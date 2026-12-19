@@ -10,39 +10,22 @@ export const theme: LezerTheme = {
       "color": "#939ab7",
       "fontStyle": 1
     },
-    "definition(variableName)": {
-      "color": "#ee99a0",
-      "fontStyle": 1
+    "keyword": {
+      "color": "#c6a0f6"
     },
-    "constant(variableName)": {
-      "color": "#f5a97f"
+    "operator": {
+      "color": "#8bd5ca"
     },
-    "function(variableName)": {
-      "color": "#8aadf4",
-      "fontStyle": 1
+    "punctuation": {
+      "color": "#939ab7"
     },
     "typeName": {
       "color": "#eed49f",
       "fontStyle": 1
     },
-    "standard(typeName)": {
-      "color": "#c6a0f6",
-      "fontStyle": 0
-    },
-    "tagName": {
-      "color": "#8aadf4",
-      "fontStyle": 0
-    },
     "propertyName": {
       "color": "#eed49f",
       "fontStyle": 1
-    },
-    "function(propertyName)": {
-      "color": "#8aadf4",
-      "fontStyle": 1
-    },
-    "attributeName": {
-      "color": "#eed49f"
     },
     "className": {
       "color": "#eed49f",
@@ -62,10 +45,6 @@ export const theme: LezerTheme = {
     "string": {
       "color": "#a6da95"
     },
-    "docString": {
-      "color": "#a6da95",
-      "fontStyle": 1
-    },
     "number": {
       "color": "#f5a97f"
     },
@@ -81,9 +60,6 @@ export const theme: LezerTheme = {
     "url": {
       "color": "#8aadf4"
     },
-    "keyword": {
-      "color": "#c6a0f6"
-    },
     "self": {
       "color": "#ed8796"
     },
@@ -92,15 +68,6 @@ export const theme: LezerTheme = {
     },
     "atom": {
       "color": "#ed8796"
-    },
-    "operator": {
-      "color": "#8bd5ca"
-    },
-    "punctuation": {
-      "color": "#939ab7"
-    },
-    "angleBracket": {
-      "color": "#8bd5ca"
     },
     "contentSeparator": {
       "color": "#939ab7"
@@ -131,6 +98,39 @@ export const theme: LezerTheme = {
     },
     "processingInstruction": {
       "color": "#eed49f"
+    },
+    "tagName": {
+      "color": "#8aadf4",
+      "fontStyle": 0
+    },
+    "attributeName": {
+      "color": "#eed49f"
+    },
+    "docString": {
+      "color": "#a6da95",
+      "fontStyle": 1
+    },
+    "angleBracket": {
+      "color": "#8bd5ca"
+    },
+    "definition(variableName)": {
+      "color": "#ee99a0",
+      "fontStyle": 1
+    },
+    "constant(variableName)": {
+      "color": "#f5a97f"
+    },
+    "function(variableName)": {
+      "color": "#8aadf4",
+      "fontStyle": 1
+    },
+    "standard(typeName)": {
+      "color": "#c6a0f6",
+      "fontStyle": 0
+    },
+    "function(propertyName)": {
+      "color": "#8aadf4",
+      "fontStyle": 1
     }
   },
   "displayName": "Catppuccin Macchiato"

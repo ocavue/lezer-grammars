@@ -10,24 +10,23 @@ export const theme: LezerTheme = {
       "color": "#9893a5",
       "fontStyle": 1
     },
+    "literal": {
+      "color": "#286983"
+    },
+    "keyword": {
+      "color": "#286983"
+    },
+    "operator": {
+      "color": "#286983"
+    },
+    "punctuation": {
+      "color": "#797593"
+    },
+    "invalid": {
+      "color": "#b4637a"
+    },
     "variableName": {
       "color": "#575279",
-      "fontStyle": 1
-    },
-    "definition(variableName)": {
-      "color": "#907aa9",
-      "fontStyle": 1
-    },
-    "standard(variableName)": {
-      "color": "#56949f",
-      "fontStyle": 1
-    },
-    "function(variableName)": {
-      "color": "#d7827e",
-      "fontStyle": 1
-    },
-    "standard(function(variableName))": {
-      "color": "#b4637a",
       "fontStyle": 1
     },
     "typeName": {
@@ -35,18 +34,6 @@ export const theme: LezerTheme = {
     },
     "propertyName": {
       "color": "#575279",
-      "fontStyle": 1
-    },
-    "special(propertyName)": {
-      "color": "#56949f",
-      "fontStyle": 1
-    },
-    "function(propertyName)": {
-      "color": "#d7827e",
-      "fontStyle": 1
-    },
-    "attributeName": {
-      "color": "#907aa9",
       "fontStyle": 1
     },
     "className": {
@@ -63,15 +50,8 @@ export const theme: LezerTheme = {
       "color": "#d7827e",
       "fontStyle": 1
     },
-    "literal": {
-      "color": "#286983"
-    },
     "string": {
       "color": "#ea9d34"
-    },
-    "docString": {
-      "color": "#ea9d34",
-      "fontStyle": 1
     },
     "number": {
       "color": "#d7827e"
@@ -88,9 +68,6 @@ export const theme: LezerTheme = {
     "url": {
       "color": "#ea9d34"
     },
-    "keyword": {
-      "color": "#286983"
-    },
     "self": {
       "color": "#286983",
       "fontStyle": 1
@@ -100,15 +77,6 @@ export const theme: LezerTheme = {
     },
     "atom": {
       "color": "#d7827e"
-    },
-    "operator": {
-      "color": "#286983"
-    },
-    "punctuation": {
-      "color": "#797593"
-    },
-    "angleBracket": {
-      "color": "#9893a5"
     },
     "heading": {
       "color": "#56949f",
@@ -123,14 +91,45 @@ export const theme: LezerTheme = {
     "link": {
       "color": "#ea9d34"
     },
-    "invalid": {
-      "color": "#b4637a"
-    },
     "annotation": {
       "color": "#286983"
     },
     "processingInstruction": {
       "color": "#286983"
+    },
+    "attributeName": {
+      "color": "#907aa9",
+      "fontStyle": 1
+    },
+    "docString": {
+      "color": "#ea9d34",
+      "fontStyle": 1
+    },
+    "angleBracket": {
+      "color": "#9893a5"
+    },
+    "definition(variableName)": {
+      "color": "#907aa9",
+      "fontStyle": 1
+    },
+    "standard(variableName)": {
+      "color": "#56949f",
+      "fontStyle": 1
+    },
+    "function(variableName)": {
+      "color": "#d7827e",
+      "fontStyle": 1
+    },
+    "special(propertyName)": {
+      "color": "#56949f"
+    },
+    "function(propertyName)": {
+      "color": "#d7827e",
+      "fontStyle": 1
+    },
+    "standard(function(variableName))": {
+      "color": "#b4637a",
+      "fontStyle": 1
     }
   },
   "displayName": "Rosé Pine Dawn"

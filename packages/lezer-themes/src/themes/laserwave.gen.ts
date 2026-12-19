@@ -9,26 +9,29 @@ export const theme: LezerTheme = {
     "comment": {
       "color": "#91889b"
     },
+    "keyword": {
+      "color": "#40b4c4"
+    },
+    "operator": {
+      "color": "#74dfc4"
+    },
+    "punctuation": {
+      "color": "#7b6995"
+    },
+    "inserted": {
+      "color": "#74dfc4"
+    },
+    "deleted": {
+      "color": "#eb64b9"
+    },
     "variableName": {
       "color": "#fff"
-    },
-    "function(variableName)": {
-      "color": "#EB64B9"
     },
     "typeName": {
       "color": "#a96bc0"
     },
-    "tagName": {
-      "color": "#74dfc4"
-    },
     "propertyName": {
       "color": "#40b4c4"
-    },
-    "function(propertyName)": {
-      "color": "#EB64B9"
-    },
-    "attributeName": {
-      "color": "#EB64B9"
     },
     "className": {
       "color": "#a96bc0"
@@ -57,9 +60,6 @@ export const theme: LezerTheme = {
     "url": {
       "color": "#b4dce7"
     },
-    "keyword": {
-      "color": "#40b4c4"
-    },
     "self": {
       "color": "#ffe261"
     },
@@ -75,13 +75,7 @@ export const theme: LezerTheme = {
     "definitionKeyword": {
       "color": "#a96bc0"
     },
-    "operator": {
-      "color": "#74dfc4"
-    },
     "derefOperator": {
-      "color": "#7b6995"
-    },
-    "punctuation": {
       "color": "#7b6995"
     },
     "heading": {
@@ -102,12 +96,6 @@ export const theme: LezerTheme = {
     "link": {
       "color": "#b4dce7"
     },
-    "inserted": {
-      "color": "#74dfc4"
-    },
-    "deleted": {
-      "color": "#eb64b9"
-    },
     "documentMeta": {
       "color": "#74dfc4"
     },
@@ -116,6 +104,18 @@ export const theme: LezerTheme = {
     },
     "processingInstruction": {
       "color": "#40b4c4"
+    },
+    "tagName": {
+      "color": "#74dfc4"
+    },
+    "attributeName": {
+      "color": "#EB64B9"
+    },
+    "function(variableName)": {
+      "color": "#EB64B9"
+    },
+    "function(propertyName)": {
+      "color": "#EB64B9"
     }
   },
   "displayName": "LaserWave"

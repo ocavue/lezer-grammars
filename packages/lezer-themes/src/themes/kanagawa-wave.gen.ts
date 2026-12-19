@@ -9,32 +9,35 @@ export const theme: LezerTheme = {
     "comment": {
       "color": "#727169"
     },
-    "standard(variableName)": {
-      "color": "#FF5D62"
+    "keyword": {
+      "color": "#957FB8"
     },
-    "special(variableName)": {
-      "color": "#FF5D62"
+    "operator": {
+      "color": "#E6C384"
     },
-    "function(variableName)": {
-      "color": "#7E9CD8"
+    "punctuation": {
+      "color": "#9CABCA"
+    },
+    "inserted": {
+      "color": "#76946A"
+    },
+    "deleted": {
+      "color": "#C34043"
+    },
+    "changed": {
+      "color": "#DCA561"
+    },
+    "invalid": {
+      "color": "#E82424"
+    },
+    "meta": {
+      "color": "#957FB8"
     },
     "typeName": {
       "color": "#7AA89F"
     },
-    "tagName": {
-      "color": "#E6C384"
-    },
     "propertyName": {
       "color": "#E6C384"
-    },
-    "special(propertyName)": {
-      "color": "#7AA89F"
-    },
-    "function(propertyName)": {
-      "color": "#7E9CD8"
-    },
-    "attributeName": {
-      "color": "#957FB8"
     },
     "className": {
       "color": "#7AA89F"
@@ -70,9 +73,6 @@ export const theme: LezerTheme = {
       "color": "#7FB4CA",
       "fontStyle": 4
     },
-    "keyword": {
-      "color": "#957FB8"
-    },
     "self": {
       "color": "#FF5D62"
     },
@@ -91,13 +91,7 @@ export const theme: LezerTheme = {
     "moduleKeyword": {
       "color": "#FFA066"
     },
-    "operator": {
-      "color": "#E6C384"
-    },
     "derefOperator": {
-      "color": "#9CABCA"
-    },
-    "punctuation": {
       "color": "#9CABCA"
     },
     "heading": {
@@ -124,23 +118,29 @@ export const theme: LezerTheme = {
       "color": "#7FB4CA",
       "fontStyle": 4
     },
-    "inserted": {
-      "color": "#76946A"
-    },
-    "deleted": {
-      "color": "#C34043"
-    },
-    "changed": {
-      "color": "#DCA561"
-    },
-    "invalid": {
-      "color": "#E82424"
-    },
-    "meta": {
-      "color": "#957FB8"
-    },
     "documentMeta": {
       "color": "#E6C384"
+    },
+    "tagName": {
+      "color": "#E6C384"
+    },
+    "attributeName": {
+      "color": "#957FB8"
+    },
+    "standard(variableName)": {
+      "color": "#FF5D62"
+    },
+    "special(variableName)": {
+      "color": "#FF5D62"
+    },
+    "function(variableName)": {
+      "color": "#7E9CD8"
+    },
+    "special(propertyName)": {
+      "color": "#7AA89F"
+    },
+    "function(propertyName)": {
+      "color": "#7E9CD8"
     }
   },
   "displayName": "Kanagawa Wave"

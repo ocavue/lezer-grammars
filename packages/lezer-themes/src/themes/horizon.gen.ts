@@ -10,38 +10,23 @@ export const theme: LezerTheme = {
       "color": "#BBBBBB4D",
       "fontStyle": 1
     },
+    "literal": {
+      "color": "#F09483E6"
+    },
+    "keyword": {
+      "color": "#B877DBE6"
+    },
+    "operator": {
+      "color": "#BBBBBB"
+    },
     "variableName": {
       "color": "#E95678E6"
-    },
-    "definition(variableName)": {
-      "color": "#E95678E6",
-      "fontStyle": 1
-    },
-    "standard(variableName)": {
-      "color": "#E95678E6",
-      "fontStyle": 1
-    },
-    "special(variableName)": {
-      "color": "#FAC29AE6",
-      "fontStyle": 1
-    },
-    "function(variableName)": {
-      "color": "#25B0BCE6"
     },
     "typeName": {
       "color": "#FAC29AE6"
     },
-    "tagName": {
-      "color": "#E95678E6"
-    },
     "propertyName": {
       "color": "#E95678E6"
-    },
-    "function(propertyName)": {
-      "color": "#25B0BCE6"
-    },
-    "attributeName": {
-      "color": "#F09483E6"
     },
     "className": {
       "color": "#FAC29AE6"
@@ -55,15 +40,8 @@ export const theme: LezerTheme = {
     "macroName": {
       "color": "#25B0BCE6"
     },
-    "literal": {
-      "color": "#F09483E6"
-    },
     "string": {
       "color": "#FAB795E6"
-    },
-    "docString": {
-      "color": "#FAB795E6",
-      "fontStyle": 1
     },
     "escape": {
       "color": "#25B0BCE6"
@@ -73,9 +51,6 @@ export const theme: LezerTheme = {
     },
     "url": {
       "color": "#FAB795E6"
-    },
-    "keyword": {
-      "color": "#B877DBE6"
     },
     "self": {
       "color": "#FAC29AE6",
@@ -93,20 +68,11 @@ export const theme: LezerTheme = {
     "operatorKeyword": {
       "color": "#BBBBBB"
     },
-    "operator": {
-      "color": "#BBBBBB"
-    },
     "logicOperator": {
       "color": "#B877DBE6"
     },
     "separator": {
       "color": "#BBBBBB"
-    },
-    "angleBracket": {
-      "color": "#E95678B3"
-    },
-    "special(brace)": {
-      "color": "#B877DBE6"
     },
     "heading": {
       "color": "#E95678E6"
@@ -136,6 +102,40 @@ export const theme: LezerTheme = {
       "color": "#B877DBE6"
     },
     "processingInstruction": {
+      "color": "#B877DBE6"
+    },
+    "tagName": {
+      "color": "#E95678E6"
+    },
+    "attributeName": {
+      "color": "#F09483E6"
+    },
+    "docString": {
+      "color": "#FAB795E6",
+      "fontStyle": 1
+    },
+    "angleBracket": {
+      "color": "#E95678B3"
+    },
+    "definition(variableName)": {
+      "color": "#E95678E6",
+      "fontStyle": 1
+    },
+    "standard(variableName)": {
+      "color": "#E95678E6",
+      "fontStyle": 1
+    },
+    "special(variableName)": {
+      "color": "#FAC29AE6",
+      "fontStyle": 1
+    },
+    "function(variableName)": {
+      "color": "#25B0BCE6"
+    },
+    "function(propertyName)": {
+      "color": "#25B0BCE6"
+    },
+    "special(brace)": {
       "color": "#B877DBE6"
     }
   },

@@ -9,38 +9,39 @@ export const theme: LezerTheme = {
     "comment": {
       "color": "#a0ada0"
     },
-    "variableName": {
-      "color": "#b07d48"
-    },
-    "standard(variableName)": {
-      "color": "#998418"
-    },
-    "special(variableName)": {
+    "literal": {
       "color": "#a65e2b"
     },
-    "function(variableName)": {
-      "color": "#59873a"
+    "keyword": {
+      "color": "#1e754f"
     },
-    "standard(function(variableName))": {
-      "color": "#998418"
+    "operator": {
+      "color": "#ab5959"
+    },
+    "punctuation": {
+      "color": "#999999"
+    },
+    "inserted": {
+      "color": "#22863a"
+    },
+    "deleted": {
+      "color": "#b31d28"
+    },
+    "changed": {
+      "color": "#e36209"
+    },
+    "invalid": {
+      "color": "#b31d28",
+      "fontStyle": 1
+    },
+    "variableName": {
+      "color": "#b07d48"
     },
     "typeName": {
       "color": "#2e8f82"
     },
-    "tagName": {
-      "color": "#1e754f"
-    },
     "propertyName": {
       "color": "#b07d48"
-    },
-    "definition(propertyName)": {
-      "color": "#998418"
-    },
-    "special(propertyName)": {
-      "color": "#998418"
-    },
-    "function(propertyName)": {
-      "color": "#59873a"
     },
     "className": {
       "color": "#59873a"
@@ -53,9 +54,6 @@ export const theme: LezerTheme = {
     },
     "macroName": {
       "color": "#59873a"
-    },
-    "literal": {
-      "color": "#a65e2b"
     },
     "string": {
       "color": "#b56959"
@@ -71,9 +69,6 @@ export const theme: LezerTheme = {
     },
     "url": {
       "color": "#b56959"
-    },
-    "keyword": {
-      "color": "#1e754f"
     },
     "self": {
       "color": "#a65e2b"
@@ -93,9 +88,6 @@ export const theme: LezerTheme = {
     "definitionKeyword": {
       "color": "#ab5959"
     },
-    "operator": {
-      "color": "#ab5959"
-    },
     "derefOperator": {
       "color": "#999999"
     },
@@ -104,12 +96,6 @@ export const theme: LezerTheme = {
     },
     "definitionOperator": {
       "color": "#999999"
-    },
-    "punctuation": {
-      "color": "#999999"
-    },
-    "special(brace)": {
-      "color": "#1e754f"
     },
     "heading": {
       "color": "#1c6b48",
@@ -139,24 +125,38 @@ export const theme: LezerTheme = {
     "monospace": {
       "color": "#1c6b48"
     },
-    "inserted": {
-      "color": "#22863a"
-    },
-    "deleted": {
-      "color": "#b31d28"
-    },
-    "changed": {
-      "color": "#e36209"
-    },
-    "invalid": {
-      "color": "#b31d28",
-      "fontStyle": 1
-    },
     "annotation": {
       "color": "#ab5959"
     },
     "processingInstruction": {
       "color": "#1e754f"
+    },
+    "tagName": {
+      "color": "#1e754f"
+    },
+    "standard(variableName)": {
+      "color": "#998418"
+    },
+    "special(variableName)": {
+      "color": "#a65e2b"
+    },
+    "function(variableName)": {
+      "color": "#59873a"
+    },
+    "definition(propertyName)": {
+      "color": "#998418"
+    },
+    "special(propertyName)": {
+      "color": "#998418"
+    },
+    "function(propertyName)": {
+      "color": "#59873a"
+    },
+    "special(brace)": {
+      "color": "#1e754f"
+    },
+    "standard(function(variableName))": {
+      "color": "#998418"
     }
   },
   "displayName": "Vitesse Light"

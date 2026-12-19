@@ -3,11 +3,11 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { parser as jsParser } from '@lezer-grammars/javascript'
-import { highlightTree, tagHighlighter, tags, type Tag } from '@lezer/highlight'
+import { highlightTree, tagHighlighter, type Tag } from '@lezer/highlight'
 import { themes as allTmThemes } from 'tm-themes'
 import { describe, expect, it } from 'vitest'
 
-import { getParentTagNames } from '../scripts/tag-map.ts'
+import { getParentTagNames, TAG_BY_NAME } from '../scripts/tag-map.ts'
 import { fromTextMateTheme, type RawTextMateTheme } from '../scripts/textmate.ts'
 import { bundledThemesInfo, themeNames, type LezerTagName, type LezerTheme } from '../src/index.ts'
 import { theme as githubDark } from '../src/themes/github-dark.gen.ts'
@@ -79,20 +79,9 @@ describe('generated lezer-themes', () => {
   })
 
   it('highlights JavaScript code using @lezer/highlight', () => {
-    const tagLookup: Partial<Record<LezerTagName, Tag>> = {
-      comment: tags.comment,
-      keyword: tags.keyword,
-      string: tags.string,
-      literal: tags.literal,
-      number: tags.number,
-      operator: tags.operator,
-      'function(variableName)': tags.function(tags.variableName),
-      'definition(variableName)': tags.definition(tags.variableName),
-    }
-
     const specs: Array<{ tag: Tag; class: string }> = []
     for (const [name, style] of Object.entries(githubDark.styles)) {
-      const tag = tagLookup[name as LezerTagName]
+      const tag = TAG_BY_NAME.get(name as LezerTagName)
       if (tag && style?.color) {
         specs.push({ tag, class: style.color })
       }

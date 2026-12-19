@@ -10,38 +10,30 @@ export const theme: LezerTheme = {
       "color": "#989fb1",
       "fontStyle": 1
     },
+    "keyword": {
+      "color": "#994cc3"
+    },
+    "operator": {
+      "color": "#0c969b"
+    },
+    "changed": {
+      "color": "#a2bffc",
+      "fontStyle": 1
+    },
+    "invalid": {
+      "color": "#c96765"
+    },
+    "meta": {
+      "color": "#994cc3"
+    },
     "variableName": {
       "color": "#4876d6"
-    },
-    "definition(variableName)": {
-      "color": "#403f53"
-    },
-    "standard(variableName)": {
-      "color": "#0c969b"
-    },
-    "special(variableName)": {
-      "color": "#0c969b"
-    },
-    "function(variableName)": {
-      "color": "#4876d6",
-      "fontStyle": 1
     },
     "typeName": {
       "color": "#4876d6"
     },
-    "tagName": {
-      "color": "#994cc3"
-    },
     "propertyName": {
       "color": "#0c969b"
-    },
-    "function(propertyName)": {
-      "color": "#4876d6",
-      "fontStyle": 1
-    },
-    "attributeName": {
-      "color": "#4876d6",
-      "fontStyle": 1
     },
     "className": {
       "color": "#111111"
@@ -74,9 +66,6 @@ export const theme: LezerTheme = {
     "url": {
       "color": "#ff869a"
     },
-    "keyword": {
-      "color": "#994cc3"
-    },
     "self": {
       "color": "#0c969b"
     },
@@ -100,9 +89,6 @@ export const theme: LezerTheme = {
       "color": "#994cc3",
       "fontStyle": 1
     },
-    "operator": {
-      "color": "#0c969b"
-    },
     "derefOperator": {
       "color": "#994cc3",
       "fontStyle": 1
@@ -115,12 +101,6 @@ export const theme: LezerTheme = {
     },
     "definitionOperator": {
       "color": "#994cc3"
-    },
-    "angleBracket": {
-      "color": "#994cc3"
-    },
-    "special(brace)": {
-      "color": "#d3423e"
     },
     "heading": {
       "color": "#4876d6"
@@ -146,19 +126,42 @@ export const theme: LezerTheme = {
     "monospace": {
       "color": "#0c969b"
     },
-    "changed": {
-      "color": "#a2bffc",
-      "fontStyle": 1
-    },
-    "invalid": {
-      "color": "#c96765"
-    },
-    "meta": {
-      "color": "#994cc3"
-    },
     "processingInstruction": {
       "color": "#994cc3",
       "fontStyle": 1
+    },
+    "tagName": {
+      "color": "#994cc3"
+    },
+    "attributeName": {
+      "color": "#4876d6",
+      "fontStyle": 1
+    },
+    "angleBracket": {
+      "color": "#994cc3"
+    },
+    "definition(variableName)": {
+      "color": "#403f53"
+    },
+    "standard(variableName)": {
+      "color": "#0c969b"
+    },
+    "special(variableName)": {
+      "color": "#0c969b"
+    },
+    "function(variableName)": {
+      "color": "#4876d6",
+      "fontStyle": 1
+    },
+    "function(propertyName)": {
+      "color": "#4876d6",
+      "fontStyle": 1
+    },
+    "special(brace)": {
+      "color": "#d3423e"
+    },
+    "standard(function(variableName))": {
+      "color": "#4876d6"
     }
   },
   "displayName": "Night Owl Light"

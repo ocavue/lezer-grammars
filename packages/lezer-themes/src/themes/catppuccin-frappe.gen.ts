@@ -10,39 +10,22 @@ export const theme: LezerTheme = {
       "color": "#949cbb",
       "fontStyle": 1
     },
-    "definition(variableName)": {
-      "color": "#ea999c",
-      "fontStyle": 1
+    "keyword": {
+      "color": "#ca9ee6"
     },
-    "constant(variableName)": {
-      "color": "#ef9f76"
+    "operator": {
+      "color": "#81c8be"
     },
-    "function(variableName)": {
-      "color": "#8caaee",
-      "fontStyle": 1
+    "punctuation": {
+      "color": "#949cbb"
     },
     "typeName": {
       "color": "#e5c890",
       "fontStyle": 1
     },
-    "standard(typeName)": {
-      "color": "#ca9ee6",
-      "fontStyle": 0
-    },
-    "tagName": {
-      "color": "#8caaee",
-      "fontStyle": 0
-    },
     "propertyName": {
       "color": "#e5c890",
       "fontStyle": 1
-    },
-    "function(propertyName)": {
-      "color": "#8caaee",
-      "fontStyle": 1
-    },
-    "attributeName": {
-      "color": "#e5c890"
     },
     "className": {
       "color": "#e5c890",
@@ -62,10 +45,6 @@ export const theme: LezerTheme = {
     "string": {
       "color": "#a6d189"
     },
-    "docString": {
-      "color": "#a6d189",
-      "fontStyle": 1
-    },
     "number": {
       "color": "#ef9f76"
     },
@@ -81,9 +60,6 @@ export const theme: LezerTheme = {
     "url": {
       "color": "#8caaee"
     },
-    "keyword": {
-      "color": "#ca9ee6"
-    },
     "self": {
       "color": "#e78284"
     },
@@ -92,15 +68,6 @@ export const theme: LezerTheme = {
     },
     "atom": {
       "color": "#e78284"
-    },
-    "operator": {
-      "color": "#81c8be"
-    },
-    "punctuation": {
-      "color": "#949cbb"
-    },
-    "angleBracket": {
-      "color": "#81c8be"
     },
     "contentSeparator": {
       "color": "#949cbb"
@@ -131,6 +98,39 @@ export const theme: LezerTheme = {
     },
     "processingInstruction": {
       "color": "#e5c890"
+    },
+    "tagName": {
+      "color": "#8caaee",
+      "fontStyle": 0
+    },
+    "attributeName": {
+      "color": "#e5c890"
+    },
+    "docString": {
+      "color": "#a6d189",
+      "fontStyle": 1
+    },
+    "angleBracket": {
+      "color": "#81c8be"
+    },
+    "definition(variableName)": {
+      "color": "#ea999c",
+      "fontStyle": 1
+    },
+    "constant(variableName)": {
+      "color": "#ef9f76"
+    },
+    "function(variableName)": {
+      "color": "#8caaee",
+      "fontStyle": 1
+    },
+    "standard(typeName)": {
+      "color": "#ca9ee6",
+      "fontStyle": 0
+    },
+    "function(propertyName)": {
+      "color": "#8caaee",
+      "fontStyle": 1
     }
   },
   "displayName": "Catppuccin Frappé"

@@ -9,26 +9,35 @@ export const theme: LezerTheme = {
     "comment": {
       "color": "#ADB1C2"
     },
-    "special(variableName)": {
+    "literal": {
       "color": "#2DAE58"
     },
-    "function(variableName)": {
-      "color": "#09A1ED"
+    "keyword": {
+      "color": "#F767BB"
+    },
+    "operator": {
+      "color": "#ADB1C2"
+    },
+    "punctuation": {
+      "color": "#ADB1C2"
+    },
+    "inserted": {
+      "color": "#888888"
+    },
+    "deleted": {
+      "color": "#888888"
+    },
+    "changed": {
+      "color": "#888888"
+    },
+    "invalid": {
+      "color": "#FF5C56"
+    },
+    "meta": {
+      "color": "#ADB1C2"
     },
     "typeName": {
       "color": "#2DAE58"
-    },
-    "tagName": {
-      "color": "#13BBB7"
-    },
-    "definition(propertyName)": {
-      "color": "#11658F"
-    },
-    "special(propertyName)": {
-      "color": "#11658F"
-    },
-    "function(propertyName)": {
-      "color": "#09A1ED"
     },
     "className": {
       "color": "#13BBB7"
@@ -38,9 +47,6 @@ export const theme: LezerTheme = {
     },
     "macroName": {
       "color": "#09A1ED"
-    },
-    "literal": {
-      "color": "#2DAE58"
     },
     "string": {
       "color": "#CF9C00"
@@ -58,9 +64,6 @@ export const theme: LezerTheme = {
       "color": "#CF9C00",
       "fontStyle": 4
     },
-    "keyword": {
-      "color": "#F767BB"
-    },
     "self": {
       "color": "#13BBB7"
     },
@@ -74,12 +77,6 @@ export const theme: LezerTheme = {
       "color": "#FF5C57CC"
     },
     "operatorKeyword": {
-      "color": "#ADB1C2"
-    },
-    "operator": {
-      "color": "#ADB1C2"
-    },
-    "punctuation": {
       "color": "#ADB1C2"
     },
     "heading": {
@@ -109,26 +106,29 @@ export const theme: LezerTheme = {
     "monospace": {
       "color": "#F767BB"
     },
-    "inserted": {
-      "color": "#888888"
-    },
-    "deleted": {
-      "color": "#888888"
-    },
-    "changed": {
-      "color": "#888888"
-    },
-    "invalid": {
-      "color": "#FF5C56"
-    },
-    "meta": {
-      "color": "#ADB1C2"
-    },
     "annotation": {
       "color": "#C25193"
     },
     "processingInstruction": {
       "color": "#F767BB"
+    },
+    "tagName": {
+      "color": "#13BBB7"
+    },
+    "special(variableName)": {
+      "color": "#2DAE58"
+    },
+    "function(variableName)": {
+      "color": "#09A1ED"
+    },
+    "definition(propertyName)": {
+      "color": "#11658F"
+    },
+    "special(propertyName)": {
+      "color": "#11658F"
+    },
+    "function(propertyName)": {
+      "color": "#09A1ED"
     }
   },
   "displayName": "Snazzy Light"

@@ -9,41 +9,30 @@ export const theme: LezerTheme = {
     "comment": {
       "color": "#6272A4"
     },
-    "definition(variableName)": {
-      "color": "#FFB86C",
-      "fontStyle": 1
-    },
-    "constant(variableName)": {
+    "literal": {
       "color": "#BD93F9"
     },
-    "standard(variableName)": {
-      "color": "#BD93F9"
+    "keyword": {
+      "color": "#FF79C6"
     },
-    "special(variableName)": {
-      "color": "#BD93F9",
-      "fontStyle": 1
+    "operator": {
+      "color": "#FF79C6"
     },
-    "function(variableName)": {
+    "inserted": {
       "color": "#50FA7B"
     },
-    "standard(function(variableName))": {
-      "color": "#8BE9FD"
+    "deleted": {
+      "color": "#FF5555"
+    },
+    "changed": {
+      "color": "#FFB86C"
+    },
+    "invalid": {
+      "color": "#FF5555",
+      "fontStyle": 5
     },
     "typeName": {
       "color": "#8BE9FD",
-      "fontStyle": 1
-    },
-    "tagName": {
-      "color": "#FF79C6"
-    },
-    "special(propertyName)": {
-      "color": "#8BE9FD"
-    },
-    "function(propertyName)": {
-      "color": "#50FA7B"
-    },
-    "attributeName": {
-      "color": "#50FA7B",
       "fontStyle": 1
     },
     "className": {
@@ -59,9 +48,6 @@ export const theme: LezerTheme = {
     "macroName": {
       "color": "#50FA7B"
     },
-    "literal": {
-      "color": "#BD93F9"
-    },
     "string": {
       "color": "#F1FA8C"
     },
@@ -75,9 +61,6 @@ export const theme: LezerTheme = {
       "color": "#8BE9FD",
       "fontStyle": 4
     },
-    "keyword": {
-      "color": "#FF79C6"
-    },
     "self": {
       "color": "#BD93F9",
       "fontStyle": 1
@@ -87,9 +70,6 @@ export const theme: LezerTheme = {
     },
     "atom": {
       "color": "#BD93F9"
-    },
-    "operator": {
-      "color": "#FF79C6"
     },
     "heading": {
       "color": "#BD93F9",
@@ -114,24 +94,44 @@ export const theme: LezerTheme = {
     "monospace": {
       "color": "#50FA7B"
     },
-    "inserted": {
-      "color": "#50FA7B"
-    },
-    "deleted": {
-      "color": "#FF5555"
-    },
-    "changed": {
-      "color": "#FFB86C"
-    },
-    "invalid": {
-      "color": "#FF5555",
-      "fontStyle": 5
-    },
     "annotation": {
       "color": "#FF79C6"
     },
     "processingInstruction": {
       "color": "#FF79C6"
+    },
+    "tagName": {
+      "color": "#FF79C6"
+    },
+    "attributeName": {
+      "color": "#50FA7B",
+      "fontStyle": 1
+    },
+    "definition(variableName)": {
+      "color": "#FFB86C",
+      "fontStyle": 1
+    },
+    "constant(variableName)": {
+      "color": "#BD93F9"
+    },
+    "standard(variableName)": {
+      "color": "#BD93F9"
+    },
+    "special(variableName)": {
+      "color": "#BD93F9",
+      "fontStyle": 1
+    },
+    "function(variableName)": {
+      "color": "#50FA7B"
+    },
+    "special(propertyName)": {
+      "color": "#8BE9FD"
+    },
+    "function(propertyName)": {
+      "color": "#50FA7B"
+    },
+    "standard(function(variableName))": {
+      "color": "#8BE9FD"
     }
   },
   "displayName": "Dracula Theme"

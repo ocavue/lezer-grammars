@@ -9,32 +9,35 @@ export const theme: LezerTheme = {
     "comment": {
       "color": "#737C73"
     },
-    "standard(variableName)": {
-      "color": "#C4746E"
+    "keyword": {
+      "color": "#8992A7"
     },
-    "special(variableName)": {
-      "color": "#C4746E"
+    "operator": {
+      "color": "#C4B28A"
     },
-    "function(variableName)": {
-      "color": "#8BA4B0"
+    "punctuation": {
+      "color": "#9E9B93"
+    },
+    "inserted": {
+      "color": "#76946A"
+    },
+    "deleted": {
+      "color": "#C34043"
+    },
+    "changed": {
+      "color": "#DCA561"
+    },
+    "invalid": {
+      "color": "#E82424"
+    },
+    "meta": {
+      "color": "#8992A7"
     },
     "typeName": {
       "color": "#8EA4A2"
     },
-    "tagName": {
-      "color": "#C4B28A"
-    },
     "propertyName": {
       "color": "#C4B28A"
-    },
-    "special(propertyName)": {
-      "color": "#8EA4A2"
-    },
-    "function(propertyName)": {
-      "color": "#8BA4B0"
-    },
-    "attributeName": {
-      "color": "#8992A7"
     },
     "className": {
       "color": "#8EA4A2"
@@ -70,9 +73,6 @@ export const theme: LezerTheme = {
       "color": "#949FB5",
       "fontStyle": 4
     },
-    "keyword": {
-      "color": "#8992A7"
-    },
     "self": {
       "color": "#C4746E"
     },
@@ -91,13 +91,7 @@ export const theme: LezerTheme = {
     "moduleKeyword": {
       "color": "#B6927B"
     },
-    "operator": {
-      "color": "#C4B28A"
-    },
     "derefOperator": {
-      "color": "#9E9B93"
-    },
-    "punctuation": {
       "color": "#9E9B93"
     },
     "heading": {
@@ -124,23 +118,29 @@ export const theme: LezerTheme = {
       "color": "#949FB5",
       "fontStyle": 4
     },
-    "inserted": {
-      "color": "#76946A"
-    },
-    "deleted": {
-      "color": "#C34043"
-    },
-    "changed": {
-      "color": "#DCA561"
-    },
-    "invalid": {
-      "color": "#E82424"
-    },
-    "meta": {
-      "color": "#8992A7"
-    },
     "documentMeta": {
       "color": "#C4B28A"
+    },
+    "tagName": {
+      "color": "#C4B28A"
+    },
+    "attributeName": {
+      "color": "#8992A7"
+    },
+    "standard(variableName)": {
+      "color": "#C4746E"
+    },
+    "special(variableName)": {
+      "color": "#C4746E"
+    },
+    "function(variableName)": {
+      "color": "#8BA4B0"
+    },
+    "special(propertyName)": {
+      "color": "#8EA4A2"
+    },
+    "function(propertyName)": {
+      "color": "#8BA4B0"
     }
   },
   "displayName": "Kanagawa Dragon"

@@ -10,45 +10,29 @@ export const theme: LezerTheme = {
       "color": "#7f848e",
       "fontStyle": 1
     },
-    "variableName": {
+    "literal": {
+      "color": "#d19a66"
+    },
+    "keyword": {
+      "color": "#c678dd"
+    },
+    "inserted": {
+      "color": "#98c379"
+    },
+    "deleted": {
       "color": "#e06c75"
     },
-    "definition(variableName)": {
-      "color": "#e06c75",
-      "fontStyle": 1
+    "invalid": {
+      "color": "#ffffff"
     },
-    "constant(variableName)": {
-      "color": "#e5c07b"
-    },
-    "standard(variableName)": {
-      "color": "#e5c07b"
-    },
-    "special(variableName)": {
-      "color": "#e5c07b"
-    },
-    "function(variableName)": {
-      "color": "#61afef"
-    },
-    "standard(function(variableName))": {
-      "color": "#56b6c2"
+    "variableName": {
+      "color": "#e06c75"
     },
     "typeName": {
       "color": "#e5c07b"
     },
-    "tagName": {
-      "color": "#e06c75"
-    },
     "propertyName": {
       "color": "#e06c75"
-    },
-    "special(propertyName)": {
-      "color": "#abb2bf"
-    },
-    "function(propertyName)": {
-      "color": "#61afef"
-    },
-    "attributeName": {
-      "color": "#d19a66"
     },
     "className": {
       "color": "#e5c07b"
@@ -62,15 +46,8 @@ export const theme: LezerTheme = {
     "macroName": {
       "color": "#61afef"
     },
-    "literal": {
-      "color": "#d19a66"
-    },
     "string": {
       "color": "#98c379"
-    },
-    "docString": {
-      "color": "#98c379",
-      "fontStyle": 1
     },
     "regexp": {
       "color": "#e06c75"
@@ -81,9 +58,6 @@ export const theme: LezerTheme = {
     "url": {
       "color": "#98c379",
       "fontStyle": 4
-    },
-    "keyword": {
-      "color": "#c678dd"
     },
     "self": {
       "color": "#e5c07b"
@@ -106,9 +80,6 @@ export const theme: LezerTheme = {
     "definitionOperator": {
       "color": "#56b6c2"
     },
-    "special(brace)": {
-      "color": "#c678dd"
-    },
     "heading": {
       "color": "#e06c75"
     },
@@ -122,20 +93,49 @@ export const theme: LezerTheme = {
       "color": "#98c379",
       "fontStyle": 4
     },
-    "inserted": {
-      "color": "#98c379"
-    },
-    "deleted": {
-      "color": "#e06c75"
-    },
-    "invalid": {
-      "color": "#ffffff"
-    },
     "annotation": {
       "color": "#c678dd"
     },
     "processingInstruction": {
       "color": "#c678dd"
+    },
+    "tagName": {
+      "color": "#e06c75"
+    },
+    "attributeName": {
+      "color": "#d19a66"
+    },
+    "docString": {
+      "color": "#98c379",
+      "fontStyle": 1
+    },
+    "definition(variableName)": {
+      "color": "#e06c75",
+      "fontStyle": 1
+    },
+    "constant(variableName)": {
+      "color": "#e5c07b"
+    },
+    "standard(variableName)": {
+      "color": "#e5c07b"
+    },
+    "special(variableName)": {
+      "color": "#e5c07b"
+    },
+    "function(variableName)": {
+      "color": "#61afef"
+    },
+    "special(propertyName)": {
+      "color": "#abb2bf"
+    },
+    "function(propertyName)": {
+      "color": "#61afef"
+    },
+    "special(brace)": {
+      "color": "#c678dd"
+    },
+    "standard(function(variableName))": {
+      "color": "#56b6c2"
     }
   },
   "displayName": "One Dark Pro"

@@ -9,32 +9,32 @@ export const theme: LezerTheme = {
     "comment": {
       "color": "#A0A1A7cc"
     },
+    "literal": {
+      "color": "#ee5d43"
+    },
+    "keyword": {
+      "color": "#c74ded"
+    },
+    "operator": {
+      "color": "#ee5d43"
+    },
+    "inserted": {
+      "color": "#96E072"
+    },
+    "deleted": {
+      "color": "#ee5d43"
+    },
+    "changed": {
+      "color": "#7cb7ff"
+    },
     "variableName": {
       "color": "#00e8c6"
-    },
-    "function(variableName)": {
-      "color": "#FFE66D"
     },
     "typeName": {
       "color": "#FFE66D"
     },
-    "standard(typeName)": {
-      "color": "#c74ded"
-    },
-    "tagName": {
-      "color": "#f92672"
-    },
     "propertyName": {
       "color": "#00e8c6"
-    },
-    "special(propertyName)": {
-      "color": "#c74ded"
-    },
-    "function(propertyName)": {
-      "color": "#FFE66D"
-    },
-    "attributeName": {
-      "color": "#FFE66D"
     },
     "className": {
       "color": "#FFE66D",
@@ -49,9 +49,6 @@ export const theme: LezerTheme = {
     "macroName": {
       "color": "#FFE66D"
     },
-    "literal": {
-      "color": "#ee5d43"
-    },
     "string": {
       "color": "#96E072"
     },
@@ -64,9 +61,6 @@ export const theme: LezerTheme = {
     "url": {
       "color": "#96E072"
     },
-    "keyword": {
-      "color": "#c74ded"
-    },
     "self": {
       "color": "#00e8c6"
     },
@@ -78,12 +72,6 @@ export const theme: LezerTheme = {
     },
     "operatorKeyword": {
       "color": "#ee5d43"
-    },
-    "operator": {
-      "color": "#ee5d43"
-    },
-    "special(brace)": {
-      "color": "#f92672"
     },
     "heading": {
       "color": "#ff00aa"
@@ -103,20 +91,32 @@ export const theme: LezerTheme = {
     "monospace": {
       "color": "#96E072"
     },
-    "inserted": {
-      "color": "#96E072"
-    },
-    "deleted": {
-      "color": "#ee5d43"
-    },
-    "changed": {
-      "color": "#7cb7ff"
-    },
     "annotation": {
       "color": "#c74ded"
     },
     "processingInstruction": {
       "color": "#c74ded"
+    },
+    "tagName": {
+      "color": "#f92672"
+    },
+    "attributeName": {
+      "color": "#FFE66D"
+    },
+    "function(variableName)": {
+      "color": "#FFE66D"
+    },
+    "standard(typeName)": {
+      "color": "#c74ded"
+    },
+    "special(propertyName)": {
+      "color": "#c74ded"
+    },
+    "function(propertyName)": {
+      "color": "#FFE66D"
+    },
+    "special(brace)": {
+      "color": "#f92672"
     }
   },
   "displayName": "Andromeeda"

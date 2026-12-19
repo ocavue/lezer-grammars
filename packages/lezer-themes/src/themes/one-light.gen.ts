@@ -10,38 +10,32 @@ export const theme: LezerTheme = {
       "color": "#A0A1A7",
       "fontStyle": 1
     },
-    "variableName": {
+    "literal": {
+      "color": "#986801"
+    },
+    "keyword": {
+      "color": "#A626A4"
+    },
+    "inserted": {
+      "color": "#50A14F"
+    },
+    "deleted": {
       "color": "#E45649"
     },
-    "definition(variableName)": {
-      "color": "#383A42"
+    "changed": {
+      "color": "#A626A4"
     },
-    "function(variableName)": {
-      "color": "#4078F2"
+    "invalid": {
+      "color": "#50A14F"
     },
-    "standard(function(variableName))": {
-      "color": "#0184BC"
+    "variableName": {
+      "color": "#E45649"
     },
     "typeName": {
       "color": "#C18401"
     },
-    "standard(typeName)": {
-      "color": "#0184BC"
-    },
-    "tagName": {
-      "color": "#E45649"
-    },
     "propertyName": {
       "color": "#E45649"
-    },
-    "special(propertyName)": {
-      "color": "#383A42"
-    },
-    "function(propertyName)": {
-      "color": "#4078F2"
-    },
-    "attributeName": {
-      "color": "#986801"
     },
     "className": {
       "color": "#C18401"
@@ -55,15 +49,8 @@ export const theme: LezerTheme = {
     "macroName": {
       "color": "#4078F2"
     },
-    "literal": {
-      "color": "#986801"
-    },
     "string": {
       "color": "#50A14F"
-    },
-    "docString": {
-      "color": "#50A14F",
-      "fontStyle": 1
     },
     "regexp": {
       "color": "#0184BC"
@@ -73,9 +60,6 @@ export const theme: LezerTheme = {
     },
     "url": {
       "color": "#E45649"
-    },
-    "keyword": {
-      "color": "#A626A4"
     },
     "self": {
       "color": "#E45649"
@@ -91,9 +75,6 @@ export const theme: LezerTheme = {
     },
     "operatorKeyword": {
       "color": "#383A42"
-    },
-    "special(brace)": {
-      "color": "#CA1243"
     },
     "heading": {
       "color": "#E45649"
@@ -115,23 +96,42 @@ export const theme: LezerTheme = {
     "monospace": {
       "color": "#50A14F"
     },
-    "inserted": {
-      "color": "#50A14F"
-    },
-    "deleted": {
-      "color": "#E45649"
-    },
-    "changed": {
-      "color": "#A626A4"
-    },
-    "invalid": {
-      "color": "#50A14F"
-    },
     "annotation": {
       "color": "#A626A4"
     },
     "processingInstruction": {
       "color": "#A626A4"
+    },
+    "tagName": {
+      "color": "#E45649"
+    },
+    "attributeName": {
+      "color": "#986801"
+    },
+    "docString": {
+      "color": "#50A14F",
+      "fontStyle": 1
+    },
+    "definition(variableName)": {
+      "color": "#383A42"
+    },
+    "function(variableName)": {
+      "color": "#4078F2"
+    },
+    "standard(typeName)": {
+      "color": "#0184BC"
+    },
+    "special(propertyName)": {
+      "color": "#383A42"
+    },
+    "function(propertyName)": {
+      "color": "#4078F2"
+    },
+    "special(brace)": {
+      "color": "#CA1243"
+    },
+    "standard(function(variableName))": {
+      "color": "#0184BC"
     }
   },
   "displayName": "One Light"

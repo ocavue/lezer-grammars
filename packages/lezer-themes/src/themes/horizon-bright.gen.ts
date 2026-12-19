@@ -10,38 +10,20 @@ export const theme: LezerTheme = {
       "color": "#33333380",
       "fontStyle": 1
     },
+    "literal": {
+      "color": "#DC3318"
+    },
+    "keyword": {
+      "color": "#8A31B9"
+    },
     "variableName": {
       "color": "#DA103F"
-    },
-    "definition(variableName)": {
-      "color": "#DA103F",
-      "fontStyle": 1
-    },
-    "standard(variableName)": {
-      "color": "#DA103F",
-      "fontStyle": 1
-    },
-    "special(variableName)": {
-      "color": "#F77D26",
-      "fontStyle": 1
-    },
-    "function(variableName)": {
-      "color": "#1D8991"
     },
     "typeName": {
       "color": "#F77D26"
     },
-    "tagName": {
-      "color": "#DA103F"
-    },
     "propertyName": {
       "color": "#DA103F"
-    },
-    "function(propertyName)": {
-      "color": "#1D8991"
-    },
-    "attributeName": {
-      "color": "#DC3318"
     },
     "className": {
       "color": "#F77D26"
@@ -55,15 +37,8 @@ export const theme: LezerTheme = {
     "macroName": {
       "color": "#1D8991"
     },
-    "literal": {
-      "color": "#DC3318"
-    },
     "string": {
       "color": "#F6661E"
-    },
-    "docString": {
-      "color": "#F6661E",
-      "fontStyle": 1
     },
     "escape": {
       "color": "#1D8991"
@@ -73,9 +48,6 @@ export const theme: LezerTheme = {
     },
     "url": {
       "color": "#F6661E"
-    },
-    "keyword": {
-      "color": "#8A31B9"
     },
     "self": {
       "color": "#F77D26",
@@ -94,12 +66,6 @@ export const theme: LezerTheme = {
       "color": "#333333"
     },
     "logicOperator": {
-      "color": "#8A31B9"
-    },
-    "angleBracket": {
-      "color": "#DA103FB3"
-    },
-    "special(brace)": {
       "color": "#8A31B9"
     },
     "heading": {
@@ -130,6 +96,40 @@ export const theme: LezerTheme = {
       "color": "#8A31B9"
     },
     "processingInstruction": {
+      "color": "#8A31B9"
+    },
+    "tagName": {
+      "color": "#DA103F"
+    },
+    "attributeName": {
+      "color": "#DC3318"
+    },
+    "docString": {
+      "color": "#F6661E",
+      "fontStyle": 1
+    },
+    "angleBracket": {
+      "color": "#DA103FB3"
+    },
+    "definition(variableName)": {
+      "color": "#DA103F",
+      "fontStyle": 1
+    },
+    "standard(variableName)": {
+      "color": "#DA103F",
+      "fontStyle": 1
+    },
+    "special(variableName)": {
+      "color": "#F77D26",
+      "fontStyle": 1
+    },
+    "function(variableName)": {
+      "color": "#1D8991"
+    },
+    "function(propertyName)": {
+      "color": "#1D8991"
+    },
+    "special(brace)": {
       "color": "#8A31B9"
     }
   },

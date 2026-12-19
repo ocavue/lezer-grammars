@@ -9,32 +9,35 @@ export const theme: LezerTheme = {
     "comment": {
       "color": "#716E61"
     },
-    "standard(variableName)": {
-      "color": "#D9A594"
+    "keyword": {
+      "color": "#624C83"
     },
-    "special(variableName)": {
-      "color": "#D9A594"
+    "operator": {
+      "color": "#77713F"
     },
-    "function(variableName)": {
-      "color": "#4D699B"
+    "punctuation": {
+      "color": "#4E8CA2"
+    },
+    "inserted": {
+      "color": "#6E915F"
+    },
+    "deleted": {
+      "color": "#D7474B"
+    },
+    "changed": {
+      "color": "#DE9800"
+    },
+    "invalid": {
+      "color": "#E82424"
+    },
+    "meta": {
+      "color": "#624C83"
     },
     "typeName": {
       "color": "#597B75"
     },
-    "tagName": {
-      "color": "#77713F"
-    },
     "propertyName": {
       "color": "#77713F"
-    },
-    "special(propertyName)": {
-      "color": "#597B75"
-    },
-    "function(propertyName)": {
-      "color": "#4D699B"
-    },
-    "attributeName": {
-      "color": "#624C83"
     },
     "className": {
       "color": "#597B75"
@@ -70,9 +73,6 @@ export const theme: LezerTheme = {
       "color": "#6693BF",
       "fontStyle": 4
     },
-    "keyword": {
-      "color": "#624C83"
-    },
     "self": {
       "color": "#D9A594"
     },
@@ -91,13 +91,7 @@ export const theme: LezerTheme = {
     "moduleKeyword": {
       "color": "#CC6D00"
     },
-    "operator": {
-      "color": "#77713F"
-    },
     "derefOperator": {
-      "color": "#4E8CA2"
-    },
-    "punctuation": {
       "color": "#4E8CA2"
     },
     "heading": {
@@ -124,23 +118,29 @@ export const theme: LezerTheme = {
       "color": "#6693BF",
       "fontStyle": 4
     },
-    "inserted": {
-      "color": "#6E915F"
-    },
-    "deleted": {
-      "color": "#D7474B"
-    },
-    "changed": {
-      "color": "#DE9800"
-    },
-    "invalid": {
-      "color": "#E82424"
-    },
-    "meta": {
-      "color": "#624C83"
-    },
     "documentMeta": {
       "color": "#77713F"
+    },
+    "tagName": {
+      "color": "#77713F"
+    },
+    "attributeName": {
+      "color": "#624C83"
+    },
+    "standard(variableName)": {
+      "color": "#D9A594"
+    },
+    "special(variableName)": {
+      "color": "#D9A594"
+    },
+    "function(variableName)": {
+      "color": "#4D699B"
+    },
+    "special(propertyName)": {
+      "color": "#597B75"
+    },
+    "function(propertyName)": {
+      "color": "#4D699B"
     }
   },
   "displayName": "Kanagawa Lotus"

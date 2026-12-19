@@ -1,7 +1,7 @@
+import type { LezerTagName } from '../src/themes.gen.ts'
 import {
   FontStyle,
   type FontStyleValue,
-  type LezerTagName,
   type LezerTheme,
   type LezerTokenStyle,
 } from '../src/types.ts'
@@ -34,6 +34,13 @@ export interface RawTextMateTheme {
 const VSCODE_FALLBACK_EDITOR_FG = { light: '#333333', dark: '#bbbbbb' } as const
 const VSCODE_FALLBACK_EDITOR_BG = { light: '#fffffe', dark: '#1e1e1e' } as const
 
+const FONT_STYLE_FLAGS: Record<string, number> = {
+  italic: FontStyle.Italic,
+  bold: FontStyle.Bold,
+  underline: FontStyle.Underline,
+  strikethrough: FontStyle.Strikethrough,
+}
+
 interface ExpandedRule {
   selector: string
   order: number
@@ -48,15 +55,7 @@ function parseFontStyle(raw: string): FontStyleValue {
   }
   let mask = FontStyle.None as number
   for (const part of normalized.split(/\s+/)) {
-    if (part === 'italic') {
-      mask |= FontStyle.Italic
-    } else if (part === 'bold') {
-      mask |= FontStyle.Bold
-    } else if (part === 'underline') {
-      mask |= FontStyle.Underline
-    } else if (part === 'strikethrough') {
-      mask |= FontStyle.Strikethrough
-    }
+    mask |= FONT_STYLE_FLAGS[part] ?? 0
   }
   return mask
 }
@@ -140,12 +139,8 @@ function resolveScopeList(
 
   for (const scope of scopes) {
     const matched = matchScope(rules, scope)
-    if (color === undefined && matched.color !== undefined) {
-      color = matched.color
-    }
-    if (fontStyle === undefined && matched.fontStyle !== undefined) {
-      fontStyle = matched.fontStyle
-    }
+    color ??= matched.color
+    fontStyle ??= matched.fontStyle
     if (color !== undefined && fontStyle !== undefined) {
       break
     }
@@ -158,10 +153,8 @@ function resolveScopeList(
   if (color !== undefined) {
     result.color = color
   }
-  if (fontStyle !== undefined && fontStyle !== FontStyle.None) {
+  if (fontStyle !== undefined) {
     result.fontStyle = fontStyle
-  } else if (fontStyle === FontStyle.None) {
-    result.fontStyle = FontStyle.None
   }
   return result
 }
@@ -173,40 +166,24 @@ function sameStyle(a: LezerTokenStyle | undefined, b: LezerTokenStyle | undefine
 export function fromTextMateTheme(rawTheme: RawTextMateTheme): LezerTheme {
   const rules = rawTheme.tokenColors ?? rawTheme.settings ?? []
   const type: 'light' | 'dark' = rawTheme.type === 'light' ? 'light' : 'dark'
+  const globalSetting = rules.find((rule) => !rule.name && !rule.scope)?.settings
 
-  let fg = rawTheme.fg
-  let bg = rawTheme.bg
-  if (!fg || !bg) {
-    const globalSetting = rules.find((rule) => !rule.name && !rule.scope)
-    if (!fg && globalSetting?.settings?.foreground) {
-      fg = globalSetting.settings.foreground
-    }
-    if (!bg && globalSetting?.settings?.background) {
-      bg = globalSetting.settings.background
-    }
-    if (!fg && rawTheme.colors?.['editor.foreground']) {
-      fg = rawTheme.colors['editor.foreground']
-    }
-    if (!bg && rawTheme.colors?.['editor.background']) {
-      bg = rawTheme.colors['editor.background']
-    }
-    if (!fg) {
-      fg = VSCODE_FALLBACK_EDITOR_FG[type]
-    }
-    if (!bg) {
-      bg = VSCODE_FALLBACK_EDITOR_BG[type]
-    }
-  }
+  const fg =
+    rawTheme.fg ??
+    globalSetting?.foreground ??
+    rawTheme.colors?.['editor.foreground'] ??
+    VSCODE_FALLBACK_EDITOR_FG[type]
+  const bg =
+    rawTheme.bg ??
+    globalSetting?.background ??
+    rawTheme.colors?.['editor.background'] ??
+    VSCODE_FALLBACK_EDITOR_BG[type]
 
   const expanded = expandRules(rules)
   const styles: Partial<Record<LezerTagName, LezerTokenStyle>> = {}
 
   for (const tag of ORDERED_TAG_NAMES) {
-    const scopes = TAG_SCOPES[tag]
-    if (scopes.length === 0) {
-      continue
-    }
-    const resolved = resolveScopeList(expanded, scopes)
+    const resolved = resolveScopeList(expanded, TAG_SCOPES[tag])
     if (!resolved) {
       continue
     }
@@ -220,6 +197,7 @@ export function fromTextMateTheme(rawTheme: RawTextMateTheme): LezerTheme {
       }
     }
 
+    resolved.color ??= inherited?.color
     if (
       resolved.fontStyle === FontStyle.None &&
       (inherited?.fontStyle === undefined || inherited.fontStyle === FontStyle.None)
@@ -240,20 +218,12 @@ export function fromTextMateTheme(rawTheme: RawTextMateTheme): LezerTheme {
     styles[tag] = resolved
   }
 
-  const orderedStyles: Partial<Record<LezerTagName, LezerTokenStyle>> = {}
-  for (const tag of Object.keys(TAG_SCOPES) as LezerTagName[]) {
-    const style = styles[tag]
-    if (style !== undefined) {
-      orderedStyles[tag] = style
-    }
-  }
-
   const theme: LezerTheme = {
     name: rawTheme.name ?? 'unnamed',
     type,
     fg,
     bg,
-    styles: orderedStyles,
+    styles,
   }
   if (rawTheme.displayName) {
     theme.displayName = rawTheme.displayName

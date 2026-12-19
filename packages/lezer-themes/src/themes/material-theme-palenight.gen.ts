@@ -10,30 +10,27 @@ export const theme: LezerTheme = {
       "color": "#676E95",
       "fontStyle": 1
     },
-    "definition(variableName)": {
-      "color": "#babed8",
+    "keyword": {
+      "color": "#89DDFF",
       "fontStyle": 1
     },
-    "function(variableName)": {
-      "color": "#82AAFF"
+    "operator": {
+      "color": "#89DDFF"
+    },
+    "punctuation": {
+      "color": "#89DDFF"
+    },
+    "inserted": {
+      "color": "#C3E88D"
+    },
+    "deleted": {
+      "color": "#f07178"
+    },
+    "meta": {
+      "color": "#89DDFF"
     },
     "typeName": {
       "color": "#FFCB6B"
-    },
-    "tagName": {
-      "color": "#f07178"
-    },
-    "definition(propertyName)": {
-      "color": "#f07178"
-    },
-    "special(propertyName)": {
-      "color": "#FFCB6B"
-    },
-    "function(propertyName)": {
-      "color": "#82AAFF"
-    },
-    "attributeName": {
-      "color": "#C792EA"
     },
     "className": {
       "color": "#FFCB6B"
@@ -51,10 +48,6 @@ export const theme: LezerTheme = {
     "string": {
       "color": "#C3E88D"
     },
-    "docString": {
-      "color": "#676E95",
-      "fontStyle": 1
-    },
     "number": {
       "color": "#F78C6C"
     },
@@ -67,10 +60,6 @@ export const theme: LezerTheme = {
     "url": {
       "color": "#C3E88D",
       "fontStyle": 4
-    },
-    "keyword": {
-      "color": "#89DDFF",
-      "fontStyle": 1
     },
     "self": {
       "color": "#89DDFF"
@@ -92,12 +81,6 @@ export const theme: LezerTheme = {
     },
     "definitionKeyword": {
       "color": "#C792EA"
-    },
-    "operator": {
-      "color": "#89DDFF"
-    },
-    "punctuation": {
-      "color": "#89DDFF"
     },
     "heading": {
       "color": "#89DDFF"
@@ -124,21 +107,38 @@ export const theme: LezerTheme = {
       "color": "#C3E88D",
       "fontStyle": 4
     },
-    "inserted": {
-      "color": "#C3E88D"
-    },
-    "deleted": {
-      "color": "#f07178"
-    },
-    "meta": {
-      "color": "#89DDFF"
-    },
     "annotation": {
       "color": "#C792EA"
     },
     "processingInstruction": {
       "color": "#89DDFF",
       "fontStyle": 1
+    },
+    "tagName": {
+      "color": "#f07178"
+    },
+    "attributeName": {
+      "color": "#C792EA"
+    },
+    "docString": {
+      "color": "#676E95",
+      "fontStyle": 1
+    },
+    "definition(variableName)": {
+      "color": "#babed8",
+      "fontStyle": 1
+    },
+    "function(variableName)": {
+      "color": "#82AAFF"
+    },
+    "definition(propertyName)": {
+      "color": "#f07178"
+    },
+    "special(propertyName)": {
+      "color": "#FFCB6B"
+    },
+    "function(propertyName)": {
+      "color": "#82AAFF"
     }
   },
   "displayName": "Material Theme Palenight"

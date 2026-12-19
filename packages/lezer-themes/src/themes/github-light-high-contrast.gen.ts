@@ -9,41 +9,30 @@ export const theme: LezerTheme = {
     "comment": {
       "color": "#66707b"
     },
-    "definition(variableName)": {
+    "literal": {
+      "color": "#023b95"
+    },
+    "keyword": {
+      "color": "#a0111f"
+    },
+    "operator": {
+      "color": "#a0111f"
+    },
+    "inserted": {
+      "color": "#024c1a"
+    },
+    "deleted": {
+      "color": "#6e011a"
+    },
+    "changed": {
       "color": "#702c00"
     },
-    "constant(variableName)": {
-      "color": "#023b95"
-    },
-    "standard(variableName)": {
-      "color": "#023b95"
-    },
-    "special(variableName)": {
-      "color": "#023b95"
-    },
-    "function(variableName)": {
-      "color": "#622cbc"
-    },
-    "standard(function(variableName))": {
-      "color": "#023b95"
+    "invalid": {
+      "color": "#6e011a",
+      "fontStyle": 1
     },
     "typeName": {
       "color": "#702c00"
-    },
-    "standard(typeName)": {
-      "color": "#023b95"
-    },
-    "tagName": {
-      "color": "#024c1a"
-    },
-    "special(propertyName)": {
-      "color": "#023b95"
-    },
-    "function(propertyName)": {
-      "color": "#622cbc"
-    },
-    "attributeName": {
-      "color": "#023b95"
     },
     "className": {
       "color": "#702c00"
@@ -56,9 +45,6 @@ export const theme: LezerTheme = {
     },
     "macroName": {
       "color": "#622cbc"
-    },
-    "literal": {
-      "color": "#023b95"
     },
     "string": {
       "color": "#032563"
@@ -73,9 +59,6 @@ export const theme: LezerTheme = {
       "color": "#032563",
       "fontStyle": 4
     },
-    "keyword": {
-      "color": "#a0111f"
-    },
     "self": {
       "color": "#023b95"
     },
@@ -84,12 +67,6 @@ export const theme: LezerTheme = {
     },
     "atom": {
       "color": "#023b95"
-    },
-    "operator": {
-      "color": "#a0111f"
-    },
-    "special(brace)": {
-      "color": "#a0111f"
     },
     "heading": {
       "color": "#023b95",
@@ -120,24 +97,47 @@ export const theme: LezerTheme = {
     "strikethrough": {
       "fontStyle": 8
     },
-    "inserted": {
-      "color": "#024c1a"
-    },
-    "deleted": {
-      "color": "#6e011a"
-    },
-    "changed": {
-      "color": "#702c00"
-    },
-    "invalid": {
-      "color": "#6e011a",
-      "fontStyle": 1
-    },
     "annotation": {
       "color": "#a0111f"
     },
     "processingInstruction": {
       "color": "#a0111f"
+    },
+    "tagName": {
+      "color": "#024c1a"
+    },
+    "attributeName": {
+      "color": "#023b95"
+    },
+    "definition(variableName)": {
+      "color": "#702c00"
+    },
+    "constant(variableName)": {
+      "color": "#023b95"
+    },
+    "standard(variableName)": {
+      "color": "#023b95"
+    },
+    "special(variableName)": {
+      "color": "#023b95"
+    },
+    "function(variableName)": {
+      "color": "#622cbc"
+    },
+    "standard(typeName)": {
+      "color": "#023b95"
+    },
+    "special(propertyName)": {
+      "color": "#023b95"
+    },
+    "function(propertyName)": {
+      "color": "#622cbc"
+    },
+    "special(brace)": {
+      "color": "#a0111f"
+    },
+    "standard(function(variableName))": {
+      "color": "#023b95"
     }
   },
   "displayName": "GitHub Light High Contrast"
