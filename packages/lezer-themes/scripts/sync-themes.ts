@@ -1,0 +1,178 @@
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import stringify from 'json-stringify-pretty-compact'
+import { themes as allTmThemes, type ThemeInfo } from 'tm-themes'
+
+import type { LezerTheme } from '../src/types.ts'
+
+import { TAG_SCOPES } from './tag-map.ts'
+import { fromTextMateTheme, type RawTextMateTheme } from './textmate.ts'
+
+const ALLOWED_LICENSES = new Set(['MIT', 'Apache-2.0'])
+const EXCLUDED_THEMES = new Set(['aurora-x'])
+const NOTICE_SEPARATOR =
+  '========================================================================================================='
+
+interface ThemeMetaEntry {
+  id: string
+  displayName: string
+  type: 'light' | 'dark'
+}
+
+function selectThemes(themes: readonly ThemeInfo[]): ThemeInfo[] {
+  const selected: ThemeInfo[] = []
+
+  for (const info of themes) {
+    if (info.license && ALLOWED_LICENSES.has(info.license)) {
+      selected.push(info)
+      continue
+    }
+
+    const reason = `license: ${info.license ?? 'unknown'}`
+    if (EXCLUDED_THEMES.has(info.name)) {
+      console.log(`Skipping ${info.name} (${reason})`)
+      continue
+    }
+
+    const message = `Unexpected excluded theme "${info.name}" (${reason}). Add it to EXCLUDED_THEMES if this is intentional.`
+    console.warn(message)
+    throw new Error(message)
+  }
+
+  return selected.toSorted((a, b) => a.name.localeCompare(b.name))
+}
+
+function formatThemeModule(theme: LezerTheme): string {
+  return [
+    `import type { LezerTheme } from '../types.ts'`,
+    '',
+    `export const theme: LezerTheme = ${stringify(theme, { maxLength: 80, indent: 2 })}`,
+    '',
+  ].join('\n')
+}
+
+function generateThemeModules(
+  themes: readonly ThemeInfo[],
+  tmThemesPkgDir: string,
+  outDir: string,
+): ThemeMetaEntry[] {
+  rmSync(outDir, { recursive: true, force: true })
+  mkdirSync(outDir, { recursive: true })
+
+  const entries: ThemeMetaEntry[] = []
+
+  for (const meta of themes) {
+    const rawPath = join(tmThemesPkgDir, 'themes', `${meta.name}.json`)
+    const rawTheme = JSON.parse(readFileSync(rawPath, 'utf8')) as RawTextMateTheme
+    const theme = fromTextMateTheme({
+      ...rawTheme,
+      name: meta.name,
+      displayName: rawTheme.displayName ?? meta.displayName,
+      type: rawTheme.type ?? meta.type,
+    })
+
+    writeFileSync(join(outDir, `${meta.name}.ts`), formatThemeModule(theme), 'utf8')
+    entries.push({
+      id: theme.name,
+      displayName: theme.displayName ?? meta.displayName,
+      type: theme.type,
+    })
+  }
+
+  return entries
+}
+
+function generateThemesMetaFile(entries: readonly ThemeMetaEntry[], outPath: string): void {
+  const source = [
+    `import type { BundledThemeInfo } from './types.ts'`,
+    '',
+    `export type LezerTagName =`,
+    ...Object.keys(TAG_SCOPES).map((tag) => `  | '${tag}'`),
+    '',
+    `export const themeNames = [`,
+    ...entries.map((entry) => `  '${entry.id}',`),
+    `] as const`,
+    '',
+    `export type BundledThemeName = (typeof themeNames)[number]`,
+    '',
+    `export const bundledThemesInfo: readonly BundledThemeInfo<BundledThemeName>[] = ${stringify(entries, { maxLength: 80, indent: 2 })}`,
+    '',
+  ].join('\n')
+
+  writeFileSync(outPath, source, 'utf8')
+}
+
+function generateNoticeFile(
+  tmThemesPkgDir: string,
+  allowedNames: ReadonlySet<string>,
+  outPath: string,
+): void {
+  const rawNotice = readFileSync(join(tmThemesPkgDir, 'NOTICE'), 'utf8')
+  const parts = rawNotice.split(`\n${NOTICE_SEPARATOR}\n`)
+  const header = parts[0].replaceAll('tm-themes', 'lezer-themes')
+
+  const keptSections = parts.slice(1).filter((section) => {
+    const firstLine = section.split('\n', 1)[0] ?? ''
+    if (!firstLine.startsWith('Files:')) {
+      return false
+    }
+    const files = firstLine
+      .slice('Files:'.length)
+      .split(',')
+      .map((item) => item.trim().replace(/\.json$/, ''))
+      .filter(Boolean)
+    return files.length > 0 && files.every((name) => allowedNames.has(name))
+  })
+
+  const filteredNotice = [header, ...keptSections].join(`\n${NOTICE_SEPARATOR}\n`)
+  writeFileSync(outPath, filteredNotice, 'utf8')
+}
+
+function updatePackageJsonExports(entries: readonly ThemeMetaEntry[], pkgJsonPath: string): void {
+  const pkgJson = JSON.parse(readFileSync(pkgJsonPath, 'utf8')) as {
+    exports?: Record<string, string>
+    publishConfig?: {
+      access?: string
+      exports?: Record<string, string>
+    }
+    [key: string]: unknown
+  }
+
+  const devSubpaths = entries.map((entry): [string, string] => [
+    `./${entry.id}`,
+    `./src/themes/${entry.id}.ts`,
+  ])
+  pkgJson.exports = Object.fromEntries([['.', './src/index.ts'], ...devSubpaths])
+
+  const publishSubpaths = entries.map((entry): [string, string] => [
+    `./${entry.id}`,
+    `./dist/themes/${entry.id}.js`,
+  ])
+  pkgJson.publishConfig = {
+    access: 'public',
+    exports: Object.fromEntries([['.', './dist/index.js'], ...publishSubpaths]),
+  }
+
+  writeFileSync(pkgJsonPath, `${JSON.stringify(pkgJson, null, 2)}\n`, 'utf8')
+}
+
+function main(): void {
+  const pkgDir = resolve(import.meta.dirname, '..')
+  const tmThemesPkgDir = dirname(fileURLToPath(import.meta.resolve('tm-themes')))
+
+  const selected = selectThemes(allTmThemes)
+  const entries = generateThemeModules(selected, tmThemesPkgDir, join(pkgDir, 'src', 'themes'))
+  generateThemesMetaFile(entries, join(pkgDir, 'src', 'themes.gen.ts'))
+  generateNoticeFile(
+    tmThemesPkgDir,
+    new Set(selected.map((item) => item.name)),
+    join(pkgDir, 'NOTICE'),
+  )
+  updatePackageJsonExports(entries, join(pkgDir, 'package.json'))
+
+  console.log(`Generated ${entries.length} themes in packages/lezer-themes`)
+}
+
+main()
