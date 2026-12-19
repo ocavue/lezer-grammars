@@ -8,11 +8,11 @@ interface EverforestPalette {
   gray: string
   red: string
   cyan: string
-  green: string
-  lightOrange: string
-  pink: string
-  darkGreen: string
+  lightGreen: string
   orange: string
+  pink: string
+  green: string
+  darkOrange: string
 }
 
 export function createEverforestTheme(
@@ -21,7 +21,7 @@ export function createEverforestTheme(
   type: 'light' | 'dark',
   palette: EverforestPalette,
 ): LezerTheme {
-  const { fg, bg, gray, red, cyan, green, lightOrange, pink, darkGreen, orange } = palette
+  const { fg, bg, gray, red, cyan, lightGreen, orange, pink, green, darkOrange } = palette
   return {
     name,
     displayName,
@@ -30,35 +30,32 @@ export function createEverforestTheme(
     bg,
     rules: [
       { tag: t.comment, color: gray, fontStyle: 'italic' },
-      { tag: [t.keyword, t.function(t.operator), t.function(t.punctuation)], color: red },
       {
-        tag: [
-          t.definitionKeyword,
-          t.special(t.propertyName),
-          t.typeName,
-          t.definition(t.className),
-        ],
-        color: cyan,
+        tag: [t.keyword, t.function(t.operator), t.function(t.punctuation), t.deleted],
+        color: red,
       },
+      { tag: [t.definitionKeyword, t.typeName, t.definition(t.className)], color: cyan },
       {
         tag: [t.moduleKeyword, t.namespace, t.labelName, t.annotation, t.processingInstruction],
-        color: green,
+        color: lightGreen,
       },
-      { tag: [t.modifier, t.operatorKeyword, t.unit, t.operator, t.tagName], color: lightOrange },
-      { tag: [t.self, t.null, t.atom, t.number, t.bool, t.color], color: pink },
-      { tag: [t.derefOperator, t.special(t.definition(t.propertyName))], color: fg },
+      { tag: [t.modifier, t.operatorKeyword, t.unit, t.operator, t.tagName], color: orange },
+      { tag: [t.self, t.null, t.atom, t.number, t.bool, t.color, t.link], color: pink },
+      { tag: t.derefOperator, color: fg },
       {
         tag: [
           t.special(t.brace),
+          t.attributeValue,
           t.escape,
           t.function(t.variableName),
           t.function(t.propertyName),
           t.macroName,
+          t.inserted,
         ],
-        color: darkGreen,
+        color: green,
       },
-      { tag: [t.string, t.regexp, t.url, t.attributeName, t.className, t.link], color: orange },
-      { tag: t.docString, color: orange, fontStyle: 'italic' },
+      { tag: [t.string, t.regexp, t.attributeName, t.className], color: darkOrange },
+      { tag: t.url, color: green, textDecoration: 'underline' },
       { tag: t.emphasis, fontStyle: 'italic' },
       { tag: t.strong, fontWeight: 'bold' },
     ],

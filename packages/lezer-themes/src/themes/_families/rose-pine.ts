@@ -5,14 +5,14 @@ import type { LezerTheme } from '../../types.ts'
 interface RosePinePalette {
   fg: string
   bg: string
-  lightGray: string
-  blue: string
-  red: string
-  gray: string
-  orange: string
-  purple: string
-  cyan: string
-  pink: string
+  muted: string
+  pine: string
+  rose: string
+  subtle: string
+  gold: string
+  iris: string
+  foam: string
+  love: string
 }
 
 export function createRosePineTheme(
@@ -21,7 +21,7 @@ export function createRosePineTheme(
   type: 'light' | 'dark',
   palette: RosePinePalette,
 ): LezerTheme {
-  const { fg, bg, lightGray, blue, red, gray, orange, purple, cyan, pink } = palette
+  const { fg, bg, muted, pine, rose, subtle, gold, iris, foam, love } = palette
   return {
     name,
     displayName,
@@ -29,7 +29,7 @@ export function createRosePineTheme(
     fg,
     bg,
     rules: [
-      { tag: t.comment, color: lightGray, fontStyle: 'italic' },
+      { tag: t.comment, color: muted, fontStyle: 'italic' },
       {
         tag: [
           t.keyword,
@@ -39,9 +39,9 @@ export function createRosePineTheme(
           t.annotation,
           t.processingInstruction,
         ],
-        color: blue,
+        color: pine,
       },
-      { tag: t.self, color: blue, fontStyle: 'italic' },
+      { tag: t.self, color: pine, fontStyle: 'italic' },
       {
         tag: [
           t.null,
@@ -52,13 +52,12 @@ export function createRosePineTheme(
           t.function(t.definition(t.propertyName)),
           t.labelName,
         ],
-        color: red,
+        color: rose,
       },
-      { tag: [t.punctuation, t.special(t.brace), t.list, t.contentSeparator], color: gray },
-      { tag: t.bracket, color: fg },
-      { tag: t.angleBracket, color: lightGray },
-      { tag: [t.string, t.regexp, t.url, t.color, t.link], color: orange },
-      { tag: t.docString, color: orange, fontStyle: 'italic' },
+      { tag: [t.punctuation, t.special(t.brace), t.list, t.contentSeparator], color: subtle },
+      { tag: [t.bracket, t.url], color: fg },
+      { tag: t.angleBracket, color: muted },
+      { tag: [t.string, t.regexp, t.color, t.link], color: gold },
       {
         tag: [
           t.variableName,
@@ -70,10 +69,10 @@ export function createRosePineTheme(
       },
       {
         tag: [t.definition(t.variableName), t.attributeName, t.constant(t.className)],
-        color: purple,
+        color: iris,
         fontStyle: 'italic',
       },
-      { tag: t.standard(t.variableName), color: cyan, fontStyle: 'italic' },
+      { tag: t.standard(t.variableName), color: foam, fontStyle: 'italic' },
       {
         tag: [
           t.function(t.variableName),
@@ -82,16 +81,14 @@ export function createRosePineTheme(
           t.className,
           t.macroName,
         ],
-        color: red,
+        color: rose,
         fontStyle: 'italic',
       },
-      { tag: t.standard(t.function(t.variableName)), color: pink, fontStyle: 'italic' },
-      {
-        tag: [t.special(t.propertyName), t.typeName, t.definition(t.className), t.namespace],
-        color: cyan,
-      },
-      { tag: t.heading, color: cyan, fontWeight: 'bold' },
-      { tag: t.invalid, color: pink },
+      { tag: t.standard(t.function(t.variableName)), color: love, fontStyle: 'italic' },
+      { tag: [t.typeName, t.definition(t.className), t.namespace, t.inserted], color: foam },
+      { tag: t.heading, color: foam, fontWeight: 'bold' },
+      { tag: t.strong, fontWeight: 'bold' },
+      { tag: [t.deleted, t.invalid], color: love },
     ],
   }
 }
