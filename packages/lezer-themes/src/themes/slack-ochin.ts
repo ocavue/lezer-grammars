@@ -22,7 +22,7 @@ const className = '#1172c7'
 const heading = '#034c7c'
 const strong = '#4e76b5'
 const darkPurple = '#87429a'
-const list = '#207bb8'
+const blue = '#207bb8'
 
 export const theme: LezerTheme = {
   name: 'slack-ochin',
@@ -74,11 +74,11 @@ export const theme: LezerTheme = {
     { tag: t.emphasis, color: literal, fontStyle: 'italic' },
     { tag: t.strong, color: strong, fontWeight: 'bold' },
     { tag: t.quote, color: darkPurple },
-    { tag: t.list, color: list },
+    { tag: t.list, color: blue },
     { tag: t.strikethrough, textDecoration: 'line-through' },
     {
       tag: t.invalid,
-      color: list,
+      color: blue,
       fontStyle: 'italic',
       fontWeight: 'bold',
       textDecoration: 'underline',

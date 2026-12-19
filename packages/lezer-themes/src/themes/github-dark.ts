@@ -15,10 +15,10 @@ export const theme: LezerTheme = {
     red: '#f97583',
     literal: '#79b8ff',
     string: '#9ecbff',
-    regexp: '#dbedff',
+    paleBlue: '#dbedff',
     orange: '#ffab70',
     purple: '#b392f0',
     green: '#85e89d',
-    deleted: '#fdaeb7',
+    pink: '#fdaeb7',
   }),
 }

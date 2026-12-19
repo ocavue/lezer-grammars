@@ -12,7 +12,7 @@ const tag = '#ec0d1e'
 const string = '#cd8d8d'
 const regexp = '#ffb454'
 const yellow = '#ffe862'
-const color = '#eb939a'
+const pink = '#eb939a'
 const func = '#fec758'
 const lightGreen = '#9df39f'
 const green = '#41a83e'
@@ -50,7 +50,7 @@ export const theme: LezerTheme = {
     { tag: [t.string, t.link, t.monospace], color: string },
     { tag: [t.regexp, t.standard(t.function(t.variableName))], color: regexp },
     { tag: t.escape, color: yellow },
-    { tag: [t.color, t.standard(t.variableName)], color: color },
+    { tag: [t.color, t.standard(t.variableName)], color: pink },
     {
       tag: [
         t.function(t.variableName),

@@ -8,11 +8,11 @@ interface GithubLegacyPalette {
   red: string
   literal: string
   string: string
-  regexp: string
+  paleBlue: string
   orange: string
   purple: string
   green: string
-  deleted: string
+  pink: string
 }
 
 export function createGithubLegacyRules({
@@ -21,11 +21,11 @@ export function createGithubLegacyRules({
   red,
   literal,
   string,
-  regexp,
+  paleBlue,
   orange,
   purple,
   green,
-  deleted,
+  pink,
 }: GithubLegacyPalette): LezerThemeRule[] {
   return [
     { tag: t.comment, color: gray },
@@ -57,7 +57,7 @@ export function createGithubLegacyRules({
     },
     { tag: [t.derefOperator, t.local(t.definition(t.variableName))], color: fg },
     { tag: [t.special(t.brace), t.string], color: string },
-    { tag: t.regexp, color: regexp },
+    { tag: t.regexp, color: paleBlue },
     { tag: t.url, textDecoration: 'underline' },
     {
       tag: [t.definition(t.variableName), t.special(t.definition(t.propertyName)), t.changed],
@@ -81,9 +81,9 @@ export function createGithubLegacyRules({
     { tag: [t.heading, t.contentSeparator], color: literal, fontWeight: 'bold' },
     { tag: t.emphasis, fontStyle: 'italic' },
     { tag: t.strong, fontWeight: 'bold' },
-    { tag: t.link, color: regexp, textDecoration: 'underline' },
+    { tag: t.link, color: paleBlue, textDecoration: 'underline' },
     { tag: t.strikethrough, textDecoration: 'line-through' },
-    { tag: t.deleted, color: deleted },
-    { tag: t.invalid, color: deleted, fontStyle: 'italic' },
+    { tag: t.deleted, color: pink },
+    { tag: t.invalid, color: pink, fontStyle: 'italic' },
   ]
 }
