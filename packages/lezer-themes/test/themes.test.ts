@@ -7,20 +7,18 @@ import { highlightTree, tagHighlighter, tags, type Tag } from '@lezer/highlight'
 import { themes as allTmThemes } from 'tm-themes'
 import { describe, expect, it } from 'vitest'
 
-import { TAG_MAPPING_SPECS } from '../scripts/tag-map.ts'
+import { getParentTagNames } from '../scripts/tag-map.ts'
 import { fromTextMateTheme, type RawTextMateTheme } from '../scripts/textmate.ts'
 import { bundledThemesInfo, themeNames, type LezerTagName, type LezerTheme } from '../src/index.ts'
 import { theme as githubDark } from '../src/themes/github-dark.gen.ts'
 
 const tmThemesDir = dirname(fileURLToPath(import.meta.resolve('tm-themes')))
-const parentsByTag = new Map(TAG_MAPPING_SPECS.map((spec) => [spec.tag, spec.parents]))
-
 function getEffectiveStyle(theme: LezerTheme, tag: LezerTagName) {
   const direct = theme.styles[tag]
   if (direct) {
     return direct
   }
-  for (const parent of parentsByTag.get(tag) ?? []) {
+  for (const parent of getParentTagNames(tag)) {
     const parentStyle = theme.styles[parent]
     if (parentStyle) {
       return parentStyle

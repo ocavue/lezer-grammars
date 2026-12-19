@@ -6,7 +6,7 @@ import {
   type LezerTokenStyle,
 } from '../src/types.ts'
 
-import { TAG_MAPPING_SPECS } from './tag-map.ts'
+import { getParentTagNames, ORDERED_TAG_NAMES, TAG_SCOPES } from './tag-map.ts'
 
 interface RawTextMateTokenSetting {
   foreground?: string
@@ -201,17 +201,18 @@ export function fromTextMateTheme(rawTheme: RawTextMateTheme): LezerTheme {
   const expanded = expandRules(rules)
   const styles: Partial<Record<LezerTagName, LezerTokenStyle>> = {}
 
-  for (const spec of TAG_MAPPING_SPECS) {
-    if (spec.scopes.length === 0) {
+  for (const tag of ORDERED_TAG_NAMES) {
+    const scopes = TAG_SCOPES[tag]
+    if (scopes.length === 0) {
       continue
     }
-    const resolved = resolveScopeList(expanded, spec.scopes)
+    const resolved = resolveScopeList(expanded, scopes)
     if (!resolved) {
       continue
     }
 
     let inherited: LezerTokenStyle | undefined
-    for (const parent of spec.parents) {
+    for (const parent of getParentTagNames(tag)) {
       const parentStyle = styles[parent]
       if (parentStyle !== undefined) {
         inherited = parentStyle
@@ -236,7 +237,15 @@ export function fromTextMateTheme(rawTheme: RawTextMateTheme): LezerTheme {
       continue
     }
 
-    styles[spec.tag] = resolved
+    styles[tag] = resolved
+  }
+
+  const orderedStyles: Partial<Record<LezerTagName, LezerTokenStyle>> = {}
+  for (const tag of Object.keys(TAG_SCOPES) as LezerTagName[]) {
+    const style = styles[tag]
+    if (style !== undefined) {
+      orderedStyles[tag] = style
+    }
   }
 
   const theme: LezerTheme = {
@@ -244,7 +253,7 @@ export function fromTextMateTheme(rawTheme: RawTextMateTheme): LezerTheme {
     type,
     fg,
     bg,
-    styles,
+    styles: orderedStyles,
   }
   if (rawTheme.displayName) {
     theme.displayName = rawTheme.displayName

@@ -42,6 +42,12 @@ export const theme: LezerTheme = {
     "function(propertyName)": {
       "color": "#59873a"
     },
+    "function(definition(propertyName))": {
+      "color": "#59873a"
+    },
+    "special(attributeName)": {
+      "color": "#b07d48"
+    },
     "className": {
       "color": "#59873a"
     },
