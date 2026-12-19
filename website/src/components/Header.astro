@@ -1,25 +1,24 @@
 ---
 import * as stylex from '@stylexjs/stylex'
 
-import { LEZER_URL, REPO_URL } from '../lib/links.ts'
+import { REPO_URL } from '../lib/links.ts'
 import { controls, focus, layout } from '../styles/shared.ts'
 import { themeStyles } from '../styles/theme.ts'
 import { headerStyles as styles } from './Header.styles.ts'
 import Icon from './Icon.astro'
 import Logo from './Logo.astro'
 
-interface Props {
-  wide?: boolean
+interface Link {
+  href: string
+  label: string
+  external?: boolean
 }
 
-const { wide = false } = Astro.props
-
-const LINKS = [
+const LINKS: Link[] = [
   { href: '/quick-start/', label: 'Quick start' },
   { href: '/languages/', label: 'Languages' },
   { href: '/themes/', label: 'Themes' },
   { href: '/playground/', label: 'Playground' },
-  { href: LEZER_URL, label: 'Lezer', external: true },
 ]
 
 const pathname = Astro.url.pathname
@@ -27,7 +26,7 @@ const pathname = Astro.url.pathname
 
 <lg-site-menu {...stylex.props(layout.contents)}>
   <header {...stylex.props(styles.header)}>
-    <div {...stylex.props(styles.inner, wide && styles.wide)}>
+    <div {...stylex.props(styles.inner)}>
       <a href="/" {...stylex.props(styles.brand, focus.outer)}>
         <Logo />
         <span {...stylex.props(styles.brandText)}>superlight</span>
@@ -97,7 +96,7 @@ const pathname = Astro.url.pathname
             {...stylex.props(styles.menuLink, focus.inset)}
           >
             {link.label}
-            {link.external && <Icon name="external" />}
+            {link.external && <Icon name="external" size="superscript" />}
           </a>
         </li>
       ))}

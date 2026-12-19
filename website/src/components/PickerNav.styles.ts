@@ -42,12 +42,12 @@ export const pickerNavStyles = stylex.create({
     },
     insetInlineStart: {
       default: 0,
-      [media.md]: 'auto',
+      [media.popover]: 'anchor(left)',
+      [media.sidebar]: 'auto',
     },
     insetInlineEnd: {
       default: 0,
-      [media.popover]: 'anchor(right)',
-      [media.sidebar]: 'auto',
+      [media.md]: 'auto',
     },
     width: {
       default: '100%',
@@ -128,23 +128,6 @@ export const pickerNavStyles = stylex.create({
     display: 'flex',
     alignItems: 'center',
     gap: space.sm,
-  },
-  searchBox: {
-    flexGrow: 1,
-    height: sizes.control,
-    borderRadius: radii.md,
-  },
-  searchInput: {
-    fontSize: {
-      default: fontSizes.md,
-      [media.sidebar]: fontSizes.sm,
-    },
-  },
-  kbd: {
-    display: {
-      default: 'none',
-      [media.sidebar]: 'inline-grid',
-    },
   },
   close: {
     display: {

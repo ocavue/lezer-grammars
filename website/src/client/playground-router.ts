@@ -18,9 +18,9 @@ import { query } from './query.ts'
 import { playgroundContext } from './store.ts'
 import { themes } from './themes.ts'
 
-type LanguageData = Pick<Language, 'name' | 'packageName' | 'version' | 'sourceURL' | 'samples'>
+type LanguageData = Pick<Language, 'name' | 'samples'>
 
-const DEFAULT_LANGUAGE = 'typescript'
+const DEFAULT_LANGUAGE = 'javascript'
 const DEFAULT_THEMES = { light, dark }
 
 function setupPlaygroundRouter(host: HostElement): void {
@@ -28,11 +28,6 @@ function setupPlaygroundRouter(host: HostElement): void {
 
   onMount(host, () => {
     const links = [...host.querySelectorAll<HTMLAnchorElement>('a[data-pick]')]
-    const name = query(host, 'language-name')
-    const packageLink = query<HTMLAnchorElement>(host, 'language-package')
-    const packageName = query(host, 'language-package-name')
-    const version = query(host, 'language-version')
-    const meta = query(host, 'language-meta')
     const currentLanguage = query(host, 'current-language')
     const currentTheme = query(host, 'current-theme')
     let language = ''
@@ -49,11 +44,6 @@ function setupPlaygroundRouter(host: HostElement): void {
         return
       }
       getStore()?.open(parser, data.samples)
-      name.textContent = data.name
-      packageLink.href = data.sourceURL
-      packageName.textContent = data.packageName
-      version.textContent = `v${data.version}`
-      meta.hidden = false
       currentLanguage.textContent = data.name
       document.title = `${data.name} · superlight`
     }

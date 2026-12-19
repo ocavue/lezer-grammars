@@ -18,7 +18,9 @@ import {
 } from './tokens.stylex.ts'
 
 const MAX_COLUMNS = 3
-const TEASER_FADE = '15rem'
+const TEASER_FADE =
+  '#000 calc(100% - 15rem), rgb(0 0 0 / 0.5) calc(100% - 11rem), rgb(0 0 0 / 0.28) calc(100% - 8rem), rgb(0 0 0 / 0.18) calc(100% - 3rem), transparent'
+const TEASER_OVERLAP = '7rem'
 
 export const galleryStyles = stylex.create({
   section: {
@@ -68,18 +70,11 @@ export const galleryStyles = stylex.create({
     fontSize: fontSizes.sm,
     fontWeight: fontWeights.semibold,
   },
-  searchBox: {
-    flexGrow: {
-      default: 1,
-      [media.md]: 0,
-    },
-    width: {
-      default: 'auto',
+  filter: {
+    maxWidth: {
+      default: 'none',
       [media.md]: sizes.card,
     },
-    minWidth: 0,
-    height: sizes.controlLarge,
-    borderRadius: radii.full,
   },
   grid: {
     display: 'grid',
@@ -93,7 +88,11 @@ export const galleryStyles = stylex.create({
     display: { default: 'flex', ':is([hidden])': 'none' },
   },
   teaser: {
-    maskImage: `linear-gradient(#000 calc(100% - ${TEASER_FADE}), transparent calc(100% - ${space.xl}))`,
+    marginBlockStart: `calc(${space.md} * -1)`,
+    marginInline: `calc(${space.page} * -1)`,
+    paddingBlockStart: space.md,
+    paddingInline: space.page,
+    maskImage: `linear-gradient(${TEASER_FADE})`,
   },
   secondColumn: {
     display: { default: 'none', [media.twoCards]: 'flex' },
@@ -195,7 +194,8 @@ export const galleryStyles = stylex.create({
   },
   more: {
     position: 'relative',
-    marginBlockStart: `calc(${TEASER_FADE} / -2 - ${space.xl})`,
+    marginBlockStart: `calc(${TEASER_OVERLAP} * -1 - ${space.xl})`,
+    marginBlockEnd: `calc(${TEASER_OVERLAP} - ${sizes.controlLarge})`,
     display: 'inline-flex',
     alignItems: 'center',
     alignSelf: 'center',

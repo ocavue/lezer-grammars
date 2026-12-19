@@ -1,13 +1,14 @@
 ---
 import * as stylex from '@stylexjs/stylex'
 
+import FilterBox from '../../components/FilterBox.astro'
 import Icon from '../../components/Icon.astro'
 import LanguageCards from '../../components/LanguageCards.astro'
 import Layout from '../../layouts/Layout.astro'
 import { languages } from '../../lib/languages.ts'
 import { REQUEST_URL } from '../../lib/links.ts'
 import { galleryStyles as styles } from '../../styles/gallery.styles.ts'
-import { focus, layout, search } from '../../styles/shared.ts'
+import { focus, layout } from '../../styles/shared.ts'
 ---
 
 <Layout
@@ -21,21 +22,7 @@ import { focus, layout, search } from '../../styles/shared.ts'
           <h1 {...stylex.props(styles.title)}>
             Languages <span {...stylex.props(styles.count)}>{languages.length}</span>
           </h1>
-          <label {...stylex.props(search.box, styles.searchBox, focus.within)}>
-            <Icon name="search" size="sm" />
-            <input
-              type="search"
-              aria-label="Filter languages"
-              placeholder="Filter languages"
-              autocomplete="off"
-              spellcheck="false"
-              data-filter-input
-              {...stylex.props(search.input)}
-            />
-            <kbd {...stylex.props(search.kbd)} aria-hidden="true">
-              /
-            </kbd>
-          </label>
+          <FilterBox label="Filter languages" shortcut xstyle={styles.filter} />
         </div>
         <LanguageCards languages={languages}>
           <li {...stylex.props(styles.cardItem)}>
@@ -60,7 +47,3 @@ import { focus, layout, search } from '../../styles/shared.ts'
     </lg-list-filter>
   </main>
 </Layout>
-
-<script>
-  import '../../client/list-filter.ts'
-</script>
