@@ -53,7 +53,6 @@ export function createGithubPrimerTheme(
           t.standard(t.variableName),
           t.special(t.variableName),
           t.standard(t.function(t.variableName)),
-          t.special(t.propertyName),
           t.attributeName,
           t.standard(t.typeName),
           t.constant(t.className),
@@ -61,8 +60,9 @@ export function createGithubPrimerTheme(
         ],
         color: blue,
       },
-      { tag: [t.string, t.regexp], color: lightBlue },
-      { tag: [t.url, t.link], color: lightBlue, textDecoration: 'underline' },
+      { tag: [t.derefOperator, t.local(t.definition(t.variableName))], color: fg },
+      { tag: [t.string, t.regexp, t.link], color: lightBlue },
+      { tag: t.url, textDecoration: 'underline' },
       {
         tag: [
           t.definition(t.variableName),
@@ -75,7 +75,6 @@ export function createGithubPrimerTheme(
         ],
         color: orange,
       },
-      { tag: t.local(t.definition(t.variableName)), color: fg },
       {
         tag: [
           t.function(t.variableName),
