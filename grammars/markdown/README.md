@@ -2,7 +2,7 @@
 
 [![NPM version](https://img.shields.io/npm/v/@lezer-grammars/markdown)](https://www.npmjs.com/package/@lezer-grammars/markdown)
 
-A [Markdown](https://commonmark.org/) grammar for [Lezer](https://lezer.codemirror.net/).
+A [Markdown](https://commonmark.org/) grammar for [Lezer](https://lezer.codemirror.net/), with the [GFM](https://github.github.com/gfm/) extensions.
 
 ## Install
 
@@ -54,7 +54,7 @@ const highlightPlugin = createHighlightPlugin({
 
 ## Credits
 
-A re-export of [`@lezer/markdown`](https://www.npmjs.com/package/@lezer/markdown). MIT, © Marijn Haverbeke and others.
+The parser of [`@lezer/markdown`](https://www.npmjs.com/package/@lezer/markdown) with its `GFM` extension. MIT, © Marijn Haverbeke and others.
 
 ## License
 

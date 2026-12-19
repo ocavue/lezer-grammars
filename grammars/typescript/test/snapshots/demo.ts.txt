@@ -1,0 +1,358 @@
+ 1 │ // Count the words in a text, most common first.
+   │ └──────────────────────────────────────────────┴─ LineComment · comment
+   │                                                   in Script
+ 2 │ import { readFile } from 'node:fs/promises'
+   │ └────┤ │ └──────┤ │ └──┤ └────────────────┴─ String · string                                in Script › ImportDeclaration
+   │      │ │        │ │    └──────────────────── from · keyword                                 in Script › ImportDeclaration
+   │      │ │        │ └───────────────────────── "}" · punctuation                              in Script › ImportDeclaration › ImportGroup
+   │      │ │        └─────────────────────────── VariableDefinition · variableName.definition   in Script › ImportDeclaration › ImportGroup
+   │      │ └──────────────────────────────────── "{" · punctuation                              in Script › ImportDeclaration › ImportGroup
+   │      └────────────────────────────────────── import · keyword                               in Script › ImportDeclaration
+ 3 │
+ 4 │ const WORD = /[\p{L}']+/gu
+   │ └───┤ └──┤ │ └───────────┴─ RegExp · string2
+   │     │    │ └─────────────── Equals · operator
+   │     │    └───────────────── VariableDefinition · variableName.definition
+   │     └────────────────────── const · keyword
+   │                             in Script › VariableDeclaration
+ 5 │
+ 6 │ type Entry = [word: string, count: number]
+   │ └──┤ └───┤ │ │└──┤│ └────┤│ └───┤│ └────┤└─ "]" · punctuation           in Script › TypeAliasDeclaration › TupleType
+   │    │     │ │ │   ││      ││     ││      └── TypeName · typeName         in Script › TypeAliasDeclaration › TupleType
+   │    │     │ │ │   ││      ││     │└───────── ":" · punctuation           in Script › TypeAliasDeclaration › TupleType
+   │    │     │ │ │   ││      ││     └────────── Label · labelName           in Script › TypeAliasDeclaration › TupleType
+   │    │     │ │ │   ││      │└──────────────── "," · punctuation           in Script › TypeAliasDeclaration › TupleType
+   │    │     │ │ │   ││      └───────────────── TypeName · typeName         in Script › TypeAliasDeclaration › TupleType
+   │    │     │ │ │   │└──────────────────────── ":" · punctuation           in Script › TypeAliasDeclaration › TupleType
+   │    │     │ │ │   └───────────────────────── Label · labelName           in Script › TypeAliasDeclaration › TupleType
+   │    │     │ │ └───────────────────────────── "[" · punctuation           in Script › TypeAliasDeclaration › TupleType
+   │    │     │ └─────────────────────────────── Equals · operator           in Script › TypeAliasDeclaration
+   │    │     └───────────────────────────────── TypeDefinition · typeName   in Script › TypeAliasDeclaration
+   │    └─────────────────────────────────────── type · keyword              in Script › TypeAliasDeclaration
+ 7 │
+ 8 │ interface Options {
+   │ └───────┤ └─────┤ └─ "{" · punctuation           in Script › InterfaceDeclaration › ObjectType
+   │         │       └─── TypeDefinition · typeName   in Script › InterfaceDeclaration
+   │         └─────────── interface · keyword         in Script › InterfaceDeclaration
+ 9 │   limit?: number
+   │   └───┤││ └────┴─ TypeName · typeName                            in Script › InterfaceDeclaration › ObjectType › PropertyType › TypeAnnotation
+   │       ││└──────── ":" · punctuation                              in Script › InterfaceDeclaration › ObjectType › PropertyType › TypeAnnotation
+   │       │└───────── Optional                                       in Script › InterfaceDeclaration › ObjectType › PropertyType
+   │       └────────── PropertyDefinition · propertyName.definition   in Script › InterfaceDeclaration › ObjectType › PropertyType
+10 │   readonly lowercase: boolean
+   │   └──────┤ └───────┤│ └─────┴─ TypeName · typeName                            in Script › InterfaceDeclaration › ObjectType › PropertyType › TypeAnnotation
+   │          │         │└───────── ":" · punctuation                              in Script › InterfaceDeclaration › ObjectType › PropertyType › TypeAnnotation
+   │          │         └────────── PropertyDefinition · propertyName.definition   in Script › InterfaceDeclaration › ObjectType › PropertyType
+   │          └──────────────────── readonly · keyword                             in Script › InterfaceDeclaration › ObjectType › PropertyType
+11 │ }
+   │ └─ "}" · punctuation
+   │    in Script › InterfaceDeclaration › ObjectType
+12 │
+13 │ export class WordCounter {
+   │ └────┤ └───┤ └─────────┤ └─ "{" · punctuation                in Script › ExportDeclaration › ClassDeclaration › ClassBody
+   │      │     │           └─── VariableDefinition · className   in Script › ExportDeclaration › ClassDeclaration
+   │      │     └─────────────── class · keyword                  in Script › ExportDeclaration › ClassDeclaration
+   │      └───────────────────── export · keyword                 in Script › ExportDeclaration
+14 │   readonly #counts = new Map<string, number>()
+   │   └──────┤ └─────┤ │ └─┤ └─┤│└────┤│ └────┤││└─ ")" · punctuation                                     in Script › ExportDeclaration › ClassDeclaration › ClassBody › PropertyDeclaration › NewExpression › ArgList
+   │          │       │ │   │   ││     ││      ││└── "(" · punctuation                                     in Script › ExportDeclaration › ClassDeclaration › ClassBody › PropertyDeclaration › NewExpression › ArgList
+   │          │       │ │   │   ││     ││      │└─── ">"                                                   in Script › ExportDeclaration › ClassDeclaration › ClassBody › PropertyDeclaration › NewExpression › InstantiationExpression › TypeArgList
+   │          │       │ │   │   ││     ││      └──── TypeName · typeName                                   in Script › ExportDeclaration › ClassDeclaration › ClassBody › PropertyDeclaration › NewExpression › InstantiationExpression › TypeArgList
+   │          │       │ │   │   ││     │└─────────── "," · punctuation                                     in Script › ExportDeclaration › ClassDeclaration › ClassBody › PropertyDeclaration › NewExpression › InstantiationExpression › TypeArgList
+   │          │       │ │   │   ││     └──────────── TypeName · typeName                                   in Script › ExportDeclaration › ClassDeclaration › ClassBody › PropertyDeclaration › NewExpression › InstantiationExpression › TypeArgList
+   │          │       │ │   │   │└────────────────── "<"                                                   in Script › ExportDeclaration › ClassDeclaration › ClassBody › PropertyDeclaration › NewExpression › InstantiationExpression › TypeArgList
+   │          │       │ │   │   └─────────────────── VariableName · variableName                           in Script › ExportDeclaration › ClassDeclaration › ClassBody › PropertyDeclaration › NewExpression › InstantiationExpression
+   │          │       │ │   └─────────────────────── new · keyword                                         in Script › ExportDeclaration › ClassDeclaration › ClassBody › PropertyDeclaration › NewExpression
+   │          │       │ └─────────────────────────── Equals · operator                                     in Script › ExportDeclaration › ClassDeclaration › ClassBody › PropertyDeclaration
+   │          │       └───────────────────────────── PrivatePropertyDefinition · propertyName.definition   in Script › ExportDeclaration › ClassDeclaration › ClassBody › PropertyDeclaration
+   │          └───────────────────────────────────── readonly · keyword                                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › PropertyDeclaration
+15 │
+16 │   constructor(private options: Options = { lowercase: true }) {}
+   │   └─────────┤│└─────┤ └─────┤│ └─────┤ │ │ └───────┤│ └──┤ ││ │└─ "}" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block
+   │             ││      │       ││       │ │ │         ││    │ ││ └── "{" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block
+   │             ││      │       ││       │ │ │         ││    │ │└──── ")" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │             ││      │       ││       │ │ │         ││    │ └───── "}" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › ObjectExpression
+   │             ││      │       ││       │ │ │         ││    └─────── BooleanLiteral · bool                          in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › ObjectExpression › Property
+   │             ││      │       ││       │ │ │         │└──────────── ":" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › ObjectExpression › Property
+   │             ││      │       ││       │ │ │         └───────────── PropertyDefinition · propertyName.definition   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › ObjectExpression › Property
+   │             ││      │       ││       │ │ └─────────────────────── "{" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › ObjectExpression
+   │             ││      │       ││       │ └───────────────────────── Equals · operator                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │             ││      │       ││       └─────────────────────────── TypeName · typeName                            in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › TypeAnnotation
+   │             ││      │       │└─────────────────────────────────── ":" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › TypeAnnotation
+   │             ││      │       └──────────────────────────────────── VariableDefinition · variableName.definition   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │             ││      └──────────────────────────────────────────── Privacy · keyword                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │             │└─────────────────────────────────────────────────── "(" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │             └──────────────────────────────────────────────────── PropertyDefinition · propertyName.definition   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration
+17 │
+18 │   add(text: string): this {
+   │   └─┤│└──┤│ └────┤││ └──┤ └─ "{" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block
+   │     ││   ││      │││    └─── this · keyword                                 in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › TypeAnnotation › ThisType
+   │     ││   ││      ││└──────── ":" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › TypeAnnotation
+   │     ││   ││      │└───────── ")" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │     ││   ││      └────────── TypeName · typeName                            in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › TypeAnnotation
+   │     ││   │└───────────────── ":" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › TypeAnnotation
+   │     ││   └────────────────── VariableDefinition · variableName.definition   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │     │└────────────────────── "(" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │     └─────────────────────── PropertyDefinition · propertyName.definition   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration
+19 │     const input = this.options.lowercase ? text.toLowerCase() : text
+   │     └───┤ └───┤ │ └──┤│└─────┤│└───────┤ │ └──┤│└─────────┤││ │ └──┴─ VariableName · variableName                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ConditionalExpression
+   │         │     │ │    ││      ││        │ │    ││          │││ └────── LogicOp · operator                             in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ConditionalExpression
+   │         │     │ │    ││      ││        │ │    ││          ││└──────── ")" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ConditionalExpression › CallExpression › ArgList
+   │         │     │ │    ││      ││        │ │    ││          │└───────── "(" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ConditionalExpression › CallExpression › ArgList
+   │         │     │ │    ││      ││        │ │    ││          └────────── PropertyName · propertyName                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ConditionalExpression › CallExpression › MemberExpression
+   │         │     │ │    ││      ││        │ │    │└───────────────────── "." · operator                                 in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ConditionalExpression › CallExpression › MemberExpression
+   │         │     │ │    ││      ││        │ │    └────────────────────── VariableName · variableName                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ConditionalExpression › CallExpression › MemberExpression
+   │         │     │ │    ││      ││        │ └─────────────────────────── LogicOp · operator                             in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ConditionalExpression
+   │         │     │ │    ││      ││        └───────────────────────────── PropertyName · propertyName                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ConditionalExpression › MemberExpression
+   │         │     │ │    ││      │└────────────────────────────────────── "." · operator                                 in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ConditionalExpression › MemberExpression
+   │         │     │ │    ││      └─────────────────────────────────────── PropertyName · propertyName                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ConditionalExpression › MemberExpression › MemberExpression
+   │         │     │ │    │└────────────────────────────────────────────── "." · operator                                 in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ConditionalExpression › MemberExpression › MemberExpression
+   │         │     │ │    └─────────────────────────────────────────────── this · keyword                                 in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ConditionalExpression › MemberExpression › MemberExpression
+   │         │     │ └──────────────────────────────────────────────────── Equals · operator                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration
+   │         │     └────────────────────────────────────────────────────── VariableDefinition · variableName.definition   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration
+   │         └──────────────────────────────────────────────────────────── const · keyword                                in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration
+20 │     for (const [word] of input.matchAll(WORD)) {
+   │     └─┤ │└───┤ │└──┤│ └┤ └───┤│└──────┤│└──┤││ └─ "{" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block
+   │       │ │    │ │   ││  │     ││       ││   ││└─── ")" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › ForOfSpec
+   │       │ │    │ │   ││  │     ││       ││   │└──── ")" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › ForOfSpec › CallExpression › ArgList
+   │       │ │    │ │   ││  │     ││       ││   └───── VariableName · variableName                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › ForOfSpec › CallExpression › ArgList
+   │       │ │    │ │   ││  │     ││       │└───────── "(" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › ForOfSpec › CallExpression › ArgList
+   │       │ │    │ │   ││  │     ││       └────────── PropertyName · propertyName                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › ForOfSpec › CallExpression › MemberExpression
+   │       │ │    │ │   ││  │     │└────────────────── "." · operator                                 in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › ForOfSpec › CallExpression › MemberExpression
+   │       │ │    │ │   ││  │     └─────────────────── VariableName · variableName                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › ForOfSpec › CallExpression › MemberExpression
+   │       │ │    │ │   ││  └───────────────────────── of · keyword                                   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › ForOfSpec
+   │       │ │    │ │   │└──────────────────────────── "]" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › ForOfSpec › ArrayPattern
+   │       │ │    │ │   └───────────────────────────── VariableDefinition · variableName.definition   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › ForOfSpec › ArrayPattern
+   │       │ │    │ └───────────────────────────────── "[" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › ForOfSpec › ArrayPattern
+   │       │ │    └─────────────────────────────────── const · keyword                                in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › ForOfSpec
+   │       │ └──────────────────────────────────────── "(" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › ForOfSpec
+   │       └────────────────────────────────────────── for · keyword                                  in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement
+21 │       this.#counts.set(word, (this.#counts.get(word) ?? 0) + 1)
+   │       └──┤│└─────┤│└─┤│└──┤│ │└──┤│└─────┤│└─┤│└──┤│ └┤ ││ │ │└─ ")" · punctuation                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList
+   │          ││      ││  ││   ││ │   ││      ││  ││   ││  │ ││ │ └── Number · number                      in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList › BinaryExpression
+   │          ││      ││  ││   ││ │   ││      ││  ││   ││  │ ││ └──── ArithOp · operator                   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList › BinaryExpression
+   │          ││      ││  ││   ││ │   ││      ││  ││   ││  │ │└────── ")" · punctuation                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList › BinaryExpression › ParenthesizedExpression
+   │          ││      ││  ││   ││ │   ││      ││  ││   ││  │ └─────── Number · number                      in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList › BinaryExpression › ParenthesizedExpression › BinaryExpression
+   │          ││      ││  ││   ││ │   ││      ││  ││   ││  └───────── LogicOp · operator                   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList › BinaryExpression › ParenthesizedExpression › BinaryExpression
+   │          ││      ││  ││   ││ │   ││      ││  ││   │└──────────── ")" · punctuation                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList › BinaryExpression › ParenthesizedExpression › BinaryExpression › CallExpression › ArgList
+   │          ││      ││  ││   ││ │   ││      ││  ││   └───────────── VariableName · variableName          in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList › BinaryExpression › ParenthesizedExpression › BinaryExpression › CallExpression › ArgList
+   │          ││      ││  ││   ││ │   ││      ││  │└───────────────── "(" · punctuation                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList › BinaryExpression › ParenthesizedExpression › BinaryExpression › CallExpression › ArgList
+   │          ││      ││  ││   ││ │   ││      ││  └────────────────── PropertyName · propertyName          in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList › BinaryExpression › ParenthesizedExpression › BinaryExpression › CallExpression › MemberExpression
+   │          ││      ││  ││   ││ │   ││      │└───────────────────── "." · operator                       in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList › BinaryExpression › ParenthesizedExpression › BinaryExpression › CallExpression › MemberExpression
+   │          ││      ││  ││   ││ │   ││      └────────────────────── PrivatePropertyName · propertyName   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList › BinaryExpression › ParenthesizedExpression › BinaryExpression › CallExpression › MemberExpression › MemberExpression
+   │          ││      ││  ││   ││ │   │└───────────────────────────── "." · operator                       in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList › BinaryExpression › ParenthesizedExpression › BinaryExpression › CallExpression › MemberExpression › MemberExpression
+   │          ││      ││  ││   ││ │   └────────────────────────────── this · keyword                       in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList › BinaryExpression › ParenthesizedExpression › BinaryExpression › CallExpression › MemberExpression › MemberExpression
+   │          ││      ││  ││   ││ └────────────────────────────────── "(" · punctuation                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList › BinaryExpression › ParenthesizedExpression
+   │          ││      ││  ││   │└──────────────────────────────────── "," · punctuation                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList
+   │          ││      ││  ││   └───────────────────────────────────── VariableName · variableName          in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList
+   │          ││      ││  │└───────────────────────────────────────── "(" · punctuation                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › ArgList
+   │          ││      ││  └────────────────────────────────────────── PropertyName · propertyName          in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › MemberExpression
+   │          ││      │└───────────────────────────────────────────── "." · operator                       in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › MemberExpression
+   │          ││      └────────────────────────────────────────────── PrivatePropertyName · propertyName   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › MemberExpression › MemberExpression
+   │          │└───────────────────────────────────────────────────── "." · operator                       in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › MemberExpression › MemberExpression
+   │          └────────────────────────────────────────────────────── this · keyword                       in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block › ExpressionStatement › CallExpression › MemberExpression › MemberExpression
+22 │     }
+   │     └─ "}" · punctuation
+   │        in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ForStatement › Block
+23 │     return this
+   │     └────┤ └──┴─ this · keyword
+   │          └────── return · keyword
+   │                  in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement
+24 │   }
+   │   └─ "}" · punctuation
+   │      in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block
+25 │
+26 │   top(limit = this.options.limit ?? 3): string[] {
+   │   └─┤│└───┤ │ └──┤│└─────┤│└───┤ └┤ │││ └────┤││ └─ "{" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block
+   │     ││    │ │    ││      ││    │  │ │││      ││└─── "]" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › TypeAnnotation › ArrayType
+   │     ││    │ │    ││      ││    │  │ │││      │└──── "[" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › TypeAnnotation › ArrayType
+   │     ││    │ │    ││      ││    │  │ │││      └───── TypeName · typeName                            in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › TypeAnnotation › ArrayType
+   │     ││    │ │    ││      ││    │  │ ││└──────────── ":" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › TypeAnnotation
+   │     ││    │ │    ││      ││    │  │ │└───────────── ")" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │     ││    │ │    ││      ││    │  │ └────────────── Number · number                                in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › BinaryExpression
+   │     ││    │ │    ││      ││    │  └──────────────── LogicOp · operator                             in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › BinaryExpression
+   │     ││    │ │    ││      ││    └─────────────────── PropertyName · propertyName                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › BinaryExpression › MemberExpression
+   │     ││    │ │    ││      │└──────────────────────── "." · operator                                 in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › BinaryExpression › MemberExpression
+   │     ││    │ │    ││      └───────────────────────── PropertyName · propertyName                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › BinaryExpression › MemberExpression › MemberExpression
+   │     ││    │ │    │└──────────────────────────────── "." · operator                                 in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › BinaryExpression › MemberExpression › MemberExpression
+   │     ││    │ │    └───────────────────────────────── this · keyword                                 in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList › BinaryExpression › MemberExpression › MemberExpression
+   │     ││    │ └────────────────────────────────────── Equals · operator                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │     ││    └──────────────────────────────────────── VariableDefinition · variableName.definition   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │     │└───────────────────────────────────────────── "(" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › ParamList
+   │     └────────────────────────────────────────────── PropertyDefinition · propertyName.definition   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration
+27 │     const entries: Entry[] = [...this.#counts]
+   │     └───┤ └─────┤│ └───┤││ │ │└─┤└──┤│└─────┤└─ "]" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ArrayExpression
+   │         │       ││     │││ │ │  │   ││      └── PrivatePropertyName · propertyName             in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ArrayExpression › MemberExpression
+   │         │       ││     │││ │ │  │   │└───────── "." · operator                                 in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ArrayExpression › MemberExpression
+   │         │       ││     │││ │ │  │   └────────── this · keyword                                 in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ArrayExpression › MemberExpression
+   │         │       ││     │││ │ │  └────────────── Spread · punctuation                           in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ArrayExpression
+   │         │       ││     │││ │ └───────────────── "[" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › ArrayExpression
+   │         │       ││     │││ └─────────────────── Equals · operator                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration
+   │         │       ││     ││└───────────────────── "]" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › TypeAnnotation › ArrayType
+   │         │       ││     │└────────────────────── "[" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › TypeAnnotation › ArrayType
+   │         │       ││     └─────────────────────── TypeName · typeName                            in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › TypeAnnotation › ArrayType
+   │         │       │└───────────────────────────── ":" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration › TypeAnnotation
+   │         │       └────────────────────────────── VariableDefinition · variableName.definition   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration
+   │         └────────────────────────────────────── const · keyword                                in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › VariableDeclaration
+28 │     return entries
+   │     └────┤ └─────┴─ VariableName · variableName   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › MemberExpression
+   │          └───────── return · keyword              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement
+29 │       .sort(([, a], [, b]) => b - a)
+   │       │└──┤││││ │││ ││ │││ └┤ │ │ │└─ ")" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › ArgList
+   │       │   │││││ │││ ││ │││  │ │ │ └── VariableName · variableName                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › ArgList › ArrowFunction › BinaryExpression
+   │       │   │││││ │││ ││ │││  │ │ └──── ArithOp · operator                             in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › ArgList › ArrowFunction › BinaryExpression
+   │       │   │││││ │││ ││ │││  │ └────── VariableName · variableName                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › ArgList › ArrowFunction › BinaryExpression
+   │       │   │││││ │││ ││ │││  └──────── Arrow · punctuation                            in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › ArgList › ArrowFunction
+   │       │   │││││ │││ ││ ││└─────────── ")" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › ArgList › ArrowFunction › ParamList
+   │       │   │││││ │││ ││ │└──────────── "]" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › ArgList › ArrowFunction › ParamList › ArrayPattern
+   │       │   │││││ │││ ││ └───────────── VariableDefinition · variableName.definition   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › ArgList › ArrowFunction › ParamList › ArrayPattern
+   │       │   │││││ │││ │└─────────────── "," · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › ArgList › ArrowFunction › ParamList › ArrayPattern
+   │       │   │││││ │││ └──────────────── "[" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › ArgList › ArrowFunction › ParamList › ArrayPattern
+   │       │   │││││ ││└────────────────── "," · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › ArgList › ArrowFunction › ParamList
+   │       │   │││││ │└─────────────────── "]" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › ArgList › ArrowFunction › ParamList › ArrayPattern
+   │       │   │││││ └──────────────────── VariableDefinition · variableName.definition   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › ArgList › ArrowFunction › ParamList › ArrayPattern
+   │       │   ││││└────────────────────── "," · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › ArgList › ArrowFunction › ParamList › ArrayPattern
+   │       │   │││└─────────────────────── "[" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › ArgList › ArrowFunction › ParamList › ArrayPattern
+   │       │   ││└──────────────────────── "(" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › ArgList › ArrowFunction › ParamList
+   │       │   │└───────────────────────── "(" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › ArgList
+   │       │   └────────────────────────── PropertyName · propertyName                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › MemberExpression
+   │       └────────────────────────────── "." · operator                                 in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression › CallExpression › MemberExpression
+30 │       .slice(0, limit)
+   │       │└───┤│││ └───┤└─ ")" · punctuation             in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › ArgList
+   │       │    ││││     └── VariableName · variableName   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › ArgList
+   │       │    │││└──────── "," · punctuation             in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › ArgList
+   │       │    ││└───────── Number · number               in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › ArgList
+   │       │    │└────────── "(" · punctuation             in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › ArgList
+   │       │    └─────────── PropertyName · propertyName   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression
+   │       └──────────────── "." · operator                in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression › CallExpression › MemberExpression
+31 │       .map(([word, count]) => `${word}: ${count}`)
+   │       │└─┤│││└──┤│ └───┤││ └┤ │└┤└──┤│└┤└┤└───┤││└─ ")" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList
+   │       │  ││││   ││     │││  │ │ │   ││ │ │    ││└── TemplateString · string2                       in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList › ArrowFunction
+   │       │  ││││   ││     │││  │ │ │   ││ │ │    │└─── InterpolationEnd · punctuation                 in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList › ArrowFunction › TemplateString › Interpolation
+   │       │  ││││   ││     │││  │ │ │   ││ │ │    └──── VariableName · variableName                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList › ArrowFunction › TemplateString › Interpolation
+   │       │  ││││   ││     │││  │ │ │   ││ │ └───────── InterpolationStart · punctuation               in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList › ArrowFunction › TemplateString › Interpolation
+   │       │  ││││   ││     │││  │ │ │   ││ └─────────── TemplateString · string2                       in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList › ArrowFunction
+   │       │  ││││   ││     │││  │ │ │   │└───────────── InterpolationEnd · punctuation                 in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList › ArrowFunction › TemplateString › Interpolation
+   │       │  ││││   ││     │││  │ │ │   └────────────── VariableName · variableName                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList › ArrowFunction › TemplateString › Interpolation
+   │       │  ││││   ││     │││  │ │ └────────────────── InterpolationStart · punctuation               in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList › ArrowFunction › TemplateString › Interpolation
+   │       │  ││││   ││     │││  │ └──────────────────── TemplateString · string2                       in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList › ArrowFunction
+   │       │  ││││   ││     │││  └────────────────────── Arrow · punctuation                            in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList › ArrowFunction
+   │       │  ││││   ││     ││└───────────────────────── ")" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList › ArrowFunction › ParamList
+   │       │  ││││   ││     │└────────────────────────── "]" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList › ArrowFunction › ParamList › ArrayPattern
+   │       │  ││││   ││     └─────────────────────────── VariableDefinition · variableName.definition   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList › ArrowFunction › ParamList › ArrayPattern
+   │       │  ││││   │└───────────────────────────────── "," · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList › ArrowFunction › ParamList › ArrayPattern
+   │       │  ││││   └────────────────────────────────── VariableDefinition · variableName.definition   in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList › ArrowFunction › ParamList › ArrayPattern
+   │       │  │││└────────────────────────────────────── "[" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList › ArrowFunction › ParamList › ArrayPattern
+   │       │  ││└─────────────────────────────────────── "(" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList › ArrowFunction › ParamList
+   │       │  │└──────────────────────────────────────── "(" · punctuation                              in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › ArgList
+   │       │  └───────────────────────────────────────── PropertyName · propertyName                    in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression
+   │       └──────────────────────────────────────────── "." · operator                                 in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block › ReturnStatement › CallExpression › MemberExpression
+32 │   }
+   │   └─ "}" · punctuation
+   │      in Script › ExportDeclaration › ClassDeclaration › ClassBody › MethodDeclaration › Block
+33 │ }
+   │ └─ "}" · punctuation
+   │    in Script › ExportDeclaration › ClassDeclaration › ClassBody
+34 │
+35 │ export async function main(path: string): Promise<void> {
+   │ └────┤ └───┤ └──────┤ └──┤│└──┤│ └────┤││ └─────┤│└──┤│ └─ "{" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block
+   │      │     │        │    ││   ││      │││       ││   │└─── ">"                                            in Script › ExportDeclaration › FunctionDeclaration › TypeAnnotation › ParameterizedType › TypeArgList
+   │      │     │        │    ││   ││      │││       ││   └──── void · keyword                                 in Script › ExportDeclaration › FunctionDeclaration › TypeAnnotation › ParameterizedType › TypeArgList › VoidType
+   │      │     │        │    ││   ││      │││       │└──────── "<"                                            in Script › ExportDeclaration › FunctionDeclaration › TypeAnnotation › ParameterizedType › TypeArgList
+   │      │     │        │    ││   ││      │││       └───────── TypeName · typeName                            in Script › ExportDeclaration › FunctionDeclaration › TypeAnnotation › ParameterizedType
+   │      │     │        │    ││   ││      ││└───────────────── ":" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › TypeAnnotation
+   │      │     │        │    ││   ││      │└────────────────── ")" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › ParamList
+   │      │     │        │    ││   ││      └─────────────────── TypeName · typeName                            in Script › ExportDeclaration › FunctionDeclaration › ParamList › TypeAnnotation
+   │      │     │        │    ││   │└────────────────────────── ":" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › ParamList › TypeAnnotation
+   │      │     │        │    ││   └─────────────────────────── VariableDefinition · variableName.definition   in Script › ExportDeclaration › FunctionDeclaration › ParamList
+   │      │     │        │    │└─────────────────────────────── "(" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › ParamList
+   │      │     │        │    └──────────────────────────────── VariableDefinition · variableName.definition   in Script › ExportDeclaration › FunctionDeclaration
+   │      │     │        └───────────────────────────────────── function · keyword                             in Script › ExportDeclaration › FunctionDeclaration
+   │      │     └────────────────────────────────────────────── async · keyword                                in Script › ExportDeclaration › FunctionDeclaration
+   │      └──────────────────────────────────────────────────── export · keyword                               in Script › ExportDeclaration
+36 │   const text = await readFile(path, 'utf8')
+   │   └───┤ └──┤ │ └───┤ └──────┤│└──┤│ └────┤└─ ")" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration › AwaitExpression › CallExpression › ArgList
+   │       │    │ │     │        ││   ││      └── String · string                                in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration › AwaitExpression › CallExpression › ArgList
+   │       │    │ │     │        ││   │└───────── "," · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration › AwaitExpression › CallExpression › ArgList
+   │       │    │ │     │        ││   └────────── VariableName · variableName                    in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration › AwaitExpression › CallExpression › ArgList
+   │       │    │ │     │        │└────────────── "(" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration › AwaitExpression › CallExpression › ArgList
+   │       │    │ │     │        └─────────────── VariableName · variableName                    in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration › AwaitExpression › CallExpression
+   │       │    │ │     └──────────────────────── await · keyword                                in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration › AwaitExpression
+   │       │    │ └────────────────────────────── Equals · operator                              in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration
+   │       │    └──────────────────────────────── VariableDefinition · variableName.definition   in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration
+   │       └───────────────────────────────────── const · keyword                                in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration
+37 │   const counter = new WordCounter().add(text)
+   │   └───┤ └─────┤ │ └─┤ └─────────┤│││└─┤│└──┤└─ ")" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration › CallExpression › ArgList
+   │       │       │ │   │           ││││  ││   └── VariableName · variableName                    in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration › CallExpression › ArgList
+   │       │       │ │   │           ││││  │└────── "(" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration › CallExpression › ArgList
+   │       │       │ │   │           ││││  └─────── PropertyName · propertyName                    in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration › CallExpression › MemberExpression
+   │       │       │ │   │           │││└────────── "." · operator                                 in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration › CallExpression › MemberExpression
+   │       │       │ │   │           ││└─────────── ")" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration › CallExpression › MemberExpression › NewExpression › ArgList
+   │       │       │ │   │           │└──────────── "(" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration › CallExpression › MemberExpression › NewExpression › ArgList
+   │       │       │ │   │           └───────────── VariableName · className                       in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration › CallExpression › MemberExpression › NewExpression
+   │       │       │ │   └───────────────────────── new · keyword                                  in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration › CallExpression › MemberExpression › NewExpression
+   │       │       │ └───────────────────────────── Equals · operator                              in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration
+   │       │       └─────────────────────────────── VariableDefinition · variableName.definition   in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration
+   │       └─────────────────────────────────────── const · keyword                                in Script › ExportDeclaration › FunctionDeclaration › Block › VariableDeclaration
+38 │   if (counter.top().length === 0) {
+   │   └┤ │└─────┤│└─┤│││└────┤ └─┤ ││ └─ "{" · punctuation             in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › Block
+   │    │ │      ││  ││││     │   │ │└─── ")" · punctuation             in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › ParenthesizedExpression
+   │    │ │      ││  ││││     │   │ └──── Number · number               in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › ParenthesizedExpression › BinaryExpression
+   │    │ │      ││  ││││     │   └────── CompareOp · operator          in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › ParenthesizedExpression › BinaryExpression
+   │    │ │      ││  ││││     └────────── PropertyName · propertyName   in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › ParenthesizedExpression › BinaryExpression › MemberExpression
+   │    │ │      ││  │││└──────────────── "." · operator                in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › ParenthesizedExpression › BinaryExpression › MemberExpression
+   │    │ │      ││  ││└───────────────── ")" · punctuation             in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › ParenthesizedExpression › BinaryExpression › MemberExpression › CallExpression › ArgList
+   │    │ │      ││  │└────────────────── "(" · punctuation             in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › ParenthesizedExpression › BinaryExpression › MemberExpression › CallExpression › ArgList
+   │    │ │      ││  └─────────────────── PropertyName · propertyName   in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › ParenthesizedExpression › BinaryExpression › MemberExpression › CallExpression › MemberExpression
+   │    │ │      │└────────────────────── "." · operator                in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › ParenthesizedExpression › BinaryExpression › MemberExpression › CallExpression › MemberExpression
+   │    │ │      └─────────────────────── VariableName · variableName   in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › ParenthesizedExpression › BinaryExpression › MemberExpression › CallExpression › MemberExpression
+   │    │ └────────────────────────────── "(" · punctuation             in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › ParenthesizedExpression
+   │    └──────────────────────────────── if · keyword                  in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement
+39 │     throw new Error(`No words in ${path}`)
+   │     └───┤ └─┤ └───┤│└───────────┤└┤└──┤││└─ ")" · punctuation                  in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › Block › ThrowStatement › NewExpression › ArgList
+   │         │   │     ││            │ │   ││└── TemplateString · string2           in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › Block › ThrowStatement › NewExpression › ArgList
+   │         │   │     ││            │ │   │└─── InterpolationEnd · punctuation     in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › Block › ThrowStatement › NewExpression › ArgList › TemplateString › Interpolation
+   │         │   │     ││            │ │   └──── VariableName · variableName        in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › Block › ThrowStatement › NewExpression › ArgList › TemplateString › Interpolation
+   │         │   │     ││            │ └──────── InterpolationStart · punctuation   in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › Block › ThrowStatement › NewExpression › ArgList › TemplateString › Interpolation
+   │         │   │     ││            └────────── TemplateString · string2           in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › Block › ThrowStatement › NewExpression › ArgList
+   │         │   │     │└─────────────────────── "(" · punctuation                  in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › Block › ThrowStatement › NewExpression › ArgList
+   │         │   │     └──────────────────────── VariableName · className           in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › Block › ThrowStatement › NewExpression
+   │         │   └────────────────────────────── new · keyword                      in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › Block › ThrowStatement › NewExpression
+   │         └────────────────────────────────── throw · keyword                    in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › Block › ThrowStatement
+40 │   }
+   │   └─ "}" · punctuation
+   │      in Script › ExportDeclaration › FunctionDeclaration › Block › IfStatement › Block
+41 │   console.log(counter.top(5).join('\n'), { size: text.length, ok: true })
+   │   └─────┤│└─┤│└─────┤│└─┤││││└──┤││└┤│││ │ └──┤│ └──┤│└────┤│ └┤│ └──┤ │└─ ")" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList
+   │         ││  ││      ││  │││││   │││ ││││ │    ││    ││     ││  ││    │ └── "}" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › ObjectExpression
+   │         ││  ││      ││  │││││   │││ ││││ │    ││    ││     ││  ││    └──── BooleanLiteral · bool                          in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › ObjectExpression › Property
+   │         ││  ││      ││  │││││   │││ ││││ │    ││    ││     ││  │└───────── ":" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › ObjectExpression › Property
+   │         ││  ││      ││  │││││   │││ ││││ │    ││    ││     ││  └────────── PropertyDefinition · propertyName.definition   in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › ObjectExpression › Property
+   │         ││  ││      ││  │││││   │││ ││││ │    ││    ││     │└───────────── "," · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › ObjectExpression
+   │         ││  ││      ││  │││││   │││ ││││ │    ││    ││     └────────────── PropertyName · propertyName                    in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › ObjectExpression › Property › MemberExpression
+   │         ││  ││      ││  │││││   │││ ││││ │    ││    │└──────────────────── "." · operator                                 in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › ObjectExpression › Property › MemberExpression
+   │         ││  ││      ││  │││││   │││ ││││ │    ││    └───────────────────── VariableName · variableName                    in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › ObjectExpression › Property › MemberExpression
+   │         ││  ││      ││  │││││   │││ ││││ │    │└────────────────────────── ":" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › ObjectExpression › Property
+   │         ││  ││      ││  │││││   │││ ││││ │    └─────────────────────────── PropertyDefinition · propertyName.definition   in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › ObjectExpression › Property
+   │         ││  ││      ││  │││││   │││ ││││ └──────────────────────────────── "{" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › ObjectExpression
+   │         ││  ││      ││  │││││   │││ │││└────────────────────────────────── "," · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList
+   │         ││  ││      ││  │││││   │││ ││└─────────────────────────────────── ")" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › CallExpression › ArgList
+   │         ││  ││      ││  │││││   │││ │└──────────────────────────────────── String · string                                in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › CallExpression › ArgList
+   │         ││  ││      ││  │││││   │││ └───────────────────────────────────── Escape · string2                               in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › CallExpression › ArgList › String
+   │         ││  ││      ││  │││││   ││└─────────────────────────────────────── String · string                                in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › CallExpression › ArgList
+   │         ││  ││      ││  │││││   │└──────────────────────────────────────── "(" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › CallExpression › ArgList
+   │         ││  ││      ││  │││││   └───────────────────────────────────────── PropertyName · propertyName                    in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › CallExpression › MemberExpression
+   │         ││  ││      ││  ││││└───────────────────────────────────────────── "." · operator                                 in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › CallExpression › MemberExpression
+   │         ││  ││      ││  │││└────────────────────────────────────────────── ")" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › CallExpression › MemberExpression › CallExpression › ArgList
+   │         ││  ││      ││  ││└─────────────────────────────────────────────── Number · number                                in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › CallExpression › MemberExpression › CallExpression › ArgList
+   │         ││  ││      ││  │└──────────────────────────────────────────────── "(" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › CallExpression › MemberExpression › CallExpression › ArgList
+   │         ││  ││      ││  └───────────────────────────────────────────────── PropertyName · propertyName                    in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › CallExpression › MemberExpression › CallExpression › MemberExpression
+   │         ││  ││      │└──────────────────────────────────────────────────── "." · operator                                 in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › CallExpression › MemberExpression › CallExpression › MemberExpression
+   │         ││  ││      └───────────────────────────────────────────────────── VariableName · variableName                    in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList › CallExpression › MemberExpression › CallExpression › MemberExpression
+   │         ││  │└──────────────────────────────────────────────────────────── "(" · punctuation                              in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › ArgList
+   │         ││  └───────────────────────────────────────────────────────────── PropertyName · propertyName                    in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › MemberExpression
+   │         │└──────────────────────────────────────────────────────────────── "." · operator                                 in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › MemberExpression
+   │         └───────────────────────────────────────────────────────────────── VariableName · variableName                    in Script › ExportDeclaration › FunctionDeclaration › Block › ExpressionStatement › CallExpression › MemberExpression
+42 │ }
+   │ └─ "}" · punctuation
+   │    in Script › ExportDeclaration › FunctionDeclaration › Block
