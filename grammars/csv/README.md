@@ -2,7 +2,7 @@
 
 [![NPM version](https://img.shields.io/npm/v/@lezer-grammars/csv)](https://www.npmjs.com/package/@lezer-grammars/csv)
 
-A [CSV](https://www.rfc-editor.org/rfc/rfc4180) and TSV grammar for [Lezer](https://lezer.codemirror.net/).
+A [CSV](https://www.rfc-editor.org/rfc/rfc4180) grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
 
@@ -17,8 +17,6 @@ import { parser } from '@lezer-grammars/csv'
 
 const tree = parser.parse('name,age\nAda,36')
 ```
-
-For TSV, use `tsvParser`, which is `parser.configure({ dialect: 'tsv' })`.
 
 With [CodeMirror 6](https://codemirror.net/):
 
@@ -36,11 +34,10 @@ import { classHighlighter } from '@lezer/highlight'
 import { createHighlightPlugin } from 'prosemirror-highlight'
 import { createParser } from 'prosemirror-highlight/lezer'
 
-import { parser as csv, tsvParser as tsv } from '@lezer-grammars/csv'
+import { parser as csv } from '@lezer-grammars/csv'
 
 const parsers = new Map([
   ['csv', csv],
-  ['tsv', tsv],
   // ... more languages
 ])
 

@@ -3,7 +3,7 @@ import { parser as yaml } from '@lezer-grammars/yaml'
 import { parseMixed } from '@lezer/common'
 import { tags } from '@lezer/highlight'
 import { parser as js } from '@lezer/javascript'
-import { GFM, InlineContext, parseCode } from '@lezer/markdown'
+import { InlineContext, parseCode } from '@lezer/markdown'
 import type { BlockContext, Element, Line, MarkdownConfig, MarkdownParser } from '@lezer/markdown'
 
 import { BRACE, COLON, OPEN, CLOSE } from './unicode.ts'
@@ -257,7 +257,6 @@ const config: MarkdownConfig = {
 }
 
 export const parser: MarkdownParser = markdown.configure([
-  GFM,
   config,
   parseCode({
     codeParser(info) {

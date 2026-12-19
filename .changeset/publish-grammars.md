@@ -2,6 +2,7 @@
 '@lezer-grammars/angular': patch
 '@lezer-grammars/astro': patch
 '@lezer-grammars/blade': patch
+'@lezer-grammars/csv': patch
 '@lezer-grammars/edge': patch
 '@lezer-grammars/erb': patch
 '@lezer-grammars/fsharp': patch
@@ -32,6 +33,7 @@
 '@lezer-grammars/json5': patch
 '@lezer-grammars/jsonnet': patch
 '@lezer-grammars/jssm': patch
+'@lezer-grammars/jsx': patch
 '@lezer-grammars/julia': patch
 '@lezer-grammars/just': patch
 '@lezer-grammars/kdl': patch
@@ -105,6 +107,7 @@
 '@lezer-grammars/sass': patch
 '@lezer-grammars/scala': patch
 '@lezer-grammars/scheme': patch
+'@lezer-grammars/scss': patch
 '@lezer-grammars/sdbl': patch
 '@lezer-grammars/shaderlab': patch
 '@lezer-grammars/shellsession': patch
@@ -127,8 +130,11 @@
 '@lezer-grammars/tcl': patch
 '@lezer-grammars/templ': patch
 '@lezer-grammars/toml': patch
+'@lezer-grammars/tsv': patch
+'@lezer-grammars/tsx': patch
 '@lezer-grammars/turtle': patch
 '@lezer-grammars/twig': patch
+'@lezer-grammars/typescript': patch
 '@lezer-grammars/typespec': patch
 '@lezer-grammars/typst': patch
 '@lezer-grammars/v': patch
@@ -149,6 +155,7 @@
 '@lezer-grammars/yaml': patch
 '@lezer-grammars/zenscript': patch
 '@lezer-grammars/zig': patch
+'lezer-grammars': patch
 ---
 
 Initial release.

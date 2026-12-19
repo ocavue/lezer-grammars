@@ -1,0 +1,177 @@
+ 1 │ /* Shorthand mixins, placeholders, and control flow */
+   │ └────────────────────────────────────────────────────┴─ Comment · comment
+   │                                                         in StyleSheet
+ 2 │ =rounded($radius: 4px)
+   │ │└─────┤│└─────┤│ │└┤└─ ")" · punctuation                  in StyleSheet › MixinStatement › CallExpression › ArgList
+   │ │      ││      ││ │ └── Unit · keyword                     in StyleSheet › MixinStatement › CallExpression › ArgList › NumberLiteral
+   │ │      ││      ││ └──── NumberLiteral · number             in StyleSheet › MixinStatement › CallExpression › ArgList
+   │ │      ││      │└────── ":" · punctuation                  in StyleSheet › MixinStatement › CallExpression › ArgList
+   │ │      ││      └─────── SassVariableName · variableName2   in StyleSheet › MixinStatement › CallExpression › ArgList
+   │ │      │└────────────── "(" · punctuation                  in StyleSheet › MixinStatement › CallExpression › ArgList
+   │ │      └─────────────── Callee · keyword                   in StyleSheet › MixinStatement › CallExpression
+   │ └────────────────────── IndentedMixin · operator           in StyleSheet › MixinStatement
+ 3 │   border-radius: $radius
+   │   └───────────┤│ └─────┴─ SassVariableName · variableName2
+   │               │└───────── ":" · punctuation
+   │               └────────── PropertyName · propertyName
+   │                           in StyleSheet › MixinStatement › Block › Declaration
+ 4 │
+ 5 │ %message
+   │  └─────┴─ ClassName · className
+   │           in StyleSheet › RuleSet › PlaceholderSelector
+ 6 │   padding: 1em
+   │   └─────┤│ │└┴─ Unit · keyword                in StyleSheet › RuleSet › Block › Declaration › NumberLiteral
+   │         ││ └─── NumberLiteral · number        in StyleSheet › RuleSet › Block › Declaration
+   │         │└───── ":" · punctuation             in StyleSheet › RuleSet › Block › Declaration
+   │         └────── PropertyName · propertyName   in StyleSheet › RuleSet › Block › Declaration
+ 7 │   border: 1px solid currentColor
+   │   └────┤│ │└┤ └───┤ └──────────┴─ ValueName · atom              in StyleSheet › RuleSet › Block › Declaration
+   │        ││ │ │     └────────────── ValueName · atom              in StyleSheet › RuleSet › Block › Declaration
+   │        ││ │ └──────────────────── Unit · keyword                in StyleSheet › RuleSet › Block › Declaration › NumberLiteral
+   │        ││ └────────────────────── NumberLiteral · number        in StyleSheet › RuleSet › Block › Declaration
+   │        │└──────────────────────── ":" · punctuation             in StyleSheet › RuleSet › Block › Declaration
+   │        └───────────────────────── PropertyName · propertyName   in StyleSheet › RuleSet › Block › Declaration
+ 8 │
+ 9 │ .card
+   │ │└──┴─ ClassName · className
+   │ └───── "."
+   │        in StyleSheet › RuleSet › ClassSelector
+10 │   +rounded(8px)
+   │   │└─────┤││└┤└─ ")" · punctuation            in StyleSheet › RuleSet › Block › IncludeStatement › CallExpression › ArgList
+   │   │      │││ └── Unit · keyword               in StyleSheet › RuleSet › Block › IncludeStatement › CallExpression › ArgList › NumberLiteral
+   │   │      ││└──── NumberLiteral · number       in StyleSheet › RuleSet › Block › IncludeStatement › CallExpression › ArgList
+   │   │      │└───── "(" · punctuation            in StyleSheet › RuleSet › Block › IncludeStatement › CallExpression › ArgList
+   │   │      └────── Callee · keyword             in StyleSheet › RuleSet › Block › IncludeStatement › CallExpression
+   │   └───────────── IndentedInclude · operator   in StyleSheet › RuleSet › Block › IncludeStatement
+11 │   @extend %message
+   │   └─────┤  └─────┴─ ClassName · className   in StyleSheet › RuleSet › Block › ExtendStatement › PlaceholderSelector
+   │         └────────── extend · keyword        in StyleSheet › RuleSet › Block › ExtendStatement
+12 │   .title
+   │   │└───┴─ ClassName · className
+   │   └────── "."
+   │           in StyleSheet › RuleSet › Block › RuleSet › ClassSelector
+13 │     font-weight: bold
+   │     └─────────┤│ └──┴─ ValueName · atom
+   │               │└────── ":" · punctuation
+   │               └─────── PropertyName · propertyName
+   │                        in StyleSheet › RuleSet › Block › RuleSet › Block › Declaration
+14 │   font:
+   │   └──┤└─ ":" · punctuation
+   │      └── PropertyName · propertyName
+   │          in StyleSheet › RuleSet › Block › Declaration
+15 │     family: Georgia, serif
+   │     └────┤│ └─────┤│ └───┴─ ValueName · atom
+   │          ││       │└─────── "," · punctuation
+   │          ││       └──────── ValueName · atom
+   │          │└──────────────── ":" · punctuation
+   │          └───────────────── PropertyName · propertyName
+   │                             in StyleSheet › RuleSet › Block › Declaration › Block › Declaration
+16 │     size: 1.2em
+   │     └──┤│ └─┤└┴─ Unit · keyword                in StyleSheet › RuleSet › Block › Declaration › Block › Declaration › NumberLiteral
+   │        ││   └─── NumberLiteral · number        in StyleSheet › RuleSet › Block › Declaration › Block › Declaration
+   │        │└─────── ":" · punctuation             in StyleSheet › RuleSet › Block › Declaration › Block › Declaration
+   │        └──────── PropertyName · propertyName   in StyleSheet › RuleSet › Block › Declaration › Block › Declaration
+17 │ .card > a, .card + .card
+   │ │└──┤ │ ││ │└──┤ │ │└──┴─ ClassName · className   in StyleSheet › RuleSet › SiblingSelector › ClassSelector
+   │ │   │ │ ││ │   │ │ └───── "."                     in StyleSheet › RuleSet › SiblingSelector › ClassSelector
+   │ │   │ │ ││ │   │ └─────── SiblingOp               in StyleSheet › RuleSet › SiblingSelector
+   │ │   │ │ ││ │   └───────── ClassName · className   in StyleSheet › RuleSet › SiblingSelector › ClassSelector
+   │ │   │ │ ││ └───────────── "."                     in StyleSheet › RuleSet › SiblingSelector › ClassSelector
+   │ │   │ │ │└─────────────── "," · punctuation       in StyleSheet › RuleSet
+   │ │   │ │ └──────────────── TagName · typeName      in StyleSheet › RuleSet › ChildSelector › TagSelector
+   │ │   │ └────────────────── ChildOp · operator      in StyleSheet › RuleSet › ChildSelector
+   │ │   └──────────────────── ClassName · className   in StyleSheet › RuleSet › ChildSelector › ClassSelector
+   │ └──────────────────────── "."                     in StyleSheet › RuleSet › ChildSelector › ClassSelector
+18 │   margin-top: 1em
+   │   └────────┤│ │└┴─ Unit · keyword                in StyleSheet › RuleSet › Block › Declaration › NumberLiteral
+   │            ││ └─── NumberLiteral · number        in StyleSheet › RuleSet › Block › Declaration
+   │            │└───── ":" · punctuation             in StyleSheet › RuleSet › Block › Declaration
+   │            └────── PropertyName · propertyName   in StyleSheet › RuleSet › Block › Declaration
+19 │   a
+   │   └─ TagName · typeName
+   │      in StyleSheet › RuleSet › Block › RuleSet › TagSelector
+20 │     &:hover, &:focus
+   │     ││└───┤│ ││└───┴─ PseudoClassName · className   in StyleSheet › RuleSet › Block › RuleSet › Block › RuleSet › PseudoClassSelector
+   │     ││    ││ │└────── ":" · punctuation             in StyleSheet › RuleSet › Block › RuleSet › Block › RuleSet › PseudoClassSelector
+   │     ││    ││ └─────── NestingSelector · operator    in StyleSheet › RuleSet › Block › RuleSet › Block › RuleSet › PseudoClassSelector
+   │     ││    │└───────── "," · punctuation             in StyleSheet › RuleSet › Block › RuleSet › Block › RuleSet
+   │     ││    └────────── PseudoClassName · className   in StyleSheet › RuleSet › Block › RuleSet › Block › RuleSet › PseudoClassSelector
+   │     │└─────────────── ":" · punctuation             in StyleSheet › RuleSet › Block › RuleSet › Block › RuleSet › PseudoClassSelector
+   │     └──────────────── NestingSelector · operator    in StyleSheet › RuleSet › Block › RuleSet › Block › RuleSet › PseudoClassSelector
+21 │       color: red
+   │       └───┤│ └─┴─ ValueName · atom
+   │           │└───── ":" · punctuation
+   │           └────── PropertyName · propertyName
+   │                   in StyleSheet › RuleSet › Block › RuleSet › Block › RuleSet › Block › Declaration
+22 │
+23 │ @for $i from 1 through 3
+   │ └──┤ └┤ └──┤ │ └─────┤ └─ NumberLiteral · number
+   │    │  │    │ │       └─── Keyword · keyword
+   │    │  │    │ └─────────── NumberLiteral · number
+   │    │  │    └───────────── Keyword · keyword
+   │    │  └────────────────── SassVariableName · variableName2
+   │    └───────────────────── ControlKeyword · keyword
+   │                           in StyleSheet › ForStatement
+24 │   .m
+   │   │└─ ClassName · className
+   │   └── "."
+   │       in StyleSheet › ForStatement › Block › RuleSet › ClassSelector
+25 │     margin: #{$i * 4}px
+   │     └────┤│ └┤└┤ │ │└─┴─ InterpolationEnd · meta            in StyleSheet › ForStatement › Block › RuleSet › Block › Declaration › Interpolation
+   │          ││  │ │ │ └──── NumberLiteral · number             in StyleSheet › ForStatement › Block › RuleSet › Block › Declaration › Interpolation › BinaryExpression
+   │          ││  │ │ └────── BinOp · operator                   in StyleSheet › ForStatement › Block › RuleSet › Block › Declaration › Interpolation › BinaryExpression
+   │          ││  │ └──────── SassVariableName · variableName2   in StyleSheet › ForStatement › Block › RuleSet › Block › Declaration › Interpolation › BinaryExpression
+   │          ││  └────────── InterpolationStart · meta          in StyleSheet › ForStatement › Block › RuleSet › Block › Declaration › Interpolation
+   │          │└───────────── ":" · punctuation                  in StyleSheet › ForStatement › Block › RuleSet › Block › Declaration
+   │          └────────────── PropertyName · propertyName        in StyleSheet › ForStatement › Block › RuleSet › Block › Declaration
+26 │
+27 │ @if $theme == dark
+   │ └─┤ └────┤ └┤ └──┴─ ValueName · atom                   in StyleSheet › IfStatement › BinaryExpression
+   │   │      │  └────── BinOp · operator                   in StyleSheet › IfStatement › BinaryExpression
+   │   │      └───────── SassVariableName · variableName2   in StyleSheet › IfStatement › BinaryExpression
+   │   └──────────────── ControlKeyword · keyword           in StyleSheet › IfStatement
+28 │   body
+   │   └──┴─ TagName · typeName
+   │         in StyleSheet › IfStatement › Block › RuleSet › TagSelector
+29 │     background: black
+   │     └────────┤│ └───┴─ ValueName · atom
+   │              │└─────── ":" · punctuation
+   │              └──────── PropertyName · propertyName
+   │                        in StyleSheet › IfStatement › Block › RuleSet › Block › Declaration
+30 │ @else if $theme == light
+   │ └───┤ └┤ └────┤ └┤ └───┴─ ValueName · atom                   in StyleSheet › IfStatement › BinaryExpression
+   │     │  │      │  └─────── BinOp · operator                   in StyleSheet › IfStatement › BinaryExpression
+   │     │  │      └────────── SassVariableName · variableName2   in StyleSheet › IfStatement › BinaryExpression
+   │     │  └───────────────── Keyword · keyword                  in StyleSheet › IfStatement
+   │     └──────────────────── ControlKeyword · keyword           in StyleSheet › IfStatement
+31 │   body
+   │   └──┴─ TagName · typeName
+   │         in StyleSheet › IfStatement › Block › RuleSet › TagSelector
+32 │     background: white
+   │     └────────┤│ └───┴─ ValueName · atom
+   │              │└─────── ":" · punctuation
+   │              └──────── PropertyName · propertyName
+   │                        in StyleSheet › IfStatement › Block › RuleSet › Block › Declaration
+33 │ @else
+   │ └───┴─ ControlKeyword · keyword
+   │        in StyleSheet › IfStatement
+34 │   body
+   │   └──┴─ TagName · typeName
+   │         in StyleSheet › IfStatement › Block › RuleSet › TagSelector
+35 │     background: gray
+   │     └────────┤│ └──┴─ ValueName · atom
+   │              │└────── ":" · punctuation
+   │              └─────── PropertyName · propertyName
+   │                       in StyleSheet › IfStatement › Block › RuleSet › Block › Declaration
+36 │
+37 │ @debug math.div(10px, 2)
+   │ └────┤ └──┤│└─┤│└┤└┤│ │└─ ")" · punctuation          in StyleSheet › OutputStatement › NamespacedValue › CallExpression › ArgList
+   │      │    ││  ││ │ ││ └── NumberLiteral · number     in StyleSheet › OutputStatement › NamespacedValue › CallExpression › ArgList
+   │      │    ││  ││ │ │└──── "," · punctuation          in StyleSheet › OutputStatement › NamespacedValue › CallExpression › ArgList
+   │      │    ││  ││ │ └───── Unit · keyword             in StyleSheet › OutputStatement › NamespacedValue › CallExpression › ArgList › NumberLiteral
+   │      │    ││  ││ └─────── NumberLiteral · number     in StyleSheet › OutputStatement › NamespacedValue › CallExpression › ArgList
+   │      │    ││  │└───────── "(" · punctuation          in StyleSheet › OutputStatement › NamespacedValue › CallExpression › ArgList
+   │      │    ││  └────────── Callee · keyword           in StyleSheet › OutputStatement › NamespacedValue › CallExpression
+   │      │    │└───────────── "."                        in StyleSheet › OutputStatement › NamespacedValue
+   │      │    └────────────── ValueName · atom           in StyleSheet › OutputStatement › NamespacedValue
+   │      └─────────────────── ControlKeyword · keyword   in StyleSheet › OutputStatement

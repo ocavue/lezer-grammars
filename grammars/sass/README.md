@@ -2,7 +2,7 @@
 
 [![NPM version](https://img.shields.io/npm/v/@lezer-grammars/sass)](https://www.npmjs.com/package/@lezer-grammars/sass)
 
-A [Sass](https://sass-lang.com/) grammar for [Lezer](https://lezer.codemirror.net/).
+A [Sass](https://sass-lang.com/documentation/syntax/#the-indented-syntax) grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
 
@@ -15,7 +15,7 @@ npm install @lezer-grammars/sass
 ```ts
 import { parser } from '@lezer-grammars/sass'
 
-const tree = parser.parse('$primary: #333;\n.a { color: $primary; }')
+const tree = parser.parse('$primary: #333\n.a\n  color: $primary')
 ```
 
 With [CodeMirror 6](https://codemirror.net/):
@@ -54,7 +54,7 @@ const highlightPlugin = createHighlightPlugin({
 
 ## Credits
 
-A re-export of [`@lezer/sass`](https://www.npmjs.com/package/@lezer/sass). MIT, © Marijn Haverbeke and others.
+The `indented` dialect of [`@lezer/sass`](https://www.npmjs.com/package/@lezer/sass). MIT, © Marijn Haverbeke and others.
 
 ## License
 
