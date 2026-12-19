@@ -140,12 +140,6 @@ export const pickerNavStyles = stylex.create({
       [media.sidebar]: fontSizes.sm,
     },
   },
-  kbd: {
-    display: {
-      default: 'none',
-      [media.sidebar]: 'inline-grid',
-    },
-  },
   close: {
     display: {
       default: 'inline-grid',

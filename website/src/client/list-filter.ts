@@ -85,17 +85,6 @@ function isEditable(target: EventTarget | null): boolean {
   )
 }
 
-function focusFirstFilter(): void {
-  const input = document.querySelector<HTMLInputElement>('[data-filter-input]')
-  if (!input?.checkVisibility()) {
-    const id = input?.closest('[popover]')?.id ?? ''
-    document
-      .querySelector<HTMLElement>(`[popovertarget="${CSS.escape(id)}"]:not([popovertargetaction])`)
-      ?.click()
-  }
-  input?.focus()
-}
-
 document.addEventListener('keydown', (event) => {
   if (
     event.key === '/' &&
@@ -104,8 +93,11 @@ document.addEventListener('keydown', (event) => {
     !event.altKey &&
     !isEditable(event.target)
   ) {
-    event.preventDefault()
-    focusFirstFilter()
+    const input = document.querySelector<HTMLInputElement>('[data-filter-shortcut]')
+    if (input) {
+      event.preventDefault()
+      input.focus()
+    }
   }
 })
 
