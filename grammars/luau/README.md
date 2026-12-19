@@ -54,7 +54,7 @@ const highlightPlugin = createHighlightPlugin({
 
 ## Credits
 
-Adapted the grammar and tokenizers from [@lezer-grammars/lua](https://github.com/prosekit/lezer-grammars/tree/master/grammars/lua). MIT, © ocavue.
+Adapted the grammar and tokenizers from [@lezer-grammars/lua](https://github.com/ocavue/superlight/tree/master/grammars/lua). MIT, © ocavue.
 
 ## License
 

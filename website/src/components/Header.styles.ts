@@ -56,9 +56,6 @@ export const headerStyles = stylex.create({
   brandText: {
     whiteSpace: 'nowrap',
   },
-  brandDim: {
-    color: colors.textMuted,
-  },
   nav: {
     display: 'flex',
     alignItems: 'center',

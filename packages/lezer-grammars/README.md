@@ -2,7 +2,7 @@
 
 [![NPM version](https://img.shields.io/npm/v/lezer-grammars)](https://www.npmjs.com/package/lezer-grammars)
 
-A collection of [Lezer](https://lezer.codemirror.net/) grammars. See the [list of languages](https://github.com/prosekit/lezer-grammars#packages).
+A collection of [Lezer](https://lezer.codemirror.net/) grammars. See the [list of languages](https://github.com/ocavue/superlight#packages).
 
 ## Install
 
