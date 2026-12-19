@@ -25,22 +25,22 @@ export const colors = stylex.defineVars({
 })
 
 export const syntax = stylex.defineVars({
-  comment: 'light-dark(#676d74, #8b949e)',
-  keyword: 'light-dark(#c4213a, #ff7b8a)',
-  string: 'light-dark(#0a7240, #7ee2a0)',
-  number: 'light-dark(#0a6884, #5fd3e6)',
-  atom: 'light-dark(#7a3fd6, #cfa6ff)',
-  property: 'light-dark(#0550ae, #7cbcff)',
-  func: 'light-dark(#8f3a00, #ffaa6b)',
-  type: 'light-dark(#a8197c, #f78bc8)',
-  tag: 'light-dark(#116329, #8ddb8c)',
-  meta: 'light-dark(#875f00, #e6bf55)',
-  escape: 'light-dark(#a4133a, #ffa0b0)',
-  link: 'light-dark(#0a5bd1, #6cb1ff)',
-  operator: 'light-dark(#4f5660, #b4bcc6)',
-  punctuation: 'light-dark(#676d74, #8b949e)',
-  heading: 'light-dark(#0550ae, #7cbcff)',
-  invalid: 'light-dark(#c4261b, #ff7a6b)',
+  comment: 'light-dark(#a0ada0, #758575dd)',
+  keyword: 'light-dark(#1e754f, #4d9375)',
+  string: 'light-dark(#b56959, #c98a7d)',
+  number: 'light-dark(#2f798a, #4c9a91)',
+  atom: 'light-dark(#a65e2b, #c99076)',
+  property: 'light-dark(#b07d48, #bd976a)',
+  func: 'light-dark(#59873a, #80a665)',
+  type: 'light-dark(#2e8f82, #5da994)',
+  tag: 'light-dark(#1e754f, #4d9375)',
+  meta: 'light-dark(#ab5959, #cb7676)',
+  escape: 'light-dark(#ab5e3f, #c4704f)',
+  link: 'light-dark(#b56959, #c98a7d)',
+  operator: 'light-dark(#ab5959, #cb7676)',
+  punctuation: 'light-dark(#999999, #666666)',
+  heading: 'light-dark(#1c6b48, #4d9375)',
+  invalid: 'light-dark(#b31d28, #fdaeb7)',
 })
 
 export const fonts = stylex.defineVars({
@@ -131,11 +131,6 @@ export const motion = stylex.defineVars({
   fast: { default: '120ms', [media.reducedMotion]: '0ms' },
   normal: { default: '200ms', [media.reducedMotion]: '0ms' },
   ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
-  easeInOut: 'cubic-bezier(0.65, 0, 0.35, 1)',
-  menuOpen: { default: '600ms', [media.reducedMotion]: '0ms' },
-  menuClose: { default: '280ms', [media.reducedMotion]: '0ms' },
-  menuItem: { default: '420ms', [media.reducedMotion]: '0ms' },
-  menuStagger: { default: '45ms', [media.reducedMotion]: '0ms' },
 })
 
 export const effects = stylex.defineVars({

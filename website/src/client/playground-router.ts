@@ -16,11 +16,21 @@ import { playgroundContext } from './store.ts'
 type LanguageData = Pick<Language, 'name' | 'packageName' | 'version' | 'sourceURL' | 'samples'>
 
 const DEFAULT_LANGUAGE = 'typescript'
+const DEFAULT_THEMES = { light: 'vitesse-light', dark: 'vitesse-dark' }
 
+const darkQuery = matchMedia('(prefers-color-scheme: dark)')
 const parsers = import.meta.glob<Parser>('../../../grammars/*/src/index.ts', { import: 'parser' })
 const themes = import.meta.glob<LezerTheme>('../../../packages/lezer-themes/src/themes/*.ts', {
   import: 'theme',
 })
+
+function getParserPath(id: string): string {
+  return `../../../grammars/${id}/src/index.ts`
+}
+
+function getThemePath(id: string): string {
+  return `../../../packages/lezer-themes/src/themes/${id}.ts`
+}
 
 function setupPlaygroundRouter(host: HostElement): void {
   const getStore = playgroundContext.consume(host)
@@ -34,12 +44,13 @@ function setupPlaygroundRouter(host: HostElement): void {
     const meta = query(host, 'language-meta')
     const currentLanguage = query(host, 'current-language')
     const currentTheme = query(host, 'current-theme')
-    let language: string | undefined
-    let theme: string | undefined
+    let language = ''
+    let theme = ''
+    let pinnedTheme = ''
 
     const openLanguage = async (id: string): Promise<void> => {
       const [parser, response] = await Promise.all([
-        parsers[`../../../grammars/${id}/src/index.ts`](),
+        parsers[getParserPath(id)](),
         fetch(`/playground/${id}.json`),
       ])
       if (!response.ok) {
@@ -60,34 +71,30 @@ function setupPlaygroundRouter(host: HostElement): void {
     }
 
     const openTheme = async (id: string): Promise<void> => {
-      const loaded = id
-        ? await themes[`../../../packages/lezer-themes/src/themes/${id}.ts`]()
-        : undefined
+      const loaded = await themes[getThemePath(id)]()
       if (theme !== id) {
         return
       }
       getStore()?.theme.set(loaded)
-      currentTheme.textContent = loaded?.displayName ?? 'Default'
+      currentTheme.textContent = loaded.displayName
     }
 
     const markLinks = (scroll: boolean): void => {
       for (const link of links) {
         const isLanguage = link.dataset.pick === 'lang'
         const key = link.dataset.key ?? ''
-        const params = new URLSearchParams({ lang: isLanguage ? key : (language ?? '') })
-        const themeKey = isLanguage ? theme : key
+        const params = new URLSearchParams({ lang: isLanguage ? key : language })
+        const themeKey = isLanguage ? pinnedTheme : key
         if (themeKey) {
           params.set('theme', themeKey)
         }
         link.href = `/playground/?${params}`
         if (key === (isLanguage ? language : theme)) {
           link.setAttribute('aria-current', 'page')
-          if (scroll) {
-            const list = link.closest('ul')
-            if (list) {
-              const offset = link.getBoundingClientRect().top - list.getBoundingClientRect().top
-              list.scrollTop += offset - list.clientHeight / 2
-            }
+          const list = link.closest('ul')
+          if (scroll && list) {
+            const offset = link.getBoundingClientRect().top - list.getBoundingClientRect().top
+            list.scrollTop += offset - list.clientHeight / 2
           }
         } else {
           link.removeAttribute('aria-current')
@@ -97,17 +104,16 @@ function setupPlaygroundRouter(host: HostElement): void {
 
     const sync = (scroll: boolean): void => {
       const params = new URLSearchParams(location.search)
-      const lang = params.get('lang') ?? ''
-      const nextLanguage = Object.hasOwn(parsers, `../../../grammars/${lang}/src/index.ts`)
-        ? lang
-        : DEFAULT_LANGUAGE
+      const languageParam = params.get('lang') ?? ''
       const themeParam = params.get('theme') ?? ''
-      const nextTheme = Object.hasOwn(
-        themes,
-        `../../../packages/lezer-themes/src/themes/${themeParam}.ts`,
-      )
-        ? themeParam
-        : ''
+      const nextLanguage = Object.hasOwn(parsers, getParserPath(languageParam))
+        ? languageParam
+        : DEFAULT_LANGUAGE
+      pinnedTheme = Object.hasOwn(themes, getThemePath(themeParam)) ? themeParam : ''
+      const isDark = (document.documentElement.dataset.theme ?? '') === 'dark'
+      const isLight = document.documentElement.dataset.theme === 'light'
+      const scheme = isDark || (!isLight && darkQuery.matches) ? 'dark' : 'light'
+      const nextTheme = pinnedTheme || DEFAULT_THEMES[scheme]
       if (nextLanguage !== language) {
         language = nextLanguage
         void openLanguage(nextLanguage)
@@ -117,16 +123,17 @@ function setupPlaygroundRouter(host: HostElement): void {
         void openTheme(nextTheme)
       }
       markLinks(scroll)
-      if (lang !== nextLanguage || themeParam !== nextTheme) {
+      if (languageParam !== nextLanguage || themeParam !== pinnedTheme) {
         const canonical = new URLSearchParams({ lang: nextLanguage })
-        if (nextTheme) {
-          canonical.set('theme', nextTheme)
+        if (pinnedTheme) {
+          canonical.set('theme', pinnedTheme)
         }
         history.replaceState(null, '', `/playground/?${canonical}`)
       }
     }
 
     const controller = new AbortController()
+    const options = { signal: controller.signal }
     host.addEventListener(
       'click',
       (event) => {
@@ -142,13 +149,16 @@ function setupPlaygroundRouter(host: HostElement): void {
           return
         }
         event.preventDefault()
-        history.pushState(null, '', link.href)
+        if (link.dataset.pick === 'theme') {
+          history.replaceState(null, '', link.href)
+        } else {
+          history.pushState(null, '', link.href)
+        }
         link.closest<HTMLElement>('[popover]')?.hidePopover()
         sync(false)
       },
-      { signal: controller.signal },
+      options,
     )
-    window.addEventListener('popstate', () => sync(true), { signal: controller.signal })
     host.addEventListener(
       'toggle',
       (event) => {
@@ -156,10 +166,17 @@ function setupPlaygroundRouter(host: HostElement): void {
           markLinks(true)
         }
       },
-      { signal: controller.signal, capture: true },
+      { ...options, capture: true },
     )
+    window.addEventListener('popstate', () => sync(true), options)
+    darkQuery.addEventListener('change', () => sync(false), options)
+    const observer = new MutationObserver(() => sync(false))
+    observer.observe(document.documentElement, { attributeFilter: ['data-theme'] })
     sync(true)
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      observer.disconnect()
+    }
   })
 }
 

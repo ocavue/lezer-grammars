@@ -43,6 +43,7 @@ export const pickerNavStyles = stylex.create({
       default: '36rem',
       [media.sidebar]: 'none',
     },
+    marginBlock: 0,
     marginInline: 'auto',
     translate: {
       default: '0 100%',

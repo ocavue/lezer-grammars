@@ -19,7 +19,7 @@ const LINKS = [
   { href: '/languages/', label: 'Languages' },
   { href: '/themes/', label: 'Themes' },
   { href: '/playground/', label: 'Playground' },
-  { href: LEZER_URL, label: 'Lezer' },
+  { href: LEZER_URL, label: 'Lezer', external: true },
 ]
 ---
 
@@ -83,16 +83,16 @@ const LINKS = [
       <Icon name="close" />
     </button>
     <ol {...stylex.props(styles.menuList)}>
-      {[...LINKS, { href: REPO_URL, label: 'GitHub' }].map((link, index) => (
+      {[...LINKS, { href: REPO_URL, label: 'GitHub', external: true }].map((link, index) => (
         <li {...stylex.props(styles.menuItem)} style={`--index:${index}`}>
           <a
             href={link.href}
-            target={link.href.startsWith('https://') ? '_blank' : undefined}
-            rel={link.href.startsWith('https://') ? 'noopener' : undefined}
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener' : undefined}
             {...stylex.props(styles.menuLink, focus.inset)}
           >
             {link.label}
-            {link.href.startsWith('https://') && <Icon name="external" />}
+            {link.external && <Icon name="external" />}
           </a>
         </li>
       ))}

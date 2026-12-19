@@ -63,7 +63,8 @@ export const playgroundPageStyles = stylex.create({
     lineHeight: lineHeights.tight,
   },
   meta: {
-    display: { default: 'flex', ':is([hidden])': 'none' },
+    display: 'flex',
+    visibility: { default: 'visible', ':is([hidden])': 'hidden' },
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: space.sm,
@@ -97,6 +98,7 @@ export const playgroundPageStyles = stylex.create({
     },
     flexWrap: 'wrap',
     gap: space.sm,
+    width: { default: '100%', [media.md]: 'auto' },
   },
   pickerLabel: {
     color: colors.textMuted,
@@ -104,6 +106,8 @@ export const playgroundPageStyles = stylex.create({
   },
   pickerButton: {
     display: 'inline-flex',
+    flexGrow: 1,
+    minWidth: 0,
     alignItems: 'center',
     gap: space.sm,
     height: sizes.controlLarge,

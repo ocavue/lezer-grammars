@@ -15,6 +15,20 @@ import {
   space,
 } from '../styles/tokens.stylex.ts'
 
+const MENU_ORIGIN = `calc(100% - ${space.page} - ${sizes.control} / 2) calc(${sizes.header} / 2)`
+const MENU_CLOSED = `circle(calc(${sizes.control} / 2) at ${MENU_ORIGIN})`
+const MENU_OPEN = `circle(hypot(100vw, 100dvh) at ${MENU_ORIGIN})`
+
+const reveal = stylex.keyframes({
+  from: { clipPath: MENU_CLOSED },
+  to: { clipPath: MENU_OPEN },
+})
+
+const conceal = stylex.keyframes({
+  from: { clipPath: MENU_OPEN },
+  to: { clipPath: MENU_CLOSED, opacity: 0 },
+})
+
 export const headerStyles = stylex.create({
   header: {
     position: 'sticky',
@@ -109,7 +123,7 @@ export const headerStyles = stylex.create({
     inset: 0,
     display: {
       default: 'none',
-      ':popover-open': 'flex',
+      ':popover-open': { default: 'flex', [media.md]: 'none' },
     },
     flexDirection: 'column',
     justifyContent: 'safe center',
@@ -125,29 +139,25 @@ export const headerStyles = stylex.create({
     backgroundColor: colors.canvas,
     backgroundImage: effects.glow,
     color: colors.text,
-    clipPath: {
-      default: `circle(0 at calc(100% - ${space.page} - ${sizes.control} / 2) calc(${sizes.header} / 2))`,
-      ':popover-open': `circle(hypot(100vw, 100dvh) at calc(100% - ${space.page} - ${sizes.control} / 2) calc(${sizes.header} / 2))`,
+    animationName: {
+      default: conceal,
+      ':popover-open': reveal,
     },
-    transitionProperty: 'clip-path, display, overlay',
-    transitionDuration: {
-      default: motion.menuClose,
-      ':popover-open': motion.menuOpen,
+    animationDuration: {
+      default: 'var(--reveal-out)',
+      ':popover-open': 'var(--reveal-in)',
     },
-    transitionTimingFunction: {
-      default: 'ease-in',
-      ':popover-open': motion.easeInOut,
+    animationTimingFunction: 'var(--reveal-ease)',
+    animationFillMode: {
+      default: 'forwards',
+      ':popover-open': 'backwards',
     },
+    transitionProperty: 'display, overlay',
+    transitionDuration: 'var(--reveal-out)',
     transitionBehavior: 'allow-discrete',
-    '@starting-style': {
-      clipPath: {
-        default: null,
-        ':popover-open': `circle(0 at calc(100% - ${space.page} - ${sizes.control} / 2) calc(${sizes.header} / 2))`,
-      },
-    },
   },
   menuClose: {
-    position: 'absolute',
+    position: 'fixed',
     top: `calc((${sizes.header} - ${sizes.control}) / 2)`,
     insetInlineEnd: space.page,
   },
@@ -175,11 +185,12 @@ export const headerStyles = stylex.create({
     transitionProperty: 'opacity, translate, filter',
     transitionDuration: {
       default: motion.fast,
-      [stylex.when.ancestor(':popover-open')]: motion.menuItem,
+      [stylex.when.ancestor(':popover-open')]: 'var(--reveal-in)',
     },
     transitionDelay: {
       default: '0ms',
-      [stylex.when.ancestor(':popover-open')]: `calc(${motion.menuStagger} * (var(--index) + 3))`,
+      [stylex.when.ancestor(':popover-open')]:
+        'calc(var(--reveal-in) * 0.4 + var(--reveal-stagger) * var(--index))',
     },
     transitionTimingFunction: motion.ease,
     '@starting-style': {

@@ -59,6 +59,16 @@ function setupLanguageFilter(host: HostElement): void {
       },
       { signal: controller.signal },
     )
+    host.addEventListener(
+      'toggle',
+      (event) => {
+        if (event.newState === 'closed') {
+          input.value = ''
+          update()
+        }
+      },
+      { signal: controller.signal, capture: true },
+    )
     update()
     return () => controller.abort()
   })

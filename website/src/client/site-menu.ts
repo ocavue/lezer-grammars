@@ -1,20 +1,27 @@
 import {
   defineCustomElement,
   defineProps,
+  onMount,
   registerCustomElement,
   type HostElement,
 } from '@aria-ui/core'
 
-const desktopQuery = matchMedia('(min-width: 48rem)')
-
 function setupSiteMenu(host: HostElement): void {
-  const hide = () => host.querySelector<HTMLElement>('[popover]')?.hidePopover()
-  host.addEventListener('click', (event) => {
-    if (event.target instanceof Element && event.target.closest('a')) {
-      hide()
-    }
+  onMount(host, () => {
+    const controller = new AbortController()
+    const hide = () => host.querySelector<HTMLElement>('[popover]')?.hidePopover()
+    host.addEventListener(
+      'click',
+      (event) => {
+        if (event.target instanceof Element && event.target.closest('a')) {
+          hide()
+        }
+      },
+      { signal: controller.signal },
+    )
+    matchMedia('(min-width: 48rem)').addEventListener('change', hide, { signal: controller.signal })
+    return () => controller.abort()
   })
-  desktopQuery.addEventListener('change', hide)
 }
 
 class SiteMenuElement extends defineCustomElement(setupSiteMenu, defineProps({})) {}
