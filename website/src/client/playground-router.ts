@@ -11,29 +11,17 @@ import { theme as light } from 'lezer-themes/vitesse-light'
 
 import type { Language } from '../lib/languages.ts'
 
-import { darkQuery, getColorScheme } from './color-scheme.ts'
-import { sidebarQuery } from './media.ts'
+import { getColorScheme } from './color-scheme.ts'
+import { darkQuery, sidebarQuery } from './media.ts'
 import { parsers } from './parsers.ts'
 import { query } from './query.ts'
 import { playgroundContext } from './store.ts'
+import { themes } from './themes.ts'
 
 type LanguageData = Pick<Language, 'name' | 'packageName' | 'version' | 'sourceURL' | 'samples'>
 
 const DEFAULT_LANGUAGE = 'typescript'
 const DEFAULT_THEMES = { light, dark }
-
-const themeModules = import.meta.glob<LezerTheme>(
-  '../../../packages/lezer-themes/src/themes/*.ts',
-  {
-    import: 'theme',
-  },
-)
-const themes = Object.fromEntries(
-  Object.entries(themeModules).map(([path, load]) => [
-    path.slice(path.lastIndexOf('/') + 1, -3),
-    load,
-  ]),
-)
 
 function setupPlaygroundRouter(host: HostElement): void {
   const getStore = playgroundContext.consume(host)

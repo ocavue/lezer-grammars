@@ -1,6 +1,6 @@
-export type ColorScheme = 'light' | 'dark'
+import { darkQuery } from './media.ts'
 
-export const darkQuery = matchMedia('(prefers-color-scheme: dark)')
+export type ColorScheme = 'light' | 'dark'
 
 export function getSystemScheme(): ColorScheme {
   return darkQuery.matches ? 'dark' : 'light'

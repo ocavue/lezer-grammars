@@ -1,8 +1,8 @@
 import * as stylex from '@stylexjs/stylex'
 
+import { editor } from '../styles/editor.stylex.ts'
 import {
   colors,
-  editor,
   fonts,
   fontSizes,
   layers,

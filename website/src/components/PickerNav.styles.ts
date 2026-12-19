@@ -33,7 +33,7 @@ export const pickerNavStyles = stylex.create({
     positionAnchor: 'auto',
     top: {
       default: 'auto',
-      [media.md]: `calc(anchor(bottom) + ${space.sm})`,
+      [media.popover]: `calc(anchor(bottom) + ${space.sm})`,
       [media.sidebar]: `calc(${sizes.header} + ${space.lg})`,
     },
     bottom: {
@@ -46,18 +46,18 @@ export const pickerNavStyles = stylex.create({
     },
     insetInlineEnd: {
       default: 0,
-      [media.md]: 'anchor(right)',
+      [media.popover]: 'anchor(right)',
       [media.sidebar]: 'auto',
     },
     width: {
       default: '100%',
-      [media.md]: POPOVER_WIDTH,
+      [media.popover]: POPOVER_WIDTH,
       [media.sidebar]: sizes.sidebar,
     },
     maxWidth: SHEET_MAX_WIDTH,
     height: {
       default: `min(${sizes.sheetMax}, ${SHEET_MAX_HEIGHT})`,
-      [media.md]: `min(60dvh, ${SHEET_MAX_HEIGHT})`,
+      [media.popover]: `min(60dvh, ${SHEET_MAX_HEIGHT})`,
       [media.sidebar]: `calc(100dvh - ${sizes.header} - ${space.xxl})`,
     },
     margin: {
@@ -66,7 +66,7 @@ export const pickerNavStyles = stylex.create({
     },
     padding: {
       default: space.lg,
-      [media.md]: space.md,
+      [media.popover]: space.md,
       [media.sidebar]: 0,
     },
     borderWidth: {
@@ -77,7 +77,7 @@ export const pickerNavStyles = stylex.create({
     borderColor: colors.border,
     borderRadius: {
       default: `${radii.xl} ${radii.xl} 0 0`,
-      [media.md]: radii.xl,
+      [media.popover]: radii.xl,
       [media.sidebar]: 0,
     },
     backgroundColor: {

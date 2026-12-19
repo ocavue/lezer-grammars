@@ -11,7 +11,7 @@ import {
 import { countLines, getColumn, renderLineNumbers } from '../lib/editor.ts'
 import { renderHighlight, widenError } from '../lib/highlight.ts'
 import { siteRules } from '../lib/site-theme.ts'
-import { EDITOR_BG_PROPERTY, EDITOR_FG_PROPERTY } from '../styles/editor.ts'
+import { editor } from '../styles/editor.stylex.ts'
 
 import { query } from './query.ts'
 import { playgroundContext } from './store.ts'
@@ -155,8 +155,8 @@ function setupEditor(host: HostElement): void {
   useEffect(host, () => {
     const theme = getStore()?.theme.get()
     host.style.colorScheme = theme?.type ?? ''
-    host.style.setProperty(EDITOR_BG_PROPERTY, theme?.bg ?? null)
-    host.style.setProperty(EDITOR_FG_PROPERTY, theme?.fg ?? null)
+    host.style.setProperty(editor.bg.slice(4, -1), theme?.bg ?? null)
+    host.style.setProperty(editor.fg.slice(4, -1), theme?.fg ?? null)
   })
 
   let revealed = false

@@ -6,9 +6,8 @@ import {
   type HostElement,
 } from '@aria-ui/core'
 
+import { finePointerQuery } from './media.ts'
 import { query } from './query.ts'
-
-const finePointer = matchMedia('(pointer: fine)')
 
 function setupListFilter(host: HostElement): void {
   onMount(host, () => {
@@ -67,7 +66,7 @@ function setupListFilter(host: HostElement): void {
         if (event.newState === 'closed') {
           input.value = ''
           update()
-        } else if (finePointer.matches) {
+        } else if (finePointerQuery.matches) {
           input.focus()
         }
       },

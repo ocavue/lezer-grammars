@@ -15,14 +15,6 @@ import {
   space,
 } from '../styles/tokens.stylex.ts'
 
-const REVEAL_FULL = 'circle(hypot(100vw, 100dvh) at var(--reveal-x) var(--reveal-y))'
-const REVEAL_SEED = 'circle(1rem at var(--reveal-x) var(--reveal-y))'
-
-const conceal = stylex.keyframes({
-  from: { clipPath: REVEAL_FULL },
-  to: { clipPath: REVEAL_SEED, opacity: 0 },
-})
-
 const rise = stylex.keyframes({
   from: { opacity: 0, translate: `0 ${space.xl}`, filter: 'blur(8px)' },
 })
@@ -142,7 +134,7 @@ export const headerStyles = stylex.create({
     '--reveal-x': `calc(100% - ${space.page} - ${sizes.control} / 2)`,
     '--reveal-y': `calc(${sizes.header} / 2)`,
     animationName: {
-      default: conceal,
+      default: 'conceal',
       ':is([open])': 'reveal',
     },
     animationDuration: {
@@ -154,7 +146,7 @@ export const headerStyles = stylex.create({
       default: 'forwards',
       ':is([open])': 'backwards',
     },
-    transitionProperty: { default: 'display, overlay', [media.md]: 'none' },
+    transitionProperty: 'display, overlay',
     transitionDuration: 'var(--reveal-out)',
     transitionBehavior: 'allow-discrete',
   },

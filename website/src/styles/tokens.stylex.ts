@@ -19,7 +19,6 @@ export const colors = stylex.defineVars({
   danger: 'light-dark(#c4261b, #ff7a6b)',
   dangerSoft: 'light-dark(#fbe3df, #3a1714)',
   selection: 'light-dark(rgb(11 115 85 / 0.2), rgb(90 209 166 / 0.28))',
-  highlight: 'light-dark(rgb(11 115 85 / 0.1), rgb(90 209 166 / 0.12))',
   headerBg: 'light-dark(rgb(247 246 242 / 0.82), rgb(13 15 17 / 0.82))',
   overlay: 'light-dark(rgb(28 26 21 / 0.32), rgb(0 0 0 / 0.6))',
 })
@@ -125,11 +124,6 @@ export const layers = stylex.defineVars({
   raised: '1',
   sticky: '2',
   header: '10',
-})
-
-export const editor = stylex.defineVars({
-  bg: colors.surface,
-  fg: colors.text,
 })
 
 export const split = stylex.defineVars({
