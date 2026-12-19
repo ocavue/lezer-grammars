@@ -37,13 +37,10 @@ export const headerStyles = stylex.create({
     justifyContent: 'space-between',
     gap: space.sm,
     width: '100%',
-    maxWidth: sizes.content,
+    maxWidth: sizes.wide,
     height: '100%',
     marginInline: 'auto',
     paddingInline: space.page,
-  },
-  wide: {
-    maxWidth: `calc(${sizes.content} + ${sizes.sidebar} * 2)`,
   },
   brand: {
     display: 'flex',

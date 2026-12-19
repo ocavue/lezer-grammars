@@ -86,6 +86,7 @@ export const sizes = stylex.defineVars({
   editorPaneMin: '26rem',
   splitHandle: '0.25rem',
   content: '76rem',
+  wide: '106rem',
   prose: '38rem',
   article: '48rem',
   sheetMax: '80dvh',

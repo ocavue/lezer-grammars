@@ -27,7 +27,7 @@ export const playgroundPageStyles = stylex.create({
       [media.sidebar]: space.xl,
     },
     width: '100%',
-    maxWidth: `calc(${sizes.content} + ${sizes.sidebar} * 2)`,
+    maxWidth: sizes.wide,
     marginInline: 'auto',
     paddingBlock: {
       default: space.xl,
