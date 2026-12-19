@@ -34,6 +34,7 @@ export const theme: LezerTheme = {
       ],
       color: purple,
     },
+    { tag: [t.modifier, t.atom, t.special(t.propertyName), t.definition(t.className)], color: fg },
     {
       tag: [
         t.operatorKeyword,
@@ -46,9 +47,9 @@ export const theme: LezerTheme = {
       ],
       color: cyan,
     },
-    { tag: [t.self, t.null, t.atom, t.bool], color: yellow },
+    { tag: [t.self, t.null, t.bool], color: yellow },
     { tag: [t.derefOperator, t.punctuation, t.list, t.contentSeparator], color: darkPurple },
-    { tag: [t.string, t.regexp, t.url, t.link], color: lightCyan },
+    { tag: [t.string, t.regexp, t.link], color: lightCyan },
     { tag: t.number, color: lightPurple },
     {
       tag: [

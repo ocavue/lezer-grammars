@@ -4,23 +4,21 @@ import type { LezerTheme } from '../types.ts'
 
 const fg = '#f8f8f8'
 const bg = '#390000'
-const lightestRedAlpha = '#e7c0c0ff'
-const darkerRedAlpha = '#f12727ff'
-const redAlpha = '#ff6262ff'
-const darkerOrangeAlpha = '#fb9a4bff'
-const darkRed4Alpha = '#994646ff'
+const lightestRed = '#e7c0c0'
+const darkerRed = '#f12727'
+const red = '#ff6262'
+const darkerOrange = '#fb9a4b'
+const darkRed3 = '#994646'
 const darkestRed = '#ec0d1e'
-const darkRedAlpha = '#cd8d8dff'
-const darkOrangeAlpha = '#ffb454ff'
-const yellowAlpha = '#ffe862ff'
-const lightRedAlpha = '#eb939aff'
-const orangeAlpha = '#fec758ff'
-const greenAlpha = '#9df39fff'
-const darkRed3Alpha = '#ec0d1eff'
-const darkGreenAlpha = '#41a83eff'
-const lighterRedAlpha = '#ec9799ff'
-const grayAlpha = '#f8f8f8ff'
-const lightGrayAlpha = '#ffffffff'
+const darkRed = '#cd8d8d'
+const darkOrange = '#ffb454'
+const yellow = '#ffe862'
+const lightRed = '#eb939a'
+const orange = '#fec758'
+const green = '#9df39f'
+const darkGreen = '#41a83e'
+const lighterRed = '#ec9799'
+const gray = '#ffffff'
 
 export const theme: LezerTheme = {
   name: 'red',
@@ -29,8 +27,8 @@ export const theme: LezerTheme = {
   fg,
   bg,
   rules: [
-    { tag: t.comment, color: lightestRedAlpha, fontStyle: 'italic' },
-    { tag: [t.keyword, t.operator, t.processingInstruction, t.quote], color: darkerRedAlpha },
+    { tag: t.comment, color: lightestRed, fontStyle: 'italic' },
+    { tag: [t.keyword, t.operator, t.processingInstruction, t.quote], color: darkerRed },
     {
       tag: [
         t.definitionKeyword,
@@ -39,31 +37,26 @@ export const theme: LezerTheme = {
         t.function(t.punctuation),
         t.annotation,
       ],
-      color: redAlpha,
+      color: red,
       fontWeight: 'bold',
     },
     {
-      tag: [
-        t.self,
-        t.variableName,
-        t.propertyName,
-        t.special(t.definition(t.propertyName)),
-        t.emphasis,
-      ],
-      color: darkerOrangeAlpha,
+      tag: [t.self, t.variableName, t.propertyName, t.emphasis],
+      color: darkerOrange,
       fontStyle: 'italic',
     },
-    { tag: [t.null, t.atom, t.literal], color: darkRed4Alpha },
-    { tag: t.special(t.brace), color: darkestRed },
-    { tag: [t.string, t.url, t.link, t.monospace], color: darkRedAlpha },
-    { tag: [t.regexp, t.standard(t.function(t.variableName))], color: darkOrangeAlpha },
-    { tag: t.escape, color: yellowAlpha },
-    { tag: [t.color, t.standard(t.variableName)], color: lightRedAlpha },
+    { tag: [t.null, t.atom, t.literal], color: darkRed3 },
+    { tag: [t.derefOperator, t.url], color: fg },
+    { tag: [t.special(t.brace), t.attributeName, t.tagName, t.meta], color: darkestRed },
+    { tag: [t.string, t.link, t.monospace], color: darkRed },
+    { tag: [t.regexp, t.standard(t.function(t.variableName))], color: darkOrange },
+    { tag: t.escape, color: yellow },
+    { tag: [t.color, t.standard(t.variableName)], color: lightRed },
     {
       tag: [
         t.function(t.variableName),
         t.function(t.propertyName),
-        t.attributeName,
+        t.special(t.attributeName),
         t.typeName,
         t.className,
         t.namespace,
@@ -71,17 +64,15 @@ export const theme: LezerTheme = {
         t.labelName,
         t.standard(t.tagName),
       ],
-      color: orangeAlpha,
+      color: orange,
     },
-    { tag: [t.special(t.propertyName), t.standard(t.typeName)], color: greenAlpha },
-    { tag: t.meta, color: darkRed3Alpha },
-    { tag: t.heading, color: orangeAlpha, fontWeight: 'bold' },
-    { tag: t.strong, color: darkerOrangeAlpha, fontWeight: 'bold' },
-    { tag: t.list, color: redAlpha },
+    { tag: t.standard(t.typeName), color: green },
+    { tag: t.heading, color: orange, fontWeight: 'bold' },
+    { tag: t.strong, color: darkerOrange, fontWeight: 'bold' },
+    { tag: t.list, color: red },
     { tag: t.strikethrough, textDecoration: 'line-through' },
-    { tag: t.inserted, color: darkGreenAlpha },
-    { tag: t.deleted, color: lighterRedAlpha },
-    { tag: t.changed, color: grayAlpha },
-    { tag: t.invalid, color: lightGrayAlpha },
+    { tag: t.inserted, color: darkGreen },
+    { tag: t.deleted, color: lighterRed },
+    { tag: t.invalid, color: gray },
   ],
 }

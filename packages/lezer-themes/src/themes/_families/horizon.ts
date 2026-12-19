@@ -8,11 +8,11 @@ interface HorizonPalette {
   grayAlpha: string
   purple: string
   orange: string
-  lighterRed: string
-  lightRedAlpha: string
+  red: string
+  darkRedAlpha: string
   darkOrange: string
   cyan: string
-  red: string
+  darkerRed: string
   darkerOrangeAlpha: string
 }
 
@@ -28,11 +28,11 @@ export function createHorizonTheme(
     grayAlpha,
     purple,
     orange,
-    lighterRed,
-    lightRedAlpha,
+    red,
+    darkRedAlpha,
     darkOrange,
     cyan,
-    red,
+    darkerRed,
     darkerOrangeAlpha,
   } = palette
   return {
@@ -58,12 +58,11 @@ export function createHorizonTheme(
       { tag: t.operatorKeyword, color: fg },
       { tag: [t.self, t.special(t.variableName)], color: orange, fontStyle: 'italic' },
       {
-        tag: [t.null, t.atom, t.unit, t.literal, t.attributeName, t.monospace, t.list],
-        color: lighterRed,
+        tag: [t.null, t.atom, t.unit, t.literal, t.attributeName, t.link, t.monospace, t.list],
+        color: red,
       },
-      { tag: t.angleBracket, color: lightRedAlpha },
-      { tag: [t.string, t.url, t.constant(t.className), t.link], color: darkOrange },
-      { tag: t.docString, color: darkOrange, fontStyle: 'italic' },
+      { tag: t.angleBracket, color: darkRedAlpha },
+      { tag: [t.string, t.url, t.constant(t.className)], color: darkOrange },
       {
         tag: [
           t.escape,
@@ -84,11 +83,11 @@ export function createHorizonTheme(
           t.tagName,
           t.heading,
         ],
-        color: red,
+        color: darkerRed,
       },
       {
         tag: [t.definition(t.variableName), t.standard(t.variableName)],
-        color: red,
+        color: darkerRed,
         fontStyle: 'italic',
       },
       { tag: t.emphasis, color: cyan, fontStyle: 'italic' },

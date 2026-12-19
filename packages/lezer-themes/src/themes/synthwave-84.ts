@@ -11,9 +11,10 @@ const lightRed = '#f97e72'
 const grayAlpha = '#ffffffee'
 const cyan = '#36f9f6'
 const lightOrange = '#ff8b39'
-const orange = '#dd5500'
-const pink = '#ff7edb'
 const green = '#72f1b8'
+const pink = '#ff7edb'
+const orange = '#dd5500'
+const darkCyan = '#2ee2fa'
 const darkGrayAlpha = '#b6b1b1cc'
 
 export const theme: LezerTheme = {
@@ -30,7 +31,6 @@ export const theme: LezerTheme = {
         t.operator,
         t.special(t.brace),
         t.function(t.punctuation),
-        t.attributeName,
         t.annotation,
         t.processingInstruction,
       ],
@@ -38,6 +38,7 @@ export const theme: LezerTheme = {
     },
     { tag: [t.self, t.special(t.variableName)], color: red, fontWeight: 'bold' },
     { tag: [t.null, t.atom, t.unit, t.literal], color: lightRed },
+    { tag: t.derefOperator, color: fg },
     { tag: [t.updateOperator, t.definitionOperator], color: grayAlpha },
     {
       tag: [
@@ -51,8 +52,7 @@ export const theme: LezerTheme = {
       color: cyan,
     },
     { tag: t.string, color: lightOrange },
-    { tag: t.docString, color: lightOrange, fontStyle: 'italic' },
-    { tag: [t.url, t.constant(t.className), t.link], color: orange },
+    { tag: t.url, color: green, fontStyle: 'italic' },
     { tag: [t.color, t.typeName, t.className, t.namespace, t.labelName], color: red },
     {
       tag: [
@@ -60,13 +60,15 @@ export const theme: LezerTheme = {
         t.local(t.definition(t.variableName)),
         t.constant(t.definition(t.variableName)),
         t.propertyName,
-        t.heading,
       ],
       color: pink,
     },
     { tag: t.definition(t.variableName), color: pink, fontStyle: 'italic' },
-    { tag: t.standard(t.variableName), color: pink, fontWeight: 'bold' },
+    { tag: [t.standard(t.variableName), t.heading], color: pink, fontWeight: 'bold' },
+    { tag: t.attributeName, color: yellow, fontStyle: 'italic' },
+    { tag: [t.constant(t.className), t.link], color: orange },
     { tag: t.tagName, color: green },
+    { tag: t.strong, color: darkCyan, fontWeight: 'bold' },
     { tag: t.quote, color: darkGrayAlpha, fontStyle: 'italic' },
   ],
 }

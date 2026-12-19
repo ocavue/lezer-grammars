@@ -8,10 +8,10 @@ export const theme: LezerTheme = /* @__PURE__ */ createHorizonTheme('horizon', '
   grayAlpha: '#bbbbbb4d',
   purple: '#b877dbe6',
   orange: '#fac29ae6',
-  lighterRed: '#f09483e6',
-  lightRedAlpha: '#e95678b3',
+  red: '#f09483e6',
+  darkRedAlpha: '#e95678b3',
   darkOrange: '#fab795e6',
   cyan: '#25b0bce6',
-  red: '#e95678e6',
+  darkerRed: '#e95678e6',
   darkerOrangeAlpha: '#fab795b3',
 })
