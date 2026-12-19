@@ -3,7 +3,6 @@ import type { Input, SyntaxNodeRef } from '@lezer/common'
 import { parseMixed } from '@lezer/common'
 import { tags } from '@lezer/highlight'
 import { parser as jsParser } from '@lezer/javascript'
-import { GFM } from '@lezer/markdown'
 import type {
   BlockContext,
   Element,
@@ -221,4 +220,4 @@ export const mdx: MarkdownConfig = {
   }),
 }
 
-export const parser: MarkdownParser = /* @__PURE__ */ markdownParser.configure([GFM, mdx])
+export const parser: MarkdownParser = /* @__PURE__ */ markdownParser.configure(mdx)
