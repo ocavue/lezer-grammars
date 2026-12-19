@@ -3,7 +3,7 @@ import { highlightTree, tagHighlighter } from '@lezer/highlight'
 import type { LezerTheme, LezerThemeRule } from 'lezer-themes'
 
 import { escapeHTML } from './highlight.ts'
-import { findLanguage, type Language } from './languages.ts'
+import { findLanguage } from './languages.ts'
 
 const modules = import.meta.glob<LezerTheme>('../../../packages/lezer-themes/src/themes/*.ts', {
   eager: true,
@@ -31,17 +31,16 @@ const GALLERY_LANGUAGE_IDS = [
   'diff',
 ]
 
-export const galleryLanguages: Language[] = GALLERY_LANGUAGE_IDS.map((id) => {
+const SAMPLE_LINES = 40
+
+export const gallerySamples = GALLERY_LANGUAGE_IDS.map((id) => {
   const language = findLanguage(id)
   if (!language) {
     throw new Error(`The theme gallery needs grammars/${id}`)
   }
-  return language
+  const text = language.samples[0].text.split('\n', SAMPLE_LINES).join('\n')
+  return { language, text, tree: language.parser.parse(text) }
 })
-
-export function getThemeHref(theme: LezerTheme): string {
-  return `/themes/${theme.name}/`
-}
 
 function toCSS(rule: LezerThemeRule): string {
   const declarations: string[] = []
@@ -62,17 +61,13 @@ function toCSS(rule: LezerThemeRule): string {
 
 export function renderThemed(text: string, tree: Tree, theme: LezerTheme): string {
   const highlighter = tagHighlighter(
-    theme.rules.map((rule, index) => ({ tag: rule.tag, class: String(index) })),
+    theme.rules.map((rule) => ({ tag: rule.tag, class: toCSS(rule) })),
   )
   let html = ''
   let position = 0
-  highlightTree(tree, highlighter, (from, to, classes) => {
-    const css = classes
-      .split(' ')
-      .map((index) => toCSS(theme.rules[Number(index)]))
-      .join(';')
+  highlightTree(tree, highlighter, (from, to, css) => {
     html += escapeHTML(text.slice(position, from))
-    html += `<span style="${css}">${escapeHTML(text.slice(from, to))}</span>`
+    html += `<span style="${css.replaceAll(' ', ';')}">${escapeHTML(text.slice(from, to))}</span>`
     position = to
   })
   return html + escapeHTML(text.slice(position))
@@ -108,7 +103,7 @@ export interface Swatch {
 }
 
 export function collectSwatches(theme: LezerTheme): Swatch[] {
-  const tagsByColor = new Map<string, string[]>([[theme.fg, []]])
+  const tagsByColor = new Map<string, string[]>([[theme.fg, ['fg']]])
   for (const rule of theme.rules) {
     if (!rule.color) {
       continue
@@ -119,6 +114,6 @@ export function collectSwatches(theme: LezerTheme): Swatch[] {
   return [...tagsByColor].map(([color, names]) => ({
     color,
     contrast: getContrast(color, theme.bg).toFixed(1),
-    tags: color === theme.fg ? ['fg', ...names].join(', ') : names.join(', '),
+    tags: names.join(', '),
   }))
 }

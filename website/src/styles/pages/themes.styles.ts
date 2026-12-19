@@ -12,6 +12,8 @@ import {
   space,
 } from '../tokens.stylex.ts'
 
+const CARD_COLUMNS = 'repeat(auto-fill, minmax(min(100%, 22rem), 1fr))'
+
 export const themesStyles = stylex.create({
   page: {
     display: 'flex',
@@ -54,7 +56,7 @@ export const themesStyles = stylex.create({
   },
   grid: {
     display: 'grid',
-    gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, 22rem), 1fr))`,
+    gridTemplateColumns: CARD_COLUMNS,
     gap: space.lg,
     margin: 0,
     padding: 0,
@@ -99,7 +101,7 @@ export const themesStyles = stylex.create({
   },
   swatches: {
     display: 'grid',
-    gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, 22rem), 1fr))`,
+    gridTemplateColumns: CARD_COLUMNS,
     gap: space.sm,
     margin: 0,
     padding: space.lg,

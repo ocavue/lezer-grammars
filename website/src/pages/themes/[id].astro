@@ -3,17 +3,9 @@ import * as stylex from '@stylexjs/stylex'
 
 import type { LezerTheme } from 'lezer-themes'
 import Layout from '../../layouts/Layout.astro'
-import {
-  collectSwatches,
-  galleryLanguages,
-  getThemeHref,
-  renderThemed,
-  themes,
-} from '../../lib/themes.ts'
+import { collectSwatches, gallerySamples, renderThemed, themes } from '../../lib/themes.ts'
 import { themesStyles as styles } from '../../styles/pages/themes.styles.ts'
 import { focus } from '../../styles/shared.ts'
-
-const SAMPLE_LINES = 40
 
 export function getStaticPaths() {
   return themes.map((theme, index) => ({
@@ -35,10 +27,10 @@ interface Props {
 const { theme, previous, next } = Astro.props
 const surface = `background:${theme.bg};color:${theme.fg}`
 const swatches = collectSwatches(theme)
-const samples = galleryLanguages.map((language) => {
-  const text = language.samples[0].text.split('\n', SAMPLE_LINES).join('\n')
-  return { language, html: renderThemed(text, language.parser.parse(text), theme) }
-})
+const samples = gallerySamples.map(({ language, text, tree }) => ({
+  language,
+  html: renderThemed(text, tree, theme),
+}))
 ---
 
 <Layout
@@ -49,13 +41,13 @@ const samples = galleryLanguages.map((language) => {
     <header {...stylex.props(styles.head)}>
       <h1 {...stylex.props(styles.title)}>{theme.displayName}</h1>
       <nav aria-label="Themes" {...stylex.props(styles.pager)}>
-        <a href={getThemeHref(previous)} {...stylex.props(styles.link, focus.outer)}>
+        <a href={`/themes/${previous.name}/`} {...stylex.props(styles.link, focus.outer)}>
           ← {previous.displayName}
         </a>
         <a href="/themes/" {...stylex.props(styles.link, focus.outer)}>
           All themes
         </a>
-        <a href={getThemeHref(next)} {...stylex.props(styles.link, focus.outer)}>
+        <a href={`/themes/${next.name}/`} {...stylex.props(styles.link, focus.outer)}>
           {next.displayName} →
         </a>
       </nav>
