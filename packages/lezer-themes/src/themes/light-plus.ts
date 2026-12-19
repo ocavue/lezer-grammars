@@ -1,54 +1,70 @@
+import { tags as t } from '@lezer/highlight'
+
 import type { LezerTheme } from '../types.ts'
 
+const fg = '#000000'
+const bg = '#ffffff'
+const darkGreen = '#008000'
+const blue = '#0000ff'
+const purple = '#af00db'
+const green = '#098658'
+const red = '#800000'
+const lightRed = '#a31515'
+const pink = '#811f3f'
+const lightestRed = '#ee0000'
+const darkerBlue = '#0451a5'
+const darkestBlue = '#001080'
+const darkBlue = '#0070c1'
+const orange = '#795e26'
+const lighterRed = '#e50000'
+const cyan = '#267f99'
+const darkBlue3 = '#000080'
+const lightRed3 = '#cd3131'
+
 export const theme: LezerTheme = {
-  "name": "light-plus",
-  "displayName": "Light Plus",
-  "type": "light",
-  "fg": "#000000",
-  "bg": "#FFFFFF",
-  "styles": {
-    "comment": {"color": "#008000"},
-    "keyword": {"color": "#0000ff"},
-    "inserted": {"color": "#098658"},
-    "deleted": {"color": "#a31515"},
-    "changed": {"color": "#0451a5"},
-    "invalid": {"color": "#cd3131"},
-    "meta": {"color": "#0000ff"},
-    "variableName": {"color": "#001080"},
-    "typeName": {"color": "#267f99"},
-    "propertyName": {"color": "#001080"},
-    "className": {"color": "#267f99"},
-    "namespace": {"color": "#267f99"},
-    "macroName": {"color": "#795E26"},
-    "string": {"color": "#a31515"},
-    "number": {"color": "#098658"},
-    "bool": {"color": "#0000ff"},
-    "regexp": {"color": "#811f3f"},
-    "escape": {"color": "#EE0000"},
-    "color": {"color": "#0451a5"},
-    "url": {"color": "#a31515", "fontStyle": 4},
-    "controlKeyword": {"color": "#AF00DB"},
-    "unit": {"color": "#098658"},
-    "operatorKeyword": {"color": "#000000"},
-    "moduleKeyword": {"color": "#AF00DB"},
-    "function(operator)": {"color": "#0000ff"},
-    "function(punctuation)": {"color": "#0000ff"},
-    "heading": {"color": "#800000", "fontStyle": 2},
-    "emphasis": {"fontStyle": 1},
-    "strong": {"color": "#000080", "fontStyle": 2},
-    "link": {"color": "#a31515", "fontStyle": 4},
-    "monospace": {"color": "#800000"},
-    "strikethrough": {"fontStyle": 8},
-    "tagName": {"color": "#800000"},
-    "attributeName": {"color": "#e50000"},
-    "angleBracket": {"color": "#800000"},
-    "constant(variableName)": {"color": "#0070C1"},
-    "special(variableName)": {"color": "#0000ff"},
-    "function(variableName)": {"color": "#795E26"},
-    "special(propertyName)": {"color": "#e50000"},
-    "function(propertyName)": {"color": "#795E26"},
-    "constant(className)": {"color": "#e50000"},
-    "special(brace)": {"color": "#0000ff"},
-    "special(definition(propertyName))": {"color": "#001080"}
-  }
+  name: 'light-plus',
+  displayName: 'Light Plus',
+  type: 'light',
+  fg,
+  bg,
+  rules: [
+    { tag: t.comment, color: darkGreen },
+    {
+      tag: [
+        t.keyword,
+        t.function(t.operator),
+        t.special(t.brace),
+        t.function(t.punctuation),
+        t.bool,
+        t.special(t.variableName),
+        t.meta,
+      ],
+      color: blue,
+    },
+    { tag: [t.controlKeyword, t.moduleKeyword], color: purple },
+    { tag: t.operatorKeyword, color: fg },
+    { tag: [t.unit, t.number, t.inserted], color: green },
+    { tag: [t.angleBracket, t.tagName, t.monospace], color: red },
+    { tag: [t.string, t.deleted], color: lightRed },
+    { tag: t.regexp, color: pink },
+    { tag: t.escape, color: lightestRed },
+    { tag: [t.url, t.link], color: lightRed, textDecoration: 'underline' },
+    { tag: [t.color, t.changed], color: darkerBlue },
+    {
+      tag: [t.variableName, t.propertyName, t.special(t.definition(t.propertyName))],
+      color: darkestBlue,
+    },
+    { tag: t.constant(t.variableName), color: darkBlue },
+    { tag: [t.function(t.variableName), t.function(t.propertyName), t.macroName], color: orange },
+    {
+      tag: [t.special(t.propertyName), t.attributeName, t.constant(t.className)],
+      color: lighterRed,
+    },
+    { tag: [t.typeName, t.className, t.namespace], color: cyan },
+    { tag: t.heading, color: red, fontWeight: 'bold' },
+    { tag: t.emphasis, fontStyle: 'italic' },
+    { tag: t.strong, color: darkBlue3, fontWeight: 'bold' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
+    { tag: t.invalid, color: lightRed3 },
+  ],
 }

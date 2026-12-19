@@ -1,53 +1,65 @@
+import { tags as t } from '@lezer/highlight'
+
 import type { LezerTheme } from '../types.ts'
 
+const fg = '#d5ced9'
+const bg = '#23262e'
+const grayAlpha = '#a0a1a7cc'
+const purple = '#c74ded'
+const red = '#ee5d43'
+const cyan = '#00e8c6'
+const pink = '#f92672'
+const green = '#96e072'
+const blue = '#7cb7ff'
+const orange = '#f39c12'
+const yellow = '#ffe66d'
+const darkPink = '#ff00aa'
+
 export const theme: LezerTheme = {
-  "name": "andromeeda",
-  "displayName": "Andromeeda",
-  "type": "dark",
-  "fg": "#D5CED9",
-  "bg": "#23262E",
-  "styles": {
-    "comment": {"color": "#A0A1A7cc"},
-    "literal": {"color": "#ee5d43"},
-    "keyword": {"color": "#c74ded"},
-    "operator": {"color": "#ee5d43"},
-    "inserted": {"color": "#96E072"},
-    "deleted": {"color": "#ee5d43"},
-    "changed": {"color": "#7cb7ff"},
-    "variableName": {"color": "#00e8c6"},
-    "typeName": {"color": "#FFE66D"},
-    "propertyName": {"color": "#00e8c6"},
-    "className": {"color": "#FFE66D", "fontStyle": 4},
-    "labelName": {"color": "#f92672"},
-    "namespace": {"color": "#FFE66D"},
-    "macroName": {"color": "#FFE66D"},
-    "string": {"color": "#96E072"},
-    "number": {"color": "#f39c12"},
-    "regexp": {"color": "#7cb7ff"},
-    "url": {"color": "#96E072"},
-    "self": {"color": "#00e8c6"},
-    "null": {"color": "#ee5d43"},
-    "atom": {"color": "#ee5d43"},
-    "operatorKeyword": {"color": "#ee5d43"},
-    "function(operator)": {"color": "#c74ded"},
-    "function(punctuation)": {"color": "#c74ded"},
-    "heading": {"color": "#ff00aa"},
-    "list": {"color": "#FFE66D"},
-    "emphasis": {"color": "#c74ded"},
-    "strong": {"color": "#f39c12"},
-    "link": {"color": "#96E072"},
-    "monospace": {"color": "#96E072"},
-    "annotation": {"color": "#c74ded"},
-    "processingInstruction": {"color": "#c74ded"},
-    "tagName": {"color": "#f92672"},
-    "attributeName": {"color": "#FFE66D"},
-    "function(variableName)": {"color": "#FFE66D"},
-    "standard(typeName)": {"color": "#c74ded"},
-    "special(propertyName)": {"color": "#c74ded"},
-    "function(propertyName)": {"color": "#FFE66D"},
-    "definition(className)": {"color": "#FFE66D"},
-    "constant(className)": {"color": "#FFE66D"},
-    "special(brace)": {"color": "#f92672"},
-    "special(definition(propertyName))": {"color": "#00e8c6"}
-  }
+  name: 'andromeeda',
+  displayName: 'Andromeeda',
+  type: 'dark',
+  fg,
+  bg,
+  rules: [
+    { tag: t.comment, color: grayAlpha },
+    {
+      tag: [
+        t.keyword,
+        t.function(t.operator),
+        t.function(t.punctuation),
+        t.special(t.propertyName),
+        t.standard(t.typeName),
+        t.annotation,
+        t.processingInstruction,
+        t.emphasis,
+      ],
+      color: purple,
+    },
+    { tag: [t.operatorKeyword, t.null, t.atom, t.operator, t.literal, t.deleted], color: red },
+    {
+      tag: [t.self, t.variableName, t.propertyName, t.special(t.definition(t.propertyName))],
+      color: cyan,
+    },
+    { tag: [t.special(t.brace), t.labelName, t.tagName], color: pink },
+    { tag: [t.string, t.url, t.link, t.monospace, t.inserted], color: green },
+    { tag: [t.regexp, t.changed], color: blue },
+    { tag: [t.number, t.strong], color: orange },
+    {
+      tag: [
+        t.function(t.variableName),
+        t.function(t.propertyName),
+        t.attributeName,
+        t.typeName,
+        t.definition(t.className),
+        t.constant(t.className),
+        t.namespace,
+        t.macroName,
+        t.list,
+      ],
+      color: yellow,
+    },
+    { tag: t.className, color: yellow, textDecoration: 'underline' },
+    { tag: t.heading, color: darkPink },
+  ],
 }

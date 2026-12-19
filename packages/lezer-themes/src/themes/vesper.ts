@@ -1,51 +1,69 @@
+import { tags as t } from '@lezer/highlight'
+
 import type { LezerTheme } from '../types.ts'
 
+const fg = '#fff'
+const bg = '#101010'
+const darkGrayAlpha = '#8b8b8b94'
+const gray = '#a0a0a0'
+const orange = '#ffc799'
+const cyan = '#99ffe4'
+const darkerGray = '#65737e'
+const red = '#ff8080'
+
 export const theme: LezerTheme = {
-  "name": "vesper",
-  "displayName": "Vesper",
-  "type": "dark",
-  "fg": "#FFF",
-  "bg": "#101010",
-  "styles": {
-    "comment": {"color": "#8b8b8b94"},
-    "keyword": {"color": "#A0A0A0"},
-    "operator": {"color": "#A0A0A0"},
-    "inserted": {"color": "#99FFE4"},
-    "deleted": {"color": "#FF8080"},
-    "changed": {"color": "#A0A0A0"},
-    "invalid": {"color": "#FF8080"},
-    "typeName": {"color": "#FFC799"},
-    "className": {"color": "#FFC799"},
-    "labelName": {"color": "#FFC799"},
-    "namespace": {"color": "#FFC799"},
-    "macroName": {"color": "#FFC799"},
-    "string": {"color": "#99FFE4"},
-    "number": {"color": "#FFC799"},
-    "bool": {"color": "#FFC799"},
-    "regexp": {"color": "#A0A0A0"},
-    "escape": {"color": "#A0A0A0"},
-    "color": {"color": "#FFC799"},
-    "url": {"color": "#FFC799", "fontStyle": 4},
-    "atom": {"color": "#FFC799"},
-    "unit": {"color": "#FFC799"},
-    "function(punctuation)": {"color": "#A0A0A0"},
-    "heading": {"color": "#FFC799"},
-    "contentSeparator": {"color": "#65737E", "fontStyle": 2},
-    "emphasis": {"color": "#FFF", "fontStyle": 1},
-    "strong": {"color": "#FFF", "fontStyle": 2},
-    "link": {"color": "#FFC799", "fontStyle": 4},
-    "documentMeta": {"color": "#FFC799"},
-    "annotation": {"color": "#A0A0A0"},
-    "processingInstruction": {"color": "#A0A0A0"},
-    "attributeName": {"color": "#A0A0A0"},
-    "angleBracket": {"color": "#A0A0A0"},
-    "standard(variableName)": {"color": "#A0A0A0"},
-    "special(variableName)": {"color": "#A0A0A0"},
-    "function(variableName)": {"color": "#FFC799"},
-    "special(propertyName)": {"color": "#FFC799"},
-    "function(propertyName)": {"color": "#FFC799"},
-    "constant(className)": {"color": "#A0A0A0"},
-    "special(brace)": {"color": "#A0A0A0"},
-    "special(definition(propertyName))": {"color": "#FFF"}
-  }
+  name: 'vesper',
+  displayName: 'Vesper',
+  type: 'dark',
+  fg,
+  bg,
+  rules: [
+    { tag: t.comment, color: darkGrayAlpha },
+    {
+      tag: [
+        t.keyword,
+        t.operator,
+        t.angleBracket,
+        t.special(t.brace),
+        t.function(t.punctuation),
+        t.regexp,
+        t.escape,
+        t.standard(t.variableName),
+        t.special(t.variableName),
+        t.attributeName,
+        t.constant(t.className),
+        t.annotation,
+        t.processingInstruction,
+        t.changed,
+      ],
+      color: gray,
+    },
+    {
+      tag: [
+        t.atom,
+        t.unit,
+        t.number,
+        t.bool,
+        t.color,
+        t.function(t.variableName),
+        t.special(t.propertyName),
+        t.function(t.propertyName),
+        t.typeName,
+        t.className,
+        t.namespace,
+        t.macroName,
+        t.labelName,
+        t.documentMeta,
+        t.heading,
+      ],
+      color: orange,
+    },
+    { tag: [t.string, t.inserted], color: cyan },
+    { tag: [t.url, t.link], color: orange, textDecoration: 'underline' },
+    { tag: t.special(t.definition(t.propertyName)), color: fg },
+    { tag: t.emphasis, fontStyle: 'italic' },
+    { tag: t.strong, fontWeight: 'bold' },
+    { tag: t.contentSeparator, color: darkerGray, fontWeight: 'bold' },
+    { tag: [t.deleted, t.invalid], color: red },
+  ],
 }

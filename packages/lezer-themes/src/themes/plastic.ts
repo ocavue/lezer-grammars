@@ -1,46 +1,51 @@
+import { tags as t } from '@lezer/highlight'
+
 import type { LezerTheme } from '../types.ts'
 
+const fg = '#a9b2c3'
+const bg = '#21252b'
+const gray = '#5f6672'
+const red = '#e06c75'
+const blue = '#61afef'
+const cyan = '#56b6c2'
+const green = '#98c379'
+const lightBlue = '#c6ccd7'
+const purple = '#b57edc'
+const darkOrange = '#d19a66'
+const orange = '#e5c07b'
+
 export const theme: LezerTheme = {
-  "name": "plastic",
-  "displayName": "Plastic",
-  "type": "dark",
-  "fg": "#A9B2C3",
-  "bg": "#21252B",
-  "styles": {
-    "comment": {"color": "#5F6672", "fontStyle": 1},
-    "literal": {"color": "#56B6C2"},
-    "keyword": {"color": "#E06C75"},
-    "operator": {"color": "#E06C75"},
-    "inserted": {"color": "#98C379"},
-    "deleted": {"color": "#E06C75"},
-    "variableName": {"color": "#C6CCD7"},
-    "typeName": {"color": "#E5C07B"},
-    "propertyName": {"color": "#C6CCD7"},
-    "className": {"color": "#E5C07B"},
-    "labelName": {"color": "#E5C07B"},
-    "namespace": {"color": "#61AFEF"},
-    "macroName": {"color": "#B57EDC"},
-    "string": {"color": "#98C379"},
-    "regexp": {"color": "#98C379"},
-    "url": {"color": "#98C379"},
-    "null": {"color": "#56B6C2"},
-    "atom": {"color": "#56B6C2"},
-    "modifier": {"color": "#61AFEF"},
-    "definitionKeyword": {"color": "#61AFEF"},
-    "function(operator)": {"color": "#61AFEF"},
-    "derefOperator": {"color": "#A9B2C3"},
-    "function(punctuation)": {"color": "#61AFEF"},
-    "heading": {"color": "#E5C07B"},
-    "emphasis": {"fontStyle": 1},
-    "strong": {"fontStyle": 2},
-    "link": {"color": "#98C379"},
-    "annotation": {"color": "#61AFEF"},
-    "processingInstruction": {"color": "#E06C75"},
-    "attributeName": {"color": "#D19A66"},
-    "docString": {"color": "#98C379", "fontStyle": 1},
-    "special(variableName)": {"color": "#E06C75"},
-    "function(variableName)": {"color": "#B57EDC"},
-    "function(propertyName)": {"color": "#B57EDC"},
-    "constant(className)": {"color": "#D19A66"}
-  }
+  name: 'plastic',
+  displayName: 'Plastic',
+  type: 'dark',
+  fg,
+  bg,
+  rules: [
+    { tag: t.comment, color: gray, fontStyle: 'italic' },
+    {
+      tag: [t.keyword, t.operator, t.special(t.variableName), t.processingInstruction, t.deleted],
+      color: red,
+    },
+    {
+      tag: [
+        t.definitionKeyword,
+        t.modifier,
+        t.function(t.operator),
+        t.function(t.punctuation),
+        t.namespace,
+        t.annotation,
+      ],
+      color: blue,
+    },
+    { tag: [t.null, t.atom, t.literal], color: cyan },
+    { tag: t.derefOperator, color: fg },
+    { tag: [t.string, t.regexp, t.url, t.link, t.inserted], color: green },
+    { tag: t.docString, color: green, fontStyle: 'italic' },
+    { tag: [t.variableName, t.propertyName], color: lightBlue },
+    { tag: [t.function(t.variableName), t.function(t.propertyName), t.macroName], color: purple },
+    { tag: [t.attributeName, t.constant(t.className)], color: darkOrange },
+    { tag: [t.typeName, t.className, t.labelName, t.heading], color: orange },
+    { tag: t.emphasis, fontStyle: 'italic' },
+    { tag: t.strong, fontWeight: 'bold' },
+  ],
 }

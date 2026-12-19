@@ -1,7 +1,19 @@
+import { tags as t, type Tag } from '@lezer/highlight'
 import { describe, expect, it } from 'vitest'
 
 import { fromTextMateTheme } from '../scripts/textmate.ts'
-import { FontStyle } from '../src/types.ts'
+import type { LezerTheme, LezerThemeRule } from '../src/types.ts'
+
+function findStyle(theme: LezerTheme, tag: Tag): Omit<LezerThemeRule, 'tag'> | undefined {
+  const rule = theme.rules.find((item) => {
+    return [item.tag].flat().includes(tag)
+  })
+  if (!rule) {
+    return undefined
+  }
+  const { tag: _tag, ...style } = rule
+  return style
+}
 
 describe('fromTextMateTheme', () => {
   it('resolves deeper TextMate scopes and later declarations over earlier ones', () => {
@@ -19,8 +31,8 @@ describe('fromTextMateTheme', () => {
       ],
     })
 
-    expect(theme.styles.keyword).toEqual({ color: '#ff0000' })
-    expect(theme.styles.definitionKeyword).toEqual({ color: '#0000ff' })
+    expect(findStyle(theme, t.keyword)).toEqual({ color: '#ff0000' })
+    expect(findStyle(theme, t.definitionKeyword)).toEqual({ color: '#0000ff' })
   })
 
   it('handles comma-separated strings, arrays, exclusions, and contextual selectors', () => {
@@ -41,10 +53,10 @@ describe('fromTextMateTheme', () => {
       ],
     })
 
-    expect(theme.styles.comment).toEqual({ color: '#112233' })
-    expect(theme.styles.string).toEqual({ color: '#112233' })
-    expect(theme.styles.number).toEqual({ color: '#445566' })
-    expect(theme.styles.keyword).toBeUndefined()
+    expect(findStyle(theme, t.comment)).toEqual({ color: '#112233' })
+    expect(findStyle(theme, t.string)).toEqual({ color: '#112233' })
+    expect(findStyle(theme, t.number)).toEqual({ color: '#445566' })
+    expect(findStyle(theme, t.keyword)).toBeUndefined()
   })
 
   it('parses combined fontStyle flags and explicit resets', () => {
@@ -62,17 +74,13 @@ describe('fromTextMateTheme', () => {
       ],
     })
 
-    expect(theme.styles.keyword).toEqual({
+    expect(findStyle(theme, t.keyword)).toEqual({
       color: '#ff7b72',
-      fontStyle: FontStyle.Italic | FontStyle.Bold,
+      fontStyle: 'italic',
+      fontWeight: 'bold',
     })
-    expect(theme.styles.modifier).toEqual({
-      color: '#ff7b72',
-      fontStyle: FontStyle.None,
-    })
-    expect(theme.styles.strikethrough).toEqual({
-      fontStyle: FontStyle.Underline | FontStyle.Strikethrough,
-    })
+    expect(findStyle(theme, t.modifier)).toEqual({ color: '#ff7b72' })
+    expect(findStyle(theme, t.strikethrough)).toEqual({ textDecoration: 'line-through' })
   })
 
   it('applies three-level fg/bg fallback matching Shiki normalizeTheme', () => {
@@ -114,8 +122,8 @@ describe('fromTextMateTheme', () => {
       ],
     })
 
-    expect(theme.styles.comment).toEqual({ color: '#5c6166aa' })
-    expect(theme.styles.string).toEqual({ color: 'inherit' })
+    expect(findStyle(theme, t.comment)).toEqual({ color: '#5c6166aa' })
+    expect(findStyle(theme, t.string)).toEqual({ color: 'inherit' })
   })
 
   it('prunes child tags that inherit the exact same style from their parent', () => {
@@ -132,9 +140,9 @@ describe('fromTextMateTheme', () => {
       ],
     })
 
-    expect(theme.styles.keyword).toEqual({ color: '#ff7b72' })
-    expect(theme.styles.definitionKeyword).toBeUndefined()
-    expect(theme.styles.moduleKeyword).toBeUndefined()
-    expect(theme.styles.modifier).toEqual({ color: '#d2a8ff' })
+    expect(findStyle(theme, t.keyword)).toEqual({ color: '#ff7b72' })
+    expect(findStyle(theme, t.definitionKeyword)).toBeUndefined()
+    expect(findStyle(theme, t.moduleKeyword)).toBeUndefined()
+    expect(findStyle(theme, t.modifier)).toEqual({ color: '#d2a8ff' })
   })
 })

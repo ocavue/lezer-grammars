@@ -1,75 +1,126 @@
+import { tags as t } from '@lezer/highlight'
+
 import type { LezerTheme } from '../types.ts'
 
+const fg = '#d6deeb'
+const bg = '#011627'
+const gray = '#637777'
+const purple = '#c792ea'
+const cyan = '#7fdbca'
+const red = '#ff5874'
+const blue = '#82aaff'
+const yellow = '#ffeb95'
+const darkRed = '#d3423e'
+const orange = '#ecc48d'
+const darkBlue = '#5ca7e4'
+const lightRed = '#f78c6c'
+const lighterRed = '#ff869a'
+const green = '#c5e478'
+const lightGray = '#d7dbe0'
+const lightCyan = '#baebe2'
+const darkCyan = '#80cbc4'
+const lightOrange = '#ffcb8b'
+const lighterCyan = '#caece6'
+const lightBlue = '#82b1ff'
+const darkerBlue = '#697098'
+const lightGreen = '#d9f5dd'
+const darkGreen = '#036a07'
+const darkerRed = '#ff0000'
+const lighterBlue = '#a2bffc'
+const lighterGray = '#ffffff'
+
 export const theme: LezerTheme = {
-  "name": "night-owl",
-  "displayName": "Night Owl",
-  "type": "dark",
-  "fg": "#d6deeb",
-  "bg": "#011627",
-  "styles": {
-    "comment": {"color": "#637777", "fontStyle": 1},
-    "keyword": {"color": "#c792ea"},
-    "operator": {"color": "#7fdbca"},
-    "inserted": {"color": "#036A07"},
-    "deleted": {"color": "#ff0000"},
-    "changed": {"color": "#a2bffc", "fontStyle": 1},
-    "invalid": {"color": "#ffffff"},
-    "meta": {"color": "#7fdbca"},
-    "variableName": {"color": "#c5e478"},
-    "typeName": {"color": "#c5e478"},
-    "propertyName": {"color": "#baebe2"},
-    "className": {"color": "#ffcb8b"},
-    "labelName": {"color": "#caece6"},
-    "macroName": {"color": "#82AAFF", "fontStyle": 1},
-    "string": {"color": "#ecc48d"},
-    "number": {"color": "#F78C6C"},
-    "bool": {"color": "#ff5874"},
-    "regexp": {"color": "#5ca7e4"},
-    "escape": {"color": "#F78C6C"},
-    "color": {"color": "#7fdbca"},
-    "url": {"color": "#ff869a", "fontStyle": 4},
-    "controlKeyword": {"color": "#c792ea", "fontStyle": 1},
-    "self": {"color": "#7fdbca"},
-    "null": {"color": "#ff5874"},
-    "atom": {"color": "#82AAFF"},
-    "unit": {"color": "#FFEB95"},
-    "modifier": {"color": "#c792ea", "fontStyle": 1},
-    "operatorKeyword": {"color": "#7fdbca"},
-    "moduleKeyword": {"color": "#c792ea", "fontStyle": 1},
-    "function(operator)": {"color": "#c792ea"},
-    "arithmeticOperator": {"color": "#c792ea"},
-    "bitwiseOperator": {"color": "#c792ea"},
-    "compareOperator": {"color": "#c792ea"},
-    "derefOperator": {"color": "#c792ea", "fontStyle": 1},
-    "logicOperator": {"color": "#c792ea"},
-    "updateOperator": {"color": "#c792ea"},
-    "definitionOperator": {"color": "#c792ea"},
-    "function(punctuation)": {"color": "#c792ea"},
-    "heading": {"color": "#82b1ff"},
-    "list": {"color": "#d9f5dd"},
-    "quote": {"color": "#697098", "fontStyle": 1},
-    "emphasis": {"color": "#c792ea", "fontStyle": 1},
-    "strong": {"color": "#c5e478", "fontStyle": 2},
-    "link": {"color": "#ff869a", "fontStyle": 4},
-    "monospace": {"color": "#80CBC4"},
-    "annotation": {"color": "#c792ea"},
-    "processingInstruction": {"color": "#c792ea", "fontStyle": 1},
-    "tagName": {"color": "#caece6"},
-    "attributeName": {"color": "#c5e478", "fontStyle": 1},
-    "angleBracket": {"color": "#7fdbca"},
-    "definition(variableName)": {"color": "#d7dbe0"},
-    "constant(variableName)": {"color": "#82AAFF"},
-    "standard(variableName)": {"color": "#7fdbca"},
-    "special(variableName)": {"color": "#7fdbca"},
-    "function(variableName)": {"color": "#82AAFF", "fontStyle": 1},
-    "special(propertyName)": {"color": "#80CBC4"},
-    "function(propertyName)": {"color": "#82AAFF", "fontStyle": 1},
-    "constant(className)": {"color": "#c5e478", "fontStyle": 1},
-    "special(brace)": {"color": "#d3423e"},
-    "constant(definition(variableName))": {"color": "#82AAFF"},
-    "function(definition(variableName))": {"color": "#82AAFF", "fontStyle": 1},
-    "local(definition(variableName))": {"color": "#c5e478"},
-    "standard(function(variableName))": {"color": "#c5e478"},
-    "special(definition(propertyName))": {"color": "#c5e478"}
-  }
+  name: 'night-owl',
+  displayName: 'Night Owl',
+  type: 'dark',
+  fg,
+  bg,
+  rules: [
+    { tag: t.comment, color: gray, fontStyle: 'italic' },
+    {
+      tag: [
+        t.keyword,
+        t.arithmeticOperator,
+        t.logicOperator,
+        t.bitwiseOperator,
+        t.compareOperator,
+        t.updateOperator,
+        t.definitionOperator,
+        t.function(t.operator),
+        t.function(t.punctuation),
+        t.annotation,
+      ],
+      color: purple,
+    },
+    {
+      tag: [
+        t.controlKeyword,
+        t.moduleKeyword,
+        t.modifier,
+        t.derefOperator,
+        t.processingInstruction,
+        t.emphasis,
+      ],
+      color: purple,
+      fontStyle: 'italic',
+    },
+    {
+      tag: [
+        t.operatorKeyword,
+        t.self,
+        t.operator,
+        t.angleBracket,
+        t.color,
+        t.standard(t.variableName),
+        t.special(t.variableName),
+        t.meta,
+      ],
+      color: cyan,
+    },
+    { tag: [t.null, t.bool], color: red },
+    {
+      tag: [t.atom, t.constant(t.variableName), t.constant(t.definition(t.variableName))],
+      color: blue,
+    },
+    { tag: t.unit, color: yellow },
+    { tag: t.special(t.brace), color: darkRed },
+    { tag: t.string, color: orange },
+    { tag: t.regexp, color: darkBlue },
+    { tag: [t.escape, t.number], color: lightRed },
+    { tag: [t.url, t.link], color: lighterRed, textDecoration: 'underline' },
+    {
+      tag: [
+        t.variableName,
+        t.local(t.definition(t.variableName)),
+        t.standard(t.function(t.variableName)),
+        t.special(t.definition(t.propertyName)),
+        t.typeName,
+      ],
+      color: green,
+    },
+    { tag: t.definition(t.variableName), color: lightGray },
+    {
+      tag: [
+        t.function(t.variableName),
+        t.function(t.definition(t.variableName)),
+        t.function(t.propertyName),
+        t.macroName,
+      ],
+      color: blue,
+      fontStyle: 'italic',
+    },
+    { tag: t.propertyName, color: lightCyan },
+    { tag: [t.special(t.propertyName), t.monospace], color: darkCyan },
+    { tag: [t.attributeName, t.constant(t.className)], color: green, fontStyle: 'italic' },
+    { tag: t.className, color: lightOrange },
+    { tag: [t.labelName, t.tagName], color: lighterCyan },
+    { tag: t.heading, color: lightBlue },
+    { tag: t.strong, color: green, fontWeight: 'bold' },
+    { tag: t.quote, color: darkerBlue, fontStyle: 'italic' },
+    { tag: t.list, color: lightGreen },
+    { tag: t.inserted, color: darkGreen },
+    { tag: t.deleted, color: darkerRed },
+    { tag: t.changed, color: lighterBlue, fontStyle: 'italic' },
+    { tag: t.invalid, color: lighterGray },
+  ],
 }

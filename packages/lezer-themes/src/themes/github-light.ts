@@ -1,56 +1,80 @@
+import { tags as t } from '@lezer/highlight'
+
 import type { LezerTheme } from '../types.ts'
 
+const fg = '#24292e'
+const bg = '#fff'
+const gray = '#6a737d'
+const red = '#d73a49'
+const blue = '#005cc5'
+const darkBlue = '#032f62'
+const orange = '#e36209'
+const purple = '#6f42c1'
+const green = '#22863a'
+const darkRed = '#b31d28'
+
 export const theme: LezerTheme = {
-  "name": "github-light",
-  "displayName": "GitHub Light",
-  "type": "light",
-  "fg": "#24292e",
-  "bg": "#fff",
-  "styles": {
-    "comment": {"color": "#6a737d"},
-    "literal": {"color": "#005cc5"},
-    "keyword": {"color": "#d73a49"},
-    "operator": {"color": "#d73a49"},
-    "inserted": {"color": "#22863a"},
-    "deleted": {"color": "#b31d28"},
-    "changed": {"color": "#e36209"},
-    "invalid": {"color": "#b31d28", "fontStyle": 1},
-    "typeName": {"color": "#6f42c1"},
-    "className": {"color": "#6f42c1"},
-    "labelName": {"color": "#6f42c1"},
-    "namespace": {"color": "#6f42c1"},
-    "macroName": {"color": "#6f42c1"},
-    "string": {"color": "#032f62"},
-    "regexp": {"color": "#032f62"},
-    "url": {"color": "#032f62", "fontStyle": 4},
-    "self": {"color": "#005cc5"},
-    "null": {"color": "#005cc5"},
-    "atom": {"color": "#005cc5"},
-    "function(punctuation)": {"color": "#d73a49"},
-    "heading": {"color": "#005cc5", "fontStyle": 2},
-    "contentSeparator": {"color": "#005cc5", "fontStyle": 2},
-    "quote": {"color": "#22863a"},
-    "emphasis": {"color": "#24292e", "fontStyle": 1},
-    "strong": {"color": "#24292e", "fontStyle": 2},
-    "link": {"color": "#032f62", "fontStyle": 4},
-    "monospace": {"color": "#005cc5"},
-    "strikethrough": {"fontStyle": 8},
-    "annotation": {"color": "#d73a49"},
-    "processingInstruction": {"color": "#d73a49"},
-    "tagName": {"color": "#22863a"},
-    "attributeName": {"color": "#6f42c1"},
-    "definition(variableName)": {"color": "#e36209"},
-    "constant(variableName)": {"color": "#005cc5"},
-    "standard(variableName)": {"color": "#005cc5"},
-    "special(variableName)": {"color": "#005cc5"},
-    "function(variableName)": {"color": "#6f42c1"},
-    "standard(typeName)": {"color": "#005cc5"},
-    "special(propertyName)": {"color": "#005cc5"},
-    "function(propertyName)": {"color": "#6f42c1"},
-    "constant(definition(variableName))": {"color": "#005cc5"},
-    "function(definition(variableName))": {"color": "#6f42c1"},
-    "local(definition(variableName))": {"color": "#24292e"},
-    "standard(function(variableName))": {"color": "#005cc5"},
-    "special(definition(propertyName))": {"color": "#e36209"}
-  }
+  name: 'github-light',
+  displayName: 'GitHub Light',
+  type: 'light',
+  fg,
+  bg,
+  rules: [
+    { tag: t.comment, color: gray },
+    {
+      tag: [
+        t.keyword,
+        t.operator,
+        t.function(t.punctuation),
+        t.annotation,
+        t.processingInstruction,
+      ],
+      color: red,
+    },
+    {
+      tag: [
+        t.self,
+        t.null,
+        t.atom,
+        t.literal,
+        t.constant(t.variableName),
+        t.constant(t.definition(t.variableName)),
+        t.standard(t.variableName),
+        t.special(t.variableName),
+        t.standard(t.function(t.variableName)),
+        t.special(t.propertyName),
+        t.standard(t.typeName),
+        t.monospace,
+      ],
+      color: blue,
+    },
+    { tag: [t.string, t.regexp], color: darkBlue },
+    { tag: [t.url, t.link], color: darkBlue, textDecoration: 'underline' },
+    {
+      tag: [t.definition(t.variableName), t.special(t.definition(t.propertyName)), t.changed],
+      color: orange,
+    },
+    { tag: t.local(t.definition(t.variableName)), color: fg },
+    {
+      tag: [
+        t.function(t.variableName),
+        t.function(t.definition(t.variableName)),
+        t.function(t.propertyName),
+        t.attributeName,
+        t.typeName,
+        t.className,
+        t.namespace,
+        t.macroName,
+        t.labelName,
+      ],
+      color: purple,
+    },
+    { tag: [t.tagName, t.quote, t.inserted], color: green },
+    { tag: [t.heading, t.contentSeparator], color: blue, fontWeight: 'bold' },
+    { tag: t.emphasis, fontStyle: 'italic' },
+    { tag: t.strong, fontWeight: 'bold' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
+    { tag: t.deleted, color: darkRed },
+    { tag: t.invalid, color: darkRed, fontStyle: 'italic' },
+  ],
 }

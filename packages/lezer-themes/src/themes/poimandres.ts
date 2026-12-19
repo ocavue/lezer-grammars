@@ -1,62 +1,86 @@
+import { tags as t } from '@lezer/highlight'
+
 import type { LezerTheme } from '../types.ts'
 
+const fg = '#a6accd'
+const bg = '#1b1e28'
+const darkerBlueAlpha = '#767c9db0'
+const blue = '#91b4d5'
+const cyan = '#5de4c7'
+const pink = '#d0679d'
+const lightestBlue = '#e4f0fb'
+const darkCyan = '#5fb3a1'
+const darkBlue = '#7390aa'
+const lighterBlue = '#add7ff'
+const lightBlueAlpha = '#a6accdc0'
+const darkestBlue = '#506477'
+
 export const theme: LezerTheme = {
-  "name": "poimandres",
-  "displayName": "Poimandres",
-  "type": "dark",
-  "fg": "#a6accd",
-  "bg": "#1b1e28",
-  "styles": {
-    "comment": {"color": "#767c9dB0", "fontStyle": 1},
-    "operator": {"color": "#91B4D5"},
-    "inserted": {"color": "#ADD7FF"},
-    "deleted": {"color": "#506477"},
-    "changed": {"color": "#91B4D5"},
-    "invalid": {"color": "#d0679d"},
-    "meta": {"color": "#e4f0fb"},
-    "variableName": {"color": "#e4f0fb"},
-    "typeName": {"color": "#a6accdC0"},
-    "propertyName": {"color": "#e4f0fb"},
-    "className": {"color": "#91B4D5"},
-    "labelName": {"color": "#91B4D5"},
-    "namespace": {"color": "#91B4D5"},
-    "macroName": {"color": "#ADD7FF"},
-    "string": {"color": "#5DE4c7"},
-    "number": {"color": "#5DE4c7"},
-    "bool": {"color": "#5DE4c7"},
-    "regexp": {"color": "#5fb3a1"},
-    "escape": {"color": "#5fb3a1"},
-    "color": {"color": "#ADD7FF"},
-    "url": {"color": "#7390AA", "fontStyle": 4},
-    "self": {"color": "#5DE4c7", "fontStyle": 1},
-    "null": {"color": "#d0679d"},
-    "atom": {"color": "#5DE4c7"},
-    "unit": {"color": "#5DE4c7"},
-    "modifier": {"color": "#5DE4c7"},
-    "operatorKeyword": {"color": "#91B4D5"},
-    "definitionKeyword": {"color": "#91B4D5"},
-    "moduleKeyword": {"color": "#5DE4c7"},
-    "derefOperator": {"color": "#a6accd"},
-    "function(punctuation)": {"color": "#91B4D5"},
-    "heading": {"color": "#5DE4c7"},
-    "contentSeparator": {"color": "#7390AA", "fontStyle": 2},
-    "quote": {"fontStyle": 1},
-    "emphasis": {"color": "#7390AA", "fontStyle": 1},
-    "strong": {"color": "#7390AA", "fontStyle": 2},
-    "link": {"color": "#7390AA", "fontStyle": 4},
-    "documentMeta": {"color": "#5DE4c7"},
-    "annotation": {"color": "#91B4D5"},
-    "processingInstruction": {"color": "#a6accd"},
-    "tagName": {"color": "#5DE4c7"},
-    "attributeName": {"color": "#91B4D5", "fontStyle": 1},
-    "docString": {"color": "#5DE4c7", "fontStyle": 1},
-    "angleBracket": {"color": "#e4f0fb"},
-    "standard(variableName)": {"color": "#ADD7FF", "fontStyle": 1},
-    "special(variableName)": {"color": "#ADD7FF", "fontStyle": 1},
-    "function(variableName)": {"color": "#ADD7FF"},
-    "special(propertyName)": {"color": "#a6accdC0"},
-    "function(propertyName)": {"color": "#ADD7FF"},
-    "definition(className)": {"color": "#a6accdC0"},
-    "constant(className)": {"color": "#91B4D5", "fontStyle": 1}
-  }
+  name: 'poimandres',
+  displayName: 'Poimandres',
+  type: 'dark',
+  fg,
+  bg,
+  rules: [
+    { tag: t.comment, color: darkerBlueAlpha, fontStyle: 'italic' },
+    {
+      tag: [
+        t.definitionKeyword,
+        t.operatorKeyword,
+        t.operator,
+        t.function(t.punctuation),
+        t.className,
+        t.namespace,
+        t.labelName,
+        t.annotation,
+        t.changed,
+      ],
+      color: blue,
+    },
+    {
+      tag: [
+        t.moduleKeyword,
+        t.modifier,
+        t.atom,
+        t.unit,
+        t.string,
+        t.number,
+        t.bool,
+        t.tagName,
+        t.documentMeta,
+        t.heading,
+      ],
+      color: cyan,
+    },
+    { tag: [t.self, t.docString], color: cyan, fontStyle: 'italic' },
+    { tag: [t.null, t.invalid], color: pink },
+    { tag: [t.derefOperator, t.processingInstruction], color: fg },
+    { tag: [t.angleBracket, t.variableName, t.propertyName, t.meta], color: lightestBlue },
+    { tag: [t.regexp, t.escape], color: darkCyan },
+    { tag: [t.url, t.link], color: darkBlue, textDecoration: 'underline' },
+    {
+      tag: [
+        t.color,
+        t.function(t.variableName),
+        t.function(t.propertyName),
+        t.macroName,
+        t.inserted,
+      ],
+      color: lighterBlue,
+    },
+    {
+      tag: [t.standard(t.variableName), t.special(t.variableName)],
+      color: lighterBlue,
+      fontStyle: 'italic',
+    },
+    {
+      tag: [t.special(t.propertyName), t.typeName, t.definition(t.className)],
+      color: lightBlueAlpha,
+    },
+    { tag: [t.attributeName, t.constant(t.className)], color: blue, fontStyle: 'italic' },
+    { tag: t.emphasis, color: darkBlue, fontStyle: 'italic' },
+    { tag: [t.strong, t.contentSeparator], color: darkBlue, fontWeight: 'bold' },
+    { tag: t.quote, fontStyle: 'italic' },
+    { tag: t.deleted, color: darkestBlue },
+  ],
 }

@@ -1,8 +1,6 @@
 import { tags, type Tag } from '@lezer/highlight'
 
-import type { LezerTagName } from '../src/themes.gen.ts'
-
-export const TAG_SCOPES: Record<LezerTagName, readonly string[]> = {
+export const TAG_SCOPES: Record<string, readonly string[]> = {
   comment: ['comment', 'comment.line', 'comment.block'],
   lineComment: ['comment.line'],
   blockComment: ['comment.block'],
@@ -177,22 +175,22 @@ function parseTag(name: string): Tag {
   return value as Tag
 }
 
-export const TAG_BY_NAME: ReadonlyMap<LezerTagName, Tag> = new Map(
-  (Object.keys(TAG_SCOPES) as LezerTagName[]).map((name) => [name, parseTag(name)]),
+export const TAG_BY_NAME: ReadonlyMap<string, Tag> = new Map(
+  Object.keys(TAG_SCOPES).map((name) => [name, parseTag(name)]),
 )
 
-const NAME_BY_TAG = new Map<Tag, LezerTagName>([...TAG_BY_NAME].map(([name, tag]) => [tag, name]))
+const NAME_BY_TAG = new Map<Tag, string>([...TAG_BY_NAME].map(([name, tag]) => [tag, name]))
 
-export const ORDERED_TAG_NAMES: readonly LezerTagName[] = (
-  Object.keys(TAG_SCOPES) as LezerTagName[]
-).toSorted((a, b) => TAG_BY_NAME.get(a)!.set.length - TAG_BY_NAME.get(b)!.set.length)
+export const ORDERED_TAG_NAMES: readonly string[] = Object.keys(TAG_SCOPES).toSorted(
+  (a, b) => TAG_BY_NAME.get(a)!.set.length - TAG_BY_NAME.get(b)!.set.length,
+)
 
-export function getParentTagNames(name: LezerTagName): LezerTagName[] {
+export function getParentTagNames(name: string): string[] {
   const tag = TAG_BY_NAME.get(name)
   if (!tag) {
     return []
   }
-  const parents: LezerTagName[] = []
+  const parents: string[] = []
   for (const ancestor of tag.set.slice(1)) {
     const ancestorName = NAME_BY_TAG.get(ancestor)
     if (ancestorName) {

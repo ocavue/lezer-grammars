@@ -1,12 +1,21 @@
-import type { LezerTagName } from '../src/themes.gen.ts'
-import {
-  FontStyle,
-  type FontStyleValue,
-  type LezerTheme,
-  type LezerTokenStyle,
-} from '../src/types.ts'
+import type { LezerTheme, LezerThemeRule } from '../src/types.ts'
 
-import { getParentTagNames, ORDERED_TAG_NAMES, TAG_SCOPES } from './tag-map.ts'
+import { getParentTagNames, ORDERED_TAG_NAMES, TAG_BY_NAME, TAG_SCOPES } from './tag-map.ts'
+
+const FontStyle = {
+  None: 0,
+  Italic: 1,
+  Bold: 2,
+  Underline: 4,
+  Strikethrough: 8,
+} as const
+
+type FontStyleValue = number
+
+interface TokenStyle {
+  color?: string
+  fontStyle?: FontStyleValue
+}
 
 interface RawTextMateTokenSetting {
   foreground?: string
@@ -88,7 +97,7 @@ function expandRules(tokenColors: readonly RawTextMateTokenColor[]): ExpandedRul
   return expanded
 }
 
-function matchScope(rules: readonly ExpandedRule[], scope: string): LezerTokenStyle {
+function matchScope(rules: readonly ExpandedRule[], scope: string): TokenStyle {
   let color: string | undefined
   let fontStyle: FontStyleValue | undefined
   let bestColorScore = -1
@@ -120,7 +129,7 @@ function matchScope(rules: readonly ExpandedRule[], scope: string): LezerTokenSt
     }
   }
 
-  const style: LezerTokenStyle = {}
+  const style: TokenStyle = {}
   if (color !== undefined) {
     style.color = color
   }
@@ -133,7 +142,7 @@ function matchScope(rules: readonly ExpandedRule[], scope: string): LezerTokenSt
 function resolveScopeList(
   rules: readonly ExpandedRule[],
   scopes: readonly string[],
-): LezerTokenStyle | undefined {
+): TokenStyle | undefined {
   let color: string | undefined
   let fontStyle: FontStyleValue | undefined
 
@@ -149,7 +158,7 @@ function resolveScopeList(
   if (color === undefined && fontStyle === undefined) {
     return undefined
   }
-  const result: LezerTokenStyle = {}
+  const result: TokenStyle = {}
   if (color !== undefined) {
     result.color = color
   }
@@ -159,7 +168,49 @@ function resolveScopeList(
   return result
 }
 
-function sameStyle(a: LezerTokenStyle | undefined, b: LezerTokenStyle | undefined): boolean {
+function toRules(styles: Record<string, TokenStyle | undefined>, fg: string): LezerThemeRule[] {
+  const groups = new Map<string, { style: TokenStyle; names: string[] }>()
+  for (const name of Object.keys(TAG_SCOPES)) {
+    const style = styles[name]
+    if (!style) {
+      continue
+    }
+    const key = `${style.color ?? ''}|${style.fontStyle ?? FontStyle.None}`
+    const group = groups.get(key)
+    if (group) {
+      group.names.push(name)
+    } else {
+      groups.set(key, { style, names: [name] })
+    }
+  }
+
+  const rules: LezerThemeRule[] = []
+  for (const { style, names } of groups.values()) {
+    const tags = names.map((name) => TAG_BY_NAME.get(name)!)
+    const fontStyle = style.fontStyle ?? FontStyle.None
+    const rule: LezerThemeRule = { tag: tags.length === 1 ? tags[0] : tags }
+    if (style.color !== undefined) {
+      rule.color = style.color
+    } else if (fontStyle === FontStyle.None) {
+      rule.color = fg
+    }
+    if (fontStyle & FontStyle.Italic) {
+      rule.fontStyle = 'italic'
+    }
+    if (fontStyle & FontStyle.Bold) {
+      rule.fontWeight = 'bold'
+    }
+    if (fontStyle & FontStyle.Strikethrough) {
+      rule.textDecoration = 'line-through'
+    } else if (fontStyle & FontStyle.Underline) {
+      rule.textDecoration = 'underline'
+    }
+    rules.push(rule)
+  }
+  return rules
+}
+
+function sameStyle(a: TokenStyle | undefined, b: TokenStyle | undefined): boolean {
   return a?.color === b?.color && a?.fontStyle === b?.fontStyle
 }
 
@@ -180,7 +231,7 @@ export function fromTextMateTheme(rawTheme: RawTextMateTheme): LezerTheme {
     VSCODE_FALLBACK_EDITOR_BG[type]
 
   const expanded = expandRules(rules)
-  const styles: Partial<Record<LezerTagName, LezerTokenStyle>> = {}
+  const styles: Record<string, TokenStyle | undefined> = {}
 
   for (const tag of ORDERED_TAG_NAMES) {
     const resolved = resolveScopeList(expanded, TAG_SCOPES[tag])
@@ -188,7 +239,7 @@ export function fromTextMateTheme(rawTheme: RawTextMateTheme): LezerTheme {
       continue
     }
 
-    let inherited: LezerTokenStyle | undefined
+    let inherited: TokenStyle | undefined
     for (const parent of getParentTagNames(tag)) {
       const parentStyle = styles[parent]
       if (parentStyle !== undefined) {
@@ -220,11 +271,11 @@ export function fromTextMateTheme(rawTheme: RawTextMateTheme): LezerTheme {
 
   const theme: LezerTheme = {
     name: rawTheme.name ?? 'unnamed',
-    displayName: rawTheme.displayName,
+    displayName: rawTheme.displayName ?? rawTheme.name ?? 'unnamed',
     type,
     fg,
     bg,
-    styles,
+    rules: toRules(styles, fg),
   }
   return theme
 }

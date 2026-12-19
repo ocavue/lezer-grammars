@@ -1,63 +1,82 @@
+import { tags as t } from '@lezer/highlight'
+
 import type { LezerTheme } from '../types.ts'
 
+const fg = '#f8f8f2'
+const bg = '#272822'
+const gray = '#88846f'
+const pink = '#f92672'
+const cyan = '#66d9ef'
+const orange = '#fd971f'
+const purple = '#ae81ff'
+const yellow = '#e6db74'
+const green = '#a6e22e'
+const red = '#f44747'
+
 export const theme: LezerTheme = {
-  "name": "monokai",
-  "displayName": "Monokai",
-  "type": "dark",
-  "fg": "#F8F8F2",
-  "bg": "#272822",
-  "styles": {
-    "comment": {"color": "#88846f"},
-    "keyword": {"color": "#F92672"},
-    "operator": {"color": "#F92672"},
-    "inserted": {"color": "#A6E22E"},
-    "deleted": {"color": "#F92672"},
-    "changed": {"color": "#E6DB74"},
-    "invalid": {"color": "#F44747"},
-    "typeName": {"color": "#A6E22E", "fontStyle": 4},
-    "className": {"color": "#A6E22E", "fontStyle": 4},
-    "labelName": {"color": "#F92672"},
-    "namespace": {"color": "#A6E22E", "fontStyle": 4},
-    "macroName": {"color": "#A6E22E"},
-    "string": {"color": "#E6DB74"},
-    "number": {"color": "#AE81FF"},
-    "bool": {"color": "#AE81FF"},
-    "regexp": {"color": "#E6DB74"},
-    "escape": {"color": "#AE81FF"},
-    "color": {"color": "#66D9EF"},
-    "url": {"color": "#E6DB74"},
-    "self": {"color": "#FD971F"},
-    "null": {"color": "#AE81FF"},
-    "atom": {"color": "#AE81FF"},
-    "definitionKeyword": {"color": "#66D9EF", "fontStyle": 1},
-    "function(operator)": {"color": "#66D9EF", "fontStyle": 1},
-    "function(punctuation)": {"color": "#66D9EF", "fontStyle": 1},
-    "heading": {"color": "#A6E22E"},
-    "list": {"color": "#E6DB74"},
-    "quote": {"color": "#F92672"},
-    "emphasis": {"color": "#66D9EF"},
-    "strong": {"color": "#66D9EF"},
-    "link": {"color": "#E6DB74"},
-    "monospace": {"color": "#FD971F"},
-    "strikethrough": {"fontStyle": 8},
-    "annotation": {"color": "#66D9EF", "fontStyle": 1},
-    "processingInstruction": {"color": "#F92672"},
-    "tagName": {"color": "#F92672", "fontStyle": 0},
-    "attributeName": {"color": "#A6E22E"},
-    "definition(variableName)": {"color": "#FD971F", "fontStyle": 1},
-    "standard(variableName)": {"color": "#FD971F"},
-    "special(variableName)": {"color": "#FD971F"},
-    "function(variableName)": {"color": "#A6E22E"},
-    "standard(typeName)": {"color": "#66D9EF", "fontStyle": 1},
-    "special(propertyName)": {"color": "#66D9EF", "fontStyle": 1},
-    "function(propertyName)": {"color": "#A6E22E"},
-    "constant(className)": {"color": "#A6E22E", "fontStyle": 0},
-    "standard(tagName)": {"color": "#F92672"},
-    "special(brace)": {"color": "#F92672"},
-    "constant(definition(variableName))": {"color": "#F8F8F2", "fontStyle": 0},
-    "function(definition(variableName))": {"color": "#A6E22E", "fontStyle": 0},
-    "local(definition(variableName))": {"color": "#F8F8F2", "fontStyle": 0},
-    "standard(function(variableName))": {"color": "#66D9EF"},
-    "special(definition(propertyName))": {"color": "#F8F8F2", "fontStyle": 0}
-  }
+  name: 'monokai',
+  displayName: 'Monokai',
+  type: 'dark',
+  fg,
+  bg,
+  rules: [
+    { tag: t.comment, color: gray },
+    {
+      tag: [
+        t.keyword,
+        t.operator,
+        t.special(t.brace),
+        t.labelName,
+        t.tagName,
+        t.processingInstruction,
+        t.quote,
+        t.deleted,
+      ],
+      color: pink,
+    },
+    {
+      tag: [
+        t.definitionKeyword,
+        t.function(t.operator),
+        t.function(t.punctuation),
+        t.special(t.propertyName),
+        t.standard(t.typeName),
+        t.annotation,
+      ],
+      color: cyan,
+      fontStyle: 'italic',
+    },
+    {
+      tag: [t.self, t.standard(t.variableName), t.special(t.variableName), t.monospace],
+      color: orange,
+    },
+    { tag: [t.null, t.atom, t.escape, t.number, t.bool], color: purple },
+    { tag: [t.string, t.regexp, t.url, t.link, t.list, t.changed], color: yellow },
+    { tag: [t.color, t.standard(t.function(t.variableName)), t.emphasis, t.strong], color: cyan },
+    { tag: t.definition(t.variableName), color: orange, fontStyle: 'italic' },
+    {
+      tag: [
+        t.local(t.definition(t.variableName)),
+        t.constant(t.definition(t.variableName)),
+        t.special(t.definition(t.propertyName)),
+      ],
+      color: fg,
+    },
+    {
+      tag: [
+        t.function(t.variableName),
+        t.function(t.definition(t.variableName)),
+        t.function(t.propertyName),
+        t.attributeName,
+        t.constant(t.className),
+        t.macroName,
+        t.heading,
+        t.inserted,
+      ],
+      color: green,
+    },
+    { tag: [t.typeName, t.className, t.namespace], color: green, textDecoration: 'underline' },
+    { tag: t.strikethrough, textDecoration: 'line-through' },
+    { tag: t.invalid, color: red },
+  ],
 }

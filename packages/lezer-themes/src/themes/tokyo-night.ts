@@ -1,75 +1,115 @@
+import { tags as t } from '@lezer/highlight'
+
 import type { LezerTheme } from '../types.ts'
 
+const fg = '#a9b1d6'
+const bg = '#1a1b26'
+const darkBlue5 = '#51597d'
+const purple = '#bb9af7'
+const darkestBlue = '#7dcfff'
+const darkPurple = '#9d7cd8'
+const darkerBlue = '#89ddff'
+const red = '#f7768e'
+const orange = '#ff9e64'
+const darkBlue = '#9abdf5'
+const pink = '#ba3c97'
+const green = '#9ece6a'
+const lightCyan = '#b4f9f8'
+const cyan = '#73daca'
+const blue = '#c0caf5'
+const darkOrange = '#e0af68'
+const darkBlue3 = '#7aa2f7'
+const darkerCyan = '#0db9d7'
+const darkerRed = '#de5971'
+const darkCyan = '#449dab'
+const darkestRed = '#914c54'
+const darkBlue4 = '#6183bb'
+const darkRed = '#ff5370'
+
 export const theme: LezerTheme = {
-  "name": "tokyo-night",
-  "displayName": "Tokyo Night",
-  "type": "dark",
-  "fg": "#a9b1d6",
-  "bg": "#1a1b26",
-  "styles": {
-    "comment": {"color": "#51597d", "fontStyle": 1},
-    "keyword": {"color": "#bb9af7"},
-    "operator": {"color": "#89ddff"},
-    "punctuation": {"color": "#89ddff"},
-    "inserted": {"color": "#449dab"},
-    "deleted": {"color": "#914c54"},
-    "changed": {"color": "#6183bb"},
-    "invalid": {"color": "#ff5370"},
-    "meta": {"color": "#73daca"},
-    "variableName": {"color": "#c0caf5"},
-    "typeName": {"color": "#c0caf5"},
-    "propertyName": {"color": "#7dcfff"},
-    "className": {"color": "#c0caf5"},
-    "labelName": {"color": "#c0caf5"},
-    "namespace": {"color": "#0db9d7"},
-    "macroName": {"color": "#7aa2f7"},
-    "string": {"color": "#9ece6a"},
-    "number": {"color": "#ff9e64"},
-    "bool": {"color": "#ff9e64"},
-    "regexp": {"color": "#b4f9f8"},
-    "escape": {"color": "#89ddff"},
-    "color": {"color": "#ff9e64"},
-    "url": {"color": "#73daca", "fontStyle": 4},
-    "self": {"color": "#f7768e"},
-    "null": {"color": "#ff9e64"},
-    "atom": {"color": "#ff9e64"},
-    "unit": {"color": "#f7768e"},
-    "modifier": {"color": "#9d7cd8", "fontStyle": 1},
-    "operatorKeyword": {"color": "#89ddff"},
-    "moduleKeyword": {"color": "#7dcfff"},
-    "function(operator)": {"color": "#bb9af7"},
-    "bitwiseOperator": {"color": "#bb9af7"},
-    "compareOperator": {"color": "#bb9af7"},
-    "logicOperator": {"color": "#bb9af7"},
-    "function(punctuation)": {"color": "#bb9af7"},
-    "bracket": {"color": "#9abdf5"},
-    "heading": {"color": "#c0caf5"},
-    "contentSeparator": {"color": "#51597d", "fontStyle": 2},
-    "list": {"color": "#89ddff"},
-    "quote": {"fontStyle": 1},
-    "emphasis": {"color": "#c0caf5", "fontStyle": 1},
-    "strong": {"color": "#c0caf5", "fontStyle": 2},
-    "link": {"color": "#73daca", "fontStyle": 4},
-    "documentMeta": {"color": "#de5971"},
-    "annotation": {"color": "#bb9af7"},
-    "tagName": {"color": "#f7768e"},
-    "attributeName": {"color": "#bb9af7"},
-    "angleBracket": {"color": "#ba3c97"},
-    "definition(variableName)": {"color": "#e0af68"},
-    "constant(variableName)": {"color": "#ff9e64"},
-    "special(variableName)": {"color": "#f7768e"},
-    "function(variableName)": {"color": "#7aa2f7"},
-    "standard(typeName)": {"color": "#0db9d7"},
-    "definition(propertyName)": {"color": "#73daca"},
-    "special(propertyName)": {"color": "#0db9d7"},
-    "function(propertyName)": {"color": "#7aa2f7"},
-    "constant(className)": {"color": "#bb9af7"},
-    "special(brace)": {"color": "#7dcfff"},
-    "constant(definition(variableName))": {"color": "#ff9e64"},
-    "function(definition(variableName))": {"color": "#7aa2f7"},
-    "local(definition(variableName))": {"color": "#c0caf5"},
-    "standard(function(variableName))": {"color": "#0db9d7"},
-    "function(definition(propertyName))": {"color": "#7aa2f7"},
-    "special(definition(propertyName))": {"color": "#c0caf5"}
-  }
+  name: 'tokyo-night',
+  displayName: 'Tokyo Night',
+  type: 'dark',
+  fg,
+  bg,
+  rules: [
+    { tag: t.comment, color: darkBlue5, fontStyle: 'italic' },
+    {
+      tag: [
+        t.keyword,
+        t.logicOperator,
+        t.bitwiseOperator,
+        t.compareOperator,
+        t.function(t.operator),
+        t.function(t.punctuation),
+        t.attributeName,
+        t.constant(t.className),
+        t.annotation,
+      ],
+      color: purple,
+    },
+    { tag: [t.moduleKeyword, t.special(t.brace), t.propertyName], color: darkestBlue },
+    { tag: t.modifier, color: darkPurple, fontStyle: 'italic' },
+    { tag: [t.operatorKeyword, t.operator, t.punctuation, t.escape, t.list], color: darkerBlue },
+    { tag: [t.self, t.unit, t.special(t.variableName), t.tagName], color: red },
+    {
+      tag: [
+        t.null,
+        t.atom,
+        t.number,
+        t.bool,
+        t.color,
+        t.constant(t.variableName),
+        t.constant(t.definition(t.variableName)),
+      ],
+      color: orange,
+    },
+    { tag: t.bracket, color: darkBlue },
+    { tag: t.angleBracket, color: pink },
+    { tag: t.string, color: green },
+    { tag: t.regexp, color: lightCyan },
+    { tag: [t.url, t.link], color: cyan, textDecoration: 'underline' },
+    {
+      tag: [
+        t.variableName,
+        t.local(t.definition(t.variableName)),
+        t.special(t.definition(t.propertyName)),
+        t.typeName,
+        t.className,
+        t.labelName,
+        t.heading,
+      ],
+      color: blue,
+    },
+    { tag: t.definition(t.variableName), color: darkOrange },
+    {
+      tag: [
+        t.function(t.variableName),
+        t.function(t.definition(t.variableName)),
+        t.function(t.propertyName),
+        t.function(t.definition(t.propertyName)),
+        t.macroName,
+      ],
+      color: darkBlue3,
+    },
+    {
+      tag: [
+        t.standard(t.function(t.variableName)),
+        t.special(t.propertyName),
+        t.standard(t.typeName),
+        t.namespace,
+      ],
+      color: darkerCyan,
+    },
+    { tag: [t.definition(t.propertyName), t.meta], color: cyan },
+    { tag: t.documentMeta, color: darkerRed },
+    { tag: t.emphasis, color: blue, fontStyle: 'italic' },
+    { tag: t.strong, color: blue, fontWeight: 'bold' },
+    { tag: t.quote, fontStyle: 'italic' },
+    { tag: t.contentSeparator, color: darkBlue5, fontWeight: 'bold' },
+    { tag: t.inserted, color: darkCyan },
+    { tag: t.deleted, color: darkestRed },
+    { tag: t.changed, color: darkBlue4 },
+    { tag: t.invalid, color: darkRed },
+  ],
 }

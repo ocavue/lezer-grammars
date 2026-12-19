@@ -1,30 +1,20 @@
-import type { LezerTagName } from './themes.gen.ts'
+import type { Tag } from '@lezer/highlight'
 
-// Bitmask values match `FontStyle` in `vscode-textmate`:
-// https://github.com/microsoft/vscode-textmate/blob/v9.4.0/src/theme.ts#L356
-export const FontStyle = {
-  NotSet: -1,
-  None: 0,
-  Italic: 1,
-  Bold: 2,
-  Underline: 4,
-  Strikethrough: 8,
-} as const
-
-export type FontStyleValue = number
-
-export interface LezerTokenStyle {
+export interface LezerThemeRule {
+  tag: Tag | readonly Tag[]
   color?: string
-  fontStyle?: FontStyleValue
+  fontStyle?: 'italic'
+  fontWeight?: 'bold'
+  textDecoration?: 'underline' | 'line-through'
 }
 
 export interface LezerTheme {
   name: string
-  displayName?: string | undefined
+  displayName: string
   type: 'light' | 'dark'
   fg: string
   bg: string
-  styles: Partial<Record<LezerTagName, LezerTokenStyle>>
+  rules: readonly LezerThemeRule[]
 }
 
 export interface BundledThemeInfo<Name extends string = string> {

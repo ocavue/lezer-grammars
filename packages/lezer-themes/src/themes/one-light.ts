@@ -1,59 +1,81 @@
+import { tags as t } from '@lezer/highlight'
+
 import type { LezerTheme } from '../types.ts'
 
+const fg = '#383a42'
+const bg = '#fafafa'
+const gray = '#a0a1a7'
+const pink = '#a626a4'
+const red = '#e45649'
+const orange = '#986801'
+const lightPink = '#ca1243'
+const green = '#50a14f'
+const blue = '#0184bc'
+const lightBlue = '#4078f2'
+const lightOrange = '#c18401'
+
 export const theme: LezerTheme = {
-  "name": "one-light",
-  "displayName": "One Light",
-  "type": "light",
-  "fg": "#383A42",
-  "bg": "#FAFAFA",
-  "styles": {
-    "comment": {"color": "#A0A1A7", "fontStyle": 1},
-    "literal": {"color": "#986801"},
-    "keyword": {"color": "#A626A4"},
-    "inserted": {"color": "#50A14F"},
-    "deleted": {"color": "#E45649"},
-    "changed": {"color": "#A626A4"},
-    "invalid": {"color": "#50A14F"},
-    "variableName": {"color": "#E45649"},
-    "typeName": {"color": "#C18401"},
-    "propertyName": {"color": "#E45649"},
-    "className": {"color": "#C18401"},
-    "labelName": {"color": "#E45649"},
-    "namespace": {"color": "#C18401"},
-    "macroName": {"color": "#4078F2"},
-    "string": {"color": "#50A14F"},
-    "regexp": {"color": "#0184BC"},
-    "escape": {"color": "#0184BC"},
-    "url": {"color": "#E45649"},
-    "self": {"color": "#E45649"},
-    "null": {"color": "#986801"},
-    "atom": {"color": "#986801"},
-    "unit": {"color": "#986801"},
-    "operatorKeyword": {"color": "#383A42"},
-    "function(operator)": {"color": "#A626A4"},
-    "function(punctuation)": {"color": "#A626A4"},
-    "heading": {"color": "#E45649"},
-    "quote": {"color": "#986801"},
-    "emphasis": {"color": "#A626A4", "fontStyle": 1},
-    "strong": {"color": "#986801", "fontStyle": 2},
-    "link": {"color": "#E45649"},
-    "monospace": {"color": "#50A14F"},
-    "annotation": {"color": "#A626A4"},
-    "processingInstruction": {"color": "#A626A4"},
-    "tagName": {"color": "#E45649"},
-    "attributeName": {"color": "#986801"},
-    "docString": {"color": "#50A14F", "fontStyle": 1},
-    "definition(variableName)": {"color": "#383A42"},
-    "function(variableName)": {"color": "#4078F2"},
-    "standard(typeName)": {"color": "#0184BC"},
-    "special(propertyName)": {"color": "#383A42"},
-    "function(propertyName)": {"color": "#4078F2"},
-    "constant(className)": {"color": "#986801"},
-    "special(brace)": {"color": "#CA1243"},
-    "constant(definition(variableName))": {"color": "#E45649"},
-    "function(definition(variableName))": {"color": "#4078F2"},
-    "local(definition(variableName))": {"color": "#E45649"},
-    "standard(function(variableName))": {"color": "#0184BC"},
-    "special(definition(propertyName))": {"color": "#E45649"}
-  }
+  name: 'one-light',
+  displayName: 'One Light',
+  type: 'light',
+  fg,
+  bg,
+  rules: [
+    { tag: t.comment, color: gray, fontStyle: 'italic' },
+    {
+      tag: [
+        t.keyword,
+        t.function(t.operator),
+        t.function(t.punctuation),
+        t.annotation,
+        t.processingInstruction,
+        t.changed,
+      ],
+      color: pink,
+    },
+    {
+      tag: [t.operatorKeyword, t.definition(t.variableName), t.special(t.propertyName)],
+      color: fg,
+    },
+    {
+      tag: [
+        t.self,
+        t.url,
+        t.variableName,
+        t.local(t.definition(t.variableName)),
+        t.constant(t.definition(t.variableName)),
+        t.propertyName,
+        t.special(t.definition(t.propertyName)),
+        t.labelName,
+        t.tagName,
+        t.heading,
+        t.link,
+        t.deleted,
+      ],
+      color: red,
+    },
+    {
+      tag: [t.null, t.atom, t.unit, t.literal, t.attributeName, t.constant(t.className), t.quote],
+      color: orange,
+    },
+    { tag: t.special(t.brace), color: lightPink },
+    { tag: [t.string, t.monospace, t.inserted, t.invalid], color: green },
+    { tag: t.docString, color: green, fontStyle: 'italic' },
+    {
+      tag: [t.regexp, t.escape, t.standard(t.function(t.variableName)), t.standard(t.typeName)],
+      color: blue,
+    },
+    {
+      tag: [
+        t.function(t.variableName),
+        t.function(t.definition(t.variableName)),
+        t.function(t.propertyName),
+        t.macroName,
+      ],
+      color: lightBlue,
+    },
+    { tag: [t.typeName, t.className, t.namespace], color: lightOrange },
+    { tag: t.emphasis, color: pink, fontStyle: 'italic' },
+    { tag: t.strong, color: orange, fontWeight: 'bold' },
+  ],
 }
