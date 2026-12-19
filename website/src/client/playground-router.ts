@@ -20,7 +20,7 @@ import { themes } from './themes.ts'
 
 type LanguageData = Pick<Language, 'name' | 'packageName' | 'version' | 'sourceURL' | 'samples'>
 
-const DEFAULT_LANGUAGE = 'typescript'
+const DEFAULT_LANGUAGE = 'javascript'
 const DEFAULT_THEMES = { light, dark }
 
 function setupPlaygroundRouter(host: HostElement): void {
