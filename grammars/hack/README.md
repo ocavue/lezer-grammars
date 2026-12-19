@@ -1,19 +1,19 @@
-# @lezer-grammars/hack
+# @lezer-grammars/hacklang
 
-[![NPM version](https://img.shields.io/npm/v/@lezer-grammars/hack)](https://www.npmjs.com/package/@lezer-grammars/hack)
+[![NPM version](https://img.shields.io/npm/v/@lezer-grammars/hacklang)](https://www.npmjs.com/package/@lezer-grammars/hacklang)
 
 A [Hack](https://docs.hhvm.com/hack-overview/) grammar for [Lezer](https://lezer.codemirror.net/).
 
 ## Install
 
 ```sh
-npm install @lezer-grammars/hack
+npm install @lezer-grammars/hacklang
 ```
 
 ## Usage
 
 ```ts
-import { parser } from '@lezer-grammars/hack'
+import { parser } from '@lezer-grammars/hacklang'
 
 const tree = parser.parse('echo 42;')
 ```
@@ -22,7 +22,7 @@ With [CodeMirror 6](https://codemirror.net/):
 
 ```ts
 import { LanguageSupport, LRLanguage } from '@codemirror/language'
-import { parser } from '@lezer-grammars/hack'
+import { parser } from '@lezer-grammars/hacklang'
 
 const hack = new LanguageSupport(LRLanguage.define({ parser }))
 ```
@@ -34,7 +34,7 @@ import { classHighlighter } from '@lezer/highlight'
 import { createHighlightPlugin } from 'prosemirror-highlight'
 import { createParser } from 'prosemirror-highlight/lezer'
 
-import { parser as hack } from '@lezer-grammars/hack'
+import { parser as hack } from '@lezer-grammars/hacklang'
 
 const parsers = new Map([
   ['hack', hack],

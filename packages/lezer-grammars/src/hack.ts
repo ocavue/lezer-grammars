@@ -1,1 +1,1 @@
-export * from '@lezer-grammars/hack'
+export * from '@lezer-grammars/hacklang'
